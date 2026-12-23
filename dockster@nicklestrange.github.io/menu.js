@@ -32,7 +32,14 @@ export class AppMenu extends PopupMenu.PopupMenu {
         this.actor.hide();
     }
 
-    rebuild() {
+    /** Made anew each time, also when GNOME opens it: the pointer came here from another open menu. */
+    open(animate) {
+        if (!this.isOpen)
+            this._rebuild();
+        super.open(animate);
+    }
+
+    _rebuild() {
         this.removeAll();
         const icon = this._icon;
         const providers = icon.dock.extension.menuProviders();

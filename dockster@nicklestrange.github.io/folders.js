@@ -106,6 +106,11 @@ class DockFolderIcon extends St.Button {
         this.set_child(this._frame);
         this.sync();
         this.setIconSize(dock.iconSize);
+        // While a menu of the dock is open, GNOME opens the one that hangs from any button the pointer comes to: the
+        // contents. So the other menus hang from what is in the button instead (here and in fileDrops.js).
+        this._stack = new FolderStack(this);
+        this._stack.connect('open-state-changed', () => this.dock.autohide.queueCheck());
+        dock.menuManager.addMenu(this._stack);
         this.connect('clicked', (_b, button) => this._onClicked(button));
         this.connect('notify::hover', () => this.dock.previews.hoverChanged(this));
         this.connect('popup-menu', () => this.openMenu());
@@ -169,17 +174,7 @@ class DockFolderIcon extends St.Button {
 
     /** Fans the contents out above the icon, or closes them again. */
     toggleStack() {
-        if (this._stack?.isOpen) {
-            this._stack.close();
-            return this._stack;
-        }
-        if (!this._stack) {
-            this._stack = new FolderStack(this);
-            this._stack.connect('open-state-changed', () => this.dock.autohide.queueCheck());
-            this.dock.menuManager.addMenu(this._stack);
-        }
-        this._stack.load();
-        this._stack.open();
+        this._stack.toggle();
         return this._stack;
     }
 
@@ -189,7 +184,7 @@ class DockFolderIcon extends St.Button {
 
     openMenu() {
         if (!this._menu) {
-            this._menu = new PopupMenu.PopupMenu(this, 0.5, this.dock.side);
+            this._menu = new PopupMenu.PopupMenu(this.menuSource, 0.5, this.dock.side);
             this._menu.actor.add_style_class_name('app-menu');
             Main.uiGroup.add_child(this._menu.actor);
             this._menu.actor.hide();
@@ -205,6 +200,11 @@ class DockFolderIcon extends St.Button {
 
     get menu() {
         return this._menu ?? null;
+    }
+
+    /** What a menu hangs from that isn't to open by the pointer coming past. */
+    get menuSource() {
+        return this._frame;
     }
 
     destroy() {
@@ -233,6 +233,12 @@ export class FolderStack extends Stack {
         this.header.add_child(openButton);
         this._note = new St.Label({style_class: 'dockster-stack-note', visible: false});
         this.box.add_child(this._note);
+    }
+
+    open(animate) {
+        if (!this.isOpen)
+            this.load();
+        super.open(animate);
     }
 
     /** Lists the folder again (it may have changed since last time). */

@@ -222,7 +222,7 @@ export class FileDrops {
 
     _ask(icon, files) {
         this._menu?.destroy();
-        const menu = this._menu = new PopupMenu.PopupMenu(icon, 0.5, this._dock.side);
+        const menu = this._menu = new PopupMenu.PopupMenu(icon.menuSource, 0.5, this._dock.side);
         menu.actor.add_style_class_name('app-menu');
         Main.uiGroup.add_child(menu.actor);
         menu.actor.hide();

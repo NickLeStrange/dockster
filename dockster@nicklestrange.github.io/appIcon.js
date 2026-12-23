@@ -162,7 +162,6 @@ class DockAppIcon extends St.Button {
             });
             this.dock.menuManager.addMenu(this._menu);
         }
-        this._menu.rebuild();
         this._menu.open();
         return this._menu;
     }

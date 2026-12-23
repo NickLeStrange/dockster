@@ -163,7 +163,6 @@ class AppGroupIcon extends St.Button {
         this._appMenu = new AppMenu(item, this._layout);
         this._appMenu.connect('open-state-changed', () => this.dock.autohide.queueCheck());
         this.dock.menuManager.addMenu(this._appMenu);
-        this._appMenu.rebuild();
         this._appMenu.open();
         return this._appMenu;
     }

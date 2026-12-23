@@ -764,6 +764,56 @@ export default class DocksterTest extends Extension {
         const copied = await waitFor(() => there(`${inbox}/drag me.txt`), 20000);
         this._check('Copy Here: Files puts a copy there, the original stays', copied && there(file), `copied ${copied}, original ${there(file)}`);
 
+        // From one folder's contents to the next: its contents, not the question of before nor its right-click menu.
+        icon.openMenu().close(false);
+        const next = dock.folderIcons.find(i => i !== icon);
+        const click = async () => {
+            button('PRESSED');
+            await sleep(60);
+            button('RELEASED');
+            await sleep(500);
+        };
+        const open = () => [drops.menu, icon.menu, icon.stack, next.stack].map(m => Number(m?.isOpen ?? false)).join('');
+        const names = () => icon.stack?.items.length;
+        const seen = [];
+        await onto(next);
+        await click();
+        seen.push(open());
+        await onto(icon);
+        await sleep(500);
+        seen.push(`${open()} with ${names()}`);
+        await this._shot('files-next-folder');
+        await onto(next);
+        await sleep(300);
+        GLib.file_set_contents(`${inbox}/new.txt`, 'new');
+        await onto(icon);
+        await sleep(500);
+        seen.push(`${open()} with ${names()}`);
+        await click();
+        seen.push(open());
+        GLib.unlink(`${inbox}/new.txt`);
+        this._check('from an open folder to the next: what is in it now, not the menus it had', seen.join() ===
+            '0001,0010 with 1,0010 with 2,0000', `question, menu, contents, other's contents: ${seen.join()}`);
+
+        // The same for an app's menu, which says what is true now.
+        const app = dock.icons.find(i => i.windows.length);
+        const shown = app.openMenu();
+        shown.close(false);
+        const count = () => {
+            const flat = m => m._getMenuItems().flatMap(i => i._getMenuItems ? flat(i) : [i]);
+            return flat(app.menu).map(i => i.label?.text).filter(Boolean);
+        };
+        const before = count();
+        app.menu.removeAll();
+        await onto(next);
+        await click();
+        await onto(app);
+        await sleep(400);
+        this._check('and from a folder to an app: its menu, made anew', app.menu.isOpen && before.length && count().join() === before.join(),
+            `open ${app.menu.isOpen}: ${count().join()}; before: ${before.join()}`);
+        app.menu.close(false);
+        await sleep(300);
+
         // With Shift, moved without asking.
         GLib.unlink(`${inbox}/drag me.txt`);
         win.activate(global.get_current_time());
