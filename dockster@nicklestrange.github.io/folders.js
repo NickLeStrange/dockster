@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Folders on the dock. Pinned folders (the `folders` setting: file URIs, in order) come after the apps, before
-// Show Apps. Click one: its contents fan out above it in a stack, GNOME's popup bubble with its arrow pointing at the
-// icon: a grid of the system's icons for each file and folder, the name under each, folders first and then by name.
-// `folder-items` of them show (10 by default: 2 rows of 5; rows of up to 5), the rest a scroll away. Click an item to open it (a
-// folder opens in Files). Right-click a folder for Open in Files and Remove from Dock. Folders are added from the
+// Show Apps. Click one: its contents fan out above it (stack.js), with the system's icon for each file and
+// folder, folders first and then by name. Click an item to open it (a folder opens in Files). Right-click a folder for Open in Files and Remove from Dock. Folders are added from the
 // dock's own menu (common folders, or any folder through the dock's settings).
 
 import Clutter from 'gi://Clutter';
@@ -18,14 +16,13 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {PRIMARY_AND_SECONDARY} from './buttons.js';
 import {IconImage, zoomIcon} from './iconImage.js';
+import {ITEM_ICON, Stack, itemLabel} from './stack.js';
 
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
 Gio._promisify(Gio.File.prototype, 'query_info_async');
 Gio._promisify(Gio.FileEnumerator.prototype, 'next_files_async');
 Gio._promisify(Gio.FileEnumerator.prototype, 'close_async');
 
-const COLUMNS = 5;
-const ITEM_ICON = 48;
 const MAX_ITEMS = 1000; // listed in a stack; past that, Open in Files
 const ATTRIBUTES = 'standard::name,standard::display-name,standard::icon,standard::is-hidden,standard::is-backup,' +
     'standard::type';
@@ -213,21 +210,11 @@ class DockFolderIcon extends St.Button {
     }
 });
 
-/** The folder's contents in GNOME's popup bubble, pointing at its icon. */
-export class FolderStack extends PopupMenu.PopupMenu {
+/** The folder's contents, fanned out. */
+export class FolderStack extends Stack {
     constructor(icon) {
-        super(icon, 0.5, icon.dock.side);
+        super(icon.dock, icon);
         this._icon = icon;
-        this.actor.add_style_class_name('dockster-stack');
-        Main.uiGroup.add_child(this.actor);
-        this.actor.hide();
-        // GNOME's theme paints menus on their content box and leaves the bubble's arrow without a colour, so it
-        // doesn't show. The bubble is drawn whole instead (box and arrow, one shape) in the theme's own menu colours,
-        // read from a hidden stand-in each time it opens (the theme can change, light or dark).
-        this._themeProbe = new St.Widget({style_class: 'popup-menu-content', visible: false});
-        this.actor.add_child(this._themeProbe);
-
-        const header = new St.BoxLayout({style_class: 'dockster-stack-header'});
         this._title = new St.Label({style_class: 'dockster-stack-title', x_expand: true,
             y_align: Clutter.ActorAlign.CENTER});
         const openButton = new St.Button({style_class: 'button dockster-stack-open', label: 'Open in Files',
@@ -236,44 +223,10 @@ export class FolderStack extends PopupMenu.PopupMenu {
             this.close();
             launcher.open(icon.file);
         });
-        header.add_child(this._title);
-        header.add_child(openButton);
-        this.box.add_child(header);
-
-        this._grid = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL,
-            style_class: 'dockster-stack-grid'});
-        this.scroll = new St.ScrollView({
-            style_class: 'dockster-stack-scroll',
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.AUTOMATIC,
-            overlay_scrollbars: false,
-            child: this._grid,
-        });
-        this.box.add_child(this.scroll);
+        this.header.add_child(this._title);
+        this.header.add_child(openButton);
         this._note = new St.Label({style_class: 'dockster-stack-note', visible: false});
         this.box.add_child(this._note);
-        this.items = [];
-    }
-
-    open(animate) {
-        this._matchTheme();
-        super.open(animate);
-    }
-
-    _matchTheme() {
-        const node = this._themeProbe.get_theme_node();
-        const css = c => `rgba(${c.red}, ${c.green}, ${c.blue}, ${(c.alpha / 255).toFixed(3)})`;
-        const radius = node.get_border_radius(St.Corner.TOPLEFT);
-        const border = node.get_border_width(St.Side.TOP);
-        this.actor.set_style(`-arrow-background-color: ${css(node.get_background_color())}; ` +
-            `-arrow-border-color: ${css(node.get_border_color(St.Side.TOP))}; -arrow-border-width: ${border}px; ` +
-            `-arrow-border-radius: ${radius}px;`);
-        this.box.set_style('background-color: transparent; border-color: transparent; box-shadow: none;');
-    }
-
-    // GNOME opens a menu only if it has menu items; the stack's are its own (header, grid, note).
-    isEmpty() {
-        return false;
     }
 
     /** Lists the folder again (it may have changed since last time). */
@@ -281,8 +234,7 @@ export class FolderStack extends PopupMenu.PopupMenu {
         this._cancellable?.cancel();
         const cancellable = this._cancellable = new Gio.Cancellable();
         this._title.text = this._icon.labelText;
-        this._grid.destroy_all_children();
-        this.items = [];
+        this.clear();
         this._note.hide();
         this.loaded = false;
         let entries;
@@ -305,36 +257,8 @@ export class FolderStack extends PopupMenu.PopupMenu {
             this._note.text = `Showing the first ${MAX_ITEMS}: Open in Files for all of it.`;
             this._note.show();
         }
-        const shown = Math.max(1, this._icon.dock.settings.get_int('folder-items'));
-        // As few rows as rows of up to five allow, each as wide as needed: 10 is 2 rows of 5, 6 is 2 of 3.
-        const columns = Math.ceil(shown / Math.ceil(shown / COLUMNS));
-        let row = null;
-        entries.forEach(({info, file}, i) => {
-            if (i % columns === 0) {
-                row = new St.BoxLayout({style_class: 'dockster-stack-row'});
-                this._grid.add_child(row);
-            }
-            const item = this._item(info, file);
-            row.add_child(item);
-            this.items.push(item);
-        });
-        this.columns = columns;
-        this.rowsShown = Math.ceil(shown / columns);
-        this._fitHeight();
+        this.fill(entries.map(({info, file}) => this._item(info, file)));
         this.loaded = true;
-    }
-
-    /** Tall enough for `folder-items` of them (whole rows); the rest a scroll away. */
-    _fitHeight() {
-        const rows = this._grid.get_children();
-        if (!rows.length) {
-            this.scroll.set_height(-1);
-            return;
-        }
-        const [, rowHeight] = rows[0].get_preferred_height(-1);
-        const spacing = this._grid.get_theme_node().get_length('spacing');
-        const n = Math.min(this.rowsShown, rows.length);
-        this.scroll.set_height(Math.ceil(n * rowHeight + (n - 1) * spacing));
     }
 
     _item(info, file) {
@@ -349,9 +273,7 @@ export class FolderStack extends PopupMenu.PopupMenu {
             icon_size: ITEM_ICON,
             x_align: Clutter.ActorAlign.CENTER,
         });
-        const label = new St.Label({text: info.get_display_name(), style_class: 'dockster-stack-label',
-            x_align: Clutter.ActorAlign.CENTER});
-        label.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
+        const label = itemLabel(info.get_display_name());
         box.add_child(icon);
         box.add_child(label);
         item.set_child(box);

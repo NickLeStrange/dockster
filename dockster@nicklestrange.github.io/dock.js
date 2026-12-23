@@ -6,7 +6,8 @@
 // Right-click an empty part of it for its own menu (menu.js, DockMenu).
 //
 // Contents: pinned apps (GNOME favourites, shared with the app grid), then running apps that aren't pinned, then
-// the "Show Apps" button. Drag an app from the app grid onto the dock to pin it; drag pinned icons to reorder.
+// the "Show Apps" button. Drag an app from the app grid onto the dock to pin it; drag pinned icons to reorder; drop one
+// on another to put them in a folder (appGroups.js). dragPreview.js shows where it will go.
 //
 // Taskbar: while a window on the primary monitor's current workspace is maximised, the dock stretches from edge to edge
 // of its side, flush with it and with square corners, icons centred (a setting turns this off); it goes back when no
@@ -27,11 +28,14 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {DockAppIcon, ShowAppsButton} from './appIcon.js';
+import {AppGroupIcon} from './appGroups.js';
 import {DockFolderIcon} from './folders.js';
 import {AutoHide} from './autohide.js';
 import {DockBackdrop} from './backdrop.js';
+import {DragPreview} from './dragPreview.js';
 import {DockMenu} from './menu.js';
 import {MinimizeEffects} from './minimize.js';
+import * as Pinned from './pinned.js';
 import {PreviewController} from './previews.js';
 import {DockSeparator} from './separator.js';
 import {IconZoom} from './zoom.js';
@@ -51,7 +55,7 @@ class Dockster extends St.BoxLayout {
             reactive: true,
             track_hover: true,
         });
-        this._delegate = this; // drop target for DND
+        this._delegate = this.dropDelegate; // drop target for DND
         this.extension = extension;
         this.settings = extension.getSettings();
         this.menuManager = new PopupMenu.PopupMenuManager(this);
@@ -60,6 +64,8 @@ class Dockster extends St.BoxLayout {
         this._favorites = AppFavorites.getAppFavorites();
         this._icons = new Map(); // app id -> DockAppIcon
         this._folderIcons = new Map(); // folder URI -> DockFolderIcon
+        this._groupIcons = new Map(); // key (pinned.js) -> AppGroupIcon
+        this._dragPreview = new DragPreview(this);
 
         this._showApps = new ShowAppsButton(this);
         // Taskbar: spacers either side keep the icons centred when the dock is stretched.
@@ -114,7 +120,10 @@ class Dockster extends St.BoxLayout {
         this.settings.connectObject('changed', (_s, key) => this._onSettingChanged(key), this);
         Main.overview.connectObject(
             'showing', () => this._syncOverviewDash(),
-            'hidden', () => this._syncOverviewDash(), this);
+            'hidden', () => this._syncOverviewDash(),
+            // Drags from the app grid.
+            'item-drag-end', () => this.dragEnded(),
+            'item-drag-cancelled', () => this.dragEnded(), this);
         DND.addDragMonitor(this._dragMonitor = {dragMotion: this._onDragMotion.bind(this)});
 
         this.redisplay();
@@ -155,8 +164,60 @@ class Dockster extends St.BoxLayout {
         return [...this._icons.values()];
     }
 
+    /** The app's icon, or that of the folder it is in. */
     iconFor(appId) {
-        return this._icons.get(appId) ?? null;
+        return this._icons.get(appId) ?? this.groupWith(appId);
+    }
+
+    get showApps() {
+        return this._showApps;
+    }
+
+    get showAppsFirst() {
+        return this.settings.get_boolean('show-apps-first');
+    }
+
+    // ---- Pinned apps and app folders (pinned.js) ----
+
+    get groupIcons() {
+        return [...this._groupIcons.values()];
+    }
+
+    /** The icon of the app folder this app is in, or null. */
+    groupWith(appId) {
+        return this.groupIcons.find(i => i.group.apps.includes(appId)) ?? null;
+    }
+
+    /** The pinned icons, apps and app folders, in order. */
+    get pinnedIcons() {
+        return this.pinned.map(({key}) => this._groupIcons.get(key) ?? this._icons.get(key)).filter(Boolean);
+    }
+
+    /** What is pinned, as pinned.js has it: also apps that aren't installed at the moment. */
+    get pinned() {
+        const groups = this.settings.get_value('app-groups').deepUnpack().map(([id, name, apps]) => ({id, name, apps}));
+        return Pinned.toEntries(global.settings.get_strv('favorite-apps'), groups);
+    }
+
+    set pinned(entries) {
+        const {favourites, groups} = Pinned.fromEntries(entries);
+        this.settings.set_value('app-groups', new GLib.Variant('a(ssas)', groups.map(g => [g.id, g.name, g.apps])));
+        global.settings.set_strv('favorite-apps', favourites);
+    }
+
+    renameGroup(key, name) {
+        this.pinned = Pinned.rename(this.pinned, key, name);
+    }
+
+    separateGroup(key) {
+        this.pinned = Pinned.separate(this.pinned, key);
+    }
+
+    /** Takes an app out of its folder, to just after it. */
+    takeOut(appId) {
+        const entries = this.pinned;
+        const at = entries.findIndex(e => e.group?.apps.includes(appId));
+        this.pinned = Pinned.placeApp(entries, appId, entries[at + 1]?.key ?? null);
     }
 
     // ---- Pinned folders ----
@@ -286,6 +347,8 @@ class Dockster extends St.BoxLayout {
         } else if (key === 'show-running' || key === 'folders' || key === 'show-apps-first' ||
             key === 'separators') {
             this.redisplay();
+        } else if (key === 'app-groups') {
+            this.queueRedisplay(); // the favourites may be about to change with it
         } else if (key === 'show-apps-image') {
             this._showApps.setIconSize(this.iconSize);
         } else if (key === 'separator-style') {
@@ -306,7 +369,8 @@ class Dockster extends St.BoxLayout {
     }
 
     _resizeIcons() {
-        for (const icon of [...this._icons.values(), ...this._folderIcons.values(), this._showApps])
+        for (const icon of [...this._icons.values(), ...this._groupIcons.values(), ...this._folderIcons.values(),
+            this._showApps])
             icon.setIconSize(this.iconSize);
         this._queueReposition();
     }
@@ -504,28 +568,52 @@ class Dockster extends St.BoxLayout {
         return {favorites, running};
     }
 
+    _removeIcon(icon) {
+        this.previews.forget(icon);
+        icon.destroy();
+    }
+
     redisplay() {
         const {favorites, running} = this._wantedApps();
-        const wanted = [...favorites, ...running];
+        const installed = new Map(favorites.map(a => [a.get_id(), a]));
+        // [entry, its apps]: one app, or those in a folder.
+        const appsOf = ({app, group}) => (group?.apps ?? [app]).map(id => installed.get(id)).filter(Boolean);
+        const pinned = this.pinned.map(entry => [entry, appsOf(entry)]).filter(([, apps]) => apps.length);
+        const wanted = [...pinned.filter(([{group}]) => !group).map(([, [app]]) => app), ...running];
         const wantedById = new Map(wanted.map(a => [a.get_id(), a]));
 
         for (const [id, icon] of this._icons) {
             const app = wantedById.get(id);
             if (!app) {
                 this._icons.delete(id);
-                icon.destroy();
+                this._removeIcon(icon);
             } else if (app !== icon.app) {
                 // The same id on a new object: GNOME does that with windows that have no launcher ("window:1"), and the
                 // old object has no windows any more.
                 icon.setApp(app);
             }
         }
+        const groupKeys = new Set(pinned.map(([{key}]) => key));
+        for (const [key, icon] of this._groupIcons) {
+            if (!groupKeys.has(key)) {
+                this._groupIcons.delete(key);
+                this._removeIcon(icon);
+            }
+        }
+        const groupIcon = (entry, apps) => {
+            const icon = this._groupIcons.get(entry.key);
+            if (icon)
+                icon.update(entry, apps);
+            else
+                this._groupIcons.set(entry.key, new AppGroupIcon(this, entry, apps));
+            return this._groupIcons.get(entry.key);
+        };
         // Pinned folders, as the settings list them (once each).
         const folders = [...new Set(this.settings.get_strv('folders'))];
         for (const [uri, icon] of this._folderIcons) {
             if (!folders.includes(uri)) {
                 this._folderIcons.delete(uri);
-                icon.destroy();
+                this._removeIcon(icon);
             }
         }
         const folderIcon = uri => {
@@ -546,8 +634,10 @@ class Dockster extends St.BoxLayout {
             return icon;
         };
         const separators = this.settings.get_boolean('separators');
-        const showAppsFirst = this.settings.get_boolean('show-apps-first');
-        const children = [this._spacers[0], ...(showAppsFirst ? [this._showApps] : []), ...favorites.map(iconFor), ...(separators && running.length ? [this._separator] : []),
+        const {showAppsFirst} = this;
+        const children = [this._spacers[0], ...(showAppsFirst ? [this._showApps] : []), 
+            ...pinned.map(([entry, apps]) => entry.group ? groupIcon(entry, apps) : iconFor(apps[0])),
+            ...(separators && running.length ? [this._separator] : []),
             ...running.map(iconFor), ...(separators && folders.length ? [this._folderSeparator] : []), ...folders.map(folderIcon),
             ...(showAppsFirst ? [] : [this._showApps]), this._spacers[1]];
         // Only touch the actor tree when the order changed (removing an icon would close its open menu).
@@ -566,7 +656,9 @@ class Dockster extends St.BoxLayout {
         }
         for (const icon of children)
             icon.setZoomPivot?.(...zoomPivot(this.position));
-        if (this.zoom.strength > 0)
+        if (this._dragPreview.active)
+            this._dragPreview.refresh();
+        else if (this.zoom.strength > 0)
             this.zoom.wake();
         else
             this.zoom.reset();
@@ -575,7 +667,7 @@ class Dockster extends St.BoxLayout {
     }
 
     _syncFocus() {
-        for (const icon of this._icons.values())
+        for (const icon of [...this._icons.values(), ...this._groupIcons.values()])
             icon.sync();
         this.autohide?.queueCheck();
     }
@@ -587,7 +679,7 @@ class Dockster extends St.BoxLayout {
 
     /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use. */
     get busy() {
-        return Boolean(this.menuManager.activeMenu) || this.previews.isOpen || this._dragging;
+        return Boolean(this.menuManager.activeMenu) || this.previews.isOpen || this.dragging;
     }
 
     // ---- Overview: our dock replaces GNOME's dash there ----
@@ -624,69 +716,138 @@ class Dockster extends St.BoxLayout {
         this._overviewDash = null;
     }
 
-    // ---- Drag and drop: pin from the app grid, reorder pinned icons ----
+    // ---- Drag and drop: pin from the app grid, reorder pinned icons, put apps together ----
 
-    _onDragMotion(dragEvent) {
-        const app = dragEvent.source?.app;
-        if (app && !this._dragging) {
+    get dragging() {
+        return Boolean(this._dragging);
+    }
+
+    get dragPreview() {
+        return this._dragPreview;
+    }
+
+    /** Lets an icon (on the dock, or in an app folder) be dragged. It is its own DND delegate, with its app or group. */
+    makeDraggable(icon, begun = () => {}) {
+        const draggable = DND.makeDraggable(icon, {timeoutThreshold: 200});
+        draggable.connect('drag-begin', () => {
+            this.previews.close();
+            this._dragging = true;
+            begun();
+        });
+        draggable.connect('drag-end', () => this.dragEnded());
+        draggable.connect('drag-cancelled', () => this.dragEnded());
+    }
+
+    /** What takes drops, for GNOME: the dock, and its background where that reaches past it. */
+    get dropDelegate() {
+        this._dropDelegate ??= {
+            // (both are at the same place, so x and y are the dock's either way)
+            handleDragOver: (source, _actor, x, y) => this._dragOver(source, x, y),
+            acceptDrop: (source, _actor, x, y) => this._drop(source, x, y),
+        };
+        return this._dropDelegate;
+    }
+
+    _takes(source) {
+        return Boolean(source?.group || source?.app && !source.app.is_window_backed?.());
+    }
+
+    /** Whether dropping it would pin an app that isn't. */
+    wouldPin(source) {
+        return Boolean(source.app) && !this._favorites.isFavorite(source.app.get_id());
+    }
+
+    /** Whether the app dragged can go together with what this icon is: an app, or an app folder. */
+    canCombine(source, icon) {
+        if (!source.app)
+            return false; // a folder doesn't go into another
+        return icon instanceof AppGroupIcon ||
+            icon instanceof DockAppIcon && !icon.app.is_window_backed() && icon.key !== source.app.get_id();
+    }
+
+    /** What dropping it between two icons does, where that isn't plain to see. */
+    describePlacing(source) {
+        if (this.wouldPin(source))
+            return 'Pin to the dock';
+        const group = source.app && this.groupWith(source.app.get_id());
+        return group ? `Take out of “${group.group.name}”` : null;
+    }
+
+    describeCombining(source, icon) {
+        const name = source.app.get_name();
+        return icon.group ? `Put ${name} in “${icon.group.name}”` : `New folder with ${icon.app.get_name()} and ${name}`;
+    }
+
+    _onDragMotion({source, targetActor}) {
+        if (this._takes(source) && !this._dragging) {
             this._dragging = true;
             this.autohide.queueCheck();
         }
+        if (!this.contains(targetActor) && !this._backdrop?.contains(targetActor))
+            this._dragPreview.leave();
         return DND.DragMotionResult.CONTINUE;
     }
 
     dragEnded() {
         this._dragging = false;
+        if (!this._dropId)
+            this._dragPreview.end();
         this.autohide.queueCheck();
     }
 
-    /** Favourites index for a drop at stage point (x, y). */
-    _dropIndex(x, y) {
-        const favCount = this._favorites.getFavorites().length;
-        const icons = this.get_children().filter(c => c instanceof DockAppIcon).slice(0, favCount);
-        for (let i = 0; i < icons.length; i++) {
-            const [ix, iy] = icons[i].get_transformed_position();
-            const [w, h] = icons[i].get_transformed_size();
-            const mid = this.vertical ? iy + h / 2 : ix + w / 2;
-            if ((this.vertical ? y : x) < mid)
-                return i;
-        }
-        return icons.length;
-    }
-
-    handleDragOver(source, _actor, _x, _y, _time) {
-        if (!source?.app || source.app.is_window_backed?.())
+    _dragOver(source, x, y) {
+        if (!this._takes(source))
             return DND.DragMotionResult.NO_DROP;
-        return this._favorites.isFavorite(source.app.get_id())
-            ? DND.DragMotionResult.MOVE_DROP : DND.DragMotionResult.COPY_DROP;
+        this._dragPreview.motion(source, this.vertical ? y : x);
+        return this.wouldPin(source) ? DND.DragMotionResult.COPY_DROP : DND.DragMotionResult.MOVE_DROP;
     }
 
-    acceptDrop(source, _actor, _x, _y, _time) {
-        const app = source?.app;
-        if (!app || app.is_window_backed?.())
+    _drop(source, x, y) {
+        if (!this._takes(source))
             return false;
-        const [x, y] = global.get_pointer();
-        const id = app.get_id();
-        let pos = this._dropIndex(x, y);
-        const favIds = this._favorites.getFavorites().map(a => a.get_id());
-        const current = favIds.indexOf(id);
-        // Defer: changing favourites rebuilds the dock, which must not happen mid-drop.
+        this._dragOver(source, x, y); // it may have moved since
+        const {target} = this._dragPreview;
+        const [group, app] = [source.group && source.key, source.app];
+        // Defer: changing what is pinned rebuilds the dock, which must not happen mid-drop.
         if (this._dropId)
             GLib.source_remove(this._dropId);
         this._dropId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._dropId = 0;
-            if (current === -1) {
-                this._favorites.addFavoriteAtPos(id, pos);
-            } else {
-                if (pos > current)
-                    pos -= 1;
-                if (pos !== current)
-                    this._favorites.moveFavoriteToPos(id, pos);
+            const made = target ? this._put(group, app, target) : null;
+            this._dragPreview.end({animate: false});
+            this.redisplay();
+            // A new folder opens for its name.
+            const folder = this._groupIcons.get(made);
+            if (folder) {
+                this._reposition();
+                folder.get_allocation_box(); // lays it out, so there is a place for the stack to point at
+                folder.toggleStack({naming: true});
             }
             return GLib.SOURCE_REMOVE;
         });
         this.dragEnded();
         return true;
+    }
+
+    /** What was dropped goes where the preview showed it. Returns the key of the folder made with it, if one was. */
+    _put(group, app, {onto, before}) {
+        const entries = this.pinned;
+        if (group) {
+            this.pinned = Pinned.placeGroup(entries, group, before);
+            return null;
+        }
+        const id = app.get_id();
+        if (!onto) {
+            this.pinned = Pinned.placeApp(entries, id, before);
+            return null;
+        }
+        const other = this._icons.get(onto)?.app;
+        const made = {
+            id: GLib.uuid_string_random(),
+            name: Pinned.nameFor(...[app, other].map(a => a?.get_app_info()?.get_categories())),
+        };
+        this.pinned = Pinned.combine(entries, id, onto, made);
+        return Pinned.groupKey(made.id);
     }
 
     // Idempotent: runs from destroy() and again from the 'destroy' signal (or only from the signal at shutdown).
@@ -699,6 +860,7 @@ class Dockster extends St.BoxLayout {
         this.autohide?.stop();
         this.previews.destroy();
         this.zoom?.destroy();
+        this._dragPreview.end();
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         this._taskbar.remove_transition('value');
         if (this._repositionId)
@@ -730,11 +892,12 @@ class Dockster extends St.BoxLayout {
         this._backdrop?.destroy();
         this._backdrop = null;
         // Each with its menu; and the separators, which may not be on the dock.
-        for (const child of [...this._icons.values(), ...this._folderIcons.values(), this._showApps, this._separator,
-            this._folderSeparator])
+        for (const child of [...this._icons.values(), ...this._groupIcons.values(), ...this._folderIcons.values(),
+            this._showApps, this._separator, this._folderSeparator])
             child.destroy();
         this._icons.clear();
         this._folderIcons.clear();
+        this._groupIcons.clear();
         super.destroy();
     }
 });

@@ -24,6 +24,7 @@ export const DockBackdrop = GObject.registerClass({
     _init(dock, {blurrable}) {
         super._init({name: blurrable ? BLUR_NAME : PLAIN_NAME, reactive: false});
         this._dock = dock;
+        this._delegate = dock.dropDelegate; // where it reaches past the dock, icons can be dropped too
         this._spread = [0, 0];
         this._style = null;
         this.bgActor = new St.Widget({name: 'docksterBackground', style_class: 'dockster-background'});

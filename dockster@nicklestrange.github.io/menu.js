@@ -23,8 +23,9 @@ import {commonFolders} from './folders.js';
 import * as Uninstall from './uninstall.js';
 
 export class AppMenu extends PopupMenu.PopupMenu {
-    constructor(icon) {
-        super(icon, 0.5, icon.dock.side);
+    /** icon: an app's on the dock, or in an app folder (then source is what the menu points at) */
+    constructor(icon, source = icon) {
+        super(source, 0.5, icon.dock.side);
         this._icon = icon;
         this.actor.add_style_class_name('app-menu');
         Main.uiGroup.add_child(this.actor);
@@ -110,6 +111,8 @@ function pinProvider(ctx) {
         return;
     const favorites = AppFavorites.getAppFavorites();
     const id = app.get_id();
+    if (ctx.dock.groupWith(id))
+        ctx.addAction('Take Out of Folder', () => ctx.dock.takeOut(id));
     if (favorites.isFavorite(id))
         ctx.addAction('Unpin from Dock', () => favorites.removeFavorite(id));
     else

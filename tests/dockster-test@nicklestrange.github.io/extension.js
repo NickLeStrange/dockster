@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
-// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, clicks (many of them), or
-// scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, clicks (many of them),
+// or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -671,6 +671,212 @@ export default class DocksterTest extends Extension {
         await sleep(500);
     }
 
+    // Dragging with a real mouse: reordering, app folders, and what the dock shows meanwhile.
+    async _dragChecks(dock, win) {
+        win.minimize();
+        const s = dock.settings;
+        s.set_string('hide-mode', 'fixed');
+        // Without folders in the app grid: GNOME logs an error of its own when the last app of one has been pinned and the
+        // favourites change again.
+        new Gio.Settings({schema_id: 'org.gnome.desktop.app-folders'}).set_strv('folder-children', []);
+        const apps = Shell.AppSystem.get_default().get_installed().filter(a => a.should_show()).map(a => a.get_id()).slice(0, 7);
+        const [a, b, c, d, e, f, unpinned] = apps;
+        const pins = ids => global.settings.set_strv('favorite-apps', ids);
+        pins([a, b, c, d, e, f]);
+        await sleep(800);
+        const mouse = global.stage.get_context().get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        let at = [800, 400];
+        const move = async (x, y, steps = 12) => {
+            const [x0, y0] = at;
+            for (let i = 1; i <= steps; i++) {
+                mouse.notify_absolute_motion(GLib.get_monotonic_time(), x0 + (x - x0) * i / steps, y0 + (y - y0) * i / steps);
+                await sleep(16);
+            }
+            at = [x, y];
+        };
+        const button = async state => {
+            mouse.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState[state]);
+            await sleep(80);
+        };
+        // A point on an actor, part of the way along the dock (0..1), where it is laid out and shifted to.
+        const point = (actor, part = 0.5) => {
+            const [x, y] = actor.get_transformed_position();
+            const [w, h] = actor.get_transformed_size();
+            return dock.vertical ? [x + w / 2, y + h * part] : [x + w * part, y + h / 2];
+        };
+        const pick = async actor => {
+            await move(...point(actor));
+            await sleep(250); // (the zoom)
+            await move(...point(actor), 3);
+            await button('PRESSED');
+            await move(at[0] + (dock.vertical ? 25 : 0), at[1] - (dock.vertical ? 0 : 25), 6);
+        };
+        const drop = async () => {
+            await button('RELEASED');
+            await sleep(700);
+        };
+        const order = () => dock.pinned.map(x => x.group ? `[${x.group.apps.map(i => apps.indexOf(i)).join('')}]` : apps.indexOf(x.app)).join('');
+        const settled = () => !dock.dragging && !dock.dragPreview.active && dock.zoomItems.every(i => Math.abs(i.translation_x) < 0.01 &&
+            Math.abs(i.translation_y) < 0.01 && i.scale_x === 1 && (i.child?.opacity ?? 255) === 255) && !dock.backdrop.boxActor.get_n_children();
+        const icon = id => dock.iconFor(id);
+        const preview = dock.dragPreview;
+
+        // Along the dock and back, slowly: what is shown must not go back and forth.
+        await pick(icon(a));
+        const seen = [];
+        const note = () => {
+            const now = JSON.stringify(preview.target);
+            if (now !== seen.at(-1))
+                seen.push(now);
+        };
+        const watch = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 8, () => (note(), GLib.SOURCE_CONTINUE));
+        const [endX, endY] = point(icon(f));
+        await move(endX, endY, 160);
+        GLib.source_remove(watch);
+        this._check('dragged along the dock, each place is shown once, in order: no flicker', new Set(seen).size === seen.length &&
+            seen.length >= 9, seen.join(' '));
+        await move(...point(icon(c), 0.9), 40);
+        await sleep(300);
+        const [cx] = point(icon(c)), [dx] = point(icon(d));
+        const gap = dx - cx, step = icon(c).width + 4;
+        const frame = preview._frame;
+        const [fx] = frame.get_transformed_position();
+        this._check('between two icons they make room, with a frame where it will go', preview.target?.before === d &&
+            Math.abs(gap - 2 * step) < 1 && frame.opacity === 255 && Math.abs(fx + frame.width / 2 - (cx + dx) / 2) < 1.5,
+            `${JSON.stringify(preview.target)}, gap ${gap} of ${2 * step}, frame at ${fx}`);
+        await this._shot('drag-between');
+        await drop();
+        this._check('dropped there, that is where it is', order() === '120345' && settled(), `${order()}, settled ${settled()}`);
+
+        // Let go away from the dock: nothing changes.
+        await pick(icon(b));
+        await move(...point(icon(d)), 10);
+        await move(800, 400);
+        const away = preview.target;
+        await drop();
+        this._check('let go away from the dock, everything stays', away === null && order() === '120345' && settled(),
+            `${JSON.stringify(away)}, ${order()}, settled ${settled()}`);
+
+        // Onto another: a folder, which asks for its name.
+        await pick(icon(e));
+        await move(...point(icon(c)), 30);
+        await sleep(300);
+        const onto = {target: preview.target?.onto, text: preview.text, marked: icon(c).has_style_class_name('dockster-drop-onto'),
+            size: icon(c).scale_x, frame: preview._frame?.opacity ?? 0};
+        await this._shot('drag-onto');
+        this._check('onto an icon, that one is marked and a label says what happens', onto.target === c && onto.marked &&
+            onto.size > 1.1 && !onto.frame && /^New folder with /.test(onto.text), JSON.stringify(onto));
+        await drop();
+        const group = dock.groupIcons[0];
+        const naming = group?.stack?.isOpen && global.stage.get_key_focus() === group.stack.name.clutter_text;
+        await this._shot('drag-named');
+        this._check('dropped there, they are in a folder, open for its name', order() === '1[24]035' && naming && settled(),
+            `${order()}, open ${group?.stack?.isOpen}, naming ${naming}`);
+        group.stack.name.text = 'My Things';
+        group.stack.name.clutter_text.activate();
+        await sleep(500);
+        this._check('the name is kept', !group.stack.isOpen && group.labelText === 'My Things' && dock.pinned[1].group.name === 'My Things',
+            group.labelText);
+
+        // More apps into it, up to all of them; clicked, it fans out.
+        for (const id of [f, a, d]) {
+            await pick(icon(id));
+            await move(...point(group), 30);
+            await sleep(200);
+            onto.text = preview.text;
+            await drop();
+        }
+        this._check('more apps go into the folder', order() === '1[24503]' && /^Put .* in “My Things”$/.test(onto.text) &&
+            dock.groupIcons.length === 1, `${order()}, ${onto.text}`);
+        await move(...point(group));
+        await button('PRESSED');
+        await button('RELEASED');
+        await sleep(500);
+        const {stack} = group;
+        const [, sy] = stack.actor.get_transformed_position();
+        await this._shot('group-stack');
+        this._check('a click fans its apps out above it, with their names', stack.isOpen && stack.items.length === 5 &&
+            sy + stack.actor.height <= dock.y + 12 && stack.scroll.height >= stack.items[0].height && stack.items[0].height > 70,
+            `open ${stack.isOpen}, ${stack.items.length} apps, ${stack.scroll.height} high, an app ${stack.items[0].height}`);
+        const launched = [];
+        const first = stack.items[0];
+        first.app.activate = () => launched.push(first.app.get_id());
+        await move(...point(first));
+        await button('PRESSED');
+        await button('RELEASED');
+        await sleep(400);
+        delete first.app.activate;
+        this._check('a click on one starts it', launched.join() === c && !stack.isOpen, launched.join());
+
+        // Out of it again, dragged from the stack onto the dock.
+        group.toggleStack();
+        await sleep(500);
+        await pick(stack.items[1]);
+        const closed = !stack.isOpen;
+        await move(...point(icon(b), 0.1), 30);
+        await sleep(300);
+        await move(...point(icon(b), 0.1)); // it has moved aside meanwhile
+        await sleep(300);
+        const out = {...preview.target, text: preview.text};
+        await this._shot('drag-out');
+        await drop();
+        this._check('dragged out of the folder, an app is on the dock again', closed && order() === '41[2503]' && settled() &&
+            out.text === 'Take out of “My Things”', `${order()}, ${JSON.stringify(out)}, closed ${closed}, settled ${settled()}`);
+
+        // The folder itself moves; it doesn't go into an app.
+        await pick(group);
+        await move(...point(icon(e), 0.3), 30);
+        await sleep(200);
+        const moved = preview.target;
+        await drop();
+        this._check('a folder is dragged like an app, and never into one', moved?.before === e && order() === '[2503]41', order());
+
+        // An app that isn't pinned (as from the app grid), and a dock on a side.
+        const grid = dock.dragPreview;
+        s.set_string('position', 'left');
+        await sleep(900);
+        const source = {app: Shell.AppSystem.get_default().lookup_app(unpinned),
+            getDragActor: () => Shell.AppSystem.get_default().lookup_app(unpinned).create_icon_texture(48)};
+        const [, sideY] = point(icon(b), 0.1);
+        dock._delegate.handleDragOver(source, null, 20, sideY - dock.y);
+        await sleep(400);
+        const pin = {...grid.target, text: grid.text};
+        await this._shot('drag-side');
+        dock._delegate.acceptDrop(source, null, 20, sideY - dock.y + 1);
+        await sleep(600);
+        this._check('an app from the app grid is pinned where shown, on a side too', pin.before === b && pin.text === 'Pin to the dock' &&
+            order() === '[2503]461' && settled(), `${JSON.stringify(pin)}, ${order()}, settled ${settled()}`);
+        s.reset('position');
+        await sleep(600);
+
+        // Renamed in the settings window; an app's own menu takes it out; windows minimise into the folder.
+        s.set_value('app-groups', new GLib.Variant('a(ssas)', s.get_value('app-groups').deepUnpack().map(([id, , ids]) => [id, 'Tools', ids])));
+        await sleep(400);
+        group.toggleStack();
+        await sleep(400);
+        const shownName = group.stack.name.text;
+        const menu = group.openAppMenu(group.stack.items[1]);
+        await sleep(400);
+        const takeOut = menu._getMenuItems().flatMap(i => i instanceof PopupMenu.PopupMenuSection ? i._getMenuItems() : [i])
+            .find(i => i.label?.text === 'Take Out of Folder');
+        const alone = menu.isOpen && !group.stack.isOpen;
+        takeOut?.activate(null);
+        await sleep(500);
+        this._check('renamed in the settings; an app is taken out with its menu', group.labelText === 'Tools' && shownName === 'Tools' &&
+            alone && order() === '[203]5461' && dock.iconFor(c) === group, `${group.labelText}, ${shownName}, ${alone}, ${order()}`);
+        dock.pinned = [...dock.pinned.filter(x => x.app !== f && !x.group), {...dock.pinned[0],
+            group: {...dock.pinned[0].group, apps: [c, f, a, d]}}].sort((x, y) => Boolean(y.group) - Boolean(x.group));
+        await sleep(400);
+
+        // Its menu takes it apart; and its apps are ordinary favourites all along.
+        const favourites = global.settings.get_strv('favorite-apps').map(i => apps.indexOf(i)).join('');
+        dock.separateGroup(group.key);
+        await sleep(400);
+        this._check('separated, the apps are on the dock by themselves; GNOME had them as favourites all along',
+            favourites === '2503461' && order() === '2503461' && !dock.groupIcons.length, `${favourites}, ${order()}`);
+    }
+
     // The user's own apps in the dock's menu, Show Apps' menu, and Uninstall only where it works.
     async _menuChecks(dock, win) {
         const s = dock.settings;
@@ -1125,6 +1331,8 @@ export default class DocksterTest extends Extension {
             .find(w => w.get_title() === 'Dockster Test'), 20000);
         if (PART === 'effects') {
             await this._effectChecks(dock, win);
+        } else if (PART === 'drag') {
+            await this._dragChecks(dock, win);
         } else if (PART === 'scales') {
             await this._scaleChecks(dock, win, (GLib.getenv('DOCKSTER_TEST_SCALES') ?? '1,1.25').split(',').map(Number));
         } else {

@@ -17,7 +17,7 @@ TITLES = {
     "effect-speed": "Animation speed", "effect-scale": "Animation scale", "click-minimizes": "Click to minimise",
     "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
     "hover-delay": "Hover delay", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
-    "resource-manager": "Resource manager", "menu-apps": "Add App…", "corner-roundness": "Rounded corners",
+    "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
     "show-labels": "Names on hover",
 }

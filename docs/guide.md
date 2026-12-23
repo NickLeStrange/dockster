@@ -6,7 +6,7 @@ The bar of apps at the bottom of the screen: your pinned apps, whatever is runni
 ![The dock, with the icon under the pointer zoomed](images/dock-zoom.png)
 
 **Contents:** [Opening its settings](#opening-the-docks-settings) · [Using it](#using-it) · [Settings](#settings) ·
-[Folders](#folders-on-the-dock) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
+[App folders](#app-folders) · [Folders](#folders-on-the-dock) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
 [Minimise effects](#minimise-effects) · [Transparency and blur](#transparency-and-blur) · [Good to know](#good-to-know)
 
 ## Opening the dock's settings
@@ -28,8 +28,9 @@ Changes apply at once.
 | Rest the pointer on anything else | Its name |
 | Right-click an app | Its menu (below) |
 | Right-click an empty part of the dock | The dock's own menu (below) |
-| Drag an app from the app grid onto the dock | It's pinned there |
-| Drag a pinned icon | Changes the order |
+| Drag an app from the app grid onto the dock | It's pinned where the gap opens |
+| Drag a pinned icon between two others | Changes the order |
+| Drag an app onto the middle of another | Puts both in an [app folder](#app-folders) |
 | Click **Show Apps** (the grid of dots) | All your apps |
 | Right-click **Show Apps** | Lock, log out, suspend, restart or shut down the PC |
 
@@ -108,16 +109,23 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
 | Hover delay | **0.35 seconds** (0–2) | How long to rest on an icon before its preview or name appears |
 
-### Folders
-![The Folders section](images/dock-settings-6.png)
+### App folders
+![The App folders section](images/dock-settings-6.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Items shown before scrolling | **10** (1–60) | How many files a folder shows at once, in rows of up to five |
+| App folders | any you've made | Each [app folder](#app-folders) on the dock is listed here. Type a new name and press the tick, or remove the folder with the button beside it; its apps stay on the dock |
+
+### Folders
+![The Folders section](images/dock-settings-7.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Items shown before scrolling | **10** (1–60) | How many files or apps a folder shows at once, in rows of up to five |
 | Add Folder… | any folder | Pins it to the dock. Each pinned folder is listed here, with a button to remove it |
 
 ### Dock menu
-![The Dock menu section](images/dock-settings-7.png)
+![The Dock menu section](images/dock-settings-8.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -125,6 +133,31 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Add App… | any apps, up to five | Puts them in the dock's own menu, for opening them from there. Each is listed here, with a button to remove it |
 
 ![Choosing the resource manager](images/dock-resource-manager.png)
+
+## App folders
+Several apps can share one icon on the dock.
+
+![An app being dragged onto another](images/dock-drag-onto.png)
+
+- **Make one:** drag an app onto the middle of another. That one swells and gets a coloured frame, and a label says what
+  will happen. Let go, and the folder opens so you can type its name.
+- **Add more:** drag them onto the folder. There's no limit; past the first rows, scroll for the rest.
+- **Use it:** click the folder and its apps fan out above it. They work as on the dock: click, middle-click for a new
+  window, right-click for the menu.
+- **Rename it:** click its name at the top, or right-click the folder → **Rename…**
+- **Take an app out:** drag it from the open folder onto the dock, or right-click it → **Take Out of Folder**. A folder
+  with one app left turns back into that app.
+- **Take it apart:** right-click the folder → **Separate the Apps**.
+
+![An open app folder](images/dock-app-folder.png)
+
+**While you drag** anything on the dock, the icons move apart to show where it will go, with a frame in the gap. Let go
+away from the dock and nothing changes.
+
+![An icon being moved between two others](images/dock-drag-between.png)
+
+The dots under a folder are the open windows of all its apps, and windows minimise into it. If you turn Dockster off,
+its apps are still among GNOME's favourites.
 
 ## Folders on the dock
 Click a pinned folder and what's in it fans out above it: folders first, then files by name. Click one to open it,

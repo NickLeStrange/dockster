@@ -104,6 +104,11 @@
       <summary>Resource manager in the dock's menu</summary>
       <description>Desktop file id of the app that right-clicking an empty part of the dock offers for watching the system's resources.</description>
     </key>
+    <key name="app-groups" type="a(ssas)">
+      <default>[]</default>
+      <summary>App folders on the dock</summary>
+      <description>Each folder's id, name and apps (desktop file ids). The apps are GNOME favourites too, and the folder is where the first of them is (pinned.js).</description>
+    </key>
     <key name="menu-apps" type="as">
       <default>[]</default>
       <summary>The user's own apps in the dock's menu</summary>

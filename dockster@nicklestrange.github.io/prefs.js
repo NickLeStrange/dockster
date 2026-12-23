@@ -331,7 +331,7 @@ function foldersGroup(settings, window) {
 
     const items = new Adw.SpinRow({
         title: 'Items shown before scrolling',
-        subtitle: 'How many files and folders you see at once when you click a folder. Scroll to see the rest.',
+        subtitle: 'How many files or apps you see at once when you click a folder on the dock. Scroll to see the rest.',
         adjustment: new Gtk.Adjustment({lower: 1, upper: 60, step_increment: 1}),
     });
     settings.bind('folder-items', items, 'value', Gio.SettingsBindFlags.DEFAULT);
@@ -362,6 +362,49 @@ function foldersGroup(settings, window) {
     };
     sync();
     const id = settings.connect('changed::folders', sync);
+    window.connect('close-request', () => settings.disconnect(id));
+    return group;
+}
+
+/** App folders: each one's name, to change, and a button to take it apart. They are made on the dock. */
+function appFoldersGroup(settings, window) {
+    const key = 'app-groups';
+    const group = new Adw.PreferencesGroup({title: 'App folders',
+        description: 'Several apps under one icon. To make one, drag an app on the dock onto the middle of another. ' +
+            'Drag more apps onto it to add them.'});
+    const read = () => settings.get_value(key).deepUnpack();
+    const write = groups => settings.set_value(key, new GLib.Variant('a(ssas)', groups));
+    let rows = [];
+    const sync = () => {
+        rows.forEach(row => group.remove(row));
+        const apps = Gio.AppInfo.get_all();
+        rows = read().map(([id, name, ids]) => {
+            const names = ids.map(i => apps.find(a => a.get_id() === i)?.get_display_name()).filter(Boolean);
+            const row = new Adw.EntryRow({title: `Name of the folder with ${GLib.markup_escape_text(names.join(', '), -1)}`,
+                text: name, show_apply_button: true});
+            row.add_prefix(new Gtk.Image({icon_name: 'view-grid-symbolic'}));
+            row.connect('apply', () => {
+                const text = row.text.trim();
+                if (text)
+                    write(read().map(g => g[0] === id ? [id, text, g[2]] : g));
+                else
+                    row.text = name;
+            });
+            const separate = new Gtk.Button({icon_name: 'user-trash-symbolic', valign: Gtk.Align.CENTER,
+                tooltip_text: 'Remove the folder; its apps stay on the dock', css_classes: ['flat']});
+            separate.connect('clicked', () => write(read().filter(g => g[0] !== id)));
+            row.add_suffix(separate);
+            group.add(row);
+            return row;
+        });
+        if (!rows.length) {
+            rows = [new Adw.ActionRow({title: 'No app folders yet',
+                subtitle: 'Once you’ve made one on the dock, you can rename or remove it here.'})];
+            group.add(rows[0]);
+        }
+    };
+    sync();
+    const id = settings.connect(`changed::${key}`, sync);
     window.connect('close-request', () => settings.disconnect(id));
     return group;
 }
@@ -415,6 +458,7 @@ export default class DockPreferences extends ExtensionPreferences {
             {lower: 0, upper: 2000, step: 50, format: ms => `${(ms / 1000).toFixed(2)} s`}));
         page.add(behaviour);
 
+        page.add(appFoldersGroup(settings, window));
         page.add(foldersGroup(settings, window));
 
         page.add(menuGroup(settings, window));

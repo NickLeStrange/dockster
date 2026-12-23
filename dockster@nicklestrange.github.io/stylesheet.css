@@ -49,12 +49,26 @@
 }
 .dockster-preview-close:hover { background-color: rgba(255, 255, 255, 0.2); }
 .dockster-preview-minimized { opacity: 0.6; }
-/* A folder's stack (folders.js): GNOME's popup bubble, with its arrow pointing at the folder's icon. */
+/* An app folder (appGroups.js); its corners are set there. */
+.dockster-group-tile { background-color: rgba(255, 255, 255, 0.16); }
+/* Dragging (dragPreview.js): the gap an icon will go into, and the icon it will go onto. */
+.dockster-drop-frame {
+  border: 2px solid -st-accent-color;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.dockster-item.dockster-drop-onto, .dockster-zooms .dockster-item.dockster-drop-onto {
+  background-color: -st-accent-color;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+/* A folder's stack (stack.js): GNOME's popup bubble, with its arrow pointing at the folder's icon. */
 .dockster-stack { -arrow-rise: 10px; -arrow-base: 22px; }
 .dockster-stack .popup-menu-content { padding: 10px 8px 8px 8px; }
 .dockster-stack-header { spacing: 12px; padding: 0 8px 8px 8px; }
 .dockster-stack-title { font-weight: bold; }
 .dockster-stack-open { padding: 4px 12px; }
+.dockster-stack-name { min-width: 180px; font-weight: bold; }
+.dockster-stack-edit { icon-size: 14px; }
 .dockster-stack-grid { spacing: 4px; }
 .dockster-stack-row { spacing: 4px; }
 .dockster-stack-item {

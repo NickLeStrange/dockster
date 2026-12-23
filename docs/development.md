@@ -6,7 +6,9 @@
 | `dock.js` | Layout, contents, stretching, the overview, drag and drop |
 | `appIcon.js`, `iconImage.js`, `iconColour.js`, `buttons.js` | An app's icon: clicks, its picture at two sizes, the dots' colour, mouse buttons |
 | `zoom.js` | Icons growing under the pointer |
-| `folders.js` | Pinned folders and their stacks |
+| `pinned.js`, `appGroups.js` | What is pinned, as lists; app folders and their stacks |
+| `dragPreview.js` | Where a dragged icon will go, shown while dragging |
+| `folders.js`, `stack.js` | Pinned folders; what fans out above a folder of either kind |
 | `separator.js` | The dividers between sections, in five styles |
 | `previews.js` | Window previews and names on hover |
 | `autohide.js` | When the dock hides |

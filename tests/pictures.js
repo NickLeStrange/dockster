@@ -14,13 +14,19 @@ const work = GLib.dir_make_tmp('prefs-XXXXXX');
 // GNOME's own module for settings pages needs its Extensions app: this stand-in gives the page its settings.
 GLib.file_set_contents(`${work}/base.js`, `
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 export class ExtensionPreferences {
     path = '${dir}';
     metadata = {};
     getSettings() {
         const source = Gio.SettingsSchemaSource.new_from_directory('${dir}/schemas',
             Gio.SettingsSchemaSource.get_default(), false);
-        return new Gio.Settings({settings_schema: source.lookup('org.gnome.shell.extensions.dockster', false)});
+        const settings = new Gio.Settings({settings_schema: source.lookup('org.gnome.shell.extensions.dockster', false)});
+        // An app folder to show.
+        const apps = Gio.AppInfo.get_all().filter(a => a.should_show()).map(a => a.get_id());
+        const known = ['org.gnome.Nautilus.desktop', 'org.gnome.SystemMonitor.desktop'].filter(a => apps.includes(a));
+        settings.set_value('app-groups', new GLib.Variant('a(ssas)', [['1', 'Tools', known]]));
+        return settings;
     }
 }
 export const gettext = t => t;

@@ -13,7 +13,6 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {ALL_BUTTONS} from './buttons.js';
@@ -23,6 +22,62 @@ import {AppMenu, PowerMenu} from './menu.js';
 
 const MAX_DOTS = 4;
 const UNFOCUSED_DOT_OPACITY = 170;
+
+/** Running dots in `box`: one per window, up to 4, each in its app's icon's most used colour. The focused app's are wider
+ * and stronger. windows: [{app, window}] */
+export function showDots(box, windows) {
+    const focus = global.display.focus_window;
+    const focused = windows.find(w => w.window === focus)?.app;
+    // The focused app's first: with more than fit, they are among those shown.
+    const shown = windows.length > MAX_DOTS ? [...windows].sort((a, b) => (b.app === focused) - (a.app === focused)) : windows;
+    box.destroy_all_children();
+    for (const {app} of shown.slice(0, MAX_DOTS)) {
+        const dot = new St.Widget({
+            style_class: 'dockster-dot',
+            style: `background-color: ${cssColour(appColour(app))};`,
+            opacity: app === focused ? 255 : UNFOCUSED_DOT_OPACITY,
+        });
+        if (app === focused)
+            dot.add_style_class_name('focused');
+        box.add_child(dot);
+    }
+}
+
+export function openNewWindow(app) {
+    if (app.can_open_new_window())
+        app.open_new_window(-1);
+    else
+        app.activate();
+    Main.overview.hide();
+}
+
+/** What a click on an app does: launch, minimise or restore it. */
+export function activateApp(dock, app) {
+    const windows = dock.windowsFor(app);
+    if (!windows.length) {
+        if (app.state !== Shell.AppState.STARTING)
+            app.activate();
+        Main.overview.hide();
+        return 'launch';
+    }
+    if (Main.overview.visible) {
+        Main.activateWindow(windows[0]);
+        return 'focus';
+    }
+    if (dock.settings.get_boolean('click-minimizes') && windows.includes(global.display.focus_window) &&
+        windows.some(w => !w.minimized)) {
+        for (const w of windows)
+            w.minimize();
+        return 'minimize';
+    }
+    // Restore: unminimise oldest first so the stacking order is kept, then focus the most recent.
+    for (const w of [...windows].reverse()) {
+        if (w.minimized)
+            w.unminimize();
+    }
+    Main.activateWindow(windows[0]);
+    return 'restore';
+}
 
 export const DockAppIcon = GObject.registerClass(
 class DockAppIcon extends St.Button {
@@ -56,14 +111,11 @@ class DockAppIcon extends St.Button {
         this.connect('popup-menu', () => this.openMenu());
         app.connectObject('windows-changed', () => this.sync(), this);
 
-        this._draggable = DND.makeDraggable(this, {timeoutThreshold: 200});
-        this._draggable.connect('drag-begin', () => {
-            this.dock.previews.close();
-            this._menu?.close();
-            this.dock._dragging = true;
-        });
-        this._draggable.connect('drag-end', () => this.dock.dragEnded());
-        this._draggable.connect('drag-cancelled', () => this.dock.dragEnded());
+        dock.makeDraggable(this, () => this._menu?.close());
+    }
+
+    get key() {
+        return this.app.get_id(); // as in pinned.js
     }
 
     /** The same app on a new object (GNOME does that with windows that have no launcher). The icon stays: one replaced
@@ -109,24 +161,10 @@ class DockAppIcon extends St.Button {
         return Boolean(focus) && this.windows.includes(focus);
     }
 
-    /** Running dots: one per window (up to 4), in the icon's most used colour; the focused app's are wider and
-     * stronger. */
     sync() {
-        const n = Math.min(this.windows.length, MAX_DOTS);
-        const focused = this.isFocused;
-        this._dots.destroy_all_children();
-        const colour = n ? cssColour(appColour(this.app)) : null;
-        for (let i = 0; i < n; i++) {
-            const dot = new St.Widget({
-                style_class: 'dockster-dot',
-                style: `background-color: ${colour};`,
-                opacity: focused ? 255 : UNFOCUSED_DOT_OPACITY,
-            });
-            if (focused)
-                dot.add_style_class_name('focused');
-            this._dots.add_child(dot);
-        }
-        this.accessible_name = n ? `${this.app.get_name()} (running)` : this.app.get_name();
+        const windows = this.windows;
+        showDots(this._dots, windows.map(window => ({app: this.app, window})));
+        this.accessible_name = windows.length ? `${this.app.get_name()} (running)` : this.app.get_name();
     }
 
     _onClicked(button) {
@@ -141,39 +179,11 @@ class DockAppIcon extends St.Button {
     }
 
     openNewWindow() {
-        if (this.app.can_open_new_window())
-            this.app.open_new_window(-1);
-        else
-            this.app.activate();
-        Main.overview.hide();
+        openNewWindow(this.app);
     }
 
-    /** The primary action: launch, minimise or restore. */
     activate() {
-        const windows = this.windows;
-        if (!windows.length) {
-            if (this.app.state !== Shell.AppState.STARTING)
-                this.app.activate();
-            Main.overview.hide();
-            return 'launch';
-        }
-        if (Main.overview.visible) {
-            Main.activateWindow(windows[0]);
-            return 'focus';
-        }
-        if (this.dock.settings.get_boolean('click-minimizes') && this.isFocused &&
-            windows.some(w => !w.minimized)) {
-            for (const w of windows)
-                w.minimize();
-            return 'minimize';
-        }
-        // Restore: unminimise oldest first so the stacking order is kept, then focus the most recent.
-        for (const w of [...windows].reverse()) {
-            if (w.minimized)
-                w.unminimize();
-        }
-        Main.activateWindow(windows[0]);
-        return 'restore';
+        return activateApp(this.dock, this.app);
     }
 
     openMenu() {

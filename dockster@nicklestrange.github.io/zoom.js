@@ -86,7 +86,7 @@ export class IconZoom {
     }
 
     _wanted() {
-        return this.enabled && this._dock.hover && !this._dock._dragging;
+        return this.enabled && this._dock.hover && !this._dock.dragging;
     }
 
     _pointerAlong() {

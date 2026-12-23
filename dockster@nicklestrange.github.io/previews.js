@@ -63,6 +63,7 @@ export class PreviewController {
 
     hoverChanged(icon) {
         if (icon.hover) {
+            this._hovered = icon;
             this._cancelLeave();
             if (this._icon === icon && this._popup)
                 return;
@@ -71,13 +72,21 @@ export class PreviewController {
             const delay = this._popup ? 0 : this.settings.get_int('hover-delay');
             this._showId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(delay, 1), () => {
                 this._showId = 0;
-                if (icon.hover && !this._dock.menuManager.activeMenu)
+                if (icon.hover && !this._dock.menuManager.activeMenu && !this._dock.dragging)
                     this.open(icon);
                 return GLib.SOURCE_REMOVE;
             });
         } else {
             this._cancelShow();
             this._queueLeave();
+        }
+    }
+
+    /** The icon is going: nothing may come up for it, or stay. */
+    forget(icon) {
+        if (icon === this._hovered || icon === this._icon) {
+            this._hovered = null;
+            this.close();
         }
     }
 
