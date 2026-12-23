@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The dock's own menu: right-click an empty part of the dock.
+
+import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+
+import {MAX_MENU_APPS} from '../shared/limits.js';
+import {commonFolders} from './folders.js';
+import {DockPopup} from './popup.js';
+
+const DEFAULT_RESOURCE_MANAGER = 'org.gnome.SystemMonitor.desktop';
+// Extension Manager if it is installed, else GNOME's own Extensions app.
+const EXTENSION_MANAGERS = ['com.mattjakeman.ExtensionManager.desktop', 'org.gnome.Shell.Extensions.desktop'];
+
+export class DockMenu extends DockPopup {
+    constructor(dock) {
+        // Opens at the pointer (GNOME's dummy cursor, as its desktop menu does), away from the dock's edge.
+        super(dock, Main.layoutManager.dummyCursor, {alignment: 0});
+    }
+
+    /** Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, then Show Apps. */
+    rebuild() {
+        this.removeAll();
+        const apps = Shell.AppSystem.get_default();
+        const resources = apps.lookup_app(this.dock.settings.get_string('resource-manager')) ??
+            apps.lookup_app(DEFAULT_RESOURCE_MANAGER);
+        this._addApp(resources, 'Resource Manager');
+        const extensions = EXTENSION_MANAGERS.map(id => apps.lookup_app(id)).find(Boolean);
+        this._addApp(extensions, 'Extension Manager');
+        const own = this.dock.settings.get_strv('menu-apps').slice(0, MAX_MENU_APPS).map(id => apps.lookup_app(id)).filter(Boolean);
+        if (own.length)
+            this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        own.forEach(app => this._addApp(app));
+        this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._addFolders();
+        this.addAction('Show Apps', () => Main.overview.showApps());
+    }
+
+    /** Add Folder to Dock: the common folders not pinned yet, and Other Folder… (the dock's settings, for any). */
+    _addFolders() {
+        const sub = new PopupMenu.PopupSubMenuMenuItem('Add Folder to Dock');
+        const pinned = new Set(this.dock.settings.get_strv('folders'));
+        for (const [label, path] of commonFolders()) {
+            const uri = Gio.File.new_for_path(path).get_uri();
+            if (!pinned.has(uri))
+                sub.menu.addAction(label, () => this.dock.pinFolder(uri));
+        }
+        sub.menu.addAction('Other Folder…', () => this.dock.openSettings());
+        this.addMenuItem(sub);
+        this.folderMenu = sub;
+    }
+
+    _addApp(app, fallbackLabel) {
+        if (!app) {
+            const item = new PopupMenu.PopupMenuItem(`${fallbackLabel} (not installed)`);
+            item.setSensitive(false);
+            this.addMenuItem(item);
+            return;
+        }
+        this.addAction(app.get_name(), () => {
+            app.activate();
+            Main.overview.hide();
+        });
+    }
+
+    openAt(x, y) {
+        Main.layoutManager.setDummyCursorGeometry(x, y, 0, 0);
+        this.rebuild();
+        this.open();
+    }
+}

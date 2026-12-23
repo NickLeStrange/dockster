@@ -22,7 +22,7 @@ fake('rpm-ostree', `[ "$1" = status ] && echo '{"deployments": [{"booted": true,
 fake('rpm', 'case "$4" in *gimp*) echo gimp;; *editor*) echo gnome-text-editor;; *) exit 1;; esac');
 
 const {check, remove} = await import(
-    `file://${Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path()}/dockster@nicklestrange.github.io/uninstall.js`);
+    `file://${Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path()}/dockster@nicklestrange.github.io/dock/uninstall.js`);
 
 let failed = 0;
 const test = async (name, fn) => {

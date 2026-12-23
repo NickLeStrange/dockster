@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""What the README's recordings show: a wallpaper in few colours (GIFs stay small), and some files. demo-props.py HOME"""
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+home = Path(sys.argv[1])
+
+
+def hills(size, sky, sun, layers):
+    """A sun over rolling hills, each layer in one colour."""
+    w, h = size[0] * 2, size[1] * 2
+    img = Image.new("RGB", (w, h), sky)
+    draw = ImageDraw.Draw(img)
+    r = h // 7
+    draw.ellipse([w * 0.7 - r, h * 0.24 - r, w * 0.7 + r, h * 0.24 + r], fill=sun)
+    for i, colour in enumerate(layers):
+        base = h * (0.46 + 0.13 * i)
+        line = [(x, base + h * 0.05 * math.sin(x / w * (5 + i) + i * 2) + h * 0.025 * math.sin(x / w * (13 - i) + i))
+                for x in range(0, w + 8, 8)]
+        draw.polygon([*line, (w, h), (0, h)], fill=colour)
+    return img.resize(size, Image.LANCZOS)
+
+
+hills((1280, 800), "#2b2f5b", "#f6b26b", ["#3f4a85", "#35618f", "#2a7a8c", "#1f5f73"]).save(home / "wallpaper.png")
+for folder in ("Documents", "Pictures", "Holiday", "Downloads"):
+    (home / folder).mkdir(exist_ok=True)
+(home / "Documents/Ideas.txt").write_text("Ideas for the weekend\n\n- Bake bread\n- Walk along the river\n- Call Grandma\n- Fix the bike\n")
+for name in ("Recipes.txt", "Shopping list.txt", "Budget.txt"):
+    (home / "Documents" / name).write_text(name)
+LOOKS = {"Beach": ("#8fd3f4", "#fff3b0", ["#4aa3c7", "#2f86ad", "#f2d9a0", "#e8c480"]),
+         "Forest": ("#d7ecd9", "#ffffff", ["#8fbf8f", "#5f9f6a", "#3c7a4c", "#245a36"]),
+         "Sunset": ("#f7a072", "#ffe08a", ["#c8553d", "#93385a", "#5b2a5e", "#2f1b41"]),
+         "Lake": ("#cfe8ff", "#ffffff", ["#7ea9d8", "#5486bd", "#2f6299", "#1d4473"])}
+for name, look in LOOKS.items():
+    hills((640, 480), *look).save(home / ("Holiday" if name != "Lake" else "Pictures") / f"{name}.png")

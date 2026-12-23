@@ -1,0 +1,380 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The dock's right-click app menu is assembled from *menu providers*, so it can be extended without touching the
+// dock: the built-in items below are providers too, and other extensions can add their own through the dock's API
+// (see extension.js).
+//
+// A provider is {id, order, group?, build(ctx)}. build() adds items with ctx.addAction(label, callback) or
+// ctx.addItem(popupMenuItem); providers run in `order`, and a separator goes between different `group`s
+// (default: the provider's id).
+
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+
+import {setBrowserTabs} from '../shared/accessibility.js';
+import {openNewWindow} from './apps.js';
+import {isBrowser} from './browserTabs.js';
+import {DockPopup} from './popup.js';
+import * as Uninstall from './uninstall.js';
+
+export class AppMenu extends DockPopup {
+    /** icon: an app's on the dock, or in an app folder (then source is what the menu points at) */
+    constructor(icon, source = icon) {
+        super(icon.dock, source);
+        this._icon = icon;
+    }
+
+    /** Made anew each time, also when GNOME opens it: the pointer came here from another open menu. */
+    open(animate) {
+        if (!this.isOpen) {
+            this.dock.previews.close();
+            this._rebuild();
+        }
+        super.open(animate);
+    }
+
+    _rebuild() {
+        this.removeAll();
+        const icon = this._icon;
+        const providers = icon.dock.menuProviders();
+        let lastGroup = null;
+        for (const provider of providers) {
+            const section = new PopupMenu.PopupMenuSection();
+            const ctx = {
+                app: icon.app,
+                icon,
+                dock: icon.dock,
+                windows: icon.windows,
+                menu: section,
+                close: () => this.close(),
+                addAction: (label, callback) => section.addAction(label, () => callback()),
+                addItem: item => section.addMenuItem(item),
+            };
+            try {
+                provider.build(ctx);
+            } catch (e) {
+                console.warn(`dockster: menu provider ${provider.id}: ${e.message}`);
+                continue;
+            }
+            if (!section.numMenuItems) { // (not isEmpty(): Uninstall is hidden at first)
+                section.destroy();
+                continue;
+            }
+            const group = provider.group ?? provider.id;
+            if (lastGroup !== null && group !== lastGroup)
+                this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            this.addMenuItem(section);
+            lastGroup = group;
+        }
+    }
+}
+
+// ---- Built-in providers ----
+
+function windowsProvider(ctx) {
+    if (ctx.windows.length < 2)
+        return;
+    for (const w of ctx.windows) {
+        const title = w.get_title() || ctx.app.get_name();
+        ctx.addAction(w.minimized ? `${title} (minimised)` : title, () => Main.activateWindow(w));
+    }
+}
+
+// ---- A browser's tabs ----
+
+/** Its tabs, once they are known; or, with that turned off, how to turn it on. */
+function tabsProvider(ctx) {
+    const {app, dock, windows} = ctx;
+    if (!isBrowser(app))
+        return;
+    if (!dock.settings.get_boolean('browser-tabs')) {
+        ctx.addAction('Show Open Tabs Here…', () => offerTabs(app, dock.settings));
+        return;
+    }
+    if (!windows.length)
+        return;
+    const list = new PopupMenu.PopupSubMenuMenuItem('Open Tabs');
+    list.visible = false;
+    ctx.addItem(list);
+    let closed = false;
+    list.connect('destroy', () => (closed = true));
+    dock.browserTabs.of(windows).then(found => {
+        if (closed)
+            return;
+        const known = found.filter(({tabs}) => tabs.length);
+        list.visible = true;
+        if (known.length && known.every(({tabs}) => tabs[0].activate)) {
+            fillTabs(list, known, ctx.close);
+            return;
+        }
+        list.label.text = known.length ? `${app.get_name()} doesn’t let other apps switch its tabs`
+            : `Restart ${app.get_name()} to see its tabs here`;
+        list.setSensitive(false);
+    }).catch(e => {
+        if (!closed)
+            console.warn(`dockster: can't list tabs: ${e.message}`);
+    });
+}
+
+function fillTabs(list, known, close) {
+    list.label.text = `Open Tabs (${known.reduce((sum, {tabs}) => sum + tabs.length, 0)})`;
+    known.forEach(({window, tabs}, i) => {
+        if (known.length > 1)
+            list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(`Window ${i + 1}`));
+        for (const tab of tabs) {
+            const item = list.menu.addAction(tab.title, () => {
+                close();
+                Main.activateWindow(window);
+                tab.activate();
+            });
+            item.label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+            item.setOrnament(tab.selected ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
+        }
+    });
+    list.menu.actor.add_style_class_name('dockster-tabs');
+    list.menu.open(false);
+    list.menu.actor.vscrollbar_policy = St.PolicyType.AUTOMATIC; // GNOME only scrolls in menus with a height of their own
+}
+
+function offerTabs(app, settings) {
+    const name = app.get_name();
+    confirm({
+        title: 'Show open tabs in the menu?',
+        description: `Right-click ${name} on the dock to see its open tabs, and click one to go straight to it.\n\n` +
+            'Browsers only share their tabs through GNOME’s accessibility support, so this turns that on. ' +
+            'It may make some apps use a little more power. Nothing leaves your computer, and you can turn it off in Dockster’s settings.\n\n' +
+            `Close ${name} and open it again afterwards.`,
+        label: 'Turn On',
+        action: () => {
+            setBrowserTabs(settings, true);
+            Main.notify('Open tabs are on', `Close ${name} and open it again to see its tabs in the dock’s menu.`);
+        },
+    });
+}
+
+// ---- What to do with its windows ----
+
+/** Above all other windows, also when another is in use. */
+function onTopProvider(ctx) {
+    const {app, windows} = ctx;
+    const show = (item, window, otherwise) => item.setOrnament(window.is_above() ? PopupMenu.Ornament.CHECK : otherwise);
+    const toggle = window => {
+        if (window.is_above()) {
+            window.unmake_above();
+        } else {
+            window.make_above();
+            Main.activateWindow(window);
+        }
+    };
+    if (windows.length === 1) {
+        show(ctx.addAction('Keep on Top', () => toggle(windows[0])), windows[0], PopupMenu.Ornament.HIDDEN);
+    } else if (windows.length) {
+        const list = new PopupMenu.PopupSubMenuMenuItem('Keep on Top');
+        for (const window of windows) {
+            show(list.menu.addAction(window.get_title() || app.get_name(), () => {
+                ctx.close();
+                toggle(window);
+            }), window, PopupMenu.Ornament.NONE);
+        }
+        ctx.addItem(list);
+    }
+}
+
+/**
+ * New Window, then the app's own actions (from its desktop file). Many apps list a "New Window" action of their own,
+ * which is what our New Window runs anyway (Shell.App.open_new_window uses it), so it isn't listed twice; nor is any
+ * other action whose name repeats one already shown.
+ */
+function launchProvider(ctx) {
+    const {app} = ctx;
+    const shown = new Set();
+    if (app.can_open_new_window()) {
+        ctx.addAction('New Window', () => openNewWindow(app));
+        shown.add('new window');
+    }
+    const appInfo = app.get_app_info();
+    for (const action of appInfo?.list_actions() ?? []) {
+        const name = appInfo.get_action_name(action);
+        const key = name.trim().toLowerCase();
+        if (action === 'new-window' && shown.has('new window') || shown.has(key))
+            continue;
+        shown.add(key);
+        ctx.addAction(name, () => {
+            app.launch_action(action, global.get_current_time(), -1);
+            Main.overview.hide();
+        });
+    }
+}
+
+function pinProvider(ctx) {
+    const {app} = ctx;
+    if (app.is_window_backed())
+        return;
+    const favorites = AppFavorites.getAppFavorites();
+    const id = app.get_id();
+    if (ctx.dock.groupWith(id))
+        ctx.addAction('Take Out of Folder', () => ctx.dock.takeOut(id));
+    if (favorites.isFavorite(id))
+        ctx.addAction('Unpin from Dock', () => favorites.removeFavorite(id));
+    else
+        ctx.addAction('Pin to Dock', () => favorites.addFavorite(id));
+}
+
+const SETTINGS_ID = 'org.gnome.Settings.desktop';
+const SETTINGS_START_TIMEOUT_MS = 15000;
+const SETTINGS_SETTLE_MS = 500;
+let pending = null; // stops waiting for Settings to start
+
+/** Stop anything still waiting to happen (the dock is going). */
+export function cancelPending() {
+    pending?.();
+}
+
+/** GNOME Settings' page for the app: permissions, notifications, storage, default handlers. */
+function propertiesProvider(ctx) {
+    const {app} = ctx;
+    if (app.is_window_backed())
+        return;
+    ctx.addAction('App Properties', () => {
+        openAppProperties(app.get_id().replace(/\.desktop$/, ''));
+        Main.overview.hide();
+    });
+}
+
+function runSettings(id) {
+    try {
+        Gio.Subprocess.new(['gnome-control-center', 'applications', id], Gio.SubprocessFlags.NONE);
+    } catch (e) {
+        Main.notifyError('Could not open app properties', e.message);
+    }
+}
+
+/**
+ * Settings (GNOME 51) only goes to the app asked for when it is already running: started by the request, it shows the
+ * list of apps instead. So when it isn't running, ask again once its window is up.
+ */
+function openAppProperties(id) {
+    const settings = Shell.AppSystem.get_default().lookup_app(SETTINGS_ID);
+    const running = settings?.get_windows().length > 0;
+    runSettings(id);
+    cancelPending();
+    if (running || !settings)
+        return;
+    let timeoutId = 0, changedId = 0;
+    const done = () => {
+        if (changedId)
+            settings.disconnect(changedId);
+        if (timeoutId)
+            GLib.Source.remove(timeoutId);
+        changedId = timeoutId = 0;
+        pending = null;
+    };
+    pending = done;
+    changedId = settings.connect('windows-changed', () => {
+        if (!settings.get_windows().length)
+            return;
+        done();
+        // Its list of apps loads just after the window shows.
+        pending = done;
+        timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SETTINGS_SETTLE_MS, () => {
+            timeoutId = 0;
+            done();
+            runSettings(id);
+            return GLib.SOURCE_REMOVE;
+        });
+    });
+    timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SETTINGS_START_TIMEOUT_MS, () => {
+        timeoutId = 0;
+        done();
+        return GLib.SOURCE_REMOVE;
+    });
+}
+
+/**
+ * Uninstall, only for the apps uninstall.js can remove: it shows once that is known.
+ */
+function uninstallProvider(ctx) {
+    const {app} = ctx;
+    const appInfo = app.get_app_info();
+    if (app.is_window_backed() || !appInfo?.get_filename())
+        return;
+    const item = new PopupMenu.PopupMenuItem('Uninstall…');
+    item.visible = false;
+    let gone = false;
+    item.connect('destroy', () => (gone = true));
+    ctx.addItem(item);
+    const args = [app.get_id(), appInfo.get_filename()];
+    Uninstall.check(...args).then(result => {
+        if (gone || !result.removable)
+            return;
+        item.visible = true;
+        item.connect('activate', () => confirmUninstall(app, args, result));
+    }).catch(e => console.warn(`dockster: uninstall check: ${e.message}`));
+}
+
+/** Asks first. label: of the button that does it */
+function confirm({title, description, label, action}) {
+    const dialog = new ModalDialog.ModalDialog();
+    dialog.contentLayout.add_child(new Dialog.MessageDialogContent({title, description}));
+    dialog.setButtons([
+        {label: 'Cancel', action: () => dialog.close(), key: Clutter.KEY_Escape, default: true},
+        {
+            label,
+            action: () => {
+                dialog.close();
+                action();
+            },
+        },
+    ]);
+    dialog.open();
+}
+
+function confirmUninstall(app, args, info) {
+    const name = app.get_name();
+    confirm({
+        title: `Uninstall ${name}?`,
+        description: info.kind === 'flatpak' ? `${name} will be removed. Your files and its settings are kept.`
+            : `${name} (package “${info.package}”) will be removed from the system. The change takes effect after you restart.`,
+        label: `Uninstall ${name}`,
+        action: () => uninstall(app, args),
+    });
+}
+
+async function uninstall(app, args) {
+    const name = app.get_name();
+    Main.notify(`Uninstalling ${name}…`, '');
+    try {
+        const message = await Uninstall.remove(...args);
+        Main.notify(`${name} was uninstalled`, message);
+    } catch (e) {
+        Main.notifyError(`Could not uninstall ${name}`, e.message);
+    }
+}
+
+function quitProvider(ctx) {
+    if (!ctx.windows.length)
+        return;
+    ctx.addAction(ctx.windows.length > 1 ? `Quit ${ctx.windows.length} Windows` : 'Quit',
+        () => ctx.app.request_quit());
+}
+
+export const BUILTIN_PROVIDERS = [
+    {id: 'windows', order: 10, build: windowsProvider},
+    {id: 'tabs', order: 15, build: tabsProvider},
+    {id: 'launch', order: 20, build: launchProvider},
+    {id: 'on-top', order: 40, build: onTopProvider},
+    {id: 'pin', order: 50, group: 'app', build: pinProvider},
+    {id: 'properties', order: 55, group: 'app', build: propertiesProvider},
+    {id: 'uninstall', order: 60, group: 'app', build: uninstallProvider},
+    {id: 'quit', order: 90, build: quitProvider},
+];

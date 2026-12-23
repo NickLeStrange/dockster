@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
-// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, clicks
-// (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras,
+// clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -50,6 +50,12 @@ const displayConfig = (method, params) => new Promise((resolve, reject) => Gio.D
 const m0 = () => Main.layoutManager.primaryMonitor;
 
 let started = false;
+
+function pinFolder(dock, path) {
+    const uri = Gio.File.new_for_path(path).get_uri();
+    dock.pinFolder(uri);
+    return uri;
+}
 
 export default class DocksterTest extends Extension {
     enable() {
@@ -113,7 +119,7 @@ export default class DocksterTest extends Extension {
             target ? `${target.icon.accessible_name} at ${target.x},${target.y}` : 'no target');
 
         // The shape, worked out: whole at the start, all in the hole at the end, near side first between.
-        const {strandAt, turnFor, EFFECTS} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/effects.js`);
+        const {strandAt, turnFor, EFFECTS} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/dock/effects.js`);
         const box = {x: 100, y: 100, width: 640, height: 420}, hole = [420, 900];
         const bounds = ss => [Math.min(...ss.map(t => t.x1)), Math.min(...ss.map(t => t.y1)),
             Math.max(...ss.map(t => t.x2)), Math.max(...ss.map(t => t.y2))];
@@ -336,7 +342,7 @@ export default class DocksterTest extends Extension {
         const s = dock.settings;
         const m = m0();
         const top = Main.layoutManager.panelBox.height;
-        const taskbar = () => waitFor(() => dock.isTaskbar && dock.taskbarProgress === 1, 1500);
+        const taskbar = () => waitFor(() => dock.placement.isTaskbar && dock.placement.taskbarProgress === 1, 1500);
         win.unminimize();
         win.move_resize_frame(false, m.x, m.y + top, m.width / 2, m.height - top);
         await sleep(1200);
@@ -351,13 +357,13 @@ export default class DocksterTest extends Extension {
         max(true);
         this._check('a maximised one does', await taskbar());
         s.set_boolean('stretch', false);
-        const back = await waitFor(() => !dock.isTaskbar && dock.taskbarProgress === 0, 2500);
+        const back = await waitFor(() => !dock.placement.isTaskbar && dock.placement.taskbarProgress === 0, 2500);
         await sleep(400);
         this._check('with stretching switched off it is a dock again', back && dock.width < m.width);
         s.reset('stretch');
         await taskbar();
         max(false);
-        await waitFor(() => dock.taskbarProgress === 0, 3000);
+        await waitFor(() => dock.placement.taskbarProgress === 0, 3000);
 
         const alpha = () => dock.backdrop.bgActor.get_theme_node().get_background_color().alpha;
         const before = alpha();
@@ -507,7 +513,7 @@ export default class DocksterTest extends Extension {
                 bottom: m.y + m.height - dock.y - dock.height}[side];
             const want = {left: '0,17,17,0', right: '17,0,0,17', bottom: '18,18,0,0'}[side]; // half its half thickness
             this._check(`not floating, the dock sits against the ${side} edge, its corners there square`,
-                Math.abs(gap) < 0.01 && round === want && !dock.isTaskbar, `gap ${gap}, corners ${round}`);
+                Math.abs(gap) < 0.01 && round === want && !dock.placement.isTaskbar, `gap ${gap}, corners ${round}`);
             await this._shot(`stuck-${side}`);
         }
         s.reset('position');
@@ -524,20 +530,20 @@ export default class DocksterTest extends Extension {
         const shown = () => dock.get_children().filter(c => c.visible);
         s.set_boolean('show-apps-first', true);
         await sleep(300);
-        this._check('Show Apps moves to the left end', shown()[0] === dock._showApps);
+        this._check('Show Apps moves to the left end', shown()[0] === dock.showApps);
         const image = GLib.build_filenamev([GLib.get_tmp_dir(), 'show-apps.svg']);
         GLib.file_set_contents(image, '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">' +
             '<circle cx="48" cy="48" r="44" fill="#ff00aa"/></svg>');
         s.set_string('show-apps-image', Gio.File.new_for_path(image).get_uri());
         await sleep(600);
         await this._shot('show-apps');
-        const [sx, sy] = dock._showApps._icon.get_transformed_position();
-        this._data.showApps = {x: sx + dock._showApps._icon.width / 2, y: sy + dock._showApps._icon.height / 2};
-        this._check('Show Apps takes an image', dock._showApps.customImage?.get_path() === image);
+        const [sx, sy] = dock.showApps.image.get_transformed_position();
+        this._data.showApps = {x: sx + dock.showApps.image.width / 2, y: sy + dock.showApps.image.height / 2};
+        this._check('Show Apps takes an image', dock.showApps.customImage?.get_path() === image);
         GLib.unlink(image);
-        dock._showApps.setIconSize(dock.iconSize);
-        this._check('an image that is gone gives GNOME\'s icon back', dock._showApps.customImage === null &&
-            dock._showApps._icon.pictures[0].icon_name === 'view-app-grid-symbolic');
+        dock.showApps.setIconSize(dock.iconSize);
+        this._check('an image that is gone gives GNOME\'s icon back', dock.showApps.customImage === null &&
+            dock.showApps.image.pictures[0].icon_name === 'view-app-grid-symbolic');
         s.reset('show-apps-image');
         s.reset('show-apps-first');
 
@@ -564,8 +570,8 @@ export default class DocksterTest extends Extension {
         s.set_strv('folders', [Gio.File.new_for_path('/tmp').get_uri()]);
         // The least room between the dock's outline and the box (corners 12 px round) of its first and last item.
         const room = () => {
-            const [R, W, H] = [dock._cornerRadius, dock.width, dock.height];
-            const items = dock.get_children().filter(c => c.visible && c.style_class === 'dockster-item');
+            const [R, W, H] = [dock.placement.cornerRadius, dock.width, dock.height];
+            const items = dock.get_children().filter(c => c.visible && c.has_style_class_name('dockster-item'));
             const boxes = [items[0], items.at(-1)].map(i => i.get_allocation_box());
             let least = Infinity;
             for (const b of boxes) {
@@ -636,9 +642,9 @@ export default class DocksterTest extends Extension {
         const s = dock.settings;
         const icon = dock.iconFor(Shell.WindowTracker.get_default().get_window_app(win)?.get_id());
         s.set_boolean('preview-focused-app', true);
-        const named = dock.previews.open(dock._showApps);
+        const named = dock.previews.open(dock.showApps);
         s.set_boolean('show-labels', false);
-        const unnamed = dock.previews.open(dock._showApps);
+        const unnamed = dock.previews.open(dock.showApps);
         this._check('names on hover can be switched off, previews staying', named === 'label' && unnamed === null &&
             !dock.previews.isOpen && dock.previews.open(icon) === 'previews', `${named}, ${unnamed}`);
         s.reset('show-labels');
@@ -685,8 +691,8 @@ export default class DocksterTest extends Extension {
         GLib.mkdir_with_parents(inbox, 0o755);
         GLib.mkdir_with_parents(`${home}/Other`, 0o755);
         GLib.file_set_contents(file, 'hello');
-        const uri = dock.pinFolder(inbox);
-        dock.pinFolder(`${home}/Other`);
+        const uri = pinFolder(dock, inbox);
+        pinFolder(dock, `${home}/Other`);
         win.move_resize_frame(false, 480, 200, 640, 420);
         win.activate(global.get_current_time());
         const icon = await waitFor(() => dock.folderIconFor(uri), 3000);
@@ -739,7 +745,7 @@ export default class DocksterTest extends Extension {
             `menu ${drops.menu}, marked ${marked()}, over ${drops.over}`);
 
         await pick();
-        await onto(dock._showApps);
+        await onto(dock.showApps);
         const other = drops.icon;
         button('RELEASED');
         await sleep(400);
@@ -828,7 +834,7 @@ export default class DocksterTest extends Extension {
         this._check('with Shift it is moved, unasked', moved && shift === 'Move “drag me.txt” to “Inbox”', `${shift}, moved ${moved}`);
 
         // What doesn't go.
-        const {comingInto, parseUris} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/fileDrops.js`);
+        const {comingInto, parseUris} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/dock/fileDrops.js`);
         const f = p => Gio.File.new_for_path(p);
         const going = comingInto(f('/a/b'), ['/a/b/x', '/a/b', '/a', '/a/c', '/ab'].map(f)).map(x => x.get_path());
         const uris = parseUris('# from a page\r\nhttps://example.org/a.png\r\nfile:///a%20b\r\n').map(x => x.get_path());
@@ -1115,7 +1121,8 @@ export default class DocksterTest extends Extension {
         await move(800, 100);
         await sleep(500);
         s.set_boolean('icon-zoom', false);
-        s.set_string('position', 'left');
+        await sleep(400);
+        s.set_string('position', 'left'); // both at once: each asks for a new layout
         s.set_int('icon-size', 32);
         await sleep(900);
         await this._shot('widgets-left');
@@ -1139,10 +1146,12 @@ export default class DocksterTest extends Extension {
         this._check('Remove from Dock switches it off', !s.get_boolean('show-calendar') && !of('show-calendar') && dock.widgets.length === 10);
         await click(tray);
         const gone = dock.widgets;
+        let destroyed = 0;
+        gone.forEach(w => w.connect('destroy', () => destroyed++));
         Main.extensionManager.disableExtension(DOCK);
         await sleep(2500);
         this._check('with the extension off, nothing of them is left', !quick.menu.isOpen && quick.menu.sourceActor === own[0] &&
-            gone.every(w => w._destroyed && !w._timeoutId && !w._lookId && !w._clock));
+            destroyed === gone.length && gone.every(w => !w._timeoutId && !w._clock));
     }
 
     // What apps say they are busy with (tests/testapp.py), files on their way into a folder, and an app folder's previews.
@@ -1162,7 +1171,7 @@ export default class DocksterTest extends Extension {
         const b = v => new GLib.Variant('b', v), d = v => new GLib.Variant('d', v);
         const act = (id, name) => Gio.DBus.session.call(id.replace('.desktop', ''), `/${id.replace('.desktop', '').replaceAll('.', '/')}`,
             'org.gtk.Actions', 'Activate', new GLib.Variant('(sava{sv})', [name, [], {}]), null, 0, -1, null, null);
-        const bar = i => (i._frame ?? i._layout).progress;
+        const bar = i => (i._frame ?? i._frame).progress;
         const filled = x => x._fill.width / x.width;
         const own = Gio.DBus.session;
 
@@ -1174,7 +1183,7 @@ export default class DocksterTest extends Extension {
         await sleep(600);
         const more = filled(x);
         const [bx, by] = x.get_transformed_position(), [ix, iy] = icon(TEST).get_transformed_position();
-        const p = icon(TEST)._iconBin, [, py] = p.get_transformed_position();
+        const p = icon(TEST).image, [, py] = p.get_transformed_position();
         await this._shot('progress-75');
         this._check('a task an app reports fills a bar under its icon, in place of the marks', quarter[0] && Math.abs(quarter[1] - 0.25) < 0.03 &&
             quarter[2] === 0 && Math.abs(more - 0.75) < 0.03 && by >= py + p.height && by + x.height <= iy + icon(TEST).height &&
@@ -1287,13 +1296,13 @@ export default class DocksterTest extends Extension {
         s.reset('app-groups');
 
         // Files on their way: slowly by a stand-in, then many by Files itself.
-        const {mover} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/fileDrops.js`);
+        const {mover} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/dock/fileDrops.js`);
         const home = GLib.get_home_dir();
         for (const f of ['Inbox', 'many'])
             GLib.mkdir_with_parents(`${home}/${f}`, 0o755);
         GLib.file_set_contents(`${home}/big.bin`, 'x'.repeat(1000000));
         const file = path => Gio.File.new_for_path(`${home}/${path}`);
-        const uri = dock.pinFolder(`${home}/Inbox`);
+        const uri = pinFolder(dock, `${home}/Inbox`);
         const folder = await waitFor(() => dock.folderIconFor(uri), 3000);
         await sleep(500);
         const f = bar(folder);
@@ -1360,7 +1369,7 @@ export default class DocksterTest extends Extension {
             await sleep(250);
             const icon = running(), {marks, _halo: halo} = icon._frame;
             const around = ['outline', 'highlight', 'glow'].includes(style);
-            const h = box(halo), p = box(icon._iconBin);
+            const h = box(halo), p = box(icon.image);
             const ok = around ? halo.visible && !marks.visible && Math.abs(h.cx - p.cx) < 1 && Math.abs(h.cy - p.cy) < 1 && h.w >= p.w
                 : !halo.visible && marks.visible && marks.get_n_children() === 1 && marks.get_first_child().width > 1;
             if (!ok)
@@ -1394,7 +1403,7 @@ export default class DocksterTest extends Extension {
             for (const side of ['top', 'left', 'right', 'bottom']) {
                 s.set_string('indicator-side', side);
                 await sleep(400);
-                const icon = running(), m = box(icon._frame.marks.get_first_child()), p = box(icon._iconBin), i = box(icon);
+                const icon = running(), m = box(icon._frame.marks.get_first_child()), p = box(icon.image), i = box(icon);
                 const ok = {top: m.y + m.h <= p.y, bottom: m.y >= p.y + p.h, left: m.x + m.w <= p.x, right: m.x >= p.x + p.w}[side];
                 const centred = side === 'top' || side === 'bottom' ? Math.abs(m.cx - p.cx) <= 1 : Math.abs(m.cy - p.cy) <= 1;
                 const within = m.x >= i.x && m.y >= i.y && m.x + m.w <= i.x + i.w && m.y + m.h <= i.y + i.h;
@@ -1414,7 +1423,7 @@ export default class DocksterTest extends Extension {
             return [c.red, c.green, c.blue].join();
         };
         const own = mark(); // (the test app has no icon, so white)
-        const coloured = dock.icons.filter(i => i.app.get_app_info()).map(i => dock.indicatorColour(i.app).join());
+        const coloured = dock.icons.filter(i => i.app.get_app_info()).map(i => dock.markColours(i.app)[0].join());
         s.set_string('indicator-custom-colour', '#ff00aa');
         s.set_string('indicator-colour', 'custom');
         await sleep(100);
@@ -1489,10 +1498,10 @@ export default class DocksterTest extends Extension {
             await sleep(700);
         };
         const order = () => dock.pinned.map(x => x.group ? `[${x.group.apps.map(i => apps.indexOf(i)).join('')}]` : apps.indexOf(x.app)).join('');
-        const settled = () => !dock.dragging && !dock.dragPreview.active && dock.zoomItems.every(i => Math.abs(i.translation_x) < 0.01 &&
+        const settled = () => !dock.dragging && !dock.iconDrops.preview.active && dock.zoomItems.every(i => Math.abs(i.translation_x) < 0.01 &&
             Math.abs(i.translation_y) < 0.01 && i.scale_x === 1 && (i.child?.opacity ?? 255) === 255) && !dock.backdrop.boxActor.get_n_children();
         const icon = id => dock.iconFor(id);
-        const preview = dock.dragPreview;
+        const preview = dock.iconDrops.preview;
 
         // Along the dock and back, slowly: what is shown must not go back and forth.
         await pick(icon(a));
@@ -1605,7 +1614,7 @@ export default class DocksterTest extends Extension {
         this._check('a folder is dragged like an app, and never into one', moved?.before === e && order() === '[2503]41', order());
 
         // An app that isn't pinned (as from the app grid), and a dock on a side.
-        const grid = dock.dragPreview;
+        const grid = dock.iconDrops.preview;
         s.set_string('position', 'left');
         await sleep(900);
         const source = {app: Shell.AppSystem.get_default().lookup_app(unpinned),
@@ -1650,6 +1659,145 @@ export default class DocksterTest extends Extension {
     }
 
     // The user's own apps in the dock's menu, Show Apps' menu, and Uninstall only where it works.
+    // Keep on Top, a browser's tabs (of tests/testapp.py, said to be one), gradients, and everything back to default.
+    async _extraChecks(dock, win) {
+        const s = dock.settings;
+        const items = menu => menu._getMenuItems().flatMap(i => i instanceof PopupMenu.PopupMenuSection ? items(i) : [i]);
+        const find = (menu, label) => items(menu).find(i => i.label?.text.startsWith(label));
+        const tracker = Shell.WindowTracker.get_default();
+        const activate = item => item.activate(Clutter.get_current_event());
+
+        const icon = dock.iconFor(tracker.get_window_app(win).get_id());
+        let menu = icon.openMenu();
+        activate(find(menu, 'Keep on Top'));
+        await sleep(300);
+        const above = win.is_above();
+        menu = icon.openMenu();
+        await sleep(300);
+        const ticked = find(menu, 'Keep on Top')._ornament === PopupMenu.Ornament.CHECK;
+        await this._shot('extras-menu');
+        activate(find(menu, 'Keep on Top'));
+        await sleep(300);
+        this._check('Keep on Top puts a window above the others, says so, and lets it go', above && ticked && !win.is_above(),
+            `${above} ${ticked} ${win.is_above()}`);
+
+        // A browser, before the feature is on: the menu offers it, and asks first.
+        const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const entry = `${GLib.get_home_dir()}/.local/share/applications/io.github.dockster.Browser.desktop`;
+        GLib.mkdir_with_parents(GLib.path_get_dirname(entry), 0o755);
+        GLib.file_set_contents(entry, '[Desktop Entry]\nType=Application\nName=Test Browser\nExec=true\nCategories=Network;WebBrowser;\n');
+        const program = Gio.File.new_for_uri(import.meta.url).get_parent().get_child('testapp.py').get_path();
+        const start = () => Gio.Subprocess.new(['python3', program, 'io.github.dockster.Browser', 'Browser window', 'tabs'], 0);
+        const browser = () => dock.icons.find(i => i.app.get_id() === 'io.github.dockster.Browser.desktop');
+        let running = start();
+        await waitFor(browser, 15000);
+        await sleep(1000);
+        menu = browser().openMenu();
+        activate(find(menu, 'Show Open Tabs'));
+        await sleep(600);
+        const dialog = Main.uiGroup.get_children().flatMap(c => c.get_children?.() ?? []).concat(Main.layoutManager.modalDialogGroup.get_children())
+            .find(c => c.dialogLayout && c.visible);
+        await this._shot('extras-tabs-ask');
+        const asked = !s.get_boolean('browser-tabs') && !desktop.get_boolean('toolkit-accessibility');
+        const buttons = dialog.dialogLayout.buttonLayout.get_children();
+        buttons.at(-1).emit('clicked', 0);
+        await sleep(600);
+        this._check('for a browser its tabs are offered, and switched on only once agreed to', asked && s.get_boolean('browser-tabs') &&
+            desktop.get_boolean('toolkit-accessibility') && s.get_boolean('accessibility-was-off'));
+
+        running.force_exit();
+        await waitFor(() => !browser(), 5000);
+        running = start();
+        await waitFor(browser, 15000);
+        await sleep(2000);
+        win.activate(global.get_current_time());
+        const [window] = dock.windowsFor(browser().app);
+        window.minimize();
+        await sleep(600);
+        menu = browser().openMenu();
+        const list = await waitFor(() => {
+            const item = find(menu, 'Open Tabs');
+            return item?.visible && item;
+        }, 5000);
+        await sleep(300);
+        await this._shot('extras-tabs');
+        const tabs = list ? items(list.menu) : [];
+        const names = tabs.map(i => `${i.label.text}${i._ornament === PopupMenu.Ornament.DOT ? '*' : ''}`).join();
+        this._check('its open tabs are in its menu, the one it is on marked', tabs.length === 12 && names.startsWith('News*,Mail,A page'), names);
+        const [listed, whole] = [list?.menu.actor.height, menu.actor.width];
+        this._check('many tabs scroll, and a long name is cut off', listed > 100 && listed <= 320 && whole < 420, `${listed} high, ${whole} wide`);
+        if (tabs.length > 1)
+            activate(tabs[1]);
+        const back = await waitFor(() => window.has_focus() && !window.minimized, 4000);
+        await sleep(800);
+        const now = tabs.length ? (await dock.browserTabs.of([window]))[0].tabs.find(t => t.selected)?.title : '';
+        this._check('choosing one brings the window back, on that tab', back && now === 'Mail', `${back} ${now}`);
+        running.force_exit();
+        await waitFor(() => !browser(), 5000);
+
+        // Gradients, each kind, along each side, and see-through.
+        s.set_string('hide-mode', 'fixed');
+        s.set_boolean('icon-zoom', false);
+        s.set_int('transparency', 0);
+        s.set_strv('gradient-colours', ['#ff0000', '#00ff00', '#0000ff']);
+        await sleep(500);
+        for (const style of ['linear', 'reflected', 'radial', 'diamond', 'sweep', 'bands']) {
+            s.set_string('dock-fill', style);
+            await sleep(300);
+            await this._shot(`extras-fill-${style}`);
+        }
+        const at = dock.placement.shownRect();
+        this._data.fills = {x: at.x, y: at.y, width: at.width, height: at.height};
+        s.set_strv('gradient-colours', ['#ffffff', '#ffe680']);
+        await sleep(300);
+        const light = dock.has_style_class_name('dockster-light');
+        s.set_strv('gradient-colours', ['not a colour']);
+        await sleep(300);
+        const drawn = dock.backdrop.bgActor.get_first_child()?.visible;
+        s.set_strv('gradient-colours', ['#000000', '#203040']);
+        await sleep(300);
+        this._check('on a light gradient what is on the dock is dark, and a wrong setting does no harm', light && drawn &&
+            !dock.has_style_class_name('dockster-light'));
+        s.set_string('position', 'left');
+        s.reset('gradient-colours');
+        s.set_int('gradient-angle', 90);
+        await sleep(800);
+        await this._shot('extras-fill-left');
+        s.set_string('indicator-colour', 'gradient');
+        for (const style of ['line', 'outline', 'dots']) {
+            s.set_string('indicator-style', style);
+            await sleep(400);
+            await this._shot(`extras-marks-${style}`);
+        }
+
+        // Everything back.
+        const {restoreDefaults} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/shared/defaults.js`);
+        pinFolder(dock, GLib.get_home_dir());
+        const changed = () => s.settings_schema.list_keys().filter(key => s.get_user_value(key) !== null).join();
+        s.set_int('icon-size', 32);
+        s.set_int('corner-roundness', 100);
+        s.set_boolean('floating', false);
+        await sleep(800);
+        restoreDefaults(s, {keepFolders: true});
+        await sleep(800);
+        const kept = changed();
+        const sizes = [dock.showApps.width, dock.placement.cornerRadius];
+        this._check('and the dock has its own size again', sizes.join() === '56,18', sizes);
+        restoreDefaults(s, {keepFolders: false});
+        await sleep(800);
+        this._check('restoring the defaults undoes it all, keeping folders if asked', kept === 'folders' && changed() === '' &&
+            !dock.folderIcons.length && dock.position === 'bottom', `${kept}; ${changed()}`);
+        this._check('GNOME\'s accessibility setting is put back as well', !desktop.get_boolean('toolkit-accessibility'));
+        await this._shot('extras-restored');
+
+        // The session ends with everything on: GNOME destroys the dock without switching the extension off first.
+        for (const key of s.settings_schema.list_keys().filter(k => /^show-(trash|calendar|.*clock|tray|workspaces|cpu|memory|disk|gpu|network)$/.test(k)))
+            s.set_boolean(key, true);
+        s.set_string('dock-fill', 'sweep');
+        await sleep(1500);
+        dock.dockMenu.openAt(300, 300);
+    }
+
     async _menuChecks(dock, win) {
         const s = dock.settings;
         const m = m0();
@@ -1676,9 +1824,9 @@ export default class DocksterTest extends Extension {
         const actions = ['activateLockScreen', 'activateSuspend', 'activateRestart', 'activatePowerOff'];
         for (const name of actions)
             system[name] = () => done.push(name);
-        dock._showApps.emit('clicked', Clutter.BUTTON_SECONDARY);
+        dock.showApps.emit('clicked', Clutter.BUTTON_SECONDARY);
         await sleep(400);
-        const menu = dock._showApps._menu;
+        const menu = dock.showApps._menu;
         const power = menu ? labels(menu) : [];
         await this._shot('power-menu');
         for (const label of ['Lock', 'Suspend', 'Restart…', 'Shut Down…'])
@@ -1758,9 +1906,9 @@ export default class DocksterTest extends Extension {
         await sleep(500);
         dock.settings.set_string('hide-mode', 'fixed');
         win.set_maximize_flags ? win.maximize() : win.maximize(3);
-        await waitFor(() => dock.isTaskbar && dock.taskbarProgress === 1, 4000);
+        await waitFor(() => dock.placement.isTaskbar && dock.placement.taskbarProgress === 1, 4000);
         await sleep(800);
-        this._check('and when it is stretched, edge to edge', dock.taskbarProgress === 1 && near(clip(), where()) &&
+        this._check('and when it is stretched, edge to edge', dock.placement.taskbarProgress === 1 && near(clip(), where()) &&
             dock.width === m0().width, `at ${clip()}, dock ${where()}`);
         await this._shot('blur-stretched');
         dock.settings.set_boolean('blur-my-shell', false);
@@ -1824,19 +1972,16 @@ export default class DocksterTest extends Extension {
         // Meanwhile GNOME puts the app on a new object, as it does now and then with a window that has no launcher: the
         // icon under the pointer has to stay, or the click is lost.
         const was = icon();
-        const wantedApps = dock._wantedApps;
+        const favourites = dock._favourites;
         const swap = PART !== 'clicks';
         const pid = swap ? was.connect('notify::pressed', () => {
             if (!was.pressed)
                 return;
-            dock._wantedApps = function () {
-                const w = wantedApps.call(this);
-                const fresh = a => a.get_id() !== was.app.get_id() ? a
-                    : new Proxy(a, {get: (t, k) => typeof t[k] === 'function' ? t[k].bind(t) : t[k]});
-                return {favorites: w.favorites.map(fresh), running: w.running.map(fresh)};
-            };
+            const fresh = a => a.get_id() !== was.app.get_id() ? a
+                : new Proxy(a, {get: (target, k) => typeof target[k] === 'function' ? target[k].bind(target) : target[k]});
+            dock._favourites = {getFavorites: () => favourites.getFavorites().map(fresh)};
             dock.redisplay();
-            delete dock._wantedApps;
+            dock._favourites = favourites;
         }) : 0;
         await click(was);
         const restored = await waitFor(() => !win.minimized && win.has_focus(), 3000);
@@ -1882,7 +2027,7 @@ export default class DocksterTest extends Extension {
         this._check('a real click on a pinned app that isn\'t running launches it', launched === 1,
             pinned ? `launched ${launched} times` : 'no pinned app');
 
-        const uri = dock.pinFolder(GLib.get_home_dir());
+        const uri = pinFolder(dock, GLib.get_home_dir());
         const folder = await waitFor(() => dock.folderIconFor(uri), 3000);
         await sleep(500);
         await click(folder);
@@ -1891,7 +2036,7 @@ export default class DocksterTest extends Extension {
         folder.stack?.close();
         dock.settings.set_strv('folders', []);
         await sleep(500);
-        await click(dock._showApps);
+        await click(dock.showApps);
         const grid = await waitFor(() => Main.overview.visible, 3000);
         this._check('a real click on Show Apps opens the app grid', grid);
         Main.overview.hide();
@@ -1915,7 +2060,7 @@ export default class DocksterTest extends Extension {
             ...[1, 2, 3, 4, 5, 6, 7].map(i => `f0${i}.txt`)];
         for (const f of [...files, '.hidden', 'old~'])
             GLib.file_set_contents(`${dir}/${f}`, 'x');
-        const {launcher} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/folders.js`);
+        const {launcher} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/dock/launcher.js`);
         const opened = [];
         const realOpen = launcher.open;
         launcher.open = file => opened.push(file.get_path());
@@ -1923,14 +2068,14 @@ export default class DocksterTest extends Extension {
         const separators = () => dock.get_children().filter(c => c.visible &&
             c.style_class === 'dockster-separator').length;
         const separatorsBefore = separators();
-        const uri = dock.pinFolder(dir);
+        const uri = pinFolder(dock, dir);
         const icon = await waitFor(() => dock.folderIconFor(uri), 3000);
         await waitFor(() => icon?.labelText === 'dockster-folder-test' && icon.gicon, 3000);
         const kids = dock.get_children().filter(c => c.visible);
         const at = kids.indexOf(icon);
         const names0 = icon.gicon?.get_names?.() ?? [];
         this._check('a pinned folder is on the dock, after the apps, before Show Apps, with its folder icon',
-            icon && kids[at + 1] === dock._showApps && kids[at - 1]?.style_class === 'dockster-separator' &&
+            icon && kids[at + 1] === dock.showApps && kids[at - 1]?.style_class === 'dockster-separator' &&
             names0.some(n => n.startsWith('folder')), `at ${at} of ${kids.length}, icon ${names0.slice(0, 3)}`);
 
         // Click: the stack fans out above the icon.
@@ -2025,7 +2170,7 @@ export default class DocksterTest extends Extension {
             dock.settings.get_strv('folders').join(' '));
 
         // A folder that's gone: dimmed, and its stack says so.
-        const goneUri = dock.pinFolder(`${dir}-gone`);
+        const goneUri = pinFolder(dock, `${dir}-gone`);
         const gone = await waitFor(() => dock.folderIconFor(goneUri)?.missing && dock.folderIconFor(goneUri), 3000);
         const goneStack = gone?.toggleStack();
         await waitFor(() => goneStack?.loaded || goneStack?._note.visible, 3000);
@@ -2122,6 +2267,8 @@ export default class DocksterTest extends Extension {
             await this._widgetChecks(dock, win);
         } else if (PART === 'progress') {
             await this._progressChecks(dock, win);
+        } else if (PART === 'extras') {
+            await this._extraChecks(dock, win);
         } else if (PART === 'scales') {
             await this._scaleChecks(dock, win, (GLib.getenv('DOCKSTER_TEST_SCALES') ?? '1,1.25').split(',').map(Number));
         } else {
@@ -2151,7 +2298,7 @@ export default class DocksterTest extends Extension {
                 const m = Main.layoutManager.primaryMonitor;
                 const top = Main.layoutManager.panelBox.height;
                 const shapes = [];
-                const id = dock._taskbar.connect('notify::value', () => shapes.push(dock.taskbarProgress.toFixed(2)));
+                const id = dock.placement._taskbar.connect('notify::value', () => shapes.push(dock.placement.taskbarProgress.toFixed(2)));
                 const sizes = [];
                 const id2 = dock.connect('notify::allocation', () => sizes.push(
                     `${dock.x},${dock.y} ${dock.width.toFixed(2)}x${dock.height.toFixed(2)}`));
@@ -2166,18 +2313,18 @@ export default class DocksterTest extends Extension {
                         bad.push(`${less}px short: ${shapes.length} shape and ${sizes.length} size changes, ` +
                             `${[...new Set(sizes)].slice(0, 3).join(' | ')}`);
                 }
-                dock._taskbar.disconnect(id);
+                dock.placement._taskbar.disconnect(id);
                 dock.disconnect(id2);
                 this._check(`${pct}, ${mode}: the dock settles, whatever the window's height`, bad.length === 0,
                     `${m.width}x${m.height}; ${bad.join('; ')}`);
             }
             dock.settings.set_string('hide-mode', 'intellihide');
             win.minimize();
-            const back = await waitFor(() => !dock.isTaskbar && dock.taskbarProgress === 0 && dock.autohide.shown &&
+            const back = await waitFor(() => !dock.placement.isTaskbar && dock.placement.taskbarProgress === 0 && dock.autohide.shown &&
                 dock.translation_y === 0);
             await sleep(500);
-            this._check(`${pct}: the dock is itself again once the window is minimised`, back && dock._cornerRadius === 18,
-                `${dock.x},${dock.y} ${dock.width}x${dock.height} r${dock._cornerRadius}`);
+            this._check(`${pct}: the dock is itself again once the window is minimised`, back && dock.placement.cornerRadius === 18,
+                `${dock.x},${dock.y} ${dock.width}x${dock.height} r${dock.placement.cornerRadius}`);
             const g = dock.backdrop.bgActor;
             for (const stuck of [null, 'bottom', 'left', 'right']) {
                 dock.settings.set_boolean('floating', !stuck);
@@ -2187,7 +2334,7 @@ export default class DocksterTest extends Extension {
                 const name = `scale-${Math.round(scale * 100)}${stuck ? `-${stuck}` : ''}`;
                 await this._shot(name);
                 this._data.shots.push({name, scale, stuck, x: gx, y: gy, width: g.width, height: g.height,
-                    radius: dock._cornerRadius});
+                    radius: dock.placement.cornerRadius});
             }
             dock.settings.reset('floating');
             dock.settings.reset('position');

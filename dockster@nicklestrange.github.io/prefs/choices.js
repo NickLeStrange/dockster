@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The settings with a choice of a few: [value, name, what it does]. The name and the rest go on the row together.
+
+export const MINIMIZE_EFFECTS = [
+    ['black-hole', 'Black hole', 'the window is sucked into its icon, stretching into a thin, curling strand.'],
+    ['magic-lamp', 'Magic lamp', 'the window is poured into its icon, like a genie going back into its lamp.'],
+    ['scale', 'Scale', 'the window simply shrinks into its icon. The calmest one.'],
+    ['spin', 'Spin', 'the window turns round while it shrinks into its icon.'],
+    ['fold', 'Fold', 'the window folds up like a letter and slips into its icon.'],
+    ['shatter', 'Shatter', 'the window breaks into pieces that fly into its icon.'],
+    ['gnome', 'GNOME', 'the plain animation your computer comes with. The two settings below don’t change it.'],
+];
+export const SEPARATORS = [
+    ['line', 'Thin line', 'one fine line.'],
+    ['faded', 'Faded line', 'a line that fades away at both ends.'],
+    ['double', 'Double line', 'two fine lines side by side.'],
+    ['bar', 'Short bar', 'a short, thick bar with round ends.'],
+    ['dots', 'Dots', 'three small dots.'],
+];
+export const INDICATORS = [
+    ['dots', 'Dots', 'a small round dot for each window.'],
+    ['squares', 'Squares', 'a small square for each window.'],
+    ['diamonds', 'Diamonds', 'a small diamond for each window.'],
+    ['rings', 'Rings', 'a small hollow dot for each window.'],
+    ['dashes', 'Dashes', 'a short dash for each window.'],
+    ['line', 'Line', 'one line, longer for the app you’re using.'],
+    ['segments', 'Segments', 'a line as long as the icon, cut into a piece for each window.'],
+    ['outline', 'Outline', 'a thin frame around the icon.'],
+    ['highlight', 'Highlight', 'a coloured tile behind the icon.'],
+    ['glow', 'Glow', 'a soft light shining from behind the icon.'],
+];
+export const SIDES = [
+    ['bottom', 'Bottom', 'under the icon.'],
+    ['top', 'Top', 'above the icon.'],
+    ['left', 'Left', 'to the left of the icon.'],
+    ['right', 'Right', 'to the right of the icon.'],
+];
+export const INDICATOR_COLOURS = [
+    ['app', 'Icon’s own', 'each app gets the main colour of its icon.'],
+    ['custom', 'Your colour', 'the colour you pick below, for every app.'],
+    ['gradient', 'Your gradient', 'several colours that run into each other along the marks. Pick them below.'],
+    ['off', 'Off', 'no colour: plain white, or dark grey if the dock is a light colour.'],
+];
+export const DROP_ACTIONS = [
+    ['ask', 'Ask each time', 'a small menu asks whether to move or copy them.'],
+    ['move', 'Move', 'they go to the folder and leave the place they were in.'],
+    ['copy', 'Copy', 'the folder gets a copy, and the originals stay where they are.'],
+];
+export const CALENDAR_SHOWS = [
+    ['day', 'Day', 'only the day, such as 24.'],
+    ['day-month', 'Day and month', 'the day, with the month above it.'],
+    ['weekday-day', 'Weekday and day', 'the day, with the day of the week above it.'],
+    ['weekday-day-month', 'Weekday, day and month', 'the day of the week, the day and the month.'],
+    ['day-month-year', 'Day, month and year', 'the month, the day and the year.'],
+    ['numbers', 'Numbers: day and month', 'the date in figures, in your region’s order, such as 24/12.'],
+    ['numbers-year', 'Numbers: day, month and year', 'the date in figures with the year, such as 24/12/2026.'],
+];
+export const TIME_FORMATS = [
+    ['system', 'Same as the top bar', 'whatever you chose in GNOME’s Settings.'],
+    ['24', '24 hours', 'such as 14:05.'],
+    ['12', '12 hours', 'such as 2:05.'],
+    ['12-ampm', '12 hours with AM or PM', 'such as 2:05 PM.'],
+];
+export const DIGITAL_LOOKS = [
+    ['plain', 'Plain', 'just the time, straight on the dock.'],
+    ['card', 'Card', 'dark figures on a white card.'],
+    ['stacked', 'Stacked', 'the hours above the minutes. The narrowest one.'],
+    ['flip', 'Flip clock', 'two dark cards, like an old station clock.'],
+    ['lcd', 'Digital watch', 'the green screen of an old digital watch.'],
+];
+export const ANALOG_LOOKS = [
+    ['classic', 'Classic', 'a white face with a mark for each hour.'],
+    ['numbers', 'Numbers', 'a cream face with all twelve numbers.'],
+    ['minimal', 'Minimal', 'a thin ring and two hands, straight on the dock.'],
+    ['night', 'Night', 'a dark face with light blue hands.'],
+    ['station', 'Station', 'bold black marks, like a railway station’s clock.'],
+];
+export const TRAY_LOOKS = [
+    ['tile', 'Tile', 'network, volume and battery together on a small tile.'],
+    ['row', 'Row', 'the same three side by side.'],
+    ['pill', 'Pill', 'the three side by side on a rounded bar.'],
+    ['volume', 'Volume', 'only a loudspeaker that shows how loud it is.'],
+    ['gear', 'Gear', 'only a gear wheel.'],
+];
+export const METER_LOOKS = [
+    ['ring', 'Rings', 'a ring that fills up.'],
+    ['bar', 'Bars', 'a number with a bar under it.'],
+    ['graph', 'Graphs', 'a small graph of the last minute.'],
+];
+export const POSITIONS = [
+    ['bottom', 'Bottom', 'along the bottom of the screen.'],
+    ['left', 'Left', 'down the left side of the screen.'],
+    ['right', 'Right', 'down the right side of the screen.'],
+];
+export const HIDE_MODES = [
+    ['intellihide', 'Smart', 'the dock stays in view until a window needs the space.'],
+    ['autohide', 'Always', 'the dock stays hidden until you push the mouse pointer against its edge of the screen.'],
+    ['fixed', 'Never', 'the dock is always in view, and windows don’t cover it.'],
+];
+
+export const FILLS = [
+    ['solid', 'One colour', 'the dock colour above.'],
+    ['linear', 'Straight', 'the colours run into each other from one side to the other.'],
+    ['reflected', 'Mirrored', 'starts in the middle and is the same on both sides.'],
+    ['radial', 'Round', 'spreads out from the middle in ovals.'],
+    ['diamond', 'Diamond', 'spreads out from the middle in diamonds.'],
+    ['sweep', 'Sweep', 'goes round the middle, like the hand of a clock.'],
+    ['bands', 'Stripes', 'each colour is a stripe of its own.'],
+];

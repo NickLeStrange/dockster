@@ -95,3 +95,11 @@
 /* The workspace switcher (workspaces.js) */
 .dockster-workspace { background-color: #ffffff; }
 .dockster-light .dockster-workspace { background-color: #282828; }
+
+/* A browser's open tabs, in its menu: they scroll when there are many (menu.js) */
+.dockster-tabs {
+  max-height: 300px;
+}
+.dockster-tabs .popup-menu-item {
+  max-width: 340px;
+}

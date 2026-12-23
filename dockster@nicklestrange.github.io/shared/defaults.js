@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Everything back to how the dock came.
+
+import {setBrowserTabs} from './accessibility.js';
+
+const FOLDER_KEYS = ['folders', 'app-groups'];
+
+/** Pinned apps are GNOME's own, so they stay. */
+export function restoreDefaults(settings, {keepFolders}) {
+    if (settings.get_boolean('browser-tabs'))
+        setBrowserTabs(settings, false);
+    for (const key of settings.settings_schema.list_keys()) {
+        if (!keepFolders || !FOLDER_KEYS.includes(key))
+            settings.reset(key);
+    }
+}

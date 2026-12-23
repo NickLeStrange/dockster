@@ -1,0 +1,6 @@
+{
+  "uuid": "dockster-demo@nicklestrange.github.io",
+  "name": "Dockster demo",
+  "description": "Plays the scenes of the README's recordings",
+  "shell-version": ["50", "51"]
+}

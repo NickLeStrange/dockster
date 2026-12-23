@@ -101,6 +101,20 @@ for effect, e in data.get("effects", {}).items():
         checks.append({"name": name, "ok": dark[0] > 500 and dark[1] > 60, "detail": f"dark samples {dark} at {e['shots']}"})
     except Exception as x:  # noqa: BLE001
         checks.append({"name": name, "ok": False, "detail": repr(x)})
+# The gradients: along the middle of the dock, near its start, at its middle and near its end; which colour leads there.
+if "fills" in data:
+    f = data["fills"]
+    for style, want in {"linear": "RGB", "reflected": "BRB", "radial": "?R?", "diamond": "?R?", "sweep": "???", "bands": "RGB"}.items():
+        img = GdkPixbuf.Pixbuf.new_from_file(f"{OUT}/extras-fill-{style}.png")
+        px, st, n = img.get_pixels(), img.get_rowstride(), img.get_n_channels()
+        y, seen = int(f["y"]) + 3, ""  # above the icons
+        for part in (0.06, 0.5, 0.94):
+            x = int(f["x"] + f["width"] * part)
+            rgb = px[y * st + x * n:y * st + x * n + 3]
+            seen += "RGB"[rgb.index(max(rgb))]
+        # (at the top edge an oval and a diamond are part of the way to their last colour)
+        ok = all(w in ("?", s) for w, s in zip(want, seen)) if "R" != want[1] or style == "reflected" else seen[0] == seen[2] != seen[1]
+        checks.append({"name": f"{style} gradient: its colours are where they should be", "ok": ok, "detail": f"{seen}, wanted {want}"})
 uuid = "dockster@nicklestrange.github.io"
 session, log = read("session.log"), read("shell.log")
 line = lambda start: next((s for s in session.splitlines() if s.startswith(start)), "")

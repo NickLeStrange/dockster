@@ -40,6 +40,20 @@
       <summary>Colour of the background, #rrggbb</summary>
       <description>Set by the user, it also goes over a blur of Blur my Shell's.</description>
     </key>
+    <key name="dock-fill" type="s">
+      <choices><choice value="solid"/><choice value="linear"/><choice value="reflected"/><choice value="radial"/><choice value="diamond"/><choice value="sweep"/><choice value="bands"/></choices>
+      <default>'solid'</default>
+      <summary>The background: dock-colour, or a gradient of gradient-colours (shared/gradients.js)</summary>
+    </key>
+    <key name="gradient-colours" type="as">
+      <default>['#ff5f6d', '#ffc371']</default>
+      <summary>Colours of the background's gradient, #rrggbb, two to six</summary>
+    </key>
+    <key name="gradient-angle" type="i">
+      <range min="0" max="360"/>
+      <default>0</default>
+      <summary>Which way the gradient runs, in degrees: 0 to the right, 90 down</summary>
+    </key>
     <key name="indicator-style" type="s">
       <choices><choice value="dots"/><choice value="squares"/><choice value="diamonds"/><choice value="rings"/><choice value="dashes"/><choice value="line"/><choice value="segments"/><choice value="outline"/><choice value="highlight"/><choice value="glow"/></choices>
       <default>'dots'</default>
@@ -52,14 +66,27 @@
       <description>Not used by the styles around the icon: outline, highlight and glow.</description>
     </key>
     <key name="indicator-colour" type="s">
-      <choices><choice value="app"/><choice value="custom"/><choice value="off"/></choices>
+      <choices><choice value="app"/><choice value="custom"/><choice value="gradient"/><choice value="off"/></choices>
       <default>'app'</default>
       <summary>Colour of the marks</summary>
-      <description>app: the most used colour of the app's icon. custom: indicator-custom-colour. off: white, or dark on a light dock.</description>
+      <description>app: the most used colour of the app's icon. custom: indicator-custom-colour. gradient: indicator-gradient-colours. off: white, or dark on a light dock.</description>
     </key>
     <key name="indicator-custom-colour" type="s">
       <default>'#3584e4'</default>
       <summary>The user's colour for the marks, #rrggbb</summary>
+    </key>
+    <key name="indicator-gradient-colours" type="as">
+      <default>['#ff5f6d', '#ffc371']</default>
+      <summary>Colours of the marks' gradient, #rrggbb, two to six</summary>
+    </key>
+    <key name="browser-tabs" type="b">
+      <default>false</default>
+      <summary>List a browser's open tabs in its menu (dock/browserTabs.js)</summary>
+      <description>Needs GNOME's toolkit-accessibility, which is switched on with it (shared/accessibility.js).</description>
+    </key>
+    <key name="accessibility-was-off" type="b">
+      <default>false</default>
+      <summary>toolkit-accessibility was switched on for browser-tabs, and goes off again with it</summary>
     </key>
     <key name="show-progress" type="b">
       <default>true</default>

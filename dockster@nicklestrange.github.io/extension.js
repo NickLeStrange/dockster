@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A dock for GNOME. See dock.js (layout, pinning, overview), appIcon.js (click behaviour),
-// previews.js (hover previews), autohide.js (smart hiding) and menu.js (right-click menu providers).
+// Generated with AI for personal use.
+// Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
+// and can maintain this code.
+//
+// A dock for GNOME. The modules in dock/ run in GNOME Shell, those in prefs/ in the settings window, and those in shared/ in
+// both; dock/dock.js puts the dock together.
 //
 // Extending the dock from another extension:
 //
@@ -15,50 +19,42 @@
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {Dock} from './dock.js';
-import {clearColours} from './iconColour.js';
-import {BUILTIN_PROVIDERS, cancelPending} from './menu.js';
+import {Dock} from './dock/dock.js';
+import {clearColours} from './dock/iconColour.js';
+import {BUILTIN_PROVIDERS, cancelPending} from './dock/menu.js';
 
-export const API_VERSION = 1;
+const API_VERSION = 1;
 
-export default class DockExtension extends Extension {
+export default class DocksterExtension extends Extension {
     constructor(metadata) {
         super(metadata);
-        this._providers = new Map();
-        for (const p of BUILTIN_PROVIDERS)
-            this._providers.set(p.id, p);
-        const ext = this;
+        this._providers = new Map(BUILTIN_PROVIDERS.map(provider => [provider.id, provider]));
         this.api = Object.freeze({
             version: API_VERSION,
             addMenuProvider: provider => this._addProvider(provider),
             removeMenuProvider: id => this._providers.delete(id),
             menuProviderIds: () => [...this._providers.keys()],
-            get dock() {
-                return ext._dock ?? null;
-            },
         });
     }
 
-    _addProvider(provider) {
-        if (!provider?.id || typeof provider.build !== 'function')
-            throw new Error('A menu provider needs an id and a build(ctx) function');
-        this._providers.set(provider.id, {order: 100, ...provider});
+    enable() {
+        this._dock = new Dock(this);
+    }
+
+    disable() {
+        this._dock.destroy();
+        this._dock = null;
+        cancelPending();
+        clearColours();
     }
 
     menuProviders() {
         return [...this._providers.values()].sort((a, b) => a.order - b.order);
     }
 
-    enable() {
-        // The dock needs the layout manager's monitors; on login it's enabled before startup completes, which is fine.
-        this._dock = new Dock(this);
-    }
-
-    disable() {
-        this._dock?.destroy();
-        this._dock = null;
-        cancelPending();
-        clearColours();
+    _addProvider(provider) {
+        if (!provider.id || !(provider.build instanceof Function))
+            throw new Error('A menu provider needs an id and a build(ctx) function');
+        this._providers.set(provider.id, {order: 100, ...provider});
     }
 }
-

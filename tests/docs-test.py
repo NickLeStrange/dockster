@@ -19,7 +19,10 @@ TITLES = {
     "hover-delay": "Hover delay", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
     "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
-    "show-labels": "Names on hover", "dock-colour": "Dock colour", "indicator-style": "Style",
+    "show-labels": "Names on hover", "dock-colour": "Dock colour",
+    "dock-fill": "Gradient", "gradient-colours": "Gradient colours", "gradient-angle": "Direction",
+    "indicator-gradient-colours": "Marks' gradient", "browser-tabs": "Browser tabs in the menu",
+    "indicator-style": "Style",
     "indicator-side": "Side of the icon", "indicator-colour": "Colour", "indicator-custom-colour": "Your colour",
     "show-progress": "Progress of tasks", "drop-action": "Dropping files on a folder",
     "show-trash": "Show the trash", "trash-full-size": "Counts as full from", "show-calendar": "Show a calendar",
@@ -31,17 +34,18 @@ TITLES = {
     "show-gpu": "Graphics card (GPU)", "show-network": "Network", "meter-look": "Meter look",
 }
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
-         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "350": "0.35",
+         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "solid": "One colour", "350": "0.35",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "plain": "Plain",
          "classic": "Classic", "tile": "Tile", "ring": "Rings"}
-SHOWN_FOR = {"calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
+SHOWN_FOR = {"gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
+INTERNAL = {"accessibility-was-off"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
-prefs = plain((EXTENSION / "prefs.js").read_text())
+prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))
 schema = (EXTENSION / "schemas/org.gnome.shell.extensions.dockster.gschema.xml").read_text()
 guide = plain((ROOT / "docs/guide.md").read_text())
 rows = {c[1].strip(): c[2].strip() for c in (line.split("|") for line in guide.splitlines()) if len(c) > 4}
-keys = {k.get("name"): k for k in ET.fromstring(schema.encode()).iter("key")}
+keys = {k.get("name"): k for k in ET.fromstring(schema.encode()).iter("key") if k.get("name") not in INTERNAL}
 if set(keys) != set(TITLES):
     bad.append(f"settings without a title here, or gone: {set(keys) ^ set(TITLES)}")
 for key, title in TITLES.items():
@@ -51,24 +55,24 @@ for key, title in TITLES.items():
         bad.append(f"{key}: not called “{title}” in the settings window")
     if not re.match(rf"\**{re.escape(SHOWN_FOR.get(key, SHOWN.get(default, default)))}\b", cell):
         bad.append(f"{key}: the guide says “{cell}”, the default is {default}")
-effects = re.findall(r"\['[\w-]+', '([^']+)'", prefs[prefs.index("MINIMIZE_EFFECTS"):prefs.index("const SEPARATORS")])
+effects = re.findall(r"\['[\w-]+', '([^']+)'", prefs[prefs.index("MINIMIZE_EFFECTS = "):prefs.index("];", prefs.index("MINIMIZE_EFFECTS = "))])
 bad += [f"{e}: not in the guide's effects" for e in effects if f"| **{e}** |" not in guide]
 choices = {c.get("value") for c in keys["minimize-effect"].iter("choice")} - {"gnome"}
-drawn = (EXTENSION / "effects.js").read_text().partition("export const EFFECTS")[2]
+drawn = (EXTENSION / "dock/effects.js").read_text().partition("export const EFFECTS")[2]
 if choices != set(re.findall(r"^    '?([\w-]+)'?: \{", drawn, re.M)):
     bad.append("effects.js and the schema have different effects")
 styles = {c.get("value") for c in keys["separator-style"].iter("choice")}
-looks = (EXTENSION / "separator.js").read_text().partition("const STYLES")[2]
+looks = (EXTENSION / "dock/separator.js").read_text().partition("const STYLES")[2]
 if styles != set(re.findall(r"^    (\w+): \{", looks, re.M)):
     bad.append("separator.js and the schema have different styles")
 marks = {c.get("value") for c in keys["indicator-style"].iter("choice")}
-looks = (EXTENSION / "indicators.js").read_text().partition("export const STYLES")[2].partition("\n};")[0]
+looks = (EXTENSION / "dock/indicators.js").read_text().partition("export const STYLES")[2].partition("\n};")[0]
 names = re.findall(r"\['(\w+)', '(\w+)'", prefs.partition("const INDICATORS")[2].partition("];")[0])
 if not marks == set(re.findall(r"^    (\w+): \{", looks, re.M)) == {n[0] for n in names}:
-    bad.append("indicators.js, prefs.js and the schema have different styles")
+    bad.append("indicators.js, the settings window and the schema have different styles")
 bad += [f"{n}: not in the guide's running indicators" for _, n in names if n not in rows.get("Style", "")]
-# The widgets' looks and choices: the same in the schema, prefs.js and the code that draws them, and in the guide.
-faces, dates, tray = [(EXTENSION / f).read_text() for f in ("faces.js", "dates.js", "tray.js")]
+# The widgets' looks and choices: the same in the schema, the settings window and the code that draws them, and in the guide.
+faces, dates, tray = [(EXTENSION / f).read_text() for f in ("shared/faces.js", "shared/dates.js", "dock/tray.js")]
 for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-clock-format", "TIME_FORMATS", None),
                         ("digital-clock-look", "DIGITAL_LOOKS", faces.partition("const DIGITAL")[2]),
                         ("analog-clock-look", "ANALOG_LOOKS", faces.partition("const ANALOG")[2]),
@@ -78,7 +82,7 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
     named = re.findall(r"\['([\w-]+)', '([^']+)'", prefs.partition(f"const {name}")[2].partition("];")[0])
     drawn = set(re.findall(r"^    (\w+)(?:: \{|\()", code.partition("\n};")[0], re.M)) if code else offered
     if not offered == {n[0] for n in named} == drawn:
-        bad.append(f"{key}: the schema, prefs.js and the drawing have different choices")
+        bad.append(f"{key}: the schema, the settings window and the drawing have different choices")
     bad += [f"{n}: not in the guide's {TITLES[key]}" for _, n in named if n not in rows.get(TITLES[key], "")]
 for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
     text = page.read_text()

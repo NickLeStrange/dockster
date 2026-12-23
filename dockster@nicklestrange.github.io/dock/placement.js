@@ -1,0 +1,215 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Where the dock is, and its size: a dock in the middle of its edge, or a taskbar.
+//
+// Taskbar: while a window on the primary monitor's current workspace is maximised, the dock stretches from edge to edge
+// of its side, flush with it and with square corners, icons centred (a setting turns this off); it goes back when no
+// such window is left and in the overview. The change is animated (taskbarProgress 0 = dock, 1 = taskbar).
+
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {scaleFactor} from './util.js';
+
+export const GAP = 6; // px between a floating dock and its screen edge (none as a taskbar, or with `floating` off)
+const PADDING = 6; // px between the dock's edge and what is on it (as in stylesheet.css)
+const ITEM_RADIUS = 12; // px, the corners of what is on it (the same)
+const TASKBAR_MS = 250;
+
+export class Placement {
+    constructor(dock) {
+        this._dock = dock;
+        // Either side, to keep the icons centred when the dock is stretched.
+        this.spacers = [0, 1].map(() => new St.Widget({x_expand: true, y_expand: true, visible: false}));
+        this.cornerRadius = 0; // px, at the moment: a taskbar has none
+        this._ownRadius = 0; // of the dock
+        this._taskbarWanted = false;
+        this._taskbar = new St.Adjustment({actor: dock, lower: 0, upper: 1, value: 0});
+        this._taskbar.connect('notify::value', () => this.update());
+        dock.connectObject('notify::allocation', () => this.queueUpdate(), this);
+    }
+
+    /** px between the dock and its screen edge */
+    get gap() {
+        return this._dock.settings.get_boolean('floating') ? GAP : 0;
+    }
+
+    /** The screen edge the dock sits against, its corners there square ('bottom', 'left', 'right'), or null: floating. */
+    get stuckEdge() {
+        return this.gap ? null : this._dock.position;
+    }
+
+    /** 0 = dock, 1 = taskbar; in between while it changes. */
+    get taskbarProgress() {
+        return this._taskbar.value;
+    }
+
+    get isTaskbar() {
+        return this._taskbarWanted;
+    }
+
+    /** Become the taskbar, or the dock again, as the windows ask (called on every auto-hide check). */
+    syncTaskbar() {
+        const want = this._wantsTaskbar();
+        if (want === this._taskbarWanted)
+            return;
+        this._taskbarWanted = want;
+        this._taskbar.ease(want ? 1 : 0, {
+            duration: TASKBAR_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onStopped: () => this.update({settled: true}),
+        });
+    }
+
+    /** Stretching is on, and a window on the primary monitor's current workspace is maximised (not in the overview). */
+    _wantsTaskbar() {
+        if (!this._dock.settings.get_boolean('stretch') || Main.overview.visible || Main.overview.animationInProgress)
+            return false;
+        const index = Main.layoutManager.primaryIndex;
+        return global.workspace_manager.get_active_workspace().list_windows().some(window =>
+            window.get_window_type() === Meta.WindowType.NORMAL && !window.minimized && window.showing_on_its_workspace() &&
+            window.get_monitor() === index && window.is_maximized());
+    }
+
+    /**
+     * How round the corners are: the setting is in percent of the roundest the dock can be, its ends half circles.
+     * Corners rounder than those of the icons' own boxes would cut into the room around the first and last of them,
+     * so these move in, by just enough to keep the padding: with the centre of their corner straight below the centre
+     * of the dock's, no point of the one is nearer to the other than PADDING.
+     */
+    _syncCorners() {
+        const dock = this._dock, [width, height] = this._naturalSize();
+        const thickness = (dock.vertical ? width : height) / scaleFactor();
+        this._ownRadius = Math.floor(thickness / 2 * dock.settings.get_int('corner-roundness') / 100);
+        const ends = PADDING + Math.max(0, this._ownRadius - ITEM_RADIUS - PADDING);
+        dock.set_style(dock.vertical ? `padding: ${ends}px ${PADDING}px;` : `padding: ${PADDING}px ${ends}px;`);
+    }
+
+    /** The dock's own size (its contents), whatever size it has been given as a taskbar. */
+    _naturalSize() {
+        const dock = this._dock, node = dock.get_theme_node();
+        const [, contentWidth] = dock.layout_manager.get_preferred_width(dock, -1);
+        const [, width] = node.adjust_preferred_width(0, contentWidth);
+        const [, contentHeight] = dock.layout_manager.get_preferred_height(dock, node.adjust_for_width(width));
+        const [, height] = node.adjust_preferred_height(0, contentHeight);
+        return [Math.ceil(width), Math.ceil(height)];
+    }
+
+    /** Where the dock is at taskbar progress p (0 = dock, `gap` off its edge; 1 = taskbar, edge to edge). */
+    _rectAt(p) {
+        const m = this._dock.monitor;
+        if (!m)
+            return null;
+        const [naturalWidth, naturalHeight] = this._naturalSize();
+        const width = Math.min(naturalWidth, m.width), height = Math.min(naturalHeight, m.height);
+        // A taskbar on a side runs below the top bar.
+        const top = Main.layoutManager.panelBox.visible ? Main.layoutManager.panelBox.height : 0;
+        let dock, bar;
+        switch (this._dock.position) {
+        case 'left':
+            dock = {x: m.x + this.gap, y: m.y + Math.round((m.height - height) / 2), width, height};
+            bar = {x: m.x, y: m.y + top, width, height: m.height - top};
+            break;
+        case 'right':
+            dock = {x: m.x + m.width - width - this.gap, y: m.y + Math.round((m.height - height) / 2), width, height};
+            bar = {x: m.x + m.width - width, y: m.y + top, width, height: m.height - top};
+            break;
+        default:
+            dock = {x: m.x + Math.round((m.width - width) / 2), y: m.y + m.height - height - this.gap, width, height};
+            bar = {x: m.x, y: m.y + m.height - height, width: m.width, height};
+        }
+        const mix = key => Math.round(dock[key] + (bar[key] - dock[key]) * p);
+        return {x: mix('x'), y: mix('y'), width: mix('width'), height: mix('height')};
+    }
+
+    /** The rectangle the dock covers when fully shown, as a dock or taskbar. */
+    shownRect() {
+        return this._rectAt(this._taskbarWanted ? 1 : 0);
+    }
+
+    /** How much of the screen's edge it takes as a dock, with the gap. */
+    get dockHeight() {
+        const rect = this._rectAt(0);
+        return rect ? rect.height + this.gap : -1;
+    }
+
+    queueUpdate() {
+        this._updateId ??= global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+            this._updateId = null;
+            this.update();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    update({settled = false} = {}) {
+        const dock = this._dock;
+        this._syncCorners();
+        const p = this._taskbar.value, rect = this._rectAt(p);
+        if (!rect)
+            return;
+        for (const spacer of this.spacers)
+            spacer.visible = p > 0;
+        dock.set_position(rect.x, rect.y);
+        if (p > 0)
+            dock.set_size(rect.width, rect.height);
+        else
+            dock.set_size(-1, -1); // its own size
+        dock.backdrop.setRect(rect);
+        const radius = this._ownRadius * (1 - p);
+        if (radius !== this.cornerRadius) {
+            this.cornerRadius = radius;
+            dock.syncLook();
+        }
+        dock.zoom.wake(); // the icons may have moved under the pointer
+        // Space for windows and the edge barrier follow the settled dock, not every step of the change.
+        if (settled || p === 0 || p === 1) {
+            this.syncStrut();
+            dock.autohide.onGeometryChanged();
+            dock.overviewDash.sync();
+        }
+    }
+
+    // With auto-hide off ("Never") windows must stay clear of the dock. GNOME only reserves space (a strut) for chrome
+    // that touches the screen edge, and the dock floats above it, so an invisible actor covers the dock plus the gap to
+    // the edge and reserves the space instead.
+    syncStrut() {
+        const dock = this._dock, m = dock.monitor;
+        if (!m || dock.settings.get_string('hide-mode') !== 'fixed' || !dock.width || !dock.height) {
+            this._strut?.destroy(); // the layout manager stops tracking it with it
+            this._strut = null;
+            return;
+        }
+        if (!this._strut) {
+            this._strut = new St.Widget({name: 'docksterStrut', reactive: false});
+            Main.layoutManager.addChrome(this._strut, {affectsStruts: true, trackFullscreen: true});
+            Main.uiGroup.set_child_below_sibling(this._strut, null);
+        }
+        // Where the dock sits when shown (its allocation, without auto-hide's slide), out to the screen edge.
+        const [x, y, width, height] = [dock.x, dock.y, dock.width, dock.height].map(Math.round);
+        this._strut.set({
+            left: {x: m.x, y, width: x + width - m.x, height},
+            right: {x, y, width: m.x + m.width - x, height},
+            bottom: {x, y, width, height: m.y + m.height - y},
+        }[dock.position]);
+    }
+
+    /** Stop what is going on, without touching the dock: GNOME may be destroying it. */
+    stop() {
+        this._taskbar.remove_transition('value');
+        if (this._updateId) {
+            global.compositor.get_laters().remove(this._updateId);
+            this._updateId = null;
+        }
+    }
+
+    destroy() {
+        this.stop();
+        this._dock.disconnectObject(this);
+        this._strut?.destroy();
+        this._strut = null;
+    }
+}

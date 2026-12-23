@@ -5,7 +5,7 @@ import Gio from 'gi://Gio';
 import System from 'system';
 
 const dir = `file://${Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path()}/dockster@nicklestrange.github.io`;
-const T = await import(`${dir}/dates.js`), U = await import(`${dir}/usage.js`);
+const T = await import(`${dir}/shared/dates.js`), U = await import(`${dir}/dock/usage.js`);
 
 let failed = 0;
 const test = (name, got, want) => {

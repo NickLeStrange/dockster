@@ -5,7 +5,7 @@ import Gio from 'gi://Gio';
 import System from 'system';
 
 const P = await import(
-    `file://${Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path()}/dockster@nicklestrange.github.io/pinned.js`);
+    `file://${Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path()}/dockster@nicklestrange.github.io/dock/pinned.js`);
 
 let failed = 0;
 const test = (name, got, want) => {

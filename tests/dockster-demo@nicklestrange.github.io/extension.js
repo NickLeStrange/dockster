@@ -1,0 +1,400 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Plays a scene for the README ($DOCKSTER_SCENE) in a throwaway headless GNOME Shell and takes a picture of it 20 times a
+// second; tests/record.sh starts it and makes a GIF of the pictures.
+
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+const OUT = '/tmp/out';
+const DOCK = 'dockster@nicklestrange.github.io';
+const SCENE = GLib.getenv('DOCKSTER_SCENE');
+const EVERY_MS = 50;
+const VIEW = {width: 880, height: 500}; // px of the screen's bottom middle
+const HOME = GLib.get_home_dir();
+const APPS = ['org.gnome.Nautilus', 'org.gnome.TextEditor', 'org.gnome.Calculator', 'org.gnome.Calendar', 'org.gnome.clocks',
+    'org.gnome.Loupe', 'org.gnome.Rhythmbox3', 'org.gnome.Settings'].map(id => `${id}.desktop`);
+const PIN = {files: APPS[0], editor: APPS[1], calculator: APPS[2], calendar: APPS[3], clocks: APPS[4], pictures: APPS[5], music: APPS[6]};
+const CURSOR = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="34"><path d="M3 2v24l6-5.500 4 9.500 4.500-2-4-9.200h8.500z"
+    fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+Gio._promisify(Shell.Screenshot.prototype, 'screenshot_area');
+
+const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+    resolve();
+    return GLib.SOURCE_REMOVE;
+}));
+
+async function waitFor(test, ms = 15000) {
+    for (let t = 0; t < ms; t += 50) {
+        const found = test();
+        if (found)
+            return found;
+        await sleep(50);
+    }
+    throw new Error(`waited too long for ${test}`);
+}
+
+const centre = actor => {
+    const [x, y] = actor.get_transformed_position(), [w, h] = actor.get_transformed_size();
+    return [x + w / 2, y + h / 2];
+};
+
+export default class DocksterDemo extends Extension {
+    enable() {
+        this._play().catch(e => console.error(`demo: ${e}\n${e.stack}`)).finally(() => GLib.file_set_contents(`${OUT}/done`, ''));
+    }
+
+    disable() {}
+
+    async _play() {
+        this.dock = await waitFor(() => Main.extensionManager.lookup(DOCK)?.stateObj?._dock);
+        this.settings = this.dock.settings;
+        St.Settings.get().uninhibit_animations(); // off without a graphics card
+        Main.messageTray.bannerBlocked = true;
+        const seat = global.stage.get_context().get_backend().get_default_seat();
+        this._mouse = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        this._keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+        this._at = [640, 420];
+        this._mouse.notify_absolute_motion(GLib.get_monotonic_time(), ...this._at);
+        global.settings.set_strv('favorite-apps', APPS);
+        this.settings.set_string('hide-mode', 'fixed');
+        Main.overview.hide();
+        await waitFor(() => !Main.overview.visible);
+        await sleep(1500);
+        await this[`_${SCENE}`]();
+        await this._stop();
+    }
+
+    // ---- The camera ----
+
+    /** A cursor of our own: pictures of a part of the screen don't have the real one. */
+    _showCursor() {
+        GLib.file_set_contents(`${OUT}/cursor.svg`, CURSOR);
+        this._cursor = new St.Icon({gicon: Gio.icon_new_for_string(`${OUT}/cursor.svg`), icon_size: 34, reactive: false});
+        global.stage.add_child(this._cursor);
+        Shell.util_set_hidden_from_pick(this._cursor, true); // or it is what everything is dropped on
+        global.stage.connect('before-update', () => {
+            const [x, y] = global.get_pointer();
+            this._cursor.set_position(x - 7, y - 2);
+        });
+    }
+
+    _start(view = VIEW) {
+        this._showCursor();
+        const {width, height} = global.stage;
+        const area = [Math.round((width - view.width) / 2), height - view.height, view.width, view.height];
+        const start = GLib.get_monotonic_time();
+        this._taken = [];
+        this._pending = new Set();
+        this._camera = GLib.timeout_add(GLib.PRIORITY_HIGH, EVERY_MS, () => {
+            if (this._pending.size < 6)
+                this._take(area, Math.round((GLib.get_monotonic_time() - start) / 1000));
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    _take(area, ms) {
+        const file = Gio.File.new_for_path(`${OUT}/${String(ms).padStart(6, '0')}.png`);
+        const stream = file.replace(null, false, Gio.FileCreateFlags.NONE, null);
+        const taking = new Shell.Screenshot().screenshot_area(...area, stream).then(() => {
+            stream.close(null);
+            this._pending.delete(taking);
+        });
+        this._pending.add(taking);
+    }
+
+    async _stop() {
+        GLib.Source.remove(this._camera);
+        await Promise.all(this._pending);
+    }
+
+    // ---- The hand ----
+
+    async _move(to, ms = 600) {
+        const [x0, y0] = this._at, [x, y] = to instanceof Clutter.Actor ? centre(to) : to;
+        const start = GLib.get_monotonic_time();
+        for (let t = 0; t < 1;) {
+            t = Math.min(1, (GLib.get_monotonic_time() - start) / 1000 / ms);
+            const s = t * t * (3 - 2 * t);
+            this._mouse.notify_absolute_motion(GLib.get_monotonic_time(), x0 + (x - x0) * s, y0 + (y - y0) * s);
+            await sleep(12);
+        }
+        this._at = [x, y];
+    }
+
+    /** To an icon: it moves as the ones around it grow. */
+    async _reach(actor, ms = 600) {
+        await this._move(actor, ms);
+        await this._move(actor, 150);
+    }
+
+    async _button(state, button = Clutter.BUTTON_PRIMARY) {
+        this._mouse.notify_button(GLib.get_monotonic_time(), button, Clutter.ButtonState[state]);
+        await sleep(90);
+    }
+
+    async _click(actor, button) {
+        await this._reach(actor);
+        await sleep(150);
+        await this._button('PRESSED', button);
+        await this._button('RELEASED', button);
+    }
+
+    async _type(text) {
+        for (const letter of text) {
+            for (const state of ['PRESSED', 'RELEASED'])
+                this._keyboard.notify_keyval(GLib.get_monotonic_time(), Clutter.unicode_to_keysym(letter.codePointAt(0)), Clutter.KeyState[state]);
+            await sleep(110);
+        }
+    }
+
+    async _press(key) {
+        for (const state of ['PRESSED', 'RELEASED'])
+            this._keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState[state]);
+        await sleep(100);
+    }
+
+    // ---- The props ----
+
+    _icon(id) {
+        return this.dock.iconFor(id);
+    }
+
+    async _open(id, {x, y, width, height}, uris = []) {
+        const app = Shell.AppSystem.get_default().lookup_app(id);
+        if (uris.length)
+            app.get_app_info().launch_uris(uris, null);
+        else
+            app.activate();
+        const [window] = await waitFor(() => app.get_windows().length && app.get_windows());
+        await sleep(700);
+        window.move_resize_frame(false, x, y, width, height);
+        return window;
+    }
+
+    async _pinFolder(name) {
+        const uri = Gio.File.new_for_path(`${HOME}/${name}`).get_uri();
+        this.dock.pinFolder(uri);
+        return waitFor(() => this.dock.folderIconFor(uri));
+    }
+
+    _menuItem(menu, label) {
+        const all = section => section._getMenuItems().flatMap(item =>
+            item._getMenuItems ? all(item) : item.menu ? [item, ...all(item.menu)] : [item]);
+        return waitFor(() => all(menu).find(item => item.visible && item.label?.text.startsWith(label)));
+    }
+
+    // ---- The scenes ----
+
+    async _tour() {
+        await this._pinFolder('Documents');
+        for (const key of ['show-trash', 'show-digital-clock'])
+            this.settings.set_boolean(key, true);
+        this.settings.set_string('minimize-effect', 'magic-lamp');
+        await this._open(PIN.editor, {x: 225, y: 325, width: 480, height: 330}, [`file://${HOME}/Documents/Ideas.txt`]);
+        await this._open(PIN.calculator, {x: 735, y: 320, width: 320, height: 380});
+        await this._move([640, 520], 100);
+        await sleep(500);
+        this._start();
+        await sleep(400);
+        const icons = this.dock.zoomItems.filter(item => item.setZoom);
+        await this._reach(icons[0], 700);
+        const [x, y] = centre(icons.at(-1));
+        await this._move([x, y], 1900);
+        await this._click(this._icon(PIN.calculator));
+        await sleep(1000);
+        await this._click(this._icon(PIN.editor)); // to the front, or away
+        await sleep(1300);
+        await this._click(this._icon(PIN.calculator));
+        await sleep(1100);
+        await this._reach(this._icon(PIN.editor));
+        await sleep(1700);
+        await this._move([640, 470], 700);
+        await sleep(700);
+    }
+
+    async _reorder() {
+        await sleep(300);
+        this._start({...VIEW, height: 230});
+        for (const [what, before, ms] of [[PIN.music, PIN.editor, 1700], [PIN.files, PIN.pictures, 1700]]) {
+            await this._reach(this._icon(what));
+            await sleep(200);
+            await this._button('PRESSED');
+            await this._move([this._at[0], this._at[1] - 30], 250);
+            const [x, y] = centre(this._icon(before));
+            await this._move([x - 30, y - 8], ms);
+            await sleep(600);
+            await this._button('RELEASED');
+            await sleep(900);
+        }
+        await this._move([640, 690], 500);
+        await sleep(500);
+    }
+
+    async _group() {
+        this._start({...VIEW, height: 380});
+        await this._reach(this._icon(PIN.clocks));
+        await sleep(200);
+        await this._button('PRESSED');
+        await this._move([this._at[0], this._at[1] - 30], 250);
+        await this._move(centre(this._icon(PIN.calendar)), 900);
+        await sleep(1000);
+        await this._button('RELEASED');
+        const group = await waitFor(() => this.dock.groupIcons[0]);
+        await sleep(900);
+        await this._press(Clutter.KEY_BackSpace);
+        await this._type('Time');
+        await sleep(300);
+        await this._press(Clutter.KEY_Return);
+        await sleep(700);
+        if (group.stack?.isOpen)
+            await this._press(Clutter.KEY_Escape);
+        await sleep(400);
+        await this._reach(this._icon(PIN.calculator));
+        await this._button('PRESSED');
+        await this._move([this._at[0], this._at[1] - 30], 250);
+        await this._move(centre(group), 800);
+        await sleep(900);
+        await this._button('RELEASED');
+        await sleep(1000);
+        await this._click(group);
+        await sleep(1800);
+        await this._move([640, 560], 600);
+        await this._press(Clutter.KEY_Escape);
+        await sleep(500);
+    }
+
+    async _files() {
+        this.settings.set_boolean('icon-zoom', false);
+        await this._pinFolder('Documents');
+        const pictures = await this._pinFolder('Pictures');
+        const window = await this._open(PIN.files, {x: 260, y: 315, width: 760, height: 370}, [`file://${HOME}/Holiday`]);
+        await sleep(1500);
+        const {x, y} = window.get_frame_rect();
+        this._start();
+        await this._move([x + 340, y + 130], 700); // the first picture
+        await sleep(300);
+        await this._button('PRESSED');
+        await this._move([this._at[0] + 25, this._at[1] + 40], 350);
+        await this._move(centre(pictures), 1200);
+        await sleep(1100);
+        await this._button('RELEASED');
+        const menu = await waitFor(() => this.dock.fileDrops.menu?.isOpen && this.dock.fileDrops.menu);
+        await sleep(700);
+        await this._click(await this._menuItem(menu, 'Copy Here'));
+        await sleep(1300);
+        await this._click(pictures);
+        await sleep(2300);
+        await this._press(Clutter.KEY_Escape);
+        await sleep(400);
+    }
+
+    async _widgets() {
+        const trash = Gio.File.new_for_path(`${HOME}/old notes.txt`);
+        GLib.file_set_contents(trash.get_path(), 'old');
+        global.settings.set_strv('favorite-apps', APPS.slice(0, 4));
+        this.settings.set_boolean('icon-zoom', false);
+        this.settings.set_string('analog-clock-look', 'station');
+        this.settings.set_boolean('analog-clock-seconds', true);
+        this._start();
+        await sleep(700);
+        const show = async (key, ms = 750) => {
+            this.settings.set_boolean(key, true);
+            await sleep(ms);
+        };
+        for (const key of ['show-trash', 'show-calendar', 'show-digital-clock', 'show-analog-clock', 'show-workspaces', 'show-cpu', 'show-memory', 'show-tray'])
+            await show(key);
+        for (const look of ['flip', 'lcd', 'card']) {
+            this.settings.set_string('digital-clock-look', look);
+            await sleep(700);
+        }
+        for (const look of ['graph', 'bar', 'ring']) {
+            this.settings.set_string('meter-look', look);
+            await sleep(700);
+        }
+        await this._click(this.dock.widgetFor('show-tray'));
+        await sleep(1700);
+        await this._press(Clutter.KEY_Escape);
+        await sleep(600);
+    }
+
+    async _effects() {
+        this.settings.set_int('effect-speed', 60);
+        await this._open(PIN.editor, {x: 330, y: 325, width: 620, height: 340}, [`file://${HOME}/Documents/Ideas.txt`]);
+        const icon = this._icon(PIN.editor);
+        await this._reach(icon);
+        this._start();
+        await sleep(300);
+        for (const effect of ['black-hole', 'magic-lamp', 'spin', 'fold', 'shatter']) {
+            this.settings.set_string('minimize-effect', effect);
+            for (let i = 0; i < 2; i++) {
+                await this._button('PRESSED');
+                await this._button('RELEASED');
+                await sleep(1150);
+            }
+        }
+    }
+
+    async _colours() {
+        this.settings.set_int('transparency', 0);
+        await this._open(PIN.editor, {x: 330, y: 200, width: 620, height: 350}, [`file://${HOME}/Documents/Ideas.txt`]);
+        this.settings.set_string('indicator-style', 'line');
+        this._start({...VIEW, height: 150});
+        await sleep(700);
+        for (const [fill, angle, colours] of [
+            ['linear', 0, ['#ff5f6d', '#ffc371']],
+            ['linear', 0, ['#fc5c7d', '#6a82fb']],
+            ['reflected', 0, ['#0f2027', '#2c7744', '#7ee8a2']],
+            ['radial', 0, ['#b15fd6', '#41295a']],
+            ['diamond', 0, ['#6dd5ed', '#2193b0', '#0f2c4a']],
+            ['sweep', 0, ['#200122', '#6f0000', '#f0591e']],
+            ['bands', 0, ['#e01b24', '#ff7800', '#f6d32d', '#33d17a', '#3584e4', '#9141ac']],
+        ]) {
+            this.settings.set_int('gradient-angle', angle);
+            this.settings.set_strv('gradient-colours', colours);
+            this.settings.set_string('dock-fill', fill);
+            await sleep(1000);
+        }
+        this.settings.reset('dock-fill');
+        this.settings.set_string('indicator-colour', 'gradient');
+        for (const style of ['line', 'outline', 'glow']) {
+            this.settings.set_string('indicator-style', style);
+            await sleep(900);
+        }
+    }
+
+    async _tabs() {
+        const id = 'firefox.desktop';
+        global.settings.set_strv('favorite-apps', [PIN.files, id, ...APPS.slice(1, 5)]);
+        new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('toolkit-accessibility', true);
+        this.settings.set_boolean('browser-tabs', true);
+        await sleep(500);
+        const pages = ['Recipes for the weekend', 'Train times', 'News'].map((name, i) => {
+            const path = `/tmp/page${i}.html`;
+            GLib.file_set_contents(path, `<title>${name}</title><body style="background:#fff8ec;color:#444;font:30px sans-serif;margin:50px"><h1>${name}</h1>`);
+            return `file://${path}`;
+        });
+        const app = await waitFor(() => Shell.AppSystem.get_default().lookup_app(id));
+        app.get_app_info().launch_uris(pages, null);
+        const [window] = await waitFor(() => app.get_windows().length && app.get_windows(), 25000);
+        window.unmaximize();
+        await sleep(500);
+        window.move_resize_frame(false, 230, 260, 820, 420);
+        await sleep(5000);
+        const icon = this._icon(id);
+        this._start({...VIEW, height: 550});
+        await sleep(300);
+        await this._click(icon);
+        await sleep(1300);
+        await this._click(icon, Clutter.BUTTON_SECONDARY);
+        await sleep(1300);
+        await this._click(await this._menuItem(icon.menu, 'Train times'));
+        await sleep(2000);
+    }
+}

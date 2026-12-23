@@ -1,0 +1,304 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The page for the dock itself: where it is, what is on it and what it does.
+
+import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Gtk from 'gi://Gtk';
+
+import {setBrowserTabs} from '../shared/accessibility.js';
+import {restoreDefaults} from '../shared/defaults.js';
+import {MAX_MENU_APPS} from '../shared/limits.js';
+import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
+import {DROP_ACTIONS, HIDE_MODES, POSITIONS} from './choices.js';
+import {comboRow, listRows, removeButton, resetButton, sliderRow, switchRow} from './rows.js';
+
+/** Show Apps: which end of the dock it is at, and its image (any image file, or GNOME's icon). */
+function showAppsGroup(settings, window) {
+    const key = 'show-apps-image';
+    const group = new Adw.PreferencesGroup({title: 'Show Apps button',
+        description: 'The button on the dock that shows all your apps. Right-click it to lock, restart or shut down your PC.'});
+    group.add(switchRow(settings, 'show-apps-first', 'On the left',
+        'Puts the button first on the dock instead of last. If the dock is on a side of the screen, that’s at the top.'));
+
+    const row = new Adw.ActionRow({title: 'Image'});
+    const preview = new Gtk.Image({pixel_size: 32});
+    row.add_prefix(preview);
+    const reset = resetButton(settings, key, 'Use GNOME’s icon');
+    const choose = new Gtk.Button({label: 'Choose…', valign: Gtk.Align.CENTER});
+    choose.connect('clicked', () => {
+        const images = new Gtk.FileFilter({name: 'Images'});
+        images.add_mime_type('image/*');
+        const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
+        filters.append(images);
+        const dialog = new Gtk.FileDialog({title: 'Image for Show Apps', modal: true, filters});
+        dialog.open(window, null, (_d, res) => {
+            try {
+                const file = dialog.open_finish(res);
+                if (file)
+                    settings.set_string(key, file.get_uri());
+            } catch {
+                // cancelled
+            }
+        });
+    });
+    row.add_suffix(reset);
+    row.add_suffix(choose);
+    row.activatable_widget = choose;
+    const sync = () => {
+        const uri = settings.get_string(key);
+        const file = uri ? Gio.File.new_for_uri(uri) : null;
+        const there = Boolean(file?.query_exists(null));
+        if (there)
+            preview.set_from_gicon(new Gio.FileIcon({file}));
+        else
+            preview.set_from_icon_name('view-app-grid-symbolic');
+        row.subtitle = `The picture on the button. You can use one of your own.\n` +
+            `Now: ${file ? `${GLib.markup_escape_text(file.get_basename(), -1)}${there ? '' : ' (not found)'}`
+            : 'GNOME’s icon'}`;
+        reset.visible = Boolean(file);
+    };
+    sync();
+    settings.connect(`changed::${key}`, sync);
+    group.add(row);
+    return group;
+}
+
+/** The dock's menu: its resource manager, and up to five apps of the user's own. */
+function menuGroup(settings, window) {
+    const key = 'menu-apps';
+    const group = new Adw.PreferencesGroup({title: 'Dock menu',
+        description: 'The menu you get by right-clicking an empty part of the dock.'});
+    group.add(appRow(settings, window, {
+        key: 'resource-manager',
+        title: 'Resource manager',
+        dialog: 'Resource Manager',
+        help: 'The app that shows how busy your computer is. It’s at the top of this menu, for when things feel slow.',
+        first: isOfKind('Monitor'),
+    }));
+    const own = new Adw.ActionRow({title: 'Your own apps'});
+    const add = new Gtk.Button({label: 'Add App…', valign: Gtk.Align.CENTER});
+    add.connect('clicked', () => chooseApp(window, 'Add an App to the Menu', null, app => {
+        const ids = settings.get_strv(key);
+        if (!ids.includes(app.get_id()) && ids.length < MAX_MENU_APPS)
+            settings.set_strv(key, [...ids, app.get_id()]);
+    }));
+    own.add_suffix(add);
+    own.activatable_widget = add;
+    group.add(own);
+
+    listRows(settings, key, group, () => {
+        const ids = settings.get_strv(key), apps = Gio.AppInfo.get_all();
+        const full = ids.length >= MAX_MENU_APPS;
+        add.sensitive = !full;
+        own.subtitle = 'Add up to five apps you’d like to open from this menu.' +
+            (full ? '\nThat’s all five. Remove one to add another.' : ids.length ? `\nNow: ${ids.length} of 5` : '');
+        return ids.map(id => {
+            const app = apps.find(a => a.get_id() === id);
+            const row = new Adw.ActionRow({
+                title: GLib.markup_escape_text(app?.get_display_name() ?? id, -1),
+                subtitle: app ? 'In the dock’s menu' : 'Not installed any more, so the menu leaves it out',
+            });
+            row.add_prefix(new Gtk.Image({gicon: app?.get_icon() ?? FALLBACK_ICON, pixel_size: 32}));
+            row.add_suffix(removeButton('Remove from the menu', () =>
+                settings.set_strv(key, settings.get_strv(key).filter(other => other !== id))));
+            return row;
+        });
+    });
+    return group;
+}
+
+/** Folders: those pinned, each with a remove button; Add Folder… (any folder); items shown before scrolling. */
+function foldersGroup(settings, window) {
+    const group = new Adw.PreferencesGroup({
+        title: 'Folders',
+        description: 'Folders you’ve put on the dock. Click one there to see what’s in it, without opening Files.',
+    });
+    const add = new Gtk.Button({label: 'Add Folder…', valign: Gtk.Align.CENTER, css_classes: ['flat']});
+    add.connect('clicked', () => {
+        const dialog = new Gtk.FileDialog({title: 'Add a Folder to the Dock', modal: true});
+        dialog.select_folder(window, null, (_d, res) => {
+            let folder;
+            try {
+                folder = dialog.select_folder_finish(res);
+            } catch {
+                return; // cancelled
+            }
+            const pinned = settings.get_strv('folders');
+            if (folder && !pinned.includes(folder.get_uri()))
+                settings.set_strv('folders', [...pinned, folder.get_uri()]);
+        });
+    });
+    group.set_header_suffix(add);
+
+    const items = new Adw.SpinRow({
+        title: 'Items shown before scrolling',
+        subtitle: 'How many files or apps you see at once when you click a folder on the dock. Scroll to see the rest.',
+        adjustment: new Gtk.Adjustment({lower: 1, upper: 60, step_increment: 1}),
+    });
+    settings.bind('folder-items', items, 'value', Gio.SettingsBindFlags.DEFAULT);
+    group.add(items);
+    group.add(comboRow(settings, 'drop-action', 'Dropping files on a folder',
+        'Drag files from the Files app onto a folder on the dock to put them there. Hold Ctrl to copy or Shift to move, whatever you choose here.',
+        DROP_ACTIONS));
+
+    listRows(settings, 'folders', group, () => {
+        const uris = settings.get_strv('folders');
+        if (!uris.length) {
+            return [new Adw.ActionRow({title: 'No folders yet',
+                subtitle: 'Choose “Add Folder…” above to put one on the dock, such as Downloads.'})];
+        }
+        return uris.map(uri => {
+            const file = Gio.File.new_for_uri(uri);
+            const [title, subtitle] = [file.get_basename(), file.get_path() ?? uri].map(text => GLib.markup_escape_text(text, -1));
+            const row = new Adw.ActionRow({title, subtitle});
+            row.add_prefix(new Gtk.Image({icon_name: 'folder-symbolic'}));
+            row.add_suffix(removeButton('Remove from Dock', () =>
+                settings.set_strv('folders', settings.get_strv('folders').filter(other => other !== uri))));
+            return row;
+        });
+    });
+    return group;
+}
+
+/** App folders: each one's name, to change, and a button to take it apart. They are made on the dock. */
+function appFoldersGroup(settings) {
+    const key = 'app-groups';
+    const group = new Adw.PreferencesGroup({title: 'App folders',
+        description: 'Several apps under one icon. To make one, drag an app on the dock onto the middle of another. ' +
+            'Drag more apps onto it to add them.'});
+    const read = () => settings.get_value(key).deepUnpack();
+    const write = groups => settings.set_value(key, new GLib.Variant('a(ssas)', groups));
+    listRows(settings, key, group, () => {
+        const groups = read(), apps = Gio.AppInfo.get_all();
+        if (!groups.length) {
+            return [new Adw.ActionRow({title: 'No app folders yet',
+                subtitle: 'Once you’ve made one on the dock, you can rename or remove it here.'})];
+        }
+        return groups.map(([id, name, ids]) => {
+            const names = ids.map(i => apps.find(a => a.get_id() === i)?.get_display_name()).filter(Boolean);
+            const row = new Adw.EntryRow({
+                title: `Name of the folder with ${GLib.markup_escape_text(names.join(', '), -1)}`,
+                text: name,
+                show_apply_button: true,
+            });
+            row.add_prefix(new Gtk.Image({icon_name: 'view-grid-symbolic'}));
+            row.connect('apply', () => {
+                const text = row.text.trim();
+                if (text)
+                    write(read().map(g => g[0] === id ? [id, text, g[2]] : g));
+                else
+                    row.text = name;
+            });
+            row.add_suffix(removeButton('Remove the folder; its apps stay on the dock', () =>
+                write(read().filter(g => g[0] !== id))));
+            return row;
+        });
+    });
+    return group;
+}
+
+/** Where the dock is and what is on it. */
+function dockGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Dock',
+        description: 'The dock is the bar with your apps. Changes here show at once.'});
+    group.add(comboRow(settings, 'position', 'Position', 'Which edge of the screen the dock is on.', POSITIONS));
+    group.add(comboRow(settings, 'hide-mode', 'Auto-hide',
+        'Whether the dock slides out of sight to leave more room for your windows.', HIDE_MODES));
+    const iconSize = new Adw.SpinRow({
+        title: 'Icon size',
+        subtitle: 'How big the icons are. A higher number makes the icons, and the dock, bigger.',
+        adjustment: new Gtk.Adjustment({lower: 24, upper: 96, step_increment: 4}),
+    });
+    settings.bind('icon-size', iconSize, 'value', Gio.SettingsBindFlags.DEFAULT);
+    group.add(iconSize);
+    group.add(switchRow(settings, 'floating', 'Float above the edge',
+        'Leaves a small gap between the dock and the edge of the screen. Off: the dock touches the edge.'));
+    group.add(switchRow(settings, 'stretch', 'Stretch when a window is maximised',
+        'When a window fills the screen, the dock becomes a bar along the whole edge. It goes back when the window does.'));
+    group.add(switchRow(settings, 'show-running', 'Show running apps that aren’t pinned',
+        'Pinned apps are the ones you keep on the dock. On: other apps appear there too while they’re open.'));
+    return group;
+}
+
+function behaviourGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Behaviour',
+        description: 'What happens when you click an app on the dock or point at it.'});
+    group.add(switchRow(settings, 'click-minimizes', 'Click to minimise',
+        'Click the icon of the app you’re using to put its windows away. Click it again to bring them back.'));
+    group.add(switchRow(settings, 'show-previews', 'Window previews on hover',
+        'Rest the mouse pointer on an open app, or a folder of apps, to see small pictures of its windows. Click one to go to it.'));
+    const size = sliderRow(settings, 'preview-size', 'Preview size',
+        'How big those pictures are. 200% is twice the normal size. If they don’t all fit, they shrink.',
+        {lower: 50, upper: 250, step: 10, marks: [100]});
+    settings.bind('show-previews', size, 'sensitive', Gio.SettingsBindFlags.GET);
+    group.add(size);
+    group.add(switchRow(settings, 'preview-focused-app', 'Previews for the focused app too',
+        'Also show those pictures for the app you’re using right now. Off: only for your other open apps.'));
+    group.add(switchRow(settings, 'show-labels', 'Names on hover',
+        'Shows the name of an app, folder or button when you point at it. Off: no name appears.'));
+    group.add(sliderRow(settings, 'hover-delay', 'Hover delay',
+        'How long to rest the pointer on an icon before its previews or name appear.',
+        {lower: 0, upper: 2000, step: 50, format: ms => `${(ms / 1000).toFixed(2)} s`}));
+    group.add(tabsRow(settings));
+    return group;
+}
+
+/** A browser's tabs in its menu: switched together with what browsers need for it (accessibility.js). */
+function tabsRow(settings) {
+    const row = new Adw.SwitchRow({
+        title: 'Browser tabs in the menu',
+        subtitle: 'Right-click a browser on the dock to see its open tabs, and click one to go to it. ' +
+            'Close the browser and open it again after turning this on.\n' +
+            'Browsers only share their tabs through GNOME’s accessibility support, so that is turned on too. ' +
+            'It may make some apps use a little more power. Nothing leaves your computer.',
+    });
+    const sync = () => (row.active = settings.get_boolean('browser-tabs'));
+    sync();
+    settings.connect('changed::browser-tabs', sync);
+    row.connect('notify::active', () => {
+        if (row.active !== settings.get_boolean('browser-tabs'))
+            setBrowserTabs(settings, row.active);
+    });
+    return row;
+}
+
+/** Everything back to how the dock came. */
+function resetGroup(settings, window) {
+    const group = new Adw.PreferencesGroup({title: 'Start again',
+        description: 'If you’ve changed so much that you’d rather have the dock as it was when you installed it.'});
+    const row = new Adw.ActionRow({title: 'Restore default settings', subtitle: 'Undoes all your changes on all pages. You’re asked first.'});
+    const button = new Gtk.Button({label: 'Restore…', valign: Gtk.Align.CENTER, css_classes: ['destructive-action']});
+    button.connect('clicked', () => askReset(settings, window));
+    row.add_suffix(button);
+    row.activatable_widget = button;
+    group.add(row);
+    return group;
+}
+
+function askReset(settings, window) {
+    const keep = new Adw.SwitchRow({title: 'Keep my folders and app folders', active: true});
+    const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
+    list.append(keep);
+    const dialog = new Adw.AlertDialog({
+        heading: 'Restore default settings?',
+        body: 'Everything you’ve changed in Dockster goes back to how it was when you installed it. This can’t be undone. Your pinned apps stay.',
+        extra_child: list,
+        default_response: 'cancel',
+        close_response: 'cancel',
+    });
+    dialog.add_response('cancel', 'Cancel');
+    dialog.add_response('reset', 'Restore');
+    dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE);
+    dialog.connect('response::reset', () => restoreDefaults(settings, {keepFolders: keep.active}));
+    dialog.present(window);
+}
+
+export function dockPage(settings, window) {
+    const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic'});
+    for (const group of [dockGroup(settings), behaviourGroup(settings), showAppsGroup(settings, window), appFoldersGroup(settings),
+        foldersGroup(settings, window), menuGroup(settings, window), resetGroup(settings, window)])
+        page.add(group);
+    return page;
+}

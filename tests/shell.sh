@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, extras, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}
@@ -12,9 +12,11 @@ BLUR=${HOME:-/}/.local/share/gnome-shell/extensions/blur-my-shell@aunetx  # test
 case ${1:-} in
 host)
     mkdir -p "${2:?}"
+    A11Y=/usr/share/defaults/at-spi2/accessibility.conf  # its bus too without AppArmor (below)
+    exec 9< <(sed 's|<busconfig>|&<apparmor mode="disabled"/>|' $A11Y)
     exec bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /run --tmpfs /tmp --tmpfs /home --unshare-pid \
         --unshare-net --die-with-parent --ro-bind-try "$BLUR" /tmp/blur --ro-bind "$SRC" /tmp/src \
-        --bind "$2" /tmp/out --chdir /tmp --clearenv --setenv PATH /usr/bin:/bin --setenv LANG en_US.UTF-8 \
+        --ro-bind-data 9 $A11Y --bind "$2" /tmp/out --chdir /tmp --clearenv --setenv PATH /usr/bin:/bin --setenv LANG en_US.UTF-8 \
         --setenv DOCKSTER_TEST_PART "$PART" --setenv DOCKSTER_TEST_SCALES "$SCALES" bash /tmp/src/tests/shell.sh inside ;;
 container)
     mkdir -p "${2:?}"
@@ -40,6 +42,7 @@ export GSETTINGS_BACKEND=keyfile  # a plain file: Ubuntu's dconf service can't s
 E=$HOME/.local/share/gnome-shell/extensions
 mkdir -p "$E" $XDG_RUNTIME_DIR && chmod 700 $XDG_RUNTIME_DIR
 cp -r /tmp/src/tests/dockster-test@nicklestrange.github.io "$E"
+cp /tmp/src/tests/testapp.py "$E/dockster-test@nicklestrange.github.io/"
 [ ! -d /tmp/blur ] || cp -r /tmp/blur "$E/blur-my-shell@aunetx"
 export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/tmp/rt/system
 # The test's own buses: the usual session bus, without asking AppArmor (Ubuntu), which the sandbox can't reach.

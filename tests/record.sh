@@ -1,0 +1,46 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Records a scene for the README (tests/dockster-demo@…) in a headless GNOME Shell of its own, sandboxed as in shell.sh.
+#   record.sh SCENE OUTDIR   leaves a picture for each moment in OUTDIR, named by its time in ms; `just gifs` joins them
+set -euo pipefail
+SRC=$(cd "$(dirname "$0")/.." && pwd)
+UUIDS="'dockster-demo@nicklestrange.github.io'"
+if [ "$1" != inside ]; then
+    mkdir -p "$2"
+    A11Y=/usr/share/defaults/at-spi2/accessibility.conf
+    exec 9< <(sed 's|<busconfig>|&<apparmor mode="disabled"/>|' $A11Y)
+    exec bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /run --tmpfs /tmp --tmpfs /home --unshare-pid --unshare-net \
+        --die-with-parent --ro-bind "$SRC" /tmp/src --ro-bind-data 9 $A11Y --bind "$2" /tmp/out --chdir /tmp --clearenv \
+        --setenv PATH /usr/bin:/bin --setenv LANG en_GB.UTF-8 --setenv DOCKSTER_SCENE "$1" bash /tmp/src/tests/record.sh inside
+fi
+
+export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/rt XDG_CURRENT_DESKTOP=GNOME GSK_RENDERER=cairo GSETTINGS_BACKEND=keyfile
+export XDG_DATA_DIRS=/usr/share DBUS_SYSTEM_BUS_ADDRESS=unix:path=/tmp/rt/system
+E=$HOME/.local/share/gnome-shell/extensions
+mkdir -p "$E" $XDG_RUNTIME_DIR ~/.local/share/applications ~/.config/gtk-3.0; chmod 700 $XDG_RUNTIME_DIR
+cp -r /tmp/src/tests/dockster-demo@nicklestrange.github.io "$E"
+python3 /tmp/src/tests/demo-props.py "$HOME"
+[ ! -e /snap/firefox/current/usr/lib/firefox/firefox ] || printf '%s\n' '[Desktop Entry]' Type=Application Name=Firefox \
+    'Exec=/snap/firefox/current/usr/lib/firefox/firefox --no-remote --profile /tmp/firefox %U' Categories=WebBrowser\; \
+    Icon=/snap/firefox/current/default256.png StartupWMClass=firefox > ~/.local/share/applications/firefox.desktop
+mkdir /tmp/firefox; echo 'user_pref("browser.startup.homepage_override.mstone", "ignore"); user_pref("datareporting.policy.firstRunURL", ""); user_pref("browser.aboutwelcome.enabled", false); user_pref("termsofuse.bypassNotification", true); user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);' > /tmp/firefox/user.js
+cat > /tmp/bus.conf <<'C'
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig><include>/usr/share/dbus-1/session.conf</include><apparmor mode="disabled"/></busconfig>
+C
+dbus-daemon --config-file=/tmp/bus.conf --address=$DBUS_SYSTEM_BUS_ADDRESS --fork
+cat > /tmp/session.sh <<S
+gsettings set org.gnome.desktop.background picture-uri "file://$HOME/wallpaper.png"
+gsettings set org.gnome.desktop.background picture-uri-dark "file://$HOME/wallpaper.png"
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+gsettings set org.gnome.desktop.interface enable-hot-corners false
+gsettings set org.gnome.shell welcome-dialog-last-shown-version 99
+gsettings set org.gnome.shell enabled-extensions "[$UUIDS]"
+/tmp/src/install.sh
+dbus-update-activation-environment --all
+export WAYLAND_DISPLAY=wayland-0; dbus-update-activation-environment WAYLAND_DISPLAY; unset WAYLAND_DISPLAY
+gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 > /tmp/out/shell.log 2>&1 & S=\$!
+for _ in \$(seq 240); do [ -e /tmp/out/done ] && break; sleep 0.5; done
+kill \$S
+S
+dbus-run-session --config-file=/tmp/bus.conf -- bash /tmp/session.sh > /tmp/out/session.log 2>&1 || true

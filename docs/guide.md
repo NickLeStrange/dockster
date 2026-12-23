@@ -3,11 +3,11 @@
 The bar of apps at the bottom of the screen: your pinned apps, whatever is running, folders you've pinned, any
 [widgets](#widgets) you've switched on, and the **Show Apps** button. It's there on the desktop and in the Activities overview.
 
-![The dock, with the icon under the pointer zoomed](images/dock-zoom.png)
+![Icons growing under the pointer, windows pouring into the dock and back out, and a live preview](images/tour.gif)
 
 **Contents:** [Opening its settings](#opening-the-docks-settings) · [Using it](#using-it) · [Settings](#settings) ·
-[App folders](#app-folders) · [Folders](#folders-on-the-dock) · [Running indicator](#running-indicator) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
-[Minimise effects](#minimise-effects) · [Widgets](#widgets) · [Transparency and blur](#transparency-and-blur) · [Good to know](#good-to-know)
+[App folders](#app-folders) · [Folders](#folders-on-the-dock) · [Running indicator](#running-indicator) · [Colours and gradients](#colours-and-gradients) · [Browser tabs](#browser-tabs) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
+[Minimise effects](#minimise-effects) · [Widgets](#widgets) · [Transparency and blur](#transparency-and-blur) · [Starting again](#starting-again) · [Good to know](#good-to-know)
 
 ## Opening the dock's settings
 1. Right-click an empty part of the dock (between two icons, or beside the first or last one).
@@ -46,17 +46,22 @@ stronger dots. You can change their [look, side and colour](#running-indicator).
 - **Uninstall…:** asks first. Only there for apps the dock can remove: Flatpak apps (your files in `~/.var/app` are
   kept) and, on atomic Fedora, packages you added with `rpm-ostree` (needs your password and a restart). Remove other
   apps where you got them, such as in your software centre. Apps that are part of the system can't be removed.
+- **Keep on Top:** the window stays above all others, also while you use another one. A tick shows that it's on; choose it
+  again to let go. With several windows, choose which.
+- **Open Tabs:** for browsers. See [Browser tabs](#browser-tabs).
 - **Quit:** closes all its windows.
 
 **The dock's menu:** your resource manager, Extension Manager, up to five [apps of your own](#dock-menu), **Add Folder to Dock**, and Show Apps.
 
 ## Settings
 
-All of these are in the dock's [settings](#opening-the-docks-settings), which have two pages: **Dock**, and **Widgets** for
-the [widgets](#widgets).
+All of these are in the dock's [settings](#opening-the-docks-settings), which have three pages: **Dock** for where it is and what
+it does, **Look** for how it looks, and **Widgets** for the [widgets](#widgets).
+
+**The Dock page**
 
 ### Dock
-![The Dock section](images/dock-settings-1.png)
+![The Dock section](images/settings-dock.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -69,12 +74,70 @@ the [widgets](#widgets).
 
 ![The dock against the edge, not floating](images/dock-against-edge.png)
 
+### Behaviour
+![The Behaviour section](images/settings-behaviour.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Click to minimise | **On**, off | Off: clicking the app you're using leaves its windows alone |
+| Window previews on hover | **On**, off | Off: only the app's name appears |
+| Preview size | **100%** (50–250%) | How big the previews are. With many windows they shrink, so they all fit on the screen. Also for app folders |
+| Previews for the focused app too | **Off**, on | On: previews also for the app you're already using |
+| Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
+| Hover delay | **0.35 seconds** (0–2) | How long to rest on an icon before its preview or name appears |
+| Browser tabs in the menu | **Off**, on | Lists a browser's open tabs in its right-click menu. See [Browser tabs](#browser-tabs) |
+
+### Show Apps button
+![The Show Apps button section](images/settings-show-apps-button.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, with the dock on a side) |
+| Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
+
+### App folders
+![The App folders section](images/settings-app-folders.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| App folders | any you've made | Each [app folder](#app-folders) on the dock is listed here. Type a new name and press the tick, or remove the folder with the button beside it; its apps stay on the dock |
+
+### Folders
+![The Folders section](images/settings-folders.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Items shown before scrolling | **10** (1–60) | How many files or apps a folder shows at once, in rows of up to five |
+| Dropping files on a folder | **Ask each time**, Move, Copy | What happens to [files you drop](#dropping-files-on-a-folder) on a folder on the dock |
+| Add Folder… | any folder | Pins it to the dock. Each pinned folder is listed here, with a button to remove it |
+
+### Dock menu
+![The Dock menu section](images/settings-dock-menu.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Resource manager | **System Monitor**, any app | The app at the top of the dock's own menu. **Change…** opens a searchable list, apps for watching the system first |
+| Add App… | any apps, up to five | Puts them in the dock's own menu, for opening them from there. Each is listed here, with a button to remove it |
+
+![Choosing the resource manager](images/dock-resource-manager.png)
+
+### Start again
+![The Start again section](images/settings-start-again.png)
+
+See [Starting again](#starting-again).
+
+**The Look page**
+
 ### Appearance
-![The Appearance section](images/dock-settings-2.png)
+![The Appearance section](images/settings-appearance.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Dock colour | **Dark grey**, any colour | The colour of the background. How strong it is depends on *Transparency*. On a light colour, Show Apps, the separators and plain marks turn dark so you can see them. The arrow beside it goes back to dark grey |
+| Gradient | **One colour**, Straight, Mirrored, Round, Diamond, Sweep, Stripes | Several colours instead of one. See [Colours and gradients](#colours-and-gradients) |
+| Gradient colours | **Red to yellow**, two to six of your own | Click a colour to change it. **+** adds one, **−** removes the last. *Ready-made colours* below it has eight to start from |
+| Direction | **0**° (0–360) | Which way the colours run: 0° to the right, 90° down. Not for *Round* and *Diamond* |
+| Default colour | | **Restore** puts the dock back to its dark grey, without a gradient. Nothing else changes |
 | Transparent background | **On**, off | Off: a solid background |
 | Transparency | **18%** (0–100%) | 0% is solid, 100% has no background at all. Only while *Transparent background* is on |
 | Blur my Shell | **On**, off | Lets the [Blur my Shell](#transparency-and-blur) extension, if you've installed it, blur behind the dock |
@@ -85,14 +148,15 @@ the [widgets](#widgets).
 | Zoom size | **160%** (110–250%) | How big the icon right under the pointer gets |
 
 ### Running indicator
-![The Running indicator section](images/dock-settings-3.png)
+![The Running indicator section](images/settings-running-indicator.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Style | **Dots**, Squares, Diamonds, Rings, Dashes, Line, Segments, Outline, Highlight, Glow | What the marks of an open app look like (below) |
 | Side of the icon | **Bottom**, Top, Left, Right | Where they are. Outline, Highlight and Glow go all the way round |
-| Colour | **Icon's own**, Your colour, Off | Off: plain white, or dark grey on a light dock |
+| Colour | **Icon's own**, Your colour, Your gradient, Off | Off: plain white, or dark grey on a light dock |
 | Your colour | **Blue**, any colour | Used when *Colour* is *Your colour* |
+| Marks' gradient | **Red to yellow**, two to six of your own | Used when *Colour* is *Your gradient*. The colours run along the marks |
 | Progress of tasks | **On**, off | Shows what [apps are busy with](#progress) under their icons and on their previews |
 
 ![The ten styles](images/dock-indicators.png)
@@ -112,16 +176,8 @@ a light glides back and forth instead. Both use the *Colour* above, and take the
   would appear, and files that replace others of the same name aren't counted.
 - **App folders:** the folder shows its apps' progress together, and each app has its own when you open it.
 
-### Show Apps button
-![The Show Apps button section](images/dock-settings-4.png)
-
-| Setting | Choices (default first) | What it does |
-|---|---|---|
-| On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, with the dock on a side) |
-| Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
-
 ### Minimise effect
-![The Minimise effect section](images/dock-settings-5.png)
+![The Minimise effect section](images/settings-minimise-effect.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -129,48 +185,12 @@ a light glides back and forth instead. Both use the *Colour* above, and take the
 | Animation speed | **100%** (25–300%) | How fast the effect plays. 200% is twice as fast, 50% half as fast |
 | Animation scale | **100%** (50–200%) | How big its movements are. Lower is calmer, higher is wilder. See [Minimise effects](#minimise-effects) |
 
-### Behaviour
-![The Behaviour section](images/dock-settings-6.png)
-
-| Setting | Choices (default first) | What it does |
-|---|---|---|
-| Click to minimise | **On**, off | Off: clicking the app you're using leaves its windows alone |
-| Window previews on hover | **On**, off | Off: only the app's name appears |
-| Preview size | **100%** (50–250%) | How big the previews are. With many windows they shrink, so they all fit on the screen. Also for app folders |
-| Previews for the focused app too | **Off**, on | On: previews also for the app you're already using |
-| Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
-| Hover delay | **0.35 seconds** (0–2) | How long to rest on an icon before its preview or name appears |
-
-### App folders
-![The App folders section](images/dock-settings-7.png)
-
-| Setting | Choices (default first) | What it does |
-|---|---|---|
-| App folders | any you've made | Each [app folder](#app-folders) on the dock is listed here. Type a new name and press the tick, or remove the folder with the button beside it; its apps stay on the dock |
-
-### Folders
-![The Folders section](images/dock-settings-8.png)
-
-| Setting | Choices (default first) | What it does |
-|---|---|---|
-| Items shown before scrolling | **10** (1–60) | How many files or apps a folder shows at once, in rows of up to five |
-| Dropping files on a folder | **Ask each time**, Move, Copy | What happens to [files you drop](#dropping-files-on-a-folder) on a folder on the dock |
-| Add Folder… | any folder | Pins it to the dock. Each pinned folder is listed here, with a button to remove it |
-
-### Dock menu
-![The Dock menu section](images/dock-settings-9.png)
-
-| Setting | Choices (default first) | What it does |
-|---|---|---|
-| Resource manager | **System Monitor**, any app | The app at the top of the dock's own menu. **Change…** opens a searchable list, apps for watching the system first |
-| Add App… | any apps, up to five | Puts them in the dock's own menu, for opening them from there. Each is listed here, with a button to remove it |
-
-![Choosing the resource manager](images/dock-resource-manager.png)
-
 ## App folders
 Several apps can share one icon on the dock.
 
-![An app being dragged onto another](images/dock-drag-onto.png)
+![Dragging Clocks onto Calendar, naming the new folder “Time”, then adding Calculator](images/group.gif)
+
+![What you see just before letting go](images/dock-drag-onto.png)
 
 - **Make one:** drag an app onto the middle of another. That one swells and gets a coloured frame, and a label says what
   will happen. Let go, and the folder opens so you can type its name.
@@ -190,7 +210,7 @@ Several apps can share one icon on the dock.
 **While you drag** anything on the dock, the icons move apart to show where it will go, with a frame in the gap. Let go
 away from the dock and nothing changes.
 
-![An icon being moved between two others](images/dock-drag-between.png)
+![Dragging icons along the dock while the others make room](images/reorder.gif)
 
 The dots under a folder are the open windows of all its apps, and windows minimise into it. If you turn Dockster off,
 its apps are still among GNOME's favourites.
@@ -209,7 +229,9 @@ scroll for the rest, or use **Open in Files** at the top. Hidden files aren't sh
 Drag files or folders from the Files app, or from your desktop, onto a folder on the dock. The folder lights up and a
 label says what letting go will do.
 
-![A file being dragged onto a folder on the dock](images/dock-drop-files.png)
+![Dragging a picture from Files onto a folder and choosing Copy Here](images/files.gif)
+
+![The label that says what letting go will do](images/dock-drop-files.png)
 
 - **Choose what happens:** a small menu asks whether to **Move Here** or **Copy Here**. To skip the question, set
   *Dropping files on a folder* in the [settings](#folders) to Move or Copy.
@@ -219,6 +241,49 @@ label says what letting go will do.
 
 The Files app does the moving and copying, so it also shows the progress and asks before replacing a file of the same
 name. Pictures and links dragged from a web page aren't files, so they can't be dropped here.
+
+## Colours and gradients
+Everything is under **Appearance** on the settings' **Look** page.
+
+![The dock going through its gradients and marks](images/colours.gif)
+
+- **One colour:** pick a *Dock colour*. If it looks too faint, turn *Transparency* down.
+- **Several colours:** choose a kind of *Gradient*, and more settings appear, with a picture of what you're making:
+
+![The settings for a gradient](images/settings-gradient-appearance.png)
+
+| Gradient | What it looks like |
+|---|---|
+| **Straight** | The colours run into each other from one side to the other |
+| **Mirrored** | Starts in the middle and is the same on both sides |
+| **Round** | Spreads out from the middle in ovals |
+| **Diamond** | Spreads out from the middle in diamonds |
+| **Sweep** | Goes round the middle, like the hand of a clock |
+| **Stripes** | Each colour is a stripe of its own, without running into the next |
+
+- **For the marks too:** under **Running indicator**, set *Colour* to **Your gradient**.
+- **Back to normal:** *Default colour* → **Restore**.
+
+On a light colour or gradient, Show Apps, the separators and plain marks turn dark so you can see them.
+
+## Browser tabs
+Right-click your browser on the dock, and **Open Tabs** lists what you have open, with a dot at the tab each window is on.
+Click one and the browser comes up on that tab, even if it was minimised.
+
+![Right-clicking Firefox and choosing a tab](images/tabs.gif)
+
+**Turning it on**
+1. Right-click your browser on the dock and choose **Show Open Tabs Here…**, then **Turn On**. (Or use *Browser tabs in the
+   menu* under **Behaviour** in the settings.)
+2. Close the browser and open it again.
+
+**Why it's off to begin with:** browsers only tell other programs about their tabs through GNOME's accessibility support,
+the same that screen readers use. So turning this on turns that on for your whole desktop, and some apps may use a little
+more power. Dockster only looks when you open the menu, only at the names of the tabs, never at the pages, and nothing
+leaves your computer. When you turn it off again, the accessibility setting goes back to how it was.
+
+**Which browsers:** tested with Firefox, Chromium and Brave. GNOME Web doesn't let other programs switch its tabs, and its
+menu says so.
 
 ## Stretching into a taskbar
 While a window is maximised, the dock stretches along its whole edge like a taskbar, with the icons in the middle. It
@@ -242,6 +307,8 @@ preview is on it. It's always shown in the overview, and always hidden for full-
 ## Minimise effects
 A window you minimise goes into its icon on the dock, and comes back out of it when you restore it. *Effect* in the
 [settings](#minimise-effect) chooses how, and *Animation scale* how much of it there is:
+
+![Five of the effects](images/effects.gif)
 
 | Name | The window | A higher animation scale |
 |---|---|---|
@@ -269,6 +336,8 @@ Small extras for the dock. They're all off until you switch them on, on the **Wi
 
 ![Widgets on the dock](images/dock-widgets.png)
 
+![Widgets appearing one after another, then changing looks](images/widgets.gif)
+
 - **They sit together** after your folders, before **Show Apps**.
 - **Point at one** for more: the full date, how much is in the trash, how much disk space is left.
 - **Right-click one** for its menu, to go to its settings or to take it off the dock.
@@ -276,7 +345,7 @@ Small extras for the dock. They're all off until you switch them on, on the **Wi
   *Tile*. On a side of the screen every widget is as narrow as an icon.
 
 ### Trash
-![The Trash section](images/dock-settings-10.png)
+![The Trash section](images/settings-trash.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -290,7 +359,7 @@ empties anything.
 ![Empty, with something in it, and full](images/dock-trash.png)
 
 ### Calendar
-![The Calendar section](images/dock-settings-11.png)
+![The Calendar section](images/settings-calendar.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -302,7 +371,7 @@ empties anything.
 Some countries also count the years differently, and the calendar follows them: Thailand's 2026 is 2569.
 
 ### Digital clock
-![The Digital clock section](images/dock-settings-12.png)
+![The Digital clock section](images/settings-digital-clock.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -313,7 +382,7 @@ Some countries also count the years differently, and the calendar follows them: 
 ![The five digital clocks](images/dock-digital-clocks.png)
 
 ### Analogue clock
-![The Analogue clock section](images/dock-settings-13.png)
+![The Analogue clock section](images/settings-analogue-clock.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -324,7 +393,7 @@ Some countries also count the years differently, and the calendar follows them: 
 ![The five analogue clocks](images/dock-analog-clocks.png)
 
 ### System tray
-![The System tray section](images/dock-settings-14.png)
+![The System tray section](images/settings-system-tray.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -339,7 +408,7 @@ Some countries also count the years differently, and the calendar follows them: 
 ![The system tray's menu above the dock](images/dock-tray.png)
 
 ### Workspace switcher
-![The Workspace switcher section](images/dock-settings-15.png)
+![The Workspace switcher section](images/settings-workspace-switcher.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -348,7 +417,7 @@ Some countries also count the years differently, and the calendar follows them: 
 Click a dot to go there, or scroll with the mouse to move along. Right-click for a list of them by name.
 
 ### System performance
-![The System performance section](images/dock-settings-16.png)
+![The System performance section](images/settings-system-performance.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -362,6 +431,13 @@ Click a dot to go there, or scroll with the mouse to move along. Right-click for
 They're measured every two seconds. All but the network turn red from 90%. Click one to open your
 [resource manager](#dock-menu). A graphics card that doesn't report how busy it is shows a dash. For Intel graphics, the
 figure is worked out from how long the card has been asleep.
+
+## Starting again
+At the bottom of the settings' **Dock** page, **Restore default settings** undoes everything you've changed on all three
+pages. It asks first, and you can choose to keep your folders and app folders. Your pinned apps always stay. It can't be
+undone.
+
+If it's only the colours you want back, use *Default colour* on the **Look** page.
 
 ## Good to know
 - The zoom and other animations follow GNOME's animation setting: with animations off, icons don't zoom.

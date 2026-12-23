@@ -11,8 +11,9 @@ install:
 
 # Check the code, the uninstaller and the docs (seconds)
 lint:
-    shellcheck install.sh tests/shell.sh
-    gjs tests/syntax.js {{uuid}}/*.js tests/dockster-test@nicklestrange.github.io/*.js
+    shellcheck install.sh tests/*.sh
+    gjs tests/syntax.js {{uuid}}/*.js {{uuid}}/*/*.js tests/dockster-*@nicklestrange.github.io/*.js
+    python3 tests/imports-test.py
     glib-compile-schemas --strict --dry-run {{uuid}}/schemas
     gjs -m tests/uninstall-test.js
     gjs -m tests/pinned-test.js
@@ -20,7 +21,7 @@ lint:
     python3 tests/docs-test.py
 
 # Drive the dock in a real GNOME Shell: this PC's and the test image's (needs bubblewrap, podman and `just test-image`)
-test: lint (_run "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress" "host widgets" "container widgets")
+test: lint (_run "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress" "host widgets" "container widgets" "host extras" "container extras")
 
 # The same at display scales from 100 to 200 %
 test-scales: (_run "host scales 1,1.25" "container scales 1,1.25" "host scales 1.5,2" "container scales 1.5,2")
@@ -46,8 +47,17 @@ pictures:
     podman run --rm --init --network none --security-opt label=disable -v .:/src:ro -v ./output/pictures:/out {{image}} bash /src/tests/pictures.sh
     python3 tests/finish-pictures.py output/pictures
 
-# The zip for extensions.gnome.org, in output/
+# Record the README's GIFs again, two at a time (needs bubblewrap and podman)
+gifs +scenes="tour reorder group files widgets effects colours tabs":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p output; out=$(realpath "$(mktemp -d output/gifs.XXXX)")
+    printf '%s\n' {{scenes}} | xargs -P2 -I{} timeout 90 tests/record.sh {} "$out/{}"
+    podman run --rm --network none --security-opt label=disable -v ./tests:/tests:ro -v "$out:/in:rw" -v ./docs/images:/out \
+        --entrypoint bash {{image}} -c 'ls /in | xargs -P4 -I{} bash /tests/join-gif.sh /in/{} /out/{}.gif'
+
+# The zip for releases and for extensions.gnome.org, in output/
 pack:
     mkdir -p output
     rm -f output/{{uuid}}.shell-extension.zip
-    cd {{uuid}} && python3 -c 'import glob, zipfile; z = zipfile.ZipFile("../output/{{uuid}}.shell-extension.zip", "w", zipfile.ZIP_DEFLATED); [z.write(f) for f in sorted(["metadata.json", "stylesheet.css", *glob.glob("*.js"), *glob.glob("schemas/*.xml")])]; z.write("../LICENSE", "LICENSE"); print(*z.namelist())'
+    cd {{uuid}} && python3 -c 'import glob, zipfile; z = zipfile.ZipFile("../output/{{uuid}}.shell-extension.zip", "w", zipfile.ZIP_DEFLATED); [z.write(f) for f in sorted(["metadata.json", "stylesheet.css", *glob.glob("*.js"), *glob.glob("*/*.js"), *glob.glob("schemas/*.xml")])]; z.write("../LICENSE", "LICENSE"); print(*z.namelist())'
