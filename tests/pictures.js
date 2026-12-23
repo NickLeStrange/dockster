@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Pictures of the settings window for the guide (`just pictures`): the real prefs.js, in a window of its own, one
+// picture for each group of settings. gjs -m pictures.js FOLDER
+import Adw from 'gi://Adw?version=1';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Graphene from 'gi://Graphene';
+import Gtk from 'gi://Gtk?version=4.0';
+import System from 'system';
+
+const [dir] = System.programArgs;
+const work = GLib.dir_make_tmp('prefs-XXXXXX');
+// GNOME's own module for settings pages needs its Extensions app: this stand-in gives the page its settings.
+GLib.file_set_contents(`${work}/base.js`, `
+import Gio from 'gi://Gio';
+export class ExtensionPreferences {
+    path = '${dir}';
+    metadata = {};
+    getSettings() {
+        const source = Gio.SettingsSchemaSource.new_from_directory('${dir}/schemas',
+            Gio.SettingsSchemaSource.get_default(), false);
+        return new Gio.Settings({settings_schema: source.lookup('org.gnome.shell.extensions.dockster', false)});
+    }
+}
+export const gettext = t => t;
+`);
+const [, bytes] = GLib.file_get_contents(`${dir}/prefs.js`);
+const code = new TextDecoder().decode(bytes)
+    .replace('resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js', `file://${work}/base.js`)
+    .replaceAll(/from '\.\//g, `from 'file://${dir}/`);
+GLib.file_set_contents(`${work}/prefs.js`, code);
+
+const loop = new GLib.MainLoop(null, false);
+Adw.init();
+Gtk.Settings.get_default().gtk_enable_animations = false;  // (they stand still without a screen)
+Adw.StyleManager.get_default().color_scheme = Adw.ColorScheme.FORCE_DARK;
+const {default: Prefs} = await import(`file://${work}/prefs.js`);
+const window = new Adw.PreferencesWindow({default_width: 700, default_height: 700});
+await new Prefs().fillPreferencesWindow(window);
+window.present();
+
+const find = (widget, type) => {
+    const todo = [widget];
+    while (todo.length) {
+        const w = todo.shift();
+        if (w instanceof type && w.get_mapped())
+            return w;
+        for (let c = w.get_first_child(); c; c = c.get_next_sibling())
+            todo.push(c);
+    }
+    return null;
+};
+GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
+    let n = 0;
+    for (let group = find(window, Adw.PreferencesGroup); group; group = group.get_next_sibling()) {
+        const [w, h] = [group.get_width(), group.get_height()];
+        const snapshot = new Gtk.Snapshot();
+        new Gtk.WidgetPaintable({widget: group}).snapshot(snapshot, w, h);
+        const file = `dock-settings-${++n}`;
+        window.get_renderer().render_texture(snapshot.to_node(), new Graphene.Rect().init(0, 0, w, h))
+            .save_to_png(`/out/${file}.png`);
+        print(`PASS ${file} ${w}x${h}`);
+    }
+    loop.quit();
+    return GLib.SOURCE_REMOVE;
+});
+loop.run();

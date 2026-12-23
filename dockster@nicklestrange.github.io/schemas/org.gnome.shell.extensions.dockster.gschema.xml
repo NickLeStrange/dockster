@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.dockster" path="/org/gnome/shell/extensions/dockster/">
+    <key name="position" type="s">
+      <choices><choice value="bottom"/><choice value="left"/><choice value="right"/></choices>
+      <default>'bottom'</default>
+      <summary>Screen edge the dock sits on</summary>
+    </key>
+    <key name="hide-mode" type="s">
+      <choices><choice value="intellihide"/><choice value="autohide"/><choice value="fixed"/></choices>
+      <default>'intellihide'</default>
+      <summary>When the dock hides</summary>
+      <description>intellihide: hide only when a window would cover the dock. autohide: always hide until the pointer reaches the screen edge. fixed: always shown, and windows are kept clear of it.</description>
+    </key>
+    <key name="icon-size" type="i">
+      <range min="24" max="96"/>
+      <default>48</default>
+      <summary>Icon size in pixels</summary>
+    </key>
+    <key name="floating" type="b">
+      <default>true</default>
+      <summary>Leave a small gap between the dock and its screen edge</summary>
+      <description>Off: the dock sits against the edge, its corners there square.</description>
+    </key>
+    <key name="stretch" type="b">
+      <default>true</default>
+      <summary>Stretch the dock from edge to edge while a window is maximised</summary>
+    </key>
+    <key name="transparent" type="b">
+      <default>true</default>
+      <summary>See-through background</summary>
+    </key>
+    <key name="transparency" type="i">
+      <range min="0" max="100"/>
+      <default>18</default>
+      <summary>How see-through the background is, in percent (0 = solid, 100 = no background)</summary>
+    </key>
+    <key name="blur-my-shell" type="b">
+      <default>true</default>
+      <summary>Let the Blur my Shell extension blur behind the dock</summary>
+      <description>Its own dock settings then decide the dock's look, as a dock and stretched.</description>
+    </key>
+    <key name="icon-zoom" type="b">
+      <default>true</default>
+      <summary>Icons grow under the pointer</summary>
+    </key>
+    <key name="icon-zoom-size" type="i">
+      <range min="110" max="250"/>
+      <default>160</default>
+      <summary>Size of the icon under the pointer, in percent of its own</summary>
+    </key>
+    <key name="show-apps-first" type="b">
+      <default>false</default>
+      <summary>Show Apps at the start of the dock (left, or top on a side) instead of its end</summary>
+    </key>
+    <key name="show-apps-image" type="s">
+      <default>''</default>
+      <summary>Image for Show Apps</summary>
+      <description>URI of an image file; empty (or a file that is gone) for GNOME's own icon.</description>
+    </key>
+    <key name="show-previews" type="b">
+      <default>true</default>
+      <summary>Show window previews when hovering over a running app</summary>
+    </key>
+    <key name="preview-focused-app" type="b">
+      <default>false</default>
+      <summary>Also show previews for the app that already has focus</summary>
+    </key>
+    <key name="hover-delay" type="i">
+      <range min="0" max="2000"/>
+      <default>350</default>
+      <summary>Milliseconds to hover before previews appear</summary>
+    </key>
+    <key name="show-running" type="b">
+      <default>true</default>
+      <summary>Show running apps that are not pinned</summary>
+    </key>
+    <key name="resource-manager" type="s">
+      <default>'org.gnome.SystemMonitor.desktop'</default>
+      <summary>Resource manager in the dock's menu</summary>
+      <description>Desktop file id of the app that right-clicking an empty part of the dock offers for watching the system's resources.</description>
+    </key>
+    <key name="folders" type="as">
+      <default>[]</default>
+      <summary>Folders pinned to the dock</summary>
+      <description>File URIs, in the order the dock shows them (after the apps, before Show Apps). Click one to fan its contents out above it.</description>
+    </key>
+    <key name="folder-items" type="i">
+      <range min="1" max="60"/>
+      <default>10</default>
+      <summary>Items a folder's stack shows before scrolling</summary>
+      <description>In rows of up to five; the rest of the folder is a scroll away.</description>
+    </key>
+    <key name="minimize-effect" type="s">
+      <choices><choice value="black-hole"/><choice value="magic-lamp"/><choice value="scale"/><choice value="spin"/><choice value="fold"/><choice value="shatter"/><choice value="gnome"/></choices>
+      <default>'black-hole'</default>
+      <summary>How windows minimise</summary>
+      <description>All but gnome take the window into its icon on the dock, and back out of it when restored (effects.js). gnome: GNOME's own animation.</description>
+    </key>
+    <key name="click-minimizes" type="b">
+      <default>true</default>
+      <summary>Clicking the focused app minimises it; clicking again restores it</summary>
+    </key>
+  </schema>
+</schemalist>

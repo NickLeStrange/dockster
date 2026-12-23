@@ -1,0 +1,66 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Flat. Its gap to the screen edge is set in dock.js (none as a taskbar). Its background is an actor under it, with its
+ * colour, transparency and corner radius set in backdrop.js. */
+.dockster {
+  padding: 6px;
+  spacing: 4px;
+}
+.dockster-item {
+  border-radius: 12px;
+  padding: 4px 4px 2px 4px;
+}
+.dockster-item:hover, .dockster-item:focus { background-color: rgba(255, 255, 255, 0.12); }
+.dockster-item:active, .dockster-item:checked { background-color: rgba(255, 255, 255, 0.2); }
+/* With the icon zoom on, the size shows what the pointer is on; a highlight would grow out of the dock. */
+.dockster-zooms .dockster-item:hover, .dockster-zooms .dockster-item:active { background-color: transparent; }
+.dockster-separator { background-color: rgba(255, 255, 255, 0.18); width: 1px; margin: 6px 3px; }
+.dockster-vertical .dockster-separator { height: 1px; width: auto; margin: 3px 6px; }
+.dockster-dots { spacing: 3px; height: 5px; margin-top: 3px; }
+/* Dots: coloured inline from the app's icon (iconColour.js); this white is only the fallback. */
+.dockster-dot { width: 5px; height: 5px; border-radius: 3px; background-color: #ffffff; }
+.dockster-dot.focused { width: 12px; }
+.dockster-label {
+  background-color: rgba(20, 20, 20, 0.92);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-weight: bold;
+}
+.dockster-previews {
+  background-color: rgba(28, 28, 28, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 8px;
+  spacing: 8px;
+}
+.dockster-preview {
+  border-radius: 10px;
+  padding: 6px;
+}
+.dockster-preview:hover { background-color: rgba(255, 255, 255, 0.1); }
+.dockster-preview-header { spacing: 6px; }
+.dockster-preview-title { color: #ffffff; font-size: 0.9em; }
+.dockster-preview-close {
+  border-radius: 99px;
+  padding: 2px;
+  color: #ffffff;
+}
+.dockster-preview-close:hover { background-color: rgba(255, 255, 255, 0.2); }
+.dockster-preview-minimized { opacity: 0.6; }
+/* A folder's stack (folders.js): GNOME's popup bubble, with its arrow pointing at the folder's icon. */
+.dockster-stack { -arrow-rise: 10px; -arrow-base: 22px; }
+.dockster-stack .popup-menu-content { padding: 10px 8px 8px 8px; }
+.dockster-stack-header { spacing: 12px; padding: 0 8px 8px 8px; }
+.dockster-stack-title { font-weight: bold; }
+.dockster-stack-open { padding: 4px 12px; }
+.dockster-stack-grid { spacing: 4px; }
+.dockster-stack-row { spacing: 4px; }
+.dockster-stack-item {
+  width: 92px;
+  border-radius: 12px;
+  padding: 8px 4px 6px 4px;
+}
+.dockster-stack-item:hover, .dockster-stack-item:focus { background-color: rgba(255, 255, 255, 0.1); }
+.dockster-stack-item:active { background-color: rgba(255, 255, 255, 0.18); }
+.dockster-stack-label { font-size: 0.85em; margin-top: 6px; max-width: 84px; }
+.dockster-stack-note { padding: 8px; color: rgba(255, 255, 255, 0.7); }

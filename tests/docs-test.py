@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""The guide has every setting, by its name in the settings window, with its real default; links and pictures exist."""
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXTENSION = ROOT / "dockster@nicklestrange.github.io"
+TITLES = {
+    "position": "Position", "hide-mode": "Auto-hide", "icon-size": "Icon size", "floating": "Float above the edge",
+    "stretch": "Stretch when a window is maximised", "show-running": "Show running apps that aren't pinned",
+    "transparent": "Transparent background", "transparency": "Transparency", "blur-my-shell": "Blur my Shell",
+    "icon-zoom": "Zoom icons", "icon-zoom-size": "Zoom size", "show-apps-first": "On the left",
+    "show-apps-image": "Image", "minimize-effect": "Minimise effect", "click-minimizes": "Click to minimise",
+    "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
+    "hover-delay": "Hover delay (ms)", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
+    "resource-manager": "Resource manager",
+}
+SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
+         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any folder"}
+bad = []
+plain = lambda text: text.replace("’", "'")
+prefs = plain((EXTENSION / "prefs.js").read_text())
+schema = (EXTENSION / "schemas/org.gnome.shell.extensions.dockster.gschema.xml").read_text()
+guide = plain((ROOT / "docs/guide.md").read_text())
+rows = {c[1].strip(): c[2].strip() for c in (line.split("|") for line in guide.splitlines()) if len(c) > 4}
+keys = {k.get("name"): k for k in ET.fromstring(schema.encode()).iter("key")}
+if set(keys) != set(TITLES):
+    bad.append(f"settings without a title here, or gone: {set(keys) ^ set(TITLES)}")
+for key, title in TITLES.items():
+    default = keys[key].findtext("default").strip().strip("'")
+    cell = rows.get(title, "")
+    if title not in prefs:
+        bad.append(f"{key}: not called “{title}” in the settings window")
+    if not re.match(rf"\**{re.escape(SHOWN.get(default, default))}\b", cell):
+        bad.append(f"{key}: the guide says “{cell}”, the default is {default}")
+effects = re.findall(r"\['[\w-]+', '([^']+)'", prefs[prefs.index("MINIMIZE_EFFECTS"):prefs.index("const POSITIONS")])
+bad += [f"{e}: not in the guide's effects" for e in effects if f"| **{e}** |" not in guide]
+choices = {c.get("value") for c in keys["minimize-effect"].iter("choice")} - {"gnome"}
+drawn = (EXTENSION / "effects.js").read_text().partition("export const EFFECTS")[2]
+if choices != set(re.findall(r"^    '?([\w-]+)'?: \{", drawn, re.M)):
+    bad.append("effects.js and the schema have different effects")
+for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
+    text = page.read_text()
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        path, _, anchor = target.partition("#")
+        to = page.parent / path if path else page
+        if re.match(r"https?:", target):
+            continue
+        heads = [re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", to.read_text(), re.M)] \
+            if to.suffix == ".md" and to.exists() else []
+        if not to.exists() or anchor and anchor not in heads:
+            bad.append(f"{page.name}: {target} goes nowhere")
+print("\n".join(f"FAIL {b}" for b in bad) or "PASS the docs match the settings, and their links work")
+sys.exit(bool(bad))

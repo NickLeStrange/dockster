@@ -1,0 +1,974 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, clicks (many of them), or
+// scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
+const PART = GLib.getenv('DOCKSTER_TEST_PART') ?? 'dock';
+const DOCK = 'dockster@nicklestrange.github.io';
+Gio._promisify(Shell.Screenshot.prototype, 'screenshot');
+
+const sleep = ms => new Promise(r => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+    r();
+    return GLib.SOURCE_REMOVE;
+}));
+
+async function waitFor(fn, ms = 8000, step = 100) {
+    for (let t = 0; t < ms; t += step) {
+        try {
+            const v = fn();
+            if (v)
+                return v;
+        } catch {}
+        await sleep(100);
+    }
+    return null;
+}
+
+const displayConfig = (method, params) => new Promise((resolve, reject) => Gio.DBus.session.call(
+    'org.gnome.Mutter.DisplayConfig', '/org/gnome/Mutter/DisplayConfig', 'org.gnome.Mutter.DisplayConfig', method,
+    params, null, Gio.DBusCallFlags.NONE, 10000, null, (c, res) => {
+        try {
+            resolve(c.call_finish(res).recursiveUnpack());
+        } catch (e) {
+            reject(e);
+        }
+    }));
+
+const m0 = () => Main.layoutManager.primaryMonitor;
+
+let started = false;
+
+export default class DocksterTest extends Extension {
+    enable() {
+        if (started)
+            return;
+        started = true;
+        this._data = {checks: [], shots: [], done: false};
+        this._write(); // at once: shell.sh takes no file after 30 s as the test not having loaded
+        this._run().catch(e => this._check('the test ran without errors', false, `${e}\n${e.stack}`))
+            .finally(() => {
+                this._data.done = true;
+                this._write();
+            });
+    }
+
+    disable() {}
+
+    _check(name, ok, detail = '') {
+        this._data.checks.push({name, ok: Boolean(ok), detail: String(detail)});
+        this._write();
+    }
+
+    _write() {
+        GLib.file_set_contents(`${OUT}/results.json`, JSON.stringify(this._data, null, 1));
+    }
+
+    async _setScale(wanted) {
+        const [serial, monitors] = await displayConfig('GetCurrentState', null);
+        const [[connector], modes] = monitors[0];
+        const mode = modes.find(m => m[6]['is-current']) ?? modes[0];
+        const scale = mode[5].reduce((a, b) => Math.abs(b - wanted) < Math.abs(a - wanted) ? b : a);
+        await displayConfig('ApplyMonitorsConfig', new GLib.Variant('(uua(iiduba(ssa{sv}))a{sv})',
+            [serial, 1, [[0, 0, scale, 0, true, [[connector, mode[0], {}]]]], {'layout-mode': new GLib.Variant('u', 1)}]));
+        await sleep(700);
+        return scale;
+    }
+
+    async _shot(name) {
+        const stream = Gio.File.new_for_path(`${OUT}/${name}.png`).replace(null, false, Gio.FileCreateFlags.NONE, null);
+        await new Shell.Screenshot().screenshot(false, stream);
+        stream.close(null);
+    }
+
+    // Minimise into the dock and back. GNOME turns animations off on software rendering (as here), and then
+    // minimises at once with no effect: turn them on, and slow them down so screenshots land inside the effect.
+    async _effectChecks(dock, win) {
+        const st = St.Settings.get();
+        st.uninhibit_animations();
+        Main.messageTray.bannerBlocked = true; // no notification over the screenshots
+        if (Main.messageTray._banner)
+            Main.messageTray._hideNotification?.(true);
+        const actor = win.get_compositor_private();
+        const m = Main.layoutManager.primaryMonitor;
+        win.move_resize_frame(false, m.x + 200, m.y + 120, 640, 420);
+        await sleep(1200);
+        const rect = win.get_buffer_rect();
+        const fx = dock.minimizeEffect;
+        const target = fx?.target(win);
+        this._check('the black hole aims at the window\'s own icon on the dock',
+            target && target.icon === dock.icons.find(i => i.app.get_windows().includes(win)),
+            target ? `${target.icon.accessible_name} at ${target.x},${target.y}` : 'no target');
+
+        // The shape, worked out: whole at the start, all in the hole at the end, near side first between.
+        const {strandAt, turnFor, EFFECTS} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/effects.js`);
+        const box = {x: 100, y: 100, width: 640, height: 420}, hole = [420, 900];
+        const bounds = ss => [Math.min(...ss.map(t => t.x1)), Math.min(...ss.map(t => t.y1)),
+            Math.max(...ss.map(t => t.x2)), Math.max(...ss.map(t => t.y2))];
+        const shape = [];
+        for (const side of ['bottom', 'left', 'right']) {
+            // The hole beside the window for a side dock.
+            const h = side === 'bottom' ? hole : side === 'left' ? [10, 300] : [1200, 300];
+            const [l, t, r, b] = bounds(strandAt(0, box, h, side));
+            const whole = Math.abs(l - 100) < 0.5 && Math.abs(t - 100) < 0.5 && Math.abs(r - 740) < 0.5 &&
+                Math.abs(b - 520) < 0.5 && strandAt(0, box, h, side).every(x => x.brightness === 1 && x.alpha === 1);
+            const gone = strandAt(1, box, h, side).every(x => Math.hypot((x.x1 + x.x2) / 2 - h[0], (x.y1 + x.y2) / 2 - h[1]) < 1 &&
+                x.alpha === 0);
+            shape.push(`${side}: whole ${whole}, gone ${gone}`);
+            if (!whole || !gone)
+                shape.push('FAILED');
+        }
+        const half = strandAt(0.5, box, hole);
+        const fallen = st0 => {
+            const c = [(st0.x1 + st0.x2) / 2, (st0.y1 + st0.y2) / 2];
+            return 1 - Math.hypot(c[0] - hole[0], c[1] - hole[1]) / Math.hypot(420 - hole[0], (st0.y1 + st0.y2) / 2 - hole[1]);
+        };
+        const near = half.at(-1), far = half[0], middle = half[half.length >> 1];
+        const length = bounds(half)[3] - bounds(half)[1];
+        this._check('black hole shape: whole at the start, all in the hole at the end, spaghettified between',
+            !shape.includes('FAILED') && near.y2 > 520 + 150 && middle.x2 - middle.x1 < 640 * 0.6 && length > 420 * 1.2 &&
+            far.brightness > near.brightness,
+            `${shape.join('; ')}; halfway: near side down to ${near.y2.toFixed(0)}, middle ${
+                (middle.x2 - middle.x1).toFixed(0)} of 640 px wide, ${length.toFixed(0)} px long (was 420)`);
+
+        // A maximised window with its icon in the middle of the dock: the icon moves a little either side of the
+        // window's middle as the taskbar turns back into the dock, and the strand must keep to one side, not flip.
+        const wide = {x: 0, y: 32, width: 1600, height: 880};
+        const turn = turnFor(wide, [799, 950]);
+        const middleAt = (hx, t) => {
+            const ss = strandAt(0.5, wide, [hx, 950], 'bottom', undefined, t);
+            const mid = ss[ss.length >> 1];
+            return (mid.x1 + mid.x2) / 2;
+        };
+        const spread = xs => Math.max(...xs) - Math.min(...xs);
+        const kept = [799, 800, 801].map(hx => middleAt(hx, turn));
+        // As it was, choosing the side each frame (the test would miss the flip if this didn't flip either).
+        const eachFrame = [799, 800, 801].map(hx => middleAt(hx, turnFor(wide, [hx, 950])));
+        this._check('black hole: an icon in the middle, moving a pixel either way, doesn\'t flip the strand',
+            spread(kept) < 5 && spread(eachFrame) > 50, `strand middle at x ${kept.map(x => x.toFixed(0))}; ` +
+            `choosing the side each frame: ${eachFrame.map(x => x.toFixed(0))}`);
+
+        // Every effect, worked out for each side: the window exactly as it is at the start, nothing of it left at
+        // the end, no jumps on the way, and sums that hold up with the icon in odd places (under the window too).
+        const corners = q => {
+            const a = (q.angle ?? 0) * Math.PI / 180, [cx, cy] = [(q.x1 + q.x2) / 2, (q.y1 + q.y2) / 2];
+            return [[q.x1, q.y1], [q.x2, q.y1], [q.x1, q.y2], [q.x2, q.y2]].map(([x, y]) =>
+                [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]);
+        };
+        const extent = (qs, faded = false) => {
+            const seen = qs.filter(q => faded || q.alpha > 0.02).flatMap(corners);
+            const [xs, ys] = [seen.map(c => c[0]), seen.map(c => c[1])];
+            return seen.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null;
+        };
+        for (const [id, effect] of Object.entries(EFFECTS)) {
+            const wrong = [];
+            for (const [side, h] of [['bottom', [420, 900]], ['bottom', [1300, 900]], ['bottom', [300, 400]],
+                ['left', [10, 300]], ['right', [1200, 300]]]) {
+                const move = {rect: box, hole: h, side, size: 48, turn: turnFor(box, h, side)};
+                const start = effect.at(0, move), e0 = extent(start);
+                const area = start.reduce((n, q) => n + (q.x2 - q.x1) * (q.y2 - q.y1), 0);
+                // Each piece shows the part of the window it is over.
+                const inPlace = start.every(q => Math.abs(q.x1 - (100 + 640 * q.s1)) < 1 && Math.abs(q.y1 - (100 + 420 * q.t1)) < 1 &&
+                    Math.abs(q.x2 - (100 + 640 * q.s2)) < 1 && Math.abs(q.y2 - (100 + 420 * q.t2)) < 1);
+                if (!e0 || [100, 100, 740, 520].some((v, i) => Math.abs(v - e0[i]) > 1) || Math.abs(area - 640 * 420) > 700 ||
+                    !inPlace || start.some(q => q.angle || q.brightness < 0.99 || q.alpha < 0.99))
+                    wrong.push(`${side} ${h}: starts at ${e0?.map(Math.round)}, area ${Math.round(area)}, in place ${inPlace}`);
+                if (extent(effect.at(1, move)))
+                    wrong.push(`${side} ${h}: still there at the end`);
+                let last = e0, jump = 0;
+                for (let i = 1; i <= 200; i++) {
+                    const qs = effect.at(i / 200, move);
+                    if (!qs.every(q => ['x1', 'y1', 'x2', 'y2', 's1', 't1', 's2', 't2', 'brightness', 'alpha'].every(k => Number.isFinite(q[k])) &&
+                        q.x2 >= q.x1 && q.y2 >= q.y1)) {
+                        wrong.push(`${side} ${h}: bad numbers at ${i / 200}`);
+                        break;
+                    }
+                    const now = extent(qs, true);
+                    if (now && last)
+                        jump = Math.max(jump, ...now.map((v, k) => Math.abs(v - last[k])));
+                    last = now;
+                }
+                if (jump > 60)
+                    wrong.push(`${side} ${h}: jumps ${Math.round(jump)} px in 1/200 of the way`);
+            }
+            this._check(`${id}: starts as the window is, moves smoothly, ends in the icon, on every side`, !wrong.length,
+                wrong.join('; '));
+        }
+
+        // For real, slowed down eight times (4.5 s): two screenshots on the way in.
+        st.slow_down_factor = 8;
+        const running = () => fx._running.get(actor);
+        const before = running();
+        win.minimize(); // (mutter starts the effects a moment later)
+        const during = Boolean(await waitFor(running, 1000, 10));
+        const progress = [];
+        for (const t of [1300, 1400]) {
+            await sleep(t);
+            progress.push(running()?.flying.progress ?? -1);
+            await this._shot(`blackhole-${progress.length}`);
+        }
+        const finished = await waitFor(() => !running() && !actor.visible, 6000);
+        this._check('minimising: the window falls into the black hole, then is minimised',
+            !before && during && progress[0] > 0.1 && progress[1] > progress[0] && progress[1] < 1 && finished &&
+            win.minimized, `effect ${during}, progress at the shots ${progress.map(p => p.toFixed(2))}, ` +
+            `finished ${Boolean(finished)}, visible ${actor.visible}`);
+        const g = target.icon;
+        const [ix, iy] = g.get_transformed_position();
+        this._data.blackhole = {top: Main.layoutManager.panelBox.height, window: {x: rect.x, y: rect.y, width: rect.width, height: rect.height},
+            icon: {x: ix, y: iy, width: g.width, height: g.height}, progress};
+
+        // Restoring: it pours back out, and ends exactly as it was.
+        win.unminimize();
+        const out = Boolean(await waitFor(running, 1000, 10));
+        await sleep(1500); // of 3.7 s: still on its way out
+        this._data.blackhole.restoring = running()?.flying.progress ?? -1;
+        await this._shot('blackhole-restoring');
+        const restored = await waitFor(() => !running() && actor.visible &&
+            !Main.wm._unminimizing.has(actor), 6000);
+        await sleep(300);
+        const r2 = win.get_buffer_rect();
+        this._check('restoring: the window pours out of the icon and is back as it was',
+            out && restored && actor.x === r2.x && actor.y === r2.y && actor.scale_x === 1 && actor.opacity === 255 &&
+            r2.x === rect.x && r2.y === rect.y, `effect ${out}, at ${actor.x},${actor.y} (was ${rect.x},${rect.y}), ` +
+            `scale ${actor.scale_x}, opacity ${actor.opacity}`);
+
+        // Restored halfway through falling in: it comes straight back out, nothing left behind.
+        st.slow_down_factor = 4;
+        win.minimize();
+        await sleep(500);
+        win.unminimize();
+        const back = await waitFor(() => !running() && actor.visible && !win.minimized &&
+            !Main.wm._minimizing.has(actor) && !Main.wm._unminimizing.has(actor), 6000);
+        await sleep(300);
+        this._check('restoring while it falls in brings it straight back',
+            back && actor.opacity === 255 && actor.scale_x === 1 && !fx._running.size &&
+            Main.layoutManager.uiGroup.get_children().every(c => c.constructor.name !== 'FlyingWindow'),
+            `back ${Boolean(back)}, opacity ${actor.opacity}, still running ${fx._running.size}`);
+
+        // The other effects for real, in and out, with pictures of the way in.
+        this._data.effects = {};
+        for (const id of Object.keys(EFFECTS).filter(e => e !== 'black-hole')) {
+            dock.settings.set_string('minimize-effect', id);
+            st.slow_down_factor = 4;
+            win.minimize();
+            const went = Boolean(await waitFor(running, 1000, 10));
+            const used = running()?.flying._effect === EFFECTS[id];
+            const shots = [];
+            for (const at of [0.3, 0.5, 0.7]) {
+                await waitFor(() => !running() || running().flying.progress >= at, 6000, 10);
+                shots.push(running()?.flying.progress ?? -1);
+                await this._shot(`effect-${id}-${shots.length}`);
+            }
+            const down = await waitFor(() => !running() && !actor.visible && win.minimized, 8000);
+            st.slow_down_factor = 1;
+            win.unminimize();
+            const came = Boolean(await waitFor(running, 1000, 10));
+            const up = await waitFor(() => !running() && actor.visible && !Main.wm._unminimizing.has(actor), 6000);
+            await sleep(200);
+            const now = win.get_buffer_rect();
+            this._data.effects[id] = {shots};
+            this._check(`${id}: minimises and restores the window, back as it was`,
+                went && used && down && came && up && shots[0] > 0 && actor.opacity === 255 && actor.scale_x === 1 &&
+                now.x === rect.x && now.y === rect.y && !fx._running.size,
+                `in ${went} (this effect ${used}), minimised ${Boolean(down)}, out ${came}, restored ${Boolean(up)}, shots at ${
+                    shots.map(x => x.toFixed(2))}, opacity ${actor.opacity}, at ${now.x},${now.y}`);
+        }
+
+        // "GNOME" in the dock's settings: GNOME's own animation.
+        dock.settings.set_string('minimize-effect', 'gnome');
+        win.minimize();
+        const gnomeOwn = Boolean(await waitFor(() => Main.wm._minimizing.has(actor), 1000, 10)) && !running();
+        await waitFor(() => !actor.visible, 6000);
+        win.unminimize();
+        await waitFor(() => actor.visible && !Main.wm._unminimizing.has(actor), 6000);
+        dock.settings.reset('minimize-effect');
+        this._check('set to GNOME, windows minimise with GNOME\'s own animation', gnomeOwn);
+        st.slow_down_factor = 1;
+        st.inhibit_animations();
+        await sleep(500);
+    }
+
+    // Stretching only for a maximised window (and its switch), transparency, the icon zoom frame by frame, Show
+    // Apps at the start and with an image, the resource manager in the dock's menu.
+    async _lookChecks(dock, win) {
+        const s = dock.settings;
+        const m = m0();
+        const top = Main.layoutManager.panelBox.height;
+        const taskbar = () => waitFor(() => dock.isTaskbar && dock.taskbarProgress === 1, 1500);
+        win.unminimize();
+        win.move_resize_frame(false, m.x, m.y + top, m.width / 2, m.height - top);
+        await sleep(1200);
+        this._check('a window tiled to full height doesn\'t stretch the dock', !await taskbar(),
+            `${JSON.stringify(win.get_frame_rect())}`);
+        const max = on => {
+            if (win.set_maximize_flags)
+                on ? win.maximize() : win.unmaximize();
+            else
+                on ? win.maximize(3) : win.unmaximize(3);
+        };
+        max(true);
+        this._check('a maximised one does', await taskbar());
+        s.set_boolean('stretch', false);
+        const back = await waitFor(() => !dock.isTaskbar && dock.taskbarProgress === 0, 2500);
+        await sleep(400);
+        this._check('with stretching switched off it is a dock again', back && dock.width < m.width);
+        s.reset('stretch');
+        await taskbar();
+        max(false);
+        await waitFor(() => dock.taskbarProgress === 0, 3000);
+
+        const alpha = () => dock.backdrop.bgActor.get_theme_node().get_background_color().alpha;
+        const before = alpha();
+        s.set_int('transparency', 60);
+        await sleep(100);
+        const more = alpha();
+        s.set_boolean('transparent', false);
+        await sleep(100);
+        this._check('the transparency slider and switch set the background', Math.abs(before - 209) <= 1 &&
+            Math.abs(more - 102) <= 1 && alpha() === 255, `${before}, 60%: ${more}, off: ${alpha()}`);
+        s.reset('transparency');
+        s.reset('transparent');
+
+        // The zoom, with a mouse sweeping along the dock.
+        win.minimize();
+        s.set_string('hide-mode', 'fixed');
+        St.Settings.get().uninhibit_animations();
+        await sleep(1500);
+        const mouse = global.stage.get_context().get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const move = (x, y) => mouse.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+        const items = dock.zoomItems.filter(i => i.setZoom);
+        const y = dock.y + dock.height / 2;
+        const rest = items.map(i => i.get_transformed_position()[0]);
+        move(800, 300);
+        await sleep(300);
+        let layouts = 0;
+        const lid = dock.connect('notify::allocation', () => layouts++);
+        const frames = [];
+        let sweeping = true;
+        const draw = dock.zoom._apply;
+        const costs = [];
+        dock.zoom._apply = function () {
+            const t0 = GLib.get_monotonic_time();
+            draw.call(this);
+            costs.push((GLib.get_monotonic_time() - t0) / 1000);
+        };
+        const fid = dock.zoom._timeline.connect('new-frame', () => {
+            if (!sweeping)
+                return;
+            const [px] = global.get_pointer();
+            const edges = items.map(i => {
+                const [x] = i.get_transformed_position();
+                return [x, x + i.get_transformed_size()[0]];
+            });
+            frames.push({t: GLib.get_monotonic_time() / 1000, strength: dock.zoom.strength, px,
+                scales: items.map(i => i.scale_x), edges, bg: dock.backdrop.bgActor.width});
+        });
+        const [from, to] = [dock.x + 4, dock.x + dock.width - 4];
+        move(from, y);
+        for (let i = 0; i <= 120; i++) {
+            move(from + (to - from) * i / 120, y);
+            await sleep(8);
+        }
+        sweeping = false; // the mouse jumps next, which no hand does
+        const mid = items[Math.floor(items.length / 2)];
+        const [mx] = [dock.x + mid.get_allocation_box().x1 + mid.width / 2];
+        move(mx, y);
+        await waitFor(() => !dock.zoom.running, 3000);
+        await sleep(100);
+        const factor = dock.zoom.factor;
+        const at = mid.get_transformed_position()[0] + mid.get_transformed_size()[0] / 2;
+        this._check('the icon under the pointer grows to the size set, and stays under it',
+            Math.abs(mid.scale_x - factor) < 0.01 && Math.abs(at - mx) < 1.5, `×${mid.scale_x.toFixed(3)} of ×${factor
+            }, middle at ${at.toFixed(1)}, pointer ${mx.toFixed(1)}`);
+        const bg = dock.backdrop.bgActor;
+        const [bx] = bg.get_transformed_position();
+        const ends = [items[0], items.at(-1)].map(i => i.get_transformed_position()[0]);
+        const lastEnd = ends[1] + items.at(-1).get_transformed_size()[0];
+        this._check('the background widens to hold the zoomed icons', bx <= ends[0] + 1 && bx + bg.width >= lastEnd - 1 &&
+            bg.width > dock.width + 10, `background ${bx.toFixed(0)}-${(bx + bg.width).toFixed(0)}, icons ${
+            ends[0].toFixed(0)}-${lastEnd.toFixed(0)}, dock ${dock.width}`);
+        await this._shot('zoom');
+        const stopped = costs.length;
+        await sleep(700);
+        this._check('at rest under a still pointer nothing is redrawn', costs.length === stopped && !dock.zoom.running,
+            `${costs.length - stopped} frames`);
+        sweeping = true;
+        const leaves = frames.length;
+        move(800, 300);
+        await waitFor(() => dock.zoom.strength === 0 && !dock.zoom.running, 3000);
+        await sleep(100);
+        const again = items.map(i => i.get_transformed_position()[0]);
+        this._check('leaving puts every icon back exactly', items.every(i => i.scale_x === 1 && i.translation_x === 0) &&
+            again.every((x, i) => Math.abs(x - rest[i]) < 0.01) && bg.width === dock.width);
+        dock.disconnect(lid);
+        dock.zoom._timeline.disconnect(fid);
+        // Smooth: how far an icon's size changes between two frames, allowing for how long the frame was; no overlap.
+        let jump = 0, overlap = 0;
+        delete dock.zoom._apply;
+        for (let f = 1; f < frames.length; f++) {
+            if (f === leaves)
+                continue;
+            const dt = Math.max(frames[f].t - frames[f - 1].t, 16);
+            const moved = Math.abs(frames[f].px - frames[f - 1].px);
+            frames[f].scales.forEach((v, i) => {
+                const step = Math.abs(v - frames[f - 1].scales[i]);
+                jump = Math.max(jump, step / (dt / 16.7 + moved / 8));
+            });
+            frames[f].edges.slice(1).forEach(([x], i) => (overlap = Math.max(overlap, frames[f].edges[i][1] - x)));
+        }
+        const gaps = frames.slice(1).map((f, i) => f.t - frames[i].t).sort((a, b) => a - b);
+        costs.sort((a, b) => a - b);
+        const cost = costs[Math.floor(costs.length * 0.95)];
+        this._check('the zoom is smooth: no jump between frames, icons never overlap, nothing laid out again',
+            frames.length > 40 && jump < 0.13 && overlap < 1.5 && layouts === 0 && cost < 4,
+            `${frames.length} frames, largest step ${jump.toFixed(3)}, overlap ${overlap.toFixed(1)} px, ${
+                layouts} layouts, frame time median ${gaps[gaps.length >> 1]?.toFixed(1)} ms, of it ours ${cost.toFixed(2)} ms`);
+        this._data.zoom = {frames: frames.length, jump, overlap, layouts, median: gaps[gaps.length >> 1],
+            p95: gaps[Math.floor(gaps.length * 0.95)], cost};
+        // On a side dock: away from the edge, making room along it.
+        for (const side of ['left', 'right']) {
+            s.set_string('position', side);
+            await sleep(700);
+            const [cx, cy] = mid.get_transformed_position();
+            move(cx + mid.width / 2, cy + mid.height / 2);
+            const grown = await waitFor(() => dock.zoom.strength === 1 && !dock.zoom.running, 3000);
+            const [gx] = mid.get_transformed_position();
+            const edge = side === 'left' ? gx - cx : gx + mid.get_transformed_size()[0] - cx - mid.width;
+            this._check(`icons zoom on a dock on the ${side}, away from the edge`, grown && mid.scale_x > 1.5 &&
+                Math.abs(edge) < 1 && items[0].translation_y < 0 && items.at(-1).translation_y > 0 &&
+                items.every(i => i.translation_x === 0), `×${mid.scale_x.toFixed(2)}, edge moved ${edge.toFixed(1)
+                }, strength ${dock.zoom.strength}, hover ${dock.hover}, enabled ${dock.zoom.enabled}`);
+            await this._shot(`zoom-${side}`);
+            move(800, 300);
+            await waitFor(() => dock.zoom.strength === 0, 3000);
+        }
+        s.reset('position');
+        await sleep(700);
+        s.set_boolean('icon-zoom', false);
+        move(mx, y);
+        await sleep(500);
+        this._check('switched off, nothing zooms', items.every(i => i.scale_x === 1));
+        s.reset('icon-zoom');
+        move(800, 300);
+        await sleep(300);
+
+        // Not floating, the dock sits against its edge, square there, on every side.
+        s.set_boolean('floating', false);
+        for (const side of ['left', 'right', 'bottom']) {
+            s.set_string('position', side);
+            await sleep(800);
+            const node = dock.backdrop.bgActor.get_theme_node();
+            const round = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT]
+                .map(c => node.get_border_radius(c)).join();
+            const gap = {left: dock.x - m.x, right: m.x + m.width - dock.x - dock.width,
+                bottom: m.y + m.height - dock.y - dock.height}[side];
+            const want = {left: '0,18,18,0', right: '18,0,0,18', bottom: '18,18,0,0'}[side];
+            this._check(`not floating, the dock sits against the ${side} edge, its corners there square`,
+                Math.abs(gap) < 0.01 && round === want && !dock.isTaskbar, `gap ${gap}, corners ${round}`);
+            await this._shot(`stuck-${side}`);
+        }
+        s.reset('position');
+        const hidden = () => dock.translation_y !== 0 && dock.y + dock.translation_y === m.y + m.height - 1;
+        s.set_string('hide-mode', 'autohide');
+        this._check('and still hides, all but its edge strip', await waitFor(hidden, 4000),
+            `at ${dock.y + dock.translation_y} of ${m.y + m.height}`);
+        s.set_string('hide-mode', 'fixed');
+        s.reset('floating');
+        await sleep(800);
+        this._check('floating again, it leaves its gap', m.y + m.height - dock.y - dock.height === 6);
+
+        // Show Apps
+        const shown = () => dock.get_children().filter(c => c.visible);
+        s.set_boolean('show-apps-first', true);
+        await sleep(300);
+        this._check('Show Apps moves to the left end', shown()[0] === dock._showApps);
+        const image = GLib.build_filenamev([GLib.get_tmp_dir(), 'show-apps.svg']);
+        GLib.file_set_contents(image, '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">' +
+            '<circle cx="48" cy="48" r="44" fill="#ff00aa"/></svg>');
+        s.set_string('show-apps-image', Gio.File.new_for_path(image).get_uri());
+        await sleep(600);
+        await this._shot('show-apps');
+        const [sx, sy] = dock._showApps._icon.get_transformed_position();
+        this._data.showApps = {x: sx + dock._showApps._icon.width / 2, y: sy + dock._showApps._icon.height / 2};
+        this._check('Show Apps takes an image', dock._showApps.customImage?.get_path() === image);
+        GLib.unlink(image);
+        dock._showApps.setIconSize(dock.iconSize);
+        this._check('an image that is gone gives GNOME\'s icon back', dock._showApps.customImage === null &&
+            dock._showApps._icon.pictures[0].icon_name === 'view-app-grid-symbolic');
+        s.reset('show-apps-image');
+        s.reset('show-apps-first');
+
+        const other = Shell.AppSystem.get_default().get_installed().find(a => a.should_show() &&
+            a.get_id() !== s.get_string('resource-manager'));
+        s.set_string('resource-manager', other.get_id());
+        dock.dockMenu.openAt(m.x + 10, m.y + m.height - 10);
+        await sleep(200);
+        const label = dock.dockMenu._getMenuItems()[0].label.text;
+        dock.dockMenu.close();
+        this._check('the dock menu offers the resource manager chosen', label === other.get_name(), label);
+        s.reset('resource-manager');
+        s.set_string('hide-mode', 'intellihide');
+        win.unminimize();
+        await sleep(800);
+    }
+
+    // The real Blur my Shell, where it is there to test with (shell.sh copies it in), as a dock and stretched.
+    async _blurMyShellChecks(dock, win) {
+        const uuid = 'blur-my-shell@aunetx';
+        if (!Main.extensionManager.lookup(uuid)) {
+            this._data.blurMyShell = 'not here';
+            return;
+        }
+        Main.extensionManager.enableExtension(uuid);
+        const find = () => dock.backdrop.get_children().find(c => c.name === 'bms-dash-backgroundgroup');
+        const blur = await waitFor(find, 8000);
+        await sleep(1000);
+        const clear = () => dock.backdrop.bgActor.get_theme_node().get_background_color().alpha === 0;
+        const clip = () => {
+            const b = find()?.get_first_child();
+            return b ? b.get_clip().map(Math.round) : [];
+        };
+        const near = (a, b) => a.length === 4 && a.every((v, i) => Math.abs(v - b[i]) <= 2);
+        const where = () => [dock.x + dock.translation_x, dock.y + dock.translation_y, dock.width, dock.height];
+        this._check('Blur my Shell blurs behind the dock, instead of its own background', blur && dock.blurred && clear() &&
+            near(clip(), where()), `blur ${Boolean(blur)}, at ${clip()}, dock ${where()}`);
+        await this._shot('blur-dock');
+        dock.settings.set_boolean('floating', false);
+        await sleep(800);
+        this._check('and when it isn\'t floating', near(clip(), where()), `at ${clip()}, dock ${where()}`);
+        await this._shot('blur-stuck');
+        dock.settings.reset('floating');
+        await sleep(500);
+        dock.settings.set_string('hide-mode', 'fixed');
+        win.set_maximize_flags ? win.maximize() : win.maximize(3);
+        await waitFor(() => dock.isTaskbar && dock.taskbarProgress === 1, 4000);
+        await sleep(800);
+        this._check('and when it is stretched, edge to edge', dock.taskbarProgress === 1 && near(clip(), where()) &&
+            dock.width === m0().width, `at ${clip()}, dock ${where()}`);
+        await this._shot('blur-stretched');
+        dock.settings.set_boolean('blur-my-shell', false);
+        await sleep(800);
+        this._check('switched off, the dock has its own background', !dock.blurred && !clear());
+        dock.settings.reset('blur-my-shell');
+        dock.settings.set_string('hide-mode', 'intellihide');
+        win.set_maximize_flags ? win.unmaximize() : win.unmaximize(3);
+        Main.extensionManager.disableExtension(uuid);
+        await sleep(1200);
+    }
+
+    // Real clicks, from a virtual mouse, on each kind of icon: they have to get through GNOME's own input handling
+    // (which differs between versions), not just work when the handler is called.
+    async _clickChecks(dock, win) {
+        const mouse = global.stage.get_context().get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const click = async (actor, button = Clutter.BUTTON_PRIMARY) => {
+            const [x, y] = actor.get_transformed_position();
+            const [w, h] = actor.get_transformed_size();
+            const now = () => GLib.get_monotonic_time();
+            mouse.notify_absolute_motion(now(), x + w / 2, y + h / 2 - 20);
+            await sleep(100);
+            mouse.notify_absolute_motion(now(), x + w / 2, y + h / 2);
+            await sleep(150);
+            mouse.notify_button(now(), button, Clutter.ButtonState.PRESSED);
+            await sleep(70);
+            mouse.notify_button(now(), button, Clutter.ButtonState.RELEASED);
+            await sleep(100);
+        };
+        // Looked up each time: GNOME may give the window a new app object, and the dock then a new icon for it.
+        const icon = () => dock.iconFor(Shell.WindowTracker.get_default().get_window_app(win)?.get_id());
+        dock.settings.set_string('hide-mode', 'fixed');
+        // Focus it as a person would, by clicking its middle.
+        const r = win.get_frame_rect();
+        await click({get_transformed_position: () => [r.x, r.y], get_transformed_size: () => [r.width, r.height]});
+        await waitFor(() => win.has_focus(), 3000);
+        await sleep(500);
+        await click(icon());
+        const minimised = await waitFor(() => win.minimized, 3000);
+        this._check('a real click on the focused app\'s icon minimises it', minimised,
+            `focus ${global.display.focus_window?.get_title()}`);
+        await sleep(1200);
+        // The clicks part: many of them, for what only goes wrong now and then.
+        let lost = 0;
+        const many = PART === 'clicks' ? 14 : 0;
+        for (let n = 0; n < many; n++) {
+            const min = win.minimized;
+            await click(icon());
+            if (!await waitFor(() => win.minimized !== min, 1500))
+                lost++;
+            await sleep(n % 3 * 400 + 300);
+        }
+        if (many)
+            this._check(`${many} real clicks in a row all arrive`, lost === 0, `${lost} lost`);
+        if (!win.minimized) {
+            win.minimize();
+            await sleep(1200);
+        }
+
+        // Meanwhile GNOME puts the app on a new object, as it does now and then with a window that has no launcher: the
+        // icon under the pointer has to stay, or the click is lost.
+        const was = icon();
+        const wantedApps = dock._wantedApps;
+        const swap = PART !== 'clicks';
+        const pid = swap ? was.connect('notify::pressed', () => {
+            if (!was.pressed)
+                return;
+            dock._wantedApps = function () {
+                const w = wantedApps.call(this);
+                const fresh = a => a.get_id() !== was.app.get_id() ? a
+                    : new Proxy(a, {get: (t, k) => typeof t[k] === 'function' ? t[k].bind(t) : t[k]});
+                return {favorites: w.favorites.map(fresh), running: w.running.map(fresh)};
+            };
+            dock.redisplay();
+            delete dock._wantedApps;
+        }) : 0;
+        await click(was);
+        const restored = await waitFor(() => !win.minimized && win.has_focus(), 3000);
+        if (pid)
+            was.disconnect(pid);
+        const kept = icon() === was;
+        dock.redisplay();
+        this._check('a real click on it again restores it', minimised && restored && kept,
+            `icon kept ${kept}, minimised ${win.minimized}, focus ${
+                global.display.focus_window?.get_title()}, overview ${Main.overview.visible}`);
+        await sleep(1200);
+        await click(icon(), Clutter.BUTTON_SECONDARY);
+        const menu = await waitFor(() => icon().menu?.isOpen, 3000);
+        this._check('a real right click opens the app\'s menu', menu);
+        icon().menu?.close();
+        await sleep(400);
+
+        // Its preview: minimised, hover the icon, click the picture.
+        win.minimize();
+        mouse.notify_absolute_motion(GLib.get_monotonic_time(), 800, 300);
+        await sleep(1200);
+        const now = icon();
+        this._check('the app\'s icon still has its window', now?.windows.includes(win), `${now?.windows.length} windows`);
+        const [hx, hy] = now.get_transformed_position();
+        mouse.notify_absolute_motion(GLib.get_monotonic_time(), hx + now.width / 2, hy + now.height / 2);
+        const popup = await waitFor(() => dock.previews.popup?.opacity === 255 && dock.previews.popup, 3000);
+        const popupClass = popup?.style_class;
+        const isPreview = popupClass === 'dockster-previews';
+        if (isPreview)
+            await click(popup.get_first_child());
+        const back = await waitFor(() => !win.minimized, 3000);
+        this._check('a real click on a window\'s preview brings it back', isPreview && back,
+            `popup ${popupClass}, minimised ${win.minimized}`);
+        await sleep(1000);
+
+        const pinned = [...dock.get_children()].find(c => c.app && c.app.state === Shell.AppState.STOPPED);
+        let launched = 0;
+        if (pinned) {
+            pinned.app = new Proxy(pinned.app, {get: (t, k) => k === 'activate' ? () => launched++
+                : typeof t[k] === 'function' ? t[k].bind(t) : t[k]});
+            await click(pinned);
+        }
+        this._check('a real click on a pinned app that isn\'t running launches it', launched === 1,
+            pinned ? `launched ${launched} times` : 'no pinned app');
+
+        const uri = dock.pinFolder(GLib.get_home_dir());
+        const folder = await waitFor(() => dock.folderIconFor(uri), 3000);
+        await sleep(500);
+        await click(folder);
+        const stack = await waitFor(() => folder.stack?.isOpen, 3000);
+        this._check('a real click on a folder opens its stack', stack);
+        folder.stack?.close();
+        dock.settings.set_strv('folders', []);
+        await sleep(500);
+        await click(dock._showApps);
+        const grid = await waitFor(() => Main.overview.visible, 3000);
+        this._check('a real click on Show Apps opens the app grid', grid);
+        Main.overview.hide();
+        await waitFor(() => !Main.overview.visible, 4000);
+        dock.settings.set_string('hide-mode', 'intellihide');
+        mouse.notify_absolute_motion(GLib.get_monotonic_time(), 800, 300);
+        await sleep(500);
+    }
+
+    // Folders on the dock: pinning, the stack fanning out above the icon (arrow and all), its items, how many
+    // show before scrolling, opening an item, a missing folder, removing, and the dock menu's Add Folder to Dock.
+    async _folderChecks(dock, win) {
+        win.minimize();
+        await waitFor(() => !win.get_compositor_private().visible, 4000);
+        const dir = GLib.build_filenamev([GLib.get_tmp_dir(), 'dockster-folder-test']);
+        GLib.mkdir_with_parents(dir, 0o755);
+        const names = ['Alpha', 'beta'];
+        for (const d of names)
+            GLib.mkdir_with_parents(`${dir}/${d}`, 0o755);
+        const files = ['10 notes.txt', '2 notes.txt', 'photo.png', 'song.mp3', 'doc.pdf',
+            ...[1, 2, 3, 4, 5, 6, 7].map(i => `f0${i}.txt`)];
+        for (const f of [...files, '.hidden', 'old~'])
+            GLib.file_set_contents(`${dir}/${f}`, 'x');
+        const {launcher} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/folders.js`);
+        const opened = [];
+        const realOpen = launcher.open;
+        launcher.open = file => opened.push(file.get_path());
+
+        const separators = () => dock.get_children().filter(c => c.visible &&
+            c.style_class === 'dockster-separator').length;
+        const separatorsBefore = separators();
+        const uri = dock.pinFolder(dir);
+        const icon = await waitFor(() => dock.folderIconFor(uri), 3000);
+        await waitFor(() => icon?.labelText === 'dockster-folder-test' && icon.gicon, 3000);
+        const kids = dock.get_children().filter(c => c.visible);
+        const at = kids.indexOf(icon);
+        const names0 = icon.gicon?.get_names?.() ?? [];
+        this._check('a pinned folder is on the dock, after the apps, before Show Apps, with its folder icon',
+            icon && kids[at + 1] === dock._showApps && kids[at - 1]?.style_class === 'dockster-separator' &&
+            names0.some(n => n.startsWith('folder')), `at ${at} of ${kids.length}, icon ${names0.slice(0, 3)}`);
+
+        // Click: the stack fans out above the icon.
+        icon.emit('clicked', 1);
+        const stack = await waitFor(() => icon.stack?.isOpen && icon.stack.loaded && icon.stack, 4000);
+        if (!stack) {
+            const st0 = icon.stack;
+            this._check('the folder\'s stack opens and lists the folder', false, `stack ${Boolean(st0)}, open ${
+                st0?.isOpen}, loaded ${st0?.loaded}, items ${st0?.items?.length}, note "${st0?._note?.text}", ` +
+                `busy menu ${dock.menuManager.activeMenu}`);
+            dock.settings.set_strv('folders', []);
+            launcher.open = realOpen;
+            return;
+        }
+        await sleep(600);
+        const bubble = stack.actor;
+        const [bx, by] = bubble.get_transformed_position();
+        const [bw, bh] = bubble.get_transformed_size();
+        const [ix, iy] = icon.get_transformed_position();
+        const [iw] = icon.get_transformed_size();
+        const rise = bubble.get_theme_node().get_length('-arrow-rise');
+        // Drawn, in the theme's menu colour (GNOME's theme leaves the arrow without one).
+        const [hasArrowColour, arrowColour] = bubble.get_theme_node().lookup_color('-arrow-background-color', false);
+        this._check('the stack opens above the folder\'s icon, its arrow pointing down at it',
+            bubble.arrowSide === St.Side.BOTTOM && rise > 0 && hasArrowColour && arrowColour.alpha > 200 && by + bh <= iy + 2 && bx < ix + iw / 2 &&
+            bx + bw > ix + iw / 2, `bubble ${bx},${by} ${bw}x${bh}, icon ${ix},${iy} ${iw} wide, arrow rise ${rise}`);
+        await this._shot('folder-stack');
+        const labels = stack.items.map(i => i.itemLabel.text);
+        const want = ['Alpha', 'beta', '2 notes.txt', '10 notes.txt', 'doc.pdf', 'f01.txt', 'f02.txt', 'f03.txt',
+            'f04.txt', 'f05.txt', 'f06.txt', 'f07.txt', 'photo.png', 'song.mp3'];
+        this._check('the stack lists the folder: folders first, then by name (2 before 10), no hidden files',
+            JSON.stringify(labels) === JSON.stringify(want), labels.join(', '));
+        const iconNames = i => i.itemIcon.gicon?.get_names?.() ?? [];
+        const byName = n => stack.items.find(i => i.itemLabel.text === n);
+        const [li, ll] = [byName('photo.png').itemIcon, byName('photo.png').itemLabel];
+        this._check('each item has the system\'s icon for it, the name underneath',
+            iconNames(byName('Alpha')).some(n => n.startsWith('folder')) &&
+            iconNames(byName('photo.png')).some(n => n.startsWith('image')) &&
+            iconNames(byName('doc.pdf')).some(n => n.includes('pdf')) &&
+            ll.get_transformed_position()[1] > li.get_transformed_position()[1] + li.height - 1,
+            ['Alpha', 'photo.png', 'doc.pdf'].map(n => `${n}: ${iconNames(byName(n)).slice(0, 2)}`).join('; '));
+
+        // Ten show (2 rows of 5); the rest a scroll away.
+        const adj = stack.scroll.vadjustment;
+        const [sx, sy] = stack.scroll.get_transformed_position();
+        const visibleItems = () => stack.items.filter(i => {
+            const [, y] = i.get_transformed_position();
+            return y >= sy - 1 && y + i.height <= sy + stack.scroll.height + 1;
+        }).length;
+        const firstView = visibleItems();
+        this._check('10 items show before scrolling (2 rows of 5), the rest a scroll away',
+            firstView === 10 && stack.columns === 5 && adj.upper > adj.page_size + 10,
+            `${firstView} shown, ${stack.columns} a row, scroll ${adj.page_size.toFixed(0)} of ${adj.upper.toFixed(0)}`);
+        adj.value = adj.upper - adj.page_size;
+        await sleep(300);
+        const last = stack.items.at(-1);
+        const lastY = last.get_transformed_position()[1];
+        this._check('scrolling down reveals the rest', lastY + last.height <= sy + stack.scroll.height + 1 &&
+            lastY >= sy - 1, `last item at y ${lastY.toFixed(0)}, view ${sy.toFixed(0)}+${stack.scroll.height}`);
+
+        // Click an item: it opens (in its default app), and the stack closes.
+        byName('photo.png').emit('clicked', 1);
+        await sleep(300);
+        this._check('clicking an item opens it and closes the stack',
+            opened.at(-1) === `${dir}/photo.png` && !stack.isOpen, `opened ${opened}, open ${stack.isOpen}`);
+
+        // Fewer in the settings: 6 show, as 2 rows of 3.
+        dock.settings.set_int('folder-items', 6);
+        icon.toggleStack();
+        await waitFor(() => stack.isOpen && stack.loaded, 3000);
+        await sleep(400);
+        const six = visibleItems();
+        this._check('set to 6, the stack shows 6 before scrolling (2 rows of 3)', six === 6 && stack.columns === 3,
+            `${six} shown, ${stack.columns} a row`);
+        await this._shot('folder-stack-6');
+        stack.close();
+        dock.settings.reset('folder-items');
+        await sleep(300);
+
+        // The dock's own menu offers common folders and Other Folder…
+        dock.dockMenu.openAt(m0().x + 10, m0().y + m0().height - 10);
+        await sleep(300);
+        const sub = dock.dockMenu.folderMenu;
+        const offered = sub?.menu._getMenuItems().map(i => i.label?.text) ?? [];
+        this._check('the dock menu has Add Folder to Dock: common folders and Other Folder…',
+            offered.includes('Home') && offered.at(-1) === 'Other Folder…', offered.join(', '));
+        sub?.menu._getMenuItems().find(i => i.label?.text === 'Home')?.activate(Clutter.get_current_event());
+        dock.dockMenu.close();
+        const home = Gio.File.new_for_path(GLib.get_home_dir()).get_uri();
+        const homeIcon = await waitFor(() => dock.folderIconFor(home), 3000);
+        this._check('choosing Home there pins it', Boolean(homeIcon) && dock.settings.get_strv('folders').at(-1) === home,
+            dock.settings.get_strv('folders').join(' '));
+
+        // A folder that's gone: dimmed, and its stack says so.
+        const goneUri = dock.pinFolder(`${dir}-gone`);
+        const gone = await waitFor(() => dock.folderIconFor(goneUri)?.missing && dock.folderIconFor(goneUri), 3000);
+        const goneStack = gone?.toggleStack();
+        await waitFor(() => goneStack?.loaded || goneStack?._note.visible, 3000);
+        await sleep(300);
+        this._check('a folder that is gone is dimmed, and its stack says so',
+            gone && gone.opacity < 255 && goneStack._note.visible && /can’t be found/.test(goneStack._note.text),
+            `opacity ${gone?.opacity}, note "${goneStack?._note.text}"`);
+        goneStack?.close();
+
+        // Remove from Dock (the folder's own menu): gone from the dock, and the separator with the last of them.
+        icon.openMenu();
+        await sleep(200);
+        icon.menu._getMenuItems().find(i => i.label?.text === 'Remove from Dock').activate(Clutter.get_current_event());
+        await waitFor(() => !dock.folderIconFor(uri), 3000);
+        dock.settings.set_strv('folders', []);
+        await waitFor(() => !dock.folderIcons.length, 3000);
+        await sleep(300);
+        const seps = separators();
+        this._check('Remove from Dock takes it off; with no folders left, no separator for them either',
+            !dock.folderIconFor(uri) && !dock.folderIcons.length && seps === separatorsBefore,
+            `separators ${seps}, ${separatorsBefore} before`);
+
+        // The settings window: its Folders section (screenshot for a look; the extension's settings load).
+        Main.extensionManager.openExtensionPrefs('dockster@nicklestrange.github.io', '', {});
+        const prefs = await waitFor(() => global.get_window_actors().map(a => a.meta_window)
+            .find(w => w !== win && (w.get_wm_class()?.includes('Extensions') || w.get_title()?.includes('Dock'))), 15000);
+        await sleep(2500);
+        this._check('the dock\'s settings open', Boolean(prefs), prefs?.get_title() ?? 'no window');
+        if (prefs) {
+            prefs.move_resize_frame(false, 300, 60, 700, 860);
+            await sleep(800);
+            await this._shot('folder-prefs');
+            prefs.delete(global.get_current_time());
+        }
+        launcher.open = realOpen;
+        win.unminimize();
+        await sleep(500);
+    }
+
+    /** Turned off, everything is as GNOME has it. */
+    async _offChecks() {
+        const dash = Main.overview.dash;
+        const hidden = !dash.visible;
+        Main.extensionManager.disableExtension(DOCK);
+        await waitFor(() => !Main.extensionManager.lookup(DOCK).stateObj?._dock, 4000);
+        Main.overview.show();
+        await sleep(1500);
+        const icons = dash._box.get_children().filter(c => c.child?._delegate?.icon?.icon);
+        this._check('turned off, the dock gives GNOME its own dash back', hidden && dash.visible && dash.height > 40 &&
+            icons.length > 0 && !Object.hasOwn(dash, '_adjustIconSize'),
+            `hidden before ${hidden}, visible ${dash.visible}, ${dash.height} high, ${icons.length} icons`);
+        const left = Main.uiGroup.get_children().map(c => c.name ?? '').filter(n => /dockster|Dhruva/.test(n));
+        this._check('and leaves nothing of its own on the screen', !left.length, left.join());
+        await this._shot('off');
+        Main.overview.hide();
+        await waitFor(() => !Main.overview.visible, 4000);
+
+        // At logout GNOME destroys the dock itself, without turning the extension off. Nothing may touch it after that
+        // (an error in the log fails the run).
+        Main.extensionManager.enableExtension(DOCK);
+        const ext = Main.extensionManager.lookup(DOCK).stateObj;
+        const dock = await waitFor(() => ext._dock, 4000);
+        await sleep(800);
+        dock.autohide.queueCheck();
+        dock.autohide._queueLateCheck();
+        dock.autohide.reveal();
+        dock.previews.open(dock.icons[0]);
+        dock.queueRedisplay();
+        St.BoxLayout.prototype.destroy.call(dock);
+        ext._dock = null;
+        await sleep(2500);
+        this._check('destroyed by GNOME at logout, it stops everything it had going', !dock.autohide._checkId &&
+            !dock.autohide._revealTimeoutId && !dock.previews.isOpen);
+    }
+
+    async _run() {
+        Main.messageTray.bannerBlocked = true; // "… is ready" would come and go over the checks
+        const dock = await waitFor(() => Main.extensionManager.lookup(DOCK)?.stateObj?._dock, 20000);
+        await sleep(1500);
+        Main.overview.hide();
+        const win = await waitFor(() => global.get_window_actors().map(a => a.meta_window)
+            .find(w => w.get_title() === 'Dockster Test'), 20000);
+        if (PART === 'effects') {
+            await this._effectChecks(dock, win);
+        } else if (PART === 'scales') {
+            await this._scaleChecks(dock, win, (GLib.getenv('DOCKSTER_TEST_SCALES') ?? '1,1.25').split(',').map(Number));
+        } else {
+            await this._clickChecks(dock, win);
+            if (PART === 'clicks')
+                return;
+            await this._folderChecks(dock, win);
+            await this._shot('dock');
+            await this._lookChecks(dock, win);
+            await this._blurMyShellChecks(dock, win);
+            await this._offChecks();
+        }
+    }
+
+    // At each display scale, in each hide mode, with a window of several heights: once settled, the dock must stay as it
+    // is. Then a picture of the dock on its own, for shell.sh to check its corners.
+    async _scaleChecks(dock, win, scales) {
+        for (const wanted of scales) {
+            const scale = await this._setScale(wanted);
+            const pct = `${Math.round(scale * 100)}%`;
+            for (const mode of ['intellihide', 'fixed']) {
+                dock.settings.set_string('hide-mode', mode);
+                win.unminimize();
+                const m = Main.layoutManager.primaryMonitor;
+                const top = Main.layoutManager.panelBox.height;
+                const shapes = [];
+                const id = dock._taskbar.connect('notify::value', () => shapes.push(dock.taskbarProgress.toFixed(2)));
+                const sizes = [];
+                const id2 = dock.connect('notify::allocation', () => sizes.push(
+                    `${dock.x},${dock.y} ${dock.width.toFixed(2)}x${dock.height.toFixed(2)}`));
+                const bad = [];
+                // From the whole height under the top bar down to clear of the dock, and an ordinary window.
+                for (const less of [0, 4, 60, 66, 69, 72, 75, 78, 81, 84, 90, 200]) {
+                    win.move_resize_frame(false, m.x + 40, m.y + top, 500, m.height - top - less);
+                    await sleep(900);
+                    shapes.length = sizes.length = 0;
+                    await sleep(700);
+                    if (shapes.length > 1 || sizes.length > 2)
+                        bad.push(`${less}px short: ${shapes.length} shape and ${sizes.length} size changes, ` +
+                            `${[...new Set(sizes)].slice(0, 3).join(' | ')}`);
+                }
+                dock._taskbar.disconnect(id);
+                dock.disconnect(id2);
+                this._check(`${pct}, ${mode}: the dock settles, whatever the window's height`, bad.length === 0,
+                    `${m.width}x${m.height}; ${bad.join('; ')}`);
+            }
+            dock.settings.set_string('hide-mode', 'intellihide');
+            win.minimize();
+            const back = await waitFor(() => !dock.isTaskbar && dock.taskbarProgress === 0 && dock.autohide.shown &&
+                dock.translation_y === 0);
+            await sleep(500);
+            this._check(`${pct}: the dock is itself again once the window is minimised`, back && dock._cornerRadius === 18,
+                `${dock.x},${dock.y} ${dock.width}x${dock.height} r${dock._cornerRadius}`);
+            const g = dock.backdrop.bgActor;
+            for (const stuck of [null, 'bottom', 'left', 'right']) {
+                dock.settings.set_boolean('floating', !stuck);
+                dock.settings.set_string('position', stuck ?? 'bottom');
+                await sleep(stuck ? 900 : 300);
+                const [gx, gy] = g.get_transformed_position();
+                const name = `scale-${Math.round(scale * 100)}${stuck ? `-${stuck}` : ''}`;
+                await this._shot(name);
+                this._data.shots.push({name, scale, stuck, x: gx, y: gy, width: g.width, height: g.height, radius: 18});
+            }
+            dock.settings.reset('floating');
+            dock.settings.reset('position');
+        }
+    }
+}

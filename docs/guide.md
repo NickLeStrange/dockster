@@ -1,0 +1,169 @@
+# Using Dockster
+
+The bar of apps at the bottom of the screen: your pinned apps, whatever is running, folders you've pinned, and the
+**Show Apps** button. It's there on the desktop and in the Activities overview.
+
+![The dock, with the icon under the pointer zoomed](images/dock-zoom.png)
+
+**Contents:** [Opening its settings](#opening-the-docks-settings) · [Using it](#using-it) · [Settings](#settings) ·
+[Folders](#folders-on-the-dock) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
+[Minimise effects](#minimise-effects) · [Transparency and blur](#transparency-and-blur) · [Good to know](#good-to-know)
+
+## Opening the dock's settings
+1. Right-click an empty part of the dock (between two icons, or beside the first or last one).
+2. Choose **Extension Manager** (or **Extensions**).
+3. Open the settings of **Dockster** (the gear beside it).
+
+Changes apply at once.
+
+## Using it
+
+| Do this | What happens |
+|---|---|
+| Click an app that isn't running | It starts |
+| Click the app you're using | Its windows minimise |
+| Click it again, or any running app you aren't using | Its windows come back, the most recent in front |
+| Middle-click an app | A new window |
+| Rest the pointer on a running app | Live previews of its windows. Click one to go to it; × or middle-click closes it |
+| Rest the pointer on anything else | Its name |
+| Right-click an app | Its menu (below) |
+| Right-click an empty part of the dock | The dock's own menu (below) |
+| Drag an app from the app grid onto the dock | It's pinned there |
+| Drag a pinned icon | Changes the order |
+| Click **Show Apps** (the grid of dots) | All your apps |
+
+**The dots under an icon** are its windows, up to four, in the icon's own colour. The app you're using has wider,
+stronger dots.
+
+**An app's menu:** its open windows (when it has several), New Window, whatever the app itself offers, then:
+- **Pin to Dock** / **Unpin from Dock**: pinned apps stay on the dock when they aren't running. They're the same as
+  GNOME's favourites.
+- **App Properties:** the app's page in Settings (permissions, notifications, storage).
+- **Uninstall…:** asks first. Works for Flatpak apps (your files in `~/.var/app` are kept) and, on atomic Fedora, for
+  packages you added with `rpm-ostree` (needs your password and a restart). For other apps the menu says it can't; use
+  your package manager.
+- **Quit:** closes all its windows.
+
+**The dock's menu:** your resource manager, Extension Manager, **Add Folder to Dock**, and Show Apps.
+
+## Settings
+
+All of these are on the dock's [settings page](#opening-the-docks-settings).
+
+### Dock
+![The Dock section](images/dock-settings-1.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Position | **Bottom**, Left, Right | Which edge of the screen the dock is on |
+| Auto-hide | **Smart**, Always, Never | When it gets out of the way. See [Hiding](#hiding) |
+| Icon size | **48** (24–96) | In pixels. The dock grows and shrinks with it |
+| Float above the edge | **On**, off | On: a small gap between the dock and the edge of the screen. Off: the dock sits right against the edge, with square corners there |
+| Stretch when a window is maximised | **On**, off | See [Stretching](#stretching-into-a-taskbar) |
+| Show running apps that aren't pinned | **On**, off | Off: only pinned apps are shown, running or not |
+
+![The dock against the edge, not floating](images/dock-against-edge.png)
+
+### Appearance
+![The Appearance section](images/dock-settings-2.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Transparent background | **On**, off | Off: a solid background |
+| Transparency | **18%** (0–100%) | 0% is solid, 100% has no background at all. Only while *Transparent background* is on |
+| Blur my Shell | **On**, off | Lets the [Blur my Shell](#transparency-and-blur) extension, if you've installed it, blur behind the dock |
+| Zoom icons | **On**, off | Icons grow under the pointer and their neighbours make room |
+| Zoom size | **160%** (110–250%) | How big the icon right under the pointer gets |
+
+### Show Apps button
+![The Show Apps button section](images/dock-settings-3.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, with the dock on a side) |
+| Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
+
+### Behaviour
+![The Behaviour section](images/dock-settings-4.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Minimise effect | **Black hole**, Magic lamp, Scale, Spin, Fold, Shatter, GNOME | How windows leave and come back. See [Minimise effects](#minimise-effects) |
+| Click to minimise | **On**, off | Off: clicking the app you're using leaves its windows alone |
+| Window previews on hover | **On**, off | Off: only the app's name appears |
+| Previews for the focused app too | **Off**, on | On: previews also for the app you're already using |
+| Hover delay (ms) | **350** (0–2000) | How long to rest on an icon before its preview or name appears. 1000 is one second |
+
+### Folders
+![The Folders section](images/dock-settings-5.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Items shown before scrolling | **10** (1–60) | How many files a folder shows at once, in rows of up to five |
+| Add Folder… | any folder | Pins it to the dock. Each pinned folder is listed here, with a button to remove it |
+
+### Dock menu
+![The Dock menu section](images/dock-settings-6.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Resource manager | **System Monitor**, any app | The app at the top of the dock's own menu. **Change…** opens a searchable list, apps for watching the system first |
+
+![Choosing the resource manager](images/dock-resource-manager.png)
+
+## Folders on the dock
+Click a pinned folder and what's in it fans out above it: folders first, then files by name. Click one to open it,
+scroll for the rest, or use **Open in Files** at the top. Hidden files aren't shown.
+
+![A folder's contents fanned out above the dock](images/dock-folder.png)
+
+- **Pin one:** right-click an empty part of the dock → **Add Folder to Dock** → Documents, Downloads …, or **Other
+  Folder…** for any other.
+- **Remove it:** right-click the folder → **Remove from Dock**. The folder itself isn't touched.
+
+## Stretching into a taskbar
+While a window is maximised, the dock stretches along its whole edge like a taskbar, with the icons in the middle. It
+turns back into a dock when you restore, minimise or close that window, and in the overview. A window tiled to half the
+screen doesn't stretch it.
+
+With Auto-hide on *Smart*, a maximised window needs the dock's space, so the taskbar is hidden until you push the
+pointer against the edge. For a taskbar that's always there, set Auto-hide to **Never**.
+
+## Hiding
+
+| Auto-hide | The dock |
+|---|---|
+| **Smart** | Stays up until a window needs its space, then slides away |
+| **Always** | Is hidden until you ask for it |
+| **Never** | Is always there; maximised windows stop where it begins |
+
+To bring a hidden dock back, push the pointer against its edge of the screen. It stays while the pointer, a menu or a
+preview is on it. It's always shown in the overview, and always hidden for full-screen apps.
+
+## Minimise effects
+A window you minimise goes into its icon on the dock, and comes back out of it when you restore it. *Minimise effect* in
+the [settings](#behaviour) chooses how:
+
+| Effect | The window |
+|---|---|
+| **Black hole** | Is pulled in, the nearest side first, stretching into a thin strand that curls round and darkens |
+| **Magic lamp** | Is drawn down a smooth funnel into the icon |
+| **Scale** | Shrinks straight into the icon. The quickest and calmest |
+| **Spin** | Turns round once as it shrinks into the icon |
+| **Fold** | Folds up like a letter, top over bottom and side over side, and slips into the icon |
+| **Shatter** | Bursts into tumbling shards that fly into the icon |
+| **GNOME** | GNOME's own plain effect, not aimed at the icon |
+
+You'll see GNOME's plain effect whichever you choose when animations are turned off (Settings → Accessibility), in the
+overview, and on computers without 3D acceleration.
+
+## Transparency and blur
+The dock has a plain dark background, as see-through as *Transparency* says.
+
+**Blur my Shell**, a separate extension, can blur behind it instead. If it's installed, turned on, and the *Blur my Shell*
+switch here is on, it blurs the dock by **its own** dock settings, and the transparency settings here do nothing.
+
+## Good to know
+- The zoom and other animations follow GNOME's animation setting: with animations off, icons don't zoom.
+- An extension that also animates minimising competes with the dock's. Turn one off, or set *Minimise effect* to **GNOME**.
+- With the dock on the left or right and *Float above the edge* off, Blur my Shell can only round all four corners.

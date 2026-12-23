@@ -1,0 +1,51 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+uuid := "dockster@nicklestrange.github.io"
+image := env("DOCKSTER_TEST_IMAGE", "localhost/dockster-test:latest")
+
+default:
+    @just --list
+
+# Install Dockster on this PC, or update it (log out and back in afterwards)
+install:
+    ./install.sh
+
+# Check the code, the uninstaller and the docs (seconds)
+lint:
+    shellcheck install.sh tests/shell.sh
+    gjs tests/syntax.js {{uuid}}/*.js tests/dockster-test@nicklestrange.github.io/*.js
+    glib-compile-schemas --strict --dry-run {{uuid}}/schemas
+    gjs -m tests/uninstall-test.js
+    python3 tests/docs-test.py
+
+# Drive the dock in a real GNOME Shell: this PC's and the test image's (needs bubblewrap, podman and `just test-image`)
+test: lint (_run "host effects" "container effects" "host dock" "container dock")
+
+# The same at display scales from 100 to 200 %
+test-scales: (_run "host scales 1,1.25" "container scales 1,1.25" "host scales 1.5,2" "container scales 1.5,2")
+
+# Two at a time, each in a folder of its own in output/
+_run +runs:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    mkdir -p output; out=$(mktemp -d output/test.XXXX); echo "$out"
+    export DOCKSTER_TEST_IMAGE={{image}} out
+    printf '%s\n' {{ replace_regex(runs, '(host|container) (\S+)( [0-9.,]+)?', "'$0'") }} | xargs -P2 -d '\n' -I{} bash -c '
+        read -r where part scales <<< "{}"; dir="$out/$where-$part-${scales:-1}"
+        DOCKSTER_TEST_PART=$part DOCKSTER_TEST_SCALES=$scales tests/shell.sh $where "$dir" > "$dir.log" 2>&1; code=$?
+        grep -E "^FAIL|checks passed" "$dir.log" || tail -5 "$dir.log"; exit $code'
+
+# Build the container with the newest GNOME Shell (downloads Fedora packages)
+test-image:
+    podman build -t {{image}} -f tests/Containerfile tests
+
+# Take the guide's pictures of the settings window again (needs python3-pillow)
+pictures:
+    mkdir -p output/pictures
+    podman run --rm --init --network none --security-opt label=disable -v .:/src:ro -v ./output/pictures:/out {{image}} bash /src/tests/pictures.sh
+    python3 tests/finish-pictures.py output/pictures
+
+# The zip for extensions.gnome.org, in output/
+pack:
+    mkdir -p output
+    rm -f output/{{uuid}}.shell-extension.zip
+    cd {{uuid}} && python3 -c 'import glob, zipfile; z = zipfile.ZipFile("../output/{{uuid}}.shell-extension.zip", "w", zipfile.ZIP_DEFLATED); [z.write(f) for f in sorted(["metadata.json", "stylesheet.css", *glob.glob("*.js"), *glob.glob("schemas/*.xml")])]; z.write("../LICENSE", "LICENSE"); print(*z.namelist())'

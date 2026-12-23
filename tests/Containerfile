@@ -1,0 +1,4 @@
+# The newest GNOME Shell to test on, when the PC has an older one: just test-image
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf install -y gnome-shell gnome-extensions-app gjs gtk4 libadwaita python3-gobject dbus-daemon glib2-devel adwaita-icon-theme \
+    && dnf clean all && useradd -m tester

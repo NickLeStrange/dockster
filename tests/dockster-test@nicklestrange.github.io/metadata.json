@@ -1,0 +1,6 @@
+{
+  "uuid": "dockster-test@nicklestrange.github.io",
+  "name": "Dockster test (never shipped)",
+  "description": "Drives Dockster inside a headless GNOME Shell and writes results to $DOCKSTER_TEST_OUT.",
+  "shell-version": ["50", "51"]
+}

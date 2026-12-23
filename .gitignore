@@ -1,0 +1,4 @@
+output/
+gschemas.compiled
+__pycache__/
+*.swp

@@ -1,0 +1,9 @@
+{
+  "uuid": "dockster@nicklestrange.github.io",
+  "name": "Dockster",
+  "description": "A dock for GNOME: pinned and running apps, click to minimise/restore, window previews on hover, folders that fan out, six minimise effects (black hole, magic lamp, scale, spin, fold, shatter), smart auto-hide, pin/unpin, app properties and uninstall. Other extensions can add menu items through its API.",
+  "shell-version": ["50", "51"],
+  "url": "https://github.com/NickLeStrange/dockster",
+  "settings-schema": "org.gnome.shell.extensions.dockster",
+  "version-name": "0.1.0"
+}

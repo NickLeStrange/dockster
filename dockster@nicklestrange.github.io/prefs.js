@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Dockster's settings window (Extensions app → Dockster → Settings).
+
+import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Gtk from 'gi://Gtk';
+
+import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+const MINIMIZE_EFFECTS = [
+    ['black-hole', 'Black hole', 'Stretches into a strand that curls into its icon'],
+    ['magic-lamp', 'Magic lamp', 'Is drawn down a funnel into its icon'],
+    ['scale', 'Scale', 'Shrinks straight into its icon'],
+    ['spin', 'Spin', 'Turns round as it shrinks into its icon'],
+    ['fold', 'Fold', 'Folds up like a letter and slips into its icon'],
+    ['shatter', 'Shatter', 'Bursts into shards that fly into its icon'],
+    ['gnome', 'GNOME', 'GNOME’s own animation'],
+];
+const POSITIONS = [['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']];
+const HIDE_MODES = [
+    ['intellihide', 'Smart', 'Hide only when a window needs the space'],
+    ['autohide', 'Always', 'Hide until the pointer reaches the screen edge'],
+    ['fixed', 'Never', 'Always shown; windows are kept clear of it'],
+];
+
+function comboRow(settings, key, title, choices) {
+    const row = new Adw.ComboRow({title, model: Gtk.StringList.new(choices.map(c => c[1]))});
+    const sync = () => {
+        row.selected = Math.max(0, choices.findIndex(c => c[0] === settings.get_string(key)));
+        if (choices[row.selected][2])
+            row.subtitle = choices[row.selected][2];
+    };
+    sync();
+    row.connect('notify::selected', () => settings.set_string(key, choices[row.selected][0]));
+    settings.connect(`changed::${key}`, sync);
+    return row;
+}
+
+function switchRow(settings, key, title, subtitle = '') {
+    const row = new Adw.SwitchRow({title, subtitle});
+    settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
+    return row;
+}
+
+function sliderRow(settings, key, title, subtitle, {lower, upper, step, marks = []}) {
+    const row = new Adw.ActionRow({title, subtitle});
+    const scale = new Gtk.Scale({
+        adjustment: new Gtk.Adjustment({lower, upper, step_increment: step, page_increment: step * 2}),
+        draw_value: true,
+        value_pos: Gtk.PositionType.RIGHT,
+        digits: 0,
+        width_request: 240,
+        valign: Gtk.Align.CENTER,
+    });
+    scale.set_format_value_func((_s, value) => `${Math.round(value)}%`);
+    for (const mark of marks)
+        scale.add_mark(mark, Gtk.PositionType.BOTTOM, null);
+    settings.bind(key, scale.adjustment, 'value', Gio.SettingsBindFlags.DEFAULT);
+    row.add_suffix(scale);
+    row.activatable_widget = scale;
+    return row;
+}
+
+/** Whether Blur my Shell is there and on, said under its switch. */
+function blurSubtitle() {
+    const id = 'blur-my-shell@aunetx';
+    const installed = [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()].some(dir =>
+        GLib.file_test(GLib.build_filenamev([dir, 'gnome-shell', 'extensions', id]), GLib.FileTest.IS_DIR));
+    if (!installed)
+        return 'That extension isn’t installed';
+    const on = new Gio.Settings({schema_id: 'org.gnome.shell'}).get_strv('enabled-extensions').includes(id);
+    return on ? 'Its own dock settings decide the dock’s look, instead of the transparency above'
+        : 'That extension is turned off; turn it on to see its blur';
+}
+
+function appearanceGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Appearance'});
+    group.add(switchRow(settings, 'transparent', 'Transparent background'));
+    const level = sliderRow(settings, 'transparency', 'Transparency', 'Solid to clear', {lower: 0, upper: 100, step: 5});
+    settings.bind('transparent', level, 'sensitive', Gio.SettingsBindFlags.GET);
+    group.add(level);
+    group.add(switchRow(settings, 'blur-my-shell', 'Blur my Shell', blurSubtitle()));
+    group.add(switchRow(settings, 'icon-zoom', 'Zoom icons', 'Icons grow under the pointer'));
+    const zoom = sliderRow(settings, 'icon-zoom-size', 'Zoom size', '', {lower: 110, upper: 250, step: 10});
+    settings.bind('icon-zoom', zoom, 'sensitive', Gio.SettingsBindFlags.GET);
+    group.add(zoom);
+    return group;
+}
+
+/** Show Apps: which end of the dock it is at, and its image (any image file, or GNOME's icon). */
+function showAppsGroup(settings, window) {
+    const key = 'show-apps-image';
+    const group = new Adw.PreferencesGroup({title: 'Show Apps button'});
+    group.add(switchRow(settings, 'show-apps-first', 'On the left', 'Or at the top, with the dock on a side'));
+
+    const row = new Adw.ActionRow({title: 'Image'});
+    const preview = new Gtk.Image({pixel_size: 32});
+    row.add_prefix(preview);
+    const reset = new Gtk.Button({icon_name: 'edit-undo-symbolic', valign: Gtk.Align.CENTER,
+        tooltip_text: 'Use GNOME’s icon', css_classes: ['flat']});
+    reset.connect('clicked', () => settings.reset(key));
+    const choose = new Gtk.Button({label: 'Choose…', valign: Gtk.Align.CENTER});
+    choose.connect('clicked', () => {
+        const images = new Gtk.FileFilter({name: 'Images'});
+        images.add_mime_type('image/*');
+        const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
+        filters.append(images);
+        const dialog = new Gtk.FileDialog({title: 'Image for Show Apps', modal: true, filters});
+        dialog.open(window, null, (_d, res) => {
+            try {
+                const file = dialog.open_finish(res);
+                if (file)
+                    settings.set_string(key, file.get_uri());
+            } catch {
+                // cancelled
+            }
+        });
+    });
+    row.add_suffix(reset);
+    row.add_suffix(choose);
+    row.activatable_widget = choose;
+    const sync = () => {
+        const uri = settings.get_string(key);
+        const file = uri ? Gio.File.new_for_uri(uri) : null;
+        const there = Boolean(file?.query_exists(null));
+        if (there)
+            preview.set_from_gicon(new Gio.FileIcon({file}));
+        else
+            preview.set_from_icon_name('view-app-grid-symbolic');
+        row.subtitle = file ? `${GLib.markup_escape_text(file.get_basename(), -1)}${there ? '' : ' (not found)'}`
+            : 'GNOME’s icon';
+        reset.visible = Boolean(file);
+    };
+    sync();
+    const id = settings.connect(`changed::${key}`, sync);
+    window.connect('close-request', () => settings.disconnect(id));
+    group.add(row);
+    return group;
+}
+
+const isMonitor = app => (app.get_categories?.() ?? '').split(';').includes('Monitor');
+
+/** A searchable list of every app; calls back with the one picked. Apps for watching the system come first. */
+function chooseApp(window, current, picked) {
+    const apps = Gio.AppInfo.get_all().filter(a => a.should_show() && a.get_id());
+    apps.sort((a, b) => (isMonitor(b) - isMonitor(a)) || a.get_display_name().localeCompare(b.get_display_name()));
+    const dialog = new Adw.Dialog({title: 'Resource Manager', content_width: 420, content_height: 560});
+    const search = new Gtk.SearchEntry({placeholder_text: 'Search apps', hexpand: true});
+    const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'],
+        valign: Gtk.Align.START, margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 12});
+    for (const app of apps) {
+        const row = new Adw.ActionRow({title: GLib.markup_escape_text(app.get_display_name(), -1), activatable: true});
+        row.add_prefix(new Gtk.Image({gicon: app.get_icon(), pixel_size: 32}));
+        if (app.get_id() === current)
+            row.add_suffix(new Gtk.Image({icon_name: 'object-select-symbolic'}));
+        row._app = app;
+        list.append(row);
+    }
+    list.set_filter_func(row => row._app.get_display_name().toLowerCase().includes(search.text.trim().toLowerCase()));
+    search.connect('search-changed', () => list.invalidate_filter());
+    list.connect('row-activated', (_l, row) => {
+        picked(row._app);
+        dialog.close();
+    });
+    const view = new Adw.ToolbarView({
+        content: new Gtk.ScrolledWindow({child: list, hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true}),
+    });
+    view.add_top_bar(new Adw.HeaderBar());
+    const bar = new Adw.Clamp({child: search, margin_start: 12, margin_end: 12, margin_bottom: 6});
+    view.add_top_bar(bar);
+    dialog.child = view;
+    dialog.focus_widget = search;
+    dialog.present(window);
+    return dialog;
+}
+
+/** The app right-clicking an empty part of the dock offers for watching the system: any app. */
+function resourceManagerRow(settings, window) {
+    const key = 'resource-manager';
+    const row = new Adw.ActionRow({title: 'Resource manager', activatable: true});
+    const icon = new Gtk.Image({pixel_size: 32});
+    row.add_prefix(icon);
+    const reset = new Gtk.Button({icon_name: 'edit-undo-symbolic', valign: Gtk.Align.CENTER,
+        tooltip_text: 'Use the default', css_classes: ['flat']});
+    reset.connect('clicked', () => settings.reset(key));
+    const change = new Gtk.Button({label: 'Change…', valign: Gtk.Align.CENTER});
+    change.connect('clicked', () =>
+        chooseApp(window, settings.get_string(key), app => settings.set_string(key, app.get_id())));
+    row.add_suffix(reset);
+    row.add_suffix(change);
+    row.activatable_widget = change;
+    const sync = () => {
+        const id = settings.get_string(key);
+        const app = Gio.AppInfo.get_all().find(a => a.get_id() === id);
+        row.subtitle = app ? GLib.markup_escape_text(app.get_display_name(), -1) : `${id} (not installed)`;
+        icon.set_from_gicon(app?.get_icon() ?? Gio.ThemedIcon.new('application-x-executable'));
+        reset.visible = settings.get_user_value(key) !== null;
+    };
+    sync();
+    const id = settings.connect(`changed::${key}`, sync);
+    window.connect('close-request', () => settings.disconnect(id));
+    return row;
+}
+
+/** Folders: those pinned, each with a remove button; Add Folder… (any folder); items shown before scrolling. */
+function foldersGroup(settings, window) {
+    const group = new Adw.PreferencesGroup({
+        title: 'Folders',
+        description: 'Click a folder on the dock to fan out what is in it.',
+    });
+    const add = new Gtk.Button({label: 'Add Folder…', valign: Gtk.Align.CENTER, css_classes: ['flat']});
+    add.connect('clicked', () => {
+        const dialog = new Gtk.FileDialog({title: 'Add a Folder to the Dock', modal: true});
+        dialog.select_folder(window, null, (_d, res) => {
+            let folder;
+            try {
+                folder = dialog.select_folder_finish(res);
+            } catch {
+                return; // cancelled
+            }
+            const pinned = settings.get_strv('folders');
+            if (folder && !pinned.includes(folder.get_uri()))
+                settings.set_strv('folders', [...pinned, folder.get_uri()]);
+        });
+    });
+    group.set_header_suffix(add);
+
+    const items = new Adw.SpinRow({
+        title: 'Items shown before scrolling',
+        subtitle: 'In rows of up to five',
+        adjustment: new Gtk.Adjustment({lower: 1, upper: 60, step_increment: 1}),
+    });
+    settings.bind('folder-items', items, 'value', Gio.SettingsBindFlags.DEFAULT);
+    group.add(items);
+
+    let rows = [];
+    const sync = () => {
+        for (const row of rows)
+            group.remove(row);
+        rows = settings.get_strv('folders').map(uri => {
+            const file = Gio.File.new_for_uri(uri);
+            const row = new Adw.ActionRow({title: file.get_basename() ?? uri, subtitle: file.get_path() ?? uri});
+            row.add_prefix(new Gtk.Image({icon_name: 'folder-symbolic'}));
+            const remove = new Gtk.Button({icon_name: 'user-trash-symbolic', valign: Gtk.Align.CENTER,
+                tooltip_text: 'Remove from Dock', css_classes: ['flat']});
+            remove.connect('clicked', () =>
+                settings.set_strv('folders', settings.get_strv('folders').filter(u => u !== uri)));
+            row.add_suffix(remove);
+            group.add(row);
+            return row;
+        });
+        if (!rows.length) {
+            const row = new Adw.ActionRow({title: 'No folders yet',
+                subtitle: 'Add one here, or right-click the dock → Add Folder to Dock'});
+            group.add(row);
+            rows = [row];
+        }
+    };
+    sync();
+    const id = settings.connect('changed::folders', sync);
+    window.connect('close-request', () => settings.disconnect(id));
+    return group;
+}
+
+export default class DockPreferences extends ExtensionPreferences {
+    fillPreferencesWindow(window) {
+        const settings = this.getSettings();
+        const page = new Adw.PreferencesPage();
+
+        const look = new Adw.PreferencesGroup({title: 'Dock'});
+        look.add(comboRow(settings, 'position', 'Position', POSITIONS));
+        look.add(comboRow(settings, 'hide-mode', 'Auto-hide', HIDE_MODES));
+        const size = new Adw.SpinRow({
+            title: 'Icon size',
+            adjustment: new Gtk.Adjustment({lower: 24, upper: 96, step_increment: 4}),
+        });
+        settings.bind('icon-size', size, 'value', Gio.SettingsBindFlags.DEFAULT);
+        look.add(size);
+        look.add(switchRow(settings, 'floating', 'Float above the edge',
+            'Off: the dock sits against the edge of the screen'));
+        look.add(switchRow(settings, 'stretch', 'Stretch when a window is maximised',
+            'Edge to edge, like a taskbar, until it is restored'));
+        look.add(switchRow(settings, 'show-running', 'Show running apps that aren’t pinned'));
+        page.add(look);
+        page.add(appearanceGroup(settings));
+        page.add(showAppsGroup(settings, window));
+
+        const behaviour = new Adw.PreferencesGroup({title: 'Behaviour'});
+        behaviour.add(comboRow(settings, 'minimize-effect', 'Minimise effect', MINIMIZE_EFFECTS));
+        behaviour.add(switchRow(settings, 'click-minimizes', 'Click to minimise',
+            'Clicking the focused app minimises it; clicking again restores it'));
+        behaviour.add(switchRow(settings, 'show-previews', 'Window previews on hover'));
+        behaviour.add(switchRow(settings, 'preview-focused-app', 'Previews for the focused app too'));
+        const delay = new Adw.SpinRow({
+            title: 'Hover delay (ms)',
+            adjustment: new Gtk.Adjustment({lower: 0, upper: 2000, step_increment: 50}),
+        });
+        settings.bind('hover-delay', delay, 'value', Gio.SettingsBindFlags.DEFAULT);
+        behaviour.add(delay);
+        page.add(behaviour);
+
+        page.add(foldersGroup(settings, window));
+
+        const menu = new Adw.PreferencesGroup({title: 'Dock menu',
+            description: 'Right-click an empty part of the dock to open it.'});
+        menu.add(resourceManagerRow(settings, window));
+        page.add(menu);
+
+        window.add(page);
+    }
+}
