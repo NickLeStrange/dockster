@@ -6,7 +6,7 @@ The bar of apps at the bottom of the screen: your pinned apps, whatever is runni
 ![The dock, with the icon under the pointer zoomed](images/dock-zoom.png)
 
 **Contents:** [Opening its settings](#opening-the-docks-settings) · [Using it](#using-it) · [Settings](#settings) ·
-[App folders](#app-folders) · [Folders](#folders-on-the-dock) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
+[App folders](#app-folders) · [Folders](#folders-on-the-dock) · [Running indicator](#running-indicator) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
 [Minimise effects](#minimise-effects) · [Transparency and blur](#transparency-and-blur) · [Good to know](#good-to-know)
 
 ## Opening the dock's settings
@@ -31,11 +31,12 @@ Changes apply at once.
 | Drag an app from the app grid onto the dock | It's pinned where the gap opens |
 | Drag a pinned icon between two others | Changes the order |
 | Drag an app onto the middle of another | Puts both in an [app folder](#app-folders) |
+| Drag files from the Files app onto a folder on the dock | [Moves or copies](#dropping-files-on-a-folder) them there |
 | Click **Show Apps** (the grid of dots) | All your apps |
 | Right-click **Show Apps** | Lock, log out, suspend, restart or shut down the PC |
 
 **The dots under an icon** are its windows, up to four, in the icon's own colour. The app you're using has wider,
-stronger dots.
+stronger dots. You can change their [look, side and colour](#running-indicator).
 
 **An app's menu:** its open windows (when it has several), New Window, whatever the app itself offers, then:
 - **Pin to Dock** / **Unpin from Dock**: pinned apps stay on the dock when they aren't running. They're the same as
@@ -71,6 +72,7 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
+| Dock colour | **Dark grey**, any colour | The colour of the background. How strong it is depends on *Transparency*. On a light colour, Show Apps, the separators and plain marks turn dark so you can see them. The arrow beside it goes back to dark grey |
 | Transparent background | **On**, off | Off: a solid background |
 | Transparency | **18%** (0–100%) | 0% is solid, 100% has no background at all. Only while *Transparent background* is on |
 | Blur my Shell | **On**, off | Lets the [Blur my Shell](#transparency-and-blur) extension, if you've installed it, blur behind the dock |
@@ -80,8 +82,23 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Zoom icons | **On**, off | Icons grow under the pointer and their neighbours make room |
 | Zoom size | **160%** (110–250%) | How big the icon right under the pointer gets |
 
+### Running indicator
+![The Running indicator section](images/dock-settings-3.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Style | **Dots**, Squares, Diamonds, Rings, Dashes, Line, Segments, Outline, Highlight, Glow | What the marks of an open app look like (below) |
+| Side of the icon | **Bottom**, Top, Left, Right | Where they are. Outline, Highlight and Glow go all the way round |
+| Colour | **Icon's own**, Your colour, Off | Off: plain white, or dark grey on a light dock |
+| Your colour | **Blue**, any colour | Used when *Colour* is *Your colour* |
+
+![The ten styles](images/dock-indicators.png)
+
+The first five have a mark for each window, up to four, and Segments cuts its line into as many pieces. The app you're
+using has longer or stronger marks.
+
 ### Show Apps button
-![The Show Apps button section](images/dock-settings-3.png)
+![The Show Apps button section](images/dock-settings-4.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -89,7 +106,7 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
 
 ### Minimise effect
-![The Minimise effect section](images/dock-settings-4.png)
+![The Minimise effect section](images/dock-settings-5.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -98,7 +115,7 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Animation scale | **100%** (50–200%) | How big its movements are. Lower is calmer, higher is wilder. See [Minimise effects](#minimise-effects) |
 
 ### Behaviour
-![The Behaviour section](images/dock-settings-5.png)
+![The Behaviour section](images/dock-settings-6.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -110,22 +127,23 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Hover delay | **0.35 seconds** (0–2) | How long to rest on an icon before its preview or name appears |
 
 ### App folders
-![The App folders section](images/dock-settings-6.png)
+![The App folders section](images/dock-settings-7.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | App folders | any you've made | Each [app folder](#app-folders) on the dock is listed here. Type a new name and press the tick, or remove the folder with the button beside it; its apps stay on the dock |
 
 ### Folders
-![The Folders section](images/dock-settings-7.png)
+![The Folders section](images/dock-settings-8.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Items shown before scrolling | **10** (1–60) | How many files or apps a folder shows at once, in rows of up to five |
+| Dropping files on a folder | **Ask each time**, Move, Copy | What happens to [files you drop](#dropping-files-on-a-folder) on a folder on the dock |
 | Add Folder… | any folder | Pins it to the dock. Each pinned folder is listed here, with a button to remove it |
 
 ### Dock menu
-![The Dock menu section](images/dock-settings-8.png)
+![The Dock menu section](images/dock-settings-9.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -169,6 +187,21 @@ scroll for the rest, or use **Open in Files** at the top. Hidden files aren't sh
   Folder…** for any other.
 - **Remove it:** right-click the folder → **Remove from Dock**. The folder itself isn't touched.
 
+### Dropping files on a folder
+Drag files or folders from the Files app, or from your desktop, onto a folder on the dock. The folder lights up and a
+label says what letting go will do.
+
+![A file being dragged onto a folder on the dock](images/dock-drop-files.png)
+
+- **Choose what happens:** a small menu asks whether to **Move Here** or **Copy Here**. To skip the question, set
+  *Dropping files on a folder* in the [settings](#folders) to Move or Copy.
+- **Decide as you go:** hold Ctrl as you let go to copy, or Shift to move.
+- **Changed your mind?** Press Escape, or let go somewhere else. Afterwards, **Undo** in the Files app takes it back.
+- **Dock hidden?** Drag to its edge of the screen and it comes out.
+
+The Files app does the moving and copying, so it also shows the progress and asks before replacing a file of the same
+name. Pictures and links dragged from a web page aren't files, so they can't be dropped here.
+
 ## Stretching into a taskbar
 While a window is maximised, the dock stretches along its whole edge like a taskbar, with the icons in the middle. It
 turns back into a dock when you restore, minimise or close that window, and in the overview. A window tiled to half the
@@ -206,10 +239,11 @@ You'll see GNOME's plain effect whichever you choose when animations are turned 
 overview, and on computers without 3D acceleration.
 
 ## Transparency and blur
-The dock has a plain dark background, as see-through as *Transparency* says.
+The dock's background has the *Dock colour*, as see-through as *Transparency* says.
 
 **Blur my Shell**, a separate extension, can blur behind it instead. If it's installed, turned on, and the *Blur my Shell*
-switch here is on, it blurs the dock by **its own** dock settings, and the transparency settings here do nothing.
+switch here is on, it blurs the dock by **its own** dock settings. If you've picked a *Dock colour*, that goes over the
+blur, as see-through as *Transparency* says; otherwise the transparency settings do nothing.
 
 ## Good to know
 - The zoom and other animations follow GNOME's animation setting: with animations off, icons don't zoom.

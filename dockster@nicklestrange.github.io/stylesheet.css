@@ -12,15 +12,25 @@
 }
 .dockster-item:hover, .dockster-item:focus { background-color: rgba(255, 255, 255, 0.12); }
 .dockster-item:active, .dockster-item:checked { background-color: rgba(255, 255, 255, 0.2); }
+/* On a light background (dock.js) */
+.dockster-light .dockster-item { color: #282828; }
+.dockster-light .dockster-item:hover, .dockster-light .dockster-item:focus { background-color: rgba(0, 0, 0, 0.1); }
+.dockster-light .dockster-item:active { background-color: rgba(0, 0, 0, 0.18); }
+.dockster-light .dockster-group-tile { background-color: rgba(0, 0, 0, 0.14); }
 /* With the icon zoom on, the size shows what the pointer is on; a highlight would grow out of the dock. */
 .dockster-zooms .dockster-item:hover, .dockster-zooms .dockster-item:active { background-color: transparent; }
 /* How thick it is depends on its style (separator.js). */
 .dockster-separator { margin: 6px 3px; }
 .dockster-vertical .dockster-separator { margin: 3px 6px; }
-.dockster-dots { spacing: 3px; height: 5px; margin-top: 3px; }
-/* Dots: coloured inline from the app's icon (iconColour.js); this white is only the fallback. */
-.dockster-dot { width: 5px; height: 5px; border-radius: 3px; background-color: #ffffff; }
-.dockster-dot.focused { width: 12px; }
+/* The marks of an app's windows (indicators.js): under its icon, or on the side the dock's class says. */
+.dockster-marks { spacing: 3px; height: 5px; margin-top: 3px; }
+.dockster-marks-top .dockster-item { padding: 2px 4px 4px 4px; }
+.dockster-marks-top .dockster-marks { margin: 0 0 3px 0; }
+.dockster-marks-left .dockster-item { padding: 4px 4px 4px 2px; }
+.dockster-marks-left .dockster-marks { width: 5px; height: auto; margin: 0 3px 0 0; }
+.dockster-marks-right .dockster-item { padding: 4px 2px 4px 4px; }
+.dockster-marks-right .dockster-marks { width: 5px; height: auto; margin: 0 0 0 3px; }
+.dockster-marks-around .dockster-item { padding: 4px; }
 .dockster-label {
   background-color: rgba(20, 20, 20, 0.92);
   color: #ffffff;

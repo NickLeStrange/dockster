@@ -19,10 +19,13 @@ TITLES = {
     "hover-delay": "Hover delay", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
     "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
-    "show-labels": "Names on hover",
+    "show-labels": "Names on hover", "dock-colour": "Dock colour", "indicator-style": "Style",
+    "indicator-side": "Side of the icon", "indicator-colour": "Colour", "indicator-custom-colour": "Your colour",
+    "drop-action": "Dropping files on a folder",
 }
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
-         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "350": "0.35"}
+         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "350": "0.35",
+         "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time"}
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain((EXTENSION / "prefs.js").read_text())
@@ -49,6 +52,12 @@ styles = {c.get("value") for c in keys["separator-style"].iter("choice")}
 looks = (EXTENSION / "separator.js").read_text().partition("const STYLES")[2]
 if styles != set(re.findall(r"^    (\w+): \{", looks, re.M)):
     bad.append("separator.js and the schema have different styles")
+marks = {c.get("value") for c in keys["indicator-style"].iter("choice")}
+looks = (EXTENSION / "indicators.js").read_text().partition("export const STYLES")[2].partition("\n};")[0]
+names = re.findall(r"\['(\w+)', '(\w+)'", prefs.partition("const INDICATORS")[2].partition("];")[0])
+if not marks == set(re.findall(r"^    (\w+): \{", looks, re.M)) == {n[0] for n in names}:
+    bad.append("indicators.js, prefs.js and the schema have different styles")
+bad += [f"{n}: not in the guide's running indicators" for _, n in names if n not in rows.get("Style", "")]
 for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
     text = page.read_text()
     for target in re.findall(r"\]\(([^)\s]+)\)", text):

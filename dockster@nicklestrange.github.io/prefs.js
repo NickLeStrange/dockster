@@ -3,6 +3,7 @@
 // Dockster's settings window (Extensions app → Dockster → Settings).
 
 import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
@@ -24,6 +25,35 @@ const SEPARATORS = [
     ['double', 'Double line', 'two fine lines side by side.'],
     ['bar', 'Short bar', 'a short, thick bar with round ends.'],
     ['dots', 'Dots', 'three small dots.'],
+];
+const INDICATORS = [
+    ['dots', 'Dots', 'a small round dot for each window.'],
+    ['squares', 'Squares', 'a small square for each window.'],
+    ['diamonds', 'Diamonds', 'a small diamond for each window.'],
+    ['rings', 'Rings', 'a small hollow dot for each window.'],
+    ['dashes', 'Dashes', 'a short dash for each window.'],
+    ['line', 'Line', 'one line, longer for the app you’re using.'],
+    ['segments', 'Segments', 'a line as long as the icon, cut into a piece for each window.'],
+    ['outline', 'Outline', 'a thin frame around the icon.'],
+    ['highlight', 'Highlight', 'a coloured tile behind the icon.'],
+    ['glow', 'Glow', 'a soft light shining from behind the icon.'],
+];
+const AROUND = ['outline', 'highlight', 'glow']; // these have no side
+const SIDES = [
+    ['bottom', 'Bottom', 'under the icon.'],
+    ['top', 'Top', 'above the icon.'],
+    ['left', 'Left', 'to the left of the icon.'],
+    ['right', 'Right', 'to the right of the icon.'],
+];
+const INDICATOR_COLOURS = [
+    ['app', 'Icon’s own', 'each app gets the main colour of its icon.'],
+    ['custom', 'Your colour', 'the colour you pick below, for every app.'],
+    ['off', 'Off', 'no colour: plain white, or dark grey if the dock is a light colour.'],
+];
+const DROP_ACTIONS = [
+    ['ask', 'Ask each time', 'a small menu asks whether to move or copy them.'],
+    ['move', 'Move', 'they go to the folder and leave the place they were in.'],
+    ['copy', 'Copy', 'the folder gets a copy, and the originals stay where they are.'],
 ];
 const MAX_MENU_APPS = 5; // as in menu.js
 const POSITIONS = [
@@ -81,6 +111,34 @@ function sliderRow(settings, key, title, subtitle, {lower, upper, step, marks = 
     return row;
 }
 
+/** A colour to choose, and a button back to the default. */
+function colourRow(settings, key, title, subtitle) {
+    const row = new Adw.ActionRow({title, subtitle});
+    const reset = new Gtk.Button({icon_name: 'edit-undo-symbolic', valign: Gtk.Align.CENTER,
+        tooltip_text: 'Use the default', css_classes: ['flat']});
+    reset.connect('clicked', () => settings.reset(key));
+    const button = new Gtk.ColorDialogButton({dialog: new Gtk.ColorDialog({title, with_alpha: false}),
+        valign: Gtk.Align.CENTER});
+    row.add_suffix(reset);
+    row.add_suffix(button);
+    row.activatable_widget = button;
+    const hex = ({red, green, blue}) =>
+        `#${[red, green, blue].map(c => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`;
+    const sync = () => {
+        const colour = new Gdk.RGBA();
+        if (colour.parse(settings.get_string(key)) && hex(colour) !== hex(button.rgba))
+            button.rgba = colour;
+        reset.visible = settings.get_user_value(key) !== null;
+    };
+    sync();
+    button.connect('notify::rgba', () => {
+        if (hex(button.rgba) !== settings.get_string(key))
+            settings.set_string(key, hex(button.rgba));
+    });
+    settings.connect(`changed::${key}`, sync);
+    return row;
+}
+
 /** Whether Blur my Shell is there and on, said under its switch. */
 function blurSubtitle() {
     const help = 'Blur my Shell is a separate extension that gives things a frosted-glass look.';
@@ -90,12 +148,14 @@ function blurSubtitle() {
     if (!installed)
         return `${help} You don’t have it installed, so this does nothing for now.`;
     const on = new Gio.Settings({schema_id: 'org.gnome.shell'}).get_strv('enabled-extensions').includes(id);
-    return on ? `${help} On: it decides how the dock’s background looks, instead of the two settings above.`
+    return on ? `${help} On: it blurs what’s behind the dock. Transparency then only counts if you’ve picked a dock colour, which goes over the blur.`
         : `${help} You have it, but it’s turned off, so this does nothing for now.`;
 }
 
 function appearanceGroup(settings) {
     const group = new Adw.PreferencesGroup({title: 'Appearance', description: 'How the dock looks.'});
+    group.add(colourRow(settings, 'dock-colour', 'Dock colour',
+        'The colour of the dock’s background. Turn Transparency down to make it stronger.'));
     group.add(switchRow(settings, 'transparent', 'Transparent background',
         'Lets you see your wallpaper and windows through the dock. Off: the dock has a solid background.'));
     const level = sliderRow(settings, 'transparency', 'Transparency',
@@ -116,6 +176,28 @@ function appearanceGroup(settings) {
         'How big an icon gets when you point at it. 200% is twice its normal size.', {lower: 110, upper: 250, step: 10});
     settings.bind('icon-zoom', zoom, 'sensitive', Gio.SettingsBindFlags.GET);
     group.add(zoom);
+    return group;
+}
+
+/** The marks that show an app is open. */
+function indicatorGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Running indicator',
+        description: 'The marks on an icon that show the app is open.'});
+    group.add(comboRow(settings, 'indicator-style', 'Style', 'What the marks look like.', INDICATORS));
+    const side = comboRow(settings, 'indicator-side', 'Side of the icon',
+        'Where the marks go. Outline, Highlight and Glow go all the way round, so they don’t use this.', SIDES);
+    group.add(side);
+    group.add(comboRow(settings, 'indicator-colour', 'Colour', 'What colour the marks are.', INDICATOR_COLOURS));
+    const own = colourRow(settings, 'indicator-custom-colour', 'Your colour',
+        'Used when Colour above is set to “Your colour”.');
+    group.add(own);
+    const sync = () => {
+        side.sensitive = !AROUND.includes(settings.get_string('indicator-style'));
+        own.sensitive = settings.get_string('indicator-colour') === 'custom';
+    };
+    sync();
+    settings.connect('changed::indicator-style', sync);
+    settings.connect('changed::indicator-colour', sync);
     return group;
 }
 
@@ -336,6 +418,9 @@ function foldersGroup(settings, window) {
     });
     settings.bind('folder-items', items, 'value', Gio.SettingsBindFlags.DEFAULT);
     group.add(items);
+    group.add(comboRow(settings, 'drop-action', 'Dropping files on a folder',
+        'Drag files from the Files app onto a folder on the dock to put them there. Hold Ctrl to copy or Shift to move, whatever you choose here.',
+        DROP_ACTIONS));
 
     let rows = [];
     const sync = () => {
@@ -434,6 +519,7 @@ export default class DockPreferences extends ExtensionPreferences {
             'Pinned apps are the ones you keep on the dock. On: other apps appear there too while they’re open.'));
         page.add(look);
         page.add(appearanceGroup(settings));
+        page.add(indicatorGroup(settings));
         page.add(showAppsGroup(settings, window));
 
         page.add(effectsGroup(settings));

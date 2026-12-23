@@ -46,10 +46,10 @@ class IconImage extends St.Widget {
     }
 });
 
-/** What the dock's icons have in common when zooming: grow from the dock's edge, the running dots staying as they are. */
-export function zoomIcon(icon, image, dots, scale) {
+/** What the dock's icons have in common when zooming: grow from the dock's edge, the marks of its windows staying as they are. */
+export function zoomIcon(icon, image, marks, scale) {
     icon.set_scale(scale, scale);
-    dots?.set_scale(1 / scale, 1 / scale);
+    marks?.set_scale(1 / scale, 1 / scale);
     image.zoomed = scale > 1.01;
 }
 

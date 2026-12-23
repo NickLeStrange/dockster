@@ -2,8 +2,9 @@
 //
 // Folders on the dock. Pinned folders (the `folders` setting: file URIs, in order) come after the apps, before
 // Show Apps. Click one: its contents fan out above it (stack.js), with the system's icon for each file and
-// folder, folders first and then by name. Click an item to open it (a folder opens in Files). Right-click a folder for Open in Files and Remove from Dock. Folders are added from the
-// dock's own menu (common folders, or any folder through the dock's settings).
+// folder, folders first and then by name. Click an item to open it (a folder opens in Files). Right-click a folder for
+// Open in Files and Remove from Dock. Drop files on it to move or copy them there (fileDrops.js). Folders are added from
+// the dock's own menu (common folders, or any folder through the dock's settings).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -16,6 +17,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {PRIMARY_AND_SECONDARY} from './buttons.js';
 import {IconImage, zoomIcon} from './iconImage.js';
+import {IconFrame} from './indicators.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
 
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
@@ -98,18 +100,21 @@ class DockFolderIcon extends St.Button {
         this.file = file;
         this.labelText = file.get_basename() ?? uri;
         this.missing = false;
-        // As the app icons: the icon, with the (here empty) row for running dots under it, so the icons line up.
         this._gicon = Gio.ThemedIcon.new('folder');
         this._icon = new IconImage(size => new St.Icon({gicon: this._gicon, icon_size: size}));
-        const layout = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
-        layout.add_child(this._icon);
-        layout.add_child(new St.Widget({style_class: 'dockster-dots'}));
-        this.set_child(layout);
+        this._frame = new IconFrame(dock, this._icon);
+        this.set_child(this._frame);
+        this.sync();
         this.setIconSize(dock.iconSize);
         this.connect('clicked', (_b, button) => this._onClicked(button));
         this.connect('notify::hover', () => this.dock.previews.hoverChanged(this));
         this.connect('popup-menu', () => this.openMenu());
         this.refresh();
+    }
+
+    /** As the app icons, so they line up; it has no windows. */
+    sync() {
+        this._frame.show([]);
     }
 
     setIconSize(size) {

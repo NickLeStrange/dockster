@@ -4,10 +4,12 @@
 |---|---|
 | `extension.js` | Turns the dock on and off; the API for other extensions |
 | `dock.js` | Layout, contents, stretching, the overview, drag and drop |
-| `appIcon.js`, `iconImage.js`, `iconColour.js`, `buttons.js` | An app's icon: clicks, its picture at two sizes, the dots' colour, mouse buttons |
+| `appIcon.js`, `iconImage.js`, `iconColour.js`, `buttons.js` | An app's icon: clicks, its picture at two sizes, colours, mouse buttons |
+| `indicators.js` | The marks of running apps, in ten styles |
 | `zoom.js` | Icons growing under the pointer |
 | `pinned.js`, `appGroups.js` | What is pinned, as lists; app folders and their stacks |
 | `dragPreview.js` | Where a dragged icon will go, shown while dragging |
+| `fileDrops.js` | Files dragged from other apps onto a pinned folder |
 | `folders.js`, `stack.js` | Pinned folders; what fans out above a folder of either kind |
 | `separator.js` | The dividers between sections, in five styles |
 | `previews.js` | Window previews and names on hover |

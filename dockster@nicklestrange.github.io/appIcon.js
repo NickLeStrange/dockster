@@ -17,31 +17,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {ALL_BUTTONS} from './buttons.js';
 import {IconImage, zoomIcon} from './iconImage.js';
-import {appColour, cssColour} from './iconColour.js';
+import {IconFrame} from './indicators.js';
 import {AppMenu, PowerMenu} from './menu.js';
-
-const MAX_DOTS = 4;
-const UNFOCUSED_DOT_OPACITY = 170;
-
-/** Running dots in `box`: one per window, up to 4, each in its app's icon's most used colour. The focused app's are wider
- * and stronger. windows: [{app, window}] */
-export function showDots(box, windows) {
-    const focus = global.display.focus_window;
-    const focused = windows.find(w => w.window === focus)?.app;
-    // The focused app's first: with more than fit, they are among those shown.
-    const shown = windows.length > MAX_DOTS ? [...windows].sort((a, b) => (b.app === focused) - (a.app === focused)) : windows;
-    box.destroy_all_children();
-    for (const {app} of shown.slice(0, MAX_DOTS)) {
-        const dot = new St.Widget({
-            style_class: 'dockster-dot',
-            style: `background-color: ${cssColour(appColour(app))};`,
-            opacity: app === focused ? 255 : UNFOCUSED_DOT_OPACITY,
-        });
-        if (app === focused)
-            dot.add_style_class_name('focused');
-        box.add_child(dot);
-    }
-}
 
 export function openNewWindow(app) {
     if (app.can_open_new_window())
@@ -94,16 +71,9 @@ class DockAppIcon extends St.Button {
         this.dock = dock;
         this.app = app;
 
-        // Icon with the running dots underneath it (not over it, where light icons would hide them).
-        this._layout = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
         this._iconBin = new IconImage(size => this.app.create_icon_texture(size));
-        this._dots = new St.BoxLayout({
-            style_class: 'dockster-dots',
-            x_align: Clutter.ActorAlign.CENTER,
-        });
-        this._layout.add_child(this._iconBin);
-        this._layout.add_child(this._dots);
-        this.set_child(this._layout);
+        this._frame = new IconFrame(dock, this._iconBin);
+        this.set_child(this._frame);
         this.setIconSize(dock.iconSize);
 
         this.connect('clicked', (_b, button) => this._onClicked(button));
@@ -144,12 +114,12 @@ class DockAppIcon extends St.Button {
 
     setZoomPivot(x, y) {
         this.set_pivot_point(x, y);
-        this._dots.set_pivot_point(x, y);
+        this._frame.marks.set_pivot_point(x, y);
     }
 
     /** Drawn this much larger (zoom.js), without taking more room. */
     setZoom(scale) {
-        zoomIcon(this, this._iconBin, this._dots, scale);
+        zoomIcon(this, this._iconBin, this._frame.marks, scale);
     }
 
     get windows() {
@@ -163,7 +133,7 @@ class DockAppIcon extends St.Button {
 
     sync() {
         const windows = this.windows;
-        showDots(this._dots, windows.map(window => ({app: this.app, window})));
+        this._frame.show(windows.map(window => ({app: this.app, window})));
         this.accessible_name = windows.length ? `${this.app.get_name()} (running)` : this.app.get_name();
     }
 

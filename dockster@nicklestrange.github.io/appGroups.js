@@ -12,9 +12,10 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {activateApp, openNewWindow, showDots} from './appIcon.js';
+import {activateApp, openNewWindow} from './appIcon.js';
 import {ALL_BUTTONS, PRIMARY_AND_SECONDARY} from './buttons.js';
 import {IconImage, zoomIcon} from './iconImage.js';
+import {IconFrame} from './indicators.js';
 import {AppMenu} from './menu.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
 
@@ -53,10 +54,7 @@ class AppGroupIcon extends St.Button {
         this.key = entry.key;
         this.apps = [];
         this._icon = new IconImage(size => tile(this.apps, size));
-        this._dots = new St.BoxLayout({style_class: 'dockster-dots', x_align: Clutter.ActorAlign.CENTER});
-        this._layout = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
-        this._layout.add_child(this._icon);
-        this._layout.add_child(this._dots);
+        this._layout = new IconFrame(dock, this._icon);
         this.set_child(this._layout);
         this.update(entry, apps);
 
@@ -103,16 +101,16 @@ class AppGroupIcon extends St.Button {
 
     setZoomPivot(x, y) {
         this.set_pivot_point(x, y);
-        this._dots.set_pivot_point(x, y);
+        this._layout.marks.set_pivot_point(x, y);
     }
 
     setZoom(scale) {
-        zoomIcon(this, this._icon, this._dots, scale);
+        zoomIcon(this, this._icon, this._layout.marks, scale);
     }
 
-    /** Running dots: for the windows of all its apps. */
+    /** Marks: for the windows of all its apps. */
     sync() {
-        showDots(this._dots, this.apps.flatMap(app => this.dock.windowsFor(app).map(window => ({app, window}))));
+        this._layout.show(this.apps.flatMap(app => this.dock.windowsFor(app).map(window => ({app, window}))));
         for (const item of this._stack?.items ?? [])
             item.sync();
     }
@@ -190,10 +188,8 @@ class AppGroupItem extends St.Button {
         this.app = app;
         const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
         this._icon = app.create_icon_texture(ITEM_ICON);
-        this._icon.x_align = Clutter.ActorAlign.CENTER;
-        this._dots = new St.BoxLayout({style_class: 'dockster-dots', x_align: Clutter.ActorAlign.CENTER});
-        box.add_child(this._icon);
-        box.add_child(this._dots);
+        this._frame = new IconFrame(this.dock, this._icon, {size: () => ITEM_ICON, side: 'bottom'});
+        box.add_child(this._frame);
         box.add_child(itemLabel(app.get_name()));
         this.set_child(box);
         this.sync();
@@ -221,7 +217,7 @@ class AppGroupItem extends St.Button {
     }
 
     sync() {
-        showDots(this._dots, this.windows.map(window => ({app: this.app, window})));
+        this._frame.show(this.windows.map(window => ({app: this.app, window})));
     }
 
     getDragActor() {

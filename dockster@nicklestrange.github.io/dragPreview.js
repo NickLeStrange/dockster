@@ -25,6 +25,33 @@ export function under(along, boxes) {
     return box ? {item: box.item, part: (along - box.start) / (box.end - box.start)} : null;
 }
 
+/** Marks the icon that what is dragged would go onto. */
+export function markTarget(icon, on) {
+    if (on)
+        icon.add_style_class_name('dockster-drop-onto');
+    else
+        icon.remove_style_class_name('dockster-drop-onto');
+    const scale = on ? SWELL : 1;
+    icon.ease({scale_x: scale, scale_y: scale, duration: MOVE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+}
+
+/** A label next to the dock, `middle` px along it. */
+export function labelBeside(dock, text, middle) {
+    const label = new St.Label({style_class: 'dockster-label', text});
+    Main.uiGroup.add_child(label);
+    Shell.util_set_hidden_from_pick(label, true); // the drag goes by what is under the pointer
+    const [, width] = label.get_preferred_width(-1);
+    const [, height] = label.get_preferred_height(-1);
+    const m = dock.monitor;
+    const [x, y] = {
+        bottom: [dock.x + middle - width / 2, dock.y - height - LABEL_GAP * 2],
+        left: [dock.x + dock.width + LABEL_GAP * 2, dock.y + middle - height / 2],
+        right: [dock.x - width - LABEL_GAP * 2, dock.y + middle - height / 2],
+    }[dock.position];
+    label.set_position(Math.round(Math.max(m.x, Math.min(x, m.x + m.width - width))), Math.round(y));
+    return label;
+}
+
 export class DragPreview {
     constructor(dock) {
         this._dock = dock;
@@ -164,17 +191,11 @@ export class DragPreview {
     _setOnto(icon) {
         if (icon === this._onto)
             return;
-        const swell = (item, scale) => item.ease({scale_x: scale, scale_y: scale, duration: MOVE_MS,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD});
-        if (this._onto) {
-            this._onto.remove_style_class_name('dockster-drop-onto');
-            swell(this._onto, 1);
-        }
+        if (this._onto)
+            markTarget(this._onto, false);
         this._onto = icon;
-        if (icon) {
-            icon.add_style_class_name('dockster-drop-onto');
-            swell(icon, SWELL);
-        }
+        if (icon)
+            markTarget(icon, true);
     }
 
     _show() {
@@ -215,22 +236,9 @@ export class DragPreview {
         this.text = text;
         if (!text)
             return;
-        const dock = this._dock;
-        const label = this._label = new St.Label({style_class: 'dockster-label', text});
-        Main.uiGroup.add_child(label);
-        Shell.util_set_hidden_from_pick(label, true); // the drag goes by what is under the pointer
         const {boxes, shifts, step} = this._arrange();
         const i = boxes.findIndex(b => b.item === icon);
-        const middle = icon ? (boxes[i].start + boxes[i].end) / 2 + shifts[i] : gap + step / 2;
-        const [, width] = label.get_preferred_width(-1);
-        const [, height] = label.get_preferred_height(-1);
-        const m = dock.monitor;
-        const [x, y] = {
-            bottom: [dock.x + middle - width / 2, dock.y - height - LABEL_GAP * 2],
-            left: [dock.x + dock.width + LABEL_GAP * 2, dock.y + middle - height / 2],
-            right: [dock.x - width - LABEL_GAP * 2, dock.y + middle - height / 2],
-        }[dock.position];
-        label.set_position(Math.round(Math.max(m.x, Math.min(x, m.x + m.width - width))), Math.round(y));
+        this._label = labelBeside(this._dock, text, icon ? (boxes[i].start + boxes[i].end) / 2 + shifts[i] : gap + step / 2);
     }
 
     /** The drag is over. Dropped, the dock is as it was shown already: straight there. Else everything goes back. */

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
-// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, clicks (many of them),
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, clicks (many of them),
 // or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
@@ -671,6 +671,248 @@ export default class DocksterTest extends Extension {
         await sleep(500);
     }
 
+    // Files dragged from an app (tests/testapp.py) with a real mouse onto a folder on the dock; Files does the rest.
+    async _fileChecks(dock, win) {
+        // The new mouse starts in the hot corner.
+        new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
+        Main.overview.hide();
+        await waitFor(() => !Main.overview.visible, 4000);
+        const s = dock.settings;
+        s.set_string('hide-mode', 'fixed');
+        const home = GLib.get_home_dir();
+        const file = `${home}/drag me.txt`, inbox = `${home}/Inbox`;
+        const there = path => GLib.file_test(path, GLib.FileTest.EXISTS);
+        GLib.mkdir_with_parents(inbox, 0o755);
+        GLib.mkdir_with_parents(`${home}/Other`, 0o755);
+        GLib.file_set_contents(file, 'hello');
+        const uri = dock.pinFolder(inbox);
+        dock.pinFolder(`${home}/Other`);
+        win.move_resize_frame(false, 480, 200, 640, 420);
+        win.activate(global.get_current_time());
+        const icon = await waitFor(() => dock.folderIconFor(uri), 3000);
+        await sleep(800);
+        const seat = global.stage.get_context().get_backend().get_default_seat();
+        const mouse = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+        const now = () => GLib.get_monotonic_time();
+        let at = [800, 300];
+        const move = async (x, y, steps = 14) => {
+            const [x0, y0] = at;
+            for (let i = 1; i <= steps; i++) {
+                mouse.notify_absolute_motion(now(), x0 + (x - x0) * i / steps, y0 + (y - y0) * i / steps);
+                await sleep(16);
+            }
+            at = [x, y];
+        };
+        const button = state => mouse.notify_button(now(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState[state]);
+        const key = async (k, state) => {
+            keyboard.notify_keyval(now(), k, Clutter.KeyState[state]);
+            await sleep(80);
+        };
+        const pick = async () => {
+            await move(800, 430);
+            await sleep(150);
+            button('PRESSED');
+            await sleep(80);
+            await move(840, 470);
+        };
+        const onto = async actor => {
+            const [x, y] = actor.get_transformed_position();
+            const [w, h] = actor.get_transformed_size();
+            await move(x + w / 2, y + h / 2);
+            await sleep(300);
+        };
+        const drops = dock.fileDrops;
+        const marked = () => icon.has_style_class_name('dockster-drop-onto');
+
+        await pick();
+        await onto(icon);
+        this._check('files dragged onto a folder on the dock: it is marked, and a label says what happens', drops.icon === icon && marked() &&
+            icon.scale_x > 1.1 && drops.label?.text === 'Move or copy “drag me.txt” to “Inbox”', `${drops.label?.text}, scale ${icon.scale_x}`);
+        await this._shot('files-over');
+        await key(Clutter.KEY_Escape, 'PRESSED');
+        await key(Clutter.KEY_Escape, 'RELEASED');
+        await sleep(300);
+        button('RELEASED');
+        await sleep(400);
+        this._check('Escape: nothing happens', !drops.menu && !marked() && !drops.label && !drops.over && there(file),
+            `menu ${drops.menu}, marked ${marked()}, over ${drops.over}`);
+
+        await pick();
+        await onto(dock._showApps);
+        const other = drops.icon;
+        button('RELEASED');
+        await sleep(400);
+        this._check('dropped on anything else: nothing happens', !other && !drops.menu && there(file));
+
+        await pick();
+        await onto(icon);
+        button('RELEASED');
+        const menu = await waitFor(() => drops.menu?.isOpen && drops.menu, 3000);
+        await sleep(300);
+        await this._shot('files-ask');
+        const items = menu?._getMenuItems() ?? [];
+        this._check('dropped, it asks whether to move or copy', items.map(i => i.label?.text).join('|') ===
+            'drag me.txt to Inbox|Move Here|Copy Here|Cancel', items.map(i => i.label?.text).join('|'));
+        if (items[2]) {
+            await onto(items[2]);
+            button('PRESSED');
+            await sleep(60);
+            button('RELEASED');
+        }
+        const copied = await waitFor(() => there(`${inbox}/drag me.txt`), 20000);
+        this._check('Copy Here: Files puts a copy there, the original stays', copied && there(file), `copied ${copied}, original ${there(file)}`);
+
+        // With Shift, moved without asking.
+        GLib.unlink(`${inbox}/drag me.txt`);
+        win.activate(global.get_current_time());
+        await sleep(600);
+        await pick();
+        await key(Clutter.KEY_Shift_L, 'PRESSED');
+        await onto(icon);
+        const shift = drops.label?.text;
+        button('RELEASED');
+        await sleep(100);
+        await key(Clutter.KEY_Shift_L, 'RELEASED');
+        const moved = await waitFor(() => there(`${inbox}/drag me.txt`) && !there(file), 20000);
+        this._check('with Shift it is moved, unasked', moved && shift === 'Move “drag me.txt” to “Inbox”', `${shift}, moved ${moved}`);
+
+        // What doesn't go.
+        const {comingInto, parseUris} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/fileDrops.js`);
+        const f = p => Gio.File.new_for_path(p);
+        const going = comingInto(f('/a/b'), ['/a/b/x', '/a/b', '/a', '/a/c', '/ab'].map(f)).map(x => x.get_path());
+        const uris = parseUris('# from a page\r\nhttps://example.org/a.png\r\nfile:///a%20b\r\n').map(x => x.get_path());
+        this._check('not what is there already, a folder into itself, or web links', going.join() === '/a/c,/ab' && uris.join() === '/a b',
+            `${going.join()}; ${uris.join()}`);
+
+        // By the setting; and a hidden dock comes out for it.
+        GLib.file_set_contents(file, 'again');
+        GLib.unlink(`${inbox}/drag me.txt`);
+        s.set_string('drop-action', 'copy');
+        s.set_string('hide-mode', 'autohide');
+        await move(800, 300);
+        win.activate(global.get_current_time());
+        const hidden = await waitFor(() => !dock.autohide.shown, 4000);
+        await sleep(500);
+        await pick();
+        await move(800, 999);
+        const out = await waitFor(() => dock.autohide.shown, 2000);
+        await sleep(400);
+        await onto(icon);
+        await sleep(2500); // longer than it stays out by itself
+        const stays = dock.autohide.shown, text = drops.label?.text;
+        button('RELEASED');
+        const again = await waitFor(() => there(`${inbox}/drag me.txt`), 20000);
+        this._check('a hidden dock comes out for files and stays; set to copy, it copies', hidden && out && stays && again && there(file) &&
+            text === 'Copy “drag me.txt” to “Inbox”', `hidden ${Boolean(hidden)}, out ${out}, stays ${stays}, ${text}, copied ${again}`);
+        s.reset('drop-action');
+        s.set_strv('folders', []);
+        s.set_string('hide-mode', 'fixed');
+        await move(800, 300);
+        await sleep(600);
+    }
+
+    // Every style of the marks of running apps, on every side, in every colour; and the dock's own colour.
+    async _indicatorChecks(dock, win) {
+        const s = dock.settings;
+        win.activate(global.get_current_time());
+        await sleep(600);
+        const running = () => dock.icons.find(i => i.windows.includes(win));
+        const box = a => {
+            const [x, y] = a.get_transformed_position();
+            const [w, h] = a.get_transformed_size();
+            return {x, y, w, h, cx: x + w / 2, cy: y + h / 2};
+        };
+        const shot = name => this._shot(name);
+        const wrong = [], bad = [];
+        for (const style of ['dots', 'squares', 'diamonds', 'rings', 'dashes', 'line', 'segments', 'outline', 'highlight', 'glow']) {
+            s.set_string('indicator-style', style);
+            await sleep(250);
+            const icon = running(), {marks, _halo: halo} = icon._frame;
+            const around = ['outline', 'highlight', 'glow'].includes(style);
+            const h = box(halo), p = box(icon._iconBin);
+            const ok = around ? halo.visible && !marks.visible && Math.abs(h.cx - p.cx) < 1 && Math.abs(h.cy - p.cy) < 1 && h.w >= p.w
+                : !halo.visible && marks.visible && marks.get_n_children() === 1 && marks.get_first_child().width > 1;
+            if (!ok)
+                wrong.push(`${style}: around ${halo.visible} ${h.w} on ${p.w}, ${marks.get_n_children()} marks`);
+            await shot(`indicator-${style}`);
+        }
+        this._check('ten styles of marks for running apps', !wrong.length, wrong.join('; '));
+
+        // Many windows, and small icons: they stay within the icon.
+        const frame = running()._frame;
+        const entry = {app: running().app, window: win};
+        const other = {app: dock.icons.find(i => i !== running())?.app ?? entry.app, window: null};
+        for (const size of [24, 48]) {
+            s.set_int('icon-size', size);
+            for (const style of ['dots', 'squares', 'diamonds', 'rings', 'dashes', 'line', 'segments']) {
+                s.set_string('indicator-style', style);
+                frame.show([entry, other, other, other, other, other]);
+                const [, width] = frame.marks.get_preferred_width(-1);
+                const n = frame.marks.get_n_children();
+                if (width > size + 2 || n !== (style === 'line' ? 1 : 4))
+                    bad.push(`${style} at ${size}: ${n} marks, ${width} px`);
+            }
+        }
+        this._check('with many windows, four marks at most, no wider than the icon', !bad.length, bad.join('; '));
+        s.reset('icon-size');
+
+        const sides = [];
+        s.set_string('indicator-style', 'dashes');
+        for (const position of ['bottom', 'left']) {
+            s.set_string('position', position);
+            for (const side of ['top', 'left', 'right', 'bottom']) {
+                s.set_string('indicator-side', side);
+                await sleep(400);
+                const icon = running(), m = box(icon._frame.marks.get_first_child()), p = box(icon._iconBin), i = box(icon);
+                const ok = {top: m.y + m.h <= p.y, bottom: m.y >= p.y + p.h, left: m.x + m.w <= p.x, right: m.x >= p.x + p.w}[side];
+                const centred = side === 'top' || side === 'bottom' ? Math.abs(m.cx - p.cx) <= 1 : Math.abs(m.cy - p.cy) <= 1;
+                const within = m.x >= i.x && m.y >= i.y && m.x + m.w <= i.x + i.w && m.y + m.h <= i.y + i.h;
+                if (!ok || !centred || !within)
+                    sides.push(`${side}, dock ${position}: ${JSON.stringify([m, p])}`);
+                await shot(`indicator-${position}-${side}`);
+            }
+        }
+        this._check('marks on any side of the icon, with the dock at the bottom and on a side', !sides.length, sides.join('; '));
+        s.reset('position');
+        s.reset('indicator-side');
+        s.reset('indicator-style');
+        await sleep(400);
+
+        const mark = () => {
+            const c = running()._frame.marks.get_first_child().get_theme_node().get_background_color();
+            return [c.red, c.green, c.blue].join();
+        };
+        const own = mark(); // (the test app has no icon, so white)
+        const coloured = dock.icons.filter(i => i.app.get_app_info()).map(i => dock.indicatorColour(i.app).join());
+        s.set_string('indicator-custom-colour', '#ff00aa');
+        s.set_string('indicator-colour', 'custom');
+        await sleep(100);
+        const custom = mark();
+        s.set_string('indicator-colour', 'off');
+        await sleep(100);
+        const plain = mark();
+        const back = () => dock.backdrop.bgActor.get_theme_node().get_background_color();
+        s.set_string('dock-colour', '#f0e0d0');
+        await sleep(300);
+        const c = back(), onLight = mark();
+        await shot('dock-light');
+        const fore = dock.showApps.get_theme_node().get_foreground_color().red;
+        this._check('marks in the icon\'s colour, the user\'s, or none', coloured.some(x => x !== '255,255,255') && custom === '255,0,170' &&
+            plain === '255,255,255', `${coloured.join(' ')}; ${custom}; ${plain}`);
+        this._check('the dock in a colour, as transparent as before; what is on a light one is dark', c.red === 240 && c.green === 224 &&
+            c.blue === 208 && Math.abs(c.alpha - 209) <= 1 && onLight === '40,40,40' && fore === 40,
+            `${[c.red, c.green, c.blue, c.alpha]}, marks ${onLight}, Show Apps ${fore}`);
+        s.set_string('dock-colour', '#1a5fb4');
+        s.set_string('indicator-colour', 'custom');
+        await sleep(300);
+        await shot('dock-blue');
+        for (const key of ['dock-colour', 'indicator-colour', 'indicator-custom-colour'])
+            s.reset(key);
+        await sleep(300);
+        this._check('and back to the default', back().red === 30 && mark() === own, `${back().red}, ${mark()}`);
+    }
+
     // Dragging with a real mouse: reordering, app folders, and what the dock shows meanwhile.
     async _dragChecks(dock, win) {
         win.minimize();
@@ -968,6 +1210,16 @@ export default class DocksterTest extends Extension {
         this._check('Blur my Shell blurs behind the dock, instead of its own background', blur && dock.blurred && clear() &&
             near(clip(), where()), `blur ${Boolean(blur)}, at ${clip()}, dock ${where()}`);
         await this._shot('blur-dock');
+        const tint = () => dock.backdrop.boxActor.get_children().find(a => a.name === 'docksterTint');
+        const untinted = !tint();
+        dock.settings.set_string('dock-colour', '#1a5fb4');
+        await sleep(500);
+        const over = tint()?.get_theme_node().get_background_color();
+        await this._shot('blur-coloured');
+        this._check('a colour the user has chosen goes over the blur', untinted && over?.blue === 180 && Math.abs(over.alpha - 209) <= 1 &&
+            tint().width === dock.backdrop.bgActor.width, `${untinted}, ${over?.blue}, ${over?.alpha}`);
+        dock.settings.reset('dock-colour');
+        await sleep(300);
         dock.settings.set_boolean('floating', false);
         await sleep(800);
         this._check('and when it isn\'t floating', near(clip(), where()), `at ${clip()}, dock ${where()}`);
@@ -1333,6 +1585,9 @@ export default class DocksterTest extends Extension {
             await this._effectChecks(dock, win);
         } else if (PART === 'drag') {
             await this._dragChecks(dock, win);
+        } else if (PART === 'files') {
+            await this._fileChecks(dock, win);
+            await this._indicatorChecks(dock, win);
         } else if (PART === 'scales') {
             await this._scaleChecks(dock, win, (GLib.getenv('DOCKSTER_TEST_SCALES') ?? '1,1.25').split(',').map(Number));
         } else {

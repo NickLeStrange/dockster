@@ -7,16 +7,18 @@
 // Blur my Shell blurs the docks it knows by their actors' names and shape. One of them is a container named
 // DhruvaContainer holding a `boxActor` (what is on the dock) and a `bgActor` (its background, whose size and corner
 // radius the blur takes); it puts its blur between the two. The backdrop has that shape, so it is blurred like any
-// other dock, as a dock and stretched. While it is, the blur is the background and ours is clear.
+// other dock, as a dock and stretched. While it is, the blur is the background and ours is clear; a colour the user has
+// chosen goes over the blur.
 
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {cssColour} from './iconColour.js';
+
 const BLUR_NAME = 'DhruvaContainer'; // the name Blur my Shell looks for
 const PLAIN_NAME = 'docksterBackdrop';
-const COLOUR = '30, 30, 30';
 
 export const DockBackdrop = GObject.registerClass({
     Signals: {'blurred-changed': {}},
@@ -86,17 +88,29 @@ export const DockBackdrop = GObject.registerClass({
             this.bgActor.set_position(-start, 0);
             this.bgActor.set_size(width + start + end, height);
         }
+        this._tint?.set_position(this.bgActor.x, this.bgActor.y);
+        this._tint?.set_size(this.bgActor.width, this.bgActor.height);
     }
 
-    /** opacity 0..1, corner radius in px, the screen edge it sits against (square there) or null */
-    setLook(opacity, radius, edge) {
+    /** colour: [r, g, b]; opacity 0..1; tint: the same, of the colour over a blur; corner radius in px; the screen edge it
+     * sits against (square there) or null */
+    setLook({colour, opacity, tint, radius, edge}) {
         const square = {bottom: [2, 3], left: [0, 3], right: [1, 2]}[edge] ?? [];
         // top left, top right, bottom right, bottom left
         const radii = [0, 1, 2, 3].map(i => `${(square.includes(i) ? 0 : radius).toFixed(1)}px`).join(' ');
-        const style = `background-color: rgba(${COLOUR}, ${opacity.toFixed(3)}); border-radius: ${radii};`;
-        if (style === this._style)
+        const style = alpha => `background-color: ${cssColour(colour, alpha)}; border-radius: ${radii};`;
+        if (tint && !this._tint) {
+            this._tint = new St.Widget({name: 'docksterTint'});
+            this.boxActor.insert_child_at_index(this._tint, 0);
+            this._layOut();
+        } else if (!tint && this._tint) {
+            this._tint.destroy();
+            this._tint = null;
+        }
+        this._tint?.set_style(style(tint));
+        if (style(opacity) === this._style)
             return;
-        this._style = style;
-        this.bgActor.set_style(style);
+        this._style = style(opacity);
+        this.bgActor.set_style(this._style);
     }
 });

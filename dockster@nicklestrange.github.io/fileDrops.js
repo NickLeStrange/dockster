@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Files dragged from another app (Files, the desktop) onto a folder on the dock: moved or copied there.
+//
+// The apps' own drags never reach the shell's actors as events. GNOME says that one is on and where the pointer is
+// (Meta.Dnd), and what is dragged can be read like the clipboard. The drag ends for its app as if it was dropped
+// nowhere, and Files is asked to move or copy, as if done there: with its progress, its questions about files with the
+// same name, and its Undo.
+
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+
+import {labelBeside, markTarget} from './dragPreview.js';
+
+const TYPE = 'text/uri-list';
+const MAX_BYTES = 4 * 1024 * 1024;
+const EDGE = 2; // px: this near its edge of the screen, a hidden dock comes out
+const {SELECTION_DND} = Meta.SelectionType;
+
+/** The files dragged at the moment. */
+function readFiles(cancellable) {
+    const out = Gio.MemoryOutputStream.new_resizable();
+    return new Promise((resolve, reject) => {
+        global.display.get_selection().transfer_async(SELECTION_DND, TYPE, MAX_BYTES, out, cancellable, (selection, res) => {
+            try {
+                selection.transfer_finish(res);
+                out.close(null);
+                resolve(parseUris(new TextDecoder().decode(out.steal_as_bytes().toArray())));
+            } catch (e) {
+                reject(e);
+            }
+        });
+    });
+}
+
+/** A text/uri-list's files. Not links and pictures from web pages, which are no files to move. */
+export function parseUris(text) {
+    return text.split(/\r?\n/).filter(line => /^[a-z][\w+.-]*:/i.test(line) && !/^(https?|data|blob|about):/i.test(line))
+        .map(uri => Gio.File.new_for_uri(uri));
+}
+
+/** Those that can go into the folder: not there already, nor the folder itself or one it is in. */
+export function comingInto(folder, files) {
+    return files.filter(f => !f.get_parent()?.equal(folder) && !f.equal(folder) && !folder.has_prefix(f));
+}
+
+/** Asking Files, as its own object so the tests can watch it. */
+export const mover = {
+    run(action, files, folder) {
+        const method = action === 'move' ? 'MoveURIs' : 'CopyURIs';
+        const args = new GLib.Variant('(assa{sv})', [files.map(f => f.get_uri()), folder.get_uri(),
+            {timestamp: new GLib.Variant('u', global.get_current_time())}]);
+        Gio.DBus.session.call('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2', 'org.gnome.Nautilus.FileOperations2',
+            method, args, null, Gio.DBusCallFlags.NONE, GLib.MAXINT32, null, (bus, res) => {
+                try {
+                    bus.call_finish(res);
+                } catch (e) {
+                    const missing = e.matches?.(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN);
+                    Main.notifyError(`Couldn’t ${action} to ${folder.get_basename()}`,
+                        missing ? 'This needs GNOME’s Files app, which isn’t installed.' : e.message);
+                }
+            });
+    },
+};
+
+export class FileDrops {
+    constructor(dock) {
+        this._dock = dock;
+        this._reading = null; // while files are dragged: a promise of them
+        this._files = null; // and they, once read
+        this._icon = null; // the folder they are over
+        this._over = false;
+        this._dnd = global.backend.get_dnd();
+        this._dnd.connectObject(
+            'dnd-enter', () => this._begin(),
+            'dnd-position-change', (_dnd, x, y) => this._motion(x, y),
+            'dnd-leave', () => this._end(), this);
+    }
+
+    /** Files are being dragged over the dock. */
+    get over() {
+        return this._over;
+    }
+
+    get icon() {
+        return this._icon;
+    }
+
+    get label() {
+        return this._label ?? null;
+    }
+
+    get menu() {
+        return this._menu ?? null;
+    }
+
+    _begin() {
+        this._files = this._reading = null;
+        if (!this._dock.folderIcons.length || !global.display.get_selection().get_mimetypes(SELECTION_DND).includes(TYPE))
+            return;
+        this._cancellable = new Gio.Cancellable();
+        const reading = this._reading = readFiles(this._cancellable).catch(e => {
+            console.debug(`dockster: can't read what is dragged: ${e.message}`);
+            return [];
+        });
+        reading.then(files => {
+            if (this._reading === reading)
+                this._files = files;
+        });
+    }
+
+    _motion(x, y) {
+        if (!this._reading)
+            return;
+        const dock = this._dock;
+        this._revealAtEdge(x, y);
+        const inside = actor => {
+            const [ax, ay] = actor.get_transformed_position();
+            const [w, h] = actor.get_transformed_size();
+            return x >= ax && x < ax + w && y >= ay && y < ay + h;
+        };
+        const over = dock.visible && inside(dock);
+        if (over !== this._over) {
+            this._over = over; // the dock stays out meanwhile
+            if (over)
+                dock.previews.close();
+            dock.autohide.queueCheck();
+        }
+        this._setIcon(over ? dock.folderIcons.find(inside) ?? null : null);
+    }
+
+    /** A drag doesn't push against the edge of the screen as the pointer otherwise does. */
+    _revealAtEdge(x, y) {
+        const {position, monitor: m, autohide} = this._dock;
+        const rect = this._dock.shownRect();
+        if (autohide.shown || !rect)
+            return;
+        const at = {
+            bottom: y >= m.y + m.height - EDGE && x >= rect.x && x < rect.x + rect.width,
+            left: x < m.x + EDGE && y >= rect.y && y < rect.y + rect.height,
+            right: x >= m.x + m.width - EDGE && y >= rect.y && y < rect.y + rect.height,
+        }[position];
+        if (at)
+            autohide.reveal();
+    }
+
+    /** What letting go does: 'move', 'copy' or 'ask'. Ctrl copies and Shift moves, as in Files. */
+    _action() {
+        const [, , held] = global.get_pointer();
+        if (held & Clutter.ModifierType.CONTROL_MASK)
+            return 'copy';
+        if (held & Clutter.ModifierType.SHIFT_MASK)
+            return 'move';
+        return this._dock.settings.get_string('drop-action');
+    }
+
+    /** What letting go over the icon does, in words, and whether it does anything. */
+    _describe(icon) {
+        const name = `“${icon.labelText}”`;
+        if (icon.missing)
+            return [`${name}`, false];
+        const files = this._files && comingInto(icon.file, this._files);
+        if (files && !files.length)
+            return [this._files.length ? `Already in ${name}` : 'Only files and folders can go here', false];
+        const what = !files ? 'files' : files.length > 1 ? `${files.length} items` : `“${files[0].get_basename()}”`;
+        const verb = {move: 'Move', copy: 'Copy', ask: 'Move or copy'}[this._action()];
+        return [`${verb} ${what} to ${name}`, true];
+    }
+
+    _setIcon(icon) {
+        const [text, takes] = icon ? this._describe(icon) : [null, false];
+        if (icon === this._icon && text === this._text)
+            return;
+        if (this._icon && !this._icon._destroyed)
+            markTarget(this._icon, false);
+        this._label?.destroy();
+        this._label = null;
+        this._icon = icon;
+        this._text = text;
+        if (!icon)
+            return;
+        if (takes)
+            markTarget(icon, true);
+        const box = icon.get_allocation_box();
+        this._label = labelBeside(this._dock, text, this._dock.vertical ? (box.y1 + box.y2) / 2 : (box.x1 + box.x2) / 2);
+    }
+
+    /** Let go, or cancelled with Escape: then the button is still down. */
+    _end() {
+        const [icon, reading, action] = [this._icon, this._reading, this._action()];
+        const [, , held] = global.get_pointer();
+        this._setIcon(null);
+        this._reading = this._files = null;
+        if (this._over) {
+            this._over = false;
+            this._dock.autohide.queueCheck();
+        }
+        if (icon && !icon.missing && !(held & Clutter.ModifierType.BUTTON1_MASK))
+            this._drop(icon, reading, action).catch(e => console.error(e));
+    }
+
+    async _drop(icon, reading, action) {
+        const cancellable = this._cancellable;
+        const files = comingInto(icon.file, await reading);
+        if (!files.length || cancellable.is_cancelled() || icon._destroyed)
+            return;
+        if (action === 'ask')
+            this._ask(icon, files);
+        else
+            mover.run(action, files, icon.file);
+    }
+
+    _ask(icon, files) {
+        this._menu?.destroy();
+        const menu = this._menu = new PopupMenu.PopupMenu(icon, 0.5, this._dock.side);
+        menu.actor.add_style_class_name('app-menu');
+        Main.uiGroup.add_child(menu.actor);
+        menu.actor.hide();
+        const what = files.length > 1 ? `${files.length} items` : files[0].get_basename();
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(`${what} to ${icon.labelText}`));
+        menu.addAction('Move Here', () => mover.run('move', files, icon.file));
+        menu.addAction('Copy Here', () => mover.run('copy', files, icon.file));
+        menu.addAction('Cancel', () => {});
+        menu.connect('open-state-changed', () => this._dock.autohide.queueCheck());
+        this._dock.menuManager.addMenu(menu);
+        menu.open();
+    }
+
+    /** Stop, without touching the dock: GNOME may be destroying it. */
+    stop() {
+        this._dnd.disconnectObject(this);
+        this._cancellable?.cancel();
+        this._reading = this._files = null;
+        this._over = false;
+    }
+
+    destroy() {
+        this.stop();
+        this._setIcon(null);
+        this._menu?.destroy();
+        this._menu = null;
+    }
+}

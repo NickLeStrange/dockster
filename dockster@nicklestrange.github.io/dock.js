@@ -33,6 +33,9 @@ import {DockFolderIcon} from './folders.js';
 import {AutoHide} from './autohide.js';
 import {DockBackdrop} from './backdrop.js';
 import {DragPreview} from './dragPreview.js';
+import {FileDrops} from './fileDrops.js';
+import {appColour, isLight, parseColour} from './iconColour.js';
+import {STYLES} from './indicators.js';
 import {DockMenu} from './menu.js';
 import {MinimizeEffects} from './minimize.js';
 import * as Pinned from './pinned.js';
@@ -44,6 +47,8 @@ import {zoomPivot} from './iconImage.js';
 const GAP = 6; // px between a floating dock and its screen edge (none as a taskbar, or with `floating` off)
 const PADDING = 6; // px between the dock's edge and what is on it (as in stylesheet.css)
 const ITEM_RADIUS = 12; // px, the corners of what is on it (the same)
+const DEFAULT_COLOUR = [30, 30, 30]; // as `dock-colour`
+const [LIGHT, DARK] = [[255, 255, 255], [40, 40, 40]]; // marks without a colour, on a dark dock and a light one
 const TASKBAR_MS = 250;
 
 export const Dock = GObject.registerClass(
@@ -70,6 +75,7 @@ class Dockster extends St.BoxLayout {
         this._showApps = new ShowAppsButton(this);
         // Taskbar: spacers either side keep the icons centred when the dock is stretched.
         this._spacers = [0, 1].map(() => new St.Widget({x_expand: true, y_expand: true, visible: false}));
+        this._light = false; // the background's colour is
         this._radius = 0; // px, of a dock's corners
         this._cornerRadius = 0; // the same at the moment: a taskbar has none
         this._spread = [0, 0];
@@ -90,6 +96,7 @@ class Dockster extends St.BoxLayout {
         this._syncZoomSetting();
         this.autohide = new AutoHide(this);
         this.minimizeEffect = new MinimizeEffects(this);
+        this.fileDrops = new FileDrops(this);
         this._takeOverOverviewDash();
 
         // Right-click an empty part of the dock (app icons handle their own): resource manager, Extension Manager,
@@ -126,6 +133,7 @@ class Dockster extends St.BoxLayout {
             'item-drag-cancelled', () => this.dragEnded(), this);
         DND.addDragMonitor(this._dragMonitor = {dragMotion: this._onDragMotion.bind(this)});
 
+        this._syncMarks();
         this.redisplay();
     }
 
@@ -283,7 +291,59 @@ class Dockster extends St.BoxLayout {
 
     _syncLook() {
         // Nothing of ours over a blur that is the background itself.
-        this._backdrop?.setLook(this.blurred ? 0 : this.backgroundOpacity, this._cornerRadius, this.stuckEdge);
+        const colour = this.colour;
+        const chosen = this.settings.get_user_value('dock-colour') !== null;
+        this._backdrop?.setLook({
+            colour,
+            opacity: this.blurred ? 0 : this.backgroundOpacity,
+            tint: this.blurred && chosen ? this.backgroundOpacity : 0,
+            radius: this._cornerRadius,
+            edge: this.stuckEdge,
+        });
+        const light = isLight(colour) && (chosen || !this.blurred);
+        if (light === this._light)
+            return;
+        // What is on the dock has to show on it.
+        this._light = light;
+        if (light)
+            this.add_style_class_name('dockster-light');
+        else
+            this.remove_style_class_name('dockster-light');
+        this._syncSeparators();
+        this._syncMarks();
+    }
+
+    /** The background's colour, [r, g, b]. */
+    get colour() {
+        return parseColour(this.settings.get_string('dock-colour')) ?? DEFAULT_COLOUR;
+    }
+
+    /** The colour of the marks of an app's windows (indicators.js). */
+    indicatorColour(app) {
+        const plain = this._light ? DARK : LIGHT;
+        switch (this.settings.get_string('indicator-colour')) {
+        case 'app':
+            return appColour(app, this._light);
+        case 'custom':
+            return parseColour(this.settings.get_string('indicator-custom-colour')) ?? plain;
+        default:
+            return plain;
+        }
+    }
+
+    _syncMarks() {
+        // Room for them on the side they are on (stylesheet.css); all round for those around the icon.
+        const style = this.settings.get_string('indicator-style');
+        const side = 'around' in STYLES[style] ? 'around' : this.settings.get_string('indicator-side');
+        for (const s of ['top', 'left', 'right', 'around']) {
+            if (s === side)
+                this.add_style_class_name(`dockster-marks-${s}`);
+            else
+                this.remove_style_class_name(`dockster-marks-${s}`);
+        }
+        for (const icon of [...this._icons.values(), ...this._groupIcons.values(), ...this._folderIcons.values()])
+            icon.sync();
+        this._queueReposition();
     }
 
     /** How far the background reaches past the dock at its start and end, px. */
@@ -360,8 +420,10 @@ class Dockster extends St.BoxLayout {
             this._reposition();
         } else if (key === 'stretch') {
             this.autohide.queueCheck();
-        } else if (key === 'transparent' || key === 'transparency') {
+        } else if (key === 'transparent' || key === 'transparency' || key === 'dock-colour') {
             this._syncLook();
+        } else if (key.startsWith('indicator-')) {
+            this._syncMarks();
         } else if (key === 'blur-my-shell') {
             this._makeBackdrop();
             this._reposition();
@@ -372,7 +434,7 @@ class Dockster extends St.BoxLayout {
         for (const icon of [...this._icons.values(), ...this._groupIcons.values(), ...this._folderIcons.values(),
             this._showApps])
             icon.setIconSize(this.iconSize);
-        this._queueReposition();
+        this._syncMarks(); // as long as the icons are wide
     }
 
     _syncZoomSetting() {
@@ -400,7 +462,7 @@ class Dockster extends St.BoxLayout {
 
     _syncSeparators() {
         for (const separator of [this._separator, this._folderSeparator])
-            separator.setLook(this.settings.get_string('separator-style'), this.vertical);
+            separator.setLook(this.settings.get_string('separator-style'), this.vertical, this._light);
     }
 
     /**
@@ -719,7 +781,7 @@ class Dockster extends St.BoxLayout {
     // ---- Drag and drop: pin from the app grid, reorder pinned icons, put apps together ----
 
     get dragging() {
-        return Boolean(this._dragging);
+        return Boolean(this._dragging) || Boolean(this.fileDrops?.over);
     }
 
     get dragPreview() {
@@ -861,6 +923,7 @@ class Dockster extends St.BoxLayout {
         this.previews.destroy();
         this.zoom?.destroy();
         this._dragPreview.end();
+        this.fileDrops?.stop();
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         this._taskbar.remove_transition('value');
         if (this._repositionId)
@@ -883,6 +946,7 @@ class Dockster extends St.BoxLayout {
         this._destroyed = true;
         this.previews.destroy();
         this.dockMenu.destroy();
+        this.fileDrops.destroy();
         this.autohide.destroy();
         this._restoreOverviewDash();
         this._stopListening();
