@@ -61,6 +61,11 @@
       <default>'#3584e4'</default>
       <summary>The user's colour for the marks, #rrggbb</summary>
     </key>
+    <key name="show-progress" type="b">
+      <default>true</default>
+      <summary>Show what apps are busy with under their icons and on their previews</summary>
+      <description>For apps that tell the desktop (progress.js), and for files dropped on a folder on the dock.</description>
+    </key>
     <key name="drop-action" type="s">
       <choices><choice value="ask"/><choice value="move"/><choice value="copy"/></choices>
       <default>'ask'</default>

@@ -34,11 +34,12 @@ import {AutoHide} from './autohide.js';
 import {DockBackdrop} from './backdrop.js';
 import {DragPreview} from './dragPreview.js';
 import {FileDrops} from './fileDrops.js';
-import {appColour, isLight, parseColour} from './iconColour.js';
+import {appColour, cssColour, iconColour, isLight, parseColour} from './iconColour.js';
 import {STYLES} from './indicators.js';
 import {DockMenu} from './menu.js';
 import {MinimizeEffects} from './minimize.js';
 import * as Pinned from './pinned.js';
+import {ProgressWatcher} from './progress.js';
 import {PreviewController} from './previews.js';
 import {DockSeparator} from './separator.js';
 import {IconZoom} from './zoom.js';
@@ -71,6 +72,7 @@ class Dockster extends St.BoxLayout {
         this._folderIcons = new Map(); // folder URI -> DockFolderIcon
         this._groupIcons = new Map(); // key (pinned.js) -> AppGroupIcon
         this._dragPreview = new DragPreview(this);
+        this.progress = new ProgressWatcher(() => this._syncProgress());
 
         this._showApps = new ShowAppsButton(this);
         // Taskbar: spacers either side keep the icons centred when the dock is stretched.
@@ -318,17 +320,38 @@ class Dockster extends St.BoxLayout {
         return parseColour(this.settings.get_string('dock-colour')) ?? DEFAULT_COLOUR;
     }
 
-    /** The colour of the marks of an app's windows (indicators.js). */
-    indicatorColour(app) {
-        const plain = this._light ? DARK : LIGHT;
+    /** The colour of the marks of an app's windows (indicators.js) and of its progress; or of a folder's, by its icon.
+     * light: what they are on is, if not the dock. */
+    indicatorColour(of, light = this._light) {
+        const plain = light ? DARK : LIGHT;
         switch (this.settings.get_string('indicator-colour')) {
         case 'app':
-            return appColour(app, this._light);
+            return of.get_app_info ? appColour(of, light) : iconColour(of, light);
         case 'custom':
             return parseColour(this.settings.get_string('indicator-custom-colour')) ?? plain;
         default:
             return plain;
         }
+    }
+
+    /** Behind a bar of progress. */
+    get trackColour() {
+        return cssColour(this._light ? DARK : LIGHT, 0.25);
+    }
+
+    /** What an app is busy with, as in progress.js. */
+    progressOf(app) {
+        return this.settings.get_boolean('show-progress') ? this.progress.forApp(app) : null;
+    }
+
+    progressOfFolder(uri) {
+        return this.settings.get_boolean('show-progress') ? this.progress.forFolder(uri) : null;
+    }
+
+    _syncProgress() {
+        for (const icon of [...this._icons.values(), ...this._groupIcons.values(), ...this._folderIcons.values()])
+            icon.sync();
+        this.previews.syncProgress();
     }
 
     _syncMarks() {
@@ -422,6 +445,8 @@ class Dockster extends St.BoxLayout {
             this.autohide.queueCheck();
         } else if (key === 'transparent' || key === 'transparency' || key === 'dock-colour') {
             this._syncLook();
+        } else if (key === 'show-progress') {
+            this._syncProgress();
         } else if (key.startsWith('indicator-')) {
             this._syncMarks();
         } else if (key === 'blur-my-shell') {
@@ -924,6 +949,7 @@ class Dockster extends St.BoxLayout {
         this.zoom?.destroy();
         this._dragPreview.end();
         this.fileDrops?.stop();
+        this.progress.stop();
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         this._taskbar.remove_transition('value');
         if (this._repositionId)

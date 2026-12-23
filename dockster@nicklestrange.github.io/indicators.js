@@ -2,7 +2,8 @@
 //
 // How a running app is marked on its icon, in the style, place and colour of the settings. Most styles put small marks
 // beside the icon, on any side of it, one per window (up to 4); the last three are drawn around it. The app in use has
-// longer and stronger marks.
+// longer and stronger marks. While an app is busy with a task (progress.js), a bar under the icon shows it, in place of
+// marks that are there.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -10,6 +11,7 @@ import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
 import {cssColour} from './iconColour.js';
+import {ProgressBar, THICKNESS} from './progressBar.js';
 
 const MAX_MARKS = 4;
 const UNFOCUSED_OPACITY = 170;
@@ -51,9 +53,11 @@ class IconFrame extends St.BoxLayout {
             return constraint;
         });
         const middle = new St.Widget({layout_manager: new Clutter.BinLayout(),
-            x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
+            x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, y_expand: false});
         middle.add_child(this._halo);
         middle.add_child(picture);
+        this.progress = new ProgressBar();
+        middle.add_child(this.progress);
         this.marks = new St.BoxLayout({style_class: 'dockster-marks',
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this.add_child(middle);
@@ -70,6 +74,7 @@ class IconFrame extends St.BoxLayout {
         this.marks.orientation = upright ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
         this.set_child_at_index(this.marks, side === 'top' || side === 'left' ? 0 : 1);
         this.marks.visible = !('around' in style);
+        this._under = side === 'bottom' && this.marks.visible;
         this.marks.destroy_all_children();
         this._halo.hide();
 
@@ -81,6 +86,16 @@ class IconFrame extends St.BoxLayout {
             this._showAround(style, focused ?? windows[0].app, Boolean(focused));
         else
             this._showBeside(style, windows, focused, upright);
+    }
+
+    /** After show(). state: as in progress.js; colour: [r, g, b] */
+    showProgress(state, colour) {
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        this.progress.translation_y = (THICKNESS + (this._under ? GAP : 0)) * scale;
+        // Dark over a glow or highlight, which has the bar's own colour.
+        const track = this._halo.visible ? 'rgba(0, 0, 0, 0.6)' : this._dock.trackColour;
+        this.progress.setState(state, {width: this._size() * scale, colour, track});
+        this.marks.opacity = this._under && state !== null ? 0 : 255;
     }
 
     _showBeside(style, windows, focused, upright) {

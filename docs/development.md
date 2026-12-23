@@ -9,6 +9,7 @@
 | `zoom.js` | Icons growing under the pointer |
 | `pinned.js`, `appGroups.js` | What is pinned, as lists; app folders and their stacks |
 | `dragPreview.js` | Where a dragged icon will go, shown while dragging |
+| `progress.js`, `progressBar.js` | What apps and file copies are busy with; the bar that shows it |
 | `fileDrops.js` | Files dragged from other apps onto a pinned folder |
 | `folders.js`, `stack.js` | Pinned folders; what fans out above a folder of either kind |
 | `separator.js` | The dividers between sections, in five styles |

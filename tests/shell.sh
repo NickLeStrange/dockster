@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}
@@ -59,6 +59,12 @@ gnome-shell --version
 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1600x1000 > /tmp/out/shell.log 2>&1 & S=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.5; done
 dbus-update-activation-environment WAYLAND_DISPLAY=wayland-0  # for Files, started when it is asked to copy
+if [ "$DOCKSTER_TEST_PART" = progress ]; then  # with launchers, so that they can be pinned; and a second one
+  mkdir -p ~/.local/share/applications
+  for n in Test Other; do printf '[Desktop Entry]\nType=Application\nName=%s\nExec=true\nIcon=%s\n' "$n" \
+    "$([ $n = Test ] && echo folder || echo user-trash)" > ~/.local/share/applications/io.github.dockster.$n.desktop; done
+  WAYLAND_DISPLAY=wayland-0 python3 /tmp/src/tests/testapp.py io.github.dockster.Other "Other App" > /dev/null 2>&1 &
+fi
 WAYLAND_DISPLAY=wayland-0 python3 /tmp/src/tests/testapp.py io.github.dockster.Test "Dockster Test" > /dev/null 2>&1 &
 # (no results after 30 s: the driver didn't load; shell.log says why)
 for i in $(seq 500); do grep -q '"done": true' /tmp/out/results.json 2>/dev/null && break

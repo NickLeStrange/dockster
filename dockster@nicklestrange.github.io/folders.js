@@ -112,9 +112,10 @@ class DockFolderIcon extends St.Button {
         this.refresh();
     }
 
-    /** As the app icons, so they line up; it has no windows. */
+    /** As the app icons, so they line up; it has no windows, but files may be on their way into it. */
     sync() {
         this._frame.show([]);
+        this._frame.showProgress(this.dock.progressOfFolder(this.uri), this.dock.indicatorColour(this._gicon));
     }
 
     setIconSize(size) {

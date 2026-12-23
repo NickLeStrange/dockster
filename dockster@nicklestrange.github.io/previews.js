@@ -5,7 +5,8 @@
 // Names can be turned off (setting show-labels), and previews made larger or smaller (preview-size).
 //
 // Previews appear on hover (no click) when the app is running and not the focused app (setting
-// preview-focused-app also shows them for the focused one). Each preview is a live clone of the window: click it to
+// preview-focused-app also shows them for the focused one). An app folder shows those of all its apps, each with its
+// app's icon. A bar on a preview shows what its app is busy with (progress.js). Each preview is a live clone of the window: click it to
 // switch to that window, middle-click or the × to close it. The popup stays while the pointer is on the icon or on
 // the popup, and goes away shortly after it leaves both.
 
@@ -18,12 +19,14 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
+import {ProgressBar} from './progressBar.js';
 
 const PREVIEW_W = 220; // at 100 %
 const PREVIEW_H = 140;
 // What there is around a window's picture, px (stylesheet.css): its card's padding and the space to the next, then its title.
 const CARD = 20;
 const TITLE = 36;
+const APP_ICON = 16;
 const MAX_PREVIEWS = 8;
 const GAP = 8;
 const LEAVE_DELAY_MS = 300;
@@ -34,6 +37,7 @@ export class PreviewController {
         this._dock = dock;
         this._popup = null;
         this._icon = null;
+        this._bars = []; // [bar, app] of each preview shown
     }
 
     get isOpen() {
@@ -51,14 +55,25 @@ export class PreviewController {
     /** What the popup for this icon should show: 'previews', 'label' or null, nothing. */
     kindFor(icon) {
         const label = this.settings.get_boolean('show-labels') ? 'label' : null;
-        if (!icon.app)
-            return label; // Show Apps, a folder
-        const windows = icon.windows;
-        if (!windows.length || !this.settings.get_boolean('show-previews'))
-            return label;
-        if (icon.isFocused && !this.settings.get_boolean('preview-focused-app'))
-            return label;
-        return 'previews';
+        return this.settings.get_boolean('show-previews') && this._windowsOf(icon).length ? 'previews' : label;
+    }
+
+    /** The windows to show for an icon, [{app, window}]: its app's, or those of all apps in an app folder, the most
+     * recently used first. Without the app in use, unless the setting says so. */
+    _windowsOf(icon) {
+        const apps = icon.apps ?? (icon.app ? [icon.app] : []); // (Show Apps and other folders have none)
+        const focus = global.display.focus_window;
+        return apps.map(app => this._dock.windowsFor(app).map(window => ({app, window})))
+            .filter(list => this.settings.get_boolean('preview-focused-app') || !list.some(({window}) => window === focus))
+            .flat().sort((a, b) => icon.apps ? b.window.get_user_time() - a.window.get_user_time() : 0);
+    }
+
+    /** What an app is busy with may have changed. */
+    syncProgress() {
+        for (const [bar, app, width] of this._bars) {
+            bar.setState(this._dock.progressOf(app), {width, colour: this._dock.indicatorColour(app, false),
+                track: 'rgba(0, 0, 0, 0.6)'});
+        }
     }
 
     hoverChanged(icon) {
@@ -153,6 +168,7 @@ export class PreviewController {
             Main.layoutManager.untrackChrome?.(this._popup);
             this._popup.destroy();
             this._popup = null;
+            this._bars = [];
         }
         this._icon = null;
         if (notify)
@@ -175,10 +191,11 @@ export class PreviewController {
             track_hover: true,
             orientation: this._dock.vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL,
         });
-        const windows = icon.windows.slice(0, MAX_PREVIEWS);
+        const windows = this._windowsOf(icon).slice(0, MAX_PREVIEWS);
         const size = this._previewSize(windows.length);
-        for (const window of windows)
-            box.add_child(this._buildPreview(window, size));
+        for (const {app, window} of windows)
+            box.add_child(this._buildPreview(app, window, size, Boolean(icon.apps)));
+        this.syncProgress();
         return box;
     }
 
@@ -192,7 +209,8 @@ export class PreviewController {
         return [PREVIEW_W, PREVIEW_H].map(v => Math.floor(v * scale));
     }
 
-    _buildPreview(window, [width, height]) {
+    /** withIcon: its app's, as there are other apps' too */
+    _buildPreview(app, window, [width, height], withIcon) {
         const card = new St.Button({
             style_class: 'dockster-preview',
             reactive: true,
@@ -211,7 +229,7 @@ export class PreviewController {
             y_align: Clutter.ActorAlign.CENTER,
         });
         title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-        title.set_width(width - 30);
+        title.set_width(width - 30 - (withIcon ? APP_ICON + 6 : 0));
         const closeButton = new St.Button({
             style_class: 'dockster-preview-close',
             child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}),
@@ -219,10 +237,13 @@ export class PreviewController {
         });
         closeButton.connect('clicked', () => {
             window.delete(global.get_current_time());
+            this._bars = this._bars.filter(([b]) => b !== bar);
             card.destroy();
             if (!this._popup?.get_n_children())
                 this.close();
         });
+        if (withIcon)
+            header.add_child(app.create_icon_texture(APP_ICON));
         header.add_child(title);
         header.add_child(closeButton);
 
@@ -230,6 +251,7 @@ export class PreviewController {
             width,
             height,
             layout_manager: new Clutter.BinLayout(),
+            y_expand: false,
         });
         const actor = window.get_compositor_private();
         if (actor) {
@@ -244,6 +266,9 @@ export class PreviewController {
             });
             frame.add_child(clone);
         }
+        const bar = new ProgressBar();
+        frame.add_child(bar);
+        this._bars.push([bar, app, width]);
         if (window.minimized)
             frame.add_style_class_name('dockster-preview-minimized');
 

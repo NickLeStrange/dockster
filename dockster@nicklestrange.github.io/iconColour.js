@@ -30,7 +30,11 @@ export function clearColours() {
 
 /** [r, g, b] (0..255) for the app's marks, on a light or dark dock. */
 export function appColour(app, light) {
-    const gicon = app.get_app_info()?.get_icon() ?? null;
+    return iconColour(app.get_app_info()?.get_icon() ?? null, light);
+}
+
+/** The same for any icon (a Gio.Icon). */
+export function iconColour(gicon, light) {
     const key = gicon?.to_string() ?? '';
     if (!cache.has(key))
         cache.set(key, gicon ? fromIcon(gicon) : FALLBACK);

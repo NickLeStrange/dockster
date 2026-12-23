@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Minimal GTK 4 app for the shell test, dark so that it stands out from the white background. Drag from it, and it is
-~/drag me.txt that is dragged. Usage: testapp.py <app-id> [title]"""
+~/drag me.txt that is dragged. Its actions "busy" and "idle" say so to the desktop; "half" says that a task is half
+done, under another name than its own. Usage: testapp.py <app-id> [title]"""
 import sys
 from pathlib import Path
 
@@ -9,7 +10,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Gdk, Gio, Gtk  # noqa: E402
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 app_id = sys.argv[1]
 title = sys.argv[2] if len(sys.argv) > 2 else app_id
@@ -27,5 +28,15 @@ def activate(application):
     win.present()
 
 
+def half(*_args):
+    props = {"progress": GLib.Variant("d", 0.5), "progress-visible": GLib.Variant("b", True)}
+    app.get_dbus_connection().emit_signal(None, "/test", "com.canonical.Unity.LauncherEntry", "Update",
+                                          GLib.Variant("(sa{sv})", ("application://other-name.desktop", props)))
+
+
+for name, does in {"busy": lambda *_: app.mark_busy(), "idle": lambda *_: app.unmark_busy(), "half": half}.items():
+    action = Gio.SimpleAction(name=name)
+    action.connect("activate", does)
+    app.add_action(action)
 app.connect("activate", activate)
 app.run([sys.argv[0]])

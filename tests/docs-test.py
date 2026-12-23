@@ -21,7 +21,7 @@ TITLES = {
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
     "show-labels": "Names on hover", "dock-colour": "Dock colour", "indicator-style": "Style",
     "indicator-side": "Side of the icon", "indicator-colour": "Colour", "indicator-custom-colour": "Your colour",
-    "drop-action": "Dropping files on a folder",
+    "show-progress": "Progress of tasks", "drop-action": "Dropping files on a folder",
 }
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
          "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "350": "0.35",

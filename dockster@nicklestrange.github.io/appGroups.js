@@ -3,7 +3,7 @@
 // App folders on the dock: several pinned apps under one icon, which shows the first four of them. Made by dragging an
 // app onto another (dragPreview.js); which apps are together is in pinned.js. Click one and its apps fan out above it
 // (stack.js): click an app to use it, right-click it for its menu, drag it onto the dock to take it out. The folder's
-// name is at the top; type there to change it.
+// name is at the top; type there to change it. Resting the pointer on the folder shows its apps' windows (previews.js).
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -17,6 +17,7 @@ import {ALL_BUTTONS, PRIMARY_AND_SECONDARY} from './buttons.js';
 import {IconImage, zoomIcon} from './iconImage.js';
 import {IconFrame} from './indicators.js';
 import {AppMenu} from './menu.js';
+import {combine} from './progress.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
 
 /** The folder's picture: a rounded tile with its first four apps. */
@@ -80,7 +81,7 @@ class AppGroupIcon extends St.Button {
             app.disconnectObject(this);
         this.apps = apps;
         for (const app of apps)
-            app.connectObject('windows-changed', () => this.sync(), this);
+            app.connectObject('windows-changed', () => this.sync(), 'notify::busy', () => this.dock.progress.queueChanged(), this);
         this.setIconSize(this.dock.iconSize);
         this.sync();
         if (this._stack?.isOpen)
@@ -111,6 +112,10 @@ class AppGroupIcon extends St.Button {
     /** Marks: for the windows of all its apps. */
     sync() {
         this._layout.show(this.apps.flatMap(app => this.dock.windowsFor(app).map(window => ({app, window}))));
+        // The tasks of all of them, in the colour of the first that says how far it is, or is busy.
+        const states = this.apps.map(app => this.dock.progressOf(app));
+        const working = this.apps[states.findIndex(s => typeof s === 'number')] ?? this.apps[states.indexOf('busy')] ?? this.apps[0];
+        this._layout.showProgress(combine(states), this.dock.indicatorColour(working));
         for (const item of this._stack?.items ?? [])
             item.sync();
     }
@@ -218,6 +223,7 @@ class AppGroupItem extends St.Button {
 
     sync() {
         this._frame.show(this.windows.map(window => ({app: this.app, window})));
+        this._frame.showProgress(this.dock.progressOf(this.app), this.dock.indicatorColour(this.app));
     }
 
     getDragActor() {

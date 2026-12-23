@@ -212,7 +212,12 @@ export class FileDrops {
         if (action === 'ask')
             this._ask(icon, files);
         else
-            mover.run(action, files, icon.file);
+            this._run(action, files, icon.file);
+    }
+
+    /** Its icon shows how far it is. */
+    _run(action, files, folder) {
+        this._dock.progress.followFiles(files, folder, () => mover.run(action, files, folder));
     }
 
     _ask(icon, files) {
@@ -223,8 +228,8 @@ export class FileDrops {
         menu.actor.hide();
         const what = files.length > 1 ? `${files.length} items` : files[0].get_basename();
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(`${what} to ${icon.labelText}`));
-        menu.addAction('Move Here', () => mover.run('move', files, icon.file));
-        menu.addAction('Copy Here', () => mover.run('copy', files, icon.file));
+        menu.addAction('Move Here', () => this._run('move', files, icon.file));
+        menu.addAction('Copy Here', () => this._run('copy', files, icon.file));
         menu.addAction('Cancel', () => {});
         menu.connect('open-state-changed', () => this._dock.autohide.queueCheck());
         this._dock.menuManager.addMenu(menu);

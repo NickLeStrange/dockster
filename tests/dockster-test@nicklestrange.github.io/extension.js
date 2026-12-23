@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
-// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, clicks (many of them),
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, clicks (many
+// of them),
 // or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
@@ -812,6 +813,203 @@ export default class DocksterTest extends Extension {
         await sleep(600);
     }
 
+    // What apps say they are busy with (tests/testapp.py), files on their way into a folder, and an app folder's previews.
+    async _progressChecks(dock, win) {
+        St.Settings.get().uninhibit_animations();
+        Main.overview.hide();
+        await waitFor(() => !Main.overview.visible, 4000);
+        const s = dock.settings;
+        s.set_string('hide-mode', 'fixed');
+        const [TEST, OTHER] = ['Test', 'Other'].map(n => `io.github.dockster.${n}.desktop`);
+        const icon = id => dock.iconFor(id);
+        const ready = await waitFor(() => icon(TEST)?.windows.length && icon(OTHER)?.windows.length, 15000);
+        this._check('the two test apps are on the dock', ready);
+        await sleep(800);
+        const say = (bus, id, props) => bus.emit_signal(null, '/test', 'com.canonical.Unity.LauncherEntry', 'Update',
+            new GLib.Variant('(sa{sv})', [`application://${id}`, props]));
+        const b = v => new GLib.Variant('b', v), d = v => new GLib.Variant('d', v);
+        const act = (id, name) => Gio.DBus.session.call(id.replace('.desktop', ''), `/${id.replace('.desktop', '').replaceAll('.', '/')}`,
+            'org.gtk.Actions', 'Activate', new GLib.Variant('(sava{sv})', [name, [], {}]), null, 0, -1, null, null);
+        const bar = i => (i._frame ?? i._layout).progress;
+        const filled = x => x._fill.width / x.width;
+        const own = Gio.DBus.session;
+
+        say(own, TEST, {progress: d(0.25), 'progress-visible': b(true)});
+        await sleep(600);
+        const x = bar(icon(TEST));
+        const quarter = [x.visible, filled(x), icon(TEST)._frame.marks.opacity];
+        say(own, TEST, {progress: d(0.75)});
+        await sleep(600);
+        const more = filled(x);
+        const [bx, by] = x.get_transformed_position(), [ix, iy] = icon(TEST).get_transformed_position();
+        const p = icon(TEST)._iconBin, [, py] = p.get_transformed_position();
+        await this._shot('progress-75');
+        this._check('a task an app reports fills a bar under its icon, in place of the marks', quarter[0] && Math.abs(quarter[1] - 0.25) < 0.03 &&
+            quarter[2] === 0 && Math.abs(more - 0.75) < 0.03 && by >= py + p.height && by + x.height <= iy + icon(TEST).height &&
+            bx >= ix && !bar(icon(OTHER)).visible, `${quarter}, then ${more}, bar at ${by}, icon to ${py + p.height}`);
+        say(own, TEST, {'progress-visible': b(false)});
+        await sleep(400);
+        this._check('and goes when it is done', !x.visible && icon(TEST)._frame.marks.opacity === 255);
+
+        const bus = Gio.DBusConnection.new_for_address_sync(GLib.getenv('DBUS_SESSION_BUS_ADDRESS'),
+            Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, null, null);
+        say(bus, TEST, {progress: d(0.4), 'progress-visible': b(true)});
+        await sleep(500);
+        const there = x.visible;
+        bus.close_sync(null);
+        this._check('or when the app is gone without a word', there && await waitFor(() => !x.visible, 3000));
+
+        act(OTHER, 'half');
+        const half = await waitFor(() => bar(icon(OTHER)).visible, 3000);
+        this._check('an app that gives another name is known by its process', half && Math.abs(bar(icon(OTHER)).state - 0.5) < 0.01 &&
+            !x.visible);
+
+        act(TEST, 'busy');
+        const throbs = await waitFor(() => x.visible && x.state === 'busy', 3000);
+        const places = new Set();
+        for (let i = 0; i < 12; i++) {
+            places.add(Math.round(x._fill.translation_x));
+            await sleep(70);
+        }
+        await this._shot('progress-busy');
+        this._check('an app that is just busy gets a throbber', throbs && places.size > 6 &&
+            [...places].every(v => v >= 0 && v <= x.width - x._fill.width + 1), `${throbs}, at ${[...places]}`);
+
+        // In the user's colour, and with marks elsewhere.
+        const colour = () => {
+            const c = x._fill.get_theme_node().get_background_color();
+            return [c.red, c.green, c.blue].join();
+        };
+        s.set_string('indicator-custom-colour', '#ff00aa');
+        s.set_string('indicator-colour', 'custom');
+        await sleep(200);
+        const custom = colour();
+        s.set_string('indicator-colour', 'off');
+        await sleep(200);
+        const plain = colour();
+        s.set_string('indicator-side', 'top');
+        await sleep(400);
+        const [, ty] = x.get_transformed_position(), [, tp] = p.get_transformed_position();
+        const top = icon(TEST)._frame.marks.opacity === 255 && ty >= tp + p.height && ty + x.height <= dock.y + dock.height;
+        await this._shot('progress-top');
+        s.reset('indicator-side');
+        s.set_string('indicator-style', 'glow');
+        await sleep(300);
+        await this._shot('progress-glow');
+        s.reset('indicator-style');
+        s.reset('indicator-colour');
+        s.reset('indicator-custom-colour');
+        this._check('in the colour set for the marks, and under the icon wherever they are', custom === '255,0,170' && plain === '255,255,255' && top,
+            `${custom}; ${plain}; ${top}`);
+        s.set_boolean('show-progress', false);
+        await sleep(200);
+        const off = !x.visible && !bar(icon(OTHER)).visible;
+        s.reset('show-progress');
+        await sleep(200);
+        this._check('switched off, there are none', off && x.visible);
+
+        // Both apps in a folder: its previews, and their bars.
+        const others = Main.overview.dash ? global.settings.get_strv('favorite-apps').slice(0, 1) : [];
+        global.settings.set_strv('favorite-apps', [...others, TEST, OTHER]);
+        await sleep(400);
+        s.set_value('app-groups', new GLib.Variant('a(ssas)', [['1', 'Work', [TEST, OTHER]]]));
+        const group = await waitFor(() => dock.groupIcons[0], 3000);
+        await sleep(500);
+        const g = bar(group);
+        this._check('an app folder shows its apps\' tasks', g.visible && Math.abs(g.state - 0.5) < 0.01, `${g.state}`);
+        s.set_boolean('preview-focused-app', true);
+        const sizes = [];
+        for (const size of [100, 200]) {
+            s.set_int('preview-size', size);
+            dock.previews.open(group);
+            await sleep(500);
+            const cards = dock.previews.popup.get_children();
+            sizes.push([cards.length, cards[0].width]);
+            await this._shot(`progress-previews-${size}`);
+        }
+        const bars = dock.previews._bars.map(([w, app]) => [app.get_id(), w.visible, w.state]);
+        const states = Object.fromEntries(bars.map(([id, , state]) => [id, state]));
+        this._check('resting on it shows its apps\' windows, in the size set, with their progress', sizes.every(([n]) => n === 2) &&
+            sizes[1][1] - sizes[0][1] === 220 && states[TEST] === 'busy' && states[OTHER] === 0.5 && bars.every(w => w[1]),
+            `${JSON.stringify(sizes)}, ${JSON.stringify(bars)}`);
+        act(TEST, 'idle');
+        await sleep(600);
+        const live = dock.previews._bars.find(([, app]) => app.get_id() === TEST)?.[0];
+        this._check('which changes while they are open', dock.previews.isOpen && live && !live.visible);
+        s.reset('preview-size');
+        s.reset('preview-focused-app');
+        win.activate(global.get_current_time());
+        await waitFor(() => win.has_focus(), 3000);
+        dock.previews.open(group);
+        await sleep(300);
+        const rest = dock.previews._bars.map(([, app]) => app.get_id()).join();
+        dock.previews.popup.get_first_child().emit('clicked', Clutter.BUTTON_PRIMARY);
+        const went = await waitFor(() => global.display.focus_window?.get_title() === 'Other App', 3000);
+        this._check('without the app in use, as for an app; a click goes to the window', rest === OTHER && went && !dock.previews.isOpen, rest);
+        const stack = group.toggleStack();
+        await sleep(500);
+        const inStack = stack.items.map(i => i._frame.progress.state);
+        await this._shot('progress-stack');
+        stack.close();
+        this._check('and in the open folder each app has its own', JSON.stringify(inStack) === '[null,0.5]', JSON.stringify(inStack));
+        s.reset('app-groups');
+
+        // Files on their way: slowly by a stand-in, then many by Files itself.
+        const {mover} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/fileDrops.js`);
+        const home = GLib.get_home_dir();
+        for (const f of ['Inbox', 'many'])
+            GLib.mkdir_with_parents(`${home}/${f}`, 0o755);
+        GLib.file_set_contents(`${home}/big.bin`, 'x'.repeat(1000000));
+        const file = path => Gio.File.new_for_path(`${home}/${path}`);
+        const uri = dock.pinFolder(`${home}/Inbox`);
+        const folder = await waitFor(() => dock.folderIconFor(uri), 3000);
+        await sleep(500);
+        const f = bar(folder);
+        const follow = async (files, ms) => {
+            const seen = [];
+            let over = false;
+            const job = dock.fileDrops._run('copy', files, file('Inbox'));
+            Promise.resolve(job).then(() => (over = true));
+            await waitFor(() => {
+                if (f.state !== null && f.state !== seen.at(-1))
+                    seen.push(f.state);
+                return seen.length > 2 && f.state === null;
+            }, ms);
+            return seen;
+        };
+        const real = mover.run;
+        mover.run = (action, files, to) => {
+            const out = to.get_child('big.bin').create(Gio.FileCreateFlags.NONE, null);
+            let n = 0;
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => {
+                out.write_all(new TextEncoder().encode('x'.repeat(100000)), null);
+                if (n === 5)
+                    this._shot('progress-files');
+                if (++n < 10)
+                    return GLib.SOURCE_CONTINUE;
+                out.close(null);
+                return GLib.SOURCE_REMOVE;
+            });
+        };
+        const slow = await follow([file('big.bin')], 9000);
+        mover.run = real;
+        const numbers = slow.filter(v => typeof v === 'number');
+        this._check('files on their way into a folder: its icon shows how much has arrived', numbers.length >= 4 && f.state === null &&
+            numbers.every((v, i) => !i || v > numbers[i - 1]) && numbers.at(-1) >= 0.7, slow.join());
+
+        const made = Gio.Subprocess.new(['bash', '-c', `cd "${home}/many" && head -c 9000000 /dev/zero | split -b 300 -a 4 -`], 0);
+        await new Promise(r => made.wait_async(null, r));
+        const start = GLib.get_monotonic_time();
+        const many = await follow([file('many')], 45000);
+        const took = (GLib.get_monotonic_time() - start) / 1e6;
+        const reports = [...dock.progress._entries.values()].filter(e => /nautilus/i.test(e.appId)).length;
+        const arrived = file('Inbox/many').query_exists(null);
+        this._check('a real copy by Files: followed to its end', arrived && f.state === null && dock.progress._jobs.size === 0,
+            `${many.length} steps in ${took.toFixed(1)} s, to ${many.at(-1)}; Files itself reported: ${reports}`);
+        this._data.filesCopy = `${many.length} steps in ${took.toFixed(1)} s: ${many.map(v => v.toFixed?.(2) ?? v)}; Files itself reported: ${reports}`;
+        s.reset('folders');
+    }
+
     // Every style of the marks of running apps, on every side, in every colour; and the dock's own colour.
     async _indicatorChecks(dock, win) {
         const s = dock.settings;
@@ -1588,6 +1786,8 @@ export default class DocksterTest extends Extension {
         } else if (PART === 'files') {
             await this._fileChecks(dock, win);
             await this._indicatorChecks(dock, win);
+        } else if (PART === 'progress') {
+            await this._progressChecks(dock, win);
         } else if (PART === 'scales') {
             await this._scaleChecks(dock, win, (GLib.getenv('DOCKSTER_TEST_SCALES') ?? '1,1.25').split(',').map(Number));
         } else {

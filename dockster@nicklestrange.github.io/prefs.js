@@ -182,7 +182,7 @@ function appearanceGroup(settings) {
 /** The marks that show an app is open. */
 function indicatorGroup(settings) {
     const group = new Adw.PreferencesGroup({title: 'Running indicator',
-        description: 'The marks on an icon that show the app is open.'});
+        description: 'The marks on an icon that show the app is open, or busy with something.'});
     group.add(comboRow(settings, 'indicator-style', 'Style', 'What the marks look like.', INDICATORS));
     const side = comboRow(settings, 'indicator-side', 'Side of the icon',
         'Where the marks go. Outline, Highlight and Glow go all the way round, so they don’t use this.', SIDES);
@@ -191,6 +191,8 @@ function indicatorGroup(settings) {
     const own = colourRow(settings, 'indicator-custom-colour', 'Your colour',
         'Used when Colour above is set to “Your colour”.');
     group.add(own);
+    group.add(switchRow(settings, 'show-progress', 'Progress of tasks',
+        'A bar under the icon fills up while an app is copying, downloading and so on. If the app doesn’t say how far it is, a light glides back and forth. Not every app reports this. It uses the colour above.'));
     const sync = () => {
         side.sensitive = !AROUND.includes(settings.get_string('indicator-style'));
         own.sensitive = settings.get_string('indicator-colour') === 'custom';
@@ -529,7 +531,7 @@ export default class DockPreferences extends ExtensionPreferences {
         behaviour.add(switchRow(settings, 'click-minimizes', 'Click to minimise',
             'Click the icon of the app you’re using to put its windows away. Click it again to bring them back.'));
         behaviour.add(switchRow(settings, 'show-previews', 'Window previews on hover',
-            'Rest the mouse pointer on an open app to see small pictures of its windows. Click one to go to it.'));
+            'Rest the mouse pointer on an open app, or a folder of apps, to see small pictures of its windows. Click one to go to it.'));
         const size = sliderRow(settings, 'preview-size', 'Preview size',
             'How big those pictures are. 200% is twice the normal size. If they don’t all fit, they shrink.',
             {lower: 50, upper: 250, step: 10, marks: [100]});

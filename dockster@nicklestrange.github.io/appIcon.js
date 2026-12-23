@@ -79,7 +79,7 @@ class DockAppIcon extends St.Button {
         this.connect('clicked', (_b, button) => this._onClicked(button));
         this.connect('notify::hover', () => this.dock.previews.hoverChanged(this));
         this.connect('popup-menu', () => this.openMenu());
-        app.connectObject('windows-changed', () => this.sync(), this);
+        app.connectObject('windows-changed', () => this.sync(), 'notify::busy', () => this.dock.progress.queueChanged(), this);
 
         dock.makeDraggable(this, () => this._menu?.close());
     }
@@ -93,7 +93,7 @@ class DockAppIcon extends St.Button {
     setApp(app) {
         this.app.disconnectObject(this);
         this.app = app;
-        app.connectObject('windows-changed', () => this.sync(), this);
+        app.connectObject('windows-changed', () => this.sync(), 'notify::busy', () => this.dock.progress.queueChanged(), this);
         this.setIconSize(this.dock.iconSize);
         this.setZoom(this.scale_x);
         this.sync();
@@ -126,14 +126,10 @@ class DockAppIcon extends St.Button {
         return this.dock.windowsFor(this.app);
     }
 
-    get isFocused() {
-        const focus = global.display.focus_window;
-        return Boolean(focus) && this.windows.includes(focus);
-    }
-
     sync() {
         const windows = this.windows;
         this._frame.show(windows.map(window => ({app: this.app, window})));
+        this._frame.showProgress(this.dock.progressOf(this.app), this.dock.indicatorColour(this.app));
         this.accessible_name = windows.length ? `${this.app.get_name()} (running)` : this.app.get_name();
     }
 

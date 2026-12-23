@@ -25,6 +25,7 @@ Changes apply at once.
 | Click it again, or any running app you aren't using | Its windows come back, the most recent in front |
 | Middle-click an app | A new window |
 | Rest the pointer on a running app | Live previews of its windows. Click one to go to it; × or middle-click closes it |
+| Rest the pointer on an [app folder](#app-folders) | Live previews of the windows of all its apps |
 | Rest the pointer on anything else | Its name |
 | Right-click an app | Its menu (below) |
 | Right-click an empty part of the dock | The dock's own menu (below) |
@@ -91,11 +92,24 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Side of the icon | **Bottom**, Top, Left, Right | Where they are. Outline, Highlight and Glow go all the way round |
 | Colour | **Icon's own**, Your colour, Off | Off: plain white, or dark grey on a light dock |
 | Your colour | **Blue**, any colour | Used when *Colour* is *Your colour* |
+| Progress of tasks | **On**, off | Shows what [apps are busy with](#progress) under their icons and on their previews |
 
 ![The ten styles](images/dock-indicators.png)
 
 The first five have a mark for each window, up to four, and Segments cuts its line into as many pieces. The app you're
 using has longer or stronger marks.
+
+#### Progress
+While an app copies, downloads or exports something, a bar under its icon fills up. If the app only says that it's busy,
+a light glides back and forth instead. Both use the *Colour* above, and take the place of marks that are under the icon.
+
+![A bar filling up, and the light of an app that's just busy](images/dock-progress.png)
+
+- **Which apps:** those that report it to the desktop, such as many web browsers for downloads. An app that doesn't
+  report it shows nothing, and Dockster can't tell.
+- **Files you drop on a folder on the dock:** the folder shows how much has arrived. Small ones are done before a bar
+  would appear, and files that replace others of the same name aren't counted.
+- **App folders:** the folder shows its apps' progress together, and each app has its own when you open it.
 
 ### Show Apps button
 ![The Show Apps button section](images/dock-settings-4.png)
@@ -121,7 +135,7 @@ using has longer or stronger marks.
 |---|---|---|
 | Click to minimise | **On**, off | Off: clicking the app you're using leaves its windows alone |
 | Window previews on hover | **On**, off | Off: only the app's name appears |
-| Preview size | **100%** (50–250%) | How big the previews are. With many windows they shrink, so they all fit on the screen |
+| Preview size | **100%** (50–250%) | How big the previews are. With many windows they shrink, so they all fit on the screen. Also for app folders |
 | Previews for the focused app too | **Off**, on | On: previews also for the app you're already using |
 | Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
 | Hover delay | **0.35 seconds** (0–2) | How long to rest on an icon before its preview or name appears |
@@ -162,12 +176,15 @@ Several apps can share one icon on the dock.
 - **Add more:** drag them onto the folder. There's no limit; past the first rows, scroll for the rest.
 - **Use it:** click the folder and its apps fan out above it. They work as on the dock: click, middle-click for a new
   window, right-click for the menu.
+- **See its windows:** rest the pointer on the folder for previews of all its apps' windows, each with its app's icon.
 - **Rename it:** click its name at the top, or right-click the folder → **Rename…**
 - **Take an app out:** drag it from the open folder onto the dock, or right-click it → **Take Out of Folder**. A folder
   with one app left turns back into that app.
 - **Take it apart:** right-click the folder → **Separate the Apps**.
 
 ![An open app folder](images/dock-app-folder.png)
+
+![Previews of the windows of a folder's apps, each with a bar for what its app is doing](images/dock-folder-previews.png)
 
 **While you drag** anything on the dock, the icons move apart to show where it will go, with a frame in the gap. Let go
 away from the dock and nothing changes.
