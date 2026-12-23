@@ -12,7 +12,9 @@ A dock for GNOME.
 - Floats, or sits against the edge of the screen
 - Transparency from solid to clear, or blurred by the Blur my Shell extension if you use it
 - Show Apps at either end, with your own image if you like
-- Right-click for app properties, uninstall, pinning and quit
+- Rounded corners from square to half circles, and five styles of separators
+- Right-click an app for its properties, uninstall, pinning and quit; Show Apps to lock, restart or shut down; the dock
+  itself for apps of your choice
 
 Works on GNOME 50 and 51.
 
@@ -53,7 +55,7 @@ setting is explained, with pictures, in [the guide](docs/guide.md).
 ## Good to know
 
 - **Uninstall…** in an app's menu removes Flatpak apps, and packages layered with rpm-ostree on atomic Fedora. For
-  other apps it says it can't; use your package manager.
+  other apps it isn't there; use your package manager.
 - The minimise effects need 3D acceleration and GNOME's animations turned on.
 
 ## Developing

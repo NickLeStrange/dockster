@@ -7,11 +7,12 @@
 | `appIcon.js`, `iconImage.js`, `iconColour.js`, `buttons.js` | An app's icon: clicks, its picture at two sizes, the dots' colour, mouse buttons |
 | `zoom.js` | Icons growing under the pointer |
 | `folders.js` | Pinned folders and their stacks |
+| `separator.js` | The dividers between sections, in five styles |
 | `previews.js` | Window previews and names on hover |
 | `autohide.js` | When the dock hides |
 | `minimize.js`, `effects.js` | Minimising into the dock: taking it over from GNOME and drawing it; how each effect looks |
 | `backdrop.js` | The background, in a shape Blur my Shell recognises |
-| `menu.js`, `uninstall.js` | The menus; uninstalling apps |
+| `menu.js`, `uninstall.js` | The menus, also for locking and shutting down; uninstalling apps |
 | `prefs.js`, `schemas/` | The settings window and the settings |
 
 ## Testing

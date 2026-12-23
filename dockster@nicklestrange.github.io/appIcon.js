@@ -19,7 +19,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ALL_BUTTONS} from './buttons.js';
 import {IconImage, zoomIcon} from './iconImage.js';
 import {appColour, cssColour} from './iconColour.js';
-import {AppMenu} from './menu.js';
+import {AppMenu, PowerMenu} from './menu.js';
 
 const MAX_DOTS = 4;
 const UNFOCUSED_DOT_OPACITY = 170;
@@ -203,7 +203,8 @@ class DockAppIcon extends St.Button {
     }
 });
 
-/** "Show Apps": opens the app grid, or closes the overview when the grid is showing. */
+/** "Show Apps": opens the app grid, or closes the overview when the grid is showing. Right click: lock, log out, suspend,
+ * restart, shut down. */
 export const ShowAppsButton = GObject.registerClass(
 class ShowAppsButton extends St.Button {
     _init(dock) {
@@ -212,14 +213,38 @@ class ShowAppsButton extends St.Button {
             reactive: true,
             can_focus: true,
             track_hover: true,
+            button_mask: ALL_BUTTONS,
             accessible_name: 'Show Apps',
         });
         this.dock = dock;
         this._icon = new IconImage(size => this._picture(size));
         this.set_child(this._icon);
         this.setIconSize(dock.iconSize);
-        this.connect('clicked', () => this.toggle());
+        this.connect('clicked', (_b, button) => {
+            this.dock.previews.close();
+            if (button === Clutter.BUTTON_SECONDARY)
+                this.openMenu();
+            else
+                this.toggle();
+        });
+        this.connect('popup-menu', () => this.openMenu());
         this.connect('notify::hover', () => this.dock.previews.hoverChanged(this));
+    }
+
+    openMenu() {
+        if (!this._menu) {
+            this._menu = new PowerMenu(this);
+            this._menu.connect('open-state-changed', () => this.dock.autohide.queueCheck());
+            this.dock.menuManager.addMenu(this._menu);
+        }
+        this._menu.open();
+        return this._menu;
+    }
+
+    destroy() {
+        this._menu?.destroy();
+        this._menu = null;
+        super.destroy();
     }
 
     get labelText() {

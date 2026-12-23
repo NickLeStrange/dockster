@@ -31,6 +31,7 @@ Changes apply at once.
 | Drag an app from the app grid onto the dock | It's pinned there |
 | Drag a pinned icon | Changes the order |
 | Click **Show Apps** (the grid of dots) | All your apps |
+| Right-click **Show Apps** | Lock, log out, suspend, restart or shut down the PC |
 
 **The dots under an icon** are its windows, up to four, in the icon's own colour. The app you're using has wider,
 stronger dots.
@@ -39,12 +40,12 @@ stronger dots.
 - **Pin to Dock** / **Unpin from Dock**: pinned apps stay on the dock when they aren't running. They're the same as
   GNOME's favourites.
 - **App Properties:** the app's page in Settings (permissions, notifications, storage).
-- **Uninstall…:** asks first. Works for Flatpak apps (your files in `~/.var/app` are kept) and, on atomic Fedora, for
-  packages you added with `rpm-ostree` (needs your password and a restart). For other apps the menu says it can't; use
-  your package manager.
+- **Uninstall…:** asks first. Only there for apps the dock can remove: Flatpak apps (your files in `~/.var/app` are
+  kept) and, on atomic Fedora, packages you added with `rpm-ostree` (needs your password and a restart). Remove other
+  apps where you got them, such as in your software centre. Apps that are part of the system can't be removed.
 - **Quit:** closes all its windows.
 
-**The dock's menu:** your resource manager, Extension Manager, **Add Folder to Dock**, and Show Apps.
+**The dock's menu:** your resource manager, Extension Manager, up to five [apps of your own](#dock-menu), **Add Folder to Dock**, and Show Apps.
 
 ## Settings
 
@@ -72,6 +73,9 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Transparent background | **On**, off | Off: a solid background |
 | Transparency | **18%** (0–100%) | 0% is solid, 100% has no background at all. Only while *Transparent background* is on |
 | Blur my Shell | **On**, off | Lets the [Blur my Shell](#transparency-and-blur) extension, if you've installed it, blur behind the dock |
+| Rounded corners | **50%** (0–100%) | 0% is square, and at 100% the ends of the dock are half circles. The icons at the ends move in as needed, so the space around them stays even. Against the edge of the screen, the corners there stay square |
+| Separators | **On**, off | The dividers between your pinned apps, other open apps and folders |
+| Separator style | **Thin line**, Faded line, Double line, Short bar, Dots | What they look like |
 | Zoom icons | **On**, off | Icons grow under the pointer and their neighbours make room |
 | Zoom size | **160%** (110–250%) | How big the icon right under the pointer gets |
 
@@ -99,7 +103,9 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 |---|---|---|
 | Click to minimise | **On**, off | Off: clicking the app you're using leaves its windows alone |
 | Window previews on hover | **On**, off | Off: only the app's name appears |
+| Preview size | **100%** (50–250%) | How big the previews are. With many windows they shrink, so they all fit on the screen |
 | Previews for the focused app too | **Off**, on | On: previews also for the app you're already using |
+| Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
 | Hover delay | **0.35 seconds** (0–2) | How long to rest on an icon before its preview or name appears |
 
 ### Folders
@@ -116,6 +122,7 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Resource manager | **System Monitor**, any app | The app at the top of the dock's own menu. **Change…** opens a searchable list, apps for watching the system first |
+| Add App… | any apps, up to five | Puts them in the dock's own menu, for opening them from there. Each is listed here, with a button to remove it |
 
 ![Choosing the resource manager](images/dock-resource-manager.png)
 

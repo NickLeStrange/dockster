@@ -17,10 +17,12 @@ TITLES = {
     "effect-speed": "Animation speed", "effect-scale": "Animation scale", "click-minimizes": "Click to minimise",
     "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
     "hover-delay": "Hover delay", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
-    "resource-manager": "Resource manager",
+    "resource-manager": "Resource manager", "menu-apps": "Add App…", "corner-roundness": "Rounded corners",
+    "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
+    "show-labels": "Names on hover",
 }
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
-         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any folder", "350": "0.35"}
+         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "350": "0.35"}
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain((EXTENSION / "prefs.js").read_text())
@@ -37,12 +39,16 @@ for key, title in TITLES.items():
         bad.append(f"{key}: not called “{title}” in the settings window")
     if not re.match(rf"\**{re.escape(SHOWN.get(default, default))}\b", cell):
         bad.append(f"{key}: the guide says “{cell}”, the default is {default}")
-effects = re.findall(r"\['[\w-]+', '([^']+)'", prefs[prefs.index("MINIMIZE_EFFECTS"):prefs.index("const POSITIONS")])
+effects = re.findall(r"\['[\w-]+', '([^']+)'", prefs[prefs.index("MINIMIZE_EFFECTS"):prefs.index("const SEPARATORS")])
 bad += [f"{e}: not in the guide's effects" for e in effects if f"| **{e}** |" not in guide]
 choices = {c.get("value") for c in keys["minimize-effect"].iter("choice")} - {"gnome"}
 drawn = (EXTENSION / "effects.js").read_text().partition("export const EFFECTS")[2]
 if choices != set(re.findall(r"^    '?([\w-]+)'?: \{", drawn, re.M)):
     bad.append("effects.js and the schema have different effects")
+styles = {c.get("value") for c in keys["separator-style"].iter("choice")}
+looks = (EXTENSION / "separator.js").read_text().partition("const STYLES")[2]
+if styles != set(re.findall(r"^    (\w+): \{", looks, re.M)):
+    bad.append("separator.js and the schema have different styles")
 for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
     text = page.read_text()
     for target in re.findall(r"\]\(([^)\s]+)\)", text):

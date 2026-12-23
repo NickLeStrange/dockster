@@ -33,11 +33,13 @@ import {DockBackdrop} from './backdrop.js';
 import {DockMenu} from './menu.js';
 import {MinimizeEffects} from './minimize.js';
 import {PreviewController} from './previews.js';
+import {DockSeparator} from './separator.js';
 import {IconZoom} from './zoom.js';
 import {zoomPivot} from './iconImage.js';
 
 const GAP = 6; // px between a floating dock and its screen edge (none as a taskbar, or with `floating` off)
-const DOCK_RADIUS = 18; // px
+const PADDING = 6; // px between the dock's edge and what is on it (as in stylesheet.css)
+const ITEM_RADIUS = 12; // px, the corners of what is on it (the same)
 const TASKBAR_MS = 250;
 
 export const Dock = GObject.registerClass(
@@ -58,16 +60,19 @@ class Dockster extends St.BoxLayout {
         this._favorites = AppFavorites.getAppFavorites();
         this._icons = new Map(); // app id -> DockAppIcon
         this._folderIcons = new Map(); // folder URI -> DockFolderIcon
-        this._separator = null;
 
         this._showApps = new ShowAppsButton(this);
         // Taskbar: spacers either side keep the icons centred when the dock is stretched.
         this._spacers = [0, 1].map(() => new St.Widget({x_expand: true, y_expand: true, visible: false}));
-        this._cornerRadius = DOCK_RADIUS;
+        this._radius = 0; // px, of a dock's corners
+        this._cornerRadius = 0; // the same at the moment: a taskbar has none
         this._spread = [0, 0];
         this._taskbarWanted = false;
         this._taskbar = new St.Adjustment({actor: this, lower: 0, upper: 1, value: 0});
         this._taskbar.connect('notify::value', () => this._reposition());
+
+        this._separator = new DockSeparator(); // before the running apps
+        this._folderSeparator = new DockSeparator();
 
         this._applyPosition();
         // Space for windows is reserved by a separate strut actor (see _syncStrut), not by the dock itself.
@@ -278,10 +283,15 @@ class Dockster extends St.BoxLayout {
         } else if (key === 'icon-zoom' || key === 'icon-zoom-size') {
             this._syncZoomSetting();
             this._resizeIcons();
-        } else if (key === 'show-running' || key === 'folders' || key === 'show-apps-first') {
+        } else if (key === 'show-running' || key === 'folders' || key === 'show-apps-first' ||
+            key === 'separators') {
             this.redisplay();
         } else if (key === 'show-apps-image') {
             this._showApps.setIconSize(this.iconSize);
+        } else if (key === 'separator-style') {
+            this._syncSeparators();
+        } else if (key === 'corner-roundness') {
+            this._reposition();
         } else if (key === 'floating') {
             this._syncLook();
             this._reposition();
@@ -320,7 +330,29 @@ class Dockster extends St.BoxLayout {
             this.add_style_class_name('dockster-vertical');
         else
             this.remove_style_class_name('dockster-vertical');
+        this._syncSeparators();
         this._queueReposition();
+    }
+
+    _syncSeparators() {
+        for (const separator of [this._separator, this._folderSeparator])
+            separator.setLook(this.settings.get_string('separator-style'), this.vertical);
+    }
+
+    /**
+     * How round the corners are: the setting is in percent of the roundest the dock can be, its ends half circles.
+     * Corners rounder than those of the icons' own boxes would cut into the room around the first and last of them,
+     * so these move in, by just enough to keep the padding: with the centre of their corner straight below the centre
+     * of the dock's, no point of the one is nearer to the other than PADDING.
+     */
+    _syncCorners() {
+        const [width, height] = this._naturalSize();
+        const thickness = (this.vertical ? width : height) / St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        this._radius = Math.floor(thickness / 2 * this.settings.get_int('corner-roundness') / 100);
+        const ends = PADDING + Math.max(0, this._radius - ITEM_RADIUS - PADDING);
+        const style = this.vertical ? `padding: ${ends}px ${PADDING}px;` : `padding: ${PADDING}px ${ends}px;`;
+        if (style !== this.style)
+            this.set_style(style);
     }
 
     _queueReposition() {
@@ -382,6 +414,7 @@ class Dockster extends St.BoxLayout {
     _reposition({settled = false} = {}) {
         if (this._destroyed)
             return;
+        this._syncCorners();
         const p = this._taskbar.value;
         const r = this._rectAt(p);
         if (!r)
@@ -395,7 +428,7 @@ class Dockster extends St.BoxLayout {
         else
             this.set_size(-1, -1); // its own size
         this._backdrop?.setRect(r);
-        const radius = DOCK_RADIUS * (1 - p);
+        const radius = this._radius * (1 - p);
         if (radius !== this._cornerRadius) {
             this._cornerRadius = radius;
             this._syncLook();
@@ -512,11 +545,10 @@ class Dockster extends St.BoxLayout {
             }
             return icon;
         };
-        this._separator ??= new St.Widget({style_class: 'dockster-separator'});
-        this._folderSeparator ??= new St.Widget({style_class: 'dockster-separator'});
+        const separators = this.settings.get_boolean('separators');
         const showAppsFirst = this.settings.get_boolean('show-apps-first');
-        const children = [this._spacers[0], ...(showAppsFirst ? [this._showApps] : []), ...favorites.map(iconFor), ...(running.length ? [this._separator] : []),
-            ...running.map(iconFor), ...(folders.length ? [this._folderSeparator] : []), ...folders.map(folderIcon),
+        const children = [this._spacers[0], ...(showAppsFirst ? [this._showApps] : []), ...favorites.map(iconFor), ...(separators && running.length ? [this._separator] : []),
+            ...running.map(iconFor), ...(separators && folders.length ? [this._folderSeparator] : []), ...folders.map(folderIcon),
             ...(showAppsFirst ? [] : [this._showApps]), this._spacers[1]];
         // Only touch the actor tree when the order changed (removing an icon would close its open menu).
         const current = this.get_children();
@@ -697,12 +729,12 @@ class Dockster extends St.BoxLayout {
         this._backdrop?.disconnectObject(this);
         this._backdrop?.destroy();
         this._backdrop = null;
+        // Each with its menu; and the separators, which may not be on the dock.
+        for (const child of [...this._icons.values(), ...this._folderIcons.values(), this._showApps, this._separator,
+            this._folderSeparator])
+            child.destroy();
         this._icons.clear();
         this._folderIcons.clear();
-        if (this._folderSeparator && !this._folderSeparator.get_parent())
-            this._folderSeparator.destroy();
-        if (this._separator && !this._separator.get_parent())
-            this._separator.destroy();
         super.destroy();
     }
 });

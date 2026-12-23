@@ -18,6 +18,14 @@ const MINIMIZE_EFFECTS = [
     ['shatter', 'Shatter', 'the window breaks into pieces that fly into its icon.'],
     ['gnome', 'GNOME', 'the plain animation your computer comes with. The two settings below don’t change it.'],
 ];
+const SEPARATORS = [
+    ['line', 'Thin line', 'one fine line.'],
+    ['faded', 'Faded line', 'a line that fades away at both ends.'],
+    ['double', 'Double line', 'two fine lines side by side.'],
+    ['bar', 'Short bar', 'a short, thick bar with round ends.'],
+    ['dots', 'Dots', 'three small dots.'],
+];
+const MAX_MENU_APPS = 5; // as in menu.js
 const POSITIONS = [
     ['bottom', 'Bottom', 'along the bottom of the screen.'],
     ['left', 'Left', 'down the left side of the screen.'],
@@ -95,6 +103,14 @@ function appearanceGroup(settings) {
     settings.bind('transparent', level, 'sensitive', Gio.SettingsBindFlags.GET);
     group.add(level);
     group.add(switchRow(settings, 'blur-my-shell', 'Blur my Shell', blurSubtitle()));
+    group.add(sliderRow(settings, 'corner-roundness', 'Rounded corners',
+        'How round the dock’s corners are. 0% is square; at 100% the ends are half circles.',
+        {lower: 0, upper: 100, step: 5, marks: [50]}));
+    group.add(switchRow(settings, 'separators', 'Separators',
+        'Small dividers on the dock that keep your pinned apps, other open apps and folders apart.'));
+    const style = comboRow(settings, 'separator-style', 'Separator style', 'What those dividers look like.', SEPARATORS);
+    settings.bind('separators', style, 'sensitive', Gio.SettingsBindFlags.GET);
+    group.add(style);
     group.add(switchRow(settings, 'icon-zoom', 'Zoom icons', 'Icons get bigger as you move the mouse pointer over them, like under a magnifying glass.'));
     const zoom = sliderRow(settings, 'icon-zoom-size', 'Zoom size',
         'How big an icon gets when you point at it. 200% is twice its normal size.', {lower: 110, upper: 250, step: 10});
@@ -128,7 +144,7 @@ function effectsGroup(settings) {
 function showAppsGroup(settings, window) {
     const key = 'show-apps-image';
     const group = new Adw.PreferencesGroup({title: 'Show Apps button',
-        description: 'The button on the dock that shows all your apps.'});
+        description: 'The button on the dock that shows all your apps. Right-click it to lock, restart or shut down your PC.'});
     group.add(switchRow(settings, 'show-apps-first', 'On the left',
         'Puts the button first on the dock instead of last. If the dock is on a side of the screen, that’s at the top.'));
 
@@ -179,11 +195,12 @@ function showAppsGroup(settings, window) {
 
 const isMonitor = app => (app.get_categories?.() ?? '').split(';').includes('Monitor');
 
-/** A searchable list of every app; calls back with the one picked. Apps for watching the system come first. */
-function chooseApp(window, current, picked) {
+/** A searchable list of every app; calls back with the one picked. Apps for watching the system come first when that is
+ * what is being chosen (current is given). */
+function chooseApp(window, title, current, picked) {
     const apps = Gio.AppInfo.get_all().filter(a => a.should_show() && a.get_id());
-    apps.sort((a, b) => (isMonitor(b) - isMonitor(a)) || a.get_display_name().localeCompare(b.get_display_name()));
-    const dialog = new Adw.Dialog({title: 'Resource Manager', content_width: 420, content_height: 560});
+    apps.sort((a, b) => (current ? isMonitor(b) - isMonitor(a) : 0) || a.get_display_name().localeCompare(b.get_display_name()));
+    const dialog = new Adw.Dialog({title, content_width: 420, content_height: 560});
     const search = new Gtk.SearchEntry({placeholder_text: 'Search apps', hexpand: true});
     const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'],
         valign: Gtk.Align.START, margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 12});
@@ -224,7 +241,7 @@ function resourceManagerRow(settings, window) {
     reset.connect('clicked', () => settings.reset(key));
     const change = new Gtk.Button({label: 'Change…', valign: Gtk.Align.CENTER});
     change.connect('clicked', () =>
-        chooseApp(window, settings.get_string(key), app => settings.set_string(key, app.get_id())));
+        chooseApp(window, 'Resource Manager', settings.get_string(key), app => settings.set_string(key, app.get_id())));
     row.add_suffix(reset);
     row.add_suffix(change);
     row.activatable_widget = change;
@@ -241,6 +258,52 @@ function resourceManagerRow(settings, window) {
     const id = settings.connect(`changed::${key}`, sync);
     window.connect('close-request', () => settings.disconnect(id));
     return row;
+}
+
+/** The dock's menu: its resource manager, and up to five apps of the user's own. */
+function menuGroup(settings, window) {
+    const key = 'menu-apps';
+    const group = new Adw.PreferencesGroup({title: 'Dock menu',
+        description: 'The menu you get by right-clicking an empty part of the dock.'});
+    group.add(resourceManagerRow(settings, window));
+    const own = new Adw.ActionRow({title: 'Your own apps'});
+    const add = new Gtk.Button({label: 'Add App…', valign: Gtk.Align.CENTER});
+    add.connect('clicked', () => chooseApp(window, 'Add an App to the Menu', null, app => {
+        const ids = settings.get_strv(key);
+        if (!ids.includes(app.get_id()) && ids.length < MAX_MENU_APPS)
+            settings.set_strv(key, [...ids, app.get_id()]);
+    }));
+    own.add_suffix(add);
+    own.activatable_widget = add;
+    group.add(own);
+
+    let rows = [];
+    const sync = () => {
+        rows.forEach(row => group.remove(row));
+        const ids = settings.get_strv(key);
+        const apps = Gio.AppInfo.get_all();
+        rows = ids.map(id => {
+            const app = apps.find(a => a.get_id() === id);
+            const row = new Adw.ActionRow({title: GLib.markup_escape_text(app?.get_display_name() ?? id, -1),
+                subtitle: app ? 'In the dock’s menu' : 'Not installed any more, so the menu leaves it out'});
+            row.add_prefix(new Gtk.Image({gicon: app?.get_icon() ?? Gio.ThemedIcon.new('application-x-executable'),
+                pixel_size: 32}));
+            const remove = new Gtk.Button({icon_name: 'user-trash-symbolic', valign: Gtk.Align.CENTER,
+                tooltip_text: 'Remove from the menu', css_classes: ['flat']});
+            remove.connect('clicked', () => settings.set_strv(key, settings.get_strv(key).filter(i => i !== id)));
+            row.add_suffix(remove);
+            group.add(row);
+            return row;
+        });
+        const full = ids.length >= MAX_MENU_APPS;
+        add.sensitive = !full;
+        own.subtitle = 'Add up to five apps you’d like to open from this menu.' +
+            (full ? '\nThat’s all five. Remove one to add another.' : ids.length ? `\nNow: ${ids.length} of 5` : '');
+    };
+    sync();
+    const id = settings.connect(`changed::${key}`, sync);
+    window.connect('close-request', () => settings.disconnect(id));
+    return group;
 }
 
 /** Folders: those pinned, each with a remove button; Add Folder… (any folder); items shown before scrolling. */
@@ -313,13 +376,13 @@ export default class DockPreferences extends ExtensionPreferences {
         look.add(comboRow(settings, 'position', 'Position', 'Which edge of the screen the dock is on.', POSITIONS));
         look.add(comboRow(settings, 'hide-mode', 'Auto-hide',
             'Whether the dock slides out of sight to leave more room for your windows.', HIDE_MODES));
-        const size = new Adw.SpinRow({
+        const iconSize = new Adw.SpinRow({
             title: 'Icon size',
             subtitle: 'How big the icons are. A higher number makes the icons, and the dock, bigger.',
             adjustment: new Gtk.Adjustment({lower: 24, upper: 96, step_increment: 4}),
         });
-        settings.bind('icon-size', size, 'value', Gio.SettingsBindFlags.DEFAULT);
-        look.add(size);
+        settings.bind('icon-size', iconSize, 'value', Gio.SettingsBindFlags.DEFAULT);
+        look.add(iconSize);
         look.add(switchRow(settings, 'floating', 'Float above the edge',
             'Leaves a small gap between the dock and the edge of the screen. Off: the dock touches the edge.'));
         look.add(switchRow(settings, 'stretch', 'Stretch when a window is maximised',
@@ -338,8 +401,15 @@ export default class DockPreferences extends ExtensionPreferences {
             'Click the icon of the app you’re using to put its windows away. Click it again to bring them back.'));
         behaviour.add(switchRow(settings, 'show-previews', 'Window previews on hover',
             'Rest the mouse pointer on an open app to see small pictures of its windows. Click one to go to it.'));
+        const size = sliderRow(settings, 'preview-size', 'Preview size',
+            'How big those pictures are. 200% is twice the normal size. If they don’t all fit, they shrink.',
+            {lower: 50, upper: 250, step: 10, marks: [100]});
+        settings.bind('show-previews', size, 'sensitive', Gio.SettingsBindFlags.GET);
+        behaviour.add(size);
         behaviour.add(switchRow(settings, 'preview-focused-app', 'Previews for the focused app too',
             'Also show those pictures for the app you’re using right now. Off: only for your other open apps.'));
+        behaviour.add(switchRow(settings, 'show-labels', 'Names on hover',
+            'Shows the name of an app, folder or button when you point at it. Off: no name appears.'));
         behaviour.add(sliderRow(settings, 'hover-delay', 'Hover delay',
             'How long to rest the pointer on an icon before its previews or name appear.',
             {lower: 0, upper: 2000, step: 50, format: ms => `${(ms / 1000).toFixed(2)} s`}));
@@ -347,10 +417,7 @@ export default class DockPreferences extends ExtensionPreferences {
 
         page.add(foldersGroup(settings, window));
 
-        const menu = new Adw.PreferencesGroup({title: 'Dock menu',
-            description: 'The menu you get by right-clicking an empty part of the dock.'});
-        menu.add(resourceManagerRow(settings, window));
-        page.add(menu);
+        page.add(menuGroup(settings, window));
 
         window.add(page);
     }

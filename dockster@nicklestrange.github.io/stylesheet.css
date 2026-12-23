@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Flat. Its gap to the screen edge is set in dock.js (none as a taskbar). Its background is an actor under it, with its
+/* Flat. Its padding and the items' corners are also in dock.js, which adds padding at its ends for rounder corners.
+ * Its gap to the screen edge is set in dock.js (none as a taskbar). Its background is an actor under it, with its
  * colour, transparency and corner radius set in backdrop.js. */
 .dockster {
   padding: 6px;
@@ -13,8 +14,9 @@
 .dockster-item:active, .dockster-item:checked { background-color: rgba(255, 255, 255, 0.2); }
 /* With the icon zoom on, the size shows what the pointer is on; a highlight would grow out of the dock. */
 .dockster-zooms .dockster-item:hover, .dockster-zooms .dockster-item:active { background-color: transparent; }
-.dockster-separator { background-color: rgba(255, 255, 255, 0.18); width: 1px; margin: 6px 3px; }
-.dockster-vertical .dockster-separator { height: 1px; width: auto; margin: 3px 6px; }
+/* How thick it is depends on its style (separator.js). */
+.dockster-separator { margin: 6px 3px; }
+.dockster-vertical .dockster-separator { margin: 3px 6px; }
 .dockster-dots { spacing: 3px; height: 5px; margin-top: 3px; }
 /* Dots: coloured inline from the app's icon (iconColour.js); this white is only the fallback. */
 .dockster-dot { width: 5px; height: 5px; border-radius: 3px; background-color: #ffffff; }

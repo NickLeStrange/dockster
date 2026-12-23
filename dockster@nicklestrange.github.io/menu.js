@@ -17,6 +17,7 @@ import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
 import {commonFolders} from './folders.js';
 import * as Uninstall from './uninstall.js';
@@ -53,7 +54,7 @@ export class AppMenu extends PopupMenu.PopupMenu {
                 console.warn(`dockster: menu provider ${provider.id}: ${e.message}`);
                 continue;
             }
-            if (section.isEmpty()) {
+            if (!section.numMenuItems) { // (not isEmpty(): Uninstall is hidden at first)
                 section.destroy();
                 continue;
             }
@@ -186,7 +187,7 @@ export function openAppProperties(id) {
 }
 
 /**
- * Uninstall, for the apps uninstall.js can remove; for the others the item says why not.
+ * Uninstall, only for the apps uninstall.js can remove: it shows once that is known.
  */
 function uninstallProvider(ctx) {
     const {app} = ctx;
@@ -194,25 +195,17 @@ function uninstallProvider(ctx) {
     if (app.is_window_backed() || !appInfo?.get_filename())
         return;
     const item = new PopupMenu.PopupMenuItem('Uninstall…');
-    item.setSensitive(false);
+    item.visible = false;
     let gone = false;
     item.connect('destroy', () => (gone = true));
     ctx.addItem(item);
     const args = [app.get_id(), appInfo.get_filename()];
     Uninstall.check(...args).then(result => {
-        if (gone)
+        if (gone || !result.removable)
             return;
-        if (result.removable) {
-            item.setSensitive(true);
-            item.connect('activate', () => confirmUninstall(app, args, result));
-        } else {
-            item.label.text = result.reason ? `Can't uninstall: ${result.reason}` : "Can't uninstall";
-        }
-    }).catch(e => {
-        if (!gone)
-            item.label.text = "Can't uninstall";
-        console.warn(`dockster: uninstall check: ${e.message}`);
-    });
+        item.visible = true;
+        item.connect('activate', () => confirmUninstall(app, args, result));
+    }).catch(e => console.warn(`dockster: uninstall check: ${e.message}`));
 }
 
 function confirmUninstall(app, args, info) {
@@ -256,6 +249,7 @@ function quitProvider(ctx) {
 
 // ---- The dock's own menu: right-click an empty part of the dock ----
 
+const MAX_MENU_APPS = 5; // the user's own (the settings window stops there too)
 const DEFAULT_RESOURCE_MANAGER = 'org.gnome.SystemMonitor.desktop';
 // Extension Manager if it is installed, else GNOME's own Extensions app.
 const EXTENSION_MANAGERS = ['com.mattjakeman.ExtensionManager.desktop', 'org.gnome.Shell.Extensions.desktop'];
@@ -270,7 +264,7 @@ export class DockMenu extends PopupMenu.PopupMenu {
         this.actor.hide();
     }
 
-    /** Resource manager, Extension Manager, Add Folder to Dock, then Show Apps. */
+    /** Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, then Show Apps. */
     rebuild() {
         this.removeAll();
         const apps = Shell.AppSystem.get_default();
@@ -279,6 +273,10 @@ export class DockMenu extends PopupMenu.PopupMenu {
         this._addApp(resources, 'Resource Manager');
         const extensions = EXTENSION_MANAGERS.map(id => apps.lookup_app(id)).find(Boolean);
         this._addApp(extensions, 'Extension Manager');
+        const own = this._dock.settings.get_strv('menu-apps').slice(0, MAX_MENU_APPS).map(id => apps.lookup_app(id)).filter(Boolean);
+        if (own.length)
+            this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        own.forEach(app => this._addApp(app));
         this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._addFolders();
         this.addAction('Show Apps', () => Main.overview.showApps());
@@ -321,6 +319,61 @@ export class DockMenu extends PopupMenu.PopupMenu {
         Main.layoutManager.setDummyCursorGeometry(x, y, 0, 0);
         this.rebuild();
         this.open();
+    }
+}
+
+// ---- Show Apps' menu ----
+
+/** Not SystemActions' own: that one is only there with several users, or with a hidden setting. */
+function logOut() {
+    Gio.DBus.session.call('org.gnome.SessionManager', '/org/gnome/SessionManager', 'org.gnome.SessionManager', 'Logout',
+        new GLib.Variant('(u)', [0]), null, Gio.DBusCallFlags.NONE, -1, null, (bus, result) => {
+            try {
+                bus.call_finish(result);
+            } catch (e) {
+                Main.notifyError('Could not log out', e.message);
+            }
+        });
+}
+
+/** Lock, log out, suspend, restart, shut down: those this PC and its administrator allow. GNOME asks before all but the
+ * first and third. */
+export class PowerMenu extends PopupMenu.PopupMenu {
+    constructor(button) {
+        super(button, 0.5, button.dock.side);
+        this.actor.add_style_class_name('app-menu');
+        Main.uiGroup.add_child(this.actor);
+        this.actor.hide();
+
+        this._system = SystemActions.getDefault();
+        this._lockdown = new Gio.Settings({schema_id: 'org.gnome.desktop.lockdown'});
+        const add = (label, allowed, callback) => {
+            const item = this.addAction(label, () => {
+                Main.overview.hide();
+                callback();
+            });
+            return () => (item.visible = allowed());
+        };
+        this._syncs = [
+            add('Lock', () => this._system.canLockScreen, () => this._system.activateLockScreen()),
+            add('Log Out…', () => !this._lockdown.get_boolean('disable-log-out'), logOut),
+        ];
+        this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._syncs.push(
+            add('Suspend', () => this._system.canSuspend, () => this._system.activateSuspend()),
+            add('Restart…', () => this._system.canRestart, () => this._system.activateRestart()),
+            add('Shut Down…', () => this._system.canPowerOff, () => this._system.activatePowerOff()));
+        this._system.connectObject('notify', () => this._sync(), this.actor); // until it is destroyed
+    }
+
+    _sync() {
+        this._syncs.forEach(sync => sync());
+    }
+
+    open(animate) {
+        this._system.forceUpdate(); // it may take a moment to answer
+        this._sync();
+        super.open(animate);
     }
 }
 

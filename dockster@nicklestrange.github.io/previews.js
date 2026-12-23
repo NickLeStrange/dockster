@@ -2,6 +2,8 @@
 //
 // Hover popups above dock icons: live window previews for running apps, or just the app's name.
 //
+// Names can be turned off (setting show-labels), and previews made larger or smaller (preview-size).
+//
 // Previews appear on hover (no click) when the app is running and not the focused app (setting
 // preview-focused-app also shows them for the focused one). Each preview is a live clone of the window: click it to
 // switch to that window, middle-click or the × to close it. The popup stays while the pointer is on the icon or on
@@ -17,8 +19,11 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
 
-const PREVIEW_W = 220;
+const PREVIEW_W = 220; // at 100 %
 const PREVIEW_H = 140;
+// What there is around a window's picture, px (stylesheet.css): its card's padding and the space to the next, then its title.
+const CARD = 20;
+const TITLE = 36;
 const MAX_PREVIEWS = 8;
 const GAP = 8;
 const LEAVE_DELAY_MS = 300;
@@ -43,15 +48,16 @@ export class PreviewController {
         return this._dock.settings;
     }
 
-    /** What the popup for this icon should show: 'previews', 'label' or nothing. */
+    /** What the popup for this icon should show: 'previews', 'label' or null, nothing. */
     kindFor(icon) {
+        const label = this.settings.get_boolean('show-labels') ? 'label' : null;
         if (!icon.app)
-            return 'label'; // Show Apps
+            return label; // Show Apps, a folder
         const windows = icon.windows;
         if (!windows.length || !this.settings.get_boolean('show-previews'))
-            return 'label';
+            return label;
         if (icon.isFocused && !this.settings.get_boolean('preview-focused-app'))
-            return 'label';
+            return label;
         return 'previews';
     }
 
@@ -100,8 +106,10 @@ export class PreviewController {
     }
 
     open(icon) {
-        this.close(false);
         const kind = this.kindFor(icon);
+        this.close(!kind);
+        if (!kind)
+            return null;
         this._icon = icon;
         this._popup = kind === 'previews' ? this._buildPreviews(icon) : this._buildLabel(icon);
         this._popup.connect('notify::hover', () => {
@@ -158,12 +166,24 @@ export class PreviewController {
             track_hover: true,
             orientation: this._dock.vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL,
         });
-        for (const window of icon.windows.slice(0, MAX_PREVIEWS))
-            box.add_child(this._buildPreview(window));
+        const windows = icon.windows.slice(0, MAX_PREVIEWS);
+        const size = this._previewSize(windows.length);
+        for (const window of windows)
+            box.add_child(this._buildPreview(window, size));
         return box;
     }
 
-    _buildPreview(window) {
+    /** [width, height] of each window's picture: the size set, or as large as lets them all fit on the screen. */
+    _previewSize(count) {
+        const m = this._dock.monitor;
+        const room = this._dock.vertical
+            ? ((m.height - Main.layoutManager.panelBox.height - 4 * GAP) / count - CARD - TITLE) / PREVIEW_H
+            : ((m.width - 4 * GAP) / count - CARD) / PREVIEW_W;
+        const scale = Math.min(this.settings.get_int('preview-size') / 100, room);
+        return [PREVIEW_W, PREVIEW_H].map(v => Math.floor(v * scale));
+    }
+
+    _buildPreview(window, [width, height]) {
         const card = new St.Button({
             style_class: 'dockster-preview',
             reactive: true,
@@ -182,7 +202,7 @@ export class PreviewController {
             y_align: Clutter.ActorAlign.CENTER,
         });
         title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-        title.set_width(PREVIEW_W - 30);
+        title.set_width(width - 30);
         const closeButton = new St.Button({
             style_class: 'dockster-preview-close',
             child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}),
@@ -198,14 +218,14 @@ export class PreviewController {
         header.add_child(closeButton);
 
         const frame = new St.Widget({
-            width: PREVIEW_W,
-            height: PREVIEW_H,
+            width,
+            height,
             layout_manager: new Clutter.BinLayout(),
         });
         const actor = window.get_compositor_private();
         if (actor) {
             const [w, h] = [Math.max(actor.width, 1), Math.max(actor.height, 1)];
-            const scale = Math.min(PREVIEW_W / w, PREVIEW_H / h, 1);
+            const scale = Math.min(width / w, height / h, 1);
             const clone = new Clutter.Clone({
                 source: actor,
                 width: Math.round(w * scale),

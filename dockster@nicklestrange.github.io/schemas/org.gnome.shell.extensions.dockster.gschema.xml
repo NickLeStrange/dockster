@@ -40,6 +40,20 @@
       <summary>Let the Blur my Shell extension blur behind the dock</summary>
       <description>Its own dock settings then decide the dock's look, as a dock and stretched.</description>
     </key>
+    <key name="corner-roundness" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How round the dock's corners are, in percent (0 = square, 100 = its ends are half circles)</summary>
+    </key>
+    <key name="separators" type="b">
+      <default>true</default>
+      <summary>Show separators between pinned apps, running apps and folders</summary>
+    </key>
+    <key name="separator-style" type="s">
+      <choices><choice value="line"/><choice value="faded"/><choice value="double"/><choice value="bar"/><choice value="dots"/></choices>
+      <default>'line'</default>
+      <summary>What the separators look like (separator.js)</summary>
+    </key>
     <key name="icon-zoom" type="b">
       <default>true</default>
       <summary>Icons grow under the pointer</summary>
@@ -62,6 +76,16 @@
       <default>true</default>
       <summary>Show window previews when hovering over a running app</summary>
     </key>
+    <key name="preview-size" type="i">
+      <range min="50" max="250"/>
+      <default>100</default>
+      <summary>Size of the window previews, in percent</summary>
+      <description>They are made smaller when they wouldn't all fit on the screen.</description>
+    </key>
+    <key name="show-labels" type="b">
+      <default>true</default>
+      <summary>Show an icon's name when hovering over it</summary>
+    </key>
     <key name="preview-focused-app" type="b">
       <default>false</default>
       <summary>Also show previews for the app that already has focus</summary>
@@ -79,6 +103,11 @@
       <default>'org.gnome.SystemMonitor.desktop'</default>
       <summary>Resource manager in the dock's menu</summary>
       <description>Desktop file id of the app that right-clicking an empty part of the dock offers for watching the system's resources.</description>
+    </key>
+    <key name="menu-apps" type="as">
+      <default>[]</default>
+      <summary>The user's own apps in the dock's menu</summary>
+      <description>Desktop file ids, in order, at most five.</description>
     </key>
     <key name="folders" type="as">
       <default>[]</default>

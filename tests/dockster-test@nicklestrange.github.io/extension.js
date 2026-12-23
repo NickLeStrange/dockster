@@ -12,6 +12,8 @@ import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
 const PART = GLib.getenv('DOCKSTER_TEST_PART') ?? 'dock';
@@ -503,7 +505,7 @@ export default class DocksterTest extends Extension {
                 .map(c => node.get_border_radius(c)).join();
             const gap = {left: dock.x - m.x, right: m.x + m.width - dock.x - dock.width,
                 bottom: m.y + m.height - dock.y - dock.height}[side];
-            const want = {left: '0,18,18,0', right: '18,0,0,18', bottom: '18,18,0,0'}[side];
+            const want = {left: '0,17,17,0', right: '17,0,0,17', bottom: '18,18,0,0'}[side]; // half its half thickness
             this._check(`not floating, the dock sits against the ${side} edge, its corners there square`,
                 Math.abs(gap) < 0.01 && round === want && !dock.isTaskbar, `gap ${gap}, corners ${round}`);
             await this._shot(`stuck-${side}`);
@@ -551,6 +553,192 @@ export default class DocksterTest extends Extension {
         s.set_string('hide-mode', 'intellihide');
         win.unminimize();
         await sleep(800);
+    }
+
+    // Corners from square to half circles, floating and not, at the bottom and on a side: what is at the ends keeps its
+    // padding all round. And the separators.
+    async _cornerAndSeparatorChecks(dock, win) {
+        const s = dock.settings;
+        win.minimize();
+        s.set_string('hide-mode', 'fixed');
+        s.set_strv('folders', [Gio.File.new_for_path('/tmp').get_uri()]);
+        // The least room between the dock's outline and the box (corners 12 px round) of its first and last item.
+        const room = () => {
+            const [R, W, H] = [dock._cornerRadius, dock.width, dock.height];
+            const items = dock.get_children().filter(c => c.visible && c.style_class === 'dockster-item');
+            const boxes = [items[0], items.at(-1)].map(i => i.get_allocation_box());
+            let least = Infinity;
+            for (const b of boxes) {
+                for (const [cx, sx] of [[b.x1 + 12, -1], [b.x2 - 12, 1]]) {
+                    for (const [cy, sy] of [[b.y1 + 12, -1], [b.y2 - 12, 1]]) {
+                        for (let a = 0; a <= 90; a += 5) { // round this corner of the box
+                            const x = cx + sx * 12 * Math.cos(a * Math.PI / 180), y = cy + sy * 12 * Math.sin(a * Math.PI / 180);
+                            const [dx, dy] = [Math.min(x, W - x), Math.min(y, H - y)];
+                            least = Math.min(least, dx < R && dy < R ? R - Math.hypot(R - dx, R - dy) : Math.min(dx, dy));
+                        }
+                    }
+                }
+            }
+            return least;
+        };
+        const wrong = [], radii = [];
+        for (const [position, floating] of [['bottom', true], ['bottom', false], ['left', true], ['right', false]]) {
+            s.set_string('position', position);
+            s.set_boolean('floating', floating);
+            for (const round of [0, 25, 50, 75, 100]) {
+                s.set_int('corner-roundness', round);
+                await sleep(350);
+                const half = (dock.vertical ? dock.width : dock.height) / 2;
+                const node = dock.backdrop.bgActor.get_theme_node();
+                const drawn = Math.max(...[0, 1, 2, 3].map(c => node.get_border_radius(c)));
+                radii.push(drawn);
+                const least = room();
+                if (Math.abs(drawn - half * round / 100) > 1.01 || Math.abs(least - 6) > 0.6)
+                    wrong.push(`${position}, floating ${floating}, ${round}%: radius ${drawn} of ${half}, room ${least.toFixed(1)}`);
+                if (round % 50 === 0)
+                    await this._shot(`corners-${position}-${floating ? 'floating' : 'edge'}-${round}`);
+            }
+        }
+        this._check('corners from square to half circles, the padding round the icons always the same', !wrong.length,
+            `${wrong.join('; ')} (radii ${radii})`);
+        s.reset('corner-roundness');
+        s.reset('floating');
+
+        const separators = () => dock.get_children().filter(c => c.visible && c.style_class === 'dockster-separator');
+        const looks = new Set();
+        for (const position of ['bottom', 'left']) {
+            s.set_string('position', position);
+            for (const style of ['line', 'faded', 'double', 'bar', 'dots']) {
+                s.set_string('separator-style', style);
+                await sleep(300);
+                const one = separators()[0];
+                looks.add(`${style} ${position === 'bottom' ? one?.width : one?.height}`);
+                await this._shot(`separator-${position}-${style}`);
+            }
+        }
+        s.reset('position');
+        s.reset('separator-style');
+        await sleep(300);
+        const [before, wide] = [separators().length, dock.width];
+        s.set_boolean('separators', false);
+        await sleep(300);
+        this._check('separators in five styles, the same on a side, and none when switched off', looks.size === 5 && before > 0 &&
+            !separators().length && dock.width < wide, `${[...looks].join(', ')}; ${before} before, ${separators().length} off`);
+        s.reset('separators');
+        s.reset('folders');
+        s.set_string('hide-mode', 'intellihide');
+        win.unminimize();
+        await sleep(800);
+    }
+
+    // Names switched off, previews larger and smaller.
+    async _hoverChecks(dock, win) {
+        const s = dock.settings;
+        const icon = dock.iconFor(Shell.WindowTracker.get_default().get_window_app(win)?.get_id());
+        s.set_boolean('preview-focused-app', true);
+        const named = dock.previews.open(dock._showApps);
+        s.set_boolean('show-labels', false);
+        const unnamed = dock.previews.open(dock._showApps);
+        this._check('names on hover can be switched off, previews staying', named === 'label' && unnamed === null &&
+            !dock.previews.isOpen && dock.previews.open(icon) === 'previews', `${named}, ${unnamed}`);
+        s.reset('show-labels');
+        const widths = [];
+        for (const size of [50, 100, 250]) {
+            s.set_int('preview-size', size);
+            dock.previews.open(icon);
+            await sleep(400);
+            const popup = dock.previews.popup;
+            widths.push(popup.width);
+            const m = m0();
+            if (popup.x < m.x || popup.y < m.y || popup.x + popup.width > m.x + m.width || popup.y + popup.height > dock.y)
+                widths.push('off the screen');
+            await this._shot(`preview-${size}`);
+        }
+        this._check('previews from half to two and a half times the size', widths.length === 3 && widths[1] - widths[0] === 110 &&
+            widths[2] - widths[1] === 330, widths.join());
+        // Eight of them at the largest still fit.
+        const many = [];
+        for (const position of ['bottom', 'left']) {
+            s.set_string('position', position);
+            const [w, h] = dock.previews._previewSize(8);
+            const m = m0();
+            many.push(position === 'bottom' ? 8 * (w + 20) <= m.width : 8 * (h + 56) <= m.height, w > 0 && h > 0);
+        }
+        this._check('many previews shrink to fit on the screen', many.every(Boolean), many.join());
+        for (const key of ['position', 'preview-size', 'preview-focused-app'])
+            s.reset(key);
+        dock.previews.close();
+        await sleep(500);
+    }
+
+    // The user's own apps in the dock's menu, Show Apps' menu, and Uninstall only where it works.
+    async _menuChecks(dock, win) {
+        const s = dock.settings;
+        const m = m0();
+        const items = menu => menu._getMenuItems().flatMap(i => i instanceof PopupMenu.PopupMenuSection ? items(i) : [i]);
+        const labels = menu => items(menu).filter(i => i.visible && i.label?.text).map(i => i.label.text);
+        const apps = Shell.AppSystem.get_default().get_installed().filter(a => a.should_show()).slice(0, 7);
+        s.set_strv('menu-apps', ['gone.desktop', ...apps.map(a => a.get_id())]);
+        dock.dockMenu.openAt(m.x + 10, m.y + m.height - 10);
+        await sleep(300);
+        const listed = labels(dock.dockMenu);
+        await this._shot('dock-menu');
+        dock.dockMenu.close();
+        const want = apps.slice(0, 4).map(a => a.get_name()); // five, one of them gone
+        this._check('the dock menu has the apps added, five at most, without those gone',
+            JSON.stringify(listed.slice(2, -2)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
+        s.reset('menu-apps');
+
+        // What GNOME would do is caught: nothing really locks or shuts down.
+        const system = SystemActions.getDefault();
+        const done = [];
+        const fake = {canLockScreen: true, canSuspend: true, canRestart: true, canPowerOff: true};
+        for (const [key, value] of Object.entries(fake))
+            Object.defineProperty(system, key, {configurable: true, get: () => value});
+        const actions = ['activateLockScreen', 'activateSuspend', 'activateRestart', 'activatePowerOff'];
+        for (const name of actions)
+            system[name] = () => done.push(name);
+        dock._showApps.emit('clicked', Clutter.BUTTON_SECONDARY);
+        await sleep(400);
+        const menu = dock._showApps._menu;
+        const power = menu ? labels(menu) : [];
+        await this._shot('power-menu');
+        for (const label of ['Lock', 'Suspend', 'Restart…', 'Shut Down…'])
+            menu?._getMenuItems().find(i => i.label?.text === label)?.activate(Clutter.get_current_event());
+        this._check('right-clicking Show Apps offers lock, log out, suspend, restart and shut down, each doing its own',
+            power.join() === 'Lock,Log Out…,Suspend,Restart…,Shut Down…' && done.join() === actions.join(), `${power}; ${done}`);
+        fake.canSuspend = false;
+        Object.defineProperty(system, 'canSuspend', {configurable: true, get: () => false});
+        menu?.open();
+        this._check('what the PC can\'t do isn\'t offered', menu && !labels(menu).includes('Suspend'), menu ? labels(menu).join() : '');
+        menu?.close();
+        for (const key of [...Object.keys(fake), ...actions])
+            delete system[key];
+        await sleep(500);
+
+        // Uninstall: a system app's menu doesn't have it, a Flatpak's does.
+        const icon = dock.icons.find(i => i.app.get_app_info()?.get_filename());
+        const menuOf = async path => {
+            const [real, info] = [icon.app, icon.app.get_app_info()];
+            if (path) {
+                const own = Gio.DesktopAppInfo.new_from_filename(path);
+                icon.app = {get_app_info: () => own, get_id: () => GLib.path_get_basename(path), get_name: () => 'Test Flatpak',
+                    is_window_backed: () => false, can_open_new_window: () => false, get_windows: () => []};
+            }
+            const opened = icon.openMenu();
+            await sleep(1000);
+            const found = labels(opened);
+            opened.close();
+            icon.app = real;
+            return info ? found : [];
+        };
+        const system_ = await menuOf(null);
+        const flatpak = `${GLib.get_home_dir()}/.local/share/flatpak/exports/share/applications/org.example.App.desktop`;
+        GLib.mkdir_with_parents(GLib.path_get_dirname(flatpak), 0o755);
+        GLib.file_set_contents(flatpak, '[Desktop Entry]\nType=Application\nName=X\nExec=true\nX-Flatpak=org.example.App\n');
+        const removable = await menuOf(flatpak);
+        this._check('Uninstall is in the menu only of apps that can be uninstalled', system_.length > 1 &&
+            !system_.some(l => /ninstall/.test(l)) && removable.includes('Uninstall…'), `${system_}; ${removable}`);
     }
 
     // The real Blur my Shell, where it is there to test with (shell.sh copies it in), as a dock and stretched.
@@ -902,6 +1090,9 @@ export default class DocksterTest extends Extension {
             icons.length > 0 && !Object.hasOwn(dash, '_adjustIconSize'),
             `hidden before ${hidden}, visible ${dash.visible}, ${dash.height} high, ${icons.length} icons`);
         const left = Main.uiGroup.get_children().map(c => c.name ?? '').filter(n => /dockster|Dhruva/.test(n));
+        const menus = Main.uiGroup.get_children().filter(c => c.has_style_class_name?.('app-menu')).length;
+        if (menus)
+            left.push(`${menus} menus`);
         this._check('and leaves nothing of its own on the screen', !left.length, left.join());
         await this._shot('off');
         Main.overview.hide();
@@ -943,6 +1134,9 @@ export default class DocksterTest extends Extension {
             await this._folderChecks(dock, win);
             await this._shot('dock');
             await this._lookChecks(dock, win);
+            await this._cornerAndSeparatorChecks(dock, win);
+            await this._hoverChecks(dock, win);
+            await this._menuChecks(dock, win);
             await this._blurMyShellChecks(dock, win);
             await this._offChecks();
         }
@@ -995,7 +1189,8 @@ export default class DocksterTest extends Extension {
                 const [gx, gy] = g.get_transformed_position();
                 const name = `scale-${Math.round(scale * 100)}${stuck ? `-${stuck}` : ''}`;
                 await this._shot(name);
-                this._data.shots.push({name, scale, stuck, x: gx, y: gy, width: g.width, height: g.height, radius: 18});
+                this._data.shots.push({name, scale, stuck, x: gx, y: gy, width: g.width, height: g.height,
+                    radius: dock._cornerRadius});
             }
             dock.settings.reset('floating');
             dock.settings.reset('position');
