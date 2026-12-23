@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Files dragged from another app (Files, the desktop) onto a folder on the dock: moved or copied there.
+// Files dragged from another app (Files, the desktop) onto a folder on the dock: moved or copied there. Or onto the
+// trash (widgets.js).
 //
 // The apps' own drags never reach the shell's actors as events. GNOME says that one is on and where the pointer is
 // (Meta.Dnd), and what is dragged can be read like the clipboard. The drag ends for its app as if it was dropped
@@ -49,22 +50,35 @@ export function comingInto(folder, files) {
     return files.filter(f => !f.get_parent()?.equal(folder) && !f.equal(folder) && !folder.has_prefix(f));
 }
 
+function askFiles(method, args, failure) {
+    Gio.DBus.session.call('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2', 'org.gnome.Nautilus.FileOperations2',
+        method, args, null, Gio.DBusCallFlags.NONE, GLib.MAXINT32, null, (bus, res) => {
+            try {
+                bus.call_finish(res);
+            } catch (e) {
+                const missing = e.matches?.(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN);
+                Main.notifyError(failure, missing ? 'This needs GNOME’s Files app, which isn’t installed.' : e.message);
+            }
+        });
+}
+
+const platformData = () => ({timestamp: new GLib.Variant('u', global.get_current_time())});
+
 /** Asking Files, as its own object so the tests can watch it. */
 export const mover = {
+    trash(files) {
+        askFiles('TrashURIs', new GLib.Variant('(asa{sv})', [files.map(f => f.get_uri()), platformData()]), 'Couldn’t move to the trash');
+    },
+
+    /** Files asks whether to, first. */
+    emptyTrash() {
+        askFiles('EmptyTrash', new GLib.Variant('(ba{sv})', [true, platformData()]), 'Couldn’t empty the trash');
+    },
+
     run(action, files, folder) {
         const method = action === 'move' ? 'MoveURIs' : 'CopyURIs';
-        const args = new GLib.Variant('(assa{sv})', [files.map(f => f.get_uri()), folder.get_uri(),
-            {timestamp: new GLib.Variant('u', global.get_current_time())}]);
-        Gio.DBus.session.call('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2', 'org.gnome.Nautilus.FileOperations2',
-            method, args, null, Gio.DBusCallFlags.NONE, GLib.MAXINT32, null, (bus, res) => {
-                try {
-                    bus.call_finish(res);
-                } catch (e) {
-                    const missing = e.matches?.(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN);
-                    Main.notifyError(`Couldn’t ${action} to ${folder.get_basename()}`,
-                        missing ? 'This needs GNOME’s Files app, which isn’t installed.' : e.message);
-                }
-            });
+        const args = new GLib.Variant('(assa{sv})', [files.map(f => f.get_uri()), folder.get_uri(), platformData()]);
+        askFiles(method, args, `Couldn’t ${action} to ${folder.get_basename()}`);
     },
 };
 
@@ -101,7 +115,7 @@ export class FileDrops {
 
     _begin() {
         this._files = this._reading = null;
-        if (!this._dock.folderIcons.length || !global.display.get_selection().get_mimetypes(SELECTION_DND).includes(TYPE))
+        if (!this._dock.dropTargets.length || !global.display.get_selection().get_mimetypes(SELECTION_DND).includes(TYPE))
             return;
         this._cancellable = new Gio.Cancellable();
         const reading = this._reading = readFiles(this._cancellable).catch(e => {
@@ -131,7 +145,7 @@ export class FileDrops {
                 dock.previews.close();
             dock.autohide.queueCheck();
         }
-        this._setIcon(over ? dock.folderIcons.find(inside) ?? null : null);
+        this._setIcon(over ? dock.dropTargets.find(inside) ?? null : null);
     }
 
     /** A drag doesn't push against the edge of the screen as the pointer otherwise does. */
@@ -161,13 +175,15 @@ export class FileDrops {
 
     /** What letting go over the icon does, in words, and whether it does anything. */
     _describe(icon) {
-        const name = `“${icon.labelText}”`;
+        const name = icon.isTrash ? 'the trash' : `“${icon.labelText}”`;
         if (icon.missing)
             return [`${name}`, false];
         const files = this._files && comingInto(icon.file, this._files);
         if (files && !files.length)
             return [this._files.length ? `Already in ${name}` : 'Only files and folders can go here', false];
         const what = !files ? 'files' : files.length > 1 ? `${files.length} items` : `“${files[0].get_basename()}”`;
+        if (icon.isTrash)
+            return [`Move ${what} to ${name}`, true];
         const verb = {move: 'Move', copy: 'Copy', ask: 'Move or copy'}[this._action()];
         return [`${verb} ${what} to ${name}`, true];
     }
@@ -209,7 +225,9 @@ export class FileDrops {
         const files = comingInto(icon.file, await reading);
         if (!files.length || cancellable.is_cancelled() || icon._destroyed)
             return;
-        if (action === 'ask')
+        if (icon.isTrash)
+            mover.trash(files);
+        else if (action === 'ask')
             this._ask(icon, files);
         else
             this._run(action, files, icon.file);

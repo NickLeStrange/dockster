@@ -97,7 +97,7 @@ export class IconZoom {
 
     _frame() {
         // A menu or a folder's stack points at its icon: stay as we are until it closes.
-        if (this._dock.menuManager.activeMenu) {
+        if (this._dock.menuOpen) {
             this._timeline.stop();
             return;
         }
@@ -135,10 +135,7 @@ export class IconZoom {
         const amount = Math.max(0, (this.factor - 1) * this._strength);
         const along = box => vertical ? [box.y1, box.y2] : [box.x1, box.x2];
         const items = dock.zoomItems;
-        const first = items.find(i => i.setZoom);
-        if (!first)
-            return;
-        const [a, b] = along(first.get_allocation_box());
+        const [a, b] = along(dock.showApps.get_allocation_box()); // (widgets can be wider than an icon)
         const reach = REACH * (b - a);
         for (const item of items) {
             const [start, end] = along(item.get_allocation_box());

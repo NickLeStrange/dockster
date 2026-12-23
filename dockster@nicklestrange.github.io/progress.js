@@ -45,7 +45,7 @@ export function launcherState(props) {
 }
 
 /** How many files there are in these, folders with all that is in them, and their size in bytes. Missing ones count as none. */
-async function measure(files, cancellable) {
+export async function measure(files, cancellable) {
     const sum = {files: 0, bytes: 0};
     const add = info => {
         if (info.get_file_type() !== Gio.FileType.DIRECTORY) {

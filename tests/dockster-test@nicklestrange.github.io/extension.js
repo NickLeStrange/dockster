@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
-// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, clicks (many
-// of them),
-// or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, clicks
+// (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -861,6 +860,289 @@ export default class DocksterTest extends Extension {
         s.set_string('hide-mode', 'fixed');
         await move(800, 300);
         await sleep(600);
+    }
+
+    // The widgets (widgets.js), with a real mouse.
+    async _widgetChecks(dock, win) {
+        St.Settings.get().uninhibit_animations();
+        new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
+        const mutter = new Gio.Settings({schema_id: 'org.gnome.mutter'});
+        const wm = new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'});
+        mutter.set_boolean('dynamic-workspaces', false);
+        wm.set_int('num-workspaces', 4);
+        Main.overview.hide();
+        await waitFor(() => !Main.overview.visible, 4000);
+        const s = dock.settings;
+        s.set_string('hide-mode', 'fixed');
+        win.move_resize_frame(false, 480, 200, 640, 420);
+        await sleep(600);
+        const seat = global.stage.get_context().get_backend().get_default_seat();
+        const mouse = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const now = () => GLib.get_monotonic_time();
+        const move = async (x, y) => {
+            mouse.notify_absolute_motion(now(), x, y);
+            await sleep(120);
+        };
+        const middle = actor => {
+            const [x, y] = actor.get_transformed_position(), [w, h] = actor.get_transformed_size();
+            return [x + w / 2, y + h / 2];
+        };
+        const click = async (actor, button = Clutter.BUTTON_PRIMARY) => {
+            await move(...middle(actor));
+            mouse.notify_button(now(), button, Clutter.ButtonState.PRESSED);
+            await sleep(60);
+            mouse.notify_button(now(), button, Clutter.ButtonState.RELEASED);
+            await sleep(450);
+        };
+        const scroll = async (actor, direction) => {
+            await move(...middle(actor));
+            mouse.notify_discrete_scroll(now(), Clutter.ScrollDirection[direction], Clutter.ScrollSource.WHEEL);
+            await sleep(450);
+        };
+        await move(800, 100);
+        s.set_boolean('icon-zoom', false); // the icons would move away from where the mouse is sent
+        const KEYS = ['show-workspaces', 'show-cpu', 'show-memory', 'show-disk', 'show-gpu', 'show-network', 'show-tray',
+            'show-digital-clock', 'show-analog-clock', 'show-calendar', 'show-trash'];
+        const of = key => dock.widgetFor(key);
+
+        this._check('all widgets are off at first', KEYS.every(k => !s.get_boolean(k)) && dock.widgets.length === 0 &&
+            !dock._widgetSeparator.get_parent());
+        KEYS.toReversed().forEach(k => s.set_boolean(k, true));
+        await sleep(3500); // two measurements
+        const order = dock.get_children().filter(c => c.key?.startsWith?.('show-')).map(c => c.key);
+        const wide = dock.widgets.map(w => Math.round(w.width / dock.showApps.width * 100) / 100);
+        await this._shot('widgets-all');
+        this._check('switched on, they are together before Show Apps', order.join() === KEYS.join() &&
+            dock.get_children().at(-2) === dock.showApps && dock._widgetSeparator.visible, `${order}; widths ${wide}`);
+        const heights = new Set(dock.widgets.map(w => w.height));
+        this._check('as high as an icon, and named', heights.size === 1 && [...heights][0] === dock.showApps.height &&
+            dock.widgets.every(w => w.labelText && w.accessible_name === w.labelText), dock.widgets.map(w => w.labelText).join(' | '));
+
+        // Meters.
+        const meters = dock.widgets.filter(w => w.kind);
+        const values = Object.fromEntries(meters.map(w => [w.kind, w.value.fraction]));
+        this._check('the meters measure', ['cpu', 'memory', 'disk', 'network'].every(k => values[k] >= 0 && values[k] <= 1) &&
+            values.memory > 0 && (values.gpu === null || values.gpu >= 0), JSON.stringify(values));
+        for (const look of ['bar', 'graph']) {
+            s.set_string('meter-look', look);
+            await sleep(200);
+            await this._shot(`widgets-meters-${look}`);
+        }
+        s.reset('meter-look');
+
+        // Calendar.
+        const calendar = of('show-calendar');
+        s.set_string('calendar-region', 'th-TH');
+        s.set_string('calendar-shows', 'day-month-year');
+        await sleep(200);
+        const thai = calendar.labelText;
+        this._check('the calendar in another region\'s way', thai.includes(`${new Date().getFullYear() + 543}`), thai);
+        s.set_string('calendar-region', 'en-GB');
+        dock.previews.open(calendar);
+        await sleep(400);
+        this._check('pointing at it says the full date', dock.previews.popup?.text === calendar.labelText &&
+            calendar.labelText.includes(`${new Date().getFullYear()}`), dock.previews.popup?.text);
+        dock.previews.close();
+        const usual = Gio.AppInfo.get_default_for_type('text/calendar', false);
+        s.set_string('calendar-app', 'not-there.desktop');
+        if (!usual) {
+            await click(calendar);
+            const opened = Main.panel.statusArea.dateMenu.menu.isOpen;
+            Main.panel.statusArea.dateMenu.menu.close(false);
+            this._check('without a calendar app, a click opens GNOME\'s own calendar', opened);
+        }
+        s.reset('calendar-app');
+
+        // Clocks.
+        const digital = of('show-digital-clock'), analog = of('show-analog-clock');
+        const times = {};
+        for (const format of ['24', '12', '12-ampm', 'system']) {
+            s.set_string('digital-clock-format', format);
+            times[format] = digital.time;
+        }
+        const hour = new Date().getHours();
+        this._check('the digital clock\'s formats', times['24'].hours === `${hour}`.padStart(2, '0') && !times['12'].half &&
+            times['12'].hours === `${hour % 12 || 12}` && times['12-ampm'].half === (hour < 12 ? 'AM' : 'PM') && times.system.hours,
+            JSON.stringify(times));
+        s.set_string('digital-clock-format', '12-ampm');
+        const widths = [];
+        for (const look of ['plain', 'card', 'stacked', 'flip', 'lcd']) {
+            s.set_string('digital-clock-look', look);
+            s.set_string('analog-clock-look', {plain: 'classic', card: 'numbers', stacked: 'minimal', flip: 'night', lcd: 'station'}[look]);
+            await sleep(250);
+            widths.push(digital.width > analog.width * 1.3);
+            await this._shot(`widgets-clock-${look}`);
+        }
+        this._check('five looks each; only the stacked one is as narrow as an icon', widths.join() === 'true,true,false,true,true', widths);
+        let draws = 0;
+        const draw = analog.draw;
+        analog.draw = (...args) => {
+            draws++;
+            draw.apply(analog, args);
+        };
+        await sleep(2300);
+        const still = draws;
+        s.set_boolean('analog-clock-seconds', true);
+        await sleep(3300);
+        this._check('a second hand moves every second; without one, nothing is drawn meanwhile', still <= 1 && draws - still >= 3, `${still}, then ${draws - still}`);
+        delete analog.draw;
+        for (const key of ['analog-clock-seconds', 'digital-clock-look', 'analog-clock-look', 'digital-clock-format', 'calendar-region', 'calendar-shows'])
+            s.reset(key);
+
+        // Workspaces.
+        const spaces = of('show-workspaces'), at = () => global.workspace_manager.get_active_workspace_index();
+        await waitFor(() => spaces._dots.get_n_children() === 4, 3000);
+        await sleep(300);
+        const dots = spaces._dots.get_children();
+        await click(dots[2]);
+        const third = at();
+        await sleep(300);
+        const long = dots.map(dot => Math.round(dot.width));
+        await this._shot('widgets-workspaces');
+        this._check('a dot for each workspace; a click on one goes there', dots.length === 4 && third === 2 && long[2] > long[0] * 2 &&
+            long[0] === long[3], `${dots.length} dots, at ${third}, ${long}`);
+        await scroll(spaces, 'UP');
+        const up = at();
+        await scroll(spaces, 'DOWN');
+        await scroll(spaces, 'DOWN');
+        this._check('and the wheel moves along', up === 1 && at() === 3, `${up}, ${at()}`);
+        global.workspace_manager.get_workspace_by_index(0).activate(global.get_current_time());
+        wm.set_int('num-workspaces', 2);
+        this._check('dots come and go with workspaces', await waitFor(() => spaces._dots.get_n_children() === 2, 3000));
+
+        // System tray.
+        const tray = of('show-tray'), quick = Main.panel.statusArea.quickSettings;
+        const own = [quick.menu.sourceActor, quick.menu._arrowAlignment, quick.menu._boxPointer._userArrowSide];
+        await click(tray);
+        const box = quick.menu._boxPointer, [mx, my] = box.get_transformed_position();
+        const [tx, ty] = middle(tray);
+        await sleep(300);
+        await this._shot('widgets-tray-open');
+        const above = my + box.height <= dock.y + 12 && mx < tx && mx + box.width > tx;
+        this._check('a click on the tray opens GNOME\'s system menu above it', quick.menu.isOpen && above && dock.busy,
+            `open ${quick.menu.isOpen}, menu ${Math.round(mx)},${Math.round(my)} ${box.width}x${box.height}, tray ${Math.round(tx)},${Math.round(ty)}`);
+        await click(tray);
+        await sleep(300);
+        this._check('another closes it, and the top bar has it back', !quick.menu.isOpen && !dock.menuOpen && own.join() ===
+            [quick.menu.sourceActor, quick.menu._arrowAlignment, box._userArrowSide].join(), `open ${quick.menu.isOpen}, ${dock.menuOpen}`);
+        await click(quick);
+        const top = quick.menu.isOpen && box.get_transformed_position()[1] < 80;
+        await sleep(200);
+        quick.menu.close(false);
+        this._check('where it opens as ever', top, `${box.get_transformed_position()}`);
+        // There is no sound here: a stand-in for the device.
+        const max = tray._control.get_vol_max_norm();
+        const sink = {volume: 0.5 * max, is_muted: true, pushed: 0, push_volume() {
+            this.pushed++;
+        }, change_is_muted(muted) {
+            this.is_muted = muted;
+        }, disconnectObject() {}};
+        tray._sink?.disconnectObject(tray);
+        tray._sink = sink;
+        await scroll(tray, 'UP');
+        const louder = [Math.round(sink.volume / max * 100), sink.is_muted, sink.pushed];
+        const label = tray.labelText;
+        await scroll(tray, 'DOWN');
+        await scroll(tray, 'DOWN');
+        await this._shot('widgets-volume');
+        const quieter = Math.round(sink.volume / max * 100);
+        sink.volume = 0.98 * max;
+        tray.changeVolume(0.05);
+        const full = Math.round(sink.volume / max * 100);
+        sink.volume = 0.02 * max;
+        tray.changeVolume(-0.05);
+        this._check('the wheel over the tray changes the volume', louder[0] > 50 && !louder[1] && louder[2] >= 1 && label.includes(`${louder[0]}%`) &&
+            quieter < louder[0] && full === 100 && sink.volume === 0 && sink.is_muted, `${louder}; ${quieter}; ${full}; ${label}`);
+        sink.volume = 0.6 * max;
+        sink.is_muted = false;
+        for (const look of ['row', 'pill', 'volume', 'gear']) {
+            s.set_string('tray-look', look);
+            await sleep(200);
+            await this._shot(`widgets-tray-${look}`);
+        }
+        s.reset('tray-look');
+        tray._sink = null;
+
+        // Trash.
+        const trash = of('show-trash'), home = GLib.get_home_dir();
+        const run = command => new Promise(r => Gio.Subprocess.new(['bash', '-c', command], 0).wait_async(null, r));
+        const empty = trash.state;
+        await this._shot('widgets-trash-empty');
+        await run(`cd "${home}" && echo hi > one.txt && gio trash one.txt`);
+        const some = await waitFor(() => trash.state === 'items' && trash.labelText.startsWith('Trash: 1 item, 3'), 6000);
+        await sleep(300);
+        await this._shot('widgets-trash-items');
+        s.set_int('trash-full-size', 1);
+        await run(`cd "${home}" && truncate -s 1100M big.bin && gio trash big.bin`);
+        const filled = await waitFor(() => trash.state === 'full', 6000);
+        await sleep(300);
+        await this._shot('widgets-trash-full');
+        const says = trash.labelText.replaceAll('\u00a0', ' ');
+        this._check('the trash is empty, has something in it, or is full', empty === 'empty' && some && filled && says.startsWith('Trash is full: 2 items, 1.2 GB'),
+            `${empty}, ${Boolean(some)}, ${Boolean(filled)}, ${says}`);
+        GLib.file_set_contents(`${home}/drop.txt`, 'x');
+        const file = Gio.File.new_for_path(`${home}/drop.txt`);
+        dock.fileDrops._files = [file];
+        const [text, takes] = dock.fileDrops._describe(trash);
+        dock.fileDrops._files = null;
+        dock.fileDrops._cancellable = new Gio.Cancellable();
+        await dock.fileDrops._drop(trash, Promise.resolve([file]), 'ask');
+        const thrown = await waitFor(() => !file.query_exists(null) && trash._items === 3, 20000);
+        this._check('files dropped on it are thrown away', takes && text === 'Move “drop.txt” to the trash' && thrown, `${text}; ${trash.labelText}`);
+        await click(trash, Clutter.BUTTON_SECONDARY);
+        const entries = () => trash.menu._getMenuItems().map(i => i.label?.text).filter(Boolean);
+        const menu = trash.menu?.isOpen && entries().join('|');
+        await this._shot('widgets-menu');
+        trash.menu.close(false);
+        this._check('its menu', menu === 'Open Trash|Empty Trash…|Widget Settings…|Remove from Dock', menu);
+        await run(`rm -rf "${home}"/.local/share/Trash/files/* "${home}"/.local/share/Trash/info/*`);
+        this._check('and empty again', await waitFor(() => trash.state === 'empty', 6000), trash.labelText);
+        s.reset('trash-full-size');
+
+        // On a light dock, on a side, zoomed, and at another size.
+        s.set_string('dock-colour', '#f0f0f0');
+        await sleep(400);
+        await this._shot('widgets-light');
+        this._check('dark on a light dock', dock.ink[0] < 100);
+        s.reset('dock-colour');
+        s.set_boolean('icon-zoom', true);
+        await sleep(300);
+        await move(...middle(digital));
+        await sleep(700);
+        const zoomed = [digital.scale_x, of('show-tray').scale_x, spaces.scale_x];
+        await this._shot('widgets-zoom');
+        this._check('they zoom like icons', zoomed[0] > 1.3 && zoomed[1] > 1.1 && zoomed[2] === 1, zoomed);
+        await move(800, 100);
+        await sleep(500);
+        s.set_boolean('icon-zoom', false);
+        s.set_string('position', 'left');
+        s.set_int('icon-size', 32);
+        await sleep(900);
+        await this._shot('widgets-left');
+        this._check('on a side, all are as narrow as an icon', dock.widgets.every(w => w.width === dock.showApps.width) &&
+            dock.height < 1000, `${dock.widgets.map(w => w.width)}; dock ${dock.width}x${dock.height}`);
+        await click(tray);
+        await sleep(300);
+        const right = quick.menu.isOpen && box.get_transformed_position()[0] >= dock.x + dock.width - 12;
+        await this._shot('widgets-left-tray');
+        quick.menu.close(false);
+        this._check('the tray\'s menu opens beside it', right, `${box.get_transformed_position()}`);
+        s.reset('position');
+        s.reset('icon-size');
+        await sleep(600);
+
+        // Off again: one from its menu, the rest with the dock, the tray's menu open.
+        await click(calendar, Clutter.BUTTON_SECONDARY);
+        const remove = calendar.menu._getMenuItems().find(i => i.label?.text === 'Remove from Dock');
+        remove.activate(Clutter.get_current_event());
+        await sleep(500);
+        this._check('Remove from Dock switches it off', !s.get_boolean('show-calendar') && !of('show-calendar') && dock.widgets.length === 10);
+        await click(tray);
+        const gone = dock.widgets;
+        Main.extensionManager.disableExtension(DOCK);
+        await sleep(2500);
+        this._check('with the extension off, nothing of them is left', !quick.menu.isOpen && quick.menu.sourceActor === own[0] &&
+            gone.every(w => w._destroyed && !w._timeoutId && !w._lookId && !w._clock));
     }
 
     // What apps say they are busy with (tests/testapp.py), files on their way into a folder, and an app folder's previews.
@@ -1836,6 +2118,8 @@ export default class DocksterTest extends Extension {
         } else if (PART === 'files') {
             await this._fileChecks(dock, win);
             await this._indicatorChecks(dock, win);
+        } else if (PART === 'widgets') {
+            await this._widgetChecks(dock, win);
         } else if (PART === 'progress') {
             await this._progressChecks(dock, win);
         } else if (PART === 'scales') {

@@ -22,10 +22,19 @@ TITLES = {
     "show-labels": "Names on hover", "dock-colour": "Dock colour", "indicator-style": "Style",
     "indicator-side": "Side of the icon", "indicator-colour": "Colour", "indicator-custom-colour": "Your colour",
     "show-progress": "Progress of tasks", "drop-action": "Dropping files on a folder",
+    "show-trash": "Show the trash", "trash-full-size": "Counts as full from", "show-calendar": "Show a calendar",
+    "calendar-shows": "What it shows", "calendar-region": "Regional format", "calendar-app": "Calendar app",
+    "show-digital-clock": "Show a digital clock", "digital-clock-format": "Time format", "digital-clock-look": "Digital clock look",
+    "show-analog-clock": "Show an analogue clock", "analog-clock-look": "Analogue clock look", "analog-clock-seconds": "Second hand",
+    "show-tray": "Show the system tray", "tray-look": "System tray look", "show-workspaces": "Show the workspace switcher",
+    "show-cpu": "Processor (CPU)", "show-memory": "Memory (RAM)", "show-disk": "Disk (SSD or HDD)",
+    "show-gpu": "Graphics card (GPU)", "show-network": "Network", "meter-look": "Meter look",
 }
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
          "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "350": "0.35",
-         "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time"}
+         "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "plain": "Plain",
+         "classic": "Classic", "tile": "Tile", "ring": "Rings"}
+SHOWN_FOR = {"calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain((EXTENSION / "prefs.js").read_text())
@@ -40,7 +49,7 @@ for key, title in TITLES.items():
     cell = rows.get(title, "")
     if title not in prefs:
         bad.append(f"{key}: not called “{title}” in the settings window")
-    if not re.match(rf"\**{re.escape(SHOWN.get(default, default))}\b", cell):
+    if not re.match(rf"\**{re.escape(SHOWN_FOR.get(key, SHOWN.get(default, default)))}\b", cell):
         bad.append(f"{key}: the guide says “{cell}”, the default is {default}")
 effects = re.findall(r"\['[\w-]+', '([^']+)'", prefs[prefs.index("MINIMIZE_EFFECTS"):prefs.index("const SEPARATORS")])
 bad += [f"{e}: not in the guide's effects" for e in effects if f"| **{e}** |" not in guide]
@@ -58,6 +67,19 @@ names = re.findall(r"\['(\w+)', '(\w+)'", prefs.partition("const INDICATORS")[2]
 if not marks == set(re.findall(r"^    (\w+): \{", looks, re.M)) == {n[0] for n in names}:
     bad.append("indicators.js, prefs.js and the schema have different styles")
 bad += [f"{n}: not in the guide's running indicators" for _, n in names if n not in rows.get("Style", "")]
+# The widgets' looks and choices: the same in the schema, prefs.js and the code that draws them, and in the guide.
+faces, dates, tray = [(EXTENSION / f).read_text() for f in ("faces.js", "dates.js", "tray.js")]
+for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-clock-format", "TIME_FORMATS", None),
+                        ("digital-clock-look", "DIGITAL_LOOKS", faces.partition("const DIGITAL")[2]),
+                        ("analog-clock-look", "ANALOG_LOOKS", faces.partition("const ANALOG")[2]),
+                        ("meter-look", "METER_LOOKS", faces.partition("const METERS")[2]),
+                        ("tray-look", "TRAY_LOOKS", tray.partition("const LOOKS")[2])]:
+    offered = {c.get("value") for c in keys[key].iter("choice")}
+    named = re.findall(r"\['([\w-]+)', '([^']+)'", prefs.partition(f"const {name}")[2].partition("];")[0])
+    drawn = set(re.findall(r"^    (\w+)(?:: \{|\()", code.partition("\n};")[0], re.M)) if code else offered
+    if not offered == {n[0] for n in named} == drawn:
+        bad.append(f"{key}: the schema, prefs.js and the drawing have different choices")
+    bad += [f"{n}: not in the guide's {TITLES[key]}" for _, n in named if n not in rows.get(TITLES[key], "")]
 for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
     text = page.read_text()
     for target in re.findall(r"\]\(([^)\s]+)\)", text):

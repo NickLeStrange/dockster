@@ -16,10 +16,11 @@ lint:
     glib-compile-schemas --strict --dry-run {{uuid}}/schemas
     gjs -m tests/uninstall-test.js
     gjs -m tests/pinned-test.js
+    gjs -m tests/widgets-test.js
     python3 tests/docs-test.py
 
 # Drive the dock in a real GNOME Shell: this PC's and the test image's (needs bubblewrap, podman and `just test-image`)
-test: lint (_run "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress")
+test: lint (_run "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress" "host widgets" "container widgets")
 
 # The same at display scales from 100 to 200 %
 test-scales: (_run "host scales 1,1.25" "container scales 1,1.25" "host scales 1.5,2" "container scales 1.5,2")

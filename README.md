@@ -9,6 +9,7 @@ A dock for GNOME.
 - Icons zoom under the pointer and make room for each other
 - Files: drop them on a folder on the dock to move or copy them there
 - Progress: a bar under an app's icon while it copies, downloads or exports
+- Widgets: trash, calendar, clocks, system tray, workspaces, and meters for how busy the computer is
 - App folders: drop one app on another, and give them a name
 - Folders: click one to fan its contents out above the dock
 - Hides itself when a window needs the space, or stretches into a taskbar while one is maximised (both can be changed)

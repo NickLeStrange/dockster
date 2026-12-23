@@ -1,13 +1,13 @@
 # Using Dockster
 
-The bar of apps at the bottom of the screen: your pinned apps, whatever is running, folders you've pinned, and the
-**Show Apps** button. It's there on the desktop and in the Activities overview.
+The bar of apps at the bottom of the screen: your pinned apps, whatever is running, folders you've pinned, any
+[widgets](#widgets) you've switched on, and the **Show Apps** button. It's there on the desktop and in the Activities overview.
 
 ![The dock, with the icon under the pointer zoomed](images/dock-zoom.png)
 
 **Contents:** [Opening its settings](#opening-the-docks-settings) · [Using it](#using-it) · [Settings](#settings) ·
 [App folders](#app-folders) · [Folders](#folders-on-the-dock) · [Running indicator](#running-indicator) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
-[Minimise effects](#minimise-effects) · [Transparency and blur](#transparency-and-blur) · [Good to know](#good-to-know)
+[Minimise effects](#minimise-effects) · [Widgets](#widgets) · [Transparency and blur](#transparency-and-blur) · [Good to know](#good-to-know)
 
 ## Opening the dock's settings
 1. Right-click an empty part of the dock (between two icons, or beside the first or last one).
@@ -52,7 +52,8 @@ stronger dots. You can change their [look, side and colour](#running-indicator).
 
 ## Settings
 
-All of these are on the dock's [settings page](#opening-the-docks-settings).
+All of these are in the dock's [settings](#opening-the-docks-settings), which have two pages: **Dock**, and **Widgets** for
+the [widgets](#widgets).
 
 ### Dock
 ![The Dock section](images/dock-settings-1.png)
@@ -261,6 +262,106 @@ The dock's background has the *Dock colour*, as see-through as *Transparency* sa
 **Blur my Shell**, a separate extension, can blur behind it instead. If it's installed, turned on, and the *Blur my Shell*
 switch here is on, it blurs the dock by **its own** dock settings. If you've picked a *Dock colour*, that goes over the
 blur, as see-through as *Transparency* says; otherwise the transparency settings do nothing.
+
+## Widgets
+Small extras for the dock. They're all off until you switch them on, on the **Widgets** page of the
+[settings](#opening-the-docks-settings).
+
+![Widgets on the dock](images/dock-widgets.png)
+
+- **They sit together** after your folders, before **Show Apps**.
+- **Point at one** for more: the full date, how much is in the trash, how much disk space is left.
+- **Right-click one** for its menu, to go to its settings or to take it off the dock.
+- **If the dock gets too long** for your screen, make the icons smaller, or choose narrower looks such as *Stacked* and
+  *Tile*. On a side of the screen every widget is as narrow as an icon.
+
+### Trash
+![The Trash section](images/dock-settings-10.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the trash | **Off**, on | A bin on the dock |
+| Counts as full from | **5** GB, 1 to 100 | How big the trash gets before it counts as full |
+
+The bin shows whether the trash is **empty**, **has something in it**, or is **full** (with a red mark). Click it to open
+the trash, drop files on it to throw them away, or right-click it and choose **Empty Trash…**. Files asks before it
+empties anything.
+
+![Empty, with something in it, and full](images/dock-trash.png)
+
+### Calendar
+![The Calendar section](images/dock-settings-11.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show a calendar | **Off**, on | Today's date on a calendar's page |
+| What it shows | **Day and month**, Day, Weekday and day, Weekday, day and month, Day, month and year, Numbers: day and month, Numbers: day, month and year | How much of the date is on the page |
+| Regional format | **Same as GNOME**, or any of almost 300 countries and languages | The language, numerals and order of the date. Type in the list to search it |
+| Calendar app | **your PC's calendar app**, any app | What a click opens. Without a calendar app, that's GNOME's calendar in the top bar |
+
+Some countries also count the years differently, and the calendar follows them: Thailand's 2026 is 2569.
+
+### Digital clock
+![The Digital clock section](images/dock-settings-12.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show a digital clock | **Off**, on | The time in figures |
+| Time format | **Same as the top bar**, 24 hours, 12 hours, 12 hours with AM or PM | How the hours are counted |
+| Digital clock look | **Plain**, Card, Stacked, Flip clock, Digital watch | What it looks like |
+
+![The five digital clocks](images/dock-digital-clocks.png)
+
+### Analogue clock
+![The Analogue clock section](images/dock-settings-13.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show an analogue clock | **Off**, on | The time with hands |
+| Analogue clock look | **Classic**, Numbers, Minimal, Night, Station | What it looks like |
+| Second hand | **Off**, on | A red hand that moves every second |
+
+![The five analogue clocks](images/dock-analog-clocks.png)
+
+### System tray
+![The System tray section](images/dock-settings-14.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the system tray | **Off**, on | Your quick settings on the dock |
+| System tray look | **Tile**, Row, Pill, Volume, Gear | What it looks like |
+
+- **Click it** for the same menu as at the right of the top bar: sound, Wi-Fi, Bluetooth, brightness, power mode, and
+  locking or shutting down. It's the top bar's own menu, so anything other extensions add to it is there too.
+- **Scroll on it** to turn the volume up or down.
+- Icons that apps put beside the clock in the top bar stay there.
+
+![The system tray's menu above the dock](images/dock-tray.png)
+
+### Workspace switcher
+![The Workspace switcher section](images/dock-settings-15.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the workspace switcher | **Off**, on | A dot for each workspace, and a long one for the one you're on |
+
+Click a dot to go there, or scroll with the mouse to move along. Right-click for a list of them by name.
+
+### System performance
+![The System performance section](images/dock-settings-16.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Processor (CPU) | **Off**, on | How hard the processor is working |
+| Memory (RAM) | **Off**, on | How much of the memory your apps use |
+| Disk (SSD or HDD) | **Off**, on | How busy your drive is. Point at it for its speed and the space left |
+| Graphics card (GPU) | **Off**, on | How hard the graphics card is working |
+| Network | **Off**, on | How much comes in and goes out: 1.2M is 1.2 megabytes a second |
+| Meter look | **Rings**, Bars, Graphs | What the meters look like |
+
+They're measured every two seconds. All but the network turn red from 90%. Click one to open your
+[resource manager](#dock-menu). A graphics card that doesn't report how busy it is shows a dash. For Intel graphics, the
+figure is worked out from how long the card has been asleep.
 
 ## Good to know
 - The zoom and other animations follow GNOME's animation setting: with animations off, icons don't zoom.

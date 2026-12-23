@@ -182,5 +182,132 @@
       <default>true</default>
       <summary>Clicking the focused app minimises it; clicking again restores it</summary>
     </key>
+    <!-- Widgets (widgets.js) -->
+    <key name="show-trash" type="b">
+      <default>false</default>
+      <summary>Have the trash on the dock</summary>
+    </key>
+    <key name="trash-full-size" type="i">
+      <range min="1" max="500"/>
+      <default>5</default>
+      <summary>Size in GB from which the trash counts as full</summary>
+    </key>
+    <key name="show-calendar" type="b">
+      <default>false</default>
+      <summary>Have a calendar on the dock</summary>
+    </key>
+    <key name="calendar-shows" type="s">
+      <choices>
+        <choice value="day"/>
+        <choice value="day-month"/>
+        <choice value="weekday-day"/>
+        <choice value="weekday-day-month"/>
+        <choice value="day-month-year"/>
+        <choice value="numbers"/>
+        <choice value="numbers-year"/>
+      </choices>
+      <default>'day-month'</default>
+      <summary>What the calendar shows</summary>
+    </key>
+    <key name="calendar-region" type="s">
+      <default>''</default>
+      <summary>Whose way of writing dates to use, as en-GB; empty: the one set in GNOME</summary>
+    </key>
+    <key name="calendar-app" type="s">
+      <default>''</default>
+      <summary>The app the calendar opens (its desktop file); empty: the default one</summary>
+    </key>
+    <key name="show-digital-clock" type="b">
+      <default>false</default>
+      <summary>Have a digital clock on the dock</summary>
+    </key>
+    <key name="digital-clock-format" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="24"/>
+        <choice value="12"/>
+        <choice value="12-ampm"/>
+      </choices>
+      <default>'system'</default>
+      <summary>How the digital clock counts the hours</summary>
+    </key>
+    <key name="digital-clock-look" type="s">
+      <choices>
+        <choice value="plain"/>
+        <choice value="card"/>
+        <choice value="stacked"/>
+        <choice value="flip"/>
+        <choice value="lcd"/>
+      </choices>
+      <default>'plain'</default>
+      <summary>What the digital clock looks like</summary>
+    </key>
+    <key name="show-analog-clock" type="b">
+      <default>false</default>
+      <summary>Have an analogue clock on the dock</summary>
+    </key>
+    <key name="analog-clock-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="numbers"/>
+        <choice value="minimal"/>
+        <choice value="night"/>
+        <choice value="station"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the analogue clock looks like</summary>
+    </key>
+    <key name="analog-clock-seconds" type="b">
+      <default>false</default>
+      <summary>Give the analogue clock a second hand</summary>
+    </key>
+    <key name="show-tray" type="b">
+      <default>false</default>
+      <summary>Have the system tray on the dock</summary>
+    </key>
+    <key name="tray-look" type="s">
+      <choices>
+        <choice value="tile"/>
+        <choice value="row"/>
+        <choice value="pill"/>
+        <choice value="volume"/>
+        <choice value="gear"/>
+      </choices>
+      <default>'tile'</default>
+      <summary>What the system tray looks like</summary>
+    </key>
+    <key name="show-workspaces" type="b">
+      <default>false</default>
+      <summary>Have the workspace switcher on the dock</summary>
+    </key>
+    <key name="show-cpu" type="b">
+      <default>false</default>
+      <summary>Have a meter for the processor on the dock</summary>
+    </key>
+    <key name="show-memory" type="b">
+      <default>false</default>
+      <summary>Have a meter for the memory on the dock</summary>
+    </key>
+    <key name="show-disk" type="b">
+      <default>false</default>
+      <summary>Have a meter for the disk on the dock</summary>
+    </key>
+    <key name="show-gpu" type="b">
+      <default>false</default>
+      <summary>Have a meter for the graphics card on the dock</summary>
+    </key>
+    <key name="show-network" type="b">
+      <default>false</default>
+      <summary>Have a meter for the network on the dock</summary>
+    </key>
+    <key name="meter-look" type="s">
+      <choices>
+        <choice value="ring"/>
+        <choice value="bar"/>
+        <choice value="graph"/>
+      </choices>
+      <default>'ring'</default>
+      <summary>What the meters look like</summary>
+    </key>
   </schema>
 </schemalist>

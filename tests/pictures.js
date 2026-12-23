@@ -43,6 +43,12 @@ Gtk.Settings.get_default().gtk_enable_animations = false;  // (they stand still 
 Adw.StyleManager.get_default().color_scheme = Adw.ColorScheme.FORCE_DARK;
 const {default: Prefs} = await import(`file://${work}/prefs.js`);
 const window = new Adw.PreferencesWindow({default_width: 700, default_height: 700});
+const pages = [];
+const add = window.add.bind(window);
+window.add = page => {
+    pages.push(page);
+    add(page);
+};
 await new Prefs().fillPreferencesWindow(window);
 window.present();
 
@@ -69,16 +75,25 @@ GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
     walk(window);
     print(unexplained.length ? `FAIL not explained: ${unexplained.join(', ')}` : 'PASS every setting is explained');
     let n = 0;
-    for (let group = find(window, Adw.PreferencesGroup); group; group = group.get_next_sibling()) {
-        const [w, h] = [group.get_width(), group.get_height()];
-        const snapshot = new Gtk.Snapshot();
-        new Gtk.WidgetPaintable({widget: group}).snapshot(snapshot, w, h);
-        const file = `dock-settings-${++n}`;
-        window.get_renderer().render_texture(snapshot.to_node(), new Graphene.Rect().init(0, 0, w, h))
-            .save_to_png(`/out/${file}.png`);
-        print(`PASS ${file} ${w}x${h}`);
-    }
-    loop.quit();
+    const shoot = () => {
+        for (let group = find(window, Adw.PreferencesGroup); group; group = group.get_next_sibling()) {
+            const [w, h] = [group.get_width(), group.get_height()];
+            const snapshot = new Gtk.Snapshot();
+            new Gtk.WidgetPaintable({widget: group}).snapshot(snapshot, w, h);
+            const file = `dock-settings-${++n}`;
+            window.get_renderer().render_texture(snapshot.to_node(), new Graphene.Rect().init(0, 0, w, h))
+                .save_to_png(`/out/${file}.png`);
+            print(`PASS ${file} ${w}x${h}`);
+        }
+    };
+    shoot();
+    // The page of widgets, once it is laid out.
+    window.visible_page = pages[1];
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
+        shoot();
+        loop.quit();
+        return GLib.SOURCE_REMOVE;
+    });
     return GLib.SOURCE_REMOVE;
 });
 loop.run();

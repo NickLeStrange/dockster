@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// How busy the computer is, from what Linux says about itself in /proc and /sys. One class for each thing that can be
+// measured; read() gives {fraction: 0..1 or null, text: short, detail: in words}. Most compare with the time before, so
+// the first one has no fraction yet.
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+Gio._promisify(Gio.File.prototype, 'load_contents_async');
+Gio._promisify(Gio.File.prototype, 'query_filesystem_info_async');
+Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
+Gio._promisify(Gio.FileEnumerator.prototype, 'next_files_async');
+Gio._promisify(Gio.DataInputStream.prototype, 'read_line_async', 'read_line_finish_utf8');
+
+const DISK = /^(sd[a-z]+|hd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)$/; // whole drives, not their parts
+const VIRTUAL = /^(lo|veth|virbr|vnet|vmnet|docker|podman|br-|cni|tun|tap|wg|tailscale|zt)/; // their traffic is counted elsewhere
+const SECTOR = 512;
+const FAST = 125e6; // bytes a second that fill the network's meter: 1 Gbit/s
+
+const decoder = new TextDecoder();
+
+async function read(path, cancellable) {
+    const [bytes] = await Gio.File.new_for_path(path).load_contents_async(cancellable);
+    return decoder.decode(bytes);
+}
+
+const seconds = () => GLib.get_monotonic_time() / 1e6;
+const clamp = value => Math.min(1, Math.max(0, value));
+const percent = fraction => fraction === null ? '–' : `${Math.round(fraction * 100)}%`;
+
+/** /proc/stat: ticks spent working, and all of them. */
+export function parseCpu(text) {
+    const ticks = text.split('\n', 1)[0].trim().split(/\s+/).slice(1, 9).map(Number);
+    const total = ticks.reduce((a, b) => a + b, 0);
+    return {busy: total - ticks[3] - ticks[4], total};
+}
+
+/** /proc/meminfo, in bytes. */
+export function parseMemory(text) {
+    const value = name => Number(text.match(new RegExp(`^${name}:\\s+(\\d+)`, 'm'))?.[1] ?? 0) * 1024;
+    return {total: value('MemTotal'), available: value('MemAvailable')};
+}
+
+/** /proc/diskstats: for each drive, ms at work and bytes read and written. */
+export function parseDisks(text) {
+    return new Map(text.split('\n').map(line => line.trim().split(/\s+/)).filter(f => DISK.test(f[2]))
+        .map(f => [f[2], {busy: Number(f[12]), read: f[5] * SECTOR, written: f[9] * SECTOR}]));
+}
+
+/** /proc/net/dev: bytes in and out over all real connections. */
+export function parseNetwork(text) {
+    const sum = {received: 0, sent: 0};
+    for (const line of text.split('\n').slice(2)) {
+        const [name, values] = line.split(':').map(part => part.trim());
+        if (!values || VIRTUAL.test(name))
+            continue;
+        const numbers = values.split(/\s+/).map(Number);
+        sum.received += numbers[0];
+        sum.sent += numbers[8];
+    }
+    return sum;
+}
+
+/** Bytes a second, short enough for a meter: 340K, 1.2M. */
+export function shortRate(rate) {
+    for (const [unit, size] of [['G', 1e9], ['M', 1e6]]) {
+        if (rate >= size * 0.9995)
+            return `${(rate / size).toFixed(rate < size * 9.95 ? 1 : 0)}${unit}`;
+    }
+    return `${Math.round(rate / 1e3)}K`;
+}
+
+const rateText = rate => `${GLib.format_size(Math.round(rate))}/s`;
+
+class Cpu {
+    async read(cancellable) {
+        const now = parseCpu(await read('/proc/stat', cancellable));
+        const last = this._last;
+        this._last = now;
+        const fraction = last && now.total > last.total ? clamp((now.busy - last.busy) / (now.total - last.total)) : null;
+        return {fraction, text: percent(fraction), detail: `Processor: ${percent(fraction)} busy`};
+    }
+}
+
+class Memory {
+    async read(cancellable) {
+        const {total, available} = parseMemory(await read('/proc/meminfo', cancellable));
+        const fraction = total ? clamp(1 - available / total) : null;
+        return {
+            fraction,
+            text: percent(fraction),
+            detail: `Memory: ${GLib.format_size(total - available)} of ${GLib.format_size(total)} in use`,
+        };
+    }
+}
+
+/** The busiest drive, all drives' traffic, and the room left where the user's files are. */
+class Disk {
+    async read(cancellable) {
+        const now = parseDisks(await read('/proc/diskstats', cancellable)), at = seconds();
+        const [last, before] = [this._last, this._at];
+        this._last = now;
+        this._at = at;
+        let fraction = null, traffic = '';
+        if (last && now.size) {
+            const time = at - before;
+            const each = [...now].filter(([name]) => last.has(name)).map(([name, disk]) => {
+                const old = last.get(name);
+                return {busy: (disk.busy - old.busy) / 1000 / time, read: (disk.read - old.read) / time, written: (disk.written - old.written) / time};
+            });
+            const sum = key => each.reduce((a, d) => a + d[key], 0);
+            fraction = clamp(Math.max(0, ...each.map(d => d.busy)));
+            traffic = `, reading ${rateText(sum('read'))}, writing ${rateText(sum('written'))}`;
+        }
+        const info = await Gio.File.new_for_path(GLib.get_home_dir())
+            .query_filesystem_info_async('filesystem::size,filesystem::free', GLib.PRIORITY_LOW, cancellable);
+        const [free, size] = ['free', 'size'].map(k => GLib.format_size(info.get_attribute_uint64(`filesystem::${k}`)));
+        return {fraction, text: percent(fraction), detail: `Disk: ${percent(fraction)} busy${traffic}. ${free} free of ${size}`};
+    }
+}
+
+class Network {
+    async read(cancellable) {
+        const now = parseNetwork(await read('/proc/net/dev', cancellable)), at = seconds();
+        const [last, before] = [this._last, this._at];
+        this._last = now;
+        this._at = at;
+        if (!last)
+            return {fraction: null, text: '–', detail: 'Network'};
+        const [down, up] = ['received', 'sent'].map(k => Math.max(0, now[k] - last[k]) / (at - before));
+        // From a few kB to hundreds of MB: each step of the meter is so many times as much, not so much more.
+        const fraction = clamp(Math.log10(1 + (down + up) / 1e3) / Math.log10(1 + FAST / 1e3));
+        return {fraction, text: shortRate(down + up), detail: `Network: ${rateText(down)} down, ${rateText(up)} up`};
+    }
+}
+
+/**
+ * The busiest graphics card. AMD's say how busy they are; Intel's, how long they have been asleep; for NVIDIA's, the
+ * tool that comes with their driver keeps telling as long as it runs.
+ */
+class Gpu {
+    async read(cancellable) {
+        this._cards ??= await this._find(cancellable);
+        const at = seconds(), all = [];
+        for (const card of this._cards) {
+            const value = Number(await read(card.path, cancellable).catch(() => NaN));
+            if (card.kind === 'busy') {
+                all.push(value / 100);
+            } else {
+                if (card.last !== undefined)
+                    all.push(1 - (value - card.last) / 1000 / (at - card.at));
+                card.last = value;
+                card.at = at;
+            }
+        }
+        if (this._nvidia)
+            all.push(this._nvidiaBusy);
+        const known = all.filter(Number.isFinite);
+        const fraction = known.length ? clamp(Math.max(...known)) : null;
+        const silent = !this._cards.length && !this._nvidia;
+        return {fraction, text: percent(fraction),
+            detail: silent ? 'Graphics: this card doesn’t say how busy it is' : `Graphics: ${percent(fraction)} busy`};
+    }
+
+    async _find(cancellable) {
+        const dir = Gio.File.new_for_path('/sys/class/drm'), names = [];
+        try {
+            const children = await dir.enumerate_children_async('standard::name', Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_LOW, cancellable);
+            for (let infos; (infos = await children.next_files_async(50, GLib.PRIORITY_LOW, cancellable)).length;)
+                names.push(...infos.map(i => i.get_name()));
+        } catch (e) {
+            if (cancellable.is_cancelled())
+                throw e;
+        }
+        const cards = [];
+        for (const name of names.filter(n => /^card\d+$/.test(n))) {
+            for (const [kind, file] of [['busy', 'device/gpu_busy_percent'], ['asleep', 'gt/gt0/rc6_residency_ms'],
+                ['asleep', 'device/tile0/gt0/gtidle/idle_residency_ms'], ['asleep', 'power/rc6_residency_ms']]) {
+                const path = `/sys/class/drm/${name}/${file}`;
+                if (await read(path, cancellable).then(() => true, () => false)) {
+                    cards.push({kind, path});
+                    break;
+                }
+            }
+        }
+        if (GLib.file_test('/proc/driver/nvidia/version', GLib.FileTest.EXISTS) && GLib.find_program_in_path('nvidia-smi'))
+            this._followNvidia(cancellable).catch(() => {});
+        return cards;
+    }
+
+    async _followNvidia(cancellable) {
+        this._nvidia = Gio.Subprocess.new(['nvidia-smi', '--query-gpu=utilization.gpu', '--format=csv,noheader,nounits', '-l', '2'],
+            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
+        const lines = new Gio.DataInputStream({base_stream: this._nvidia.get_stdout_pipe()});
+        for (;;) {
+            const [line] = await lines.read_line_async(GLib.PRIORITY_LOW, cancellable);
+            if (line === null)
+                break;
+            this._nvidiaBusy = Number.parseInt(line) / 100;
+        }
+        this._nvidia = null;
+    }
+
+    stop() {
+        this._nvidia?.force_exit();
+        this._nvidia = null;
+    }
+}
+
+export const SOURCES = {cpu: Cpu, memory: Memory, disk: Disk, gpu: Gpu, network: Network};

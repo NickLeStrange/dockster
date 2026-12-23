@@ -6,7 +6,7 @@
 // Right-click an empty part of it for its own menu (menu.js, DockMenu).
 //
 // Contents: pinned apps (GNOME favourites, shared with the app grid), then running apps that aren't pinned, then
-// the "Show Apps" button. Drag an app from the app grid onto the dock to pin it; drag pinned icons to reorder; drop one
+// folders, widgets (widgets.js) and the "Show Apps" button. Drag an app from the app grid onto the dock to pin it; drag pinned icons to reorder; drop one
 // on another to put them in a folder (appGroups.js). dragPreview.js shows where it will go.
 //
 // Taskbar: while a window on the primary monitor's current workspace is maximised, the dock stretches from edge to edge
@@ -42,6 +42,7 @@ import * as Pinned from './pinned.js';
 import {ProgressWatcher} from './progress.js';
 import {PreviewController} from './previews.js';
 import {DockSeparator} from './separator.js';
+import {WIDGETS} from './widgets.js';
 import {IconZoom} from './zoom.js';
 import {zoomPivot} from './iconImage.js';
 
@@ -71,6 +72,7 @@ class Dockster extends St.BoxLayout {
         this._icons = new Map(); // app id -> DockAppIcon
         this._folderIcons = new Map(); // folder URI -> DockFolderIcon
         this._groupIcons = new Map(); // key (pinned.js) -> AppGroupIcon
+        this._widgets = new Map(); // the setting that switches it on -> DockWidget
         this._dragPreview = new DragPreview(this);
         this.progress = new ProgressWatcher(() => this._syncProgress());
 
@@ -87,6 +89,7 @@ class Dockster extends St.BoxLayout {
 
         this._separator = new DockSeparator(); // before the running apps
         this._folderSeparator = new DockSeparator();
+        this._widgetSeparator = new DockSeparator();
 
         this._applyPosition();
         // Space for windows is reserved by a separate strut actor (see _syncStrut), not by the dock itself.
@@ -254,6 +257,26 @@ class Dockster extends St.BoxLayout {
         this.settings.set_strv('folders', this.settings.get_strv('folders').filter(u => u !== uri));
     }
 
+    // ---- Widgets (widgets.js) ----
+
+    get widgets() {
+        return [...this._widgets.values()];
+    }
+
+    widgetFor(key) {
+        return this._widgets.get(key) ?? null;
+    }
+
+    /** What is drawn straight on the dock, [r, g, b]. */
+    get ink() {
+        return this._light ? DARK : LIGHT;
+    }
+
+    /** What files can be dropped on (fileDrops.js). */
+    get dropTargets() {
+        return [...this.folderIcons, ...this.widgets.filter(w => w.isTrash)];
+    }
+
     // ---- Background (backdrop.js) ----
 
     _makeBackdrop() {
@@ -313,6 +336,12 @@ class Dockster extends St.BoxLayout {
             this.remove_style_class_name('dockster-light');
         this._syncSeparators();
         this._syncMarks();
+        this._refreshWidgets();
+    }
+
+    _refreshWidgets() {
+        for (const widget of this.widgets)
+            widget.refresh();
     }
 
     /** The background's colour, [r, g, b]. */
@@ -428,7 +457,7 @@ class Dockster extends St.BoxLayout {
             this._syncZoomSetting();
             this._resizeIcons();
         } else if (key === 'show-running' || key === 'folders' || key === 'show-apps-first' ||
-            key === 'separators') {
+            key === 'separators' || WIDGETS.some(([shown]) => shown === key)) {
             this.redisplay();
         } else if (key === 'app-groups') {
             this.queueRedisplay(); // the favourites may be about to change with it
@@ -447,6 +476,8 @@ class Dockster extends St.BoxLayout {
             this._syncLook();
         } else if (key === 'show-progress') {
             this._syncProgress();
+        } else if (/^(trash|calendar|digital-clock|analog-clock|tray|meter)-/.test(key)) {
+            this._refreshWidgets();
         } else if (key.startsWith('indicator-')) {
             this._syncMarks();
         } else if (key === 'blur-my-shell') {
@@ -457,7 +488,7 @@ class Dockster extends St.BoxLayout {
 
     _resizeIcons() {
         for (const icon of [...this._icons.values(), ...this._groupIcons.values(), ...this._folderIcons.values(),
-            this._showApps])
+            ...this.widgets, this._showApps])
             icon.setIconSize(this.iconSize);
         this._syncMarks(); // as long as the icons are wide
     }
@@ -482,11 +513,12 @@ class Dockster extends St.BoxLayout {
         else
             this.remove_style_class_name('dockster-vertical');
         this._syncSeparators();
+        this._refreshWidgets();
         this._queueReposition();
     }
 
     _syncSeparators() {
-        for (const separator of [this._separator, this._folderSeparator])
+        for (const separator of [this._separator, this._folderSeparator, this._widgetSeparator])
             separator.setLook(this.settings.get_string('separator-style'), this.vertical, this._light);
     }
 
@@ -711,7 +743,19 @@ class Dockster extends St.BoxLayout {
             }
             return icon;
         };
-        // Wanted children in order: favourites, separator, running, separator, folders, show-apps (or that first).
+        const widgetKeys = WIDGETS.map(([key]) => key).filter(key => this.settings.get_boolean(key));
+        for (const [key, widget] of this._widgets) {
+            if (!widgetKeys.includes(key)) {
+                this._widgets.delete(key);
+                this._removeIcon(widget);
+            }
+        }
+        for (const [key, Widget] of WIDGETS) {
+            if (widgetKeys.includes(key) && !this._widgets.has(key))
+                this._widgets.set(key, new Widget(this, key));
+        }
+        // Wanted children in order: favourites, separator, running, separator, folders, separator, widgets, show-apps (or
+        // that first).
         const iconFor = app => {
             let icon = this._icons.get(app.get_id());
             if (!icon) {
@@ -726,6 +770,7 @@ class Dockster extends St.BoxLayout {
             ...pinned.map(([entry, apps]) => entry.group ? groupIcon(entry, apps) : iconFor(apps[0])),
             ...(separators && running.length ? [this._separator] : []),
             ...running.map(iconFor), ...(separators && folders.length ? [this._folderSeparator] : []), ...folders.map(folderIcon),
+            ...(separators && widgetKeys.length ? [this._widgetSeparator] : []), ...widgetKeys.map(key => this._widgets.get(key)),
             ...(showAppsFirst ? [] : [this._showApps]), this._spacers[1]];
         // Only touch the actor tree when the order changed (removing an icon would close its open menu).
         const current = this.get_children();
@@ -764,9 +809,14 @@ class Dockster extends St.BoxLayout {
         return app.get_windows().filter(w => !w.skip_taskbar);
     }
 
+    /** A menu that points at something on the dock is open. */
+    get menuOpen() {
+        return Boolean(this.menuManager.activeMenu) || Boolean(this.widgetFor('show-tray')?.isOpen);
+    }
+
     /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use. */
     get busy() {
-        return Boolean(this.menuManager.activeMenu) || this.previews.isOpen || this.dragging;
+        return this.menuOpen || this.previews.isOpen || this.dragging;
     }
 
     // ---- Overview: our dock replaces GNOME's dash there ----
@@ -950,6 +1000,8 @@ class Dockster extends St.BoxLayout {
         this._dragPreview.end();
         this.fileDrops?.stop();
         this.progress.stop();
+        for (const widget of this.widgets)
+            widget.stop();
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         this._taskbar.remove_transition('value');
         if (this._repositionId)
@@ -983,8 +1035,9 @@ class Dockster extends St.BoxLayout {
         this._backdrop = null;
         // Each with its menu; and the separators, which may not be on the dock.
         for (const child of [...this._icons.values(), ...this._groupIcons.values(), ...this._folderIcons.values(),
-            this._showApps, this._separator, this._folderSeparator])
+            ...this.widgets, this._showApps, this._separator, this._folderSeparator, this._widgetSeparator])
             child.destroy();
+        this._widgets.clear();
         this._icons.clear();
         this._folderIcons.clear();
         this._groupIcons.clear();

@@ -15,12 +15,12 @@ class IconImage extends St.Widget {
         this._make = make;
     }
 
-    /** size in px; zoom: how large it may get (1 = never larger) */
-    setSize(size, zoom) {
+    /** size in px; zoom: how large it may get (1 = never larger); aspect: how wide it is for its height */
+    setSize(size, zoom, aspect = 1) {
         this.destroy_all_children();
         this._large = null;
         const px = size * St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this.set_size(px, px);
+        this.set_size(px * aspect, px);
         this._normal = this._make(size);
         this.add_child(this._normal);
         if (zoom > 1) {

@@ -76,7 +76,17 @@ export class PreviewController {
         }
     }
 
+    /** The label it has up may have changed. */
+    syncLabel(icon) {
+        if (this._icon === icon && this._popup instanceof St.Label && this._popup.text !== icon.labelText) {
+            this._popup.text = icon.labelText;
+            this._place(icon, this._popup);
+        }
+    }
+
     hoverChanged(icon) {
+        if (this._destroyed)
+            return; // (a menu closing with the dock can still move the hover)
         if (icon.hover) {
             this._hovered = icon;
             this._cancelLeave();
@@ -87,7 +97,7 @@ export class PreviewController {
             const delay = this._popup ? 0 : this.settings.get_int('hover-delay');
             this._showId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(delay, 1), () => {
                 this._showId = 0;
-                if (icon.hover && !this._dock.menuManager.activeMenu && !this._dock.dragging)
+                if (icon.hover && !this._dock.menuOpen && !this._dock.dragging)
                     this.open(icon);
                 return GLib.SOURCE_REMOVE;
             });
@@ -326,6 +336,7 @@ export class PreviewController {
     }
 
     destroy() {
+        this._destroyed = true;
         this.close(false);
     }
 }

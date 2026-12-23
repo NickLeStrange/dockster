@@ -10,6 +10,9 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {fullDate, numericDate, pageText, regions, timeText} from './dates.js';
+import {DIGITAL, drawAnalog, drawCalendar, drawMeter} from './faces.js';
+
 const MINIMIZE_EFFECTS = [
     ['black-hole', 'Black hole', 'the window is sucked into its icon, stretching into a thin, curling strand.'],
     ['magic-lamp', 'Magic lamp', 'the window is poured into its icon, like a genie going back into its lamp.'],
@@ -54,6 +57,47 @@ const DROP_ACTIONS = [
     ['ask', 'Ask each time', 'a small menu asks whether to move or copy them.'],
     ['move', 'Move', 'they go to the folder and leave the place they were in.'],
     ['copy', 'Copy', 'the folder gets a copy, and the originals stay where they are.'],
+];
+const CALENDAR_SHOWS = [
+    ['day', 'Day', 'only the day, such as 24.'],
+    ['day-month', 'Day and month', 'the day, with the month above it.'],
+    ['weekday-day', 'Weekday and day', 'the day, with the day of the week above it.'],
+    ['weekday-day-month', 'Weekday, day and month', 'the day of the week, the day and the month.'],
+    ['day-month-year', 'Day, month and year', 'the month, the day and the year.'],
+    ['numbers', 'Numbers: day and month', 'the date in figures, in your region’s order, such as 24/12.'],
+    ['numbers-year', 'Numbers: day, month and year', 'the date in figures with the year, such as 24/12/2026.'],
+];
+const TIME_FORMATS = [
+    ['system', 'Same as the top bar', 'whatever you chose in GNOME’s Settings.'],
+    ['24', '24 hours', 'such as 14:05.'],
+    ['12', '12 hours', 'such as 2:05.'],
+    ['12-ampm', '12 hours with AM or PM', 'such as 2:05 PM.'],
+];
+const DIGITAL_LOOKS = [
+    ['plain', 'Plain', 'just the time, straight on the dock.'],
+    ['card', 'Card', 'dark figures on a white card.'],
+    ['stacked', 'Stacked', 'the hours above the minutes. The narrowest one.'],
+    ['flip', 'Flip clock', 'two dark cards, like an old station clock.'],
+    ['lcd', 'Digital watch', 'the green screen of an old digital watch.'],
+];
+const ANALOG_LOOKS = [
+    ['classic', 'Classic', 'a white face with a mark for each hour.'],
+    ['numbers', 'Numbers', 'a cream face with all twelve numbers.'],
+    ['minimal', 'Minimal', 'a thin ring and two hands, straight on the dock.'],
+    ['night', 'Night', 'a dark face with light blue hands.'],
+    ['station', 'Station', 'bold black marks, like a railway station’s clock.'],
+];
+const TRAY_LOOKS = [
+    ['tile', 'Tile', 'network, volume and battery together on a small tile.'],
+    ['row', 'Row', 'the same three side by side.'],
+    ['pill', 'Pill', 'the three side by side on a rounded bar.'],
+    ['volume', 'Volume', 'only a loudspeaker that shows how loud it is.'],
+    ['gear', 'Gear', 'only a gear wheel.'],
+];
+const METER_LOOKS = [
+    ['ring', 'Rings', 'a ring that fills up.'],
+    ['bar', 'Bars', 'a number with a bar under it.'],
+    ['graph', 'Graphs', 'a small graph of the last minute.'],
 ];
 const MAX_MENU_APPS = 5; // as in menu.js
 const POSITIONS = [
@@ -277,13 +321,172 @@ function showAppsGroup(settings, window) {
     return group;
 }
 
+/** A picture of a look, on a bit of dock. draw(cr, width, height) */
+function preview(settings, keys, draw, aspect = () => 1) {
+    const height = 44;
+    const area = new Gtk.DrawingArea({content_height: height + 12, valign: Gtk.Align.CENTER, margin_top: 6, margin_bottom: 6});
+    area.set_draw_func((_a, cr, w, h) => {
+        const r = 10;
+        cr.arc(r, r, r, Math.PI, Math.PI * 3 / 2);
+        cr.arc(w - r, r, r, Math.PI * 3 / 2, 0);
+        cr.arc(w - r, h - r, r, 0, Math.PI / 2);
+        cr.arc(r, h - r, r, Math.PI / 2, Math.PI);
+        cr.setSourceRGB(0.12, 0.12, 0.12);
+        cr.fill();
+        cr.translate(6, 6);
+        draw(cr, w - 12, h - 12);
+        cr.$dispose();
+    });
+    const sync = () => {
+        area.content_width = Math.round(height * aspect()) + 12;
+        area.queue_draw();
+    };
+    sync();
+    keys.forEach(key => settings.connect(`changed::${key}`, sync));
+    return area;
+}
+
+const LIGHT = [255, 255, 255];
+
+/** A widget's settings: its switch, then the rest, which only count while it is on. */
+function widgetGroup(settings, {title, description, key, on, help}, rows = []) {
+    const group = new Adw.PreferencesGroup({title, description});
+    group.add(switchRow(settings, key, on, help));
+    for (const row of rows) {
+        settings.bind(key, row, 'sensitive', Gio.SettingsBindFlags.GET);
+        group.add(row);
+    }
+    return group;
+}
+
+function withPreview(row, area) {
+    row.add_prefix(area);
+    return row;
+}
+
+/** Whose way of writing dates to use: every country's. */
+function regionRow(settings) {
+    const key = 'calendar-region', now = new Date();
+    const choices = [{tag: '', name: 'Same as GNOME'}, ...regions()];
+    const row = new Adw.ActionRow({title: 'Regional format'});
+    const menu = new Gtk.DropDown({
+        model: Gtk.StringList.new(choices.map(({tag, name}) => `${name}: ${numericDate(now, tag)}`)),
+        enable_search: true,
+        search_match_mode: Gtk.StringFilterMatchMode.SUBSTRING,
+        expression: Gtk.PropertyExpression.new(Gtk.StringObject, null, 'string'),
+        valign: Gtk.Align.CENTER,
+        width_request: 210,
+    });
+    row.add_suffix(menu);
+    row.activatable_widget = menu;
+    const sync = () => {
+        const tag = settings.get_string(key);
+        menu.selected = Math.max(0, choices.findIndex(c => c.tag === tag));
+        row.subtitle = 'The language, numerals and order of the date, as people write it in the country you choose.' +
+            `\nNow: ${GLib.markup_escape_text(fullDate(now, tag), -1)}`;
+    };
+    sync();
+    menu.connect('notify::selected', () => settings.set_string(key, choices[menu.selected].tag));
+    settings.connect(`changed::${key}`, sync);
+    return row;
+}
+
+function widgetsPage(settings, window) {
+    const page = new Adw.PreferencesPage({title: 'Widgets', icon_name: 'view-grid-symbolic'});
+    const text = key => settings.get_string(key);
+
+    page.add(widgetGroup(settings, {
+        title: 'Trash', description: 'What you’ve deleted, until you empty it.',
+        key: 'show-trash', on: 'Show the trash',
+        help: 'A bin on the dock that looks different when it’s empty, has something in it, or is full. Click it to look inside, or drop files on it. Right-click it to empty it.',
+    }, [
+        sliderRow(settings, 'trash-full-size', 'Counts as full from',
+            'When what’s in the trash is this big, a red mark appears on it.',
+            {lower: 1, upper: 100, step: 1, format: gb => `${Math.round(gb)} GB`}),
+    ]));
+
+    const calendarApp = appRow(settings, window, {
+        key: 'calendar-app',
+        title: 'Calendar app',
+        dialog: 'Calendar App',
+        help: 'The app that opens when you click the calendar.',
+        first: app => (app.get_categories?.() ?? '').split(';').includes('Calendar'),
+        usual: () => Gio.AppInfo.get_default_for_type('text/calendar', false),
+        none: 'GNOME’s calendar in the top bar',
+    });
+    page.add(widgetGroup(settings, {
+        title: 'Calendar', description: 'Today’s date on a calendar’s page.',
+        key: 'show-calendar', on: 'Show a calendar', help: 'Point at it for the date in full. Click it to open your calendar app.',
+    }, [
+        withPreview(comboRow(settings, 'calendar-shows', 'What it shows', 'How much of the date is on the page.', CALENDAR_SHOWS),
+            preview(settings, ['calendar-shows', 'calendar-region'], (cr, w, h) =>
+                drawCalendar(cr, w, h, pageText(new Date(), text('calendar-shows'), text('calendar-region'))))),
+        regionRow(settings),
+        calendarApp,
+    ]));
+
+    const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const digital = () => DIGITAL[text('digital-clock-look')] ?? DIGITAL.plain;
+    const format = () => text('digital-clock-format') !== 'system' ? text('digital-clock-format')
+        : desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
+    page.add(widgetGroup(settings, {
+        title: 'Digital clock', description: 'The time in figures.',
+        key: 'show-digital-clock', on: 'Show a digital clock', help: 'Point at it for the date. Click it to open your clocks.',
+    }, [
+        comboRow(settings, 'digital-clock-format', 'Time format', 'How the hours are counted.', TIME_FORMATS),
+        withPreview(comboRow(settings, 'digital-clock-look', 'Digital clock look', 'What the clock looks like.', DIGITAL_LOOKS),
+            preview(settings, ['digital-clock-look', 'digital-clock-format'], (cr, w, h) =>
+                digital().draw(cr, w, h, timeText(new Date(), format()), LIGHT), () => digital().aspect)),
+    ]));
+
+    page.add(widgetGroup(settings, {
+        title: 'Analogue clock', description: 'The time with hands.',
+        key: 'show-analog-clock', on: 'Show an analogue clock', help: 'Point at it for the date. Click it to open your clocks.',
+    }, [
+        withPreview(comboRow(settings, 'analog-clock-look', 'Analogue clock look', 'What the clock looks like.', ANALOG_LOOKS),
+            preview(settings, ['analog-clock-look', 'analog-clock-seconds'], (cr, w, h) =>
+                drawAnalog(cr, w, h, text('analog-clock-look'), new Date(), settings.get_boolean('analog-clock-seconds'), LIGHT))),
+        switchRow(settings, 'analog-clock-seconds', 'Second hand', 'Adds a red hand that moves every second.'),
+    ]));
+
+    page.add(widgetGroup(settings, {
+        title: 'System tray', description: 'Your computer’s quick settings, on the dock.',
+        key: 'show-tray', on: 'Show the system tray',
+        help: 'Click it for the same menu as at the right of the top bar: sound, Wi-Fi, Bluetooth, brightness, power and more. Scroll on it to change the volume.',
+    }, [comboRow(settings, 'tray-look', 'System tray look', 'What it looks like on the dock.', TRAY_LOOKS)]));
+
+    page.add(widgetGroup(settings, {
+        title: 'Workspace switcher', description: 'Workspaces are separate desktops to spread your windows over.',
+        key: 'show-workspaces', on: 'Show the workspace switcher',
+        help: 'A dot for each workspace, and a long one for the one you’re on. Click a dot to go there, or scroll with the mouse to move along.',
+    }));
+
+    const meters = new Adw.PreferencesGroup({title: 'System performance',
+        description: 'Small meters for how busy your computer is. Point at one for details. Click it to open the resource manager you chose on the Dock page.'});
+    for (const [key, title, help] of [
+        ['show-cpu', 'Processor (CPU)', 'How hard the computer is working. If it’s near 100% for long, things feel slow.'],
+        ['show-memory', 'Memory (RAM)', 'How much of the computer’s working space your open apps use.'],
+        ['show-disk', 'Disk (SSD or HDD)', 'How busy your drive is with reading and saving files. Point at it for the space left.'],
+        ['show-gpu', 'Graphics card (GPU)', 'How hard the part that draws the screen is working. Not every graphics card reports this.'],
+        ['show-network', 'Network', 'How much is coming in and going out over your internet or network connection.'],
+    ])
+        meters.add(switchRow(settings, key, title, help));
+    meters.add(withPreview(comboRow(settings, 'meter-look', 'Meter look', 'What the meters look like.', METER_LOOKS),
+        preview(settings, ['meter-look'], (cr, w, h) => drawMeter(cr, w, h, text('meter-look'), {
+            name: 'CPU', text: '42%', fraction: 0.42, colour: [53, 132, 228],
+            history: Array.from({length: 30}, (_v, i) => 0.4 + 0.25 * Math.sin(i / 4)),
+        }, LIGHT))));
+    page.add(meters);
+    return page;
+}
+
 const isMonitor = app => (app.get_categories?.() ?? '').split(';').includes('Monitor');
 
-/** A searchable list of every app; calls back with the one picked. Apps for watching the system come first when that is
- * what is being chosen (current is given). */
-function chooseApp(window, title, current, picked) {
+/** A searchable list of every app; calls back with the one picked. current: the id of the one there is; first: which
+ * apps go at the top. */
+function chooseApp(window, title, current, picked, first = () => false) {
     const apps = Gio.AppInfo.get_all().filter(a => a.should_show() && a.get_id());
-    apps.sort((a, b) => (current ? isMonitor(b) - isMonitor(a) : 0) || a.get_display_name().localeCompare(b.get_display_name()));
+    apps.sort((a, b) => first(b) - first(a) || a.get_display_name().localeCompare(b.get_display_name()));
     const dialog = new Adw.Dialog({title, content_width: 420, content_height: 560});
     const search = new Gtk.SearchEntry({placeholder_text: 'Search apps', hexpand: true});
     const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'],
@@ -314,10 +517,10 @@ function chooseApp(window, title, current, picked) {
     return dialog;
 }
 
-/** The app right-clicking an empty part of the dock offers for watching the system: any app. */
-function resourceManagerRow(settings, window) {
-    const key = 'resource-manager';
-    const row = new Adw.ActionRow({title: 'Resource manager', activatable: true});
+/** An app to choose, and a button back to the default. usual: the default, if that is no app the setting names; none:
+ * what there is without one. */
+function appRow(settings, window, {key, title, dialog, help, first, usual = () => null, none = ''}) {
+    const row = new Adw.ActionRow({title, activatable: true});
     const icon = new Gtk.Image({pixel_size: 32});
     row.add_prefix(icon);
     const reset = new Gtk.Button({icon_name: 'edit-undo-symbolic', valign: Gtk.Align.CENTER,
@@ -325,16 +528,15 @@ function resourceManagerRow(settings, window) {
     reset.connect('clicked', () => settings.reset(key));
     const change = new Gtk.Button({label: 'Change…', valign: Gtk.Align.CENTER});
     change.connect('clicked', () =>
-        chooseApp(window, 'Resource Manager', settings.get_string(key), app => settings.set_string(key, app.get_id())));
+        chooseApp(window, dialog, settings.get_string(key), app => settings.set_string(key, app.get_id()), first));
     row.add_suffix(reset);
     row.add_suffix(change);
     row.activatable_widget = change;
     const sync = () => {
         const id = settings.get_string(key);
-        const app = Gio.AppInfo.get_all().find(a => a.get_id() === id);
-        const name = app ? app.get_display_name() : `${id} (not installed)`;
-        row.subtitle = 'The app that shows how busy your computer is. It’s at the top of this menu, for when things feel slow.' +
-            `\nNow: ${GLib.markup_escape_text(name, -1)}`;
+        const app = id ? Gio.AppInfo.get_all().find(a => a.get_id() === id) : usual();
+        const name = app ? app.get_display_name() : id ? `${id} (not installed)` : none;
+        row.subtitle = `${help}\nNow: ${GLib.markup_escape_text(name, -1)}`;
         icon.set_from_gicon(app?.get_icon() ?? Gio.ThemedIcon.new('application-x-executable'));
         reset.visible = settings.get_user_value(key) !== null;
     };
@@ -349,7 +551,13 @@ function menuGroup(settings, window) {
     const key = 'menu-apps';
     const group = new Adw.PreferencesGroup({title: 'Dock menu',
         description: 'The menu you get by right-clicking an empty part of the dock.'});
-    group.add(resourceManagerRow(settings, window));
+    group.add(appRow(settings, window, {
+        key: 'resource-manager',
+        title: 'Resource manager',
+        dialog: 'Resource Manager',
+        help: 'The app that shows how busy your computer is. It’s at the top of this menu, for when things feel slow.',
+        first: isMonitor,
+    }));
     const own = new Adw.ActionRow({title: 'Your own apps'});
     const add = new Gtk.Button({label: 'Add App…', valign: Gtk.Align.CENTER});
     add.connect('clicked', () => chooseApp(window, 'Add an App to the Menu', null, app => {
@@ -499,7 +707,7 @@ function appFoldersGroup(settings, window) {
 export default class DockPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        const page = new Adw.PreferencesPage();
+        const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic'});
 
         const look = new Adw.PreferencesGroup({title: 'Dock',
             description: 'The dock is the bar with your apps. Changes here show at once.'});
@@ -552,5 +760,6 @@ export default class DockPreferences extends ExtensionPreferences {
         page.add(menuGroup(settings, window));
 
         window.add(page);
+        window.add(widgetsPage(settings, window));
     }
 }
