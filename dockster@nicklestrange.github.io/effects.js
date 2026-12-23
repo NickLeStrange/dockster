@@ -6,12 +6,13 @@
 // An effect is {minimizeMs, restoreMs, at(p, move)}. at() gives the window at progress p (0 = as it is, 1 = gone into
 // the icon; restoring runs it backwards) as pieces, drawn in order. move is the same all the way but for the hole:
 //   rect: the window's {x, y, width, height}; hole: [x, y], the middle of the icon; size: the icon's, px;
-//   side: the dock's edge ('bottom', 'left', 'right'); turn: which way round it goes, -1 or 1 (turnFor, at the start).
+//   side: the dock's edge ('bottom', 'left', 'right'); turn: which way round it goes, -1 or 1 (turnFor, at the start);
+//   scale: how big its movements are, 1 = as designed (the animation scale setting).
 // A piece is a rectangle of the stage (x1, y1, x2, y2), the part of the window it shows (s1, t1, s2, t2, 0..1; swapped
 // ends mirror it), its brightness and alpha, and optionally an angle: degrees, clockwise, round its middle.
 
 const SPREAD = 0.6; // black hole: how much later the far side of the window starts falling than the near side (0..1)
-const SWIRL = 1.5; // black hole: radians the strand turns round the hole on its way in
+const SWIRL = 1.5; // black hole: radians the strand turns round the hole on its way in, at scale 1
 const STRIPS = 96;
 
 const smooth = t => t * t * (3 - 2 * t);
@@ -57,7 +58,8 @@ export function turnFor(rect, hole, side = 'bottom') {
 
 /** Black hole: the side nearest the icon falls first, so the window stretches into a long, thin strand that curls
  * round and darkens as it goes in. */
-export function strandAt(p, rect, hole, side = 'bottom', strips = STRIPS, turn = turnFor(rect, hole, side)) {
+export function strandAt(p, rect, hole, side = 'bottom', strips = STRIPS, turn = turnFor(rect, hole, side),
+    scale = 1) {
     const {f, hx, hy, x0, x1, y0, y1} = framed(rect, hole, side);
     const [w, cx] = [x1 - x0, (x0 + x1) / 2];
     const dist = r => Math.hypot(cx - hx, y0 + r * (y1 - y0) - hy);
@@ -69,7 +71,7 @@ export function strandAt(p, rect, hole, side = 'bottom', strips = STRIPS, turn =
         const far = Math.abs(span) > 1e-6 ? clamp01((dist(r) - dNear) / span) : 0;
         const q = clamp01(p * (1 + SPREAD) - SPREAD * far);
         const fall = smooth(q) * (0.3 + 0.7 * q); // slow at first, then faster, as into a hole
-        const a = SWIRL * turn * q * q;
+        const a = SWIRL * scale * turn * q * q;
         const [vx, vy] = [cx - hx, y0 + r * (y1 - y0) - hy];
         const k = 1 - fall;
         edges.push({
@@ -92,12 +94,12 @@ export function strandAt(p, rect, hole, side = 'bottom', strips = STRIPS, turn =
 }
 
 /** Magic lamp: the near side is drawn out into the icon, the sides bending into a smooth funnel, and the rest of the
- * window slides down it. */
-function lampAt(p, {rect, hole, size, side}) {
+ * window slides down it. The larger the scale, the longer the far side waits, so the further the window stretches. */
+function lampAt(p, {rect, hole, size, side, scale = 1}) {
     const {f, hx, hy, x0, x1, y0, y1} = framed(rect, hole, side);
     const bend = smooth(part(p, 0, 0.4));
     const near = mix(y1, hy, smooth(part(p, 0, 0.5)));
-    const far = mix(y0, hy, part(p, 0.25, 1) ** 1.6);
+    const far = mix(y0, hy, part(p, 0.25 * scale, 1) ** 1.6);
     const neck = Math.min(size, x1 - x0) / 2;
     const at = y => {
         const down = smooth(clamp01((y - y0) / Math.max(1, hy - y0))) * bend;
@@ -122,20 +124,21 @@ const middle = rect => [rect.x + rect.width / 2, rect.y + rect.height / 2];
 /** The size at which the window fits in the icon, times its own. */
 const iconScale = (rect, size) => Math.min(1, size / Math.max(rect.width, rect.height));
 
-/** Scale: shrinks straight into the icon, fading as it gets there. */
-function scaleAt(p, {rect, hole, size}) {
+/** Scale: shrinks straight into the icon, fading as it gets there. Above scale 1 it swells a little first. */
+function scaleAt(p, {rect, hole, size, scale = 1}) {
     const [cx, cy] = middle(rect);
     const t = smooth(p);
-    return [whole(rect, mix(cx, hole[0], t), mix(cy, hole[1], t), mix(1, iconScale(rect, size), t),
+    const swell = 1 + 0.3 * (scale - 1) * Math.sin(Math.PI * p);
+    return [whole(rect, mix(cx, hole[0], t), mix(cy, hole[1], t), mix(1, iconScale(rect, size), t) * swell,
         {alpha: 1 - smooth(part(p, 0.7, 1))})];
 }
 
-/** Spin: turns once round as it shrinks into the icon, like water down a drain. */
-function spinAt(p, {rect, hole, size, turn}) {
+/** Spin: turns once round (at scale 1) as it shrinks into the icon, like water down a drain. */
+function spinAt(p, {rect, hole, size, turn, scale = 1}) {
     const [cx, cy] = middle(rect);
     const t = smooth(p), shrink = smooth(part(p, 0, 0.85));
     return [whole(rect, mix(cx, hole[0], t * t), mix(cy, hole[1], t * t), mix(1, iconScale(rect, size), shrink),
-        {angle: -turn * 360 * t, alpha: 1 - part(p, 0.85, 1)})];
+        {angle: -turn * 360 * scale * t, alpha: 1 - part(p, 0.85, 1)})];
 }
 
 const FOLD_STRIPS = 16;
@@ -144,17 +147,17 @@ const BACK = 0.55; // how bright the back of the paper is
 /** One half folding over the other, seen from the front: the lifted half's strips from the fold outwards, each
  * {from, to} (how far from the fold, -1..1 half widths; past upright it lies over the other half) and how much larger
  * it looks, being nearer. turned: 0 = flat open, 1 = flat over. */
-function flap(turned) {
+function flap(turned, scale) {
     const angle = Math.PI * turned;
     return Array.from({length: FOLD_STRIPS}, (_v, i) => {
         const [a, b] = [i / FOLD_STRIPS, (i + 1) / FOLD_STRIPS];
         return {a, b, from: a * Math.cos(angle), to: b * Math.cos(angle),
-            larger: 1 + 0.16 * Math.sin(angle) * (a + b) / 2};
+            larger: 1 + 0.16 * scale * Math.sin(angle) * (a + b) / 2};
     });
 }
 
 /** Fold: folded like a letter, top over bottom, then side over side, and slipped into the icon. */
-function foldAt(p, {rect, hole, size, turn}) {
+function foldAt(p, {rect, hole, size, turn, scale = 1}) {
     const down = smooth(part(p, 0, 0.34)), over = smooth(part(p, 0.34, 0.64)), go = smooth(part(p, 0.52, 1));
     const [cx, cy] = middle(rect);
     const [w, h] = [rect.width / 2, rect.height / 2];
@@ -166,12 +169,12 @@ function foldAt(p, {rect, hole, size, turn}) {
     });
     if (over === 0) {
         add(-1, 0, 1, 1, 0, 0.5, 1, 1, 1);
-        for (const {a, b, from, to, larger} of flap(down))
+        for (const {a, b, from, to, larger} of flap(down, scale))
             add(-larger, -to, larger, -from, 0, 0.5 - b / 2, 1, 0.5 - a / 2, lit(down));
     } else {
         // Folded once, what shows is the back of the top half. One side of it folds over the other (towards the icon).
         add(0, 0, turn < 0 ? 1 : -1, 1, 0.5, 0.5, turn < 0 ? 1 : 0, 0, lit(1));
-        for (const {a, b, from, to, larger} of flap(over)) {
+        for (const {a, b, from, to, larger} of flap(over, scale)) {
             add(turn * from, 0.5 - larger / 2, turn * to, 0.5 + larger / 2, 0.5 + turn * a / 2, 0.5, 0.5 + turn * b / 2, 0,
                 lit(over) * lit(1));
         }
@@ -192,7 +195,7 @@ const chance = (i, salt) => {
 };
 
 /** Shatter: bursts into tumbling shards, which the icon draws in, the nearest first. */
-function shatterAt(p, {rect, hole, size}) {
+function shatterAt(p, {rect, hole, size, scale = 1}) {
     const side = Math.sqrt(rect.width * rect.height / SHARDS);
     const [columns, rows] = [Math.max(1, Math.round(rect.width / side)), Math.max(1, Math.round(rect.height / side))];
     const [w, h] = [rect.width / columns, rect.height / rows];
@@ -208,13 +211,13 @@ function shatterAt(p, {rect, hole, size}) {
         const start = 0.4 * (0.75 * away + 0.25 * chance(i, 1));
         const q = part(p, start, start + 0.6);
         const drawn = q ** 2.2;
-        const burst = Math.sin(Math.PI * Math.min(1, q * 1.2)) * 0.22;
+        const burst = Math.sin(Math.PI * Math.min(1, q * 1.2)) * 0.22 * scale;
         const k = mix(1, Math.min(1, size / 3 / Math.max(w, h)), smooth(q));
         const px = mix(x + (x - cx) * burst, hole[0], drawn), py = mix(y + (y - cy) * burst, hole[1], drawn);
         out.push({
             x1: px - w * k / 2, y1: py - h * k / 2, x2: px + w * k / 2, y2: py + h * k / 2,
             s1: c / columns, t1: r / rows, s2: (c + 1) / columns, t2: (r + 1) / rows,
-            angle: (chance(i, 2) - 0.5) * 540 * smooth(q), brightness: 1, alpha: 1 - part(q, 0.85, 1),
+            angle: (chance(i, 2) - 0.5) * 540 * scale * smooth(q), brightness: 1, alpha: 1 - part(q, 0.85, 1),
         });
     }
     return out;
@@ -223,7 +226,7 @@ function shatterAt(p, {rect, hole, size}) {
 export const EFFECTS = {
     'black-hole': {
         minimizeMs: 560, restoreMs: 460,
-        at: (p, {rect, hole, side, turn}) => strandAt(p, rect, hole, side, STRIPS, turn),
+        at: (p, {rect, hole, side, turn, scale}) => strandAt(p, rect, hole, side, STRIPS, turn, scale),
     },
     'magic-lamp': {minimizeMs: 520, restoreMs: 460, at: lampAt},
     scale: {minimizeMs: 300, restoreMs: 260, at: scaleAt},

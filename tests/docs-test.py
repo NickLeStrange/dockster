@@ -13,13 +13,14 @@ TITLES = {
     "stretch": "Stretch when a window is maximised", "show-running": "Show running apps that aren't pinned",
     "transparent": "Transparent background", "transparency": "Transparency", "blur-my-shell": "Blur my Shell",
     "icon-zoom": "Zoom icons", "icon-zoom-size": "Zoom size", "show-apps-first": "On the left",
-    "show-apps-image": "Image", "minimize-effect": "Minimise effect", "click-minimizes": "Click to minimise",
+    "show-apps-image": "Image", "minimize-effect": "Effect",
+    "effect-speed": "Animation speed", "effect-scale": "Animation scale", "click-minimizes": "Click to minimise",
     "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
-    "hover-delay": "Hover delay (ms)", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
+    "hover-delay": "Hover delay", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
     "resource-manager": "Resource manager",
 }
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
-         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any folder"}
+         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any folder", "350": "0.35"}
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain((EXTENSION / "prefs.js").read_text())

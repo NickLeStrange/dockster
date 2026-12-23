@@ -64,7 +64,8 @@ if bh:
             low = max(y for _, y in seen)
             tip = [x for x, y in seen if y >= low - 30]
             left, right = min(x for x, _ in seen), max(x for x, _ in seen)
-            ok = (low > bottom + 100 and max(tip) - min(tip) < 0.4 * win["width"] and left >= win["x"] - 20 and
+            # (at least a third of the way to the dock: GNOME places the window higher or lower)
+            ok = (low > bottom + (top_dock - bottom) / 3 and max(tip) - min(tip) < 0.4 * win["width"] and left >= win["x"] - 20 and
                   right <= max(win["x"] + win["width"], icon["x"] + icon["width"]) + 40)
             checks.append({"name": name, "ok": ok, "detail": f"down to y {low} (window bottom {bottom}, dock top "
                            f"{top_dock}), tip {max(tip) - min(tip)} px wide, drawn x {left}-{right}"})

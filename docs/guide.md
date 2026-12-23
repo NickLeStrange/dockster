@@ -83,19 +83,27 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, with the dock on a side) |
 | Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
 
-### Behaviour
-![The Behaviour section](images/dock-settings-4.png)
+### Minimise effect
+![The Minimise effect section](images/dock-settings-4.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Minimise effect | **Black hole**, Magic lamp, Scale, Spin, Fold, Shatter, GNOME | How windows leave and come back. See [Minimise effects](#minimise-effects) |
+| Effect | **Black hole**, Magic lamp, Scale, Spin, Fold, Shatter, GNOME | How windows leave and come back. See [Minimise effects](#minimise-effects) |
+| Animation speed | **100%** (25–300%) | How fast the effect plays. 200% is twice as fast, 50% half as fast |
+| Animation scale | **100%** (50–200%) | How big its movements are. Lower is calmer, higher is wilder. See [Minimise effects](#minimise-effects) |
+
+### Behaviour
+![The Behaviour section](images/dock-settings-5.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
 | Click to minimise | **On**, off | Off: clicking the app you're using leaves its windows alone |
 | Window previews on hover | **On**, off | Off: only the app's name appears |
 | Previews for the focused app too | **Off**, on | On: previews also for the app you're already using |
-| Hover delay (ms) | **350** (0–2000) | How long to rest on an icon before its preview or name appears. 1000 is one second |
+| Hover delay | **0.35 seconds** (0–2) | How long to rest on an icon before its preview or name appears |
 
 ### Folders
-![The Folders section](images/dock-settings-5.png)
+![The Folders section](images/dock-settings-6.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -103,7 +111,7 @@ All of these are on the dock's [settings page](#opening-the-docks-settings).
 | Add Folder… | any folder | Pins it to the dock. Each pinned folder is listed here, with a button to remove it |
 
 ### Dock menu
-![The Dock menu section](images/dock-settings-6.png)
+![The Dock menu section](images/dock-settings-7.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
@@ -141,18 +149,18 @@ To bring a hidden dock back, push the pointer against its edge of the screen. It
 preview is on it. It's always shown in the overview, and always hidden for full-screen apps.
 
 ## Minimise effects
-A window you minimise goes into its icon on the dock, and comes back out of it when you restore it. *Minimise effect* in
-the [settings](#behaviour) chooses how:
+A window you minimise goes into its icon on the dock, and comes back out of it when you restore it. *Effect* in the
+[settings](#minimise-effect) chooses how, and *Animation scale* how much of it there is:
 
-| Effect | The window |
-|---|---|
-| **Black hole** | Is pulled in, the nearest side first, stretching into a thin strand that curls round and darkens |
-| **Magic lamp** | Is drawn down a smooth funnel into the icon |
-| **Scale** | Shrinks straight into the icon. The quickest and calmest |
-| **Spin** | Turns round once as it shrinks into the icon |
-| **Fold** | Folds up like a letter, top over bottom and side over side, and slips into the icon |
-| **Shatter** | Bursts into tumbling shards that fly into the icon |
-| **GNOME** | GNOME's own plain effect, not aimed at the icon |
+| Name | The window | A higher animation scale |
+|---|---|---|
+| **Black hole** | Is pulled in, the nearest side first, stretching into a thin strand that curls round and darkens | Curls further round |
+| **Magic lamp** | Is drawn down a smooth funnel into the icon | Stretches further |
+| **Scale** | Shrinks straight into the icon. The quickest and calmest | Swells a little first |
+| **Spin** | Turns round once as it shrinks into the icon | Turns more: twice round at 200% |
+| **Fold** | Folds up like a letter, top over bottom and side over side, and slips into the icon | Lifts further off the screen as it folds |
+| **Shatter** | Bursts into tumbling shards that fly into the icon | Flies further apart, tumbling more |
+| **GNOME** | GNOME's own plain effect, not aimed at the icon | Not used, and neither is the speed |
 
 You'll see GNOME's plain effect whichever you choose when animations are turned off (Settings → Accessibility), in the
 overview, and on computers without 3D acceleration.
@@ -165,5 +173,5 @@ switch here is on, it blurs the dock by **its own** dock settings, and the trans
 
 ## Good to know
 - The zoom and other animations follow GNOME's animation setting: with animations off, icons don't zoom.
-- An extension that also animates minimising competes with the dock's. Turn one off, or set *Minimise effect* to **GNOME**.
+- An extension that also animates minimising competes with the dock's. Turn one off, or set *Effect* to **GNOME**.
 - With the dock on the left or right and *Float above the edge* off, Blur my Shell can only round all four corners.

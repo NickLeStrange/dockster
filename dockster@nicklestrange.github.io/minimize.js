@@ -167,10 +167,12 @@ export class MinimizeEffects {
     _run(wm, actor, kind, first, texture, rect) {
         const minimize = kind === 'minimize';
         const effect = this.effect;
+        const {settings} = this._dock;
+        const speed = settings.get_int('effect-speed') / 100, scale = settings.get_int('effect-scale') / 100;
         const side = this._dock.position;
         const hole = [first.x, first.y];
         const flying = new FlyingWindow(texture, effect,
-            {rect, hole, side, size: this._dock.iconSize, turn: turnFor(rect, hole, side)});
+            {rect, hole, side, size: this._dock.iconSize, turn: turnFor(rect, hole, side), scale});
         Main.layoutManager.uiGroup.add_child(flying);
         flying.set_size(global.stage.width, global.stage.height);
 
@@ -209,7 +211,7 @@ export class MinimizeEffects {
         // A window closed meanwhile: mutter has dropped it, nothing to tell it.
         actor.connectObject('destroy', () => cleanUp(), this);
         progress.ease(minimize ? 1 : 0, {
-            duration: minimize ? effect.minimizeMs : effect.restoreMs,
+            duration: Math.round((minimize ? effect.minimizeMs : effect.restoreMs) / speed),
             mode: Clutter.AnimationMode.LINEAR, // the effect shapes its own pace
             onStopped: finish,
         });

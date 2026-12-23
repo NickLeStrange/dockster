@@ -172,9 +172,9 @@ export default class DocksterTest extends Extension {
         };
         for (const [id, effect] of Object.entries(EFFECTS)) {
             const wrong = [];
-            for (const [side, h] of [['bottom', [420, 900]], ['bottom', [1300, 900]], ['bottom', [300, 400]],
-                ['left', [10, 300]], ['right', [1200, 300]]]) {
-                const move = {rect: box, hole: h, side, size: 48, turn: turnFor(box, h, side)};
+            for (const [side, h, scale] of [['bottom', [420, 900]], ['bottom', [1300, 900]], ['bottom', [300, 400]],
+                ['left', [10, 300]], ['right', [1200, 300]]].flatMap(place => [0.5, 1, 2].map(scale => [...place, scale]))) {
+                const move = {rect: box, hole: h, side, size: 48, turn: turnFor(box, h, side), scale};
                 const start = effect.at(0, move), e0 = extent(start);
                 const area = start.reduce((n, q) => n + (q.x2 - q.x1) * (q.y2 - q.y1), 0);
                 // Each piece shows the part of the window it is over.
@@ -199,9 +199,9 @@ export default class DocksterTest extends Extension {
                     last = now;
                 }
                 if (jump > 60)
-                    wrong.push(`${side} ${h}: jumps ${Math.round(jump)} px in 1/200 of the way`);
+                    wrong.push(`${side} ${h}, scale ${scale}: jumps ${Math.round(jump)} px in 1/200 of the way`);
             }
-            this._check(`${id}: starts as the window is, moves smoothly, ends in the icon, on every side`, !wrong.length,
+            this._check(`${id}: starts as the window is, moves smoothly, ends in the icon, on every side, at every scale`, !wrong.length,
                 wrong.join('; '));
         }
 
@@ -283,6 +283,36 @@ export default class DocksterTest extends Extension {
                 `in ${went} (this effect ${used}), minimised ${Boolean(down)}, out ${came}, restored ${Boolean(up)}, shots at ${
                     shots.map(x => x.toFixed(2))}, opacity ${actor.opacity}, at ${now.x},${now.y}`);
         }
+
+        // The speed and scale settings.
+        const timed = async speed => {
+            dock.settings.set_int('effect-speed', speed);
+            const times = [];
+            for (const minimise of [true, false]) {
+                minimise ? win.minimize() : win.unminimize();
+                await waitFor(running, 1000, 5);
+                const from = GLib.get_monotonic_time();
+                await waitFor(() => !running(), 8000, 5);
+                times.push((GLib.get_monotonic_time() - from) / 1000);
+                await sleep(300);
+            }
+            return times;
+        };
+        dock.settings.set_string('minimize-effect', 'spin'); // 480 ms in, 420 out
+        const [slow, usual, fast] = [await timed(25), await timed(100), await timed(300)];
+        this._check('the animation speed setting: slower, as designed, faster', slow.every(t => t > 1500 && t < 2600) &&
+            usual.every(t => t > 350 && t < 900) && fast.every(t => t < 330),
+            [slow, usual, fast].map(ts => ts.map(Math.round)).join(' | '));
+        dock.settings.reset('effect-speed');
+        dock.settings.set_int('effect-scale', 200);
+        win.minimize();
+        await waitFor(running, 1000, 5);
+        const used = running()?.flying.move.scale;
+        await waitFor(() => !running(), 6000);
+        win.unminimize();
+        await waitFor(() => !running() && actor.visible && !Main.wm._unminimizing.has(actor), 6000);
+        this._check('the animation scale setting reaches the effect', used === 2, `${used}`);
+        dock.settings.reset('effect-scale');
 
         // "GNOME" in the dock's settings: GNOME's own animation.
         dock.settings.set_string('minimize-effect', 'gnome');

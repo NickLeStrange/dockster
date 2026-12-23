@@ -52,6 +52,16 @@ const find = (widget, type) => {
     return null;
 };
 GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
+    // Every setting has an explanation.
+    const unexplained = [];
+    const walk = w => {
+        if (w instanceof Adw.ActionRow && !w.subtitle)
+            unexplained.push(w.title);
+        for (let c = w.get_first_child(); c; c = c.get_next_sibling())
+            walk(c);
+    };
+    walk(window);
+    print(unexplained.length ? `FAIL not explained: ${unexplained.join(', ')}` : 'PASS every setting is explained');
     let n = 0;
     for (let group = find(window, Adw.PreferencesGroup); group; group = group.get_next_sibling()) {
         const [w, h] = [group.get_width(), group.get_height()];

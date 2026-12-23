@@ -97,6 +97,16 @@
       <summary>How windows minimise</summary>
       <description>All but gnome take the window into its icon on the dock, and back out of it when restored (effects.js). gnome: GNOME's own animation.</description>
     </key>
+    <key name="effect-speed" type="i">
+      <range min="25" max="300"/>
+      <default>100</default>
+      <summary>Speed of the minimise effect, in percent (200 = twice as fast)</summary>
+    </key>
+    <key name="effect-scale" type="i">
+      <range min="50" max="200"/>
+      <default>100</default>
+      <summary>How big the movements of the minimise effect are, in percent</summary>
+    </key>
     <key name="click-minimizes" type="b">
       <default>true</default>
       <summary>Clicking the focused app minimises it; clicking again restores it</summary>
