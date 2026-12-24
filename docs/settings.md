@@ -5,8 +5,8 @@ A list to look things up in. If you're new to Dockster, start with [How to use D
 **To open the settings:** right-click an empty part of the dock and choose **Dockster Settings…**. The gear beside Dockster in
 Extension Manager opens them too. Changes show straight away.
 
-The settings have four pages: [Dock](#the-dock-page), [Look](#the-look-page), [Widgets](#the-widgets-page) and
-[Backup](#the-backup-page). In the lists below, the choice in **bold** is the one you start with. In brackets is how low and how
+The settings have six pages: [Dock](#the-dock-page), [Look](#the-look-page), [Widgets](#the-widgets-page),
+[Keys](#the-keys-page), [Apps](#the-apps-page) and [Backup](#the-backup-page). In the lists below, the choice in **bold** is the one you start with. In brackets is how low and how
 high you can go.
 
 ## The Dock page
@@ -206,6 +206,7 @@ All [widgets](guide.md#widgets) are off until you switch them on here.
 |---|---|---|
 | Show a start menu | **Off**, on | One menu with all your apps, your folders and the power buttons |
 | Use it instead of Show Apps | **On**, off | Off: both are on the dock |
+| Icon | **GNOME's own**, your system's logo, one of 36 logos, or your own image | The picture on the button. [How to change it](guide.md#start-menu) |
 | Your picture | **On**, off | The picture you log in with, at the top |
 | Your name | **On**, off | Your name, at the top |
 | Point out new apps | **On**, off | Marks apps you've just installed as “New” until you open them |
@@ -304,6 +305,72 @@ All [widgets](guide.md#widgets) are off until you switch them on here.
 | Graphics card (GPU) | **Off**, on | How hard the graphics card is working |
 | Network | **Off**, on | How much comes in and goes out: 1.2M is 1.2 megabytes a second |
 | Meter look | **Rings**, Bars, Graphs | What the meters look like |
+
+## The Keys page
+Hotkeys, and what the mouse does. [How to use the keyboard](guide.md#using-the-keyboard)
+
+### Hotkeys
+Click a hotkey, then press the keys you want instead. The small button beside it switches it off.
+
+![The Hotkeys section](images/settings-hotkeys.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Use the dock by keyboard | **Super+Z**, any keys, none | Shows a number or letter on everything on the dock. Press one to open it |
+| Open your apps | **Super+X**, any keys, none | Opens the start menu. If that isn't on the dock, or Show Apps is there too, all your apps |
+| Hide or show the dock | **Super+B**, any keys, none | The dock stays away, or stays in view, until you press it again |
+| Hide or show an app's icon | **Super+I**, any keys, none | For the app you're using. The app stays open |
+| Open these settings | **Super+Comma**, any keys, none | Opens the settings from anywhere |
+
+### While the numbers show
+What you can press once the dock shows its numbers.
+
+![The While the numbers show section](images/settings-while-the-numbers-show.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Numbers or letters | **Numbers, then letters**, Only numbers, Only letters | What you press for each thing. *Only numbers* reaches the first ten things |
+| Key to mute an app | **M**, any letter | Hold an app's number and press this to mute it, or hear it again |
+| Key to hide an icon | **H**, any letter | Hold a number and press this to hide that icon, or show it again |
+
+### Mouse
+![The Mouse section](images/settings-mouse.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Middle click | **New window**, Quit, Kill, Minimise, Mute, Hide icon, Open in a terminal, Open as administrator, Nothing | What pressing the mouse wheel on an app does |
+| Mouse wheel changes the volume | **On**, off | Turning the wheel on an app that's playing sound makes it louder or softer |
+
+## The Apps page
+What you've changed for single apps. You can do all of it by right-clicking an app too. [More about that](guide.md#doing-more-with-an-app)
+
+### App icons
+![The App icons section](images/settings-app-icons.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Change an app's icon… | **none**, any app | Choose an app, then a picture. Your changes are listed here, with a button to undo each |
+
+### Start options
+![The Start options section](images/settings-start-options.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Add start options… | **none**, any app | Extra words for an app each time the dock opens it. [What they're for](guide.md#start-options) |
+
+### Terminal
+![The Terminal section](images/settings-terminal.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Terminal to use | **Automatic**, any terminal you have | Where apps open when you choose *In a Terminal*. Automatic: your computer's usual one |
+
+### Hidden icons
+![The Hidden icons section](images/settings-hidden-icons.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Hidden icons | **none**, anything on the dock | Everything you've hidden, with a button to bring it back |
 
 ## The Backup page
 What a [backup](guide.md#backups) is, and how to bring one back.

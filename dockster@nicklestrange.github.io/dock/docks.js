@@ -17,6 +17,7 @@ import {chosenDisplays, displays} from './displays.js';
 import {Desktop} from './desktop.js';
 import {Dock} from './dock.js';
 import {DragOff} from './dragOff.js';
+import {Hotkeys} from './hotkeys.js';
 import {MinimizeEffects} from './minimize.js';
 import {Notices} from './notices.js';
 import {OverviewDash} from './overviewDash.js';
@@ -72,6 +73,7 @@ export class Docks {
         for (const window of global.display.list_all_windows())
             this._follow(window);
         this._sync();
+        this.hotkeys = new Hotkeys(this);
     }
 
     _loadNotes() {
@@ -195,6 +197,7 @@ export class Docks {
 
     /** Everything that is going on or listened to. */
     _stop() {
+        this.hotkeys.stop();
         this.dragOff.destroy();
         this.desktop.destroy();
         this.minimizeEffect.destroy(); // finishes any window still on its way in

@@ -18,11 +18,14 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Avatar} from 'resource:///org/gnome/shell/ui/userWidget.js';
 
 import {CATEGORIES, categoriesOf} from '../shared/categories.js';
+import {startIcon} from '../shared/startIcons.js';
+import {appPicture} from './appPictures.js';
 import {activateApp, openNewWindow} from './apps.js';
 import {ALL_BUTTONS} from './buttons.js';
 import {column, scrolling} from './controls.js';
 import {commonFolders} from './folders.js';
 import {launcher} from './launcher.js';
+import {moveFocus} from './startMenuKeys.js';
 import {AppMenu} from './menu.js';
 import {DockBubble} from './popup.js';
 import {followPower, powerActions} from './power.js';
@@ -103,7 +106,7 @@ class Row extends St.Button {
 const AppRow = GObject.registerClass(
 class AppRow extends Row {
     constructor(bubble, app) {
-        super(app.create_icon_texture(APP_ICON), app.get_name());
+        super(appPicture(bubble.dock.settings, app, APP_ICON), app.get_name());
         this._delegate = this; // drag source
         this.app = app;
         this.dock = bubble.dock;
@@ -124,7 +127,7 @@ class AppRow extends Row {
     }
 
     getDragActor() {
-        return this.app.create_icon_texture(this.dock.iconSize);
+        return appPicture(this.dock.settings, this.app, this.dock.iconSize);
     }
 
     getDragActorSource() {
@@ -138,8 +141,9 @@ class StartBubble extends DockBubble {
         this._widget = widget;
         this.newApps = widget.newApps;
         this._category = ALL;
-        this._row = new St.BoxLayout({style_class: 'dockster-start-panes'});
+        this._row = new St.BoxLayout({style_class: 'dockster-start-panes', reactive: true}); // or it gets no events first
         this.box.add_child(this._row);
+        this._row.connect('captured-event', (_a, event) => moveFocus(this, event));
     }
 
     open(animate) {
@@ -191,6 +195,25 @@ class StartBubble extends DockBubble {
                 add(id, name, icon);
         }
         return scrolling(box, {style_class: 'dockster-start-pane'});
+    }
+
+    /** The three columns, for the keyboard: [{rows, scroll}], and which one has the apps. */
+    get columns() {
+        const rows = box => box.get_children().filter(child => child.visible && child.can_focus);
+        const lists = this._row.get_children().map(pane => pane instanceof St.ScrollView ? pane : this._scroll);
+        return lists.map(scroll => ({scroll, rows: rows(scroll.child), apps: scroll === this._scroll}));
+    }
+
+    get search() {
+        return this._search;
+    }
+
+    /** The keyboard came to a category: its apps show. */
+    showCategory(row) {
+        for (const [key, category] of this._categoryRows ?? []) {
+            if (category === row && key !== this._category)
+                this._choose(key);
+        }
     }
 
     _choose(key) {
@@ -247,7 +270,7 @@ class StartBubble extends DockBubble {
         this.close();
         this.newApps.opened(app.get_id());
         if (newWindow)
-            openNewWindow(app);
+            openNewWindow(this.dock.settings, app);
         else if (this.dock.windowsFor(app).length)
             Main.activateWindow(this.dock.windowsFor(app)[0]);
         else
@@ -350,10 +373,11 @@ class StartMenu extends DockWidget {
         return 'Start Menu';
     }
 
-    /** The user's own image for the button, if there is one (as on Show Apps); else the system's emblem. */
+    /** The icon the user chose, or the image Show Apps has, or GNOME's own. */
     makePicture(size) {
         const file = this.dock.showApps.customImage;
-        const icon = new St.Icon(file ? {gicon: new Gio.FileIcon({file}), icon_size: size}
+        const gicon = startIcon(this.settings) ?? (file ? new Gio.FileIcon({file}) : null);
+        const icon = new St.Icon(gicon ? {gicon, icon_size: size}
             : {icon_name: 'start-here-symbolic', icon_size: Math.round(size * 0.8)});
         icon.set_size(size * scaleFactor(), size * scaleFactor());
         return icon;

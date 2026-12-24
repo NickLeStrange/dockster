@@ -8,7 +8,6 @@
 // ctx.addItem(popupMenuItem); providers run in `order`, and a separator goes between different `group`s
 // (default: the provider's id).
 
-import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -17,16 +16,20 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
-import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {setBrowserTabs} from '../shared/accessibility.js';
+import {chosenFor, choose, ICONS, OPTIONS} from '../shared/perApp.js';
 import {openNewWindow} from './apps.js';
 import {isBrowser} from './browserTabs.js';
+import {chooseImage} from './chooseImage.js';
+import {askOptions, confirm} from './confirm.js';
+import {toggleHidden} from './hiddenIcons.js';
+import {commandOf, openAsAdmin, openInTerminal, terminalCommand, whyNotAsAdmin} from './launching.js';
 import {addPlaces, addRemoval, workspaceCount} from './places.js';
 import {DockPopup} from './popup.js';
+import {END, KILL, processesOf, sharedWith, stopApp} from './processes.js';
 import * as Uninstall from './uninstall.js';
 import {centre, sendTo} from './windows.js';
 
@@ -254,7 +257,7 @@ function launchProvider(ctx) {
     const {app} = ctx;
     const shown = new Set();
     if (app.can_open_new_window()) {
-        ctx.addAction('New Window', () => openNewWindow(app));
+        ctx.addAction('New Window', () => openNewWindow(ctx.dock.settings, app));
         shown.add('new window');
     }
     const appInfo = app.get_app_info();
@@ -269,6 +272,48 @@ function launchProvider(ctx) {
             Main.overview.hide();
         });
     }
+}
+
+/** In a terminal, as administrator, or with the user's own options. Not for what has no launcher. */
+function waysProvider(ctx) {
+    const {app, dock: {settings}} = ctx, command = commandOf(app);
+    if (app.is_window_backed() || !command)
+        return;
+    const list = new PopupMenu.PopupSubMenuMenuItem('More Ways to Open');
+    const add = (label, action) => list.menu.addAction(label, () => {
+        ctx.close();
+        action();
+    });
+    if (terminalCommand(settings, app))
+        add('In a Terminal', () => openInTerminal(settings, app));
+    if (terminalCommand(settings, app, {admin: true}))
+        add('In a Terminal, as Administrator (sudo)', () => openInTerminal(settings, app, {admin: true}));
+    if (!whyNotAsAdmin(app))
+        add('As Administrator…', () => openAsAdmin(settings, app));
+    add('Start Options…', () => askOptions({
+        name: app.get_name(),
+        command: command.join(' '),
+        value: chosenFor(settings, OPTIONS)[app.get_id()] ?? '',
+        done: text => choose(settings, OPTIONS, app.get_id(), text),
+    }));
+    ctx.addItem(list);
+}
+
+function iconProvider(ctx) {
+    const {app, dock: {settings}} = ctx, id = app.get_id(), name = app.get_name();
+    if (app.is_window_backed())
+        return;
+    ctx.addAction('Change Icon…', () => chooseImage(`Icon for ${name}`, uri => choose(settings, ICONS, id, uri),
+        message => Main.notifyError('Couldn’t show your images', message)));
+    if (chosenFor(settings, ICONS)[id])
+        ctx.addAction('Use Its Own Icon', () => choose(settings, ICONS, id, ''));
+}
+
+/** Off the dock, but only until the user wants it back. */
+function hideProvider(ctx) {
+    const {app, dock, icon} = ctx;
+    if (!dock.isDesktop && icon.placeKey && !dock.settings.get_boolean('locked'))
+        ctx.addAction('Hide Icon', () => toggleHidden(dock.settings, icon.placeKey, app.get_name()));
 }
 
 function pinProvider(ctx) {
@@ -381,23 +426,6 @@ function uninstallProvider(ctx) {
     }).catch(e => console.warn(`dockster: uninstall check: ${e.message}`));
 }
 
-/** Asks first. label: of the button that does it */
-function confirm({title, description, label, action}) {
-    const dialog = new ModalDialog.ModalDialog();
-    dialog.contentLayout.add_child(new Dialog.MessageDialogContent({title, description}));
-    dialog.setButtons([
-        {label: 'Cancel', action: () => dialog.close(), key: Clutter.KEY_Escape, default: true},
-        {
-            label,
-            action: () => {
-                dialog.close();
-                action();
-            },
-        },
-    ]);
-    dialog.open();
-}
-
 function confirmUninstall(app, args, info) {
     const name = app.get_name();
     confirm({
@@ -427,16 +455,49 @@ function quitProvider(ctx) {
         () => ctx.app.request_quit());
 }
 
+/** Asks, then stops the app whether it wants to or not. signal: as in processes.js */
+export function askToStop(app, signal) {
+    if (!processesOf(app).length)
+        return;
+    const name = app.get_name(), others = sharedWith(app);
+    confirm({
+        title: signal === KILL ? `Kill ${name}?` : `End ${name}’s process?`,
+        description: (signal === KILL ? `${name} stops at once, without a chance to save anything.`
+            : `${name} is told to stop, without asking you about anything that isn’t saved.`) +
+            (others.length ? `\n\nThis also closes ${others.join(', ')}, which runs in the same process.` : ''),
+        label: signal === KILL ? 'Kill' : 'End Process',
+        action: () => stopApp(app, signal),
+    });
+}
+
+function stopProvider(ctx) {
+    const {app} = ctx;
+    if (!processesOf(app).length)
+        return;
+    const list = new PopupMenu.PopupSubMenuMenuItem('If It Won’t Quit');
+    for (const [label, signal] of [['End Process…', END], ['Kill…', KILL]]) {
+        list.menu.addAction(label, () => {
+            ctx.close();
+            askToStop(app, signal);
+        });
+    }
+    ctx.addItem(list);
+}
+
 export const BUILTIN_PROVIDERS = [
     {id: 'windows', order: 10, build: windowsProvider},
     {id: 'tabs', order: 15, build: tabsProvider},
     {id: 'launch', order: 20, build: launchProvider},
+    {id: 'ways', order: 22, group: 'launch', build: waysProvider},
     {id: 'on-top', order: 40, build: onTopProvider},
     {id: 'centre', order: 41, group: 'on-top', build: centreProvider},
     {id: 'workspace', order: 42, group: 'on-top', build: workspaceProvider},
     {id: 'pin', order: 50, group: 'app', build: pinProvider},
     {id: 'places', order: 52, group: 'app', build: placesProvider},
+    {id: 'hide', order: 53, group: 'app', build: hideProvider},
+    {id: 'icon', order: 54, group: 'app', build: iconProvider},
     {id: 'properties', order: 55, group: 'app', build: propertiesProvider},
     {id: 'uninstall', order: 60, group: 'app', build: uninstallProvider},
     {id: 'quit', order: 90, build: quitProvider},
+    {id: 'stop', order: 91, group: 'quit', build: stopProvider},
 ];

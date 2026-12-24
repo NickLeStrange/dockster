@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
-// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound,
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
 // displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
@@ -15,11 +15,13 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
+import {appChecks} from './apps.js';
 import {backupChecks} from './backup.js';
 import {clipboardChecks} from './clipboard.js';
 import {desktopChecks} from './desktop.js';
 import {displayChecks} from './displays.js';
 import {hidingChecks} from './hiding.js';
+import {keyChecks} from './keys.js';
 import {noteChecks} from './notes.js';
 import {passwordChecks} from './passwords.js';
 import {soundChecks} from './sound.js';
@@ -2283,6 +2285,10 @@ export default class DocksterTest extends Extension {
             await displayChecks(this, Main.extensionManager.lookup(DOCK).stateObj._docks, win, {sleep, waitFor});
         } else if (PART === 'sound') {
             await soundChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'keys') {
+            await keyChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'apps') {
+            await appChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'desktop') {
             await desktopChecks(this, dock, win, {sleep});
         } else if (PART === 'start') {

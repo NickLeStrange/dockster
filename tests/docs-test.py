@@ -47,6 +47,11 @@ TITLES = {
     "show-analog-clock": "Show an analogue clock", "analog-clock-look": "Analogue clock look", "analog-clock-seconds": "Second hand",
     "show-tray": "Show the system tray", "tray-look": "System tray look", "show-workspaces": "Show the workspace switcher",
     "show-cpu": "Processor (CPU)", "show-memory": "Memory (RAM)", "show-disk": "Disk (SSD or HDD)",
+    "key-dock": "Use the dock by keyboard", "key-apps": "Open your apps", "key-toggle-dock": "Hide or show the dock",
+    "key-hide-icon": "Hide or show an app's icon", "key-settings": "Open these settings", "dock-keys-style": "Numbers or letters",
+    "dock-key-mute": "Key to mute an app", "dock-key-hide": "Key to hide an icon", "middle-click": "Middle click",
+    "scroll-volume": "Mouse wheel changes the volume", "app-icons": "Change an app's icon…", "app-arguments": "Add start options…",
+    "terminal": "Terminal to use", "hidden-icons": "Hidden icons", "start-menu-icon": "Icon",
     "show-gpu": "Graphics card (GPU)", "show-network": "Network", "meter-look": "Meter look",
 }
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
@@ -54,7 +59,10 @@ SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "plain": "Plain",
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "classic": "Classic", "tile": "Tile", "ring": "Rings"}
-SHOWN_FOR = {"displays": "Main display", "dodge-distance": "10", "hide-animation": "Slide", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
+SHOWN_FOR = {"key-dock": "Super+Z", "key-apps": "Super+X", "key-toggle-dock": "Super+B", "key-hide-icon": "Super+I", "key-settings": "Super+Comma",
+             "dock-key-mute": "M", "dock-key-hide": "H", "app-icons": "none", "app-arguments": "none", "terminal": "Automatic", "hidden-icons": "none",
+             "start-menu-icon": "GNOME's own", "dock-keys-style": "Numbers, then letters", "middle-click": "New window",
+             "displays": "Main display", "dodge-distance": "10", "hide-animation": "Slide", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
 INTERNAL = {"desktop-items", "desktop-groups", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
@@ -97,6 +105,7 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("analog-clock-look", "ANALOG_LOOKS", faces.partition("const ANALOG")[2]),
                         ("badge-shape", "BADGE_SHAPES", badges.partition("const SHAPES")[2]), ("sound-shape", "BADGE_SHAPES", None),
                         ("badge-place", "BADGE_PLACES", None), ("sound-place", "BADGE_PLACES", None), ("badge-content", "BADGE_CONTENTS", None),
+                        ("dock-keys-style", "DOCK_KEYS", None), ("middle-click", "MIDDLE_CLICKS", None),
                         ("meter-look", "METER_LOOKS", faces.partition("const METERS")[2]),
                         ("tray-look", "TRAY_LOOKS", tray.partition("const LOOKS")[2])]:
     offered = {c.get("value") for c in keys[key].iter("choice")}

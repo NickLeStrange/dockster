@@ -7,6 +7,8 @@
 //   dodge:       the same, but already when a window comes nearer than a distance of the user's choice.
 //   autohide:    hidden unless revealed.
 // How it goes and comes back is the user's choice too (ANIMATIONS), and how long that takes.
+// A hotkey puts it away or brings it out until it is pressed again (put()), whatever the mode; what reveals a hidden dock
+// still does so for a moment.
 // Every hiding mode reveals the dock when the pointer pushes against its screen edge (a pressure barrier, like
 // the hot corner) or hovers over its hidden edge strip, and keeps it up while the pointer, a menu, a preview or a
 // drag is on it. The dock itself moves under the pointer as it comes (and floats a few px off the edge), so that the
@@ -51,6 +53,9 @@ export class AutoHide {
         this._dock = dock;
         this._shown = true;
         this._revealed = false;
+        this._put = null; // 'out' or 'away', by the user
+        this._leaving = false; // put away with the pointer on it: that doesn't count until it has been elsewhere
+        this._whenOut = null; // what to do once it is all there
         this._held = false; // the pointer brought it, or was on it, and hasn't gone elsewhere since
         this._windowSignals = new Map();
 
@@ -152,6 +157,12 @@ export class AutoHide {
     }
 
     _syncHeld() {
+        if (this._leaving && !this._dock.hover && !this._pointerAtDock())
+            this._leaving = false;
+        if (this._leaving) {
+            this._held = false;
+            return;
+        }
         this._held = this._dock.hover || this._held && this._pointerAtDock();
     }
 
@@ -159,15 +170,42 @@ export class AutoHide {
     wantShown() {
         if (Main.overview.visible || Main.overview.animationInProgress)
             return true;
-        if (this.mode === 'fixed')
+        if (this._dock.busy || this._revealed || !this._leaving && (this._dock.hover || this._held))
             return true;
-        if (this._dock.hover || this._dock.busy || this._held)
-            return true;
-        if (this._revealed)
-            return true;
-        if (this.mode === 'autohide')
-            return false;
-        return !this.windowOverlaps();
+        return this._put ? this._put === 'out' : this._wantedByMode();
+    }
+
+    _wantedByMode() {
+        return this.mode === 'fixed' || this.mode !== 'autohide' && !this.windowOverlaps();
+    }
+
+    /** The user puts it away, or brings it out, until they say otherwise. */
+    put(out) {
+        this._dock.previews.close();
+        this._revealed = this._held = false;
+        this._leaving = !out && (this._dock.hover || this._pointerAtDock());
+        this._put = out === this._wantedByMode() ? null : out ? 'out' : 'away';
+        this._dock.placement.syncStrut(); // windows may have its room meanwhile
+        this._setupBarrier();
+        this.update();
+        if (!this.wantShown()) {
+            this._cancelHide();
+            this._hide();
+        }
+    }
+
+    get away() {
+        return this._put === 'away';
+    }
+
+    /** Brings it out for a moment, if it isn't, and does something once it is all there (a menu points at it). */
+    whenOut(action) {
+        if (this._shown && !this._moving) {
+            action();
+            return;
+        }
+        this._whenOut = action;
+        this.reveal();
     }
 
     // A second check a little later (an unmaximised window's new size may come after the first one).
@@ -188,7 +226,7 @@ export class AutoHide {
         this._dock.placement.syncTaskbar(); // first: the space the dock needs depends on it
         this._dock.zoom.wake(); // a menu may have closed, or the pointer left meanwhile
         this._syncHeld();
-        if (this._held && !this._dock.hover)
+        if (this._leaving || this._held && !this._dock.hover)
             this.queueCheck(); // nothing tells when the pointer goes from there
         const want = this.wantShown();
         if (want) {
@@ -307,8 +345,13 @@ export class AutoHide {
                 if (!finished)
                     return; // the other way meanwhile
                 this._moving = false;
-                if (!this._shown)
+                if (!this._shown) {
                     this._settleHidden();
+                    return;
+                }
+                const action = this._whenOut;
+                this._whenOut = null;
+                action?.();
             },
         });
     }
@@ -333,6 +376,10 @@ export class AutoHide {
     }
 
     _onHoverChanged() {
+        if (this._leaving) {
+            this.queueCheck();
+            return;
+        }
         if (this._dock.hover) {
             if (this._revealed)
                 this._revealedHovered = true;
@@ -346,7 +393,7 @@ export class AutoHide {
 
     _setupBarrier() {
         this._removeBarrier();
-        if (this.mode === 'fixed')
+        if (this.mode === 'fixed' && !this.away)
             return;
         const r = this._dock.placement.shownRect();
         const m = this._dock.monitor;
@@ -399,6 +446,7 @@ export class AutoHide {
         this._checkId = this._lateCheckId = this._hideId = this._revealTimeoutId = 0;
         for (const [w, ids] of this._windowSignals ?? [])
             ids.forEach(id => w.disconnect(id));
+        this._whenOut = null;
         this._windowSignals = null; // nothing is checked after this
         this._removeBarrier();
         global.display.disconnectObject(this);

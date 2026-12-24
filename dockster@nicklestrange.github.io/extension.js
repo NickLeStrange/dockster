@@ -20,6 +20,7 @@
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {Docks} from './dock/docks.js';
+import {stopChoosing} from './dock/chooseImage.js';
 import {clearColours} from './dock/iconColour.js';
 import {BUILTIN_PROVIDERS, cancelPending} from './dock/menu.js';
 import {stopSettling} from './dock/windows.js';
@@ -46,6 +47,7 @@ export default class DocksterExtension extends Extension {
         this._docks.destroy();
         this._docks = null;
         cancelPending();
+        stopChoosing();
         stopSettling();
         clearColours();
     }

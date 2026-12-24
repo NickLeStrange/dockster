@@ -93,10 +93,20 @@ class IconFrame extends St.BoxLayout {
         middle.add_child(this.progress);
         this.badges = new Badges(dock.settings, picture);
         middle.add_child(this.badges);
+        this._key = new St.Label({visible: false, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
+        middle.add_child(this._key);
         this.marks = new St.BoxLayout({style_class: 'dockster-marks',
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this.add_child(middle);
         this.add_child(this.marks);
+    }
+
+    /** The key that uses it (dockKeys.js), or null; chosen: it is held down */
+    showKey(key, chosen = false) {
+        this._key.visible = key !== null;
+        this._key.text = key ?? '';
+        this._key.style_class = `dockster-key${chosen ? ' dockster-key-chosen' : ''}`;
+        this._key.set_style(`font-size: ${Math.max(11, Math.round(this._size() * 0.34))}px;`);
     }
 
     /** windows: [{app, window}], or none, for a folder: it has the same room for marks, so the icons line up. */

@@ -152,6 +152,35 @@ export async function soundChecks(test, dock, win, {sleep, waitFor}) {
     s.reset('volume-boost');
     check('without louder than 100 %, the slider ends there', limit === 1, limit);
 
+    // The wheel, over the icon.
+    const wheel = async (direction, times) => {
+        for (let i = 0; i < times; i++) {
+            mouse.device.notify_discrete_scroll(GLib.get_monotonic_time(), Clutter.ScrollDirection[direction], Clutter.ScrollSource.WHEEL);
+            await sleep(60);
+        }
+        await sleep(300);
+    };
+    song.volume = 0.5;
+    await mouse.over(icon());
+    await sleep(300);
+    await wheel('UP', 4);
+    const up = song.volume;
+    await wheel('UP', 7);
+    const boosted = song.volume;
+    await wheel('DOWN', 40);
+    const none = song.silent;
+    await test._shot('sound-wheel');
+    await wheel('UP', 1);
+    const some = song.volume;
+    s.set_boolean('scroll-volume', false);
+    await wheel('UP', 3);
+    const same = song.volume;
+    s.reset('scroll-volume');
+    check('the wheel over the icon changes the volume, a notch at a time', Math.abs(up - 0.7) < 0.02 && Math.abs(boosted - 1.05) < 0.02, `${up} ${boosted}`);
+    check('down to none, and up from there; or not at all', none && Math.abs(some - 0.05) < 0.02 && same === some, `${none} ${some} ${same}`);
+    song.volume = 1;
+    await mouse.move(800, 300);
+
     // Two at once.
     act('game');
     await waitFor(() => sounds.playedBy(icon().app).length === 2, 6000);

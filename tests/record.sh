@@ -23,6 +23,10 @@ python3 /tmp/src/tests/demo-props.py "$HOME"
 [ ! -e /snap/firefox/current/usr/lib/firefox/firefox ] || printf '%s\n' '[Desktop Entry]' Type=Application Name=Firefox \
     'Exec=/snap/firefox/current/usr/lib/firefox/firefox --no-remote --profile /tmp/firefox %U' Categories=WebBrowser\; \
     Icon=/snap/firefox/current/default256.png StartupWMClass=firefox > ~/.local/share/applications/firefox.desktop
+[ "$DOCKSTER_SCENE" != startkeys ] || for f in /usr/share/applications/*.desktop; do  # not all that this PC has
+    case $f in *Nautilus*|*TextEditor*|*Calculator*|*Calendar*|*clocks*|*Loupe*|*Rhythmbox*|*Settings.desktop|*Characters*|*DiskUtility*|*SystemMonitor*|*Snapshot*|*Papers*|*Logs*|*font-viewer*) ;;
+    *) printf '[Desktop Entry]\nType=Application\nName=-\nExec=true\nNoDisplay=true\n' > ~/.local/share/applications/"${f##*/}" ;; esac
+done
 mkdir /tmp/firefox; echo 'user_pref("browser.startup.homepage_override.mstone", "ignore"); user_pref("datareporting.policy.firstRunURL", ""); user_pref("browser.aboutwelcome.enabled", false); user_pref("termsofuse.bypassNotification", true); user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);' > /tmp/firefox/user.js
 cat > /tmp/bus.conf <<'C'
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
@@ -39,7 +43,7 @@ gsettings set org.gnome.shell enabled-extensions "[$UUIDS]"
 /tmp/src/install.sh
 dbus-update-activation-environment --all
 export WAYLAND_DISPLAY=wayland-0; dbus-update-activation-environment WAYLAND_DISPLAY; unset WAYLAND_DISPLAY
-case $DOCKSTER_SCENE in mute|volume) . /tmp/src/tests/sound.sh ;; esac
+case $DOCKSTER_SCENE in mute|volume|wheel) . /tmp/src/tests/sound.sh ;; esac
 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 > /tmp/out/shell.log 2>&1 & S=\$!
 for _ in \$(seq 240); do [ -e /tmp/out/done ] && break; sleep 0.5; done
 kill \$S

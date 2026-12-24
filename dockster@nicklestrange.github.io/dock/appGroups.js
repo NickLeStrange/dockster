@@ -9,19 +9,22 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
-import {activateApp, openNewWindow} from './apps.js';
+import {appPicture} from './appPictures.js';
+import {activateApp} from './apps.js';
 import {ALL_BUTTONS} from './buttons.js';
 import {IconFrame} from './indicators.js';
 import {DockItem} from './item.js';
 import {AppMenu} from './menu.js';
+import {middleClick} from './middleClick.js';
 import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
 import {combine} from './progress.js';
+import {scrollVolume} from './scrollVolume.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
 import {scaleFactor} from './util.js';
 
 /** The folder's picture: a rounded tile with its first four apps. */
-function tile(apps, size) {
+function tile(settings, apps, size) {
     const scale = scaleFactor();
     const picture = new St.Widget({
         style_class: 'dockster-group-tile',
@@ -31,7 +34,7 @@ function tile(apps, size) {
     });
     const small = Math.round(size * 0.36), gap = (size - 2 * small) / 3;
     apps.slice(0, 4).forEach((app, i) => {
-        const icon = app.create_icon_texture(small);
+        const icon = appPicture(settings, app, small);
         icon.set_position(Math.round((gap + i % 2 * (small + gap)) * scale),
             Math.round((gap + Math.floor(i / 2) * (small + gap)) * scale));
         picture.add_child(icon);
@@ -54,7 +57,7 @@ class AppGroupIcon extends DockItem {
     }
 
     makePicture(size) {
-        return tile(this.apps, size);
+        return tile(this.dock.settings, this.apps, size);
     }
 
     /** The folder may have another name or other apps now. */
@@ -161,7 +164,7 @@ class AppGroupItem extends St.Button {
         this.dock = groupIcon.dock;
         this.app = app;
         const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
-        this._icon = app.create_icon_texture(ITEM_ICON);
+        this._icon = appPicture(this.dock.settings, app, ITEM_ICON);
         this._frame = new IconFrame(this.dock, this._icon, {size: () => ITEM_ICON, zoom: () => 1, side: 'bottom'});
         box.add_child(this._frame);
         box.add_child(itemLabel(app.get_name()));
@@ -174,11 +177,12 @@ class AppGroupItem extends St.Button {
             }
             groupIcon.stack.close();
             if (button === Clutter.BUTTON_MIDDLE)
-                openNewWindow(app);
+                middleClick(this);
             else
                 activateApp(this.dock, app);
         });
         this.connect('popup-menu', () => groupIcon.openAppMenu(this));
+        this.connect('scroll-event', (_a, event) => scrollVolume(this.dock, [app], event));
         this.dock.iconDrops.makeDraggable(this, () => groupIcon.stack?.close());
     }
 
@@ -193,7 +197,7 @@ class AppGroupItem extends St.Button {
     }
 
     getDragActor() {
-        return this.app.create_icon_texture(this.dock.iconSize);
+        return appPicture(this.dock.settings, this.app, this.dock.iconSize);
     }
 
     getDragActorSource() {

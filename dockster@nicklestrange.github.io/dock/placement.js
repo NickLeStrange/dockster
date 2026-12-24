@@ -178,7 +178,7 @@ export class Placement {
     // the edge and reserves the space instead.
     syncStrut() {
         const dock = this._dock, m = dock.monitor;
-        if (!m || dock.settings.get_string('hide-mode') !== 'fixed' || !dock.width || !dock.height) {
+        if (!m || dock.settings.get_string('hide-mode') !== 'fixed' || dock.autohide.away || !dock.width || !dock.height) {
             this._strut?.destroy(); // the layout manager stops tracking it with it
             this._strut = null;
             return;

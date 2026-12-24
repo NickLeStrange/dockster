@@ -20,6 +20,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {appPicture} from './appPictures.js';
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
 import {ProgressBar} from './progressBar.js';
 import {VolumePanel} from './volumePanel.js';
@@ -305,7 +306,7 @@ export class PreviewController {
                 this.close();
         });
         if (withIcon)
-            header.add_child(app.create_icon_texture(APP_ICON));
+            header.add_child(appPicture(this.settings, app, APP_ICON));
         header.add_child(title);
         header.add_child(closeButton);
 

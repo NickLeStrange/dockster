@@ -183,6 +183,25 @@ Rest the pointer on an app that's playing, and drag the slider. Two sounds at on
 
 ![Turning a music app down, past 100%, and to nothing; then a browser with two sounds, each with its own slider](docs/images/volume.gif)
 
+Even quicker: put the pointer on the app and turn the mouse wheel.
+
+![Turning the mouse wheel on a music app, which gets softer and louder](docs/images/wheel.gif)
+
+### Leave the mouse alone
+
+Press **Super + Z** (Super is the key with the Windows logo), and everything on your dock gets a number. Press a number to open that
+app. Hold it and press **M** to mute the app, or **H** to hide its icon. Other hotkeys hide the dock, open your apps or open the
+settings, and you can change them all. [More about the keyboard](docs/guide.md#using-the-keyboard)
+
+![Opening an app by its number, hiding an icon and showing it again, then hiding the whole dock](docs/images/hotkeys.gif)
+
+### Make each app your own
+
+Right-click an app to give it a picture of your own, hide its icon, or open it with special options, in a terminal or as administrator.
+Does it hang? Stop it from the same menu. [More about it](docs/guide.md#doing-more-with-an-app)
+
+![Giving the calculator a sum to start with, then opening it](docs/images/ways.gif)
+
 ### Add clocks, a calendar and more
 
 *Widgets* are small extras for the dock: a calendar, clocks in ten looks, a bin you can drop files on, your sound and Wi-Fi
@@ -198,6 +217,13 @@ menu, and meters that show how hard your computer is working. Switch on only the
 - **[Passwords](docs/guide.md#passwords):** a safe for your passwords, that also makes up strong new ones.
 
 The clipboard and the passwords are locked. Only the password you log in with opens them.
+
+You can go through the start menu with the arrow keys, or just start typing. Its button can have your Linux system's logo, or any
+picture you like.
+
+![Opening the start menu, going through it with the arrow keys, then typing “calc” and pressing Enter](docs/images/startkeys.gif)
+
+![The start menu button going through a few logos](docs/images/logos.gif)
 
 | Start menu | Sticky notes |
 |---|---|
@@ -238,6 +264,7 @@ When you put a window away, it goes into its icon on the dock. Choose from six a
 - **A taskbar** from edge to edge while a window fills the screen, if you like
 - **Icons that grow** under the pointer, by as much as you want
 - **Uninstall an app** by right-clicking it
+- **A middle click** that does what you choose: another window, quit, mute and more
 - **Shut down, restart or log out** by right-clicking Show Apps
 
 ## Settings
@@ -247,6 +274,10 @@ Right-click an empty part of the dock and choose **Dockster Settings…**
 | Dock | Look | Widgets |
 |---|---|---|
 | ![The Dock page](docs/images/settings-page-dock.png) | ![The Look page](docs/images/settings-page-look.png) | ![The Widgets page](docs/images/settings-page-widgets.png) |
+
+| Keys | Apps | Backup |
+|---|---|---|
+| ![The Keys page](docs/images/settings-page-keys.png) | ![The Apps page](docs/images/settings-page-apps.png) | ![The Backup page](docs/images/settings-page-backup.png) |
 
 ## Learn more
 
@@ -320,3 +351,6 @@ How it's built, tested and recorded: [docs/development.md](docs/development.md).
 
 Copyright © 2026 NickLeStrange. Dockster is free software: you can redistribute it and change it under the terms of the
 GNU General Public License, [version 2](LICENSE) or, at your option, any later version. It comes with no warranty.
+
+The logos of Linux systems belong to their owners, and are only there so that you can recognise your own. [Where they come
+from](dockster@nicklestrange.github.io/logos/README.md)

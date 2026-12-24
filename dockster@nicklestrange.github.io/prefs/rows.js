@@ -19,7 +19,7 @@ export function comboRow(settings, key, title, help, choices) {
     const sync = () => {
         menu.selected = Math.max(0, choices.findIndex(c => c[0] === now()));
         const [, name, does] = choices[menu.selected];
-        row.subtitle = `${help}\n${name}: ${does}`;
+        row.subtitle = does ? `${help}\n${name}: ${does}` : help;
     };
     sync();
     menu.connect('notify::selected', () => {

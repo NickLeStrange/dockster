@@ -160,6 +160,34 @@ export default class DocksterDemo extends Extension {
         await sleep(100);
     }
 
+    /** Presses these together, holding the last for a while, and shows them: [[Clutter's name, what it says], …] */
+    async _combo(keys, {hold = 500, during = null} = {}) {
+        this._caption(keys.map(([, name]) => name));
+        const send = (key, state) => this._keyboard.notify_keyval(GLib.get_monotonic_time(), Clutter[`KEY_${key}`], Clutter.KeyState[state]);
+        for (const [key] of keys) {
+            send(key, 'PRESSED');
+            await sleep(40);
+        }
+        await sleep(hold);
+        await during?.();
+        for (const [key] of keys.toReversed()) {
+            send(key, 'RELEASED');
+            await sleep(40);
+        }
+    }
+
+    /** What is pressed, in the picture's corner. */
+    _caption(names) {
+        this._keys?.destroy();
+        this._keys = new St.BoxLayout({style: 'spacing: 8px;', x: 224, y: this._captionY ?? 330});
+        for (const text of names) {
+            this._keys.add_child(new St.Label({text, style: 'background-color: #fafafa; color: #222; border-radius: 9px; padding: 7px 16px; ' +
+                'font-size: 21px; font-weight: bold; box-shadow: 0 3px 0 rgba(0,0,0,0.45);'}));
+        }
+        global.stage.add_child(this._keys);
+        Shell.util_set_hidden_from_pick(this._keys, true);
+    }
+
     // ---- The props ----
 
     _icon(id) {
@@ -574,6 +602,122 @@ export default class DocksterDemo extends Extension {
         await slide(previews.volumePanel.all, [0.6]);
         await this._move([640, 520], 500);
         await sleep(600);
+    }
+
+    async _hotkeys() {
+        global.settings.set_strv('favorite-apps', APPS.slice(0, 7));
+        this.settings.set_int('icon-size', 56);
+        this._captionY = 490;
+        await sleep(500);
+        this._start({...VIEW, height: 500});
+        await this._move([1000, 420], 100);
+        const SUPER = ['Super_L', 'Super'];
+        await sleep(900);
+        await this._combo([SUPER, ['z', 'Z']], {hold: 1500, during: async () => {
+            this._caption(['Super', '3']);
+            await this._press(Clutter.KEY_3);
+            await sleep(200);
+        }});
+        const calculator = Shell.AppSystem.get_default().lookup_app(PIN.calculator);
+        const [window] = await waitFor(() => calculator.get_windows().length && calculator.get_windows());
+        window.move_resize_frame(false, 700, 310, 320, 380);
+        await sleep(1700);
+        await this._combo([SUPER, ['z', 'Z']], {hold: 200});
+        await sleep(1000);
+        await this._combo([['5', '5'], ['h', 'H']], {hold: 250}); // gone
+        await sleep(1700);
+        await this._combo([SUPER, ['z', 'Z']], {hold: 200}); // faint
+        await sleep(1400);
+        await this._combo([['5', '5'], ['h', 'H']], {hold: 250});
+        await sleep(1500);
+        for (const pause of [1600, 1400])
+            await this._combo([SUPER, ['b', 'B']], {hold: 250}).then(() => sleep(pause));
+        this._caption([]);
+        await sleep(500);
+    }
+
+    async _startkeys() {
+        this.settings.set_boolean('show-start-menu', true);
+        this.settings.set_string('start-menu-icon', 'logo:ubuntu');
+        this.settings.set_boolean('start-menu-name', false);
+        this.settings.set_int('icon-size', 56);
+        global.settings.set_strv('favorite-apps', APPS.slice(0, 4));
+        this._captionY = 95;
+        await sleep(700);
+        this._start({...VIEW, height: 720});
+        await this._move([1060, 110], 100);
+        await sleep(700);
+        await this._combo([['Super_L', 'Super'], ['x', 'X']], {hold: 250});
+        await sleep(1200);
+        for (const [key, name, times] of [['Down', '↓', 4], ['Left', '←', 1], ['Down', '↓', 3], ['Right', '→', 1]]) {
+            for (let i = 0; i < times; i++) {
+                await this._combo([[key, name]], {hold: 60});
+                await sleep(260);
+            }
+            await sleep(500);
+        }
+        this._caption(['c', 'a', 'l', 'c']);
+        await this._type('calc');
+        await sleep(900);
+        await this._combo([['Return', 'Enter']], {hold: 100});
+        await sleep(2200);
+    }
+
+    async _wheel() {
+        this.settings.set_int('icon-size', 64);
+        await sleep(500);
+        this._start({...VIEW, height: 300});
+        await sleep(400);
+        await this._sound(PIN.music, 'Morning song');
+        await sleep(600);
+        await this._reach(this._icon(PIN.music));
+        await sleep(1300);
+        for (const [direction, times] of [['DOWN', 12], ['UP', 14], ['DOWN', 24], ['UP', 12]]) {
+            for (let i = 0; i < times; i++) {
+                this._mouse.notify_discrete_scroll(GLib.get_monotonic_time(), Clutter.ScrollDirection[direction], Clutter.ScrollSource.WHEEL);
+                await sleep(90);
+            }
+            await sleep(800);
+        }
+        await this._move([640, 560], 500);
+        await sleep(400);
+    }
+
+    async _ways() {
+        this.settings.set_int('icon-size', 56);
+        await sleep(500);
+        this._start({...VIEW, height: 640});
+        await sleep(500);
+        const icon = this._icon(PIN.calculator);
+        await this._click(icon, Clutter.BUTTON_SECONDARY);
+        await sleep(1000);
+        await this._click(await this._menuItem(icon.menu, 'More Ways'));
+        await sleep(1300);
+        await this._click(await this._menuItem(icon.menu, 'Start Options'));
+        await sleep(900);
+        await this._type('--equation="6*7"');
+        await sleep(1300);
+        await this._press(Clutter.KEY_Return);
+        await sleep(700);
+        await this._click(icon);
+        const app = icon.app;
+        const [window] = await waitFor(() => app.get_windows().length && app.get_windows());
+        window.move_resize_frame(false, 480, 200, 330, 430);
+        await sleep(2600);
+    }
+
+    async _logos() {
+        this.settings.set_boolean('show-start-menu', true);
+        this.settings.set_int('icon-size', 64);
+        global.settings.set_strv('favorite-apps', APPS.slice(0, 5));
+        this.dock.place('widget:show-start-menu', this.dock.placedItems[0].placeKey);
+        await sleep(600);
+        this._start({...VIEW, height: 150});
+        await sleep(900);
+        for (const logo of ['ubuntu', 'fedora', 'debian', 'archlinux', 'linuxmint', 'opensuse', 'manjaro', 'popos', 'zorin', 'elementary', 'nixos', 'linux']) {
+            this.settings.set_string('start-menu-icon', `logo:${logo}`);
+            await sleep(650);
+        }
     }
 
     async _tabs() {

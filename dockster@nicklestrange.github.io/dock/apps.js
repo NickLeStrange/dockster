@@ -6,11 +6,10 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-export function openNewWindow(app) {
-    if (app.can_open_new_window())
-        app.open_new_window(-1);
-    else
-        app.activate();
+import {launch} from './launching.js';
+
+export function openNewWindow(settings, app) {
+    launch(settings, app, {newWindow: true});
     Main.overview.hide();
 }
 
@@ -20,9 +19,9 @@ export function activateApp(dock, app) {
     if (!windows.length) {
         // Its windows may be on another display or workspace, and those kept apart: then it gets one here.
         if (app.get_windows().length && app.can_open_new_window())
-            app.open_new_window(-1);
+            launch(dock.settings, app, {newWindow: true});
         else if (app.state !== Shell.AppState.STARTING)
-            app.activate();
+            launch(dock.settings, app);
         Main.overview.hide();
         return 'launch';
     }

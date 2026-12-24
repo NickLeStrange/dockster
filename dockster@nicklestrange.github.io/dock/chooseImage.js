@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Asking for an image: the desktop's own window for choosing files, which GNOME Shell can only get through the portal.
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+const PORTAL = 'org.freedesktop.portal.Desktop', REQUEST = 'org.freedesktop.portal.Request';
+let waiting = null; // stops listening for the answer
+
+/** Nobody waits for an answer any more. */
+export function stopChoosing() {
+    waiting?.();
+}
+
+/** Calls chosen(uri) once there is one, or failed(message) if there is no such window. */
+export function chooseImage(title, chosen, failed) {
+    stopChoosing();
+    const bus = Gio.DBus.session, token = `dockster${GLib.random_int()}`;
+    const path = `/org/freedesktop/portal/desktop/request/${bus.get_unique_name().slice(1).replaceAll('.', '_')}/${token}`;
+    const id = bus.signal_subscribe(PORTAL, REQUEST, 'Response', path, null, Gio.DBusSignalFlags.NONE, (_c, _s, _p, _i, _n, answer) => {
+        stopChoosing();
+        const [response, {uris}] = answer.recursiveUnpack();
+        if (response === 0 && uris?.length)
+            chosen(uris[0]);
+    });
+    waiting = () => {
+        waiting = null;
+        bus.signal_unsubscribe(id);
+    };
+    const mine = waiting;
+    const options = {
+        handle_token: new GLib.Variant('s', token),
+        filters: new GLib.Variant('a(sa(us))', [['Images', [[1, 'image/*']]]]),
+    };
+    bus.call(PORTAL, '/org/freedesktop/portal/desktop', 'org.freedesktop.portal.FileChooser', 'OpenFile',
+        new GLib.Variant('(ssa{sv})', ['', title, options]), null, Gio.DBusCallFlags.NONE, -1, null, (_bus, result) => {
+            try {
+                bus.call_finish(result);
+            } catch (e) {
+                if (waiting === mine) {
+                    stopChoosing();
+                    failed(e.message);
+                }
+            }
+        });
+}

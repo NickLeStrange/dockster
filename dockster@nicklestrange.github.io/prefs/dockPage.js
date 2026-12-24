@@ -13,6 +13,7 @@ import {restoreDefaults} from '../shared/defaults.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
 import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS} from './choices.js';
+import {chooseImage} from './images.js';
 import {comboRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked} from './rows.js';
 
 /** Show Apps: which end of the dock it is at, and its image (any image file, or GNOME's icon). */
@@ -30,22 +31,7 @@ function showAppsGroup(settings, window) {
     row.add_prefix(preview);
     const reset = resetButton(settings, key, 'Use GNOME’s icon');
     const choose = new Gtk.Button({label: 'Choose…', valign: Gtk.Align.CENTER});
-    choose.connect('clicked', () => {
-        const images = new Gtk.FileFilter({name: 'Images'});
-        images.add_mime_type('image/*');
-        const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
-        filters.append(images);
-        const dialog = new Gtk.FileDialog({title: 'Image for Show Apps', modal: true, filters});
-        dialog.open(window, null, (_d, res) => {
-            try {
-                const file = dialog.open_finish(res);
-                if (file)
-                    settings.set_string(key, file.get_uri());
-            } catch {
-                // cancelled
-            }
-        });
-    });
+    choose.connect('clicked', () => chooseImage(window, 'Image for Show Apps', uri => settings.set_string(key, uri)));
     row.add_suffix(reset);
     row.add_suffix(choose);
     row.activatable_widget = choose;

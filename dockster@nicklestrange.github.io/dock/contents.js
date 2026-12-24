@@ -12,7 +12,7 @@ import * as Pinned from './pinned.js';
 
 const GROUPS_TYPE = 'a(ssas)';
 const FOLDER = 'folder:', WIDGET = 'widget:';
-const CHANGED = ['app-groups', 'folders', 'dock-order', 'desktop-items', 'desktop-groups']; // by what can be undone
+const CHANGED = ['app-groups', 'folders', 'dock-order', 'desktop-items', 'desktop-groups', 'hidden-icons']; // by what can be undone
 
 /** A setting's app folders: [{id, name, apps}] */
 export const readGroups = (settings, key) => settings.get_value(key).deepUnpack().map(([id, name, apps]) => ({id, name, apps}));

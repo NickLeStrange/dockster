@@ -17,6 +17,10 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Change how it looks | [Colours](#colours-and-gradients) · [Marks under icons](#marks-under-the-icons) · [Window animations](#window-animations) |
 | See which app has news for me | [Notification badges](#notification-badges) |
 | Mute one app, or turn it down | [Sound from your apps](#sound-from-your-apps) |
+| Use the dock without the mouse | [Using the keyboard](#using-the-keyboard) |
+| Give an app another icon, or hide it | [Changing an app's icon](#changing-an-apps-icon) · [Hiding icons](#hiding-icons) |
+| Close an app that hangs | [When an app won't quit](#when-an-app-wont-quit) |
+| Open an app in a terminal, or as administrator | [Other ways to open an app](#other-ways-to-open-an-app) |
 | Jump to a browser tab | [Browser tabs](#browser-tabs) |
 | Use more than one screen | [Several displays and workspaces](#several-displays-and-workspaces) |
 | Add a clock, a start menu, notes or passwords | [Widgets](#widgets) |
@@ -49,7 +53,8 @@ go there, or its × to close it.
 | Click an app that's closed | It opens |
 | Click the app you're using | Its windows go into the dock |
 | Click any other open app | Its windows come to the front |
-| Click an app with the mouse wheel | It opens another window |
+| Click an app with the mouse wheel | It opens another window, or [something else you choose](#the-middle-mouse-button) |
+| Turn the mouse wheel on an app that's playing sound | It gets louder or softer |
 | Rest the pointer on an icon | You see its windows, or its name |
 | Click the speaker on an app | The app is muted, or you hear it again |
 | Right-click an app | Its menu opens |
@@ -62,6 +67,9 @@ Right-click an app to see its open windows, whatever the app itself offers, and 
 | Choose | To |
 |---|---|
 | **Pin to Dock** | Keep it on the dock when it's closed. **Unpin from Dock** undoes it |
+| **More Ways to Open** | Open it [in a terminal, as administrator, or with options](#other-ways-to-open-an-app) |
+| **Hide Icon** | [Take its icon off the dock](#hiding-icons) without unpinning or closing it |
+| **Change Icon…** | [Give it a picture of your own](#changing-an-apps-icon) |
 | **App Properties** | See its permissions, notifications and storage |
 | **Keep on Top** | Keep its window in front of all others. Choose it again to stop |
 | **Centre Window** | Put its window in the middle of the screen |
@@ -70,6 +78,7 @@ Right-click an app to see its open windows, whatever the app itself offers, and 
 | **Open Tabs** | Go to one of your [browser's tabs](#browser-tabs) |
 | **Uninstall…** | Remove the app from your computer. It asks first |
 | **Quit** | Close all its windows |
+| **If It Won't Quit** | [Stop an app that hangs](#when-an-app-wont-quit) |
 
 You won't see **Uninstall…** for every app. It's there for Flatpak apps and, on some kinds of Fedora, for packages you added.
 Remove other apps where you got them, such as your software centre.
@@ -171,6 +180,57 @@ Drag a file from the Files app onto a folder on the dock. You're asked whether t
 - **Is the dock hidden?** Drag the file to the dock's edge of the screen, and the dock comes out.
 
 Pictures and links on a web page aren't files yet, so they can't be dropped here. Save them first.
+
+## Using the keyboard
+You can do almost everything on the dock without touching the mouse. The hotkeys below use the **Super** key. That's the key
+with the Windows logo on most keyboards.
+
+| Press | To |
+|---|---|
+| **Super + Z** | See a number on everything on the dock, and open one by pressing its number |
+| **Super + X** | Open the start menu, or all your apps |
+| **Super + B** | Hide the dock, or bring it back |
+| **Super + I** | Hide the icon of the app you're using, or show it again |
+| **Super + ,** (comma) | Open Dockster's settings |
+
+![Opening an app by its number, hiding an icon and showing it again, then hiding the whole dock](images/hotkeys.gif)
+
+### Opening things by number
+1. Hold **Super** and press **Z**. Everything on the dock gets a number: 1 to 9, then 0, then letters.
+2. Keep holding **Super**, and press the number of what you want. It opens, just as if you'd clicked it.
+
+Would you rather not hold keys down? Press **Super + Z** once and let go. The numbers stay while you choose. **Escape** makes
+them go away, and so does waiting about twelve seconds.
+
+![Numbers on the dock, with a reminder of what you can press](images/dock-keys.png)
+
+While you see the numbers, you can do two more things:
+
+- **Mute an app:** hold its number and press **M**. For app 3, that's **3 + M**. The same again lets you hear it. The app has to
+  be playing sound.
+- **Hide an icon:** hold its number and press **H**. Icons you've hidden show faintly while the numbers are there, so the same
+  keys bring them back.
+
+If the dock is hidden, it comes out by itself while you choose.
+
+### Hiding the dock with a key
+**Super + B** puts the dock away, and it stays away until you press it again. If your dock hides by itself, the same key makes it
+stay in view instead.
+
+### Which menu does Super + X open?
+- **Only the start menu is on your dock:** the start menu.
+- **Show Apps is on your dock, or neither of them is:** all your apps, as Show Apps does.
+
+### Changing the hotkeys
+Open **Dockster Settings…** and go to the **Keys** page. Click a hotkey, then press the keys you'd like. The small button beside it
+switches a hotkey off.
+
+![The hotkeys in the settings](images/settings-hotkeys.png)
+
+- GNOME may ask whether Dockster may use your keyboard shortcuts. Choose **Allow**, or the settings can't see what you press.
+- If your keys already do something else in GNOME, a warning says what. Pick others, as only one of the two will work.
+- Prefer letters on the dock instead of numbers, or other keys than M and H? You'll find that just below, under **While the
+  numbers show**.
 
 ## Hiding the dock
 Choose how the dock behaves with *Auto-hide*, on the settings' **Dock** page:
@@ -285,6 +345,77 @@ louder than 100%* under **App sound** on the **Look** page.
 - For an app on your desktop you can click the speaker, but the slider is only on the dock.
 - How a sound is called is up to the app. A browser may give the page's title, or only its own name.
 
+### With the mouse wheel
+There's an even quicker way: put the pointer on the app and turn the mouse wheel. Up is louder, down is softer.
+
+![Turning the wheel on a music app, which gets softer and louder](images/wheel.gif)
+
+You can switch that off with *Mouse wheel changes the volume*, on the settings' **Keys** page.
+
+## Doing more with an app
+Right-click an app to find these.
+
+![An app's menu, with More Ways to Open unfolded](images/dock-app-menu.png)
+
+### Changing an app's icon
+Don't like an app's icon? Use any picture you have.
+
+1. Right-click the app and choose **Change Icon…**
+2. Pick a picture. A square one with a see-through background looks best.
+
+To go back, right-click it again and choose **Use Its Own Icon**. Your picture shows on the dock, on the desktop and in the start
+menu, but not in GNOME's own Show Apps. Keep the picture where it is: if you delete it, the app gets its own icon back.
+
+### Hiding icons
+Right-click an app and choose **Hide Icon**. The app stays pinned, and stays open if it was. Only its icon is gone.
+
+**To get it back,** open the settings' **Apps** page and look under **Hidden icons**. Or press **Super + Z**, hold the faint icon's
+number and press **H**.
+
+### Other ways to open an app
+Under **More Ways to Open** you'll find these. Most people never need them, but they're handy when something goes wrong.
+
+| Choose | What it does |
+|---|---|
+| **In a Terminal** | Opens the app from a window with text, where you can read what it says, such as why it won't start. The window stays open until you press Enter |
+| **In a Terminal, as Administrator (sudo)** | The same, with full rights. The terminal asks for your password, and shows nothing while you type it |
+| **As Administrator…** | Opens the app with full rights. Your system asks for your password in its usual window |
+| **Start Options…** | Extra words the app is given each time you open it from the dock |
+
+**Be careful with full rights.** An app that runs as administrator can change or delete anything on your computer. Only do it if you
+know why you need to. Dockster never sees your password: your system or the terminal asks for it.
+
+**Is one of them missing?** Flatpak and Snap apps can't be opened as administrator, and neither can apps kept in a place where other
+programs could have tampered with them. Many ordinary apps also refuse to start with full rights, or look different.
+
+### Start options
+Some apps do something special if you give them extra words when they start. These are also called *command line arguments*. For
+example, `--private-window` opens Firefox in a private window.
+
+1. Right-click the app and choose **More Ways to Open**, then **Start Options…**
+2. Type the words, and choose **Save**.
+
+![Giving the calculator a sum to start with, then opening it](images/ways.gif)
+
+Which words an app knows is up to the app. Its help or website lists them. If an app no longer starts, empty the box again. The options
+count when you open the app from the dock, the desktop or the start menu, not from Show Apps. An app that's already open may ignore them.
+
+### When an app won't quit
+Try **Quit** first, so the app can ask you to save your work. If nothing happens, right-click it again and open **If It Won't Quit**:
+
+- **End Process…** asks the app to stop now. Try this one first.
+- **Kill…** stops it at once. It always works, but anything you haven't saved is lost.
+
+Both ask you first. If stopping the app would close another one too, you're told which. You can only stop apps that have a window
+open.
+
+### The middle mouse button
+Pressing the mouse wheel on an app, like a button, is a *middle click*. It opens another window, but you can make it do something else: quit
+the app, kill it, minimise it, mute it, hide its icon, open it in a terminal or as administrator, or nothing. You choose it on the settings'
+**Keys** page, under **Mouse**.
+
+![The settings for the mouse](images/settings-mouse.png)
+
 ## Window animations
 A window you put away goes into its icon on the dock, and comes back out of it. Choose how under **Minimise effect** on the
 settings' **Look** page.
@@ -357,6 +488,30 @@ All your apps in one menu, with your picture, your folders and the power buttons
 - **Log out or switch off:** use the buttons at the bottom right.
 
 It takes the place of Show Apps unless you say otherwise. [Its settings](settings.md#start-menu)
+
+**With the keyboard.** Press **Super + X** to open it, and again to close it.
+
+![Opening the start menu, going through it with the arrow keys, then typing “calc” and pressing Enter](images/startkeys.gif)
+
+| Press | To |
+|---|---|
+| **↓** and **↑** | Go through the apps |
+| **←** | Go to the kinds of apps. Moving up or down shows what's in each |
+| **→** | Go back to the apps, and then on to your folders and the power buttons |
+| **Tab** | Go to the next part of the menu |
+| **Enter** | Open what you're on |
+| Any letter | Search, wherever you are |
+| **Escape** | Close the menu |
+
+**Its icon.** The button can have the logo of your Linux system, or any picture you like. In the settings, go to **Widgets**, then
+**Start menu**, and unfold **Icon**. Click a logo, or **Choose…** for a picture of your own.
+
+![The start menu button going through a few logos](images/logos.gif)
+
+![Choosing an icon for the start menu](images/settings-start-icon.png)
+
+The logos belong to the projects they stand for. If you installed Dockster from extensions.gnome.org, only your own system's logo is
+there, and any picture you choose yourself.
 
 ### Sticky notes
 Click the button, and all your notes spread out over the screen.
@@ -523,6 +678,16 @@ called *pw-dump*. Most systems have it; if yours doesn't, install the package �
 **My login password isn't accepted.** Check that Caps Lock is off, and that it's the password you log in to this computer
 with, not a PIN or your backup password.
 
+**A hotkey does nothing.** Something else may be using the same keys. The settings' **Keys** page warns you if it's GNOME. Another
+extension could be using them too. Choose different keys and try again.
+
+**An app has disappeared from the dock.** You may have hidden its icon. Look under **Hidden icons** on the settings' **Apps** page.
+
+**The whole dock has disappeared.** Press **Super + B**. You may have put it away with that key.
+
+**Nothing happens when I open an app as administrator.** Many apps refuse to run that way. Open it with **In a Terminal, as
+Administrator (sudo)** to read why.
+
 **Something else?** [Tell us about it](https://github.com/NickLeStrange/dockster/issues), and say which version of GNOME you
 have.
 
@@ -530,6 +695,7 @@ have.
 
 | Word | What it means |
 |---|---|
+| **Administrator** | Someone who may change anything on the computer. Your system asks for your password first |
 | **App folder** | Several apps under one icon on the dock |
 | **Clipboard** | Where your computer keeps what you copy, until you paste it |
 | **Dock** | The bar of icons at the edge of your screen |
@@ -538,10 +704,14 @@ have.
 | **Extension Manager** | The app that switches extensions on and off |
 | **GNOME** | The desktop you see when you log in: the top bar, the windows, the settings |
 | **Gradient** | Colours that blend into each other |
+| **Hotkey** | Keys you press together to do something, such as Super + Z |
 | **Login password** | The password you type to log in to your computer. Also called your system password |
 | **Maximise** | Make a window fill the screen |
 | **Minimise** | Put a window away without closing it |
 | **Overview** | The screen with all your windows, which opens with the Super key (often with a Windows logo) |
 | **Pin** | Keep an app or folder on the dock, also when it's closed |
+| **Process** | A program that's running. One app can have several |
+| **Super key** | The key with the Windows logo on most keyboards, or ⌘ on a Mac's |
+| **Terminal** | An app where you type commands and programs answer in text |
 | **Widget** | A small extra on the dock, such as a clock |
 | **Workspace** | A separate desktop with its own windows, like a second desk |

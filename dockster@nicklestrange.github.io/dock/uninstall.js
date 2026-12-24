@@ -23,7 +23,7 @@ async function run(argv, cancellable) {
 }
 
 /** The path with its links followed, all the way. */
-function realPath(path) {
+export function realPath(path) {
     for (let i = 0; i < 40; i++) {
         let target = null;
         // The first link among the folders on the way, or the file itself.

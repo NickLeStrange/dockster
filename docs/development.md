@@ -21,6 +21,10 @@ The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME S
 | `menu.js`, `dockMenu.js`, `browserTabs.js`, `uninstall.js` | An app's menu; the dock's own; a browser's tabs; uninstalling apps |
 | `indicators.js`, `progress.js`, `progressBar.js` | The marks of running apps; what apps are busy with; the bar that shows it |
 | `previews.js`, `zoom.js`, `separator.js` | Window previews and names; icons growing; the dividers |
+| `hotkeys.js`, `dockKeys.js`, `startMenuKeys.js` | The hotkeys; numbers on the dock and what they do; the start menu by keyboard |
+| `launching.js`, `processes.js`, `confirm.js` | Opening an app with options, in a terminal or as administrator; ending its process; asking first |
+| `appPictures.js`, `chooseImage.js`, `hiddenIcons.js` | An app's own or chosen icon; the window to choose a file; what is hidden |
+| `middleClick.js`, `scrollVolume.js` | What a middle click does; the mouse wheel on an app with sound |
 | `minimize.js`, `effects.js` | Taking minimising over from GNOME and drawing it; how each effect looks |
 | `widgets.js`, `widget.js` | The list of widgets, and what they have in common |
 | `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
@@ -79,5 +83,6 @@ dock?.addMenuProvider({
 - GNOME 50 and 51 differ in the names of mouse buttons (`dock/buttons.js`), how a window is maximised, and reduced motion.
 - GNOME starts its own minimise animation first; Dockster takes the window over from it. Where GNOME wouldn't animate,
   nothing changes.
-- `just pack` makes the zip, for releases and for extensions.gnome.org.
+- `just pack` makes the zip for releases on GitHub. `just pack-ego` makes the one for extensions.gnome.org, without the logos of
+  other projects in `logos/`, which aren't ours to give away there.
 - After changing a setting, run `just pictures` and update the guide; `just lint` compares the two.

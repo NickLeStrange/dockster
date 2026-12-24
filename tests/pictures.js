@@ -111,4 +111,13 @@ settings.set_string('dock-fill', 'linear');
 settings.set_string('indicator-colour', 'gradient');
 await settle();
 groups().slice(0, 2).forEach(group => picture(group, `gradient ${group.title}`));
+// The start menu's icon, to choose from.
+window.visible_page = pages[2];
+settings.set_boolean('show-start-menu', true);
+await settle();
+const [startMenu] = groups();
+const expander = find(startMenu, Adw.ExpanderRow);
+expander.expanded = true;
+await settle();
+picture(expander, 'start icon');
 System.exit(0);

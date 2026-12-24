@@ -42,7 +42,7 @@ export function hand(sleep) {
         await move(...middle(actor), 3);
     };
     return {
-        move, button, middle, over,
+        device: mouse, move, button, middle, over,
         async click(actor, which) {
             await over(actor);
             await button('PRESSED', which);

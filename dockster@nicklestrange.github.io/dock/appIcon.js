@@ -3,17 +3,20 @@
 // An app on the dock.
 //   Left click:   not running → launch. Running and focused → minimise all its windows. Otherwise → restore
 //                 (unminimise) its windows and focus the most recent one.
-//   Middle click: new window.
+//   Middle click: a new window, or what the user chose (middleClick.js).
+//   Wheel:        louder or softer, if it plays sound (scrollVolume.js).
 //   Right click:  app menu (built from the menu providers; see menu.js).
 //   Hover:        window previews for running apps (previews.js), or the app's name.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 
-import {activateApp, openNewWindow} from './apps.js';
+import {appPicture} from './appPictures.js';
+import {activateApp} from './apps.js';
 import {ALL_BUTTONS} from './buttons.js';
 import {DockItem} from './item.js';
 import {AppMenu} from './menu.js';
+import {middleClick} from './middleClick.js';
 
 export const DockAppIcon = GObject.registerClass(
 class DockAppIcon extends DockItem {
@@ -35,7 +38,7 @@ class DockAppIcon extends DockItem {
     }
 
     makePicture(size) {
-        return this.app.create_icon_texture(size);
+        return appPicture(this.dock.settings, this.app, size);
     }
 
     /** Also for the same app on a new object, which GNOME makes for windows that have no launcher. The icon stays: one
@@ -61,7 +64,7 @@ class DockAppIcon extends DockItem {
 
     clicked(button) {
         if (button === Clutter.BUTTON_MIDDLE)
-            openNewWindow(this.app);
+            middleClick(this);
         else
             super.clicked(button);
     }

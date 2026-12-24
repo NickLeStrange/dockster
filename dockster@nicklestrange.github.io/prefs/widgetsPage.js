@@ -16,6 +16,7 @@ import {appRow, isOfKind} from './apps.js';
 import {ANALOG_LOOKS, CALENDAR_SHOWS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS, WORKSPACE_LOOKS} from './choices.js';
 import {ASK_AGAIN, CLEAR_TIMES, KEEP_COUNTS, KEEP_TIMES} from './choices.js';
 import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked} from './rows.js';
+import {startIconRow} from './startIcon.js';
 
 /** A picture of a look, on a bit of dock. draw(cr, width, height) */
 function preview(settings, keys, draw, aspect = () => 1) {
@@ -137,6 +138,7 @@ export function widgetsPage(settings, window) {
             'Like everything on the dock, you can drag the button to where you want it.',
     }, [
         switchRow(settings, 'start-menu-replaces', 'Use it instead of Show Apps', 'Hides the Show Apps button while the start menu is on the dock.'),
+        startIconRow(settings, window),
         switchRow(settings, 'start-menu-picture', 'Your picture', 'Shows the picture you log in with at the top.'),
         switchRow(settings, 'start-menu-name', 'Your name', 'Shows your name at the top.'),
         switchRow(settings, 'start-menu-new', 'Point out new apps', 'Apps you’ve just installed are marked “New” until you open them.'),

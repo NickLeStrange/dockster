@@ -26,9 +26,11 @@ import {AutoHide} from './autohide.js';
 import {DockBackdrop} from './backdrop.js';
 import {readPinned, writePinned} from './contents.js';
 import {DockMenu} from './dockMenu.js';
+import {ownIcon} from '../shared/perApp.js';
 import {FileDrops} from './fileDrops.js';
 import {DockFolderIcon} from './folders.js';
 import {appColour, iconColour} from './iconColour.js';
+import {isHidden} from './hiddenIcons.js';
 import {IconDrops} from './iconDrops.js';
 import {STYLES} from './indicators.js';
 import * as Pinned from './pinned.js';
@@ -71,6 +73,7 @@ class Dockster extends St.BoxLayout {
         this._widgets = new Map(); // the setting that switches it on -> DockWidget
         this._running = []; // the icons of running apps that aren't pinned, in order
         this._light = false; // the background is
+        this.keysShown = false; // dockKeys.js: what is hidden shows too
 
         this.menuManager = new PopupMenu.PopupMenuManager(this);
         this.previews = new PreviewController(this);
@@ -294,6 +297,8 @@ class Dockster extends St.BoxLayout {
 
     /** Whether something is to show on this dock, on the workspace of the moment. */
     showsHere(key) {
+        if (!this.keysShown && isHidden(this.settings, key))
+            return false;
         const place = this.settings.get_value('item-places').deepUnpack().find(([k]) => k === key);
         return Layout.shownHere(place, {
             connector: this.connector,
@@ -378,7 +383,7 @@ class Dockster extends St.BoxLayout {
     markColours(of, light = this._light) {
         switch (this.settings.get_string('indicator-colour')) {
         case 'app':
-            return [of instanceof Shell.App ? appColour(of, light) : iconColour(of, light)];
+            return [this._iconColour(of, light)];
         case 'custom':
             return [parseColour(this.settings.get_string('indicator-custom-colour')) ?? this.ink];
         case 'gradient':
@@ -386,6 +391,13 @@ class Dockster extends St.BoxLayout {
         default:
             return [light ? DARK : LIGHT];
         }
+    }
+
+    _iconColour(of, light) {
+        if (!(of instanceof Shell.App))
+            return iconColour(of, light);
+        const own = ownIcon(this.settings, of.get_id());
+        return own ? iconColour(own, light) : appColour(of, light);
     }
 
     // ---- Background (backdrop.js) ----
@@ -465,6 +477,7 @@ class Dockster extends St.BoxLayout {
             this.redisplay();
             break;
         case 'dock-order':
+        case 'hidden-icons': // (not while the menu that says so is still open)
             this.queueRedisplay();
             break;
         case 'folders':
@@ -478,6 +491,14 @@ class Dockster extends St.BoxLayout {
         case 'show-apps-image':
             this.showApps.setIconSize(this.iconSize);
             this.widgetFor('show-start-menu')?.refresh();
+            break;
+        case 'start-menu-icon':
+            this.widgetFor('show-start-menu')?.refresh();
+            break;
+        case 'app-icons':
+            for (const icon of [...this.icons, ...this.groupIcons])
+                icon.setIconSize(this.iconSize);
+            this._syncMarks(); // their colours
             break;
         case 'separator-style':
             this._syncSeparators();
@@ -612,7 +633,7 @@ class Dockster extends St.BoxLayout {
 
     /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use. */
     get busy() {
-        return this.menuOpen || this.previews.isOpen || this.dragging;
+        return this.menuOpen || this.previews.isOpen || this.dragging || this.keysShown;
     }
 
     // ---- Putting the contents together ----

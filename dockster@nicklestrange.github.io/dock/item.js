@@ -10,6 +10,7 @@ import St from 'gi://St';
 import {PRIMARY_AND_SECONDARY} from './buttons.js';
 import {IconImage} from './iconImage.js';
 import {IconFrame} from './indicators.js';
+import {scrollVolume} from './scrollVolume.js';
 
 export const DockItem = GObject.registerClass(
 class DockItem extends St.Button {
@@ -32,6 +33,7 @@ class DockItem extends St.Button {
         });
         dock.iconDrops.makeDraggable(this, () => this.menu?.close());
         this.connect('popup-menu', () => this.openMenu());
+        this.connect('scroll-event', (_a, event) => scrollVolume(dock, this.apps ?? (this.app ? [this.app] : []), event));
         this._hoverId = this.connect('notify::hover', () => dock.previews.hoverChanged(this));
     }
 
@@ -68,6 +70,11 @@ class DockItem extends St.Button {
     /** The marks of its windows, if it has any; else only the room for them, so that everything lines up. */
     get marks() {
         return this._frame.marks;
+    }
+
+    /** What its picture is in, with all that is drawn over it. */
+    get frame() {
+        return this._frame;
     }
 
     /** Its marks and progress. */

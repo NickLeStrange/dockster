@@ -167,6 +167,71 @@
       <default>true</default>
       <summary>Those sliders go up to 150 %</summary>
     </key>
+    <key name="key-dock" type="as">
+      <default>['&lt;Super&gt;z']</default>
+      <summary>Puts a key on each thing on the dock, to use it by keyboard</summary>
+    </key>
+    <key name="key-toggle-dock" type="as">
+      <default>['&lt;Super&gt;b']</default>
+      <summary>Hides the dock, or shows it</summary>
+    </key>
+    <key name="key-apps" type="as">
+      <default>['&lt;Super&gt;x']</default>
+      <summary>Opens the start menu, or all apps</summary>
+    </key>
+    <key name="key-settings" type="as">
+      <default>['&lt;Super&gt;comma']</default>
+      <summary>Opens the settings of the dock</summary>
+    </key>
+    <key name="key-hide-icon" type="as">
+      <default>['&lt;Super&gt;i']</default>
+      <summary>Hides the icon of the app in use, or shows it</summary>
+    </key>
+    <key name="dock-keys-style" type="s">
+      <choices><choice value="both"/><choice value="numbers"/><choice value="letters"/></choices>
+      <default>'both'</default>
+      <summary>Which keys the things on the dock get</summary>
+    </key>
+    <key name="dock-key-mute" type="s">
+      <choices><choice value="a"/><choice value="b"/><choice value="c"/><choice value="d"/><choice value="e"/><choice value="f"/><choice value="g"/><choice value="h"/><choice value="i"/><choice value="j"/><choice value="k"/><choice value="l"/><choice value="m"/><choice value="n"/><choice value="o"/><choice value="p"/><choice value="q"/><choice value="r"/><choice value="s"/><choice value="t"/><choice value="u"/><choice value="v"/><choice value="w"/><choice value="x"/><choice value="y"/><choice value="z"/></choices>
+      <default>'m'</default>
+      <summary>With the key of an app: mutes it</summary>
+    </key>
+    <key name="dock-key-hide" type="s">
+      <choices><choice value="a"/><choice value="b"/><choice value="c"/><choice value="d"/><choice value="e"/><choice value="f"/><choice value="g"/><choice value="h"/><choice value="i"/><choice value="j"/><choice value="k"/><choice value="l"/><choice value="m"/><choice value="n"/><choice value="o"/><choice value="p"/><choice value="q"/><choice value="r"/><choice value="s"/><choice value="t"/><choice value="u"/><choice value="v"/><choice value="w"/><choice value="x"/><choice value="y"/><choice value="z"/></choices>
+      <default>'h'</default>
+      <summary>With the key of something on the dock: hides it, or shows it again</summary>
+    </key>
+    <key name="hidden-icons" type="as">
+      <default>[]</default>
+      <summary>What is on the dock but not shown, by its key (shared/layout.js)</summary>
+    </key>
+    <key name="app-icons" type="a{ss}">
+      <default>{}</default>
+      <summary>Own images for apps: the address of a file, by the id of the app</summary>
+    </key>
+    <key name="app-arguments" type="a{ss}">
+      <default>{}</default>
+      <summary>What apps are given when the dock starts them, by their id</summary>
+    </key>
+    <key name="terminal" type="s">
+      <default>''</default>
+      <summary>The program of the terminal to open apps in; empty: the first there is</summary>
+    </key>
+    <key name="middle-click" type="s">
+      <choices><choice value="new-window"/><choice value="quit"/><choice value="kill"/><choice value="minimize"/><choice value="mute"/><choice value="hide"/><choice value="terminal"/><choice value="administrator"/><choice value="nothing"/></choices>
+      <default>'new-window'</default>
+      <summary>What a middle click on an app does</summary>
+    </key>
+    <key name="scroll-volume" type="b">
+      <default>true</default>
+      <summary>The wheel over an app that plays sound changes its volume</summary>
+    </key>
+    <key name="start-menu-icon" type="s">
+      <default>''</default>
+      <summary>The icon of the start menu</summary>
+      <description>Empty: that of Show Apps if it has an image, or that of GNOME. system: the logo of this system. logo:…: one of logos/. Else the address of an image.</description>
+    </key>
     <key name="locked" type="b">
       <default>false</default>
       <summary>Nothing on the dock or the desktop can be moved, added or removed</summary>

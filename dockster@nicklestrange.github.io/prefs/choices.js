@@ -192,3 +192,23 @@ export const CLEAR_TIMES = [
     [300, 'After 5 minutes', 'if you take your time.'],
     [0, 'Never', 'it’s there until you copy something else.'],
 ];
+
+export const DOCK_KEYS = [
+    ['both', 'Numbers, then letters', '1 to 9 and 0 for the first ten, then letters.'],
+    ['numbers', 'Only numbers', '1 to 9 and 0, for the first ten things.'],
+    ['letters', 'Only letters', 'from A on. The keys below are left out.'],
+];
+
+export const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'].map(letter => [letter, letter.toUpperCase()]);
+
+export const MIDDLE_CLICKS = [
+    ['new-window', 'New window', 'opens another window of the app.'],
+    ['quit', 'Quit', 'closes the app. It may ask you to save first.'],
+    ['kill', 'Kill', 'stops the app at once, after asking you. For an app that hangs.'],
+    ['minimize', 'Minimise', 'puts its windows away, or brings them back.'],
+    ['mute', 'Mute', 'turns its sound off, or on again.'],
+    ['hide', 'Hide icon', 'takes its icon off the dock until you want it back.'],
+    ['terminal', 'Open in a terminal', 'starts it in a terminal, where you can read what it says.'],
+    ['administrator', 'Open as administrator', 'starts it with full rights, after asking for your password.'],
+    ['nothing', 'Nothing', 'a middle click does nothing.'],
+];

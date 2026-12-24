@@ -140,6 +140,12 @@
 .dockster-start-name { font-weight: bold; font-size: 1.1em; }
 .dockster-start-new { background-color: -st-accent-color; color: -st-accent-fg-color; border-radius: 99px; padding: 1px 8px; font-size: 0.8em; font-weight: bold; }
 .dockster-start-line { height: 1px; margin: 6px 8px; background-color: rgba(128, 128, 128, 0.3); }
+/* The dock by keyboard (dockKeys.js) */
+.dockster-key { background-color: rgba(20, 20, 20, 0.88); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 8px; padding: 1px 7px; font-weight: bold; text-align: center; }
+.dockster-key-chosen { background-color: -st-accent-color; color: -st-accent-fg-color; border-color: #ffffff; }
+.dockster-keys-hint { padding: 7px 16px; font-weight: normal; }
+.dockster-options-entry { margin-top: 12px; }
+.dockster-options-preview { margin-top: 8px; font-size: 0.9em; }
 /* A panel over most of a display (overlay.js) */
 .dockster-overlay { background-color: rgba(0, 0, 0, 0.45); }
 .dockster-overlay-panel { border-radius: 24px; padding: 20px; spacing: 16px; }

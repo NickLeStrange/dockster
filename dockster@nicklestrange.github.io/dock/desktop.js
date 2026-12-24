@@ -261,6 +261,11 @@ class DesktopArea extends St.Widget {
         } else if (key === 'show-apps-image') {
             icons.filter(icon => icon instanceof ShowAppsButton || icon.key === 'show-start-menu')
                 .forEach(icon => icon.setIconSize(this.iconSize));
+        } else if (key === 'start-menu-icon') {
+            icons.find(icon => icon.key === 'show-start-menu')?.refresh();
+        } else if (key === 'app-icons') {
+            icons.filter(icon => icon.app || icon.apps).forEach(icon => icon.setIconSize(this.iconSize));
+            this.sync();
         } else if (WIDGET_LOOKS.test(key)) {
             icons.filter(icon => icon instanceof DockWidget).forEach(icon => icon.refresh());
         } else if (key.startsWith('indicator-') || key === 'show-progress') {

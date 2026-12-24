@@ -17,6 +17,7 @@ import {PipeWire} from './pipewire.js';
 const START_MS = 250; // shorter ones are only a ping
 const LINGER_MS = 1500; // between two songs, say
 const CHANGE_MS = 40;
+const TURN_MS = 1000; // apart, turns of the wheel are two
 const BEFORE = 0.5; // the volume a sound gets back, if it isn't known
 
 export const LOUDEST = 1.5; // times full volume
@@ -83,7 +84,8 @@ export class Sounds {
             'stream-removed', (_c, id) => this._remove(id), this);
         // Whose a sound is may only be known once the app's window is there.
         Shell.AppSystem.get_default().connectObject('app-state-changed', () => this._sounds.size && this._queue(), this);
-        settings.connectObject('changed::show-sound', () => this._sync(), 'changed::show-volume', () => this._sync(), this);
+        settings.connectObject('changed::show-sound', () => this._sync(), 'changed::show-volume', () => this._sync(),
+            'changed::scroll-volume', () => this._sync(), this);
         this._sync();
     }
 
@@ -93,7 +95,8 @@ export class Sounds {
     }
 
     get _wanted() {
-        return this._settings.get_boolean('show-sound') || this._settings.get_boolean('show-volume');
+        return this._settings.get_boolean('show-sound') || this._settings.get_boolean('show-volume') ||
+            this._settings.get_boolean('scroll-volume');
     }
 
     _sync() {
@@ -217,6 +220,24 @@ export class Sounds {
             if (sound.silent !== silent)
                 sound.silent = silent;
         }
+    }
+
+    /** All that these apps play louder or softer by this much, keeping their loudness beside each other. */
+    turn(apps, by) {
+        const sounds = apps.flatMap(app => this.playedBy(app));
+        const from = sounds.map(sound => sound.silent ? 0 : sound.volume), most = Math.max(...from);
+        const limit = this._settings.get_boolean('volume-boost') ? LOUDEST : 1;
+        const now = GLib.get_monotonic_time();
+        if (now - (this._turned ?? 0) > TURN_MS * 1000)
+            sounds.forEach(sound => sound.remember()); // what to go back to, if it ends at none
+        this._turned = now;
+        let to = Math.round(Math.max(0, Math.min(limit, most + by)) * 100) / 100;
+        if (most < 1 && to > 1)
+            to = 1; // full volume is easy to stop at
+        sounds.forEach((sound, i) => {
+            if (from[i] || !most) // one that is muted stays so
+                sound.volume = most ? from[i] / most * to : to;
+        });
     }
 
     stop() {
