@@ -24,6 +24,7 @@ const part = (p, from, to) => clamp01((p - from) / (to - from));
 // Stage <-> a frame where the hole is below the window: x across the fall, y along it.
 const FRAMES = {
     bottom: {to: (x, y) => [x, y], from: (x, y) => [x, y]},
+    top: {to: (x, y) => [x, -y], from: (x, y) => [x, -y]},
     right: {to: (x, y) => [y, x], from: (x, y) => [y, x]},
     left: {to: (x, y) => [y, -x], from: (x, y) => [-y, x]},
 };
@@ -40,9 +41,9 @@ function framed(rect, hole, side) {
 function strip(f, side, [x1, y1, x2, y2], from, to, look) {
     const [ax, ay] = f.from(x1, y1);
     const [bx, by] = f.from(x2, y2);
-    // Across the fall the whole window. The far side is the top for a dock at the bottom, the right for a dock on the
-    // left, the left for one on the right.
-    const [s1, t1, s2, t2] = {left: [1 - to, 0, 1 - from, 1], right: [from, 0, to, 1]}[side] ?? [0, from, 1, to];
+    // Across the fall the whole window. The far side is the top for a dock at the bottom, the bottom for one at the
+    // top, the right for a dock on the left, the left for one on the right.
+    const [s1, t1, s2, t2] = {top: [0, 1 - to, 1, 1 - from], left: [1 - to, 0, 1 - from, 1], right: [from, 0, to, 1]}[side] ?? [0, from, 1, to];
     return {
         x1: Math.min(ax, bx), y1: Math.min(ay, by), x2: Math.max(ax, bx), y2: Math.max(ay, by), s1, t1, s2, t2, ...look,
     };

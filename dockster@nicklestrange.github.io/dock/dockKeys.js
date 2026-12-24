@@ -117,7 +117,7 @@ export class DockKeys {
         const {monitor: m, position} = this._dock, rect = this._dock.placement.shownRect();
         const [, , width, height] = this._hint.get_preferred_size(), gap = HINT_GAP * scaleFactor();
         const x = {left: rect.x + rect.width + gap, right: rect.x - width - gap}[position] ?? m.x + (m.width - width) / 2;
-        const y = position === 'bottom' ? rect.y - height - gap : m.y + (m.height - height) / 2;
+        const y = {bottom: rect.y - height - gap, top: rect.y + rect.height + gap}[position] ?? m.y + (m.height - height) / 2;
         this._hint.set_position(Math.round(x), Math.round(y));
     }
 

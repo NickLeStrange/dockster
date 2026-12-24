@@ -60,10 +60,12 @@ export class PopupPlaces {
     /** px the dock takes of this display, from each edge. */
     _taken(index, {evenHidden}) {
         const dock = this._docks.on(index), rect = dock?.placement.shownRect(), m = Main.layoutManager.monitors[index];
-        const taken = {left: 0, right: 0, bottom: 0};
+        const taken = {left: 0, right: 0, top: 0, bottom: 0};
         if (rect && m && (evenHidden || dock.autohide.shown)) {
-            taken[dock.position] = GAP * scaleFactor() +
-                {left: rect.x + rect.width - m.x, right: m.x + m.width - rect.x, bottom: m.y + m.height - rect.y}[dock.position];
+            taken[dock.position] = GAP * scaleFactor() + {
+                left: rect.x + rect.width - m.x, right: m.x + m.width - rect.x,
+                top: rect.y + rect.height - m.y, bottom: m.y + m.height - rect.y,
+            }[dock.position];
         }
         return taken;
     }
@@ -82,16 +84,17 @@ export class PopupPlaces {
         if (!bin)
             return;
         [bin.x_align, bin.y_align] = alignsOf(place);
-        if (place === USUAL || !m) {
-            bin.set({margin_left: 0, margin_right: 0, margin_bottom: 0});
+        if (!m) {
+            bin.set({margin_left: 0, margin_right: 0, margin_top: 0, margin_bottom: 0});
             return;
         }
         // GNOME keeps them within the work area, if the top bar is there, and that may be without the dock's part already.
         const area = panelBox.visible ? Main.layoutManager.getWorkAreaForMonitor(primaryIndex) : m;
         const taken = this._taken(primaryIndex, {evenHidden: true}); // (a hidden dock may come out under the pointer)
         bin.set({
-            margin_left: Math.max(0, taken.left - (area.x - m.x)),
-            margin_right: Math.max(0, taken.right - (m.x + m.width - area.x - area.width)),
+            margin_left: place === USUAL ? 0 : Math.max(0, taken.left - (area.x - m.x)),
+            margin_right: place === USUAL ? 0 : Math.max(0, taken.right - (m.x + m.width - area.x - area.width)),
+            margin_top: Math.max(0, taken.top - (area.y - m.y)),
             margin_bottom: Math.max(0, taken.bottom - (m.y + m.height - area.y - area.height)),
         });
         if (bin.y_align === END && bin.y < 0)
@@ -122,7 +125,7 @@ export class PopupPlaces {
         [osd.x_align, osd.y_align] = alignsOf(this._settings.get_string('system-popups-at'));
         const own = osd._hbox.get_theme_node().get_margin(St.Side.BOTTOM); // the theme keeps it off the bottom
         osd.set({
-            margin_top: osd.y_align === START ? this._top(index) + edge : 0,
+            margin_top: osd.y_align === START ? Math.max(this._top(index) + edge, taken.top) : 0,
             margin_bottom: osd.y_align === END ? Math.max(0, taken.bottom - own) : 0,
             margin_left: osd.x_align === START ? Math.max(edge, taken.left) : 0,
             margin_right: osd.x_align === END ? Math.max(edge, taken.right) : 0,
@@ -162,7 +165,7 @@ export class PopupPlaces {
             return;
         const [across, down] = alignsOf(place), taken = this._taken(index, {evenHidden: true});
         const [left, right] = [m.x + Math.max(edge, taken.left), m.x + m.width - Math.max(edge, taken.right)];
-        let y = down === START ? m.y + this._top(index) + edge : m.y + m.height - Math.max(edge, taken.bottom);
+        let y = down === START ? m.y + Math.max(this._top(index) + edge, taken.top) : m.y + m.height - Math.max(edge, taken.bottom);
         for (const window of this._toasts) {
             const {x: nowX, y: nowY, width, height} = window.get_frame_rect();
             const x = {[START]: left, [CENTER]: m.x + (m.width - width) / 2, [END]: right - width}[across];

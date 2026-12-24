@@ -73,6 +73,16 @@
 }
 .dockster-preview-close:hover { background-color: rgba(255, 255, 255, 0.2); }
 .dockster-preview-minimized { opacity: 0.6; }
+/* Picture in picture (pipWindow.js, pipControls.js). */
+.dockster-pip { background-color: #000000; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55); }
+.dockster-pip-controls { padding: 8px; background-gradient-direction: vertical; background-gradient-start: rgba(0, 0, 0, 0.45); background-gradient-end: rgba(0, 0, 0, 0.6); }
+.dockster-pip-line { spacing: 4px; }
+.dockster-pip-button { border-radius: 99px; padding: 7px; color: #ffffff; }
+.dockster-pip-button:hover, .dockster-pip-button:focus { background-color: rgba(255, 255, 255, 0.22); }
+.dockster-pip-button:active { background-color: rgba(255, 255, 255, 0.34); }
+.dockster-pip-controls .slider { -barlevel-height: 4px; -barlevel-background-color: rgba(255, 255, 255, 0.35); -slider-handle-radius: 7px; color: #ffffff; }
+.dockster-pip-hint { background-color: rgba(20, 20, 20, 0.85); color: #ffffff; border-radius: 99px; padding: 3px 12px; font-size: 0.9em; font-weight: bold; }
+.dockster-pip-area { border: 2px solid #ffffff; background-color: rgba(255, 255, 255, 0.2); }
 /* The volume of what an app plays (volumePanel.js), under its previews or its name. Orange: past full volume,
  * so what is below that isn't in the accent colour, which can be orange too. */
 .dockster-cards { spacing: 8px; }
@@ -261,3 +271,17 @@
 .dockster-tabs .popup-menu-item {
   max-width: 340px;
 }
+/* The radial dock (radial.js); its colours are the dock's */
+.dockster-radial-veil { background-color: rgba(0, 0, 0, 0.35); }
+.dockster-radial-disc { box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45); }
+.dockster-radial-text { spacing: 8px; }
+.dockster-radial-name { font-size: 12pt; font-weight: bold; color: #f2f2f2; text-align: center; }
+.dockster-radial-title { font-size: 12pt; color: #f2f2f2; }
+.dockster-radial-dots { spacing: 6px; }
+.dockster-radial-dot { width: 6px; height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.3); }
+.dockster-radial-dot.dockster-radial-here { background-color: #ffffff; }
+.dockster-light .dockster-radial-name, .dockster-light .dockster-radial-title { color: #282828; }
+.dockster-light .dockster-radial-dot { background-color: rgba(0, 0, 0, 0.25); }
+.dockster-light .dockster-radial-dot.dockster-radial-here { background-color: #282828; }
+.dockster-radial-arrow { border-radius: 99px; background-color: rgba(30, 30, 30, 0.85); color: #ffffff; }
+.dockster-radial-arrow:hover, .dockster-radial-arrow:focus { background-color: rgba(80, 80, 80, 0.95); }

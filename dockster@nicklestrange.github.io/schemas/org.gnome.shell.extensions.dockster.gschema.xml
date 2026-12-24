@@ -2,7 +2,7 @@
 <schemalist>
   <schema id="org.gnome.shell.extensions.dockster" path="/org/gnome/shell/extensions/dockster/">
     <key name="position" type="s">
-      <choices><choice value="bottom"/><choice value="left"/><choice value="right"/></choices>
+      <choices><choice value="bottom"/><choice value="top"/><choice value="left"/><choice value="right"/></choices>
       <default>'bottom'</default>
       <summary>Screen edge the dock sits on</summary>
     </key>
@@ -231,6 +231,42 @@
       <default>['&lt;Super&gt;i']</default>
       <summary>Hides the icon of the app in use, or shows it</summary>
     </key>
+    <key name="key-pip" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;p']</default>
+      <summary>Picture in picture: opens it, or closes it</summary>
+    </key>
+    <key name="key-radial" type="as">
+      <default>['&lt;Super&gt;r']</default>
+      <summary>Opens the radial dock, or closes it</summary>
+    </key>
+    <key name="radial-hold" type="b">
+      <default>false</default>
+      <summary>The radial dock is there for as long as its hotkey is held down</summary>
+    </key>
+    <key name="radial-only" type="b">
+      <default>false</default>
+      <summary>Keep the normal dock away: the radial one is enough</summary>
+    </key>
+    <key name="radial-animation" type="s">
+      <choices><choice value="vacuum"/><choice value="grow"/><choice value="whirl"/><choice value="fan"/><choice value="pop"/></choices>
+      <default>'vacuum'</default>
+      <summary>How the radial dock comes and goes</summary>
+    </key>
+    <key name="radial-time" type="i">
+      <range min="50" max="2000"/>
+      <default>500</default>
+      <summary>How long that takes, ms</summary>
+    </key>
+    <key name="radial-items" type="i">
+      <range min="4" max="16"/>
+      <default>10</default>
+      <summary>How many things are on the radial dock at once</summary>
+    </key>
+    <key name="radial-icon-size" type="i">
+      <range min="32" max="128"/>
+      <default>64</default>
+      <summary>Icon size on the radial dock (px); smaller if the ring would not fit</summary>
+    </key>
     <key name="dock-keys-style" type="s">
       <choices><choice value="both"/><choice value="numbers"/><choice value="letters"/></choices>
       <default>'both'</default>
@@ -353,6 +389,30 @@
     <key name="isolate-workspaces" type="b">
       <default>false</default>
       <summary>Only show the windows of the current workspace</summary>
+    </key>
+    <key name="pip-only-video" type="b">
+      <default>true</default>
+      <summary>Picture in picture shows only the part of the window that moves: the video</summary>
+    </key>
+    <key name="pip-skip-back" type="i">
+      <range min="100" max="600000"/>
+      <default>10000</default>
+      <summary>How far picture in picture's back button goes back, ms</summary>
+    </key>
+    <key name="pip-skip-ahead" type="i">
+      <range min="100" max="600000"/>
+      <default>10000</default>
+      <summary>How far picture in picture's ahead button goes on, ms</summary>
+    </key>
+    <key name="pip-skip-unit" type="s">
+      <choices><choice value="s"/><choice value="ms"/></choices>
+      <default>'s'</default>
+      <summary>What those are given in: seconds or milliseconds</summary>
+    </key>
+    <key name="pip-place" type="(siii)">
+      <default>('', 0, 0, 0)</default>
+      <summary>Where the user left picture in picture</summary>
+      <description>(display's connector, x, y, width), px from the corner of the display; no connector: by the dock.</description>
     </key>
     <key name="item-places" type="a(sasai)">
       <default>[]</default>

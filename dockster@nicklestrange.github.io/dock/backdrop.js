@@ -23,7 +23,7 @@ import {scaleFactor} from './util.js';
 const BLUR_NAME = 'DhruvaContainer'; // the name Blur my Shell looks for
 const PLAIN_NAME = 'docksterBackdrop';
 
-const GradientFill = GObject.registerClass(
+export const GradientFill = GObject.registerClass(
 class GradientFill extends St.DrawingArea {
     /** look: {gradient, alpha, radii}, the radii in px as roundedBox() takes them */
     setLook(look) {
@@ -112,7 +112,7 @@ export const DockBackdrop = GObject.registerClass({
     /** colour: [r, g, b]; gradient: as gradients.js has them, or null; opacity: 0..1; tint: the same, of the colour over
      * a blur; radius: of the corners, px; edge: the screen edge it sits against (square there), or null */
     setLook({colour, gradient, opacity, tint, radius, edge}) {
-        const square = {bottom: [2, 3], left: [0, 3], right: [1, 2]}[edge] ?? [];
+        const square = {bottom: [2, 3], top: [0, 1], left: [0, 3], right: [1, 2]}[edge] ?? [];
         const radii = [0, 1, 2, 3].map(corner => square.includes(corner) ? 0 : radius);
         const style = alpha => `background-color: ${cssColour(colour, alpha)}; ` +
             `border-radius: ${radii.map(r => `${r.toFixed(1)}px`).join(' ')};`;

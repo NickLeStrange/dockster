@@ -71,6 +71,13 @@ export class AutoHide {
         return this._shown;
     }
 
+    /** The radial dock is all the user wants: this one is away until they ask for it. */
+    syncRadial() {
+        const only = this._dock.settings.get_boolean('radial-only');
+        if (only !== this.away)
+            this.put(!only);
+    }
+
     onGeometryChanged() {
         this._setupBarrier();
         // Hidden while it changed shape (dock <-> taskbar): keep just the edge strip on screen.
@@ -97,13 +104,13 @@ export class AutoHide {
 
     /** Is the pointer where the dock is when shown, or between that and its edge of the screen? */
     _pointerAtDock() {
-        const rect = this._dock.placement.shownRect(), {monitor: m, position} = this._dock;
+        const {placement, monitor: m, position} = this._dock, rect = placement.shownRect();
         if (!rect || !m)
             return false;
         const [x, y] = global.get_pointer();
         const left = position === 'left' ? m.x : rect.x, right = position === 'right' ? m.x + m.width : rect.x + rect.width;
-        const bottom = position === 'bottom' ? m.y + m.height : rect.y + rect.height;
-        return x >= left && x < right && y >= rect.y && y < bottom;
+        const top = position === 'top' ? placement.topEdge : rect.y, bottom = position === 'bottom' ? m.y + m.height : rect.y + rect.height;
+        return x >= left && x < right && y >= top && y < bottom;
     }
 
     _syncHeld() {
@@ -208,12 +215,13 @@ export class AutoHide {
         return chosen.slides && this._hasNeighbour ? {...ANIMATIONS.shrink, fades: Boolean(chosen.fades)} : chosen;
     }
 
-    /** Another display is on the other side of the dock's edge. */
+    /** Something is on the other side of the dock's edge: another display, or GNOME's top bar. */
     get _hasNeighbour() {
-        const {monitor: m, position} = this._dock;
-        return Main.layoutManager.monitors.some(other => other !== m && {
+        const {monitor: m, position, placement} = this._dock;
+        return position === 'top' && placement.topEdge > m.y || Main.layoutManager.monitors.some(other => other !== m && {
             left: other.x + other.width === m.x && other.y < m.y + m.height && m.y < other.y + other.height,
             right: other.x === m.x + m.width && other.y < m.y + m.height && m.y < other.y + other.height,
+            top: other.y + other.height === m.y && other.x < m.x + m.width && m.x < other.x + other.width,
             bottom: other.y === m.y + m.height && other.x < m.x + m.width && m.x < other.x + other.width,
         }[position]);
     }
@@ -226,13 +234,15 @@ export class AutoHide {
             return {translation_x: -(dock.x + strip - m.x - EDGE_STRIP_PX), translation_y: 0};
         case 'right':
             return {translation_x: m.x + m.width - (dock.x + dock.width - strip) - EDGE_STRIP_PX, translation_y: 0};
+        case 'top':
+            return {translation_x: 0, translation_y: -(dock.y + strip - dock.placement.topEdge - EDGE_STRIP_PX)};
         default:
             return {translation_x: 0, translation_y: m.y + m.height - (dock.y + dock.height - strip) - EDGE_STRIP_PX};
         }
     }
 
     /** Off the edge but for a strip that brings it back (the dock floats a few px off the edge when shown); or, next to
-     * another display, flattened against the edge as that strip. */
+     * another display or the top bar, flattened against the edge as that strip. */
     get _hiddenState() {
         const {vertical, width, height} = this._dock;
         if (!this._hasNeighbour)
@@ -282,7 +292,7 @@ export class AutoHide {
 
     /** It shrinks into its edge. */
     _setPivot() {
-        this._dock.set_pivot_point(...{bottom: [0.5, 1], left: [0, 0.5], right: [1, 0.5]}[this._dock.position]);
+        this._dock.set_pivot_point(...{bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}[this._dock.position]);
     }
 
     _move(to, time, mode) {
@@ -358,6 +368,10 @@ export class AutoHide {
         case 'right':
             coords = {x1: m.x + m.width, x2: m.x + m.width, y1: r.y, y2: r.y + r.height};
             directions = Meta.BarrierDirection.NEGATIVE_X;
+            break;
+        case 'top': // (of the screen: it mustn't stop the pointer on its way to the top bar)
+            coords = {x1: r.x, x2: r.x + r.width, y1: m.y, y2: m.y};
+            directions = Meta.BarrierDirection.POSITIVE_Y;
             break;
         default:
             coords = {x1: r.x, x2: r.x + r.width, y1: m.y + m.height, y2: m.y + m.height};

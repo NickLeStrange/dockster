@@ -96,7 +96,13 @@ export class Sounds {
 
     get _wanted() {
         return this._settings.get_boolean('show-sound') || this._settings.get_boolean('show-volume') ||
-            this._settings.get_boolean('scroll-volume');
+            this._settings.get_boolean('scroll-volume') || Boolean(this._kept);
+    }
+
+    /** They are needed whatever the settings say: for the volume of a picture in picture (pip.js). */
+    keep(on) {
+        this._kept = on;
+        this._sync();
     }
 
     _sync() {
@@ -197,6 +203,11 @@ export class Sounds {
 
     _of(id) {
         return [...this._sounds.values()].filter(sound => sound.app?.get_id() === id);
+    }
+
+    /** What the app has open to play with, also while it pauses. */
+    allOf(app) {
+        return this._of(app.get_id());
     }
 
     /** What the app plays at the moment, silent or not. */

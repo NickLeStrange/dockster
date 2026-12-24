@@ -31,8 +31,10 @@ const isGame = window => /(^|;)Game(;|$)/.test(
     Shell.WindowTracker.get_default().get_window_app(window)?.get_app_info()?.get_categories() ?? '');
 
 export class TopBar {
-    constructor(settings) {
+    /** moved(): it comes or goes */
+    constructor(settings, moved) {
         this._settings = settings;
+        this._moved = moved;
         this._box = Main.layoutManager.panelBox;
         settings.connectObject('changed::top-bar', () => this._sync(), 'changed::top-bar-distance', () => this._queue(), this);
         // GNOME slides it in when the user logs in.
@@ -52,6 +54,7 @@ export class TopBar {
     _sync() {
         if (this.mode === 'shown') {
             this._release();
+            this._moved();
             return;
         }
         if (!this._watch)
@@ -158,6 +161,7 @@ export class TopBar {
             this._show(now);
         else
             this._hide();
+        this._moved();
     }
 
     /** Maximised windows are where it comes: they leave room for it from the start, so they needn't change their size. */

@@ -20,6 +20,9 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `stackPicture.js`, `windowIcons.js` | An app with several windows as a stack; an icon for each window, always or while the stack is spread out |
 | `resizeGrips.js` | Dragging the start menu larger |
 | `stack.js`, `flyOut.js` | What fans out above a folder of either kind; the taskbar's arrow and the widgets behind it |
+| `radialDock.js`, `radial.js`, `radialHost.js` | The radial dock: when it comes; the circle and its pages; what its icons take for their dock |
+| `pip.js`, `pipWindow.js`, `pipControls.js`, `pipPicture.js` | Picture in picture: when it opens and what it remembers; the picture; its buttons; its icon |
+| `videoFinder.js`, `mediaPlayers.js` | Where the video is in a window; playing, pausing and skipping (MPRIS) |
 | `popupPlaces.js` | Where notifications, GNOME's volume bar and apps' own messages appear |
 | `iconDrops.js`, `dragPreview.js`, `pinned.js` | Dragging icons; showing where they will go; what is pinned, as lists |
 | `fileDrops.js`, `files.js`, `launcher.js` | Files dragged from other apps; reading folders without holding up the desktop; opening files |
@@ -46,6 +49,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
 | `stackLooks.js`, `widgetNames.js` | The looks of a stack of windows; what each widget is called |
+| `radial.js`, `motion.js` | Pages, places and animations of the radial dock; which part of a picture moves |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
 | `layout.js`, `categories.js`, `noteColours.js` | Order and places of what is on the dock; kinds of apps; colours of notes |
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
@@ -53,6 +57,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | **`prefs/`** | |
 | `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js` | The six pages |
 | `taskbar.js`, `popups.js`, `stacks.js`, `badges.js` | The sections for the taskbar, for where messages appear, for stacks of windows, and for badges and sound |
+| `radial.js`, `pip.js`, `hidden.js` | The sections for the radial dock and picture in picture; the lists of what is hidden, and where |
 | `rows.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; colours and gradients; choosing an app; the names of all choices |
 | **`tools/`** | |
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |
@@ -83,12 +88,16 @@ An effect is a function in `dock/effects.js` from progress (0 to 1) to the piece
 to the choices in the schema, to `MINIMIZE_EFFECTS` in `prefs/choices.js`, and to [the guide](guide.md#window-animations).
 `just test` then checks its shape on every side of the screen and takes pictures of it.
 
+## Adding an animation to the radial dock
+Add it to `RADIAL_ANIMATIONS` in `shared/radial.js`: where each icon is, and how large the circle, when it has come a part of the way (0
+to 1). Then add it to the choices in the schema, to `RADIAL_ANIMATIONS` in `prefs/choices.js`, and to [the guide](guide.md#five-ways-to-open).
+
 ## Adding to an app's menu from another extension
 ```js
 const dock = Main.extensionManager.lookup('dockster@nicklestrange.github.io')?.stateObj?.api;
 dock?.addMenuProvider({
     id: 'my-extension',
-    order: 70, // built in: windows 10, tabs 15, launch 20, on-top 40, pin/properties/uninstall 50-60, quit 90
+    order: 70, // built in: windows 10, tabs 15, launch 20, picture in picture 39, on-top 40, pin/properties/uninstall 50-60, quit 90
     build(ctx) { // app, windows, icon, dock, menu, addAction(label, callback, options), addItem(item), close()
         if (ctx.windows.length)
             ctx.addAction('Do something', () => doSomething(ctx.app));

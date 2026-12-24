@@ -58,6 +58,10 @@ TITLES = {
     "show-screenshot": "Show the camera", "screenshot-edit": "Draw on it afterwards", "key-screenshot": "Take a screenshot",
     "taskbar": "Turn the dock into a taskbar", "taskbar-apps": "Apps on the taskbar", "taskbar-start": "Start menu on the taskbar",
     "taskbar-tiles": "Light up open apps", "notifications-at": "Notifications appear", "system-popups-at": "Volume and brightness appear",
+    "key-radial": "Open the radial dock", "radial-hold": "How the hotkey works", "radial-animation": "Animation", "radial-time": "Animation time",
+    "radial-items": "Icons in the circle", "radial-icon-size": "Icon size in the circle", "radial-only": "Use only the radial dock",
+    "key-pip": "Picture in picture", "pip-only-video": "Show only the video", "pip-skip-unit": "Set skipping in",
+    "pip-skip-back": "Skip back", "pip-skip-ahead": "Skip ahead",
     "show-gpu": "Graphics card (GPU)", "show-network": "Network", "meter-look": "Meter look",
 }
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
@@ -65,7 +69,8 @@ SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "plain": "Plain",
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "classic": "Classic", "tile": "Tile", "ring": "Rings"}
-SHOWN_FOR = {"taskbar-apps": "On the left", "taskbar-start": "At the far left", "notifications-at": "Top middle", "system-popups-at": "Bottom middle",
+SHOWN_FOR = {"key-radial": "Super+R", "radial-hold": "Press it", "radial-animation": "Vacuum", "radial-time": "0.50", "key-pip": "Shift+Super+P",
+             "pip-skip-unit": "Seconds", "pip-skip-back": "10", "pip-skip-ahead": "10", "taskbar-apps": "On the left", "taskbar-start": "At the far left", "notifications-at": "Top middle", "system-popups-at": "Bottom middle",
              "stack-look": "Staggered", "stack-spread-delay": "1 second", "start-menu-size": "The usual", "key-screenshot": "Shift+Super+S", "top-bar": "Always shown", "clock-opens": "Alarms and stopwatch",
              "key-dock": "Super+Z", "key-apps": "Super+X", "key-toggle-dock": "Super+B", "key-hide-icon": "Super+I", "key-settings": "Super+Comma",
              "dock-key-mute": "M", "dock-key-hide": "H", "app-icons": "none", "app-arguments": "none", "terminal": "Automatic", "hidden-icons": "none",
@@ -73,7 +78,7 @@ SHOWN_FOR = {"taskbar-apps": "On the left", "taskbar-start": "At the far left", 
              "displays": "Main display", "dodge-distance": "10", "hide-animation": "Slide", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
+INTERNAL = {"pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))
@@ -117,6 +122,8 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("dock-keys-style", "DOCK_KEYS", None), ("middle-click", "MIDDLE_CLICKS", None),
                         ("top-bar", "TOP_BAR_MODES", None), ("taskbar-apps", "TASKBAR_APPS", None), ("taskbar-start", "TASKBAR_START", None),
                         ("notifications-at", "NOTIFICATION_PLACES", None), ("system-popups-at", "SYSTEM_POPUP_PLACES", None), ("clock-opens", "CLOCK_CLICKS", None),
+                        ("radial-animation", "RADIAL_ANIMATIONS", (EXTENSION / "shared/radial.js").read_text().partition("RADIAL_ANIMATIONS = ")[2]),
+                        ("pip-skip-unit", "SKIP_UNITS", None), ("position", "POSITIONS", None),
                         ("meter-look", "METER_LOOKS", faces.partition("const METERS")[2]),
                         ("tray-look", "TRAY_LOOKS", tray.partition("const LOOKS")[2])]:
     offered = {c.get("value") for c in keys[key].iter("choice")}

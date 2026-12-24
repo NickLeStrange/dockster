@@ -8,7 +8,7 @@ const STEP = 0.05; // of full volume, for a notch of the wheel
 const {UP, DOWN, SMOOTH} = Clutter.ScrollDirection;
 
 /** How far the wheel was turned, in notches: up is more. */
-function notches(event) {
+export function notches(event) {
     if (event.get_flags() & Clutter.EventFlags.FLAG_POINTER_EMULATED)
         return 0; // the same turn again, in whole notches
     const direction = event.get_scroll_direction();

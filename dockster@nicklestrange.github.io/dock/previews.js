@@ -28,6 +28,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {appPicture} from './appPictures.js';
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
 import {NoticeList} from './noticeList.js';
+import {pipPicture} from './pipPicture.js';
 import {ProgressBar} from './progressBar.js';
 import {toggleStyleClass} from './util.js';
 import {VolumePanel} from './volumePanel.js';
@@ -450,6 +451,15 @@ export class PreviewController {
         if (withIcon)
             header.add_child(appPicture(this.settings, app, APP_ICON));
         header.add_child(title);
+        if (this._dock.docks.pip.plays(app)) {
+            const pipButton = new St.Button({style_class: 'dockster-preview-close', child: pipPicture(14), accessible_name: 'Picture in picture'});
+            pipButton.connect('clicked', () => {
+                this.close();
+                this._dock.docks.pip.toggle(window);
+            });
+            title.width -= 24;
+            header.add_child(pipButton);
+        }
         header.add_child(closeButton);
 
         const frame = new St.Widget({
@@ -506,7 +516,7 @@ export class PreviewController {
         return {x, y, width: Math.max(...boxes.map(([p, size]) => p[0] + size[0])) - x, height: Math.max(...boxes.map(([p, size]) => p[1] + size[1])) - y};
     }
 
-    /** Above the icon (bottom dock) or beside it (side docks), kept on the monitor. */
+    /** Above the icon, below it (a dock at the top) or beside it (on a side), kept on the monitor. */
     _place(icon, popup) {
         const m = this._dock.monitor;
         const {x: ix, y: iy, width: iw, height: ih} = this._extent(icon);
@@ -525,13 +535,13 @@ export class PreviewController {
             break;
         default:
             x = ix + iw / 2 - pw / 2;
-            y = dy - ph - GAP;
+            y = this._dock.position === 'top' ? dy + dh + GAP : dy - ph - GAP;
         }
         // Clear of the icon at its largest (zoom.js), whatever its size at the moment.
         const grown = (this._dock.iconZoomMax - 1) * (this._dock.vertical ? icon.width : icon.height);
         if (this._dock.zoom.enabled) {
             x += {left: grown, right: -grown}[this._dock.position] ?? 0;
-            y -= this._dock.vertical ? 0 : grown;
+            y += {bottom: -grown, top: grown}[this._dock.position] ?? 0;
         }
         x = Math.max(m.x + GAP, Math.min(x, m.x + m.width - pw - GAP));
         y = Math.max(m.y + GAP, Math.min(y, m.y + m.height - ph - GAP));

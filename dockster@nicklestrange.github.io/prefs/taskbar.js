@@ -31,7 +31,8 @@ function picture(settings) {
         cr.clip();
         cr.setSourceRGB(0.55, 0.65, 0.75);
         cr.paint();
-        cr.rectangle(0, height - BAR, width, BAR);
+        const top = settings.get_string('position') === 'top' ? 0 : height - BAR;
+        cr.rectangle(0, top, width, BAR);
         cr.setSourceRGBA(0.12, 0.12, 0.12, 0.92);
         cr.fill();
         const places = read(settings);
@@ -41,7 +42,7 @@ function picture(settings) {
         const lists = AREAS.map(at => things.filter(key => areaOf(key, places, usual(settings)) === at));
         const longs = lists.map(list => list.length * (DOT + GAP) - GAP);
         [GAP, (width - longs[1]) / 2, width - GAP - longs[2]].forEach((from, i) => lists[i].forEach((key, n) => {
-            roundedBox(cr, from + n * (DOT + GAP), height - (BAR + DOT) / 2, DOT, DOT, 3);
+            roundedBox(cr, from + n * (DOT + GAP), top + (BAR - DOT) / 2, DOT, DOT, 3);
             cr.setSourceRGB(...key === SHOW_APPS ? [0.21, 0.52, 0.89] : APPS[key] ?? [0.72, 0.72, 0.72]);
             cr.fill();
         }));

@@ -14,6 +14,9 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Move things, or put apps together | [Arranging your dock](#arranging-your-dock) · [App folders](#app-folders) |
 | Reach my files from the dock | [Folders on the dock](#folders-on-the-dock) |
 | Get the dock out of the way | [Hiding the dock](#hiding-the-dock) |
+| Move the dock to another edge | [Choosing an edge](#choosing-an-edge-of-the-screen) |
+| Have a dock in the middle of the screen | [The radial dock](#the-radial-dock) |
+| Keep watching a video while I do something else | [Picture in picture](#picture-in-picture) |
 | Have a taskbar instead of a dock | [Turning the dock into a taskbar](#turning-the-dock-into-a-taskbar) |
 | Choose where messages pop up | [Choosing where messages pop up](#choosing-where-messages-pop-up) |
 | Get rid of the bar at the top | [Hiding the top bar](#hiding-the-top-bar) |
@@ -231,6 +234,8 @@ with the Windows logo on most keyboards.
 | **Super + X** | Open the start menu, or all your apps |
 | **Super + B** | Hide the dock, or bring it back |
 | **Shift + Super + S** | [Take a screenshot](#screenshots) |
+| **Super + R** | Open [the radial dock](#the-radial-dock), or close it |
+| **Shift + Super + P** | Open [picture in picture](#picture-in-picture), or close it |
 | **Super + I** | Hide the icon of the app you're using, or show it again |
 | **Super + ,** (comma) | Open Dockster's settings |
 
@@ -292,6 +297,111 @@ video fills the whole screen, the dock is always hidden.
 When a window fills the screen, the dock stretches from edge to edge, like a taskbar. When the window gets smaller again, it
 turns back into a dock. To stop that, turn off *Stretch when a window is maximised*. To always see the taskbar, set
 *Auto-hide* to **Never**. Would you like a taskbar all the time? See the next part.
+
+## Choosing an edge of the screen
+The dock can be on any of the four edges: bottom, left, right or top.
+
+![The dock at the bottom, left, top and right, then at the top with a start menu, without its gap, and as a taskbar](images/top.gif)
+
+1. Right-click an empty part of the dock and choose **Dockster Settings…**
+2. On the **Dock** page, choose an edge beside *Position*. The dock moves there at once.
+
+**At the top,** the dock goes just below GNOME's own bar. Everything turns round to suit: icons grow downwards, and the start menu,
+previews and other menus open below the button you clicked. Don't want two bars up there? You can [hide the top
+bar](#hiding-the-top-bar), and the dock moves up into its place.
+
+**With or without a gap:** the dock floats a little away from the edge. Turn off *Float above the edge*, just below *Position*, and
+it sits right against it.
+
+## The radial dock
+The *radial dock* is a second dock, in a circle. You don't see it until you ask for it. Then it opens in the middle of the screen, on
+top of whatever you're doing.
+
+![Opening the radial dock with Super + R, going round it, turning to open apps and widgets, closing it with Escape, and opening the calculator from it](images/radial.gif)
+
+1. Press **Super + R**. The circle opens.
+2. Click what you want. It opens, and the circle goes away.
+
+It starts with your **pinned** apps. The arrows on its left and right take you to apps that are **open** but not pinned, and to your
+**widgets**. After the last page comes the first again. The dots in the middle show which page you're on.
+
+Everything works as it does on the dock: right-click for an app's menu, notification badges and speakers show, and icons grow under the
+pointer. If you've turned that off with *Zoom icons*, the icon you point at lights up instead.
+
+| To | Do this |
+|---|---|
+| Go to the next page, or back | Click an arrow, turn the mouse wheel, or press **←** and **→** |
+| Choose by keyboard | Press **↓** and **↑** to go round, and **Enter** to open |
+| Close it | Press **Escape** or **Super + R**, or click beside the circle |
+
+### Press the hotkey, or hold it down
+In the settings, on the **Dock** page under **Radial dock**, *How the hotkey works* has two choices:
+
+- **Press it:** the circle stays until you close it or choose something. This is how it starts out.
+- **Hold it down:** keep holding **Super**, and click what you want. When you let go, the circle goes away.
+
+### Five ways to open
+Choose one beside *Animation*. It closes the same way, backwards.
+
+![The radial dock opening and closing in five ways: vacuum, grow, whirl, fan and pop](images/radialways.gif)
+
+| Choose | What it looks like |
+|---|---|
+| **Vacuum** | Icons spiral out of the middle of the screen, and are sucked back into it one after the other |
+| **Grow** | The circle grows out of the middle, and shrinks back into it |
+| **Whirl** | The circle spins round while it grows and shrinks |
+| **Fan** | Icons fan out from the top, like a hand of cards |
+| **Pop** | Icons pop up one after the other |
+
+You can also choose how long it takes, how many icons you see at once, and how big they are.
+
+![The settings for the radial dock](images/settings-radial-dock.png)
+
+**Only want the circle?** Turn on *Use only the radial dock*. The normal dock then stays out of sight. Push the pointer against its
+edge of the screen if you need it for a moment.
+
+## Picture in picture
+Keep watching a video while you do something else. *Picture in picture* shows it in a small picture that stays on top of
+everything, also of apps and games that fill the whole screen.
+
+![Opening a video as a small picture from the dock, writing in another window, dragging the picture and making it larger, and using its buttons](images/pip.gif)
+
+1. Start playing the video, in your browser or a video app.
+2. Right-click that app on the dock and choose **Picture in Picture**. Or press **Shift + Super + P**.
+
+The picture opens just above the dock. At first you see the whole window. After a few seconds, Dockster has found where the video is, and
+shows only that.
+
+**Move it** by dragging it anywhere. **Make it bigger or smaller** by dragging its edges or corners. It remembers both, and opens
+there next time.
+
+### The buttons
+Rest the pointer on the picture, and its buttons fade in. They fade out when the pointer leaves.
+
+![The picture with its buttons](images/dock-pip.png)
+
+| Button | What it does |
+|---|---|
+| Play or pause | Stops the video, or lets it go on |
+| The arrows beside it | Skip back or ahead. You choose how far |
+| The speaker and the slider | Mute the video, or make it louder or softer |
+| The dotted square | Choose yourself what shows: drag a box round it. Handy if Dockster didn't find the video |
+| The arrows in the corner | Fill the screen, and go back to the size it had |
+| The bent arrow, at the top left | Go to the video's own window |
+| The cross, at the top right | Close the picture. The video goes on in its window |
+
+**How far to skip** is on the settings' **Dock** page, under **Picture in picture**. Choose seconds, or milliseconds for very small
+steps, and set *Skip back* and *Skip ahead*.
+
+![The settings for picture in picture](images/settings-picture-in-picture.png)
+
+**Good to know**
+- The picture shows the video's own window, so keep that open. You can put other windows in front of it, or minimise it.
+- In a browser, the video has to be in the tab that's in front. If you go to another tab, you see that one instead.
+- Some apps don't let others skip in their videos. The skip buttons are then greyed out.
+- Some games keep the pointer to themselves, so you can't point at the picture. **Shift + Super + P** still closes it.
+- Some browsers stop drawing a video when you minimise them. If the picture stands still, bring the window back and put
+  another one in front of it instead.
 
 ## Turning the dock into a taskbar
 A *taskbar* is a bar along the whole edge of the screen: the start menu in the corner, your apps next to it, and the clock at the
@@ -569,7 +679,8 @@ menu, but not in GNOME's own Show Apps. Keep the picture where it is: if you del
 ### Hiding icons
 Right-click an app and choose **Hide Icon**. The app stays pinned, and stays open if it was. Only its icon is gone.
 
-**To get it back,** open the settings' **Apps** page and look under **Hidden icons**. Or press **Super + Z**, hold the faint icon's
+**To get it back,** open the settings' **Apps** page and look under **Hidden icons**. (Hidden on one screen only? That's [in the
+list below it](#an-icon-on-some-screens-only).) Or press **Super + Z**, hold the faint icon's
 number and press **H**.
 
 ### Other ways to open an app
@@ -658,12 +769,23 @@ for this under **Displays and workspaces**, on the **Dock** page.
 - **A dock on every screen:** set *Show the dock on* to **All displays**, or choose the screens yourself.
 - **Only the windows in front of you:** turn on *Only windows of the same display*, *Only windows of the same workspace*, or
   both.
-- **An icon on one screen only:** right-click it, choose **Show On**, and untick the other screens. It works for apps, folders
-  and widgets.
 - **Move an app to another workspace:** right-click it and choose **Move to Workspace**. Or drag it onto a workspace in the
   [workspace switcher](#workspace-switcher).
 
 ![The dock with little screens of the workspaces](images/dock-workspaces.png)
+
+### An icon on some screens only
+Right-click an app, folder or widget and choose **Show On**. Untick the screens and workspaces where you don't want it.
+
+**Can't find it any more?** You don't have to go looking for it. The settings keep a list:
+
+1. Right-click an empty part of the dock and choose **Dockster Settings…**
+2. Go to the **Apps** page and find **Hidden on some screens or workspaces**. It lists everything that doesn't show everywhere, and
+   says where it does.
+3. Click **Show Everywhere** beside it to have it back on all of them. Or click its name, and switch each screen or workspace on
+   or off.
+
+![The list of what only shows in some places, one opened](images/settings-hidden-places.png)
 
 ## Widgets
 Widgets are small extras on the dock, such as a clock. **They're all off until you switch them on**, on the settings'
@@ -991,6 +1113,13 @@ Is it only the colours? Use *Default colour* on the **Look** page instead.
 
 **A widget has gone from my taskbar.** It may be in the fly-out. Click the small arrow near the clock.
 
+**The app's menu has no “Picture in Picture”.** It's there while the app plays a video or sound that your computer knows about, the same
+way it knows for its play and pause keys. Start the video first, then right-click again.
+
+**Picture in picture shows the wrong part.** Rest the pointer on it, click the dotted square, and drag a box round the video.
+
+**An app or widget isn't on one of my screens.** [Bring it back](#an-icon-on-some-screens-only) from the list in the settings.
+
 **I updated Dockster, and nothing is different.** Log out and back in.
 
 **Windows don't play their animation.** Check that animations are on, in your system's **Settings → Accessibility**. If
@@ -1052,8 +1181,10 @@ have.
 | **Minimise** | Put a window away without closing it |
 | **Notification** | A short message from an app, such as “You have a new email” |
 | **Overview** | The screen with all your windows, which opens with the Super key (often with a Windows logo) |
+| **Picture in picture** | A small picture of a video that stays on top of everything else |
 | **Pin** | Keep an app or folder on the dock, also when it's closed |
 | **Process** | A program that's running. One app can have several |
+| **Radial dock** | A dock in a circle, in the middle of the screen, that you open with a hotkey |
 | **Screenshot** | A picture of what's on your screen |
 | **Super key** | The key with the Windows logo on most keyboards, or ⌘ on a Mac's |
 | **Taskbar** | A bar along the whole edge of the screen, with your apps at one end and the clock at the other |

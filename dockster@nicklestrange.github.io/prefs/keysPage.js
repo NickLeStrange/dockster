@@ -4,18 +4,9 @@
 
 import Adw from 'gi://Adw';
 
-import {DOCK_KEYS, LETTERS, MIDDLE_CLICKS} from './choices.js';
+import {DOCK_KEYS, HOTKEYS, LETTERS, MIDDLE_CLICKS} from './choices.js';
 import {comboRow, switchRow} from './rows.js';
 import {hotkeyRow} from './shortcuts.js';
-
-const HOTKEYS = [
-    ['key-dock', 'Use the dock by keyboard', 'Shows a number or letter on everything on the dock. Press one to open it.'],
-    ['key-apps', 'Open your apps', 'Opens the start menu. If you don’t have that on the dock, or have Show Apps too, it shows all your apps instead.'],
-    ['key-toggle-dock', 'Hide or show the dock', 'The dock stays away, or stays in view, until you press it again.'],
-    ['key-screenshot', 'Take a screenshot', 'Choose what to take, and then draw on it. It works without the camera on the dock too.'],
-    ['key-hide-icon', 'Hide or show an app’s icon', 'For the app you’re using. The app itself stays open.'],
-    ['key-settings', 'Open these settings', 'From anywhere, without the mouse.'],
-];
 
 function group(params, rows) {
     const made = new Adw.PreferencesGroup(params);

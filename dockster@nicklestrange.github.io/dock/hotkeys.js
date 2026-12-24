@@ -25,11 +25,13 @@ export class Hotkeys {
             'key-apps': [NORMAL | OVERVIEW | POPUP, () => this.openApps()],
             'key-settings': [NORMAL | OVERVIEW, () => docks.openSettings()],
             'key-screenshot': [NORMAL | OVERVIEW | POPUP, () => docks.screenshots.start()],
+            'key-pip': [NORMAL, () => docks.pip.toggleAny()],
+            'key-radial': [NORMAL | OVERVIEW | SYSTEM_MODAL, (mask, code) => this._toggleRadial(mask, code)],
             'key-hide-icon': [NORMAL, () => this._toggleIcon()],
         };
         for (const [key, [modes, action]] of Object.entries(this._actions)) {
             Main.wm.addKeybinding(key, this._settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, modes,
-                (_display, _window, _event, binding) => action(binding.get_mask()));
+                (_display, _window, event, binding) => action(binding.get_mask(), event?.get_key_code() ?? 0));
         }
     }
 
@@ -43,6 +45,11 @@ export class Hotkeys {
             this.dockKeys.close();
         else if (this._dock && Main.actionMode !== SYSTEM_MODAL)
             this.dockKeys.open(this._dock, mask);
+    }
+
+    _toggleRadial(mask, code) {
+        if (this._docks.radial.ring || Main.actionMode !== SYSTEM_MODAL)
+            this._docks.radial.toggle(this._dock, mask, code);
     }
 
     _toggleDocks() {

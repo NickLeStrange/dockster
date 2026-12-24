@@ -228,6 +228,17 @@ function windowsOrDisplays(ctx, label, displays, action) {
     ctx.addItem(list);
 }
 
+/** A window's video, small and over everything (pip.js). */
+function pipProvider(ctx) {
+    const {app, dock: {docks: {pip}}, windows} = ctx;
+    if (!windows.length || !pip.plays(app) && !windows.includes(pip.window))
+        return;
+    if (windows.includes(pip.window))
+        ctx.addAction('Close Picture in Picture', () => pip.close());
+    else
+        windowsOrDisplays(ctx, 'Picture in Picture', [], window => pip.open(window));
+}
+
 function centreProvider(ctx) {
     if (ctx.windows.length)
         windowsOrDisplays(ctx, 'Centre Window', ctx.dock.docks.connected, centre);
@@ -510,6 +521,7 @@ export const BUILTIN_PROVIDERS = [
     {id: 'tabs', order: 15, build: tabsProvider},
     {id: 'launch', order: 20, build: launchProvider},
     {id: 'ways', order: 22, group: 'launch', build: waysProvider},
+    {id: 'pip', order: 39, group: 'on-top', build: pipProvider},
     {id: 'on-top', order: 40, build: onTopProvider},
     {id: 'centre', order: 41, group: 'on-top', build: centreProvider},
     {id: 'workspace', order: 42, group: 'on-top', build: workspaceProvider},

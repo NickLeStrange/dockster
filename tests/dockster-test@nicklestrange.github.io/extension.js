@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, popups, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, popups, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -26,12 +26,15 @@ import {keyChecks} from './keys.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
+import {pipChecks} from './pip.js';
+import {radialChecks} from './radial.js';
 import {popupChecks} from './popups.js';
 import {screenshotChecks} from './screenshot.js';
 import {soundChecks} from './sound.js';
 import {stackChecks} from './stacks.js';
 import {startChecks} from './startMenu.js';
 import {taskbarChecks} from './taskbar.js';
+import {topChecks} from './top.js';
 import {topBarChecks} from './topBar.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
@@ -144,9 +147,9 @@ export default class DocksterTest extends Extension {
         const bounds = ss => [Math.min(...ss.map(t => t.x1)), Math.min(...ss.map(t => t.y1)),
             Math.max(...ss.map(t => t.x2)), Math.max(...ss.map(t => t.y2))];
         const shape = [];
-        for (const side of ['bottom', 'left', 'right']) {
+        for (const side of ['bottom', 'top', 'left', 'right']) {
             // The hole beside the window for a side dock.
-            const h = side === 'bottom' ? hole : side === 'left' ? [10, 300] : [1200, 300];
+            const h = side === 'bottom' ? hole : {top: [420, 5], left: [10, 300], right: [1200, 300]}[side];
             const [l, t, r, b] = bounds(strandAt(0, box, h, side));
             const whole = Math.abs(l - 100) < 0.5 && Math.abs(t - 100) < 0.5 && Math.abs(r - 740) < 0.5 &&
                 Math.abs(b - 520) < 0.5 && strandAt(0, box, h, side).every(x => x.brightness === 1 && x.alpha === 1);
@@ -201,7 +204,7 @@ export default class DocksterTest extends Extension {
         for (const [id, effect] of Object.entries(EFFECTS)) {
             const wrong = [];
             for (const [side, h, scale] of [['bottom', [420, 900]], ['bottom', [1300, 900]], ['bottom', [300, 400]],
-                ['left', [10, 300]], ['right', [1200, 300]]].flatMap(place => [0.5, 1, 2].map(scale => [...place, scale]))) {
+                ['top', [420, 5]], ['left', [10, 300]], ['right', [1200, 300]]].flatMap(place => [0.5, 1, 2].map(scale => [...place, scale]))) {
                 const move = {rect: box, hole: h, side, size: 48, turn: turnFor(box, h, side), scale};
                 const start = effect.at(0, move), e0 = extent(start);
                 const area = start.reduce((n, q) => n + (q.x2 - q.x1) * (q.y2 - q.y1), 0);
@@ -2332,6 +2335,12 @@ export default class DocksterTest extends Extension {
             await screenshotChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'stacks') {
             await stackChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'pip') {
+            await pipChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'radial') {
+            await radialChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'top') {
+            await topChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'taskbar') {
             await taskbarChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'popups') {

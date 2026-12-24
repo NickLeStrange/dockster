@@ -19,7 +19,7 @@ Where the dock is, how big it is, and when it hides.
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Lock the dock | **Off**, on | On: nothing on the dock or the desktop can be moved, added or removed. [More about locking](guide.md#locking-the-dock) |
-| Position | **Bottom**, Left, Right | Which side of the screen the dock is on |
+| Position | **Bottom**, Left, Right, Top | Which edge of the screen the dock is on. At the top it goes just below GNOME's own bar |
 | Auto-hide | **Smart**, Dodge, Always, Never | When it gets out of the way. [What each one does](guide.md#hiding-the-dock) |
 | Dodge distance | **10** pixels (0–300) | For *Dodge*: how near a window may come before the dock hides. A pixel is one of the tiny dots your screen is made of. 0: only when they touch |
 | Hide animation | **Slide**, Slide and fade, Fade, Shrink, Bounce | How the dock goes out of sight and comes back |
@@ -47,6 +47,35 @@ A bar along the whole edge of the screen instead of a dock. [How to set one up](
 | Arrangement | **Usual Places** | A button that puts everything back where a taskbar usually has it |
 
 While the dock is a taskbar, *Float above the edge* and *Stretch when a window is maximised* do nothing, so you can't change them.
+
+### Radial dock
+A second dock, in a circle in the middle of the screen, that comes when you press its hotkey. [How to use it](guide.md#the-radial-dock)
+
+![The Radial dock section](images/settings-radial-dock.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Open the radial dock | **Super+R**, any keys, none | The hotkey that opens it. It's on the Keys page too |
+| How the hotkey works | **Press it**, Hold it down | *Press it*: it stays until you press the hotkey again or choose something. *Hold it down*: it closes when you let go |
+| Animation | **Vacuum**, Grow, Whirl, Fan, Pop | How it opens. It closes the same way, backwards. [What each one looks like](guide.md#five-ways-to-open) |
+| Animation time | **0.50** seconds (0.05–2) | How long it takes to open and to close |
+| Icons in the circle | **10** (4–16) | How many you see at once. The rest are one page further |
+| Icon size in the circle | **64** (32–128) | How big its icons are, in pixels. They're made smaller if the circle wouldn't fit on your screen |
+| Use only the radial dock | **Off**, on | On: the normal dock stays out of sight. Push the pointer against its edge of the screen to see it for a moment |
+
+### Picture in picture
+A video in a small picture that stays on top of everything. [How to use it](guide.md#picture-in-picture)
+
+![The Picture in picture section](images/settings-picture-in-picture.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Picture in picture | **Shift+Super+P**, any keys, none | The hotkey that opens it, and closes it again. It's on the Keys page too |
+| Show only the video | **On**, off | On: finds the video in the window and leaves out the rest. Off: you see the whole window |
+| Set skipping in | **Seconds**, Milliseconds | What the two times below are in. A thousand milliseconds are one second |
+| Skip back | **10** seconds (0.1–600) | How far the button on the left of play goes back |
+| Skip ahead | **10** seconds (0.1–600) | How far the button on the right of play goes forward |
+| Place and size | **Put Back** | A button that puts the picture above the dock again, at its first size |
 
 ### Top bar
 The bar at the top of the screen, with the clock. [What each choice does](guide.md#hiding-the-top-bar)
@@ -396,6 +425,8 @@ Click a hotkey, then press the keys you want instead. The small button beside it
 | Open your apps | **Super+X**, any keys, none | Opens the start menu. If that isn't on the dock, or Show Apps is there too, all your apps |
 | Hide or show the dock | **Super+B**, any keys, none | The dock stays away, or stays in view, until you press it again |
 | Take a screenshot | **Shift+Super+S**, any keys, none | Lets you choose [what to take](guide.md#screenshots). It works without the camera on the dock |
+| Open the radial dock | **Super+R**, any keys, none | Opens the [radial dock](guide.md#the-radial-dock), or closes it |
+| Picture in picture | **Shift+Super+P**, any keys, none | Opens the video that's playing as a [small picture](guide.md#picture-in-picture), or closes it |
 | Hide or show an app's icon | **Super+I**, any keys, none | For the app you're using. The app stays open |
 | Open these settings | **Super+Comma**, any keys, none | Opens the settings from anywhere |
 
@@ -448,6 +479,17 @@ What you've changed for single apps. You can do all of it by right-clicking an a
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Hidden icons | **none**, anything on the dock | Everything you've hidden, with a button to bring it back |
+
+### Hidden on some screens or workspaces
+Things you chose to show on some of your screens or workspaces only, with *Show On* in their menu.
+[How to bring them back](guide.md#an-icon-on-some-screens-only)
+
+![The section with what only shows in some places, one opened](images/settings-hidden-places.png)
+
+| What you see | What it does |
+|---|---|
+| A line for each app, folder or widget | Says where it shows now. Click it to switch each screen and workspace on or off |
+| **Show Everywhere** | A button that brings it back on all of them |
 
 ## The Backup page
 What a [backup](guide.md#backups) is, and how to bring one back.

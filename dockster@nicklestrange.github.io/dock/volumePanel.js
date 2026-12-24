@@ -12,7 +12,7 @@ import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 
 import {LOUDEST} from './sounds.js';
 
-function iconFor(volume, silent) {
+export function iconFor(volume, silent) {
     const level = silent ? 'muted' : volume > 1 ? 'overamplified' : ['low', 'medium', 'high'][Math.min(2, Math.floor(volume * 3))];
     return `audio-volume-${level}-symbolic`;
 }

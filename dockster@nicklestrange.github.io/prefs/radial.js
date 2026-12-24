@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// On the page Dock: the radial dock.
+
+import Adw from 'gi://Adw';
+
+import {RADIAL_ANIMATIONS, RADIAL_HOLDS} from './choices.js';
+import {comboRow, sliderRow, switchRow} from './rows.js';
+import {hotkeyRow} from './shortcuts.js';
+
+export function radialGroup(settings, window, hotkeys) {
+    const group = new Adw.PreferencesGroup({title: 'Radial dock',
+        description: 'A second dock, in a circle. It’s out of sight until you press its hotkey, then it opens in the middle of the screen, over everything. ' +
+            'Use the arrows beside it to go from your pinned apps to other open apps and your widgets.'});
+    const [key, title, help] = hotkeys.find(([name]) => name === 'key-radial');
+    const time = sliderRow(settings, 'radial-time', 'Animation time', 'How long the radial dock takes to open and to close. Shorter is faster.',
+        {lower: 50, upper: 2000, step: 50, marks: [500], format: ms => `${(ms / 1000).toFixed(2)} s`});
+    for (const row of [
+        hotkeyRow(settings, window, key, title, help, hotkeys),
+        comboRow(settings, 'radial-hold', 'How the hotkey works', 'When the radial dock closes again. Escape closes it too.', RADIAL_HOLDS),
+        comboRow(settings, 'radial-animation', 'Animation', 'How it opens. It closes the same way, backwards.', RADIAL_ANIMATIONS),
+        time,
+        sliderRow(settings, 'radial-items', 'Icons in the circle', 'How many you see at once. The rest are one page further.',
+            {lower: 4, upper: 16, step: 1, format: n => `${Math.round(n)}`}),
+        sliderRow(settings, 'radial-icon-size', 'Icon size in the circle', 'How big its icons are. They get smaller if the circle doesn’t fit on your screen.',
+            {lower: 32, upper: 128, step: 4, marks: [64], format: px => `${Math.round(px)}`}),
+        switchRow(settings, 'radial-only', 'Use only the radial dock',
+            'Keeps the normal dock out of sight. You still see it for a moment when you push the mouse against its edge of the screen.'),
+    ])
+        group.add(row);
+    return group;
+}

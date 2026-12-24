@@ -179,7 +179,7 @@ export default class DocksterDemo extends Extension {
     /** What is pressed, in the picture's corner. */
     _caption(names) {
         this._keys?.destroy();
-        this._keys = new St.BoxLayout({style: 'spacing: 8px;', x: 224, y: this._captionY ?? 330});
+        this._keys = new St.BoxLayout({style: 'spacing: 8px;', x: this._captionX ?? 224, y: this._captionY ?? 330});
         for (const text of names) {
             this._keys.add_child(new St.Label({text, style: 'background-color: #fafafa; color: #222; border-radius: 9px; padding: 7px 16px; ' +
                 'font-size: 21px; font-weight: bold; box-shadow: 0 3px 0 rgba(0,0,0,0.45);'}));
@@ -947,6 +947,134 @@ export default class DocksterDemo extends Extension {
                 await sleep(220);
             }
             await sleep(1900);
+        }
+    }
+
+    async _top() {
+        for (const key of ['start-menu', 'digital-clock', 'trash'])
+            this.settings.set_boolean(`show-${key}`, true);
+        this.settings.set_boolean('start-menu-name', false);
+        await sleep(700);
+        this._captionY = 380;
+        this._start({width: 1280, height: 800});
+        for (const [position, name] of [['bottom', 'Bottom'], ['left', 'Left'], ['top', 'Top'], ['right', 'Right'], ['top', 'Top']]) {
+            this.settings.set_string('position', position);
+            this._caption([name]);
+            await sleep(1200);
+        }
+        const icons = this.dock.icons;
+        await this._reach(icons[0], 700);
+        await this._move(centre(icons.at(-1)), 1500);
+        await this._click(this.dock.widgetFor('show-start-menu'));
+        await sleep(1700);
+        this.dock.menuManager.activeMenu?.close();
+        this.settings.set_boolean('floating', false);
+        this._caption(['Without the gap']);
+        await this._move([640, 500], 600);
+        await sleep(1500);
+        this.settings.set_boolean('taskbar', true);
+        this._caption(['As a taskbar']);
+        await sleep(1900);
+    }
+
+    async _pip() {
+        const VIDEO = 'io.github.dockster.Video.desktop', {pip} = this.dock.docks;
+        global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, VIDEO, PIN.calendar, PIN.music]);
+        await this._open(VIDEO, {x: 110, y: 90, width: 800, height: 520});
+        await sleep(1800);
+        this._start({width: 1280, height: 800});
+        await sleep(500);
+        await this._click(this._icon(VIDEO), Clutter.BUTTON_SECONDARY);
+        await sleep(400);
+        await this._click(await this._menuItem(this._icon(VIDEO).menu, 'Picture in Picture'));
+        await waitFor(() => pip.actor?.picture.crop);
+        await this._move([1100, 300], 500);
+        await this._open(PIN.editor, {x: 60, y: 60, width: 900, height: 560}, [`file://${HOME}/Documents/Ideas.txt`]);
+        await sleep(900);
+        const grab = async (from, to, ms) => {
+            await this._move(from, 600);
+            await this._button('PRESSED');
+            await this._move(to, ms);
+            await this._button('RELEASED');
+            await sleep(300);
+        };
+        const at = (x, y) => [pip.actor.x + pip.actor.width * x, pip.actor.y + pip.actor.height * y];
+        await grab(at(0.3, 0.3), [900, 160], 1100);
+        await grab([pip.actor.x + 3, pip.actor.y + pip.actor.height - 3], [pip.actor.x - 110, pip.actor.y + pip.actor.height + 60], 900);
+        const {controls} = pip.actor;
+        await this._click(controls.play);
+        await sleep(900);
+        await this._click(controls.play);
+        await this._click(controls.skips[1]);
+        await sleep(400);
+        const [sx, sy] = controls.slider.get_transformed_position(), [sw, sh] = controls.slider.get_transformed_size();
+        await grab([sx + sw * 0.95, sy + sh / 2], [sx + sw * 0.35, sy + sh / 2], 700);
+        await this._click(controls.mute);
+        await sleep(600);
+        await this._click(controls.full);
+        await sleep(1500);
+        await this._click(controls.full);
+        await sleep(600);
+        await this._move([300, 660], 600);
+        await sleep(1100);
+    }
+
+    async _radialProps() {
+        for (const key of ['notes', 'screenshot', 'digital-clock', 'analog-clock', 'calendar', 'trash', 'cpu'])
+            this.settings.set_boolean(`show-${key}`, true);
+        global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, PIN.calculator, PIN.calendar, PIN.music]);
+        await this._open(PIN.pictures, {x: 200, y: 90, width: 640, height: 440}, [`file://${HOME}/wallpaper.png`]);
+        await this._open(PIN.clocks, {x: 480, y: 150, width: 620, height: 440});
+        global.get_window_actors().forEach(({meta_window: window}) => window.minimize());
+        this._notify(PIN.calendar, 'Lunch with Sam', 'Today at 12:30');
+        this._captionY = 60;
+        await sleep(900);
+    }
+
+    async _radial() {
+        await this._radialProps();
+        this.settings.set_int('radial-time', 700);
+        const {radial} = this.dock.docks, there = () => waitFor(() => radial.ring?.settled && radial.ring);
+        const round = async (ring, ms) => {
+            const [cx, cy] = [640, 400], [x0, y0] = centre(ring.items[0]), r = Math.hypot(x0 - cx, y0 - cy);
+            await this._move([x0, y0], 500);
+            for (let i = 1; i <= 24; i++)
+                await this._move([cx + r * Math.sin(i / 24 * 2 * Math.PI), cy - r * Math.cos(i / 24 * 2 * Math.PI)], ms / 24);
+        };
+        this._start({width: 1280, height: 800});
+        await sleep(400);
+        await this._combo([['Super_L', 'Super'], ['r', 'R']], {hold: 200});
+        const ring = await there();
+        await round(ring, 2200);
+        await this._click(ring.arrows[1]);
+        await sleep(1100);
+        await this._click(ring.arrows[1]);
+        await waitFor(() => ring.settled);
+        await round(ring, 1800);
+        await this._move([640, 400], 300);
+        this._caption(['Escape']);
+        await this._press(Clutter.KEY_Escape);
+        await sleep(1400);
+        await this._combo([['Super_L', 'Super'], ['r', 'R']], {hold: 200});
+        await this._click((await there()).items[2]);
+        await sleep(2200);
+    }
+
+    async _radialways() {
+        await this._radialProps();
+        const {radial} = this.dock.docks;
+        this.settings.set_int('radial-time', 900);
+        this._captionX = 330;
+        await this._move([1200, 60], 300);
+        this._start({width: 700, height: 800});
+        for (const [name, title] of [['vacuum', 'Vacuum'], ['grow', 'Grow'], ['whirl', 'Whirl'], ['fan', 'Fan'], ['pop', 'Pop']]) {
+            this.settings.set_string('radial-animation', name);
+            this._caption([title]);
+            radial.toggle(this.dock);
+            await waitFor(() => radial.ring?.settled);
+            await sleep(500);
+            radial.toggle(this.dock);
+            await sleep(1200);
         }
     }
 

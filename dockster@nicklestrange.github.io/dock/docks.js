@@ -22,8 +22,10 @@ import {MinimizeEffects} from './minimize.js';
 import {Notices} from './notices.js';
 import {OverviewDash} from './overviewDash.js';
 import {PasswordStore} from './passwordStore.js';
+import {PictureInPicture} from './pip.js';
 import {PopupPlaces} from './popupPlaces.js';
 import {ProgressWatcher} from './progress.js';
+import {RadialDock} from './radialDock.js';
 import {Sounds} from './sounds.js';
 import {Screenshots} from './screenshot.js';
 import {Store} from './store.js';
@@ -40,11 +42,13 @@ export class Docks {
         this.progress = new ProgressWatcher(() => {
             this.all.forEach(dock => dock.syncProgress());
             this.desktop.sync();
+            this.radial?.sync();
         });
         this.notices = new Notices(() => this._queueBadges()); // (and what else shows them)
         this.sounds = new Sounds(this.settings, () => {
             this._queueBadges();
             this.all.forEach(dock => dock.previews.syncVolume());
+            this.pip?.syncVolume();
         });
         this.browserTabs = new BrowserTabs();
         this.backups = new Backups(this);
@@ -79,8 +83,11 @@ export class Docks {
         for (const window of global.display.list_all_windows())
             this._follow(window);
         this._sync();
+        this.pip = new PictureInPicture(this);
+        this.radial = new RadialDock(this);
         this.hotkeys = new Hotkeys(this);
-        this._topBar = new TopBar(this.settings);
+        this._topBar = new TopBar(this.settings, () => this.all.forEach(dock => dock.placement.syncPanel()));
+        this.all.forEach(dock => dock.placement.syncPanel());
         this._popupPlaces = new PopupPlaces(this);
         this.screenshots = new Screenshots(this.settings);
     }
@@ -208,6 +215,7 @@ export class Docks {
                 dock.widgetFor('show-notifications')?.sync();
             });
             this.desktop.sync();
+            this.radial?.sync();
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -228,6 +236,8 @@ export class Docks {
         this._topBar.stop();
         this._popupPlaces.stop();
         this.screenshots.stop();
+        this.pip.stop();
+        this.radial.stop();
         this.dragOff.destroy();
         this.desktop.destroy();
         this.minimizeEffect.destroy(); // finishes any window still on its way in

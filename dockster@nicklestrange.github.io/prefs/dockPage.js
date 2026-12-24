@@ -12,10 +12,12 @@ import {setBrowserTabs} from '../shared/accessibility.js';
 import {restoreDefaults} from '../shared/defaults.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
-import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS, TOP_BAR_MODES} from './choices.js';
+import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, HOTKEYS, POSITIONS, TOP_BAR_MODES} from './choices.js';
 import {chooseImage} from './images.js';
 import {comboRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked} from './rows.js';
+import {pipGroup} from './pip.js';
 import {popupsGroup} from './popups.js';
+import {radialGroup} from './radial.js';
 import {stacksGroup} from './stacks.js';
 import {taskbarGroup} from './taskbar.js';
 
@@ -391,7 +393,8 @@ function askReset(settings, window) {
 
 export function dockPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic', banner: lockedBanner(settings)});
-    for (const group of [dockGroup(settings), taskbarGroup(settings), topBarGroup(settings), popupsGroup(settings), desktopGroup(settings),
+    for (const group of [dockGroup(settings), taskbarGroup(settings), radialGroup(settings, window, HOTKEYS), pipGroup(settings, window, HOTKEYS),
+        topBarGroup(settings), popupsGroup(settings), desktopGroup(settings),
         displaysGroup(settings), behaviourGroup(settings), stacksGroup(settings), showAppsGroup(settings, window),
         appFoldersGroup(settings), foldersGroup(settings, window),
         menuGroup(settings, window), resetGroup(settings, window)])

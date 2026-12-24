@@ -26,7 +26,7 @@ the one you have with one that does more:
   which window is which before you switch.
 - **It keeps things tidy.** Put apps together in folders, and let the dock slide away when a window needs the room.
 - **It shows you more.** The date, the time, how far a download has got, how busy your computer is.
-- **It looks how you like.** Any colour, any size, on three sides of the screen. One button puts everything back.
+- **It looks how you like.** Any colour, any size, on any side of the screen. One button puts everything back.
 - **It stays out of your computer's way.** The extras are off until you switch them on. With all of
   them on, it used about 1% of one processor core in our tests.
 
@@ -249,6 +249,30 @@ Widgets you don't need all the time can wait behind a small arrow, and fly out w
 [More about the fly-out](docs/guide.md#widgets-behind-the-arrow)
 
 ![Dropping widgets on the arrow, clicking it to fan them out, and opening the clock from there](docs/images/flyout.gif)
+
+### On any side of the screen
+
+Bottom, left, right or top. Menus and previews open the right way by themselves. [More about it](docs/guide.md#choosing-an-edge-of-the-screen)
+
+![The dock at the bottom, left, top and right, then at the top with a start menu, without its gap, and as a taskbar](docs/images/top.gif)
+
+### A dock in the middle of the screen
+
+Press **Super + R**, and your apps open in a circle, right where you're looking. Turn the page for your other open apps and your widgets.
+Click one, and the circle is gone. [More about the radial dock](docs/guide.md#the-radial-dock)
+
+![Opening the radial dock with Super + R, going round it, turning to open apps and widgets, closing it with Escape, and opening the calculator from it](docs/images/radial.gif)
+
+It opens in five ways. The first one is sucked back into the middle like dust into a vacuum cleaner.
+
+![The radial dock opening and closing in five ways: vacuum, grow, whirl, fan and pop](docs/images/radialways.gif)
+
+### Keep watching while you do something else
+
+Show a video in a small picture on top of everything, also over games. Drag it where you like, make it any size, and pause, skip or
+mute it right there. [More about picture in picture](docs/guide.md#picture-in-picture)
+
+![Opening a video as a small picture from the dock, writing in another window, dragging the picture and making it larger, and using its buttons](docs/images/pip.gif)
 
 ### Choose where messages pop up
 

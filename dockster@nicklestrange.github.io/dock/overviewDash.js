@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // In the overview the dock stands in for GNOME's own dash, on the primary display. The dash stays there, hidden, as high
-// as the dock, so that the overview leaves room for it. Without a dock on that display GNOME's dash is as it always was.
+// as the dock, so that the overview leaves room for it; for a dock at the top the search box moves down. Without a dock
+// on that display GNOME's dash is as it always was.
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -20,10 +21,19 @@ export class OverviewDash {
     sync() {
         const dock = this._docks.on(Main.layoutManager.primaryIndex);
         this._replace(Boolean(dock));
+        this._leaveTop(dock?.position === 'top' ? dock.placement.shownRect() : null);
         if (!dock)
             return;
         const {dockHeight} = dock.placement;
         this._dash.set_height(dock.position !== 'bottom' ? 0 : dockHeight < 0 ? -1 : dockHeight + GAP);
+    }
+
+    /** rect: the dock's, at the top, or null. The overview starts where the work area does, which may be below it already. */
+    _leaveTop(rect) {
+        const search = Main.overview.searchEntry?.get_parent();
+        const top = rect ? rect.y + rect.height - Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex).y : 0;
+        if (search)
+            search.margin_top = Math.max(0, top);
     }
 
     _replace(replaced) {
@@ -49,6 +59,7 @@ export class OverviewDash {
     destroy() {
         this.stop();
         this._replace(false);
+        this._leaveTop(null);
         this._dash = null;
     }
 }

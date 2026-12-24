@@ -135,4 +135,13 @@ where.expanded = true;
 await settle();
 picture(taskbar, 'taskbar');
 picture(groups().find(group => group.title === 'Notifications and pop-ups'), 'notifications and pop-ups');
+// What only shows in some places.
+window.visible_page = pages.find(page => page.title === 'Apps');
+settings.set_strv('hidden-icons', ['org.gnome.Nautilus.desktop']);
+settings.set_value('item-places', new GLib.Variant('a(sasai)', [['widget:show-cpu', [], [0, 1]], ['widget:show-notes', [], [1]]]));
+await settle();
+const places = groups().find(group => group.title.startsWith('Hidden on'));
+find(places, Adw.ExpanderRow).expanded = true;
+await settle();
+picture(places, 'hidden places');
 System.exit(0);

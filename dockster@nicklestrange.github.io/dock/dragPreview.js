@@ -50,6 +50,7 @@ export function labelBeside(dock, text, middle) {
     const m = dock.monitor;
     const [x, y] = {
         bottom: [dock.x + middle - width / 2, dock.y - height - LABEL_GAP * 2],
+        top: [dock.x + middle - width / 2, dock.y + dock.height + LABEL_GAP * 2],
         left: [dock.x + dock.width + LABEL_GAP * 2, dock.y + middle - height / 2],
         right: [dock.x - width - LABEL_GAP * 2, dock.y + middle - height / 2],
     }[dock.position];

@@ -46,7 +46,7 @@ import {WIDGET_LOOKS, WIDGETS} from './widgets.js';
 import {IconZoom} from './zoom.js';
 
 const [LIGHT, DARK] = [[255, 255, 255], [40, 40, 40]]; // marks without a colour, on a dark dock and a light one
-const ZOOM_PIVOTS = {bottom: [0.5, 1], left: [0, 0.5], right: [1, 0.5]}; // icons grow away from the dock's edge
+const ZOOM_PIVOTS = {bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}; // icons grow away from the dock's edge
 const MARK_SIDES = ['top', 'left', 'right', 'around']; // those the stylesheet makes room for; the bottom has it already
 
 /** Destroys those of the map that aren't wanted any more. */
@@ -102,6 +102,7 @@ class Dockster extends St.BoxLayout {
         this._applyPosition();
         this._syncMarks();
         this.redisplay();
+        this.autohide.syncRadial();
     }
 
     _connect() {
@@ -139,12 +140,12 @@ class Dockster extends St.BoxLayout {
     }
 
     get vertical() {
-        return this.position !== 'bottom';
+        return this.position === 'left' || this.position === 'right';
     }
 
     /** St.Side the dock is on, for menus and previews (they open away from the edge). */
     get side() {
-        return {bottom: St.Side.BOTTOM, left: St.Side.LEFT, right: St.Side.RIGHT}[this.position];
+        return {bottom: St.Side.BOTTOM, top: St.Side.TOP, left: St.Side.LEFT, right: St.Side.RIGHT}[this.position];
     }
 
     /** The same, for what is at this actor (on the desktop it depends on where that is). */
@@ -191,6 +192,11 @@ class Dockster extends St.BoxLayout {
 
     get icons() {
         return [...this._icons.values()];
+    }
+
+    /** Those of running apps that aren't pinned, in order. */
+    get runningIcons() {
+        return this._running;
     }
 
     get groupIcons() {
@@ -438,6 +444,16 @@ class Dockster extends St.BoxLayout {
         return this.settings.get_boolean('transparent') ? 1 - this.settings.get_int('transparency') / 100 : 1;
     }
 
+    /** The same, for what looks like the dock (radial.js). */
+    get background() {
+        const colour = parseColour(this.settings.get_string('dock-colour')) ?? parseColour(this.settings.get_default_value('dock-colour').unpack());
+        return {colour, gradient: this._gradient, opacity: this._opacity};
+    }
+
+    get isLight() {
+        return this._light;
+    }
+
     /** What is drawn straight on the dock, [r, g, b]. */
     get ink() {
         return this._light ? DARK : LIGHT;
@@ -485,9 +501,7 @@ class Dockster extends St.BoxLayout {
     }
 
     syncLook() {
-        const {blurred, _gradient: gradient, _opacity: opacity} = this;
-        const colour = parseColour(this.settings.get_string('dock-colour')) ??
-            parseColour(this.settings.get_default_value('dock-colour').unpack());
+        const {blurred} = this, {colour, gradient, opacity} = this.background;
         // Nothing of ours over a blur that is the background itself, unless the user has chosen it.
         const chosen = Boolean(gradient) || this.settings.get_user_value('dock-colour') !== null;
         this.backdrop.setLook({
@@ -529,6 +543,9 @@ class Dockster extends St.BoxLayout {
         case 'hide-animation':
         case 'corner-roundness':
             this.placement.queueUpdate();
+            break;
+        case 'radial-only':
+            this.autohide.syncRadial();
             break;
         case 'icon-size':
             this._resizeIcons();
@@ -643,6 +660,7 @@ class Dockster extends St.BoxLayout {
         this.syncLook(); // which corners are square
         this._syncSeparators();
         this._refreshWidgets();
+        this.placement.syncPanel(); // (another display may be the one with the top bar)
         this.placement.queueUpdate();
     }
 

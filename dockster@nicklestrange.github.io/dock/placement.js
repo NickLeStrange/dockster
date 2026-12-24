@@ -22,6 +22,7 @@ export const GAP = 6; // px between a floating dock and its screen edge (none as
 const PADDING = 6; // px between the dock's edge and what is on it (as in stylesheet.css)
 const ITEM_RADIUS = 12; // px, the corners of what is on it (the same)
 const TASKBAR_MS = 250;
+const PANEL_MS = 200; // as the top bar comes and goes (topBar.js)
 
 export class Placement {
     constructor(dock) {
@@ -34,7 +35,33 @@ export class Placement {
         this._taskbarWanted = false;
         this._taskbar = new St.Adjustment({actor: dock, lower: 0, upper: 1, value: 0});
         this._taskbar.connect('notify::value', () => this.update());
+        this._panel = new St.Adjustment({actor: dock, lower: 0, upper: 1000, value: this._panelHeight});
+        this._panel.connect('notify::value', () => this.update());
         dock.connectObject('notify::allocation', () => this.queueUpdate(), this);
+        Main.layoutManager.panelBox.connectObject('notify::visible', () => this.syncPanel(), 'notify::height', () => this.syncPanel(), this);
+    }
+
+    /** What GNOME's top bar takes of this display at the moment, px. */
+    get _panelHeight() {
+        const {panelBox, primaryIndex} = Main.layoutManager, {docks, monitorIndex} = this._dock;
+        return monitorIndex === primaryIndex && panelBox.visible && (docks.topBar?.shown ?? true) ? panelBox.height : 0;
+    }
+
+    /** The top bar has come or gone: what is right below it moves along. */
+    syncPanel() {
+        const height = this._panelHeight;
+        if (this._panel.value === height && !this._panel.get_transition('value'))
+            return;
+        this._panel.remove_transition('value');
+        if (this._dock.position === 'bottom' || !this._dock.mapped)
+            this._panel.value = height;
+        else
+            this._panel.ease(height, {duration: PANEL_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onStopped: () => this.update({settled: true})});
+    }
+
+    /** Where a dock at the top has its edge: below GNOME's top bar, if that is there. px of the screen */
+    get topEdge() {
+        return this._dock.monitor.y + Math.round(this._panel.value);
     }
 
     /** px between the dock and its screen edge */
@@ -42,7 +69,7 @@ export class Placement {
         return this._dock.settings.get_boolean('floating') ? GAP : 0;
     }
 
-    /** The screen edge the dock sits against, its corners there square ('bottom', 'left', 'right'), or null: floating. */
+    /** The screen edge the dock sits against, its corners there square ('bottom', 'top', 'left', 'right'), or null: floating. */
     get stuckEdge() {
         return this.gap ? null : this._dock.position;
     }
@@ -140,8 +167,7 @@ export class Placement {
             return null;
         const [naturalWidth, naturalHeight] = this.naturalSize();
         const width = Math.min(naturalWidth, m.width), height = Math.min(naturalHeight, m.height);
-        // A taskbar on a side runs below the top bar.
-        const top = Main.layoutManager.panelBox.visible && this._dock.monitorIndex === Main.layoutManager.primaryIndex ? Main.layoutManager.panelBox.height : 0;
+        const top = this.topEdge - m.y; // (a taskbar on a side runs below the top bar too)
         let dock, bar;
         switch (this._dock.position) {
         case 'left':
@@ -151,6 +177,10 @@ export class Placement {
         case 'right':
             dock = {x: m.x + m.width - width - this.gap, y: m.y + Math.round((m.height - height) / 2), width, height};
             bar = {x: m.x + m.width - width, y: m.y + top, width, height: m.height - top};
+            break;
+        case 'top':
+            dock = {x: m.x + Math.round((m.width - width) / 2), y: m.y + top + this.gap, width, height};
+            bar = {x: m.x, y: m.y + top, width: m.width, height};
             break;
         default:
             dock = {x: m.x + Math.round((m.width - width) / 2), y: m.y + m.height - height - this.gap, width, height};
@@ -229,12 +259,15 @@ export class Placement {
             left: {x: m.x, y, width: x + width - m.x, height},
             right: {x, y, width: m.x + m.width - x, height},
             bottom: {x, y, width, height: m.y + m.height - y},
+            top: {x, y: m.y, width, height: y + height - m.y},
         }[dock.position]);
     }
 
     /** Stop what is going on, without touching the dock: GNOME may be destroying it. */
     stop() {
         this._taskbar.remove_transition('value');
+        this._panel.remove_transition('value');
+        Main.layoutManager.panelBox.disconnectObject(this);
         if (this._updateId) {
             global.compositor.get_laters().remove(this._updateId);
             this._updateId = null;

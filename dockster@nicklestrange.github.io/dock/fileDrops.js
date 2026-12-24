@@ -165,6 +165,7 @@ export class FileDrops {
             return;
         const at = {
             bottom: y >= m.y + m.height - EDGE && x >= rect.x && x < rect.x + rect.width,
+            top: y < rect.y + EDGE && x >= rect.x && x < rect.x + rect.width,
             left: x < m.x + EDGE && y >= rect.y && y < rect.y + rect.height,
             right: x >= m.x + m.width - EDGE && y >= rect.y && y < rect.y + rect.height,
         }[position];

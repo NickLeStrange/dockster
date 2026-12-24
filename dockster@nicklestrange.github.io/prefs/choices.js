@@ -11,6 +11,21 @@ export const MINIMIZE_EFFECTS = [
     ['shatter', 'Shatter', 'the window breaks into pieces that fly into its icon.'],
     ['gnome', 'GNOME', 'the plain animation your computer comes with. The two settings below don’t change it.'],
 ];
+export const RADIAL_ANIMATIONS = [
+    ['vacuum', 'Vacuum', 'icons spiral out of the middle of the screen, and are sucked back into it one after the other.'],
+    ['grow', 'Grow', 'the circle grows out of the middle, and shrinks back into it.'],
+    ['whirl', 'Whirl', 'the circle spins round while it grows and shrinks.'],
+    ['fan', 'Fan', 'icons fan out from the top, like a hand of cards.'],
+    ['pop', 'Pop', 'icons pop up one after the other.'],
+];
+export const RADIAL_HOLDS = [
+    [false, 'Press it', 'it stays open until you press the hotkey again, or choose something.'],
+    [true, 'Hold it down', 'it’s open for as long as you hold the hotkey down, and closes when you let go.'],
+];
+export const SKIP_UNITS = [
+    ['s', 'Seconds', 'handy for most videos, such as 10 seconds.'],
+    ['ms', 'Milliseconds', 'thousandths of a second, for very small steps. 1000 is one second.'],
+];
 export const SEPARATORS = [
     ['line', 'Thin line', 'one fine line.'],
     ['faded', 'Faded line', 'a line that fades away at both ends.'],
@@ -118,6 +133,7 @@ export const METER_LOOKS = [
 ];
 export const POSITIONS = [
     ['bottom', 'Bottom', 'along the bottom of the screen.'],
+    ['top', 'Top', 'along the top of the screen, just below GNOME’s own bar if that’s there.'],
     ['left', 'Left', 'down the left side of the screen.'],
     ['right', 'Right', 'down the right side of the screen.'],
 ];
@@ -133,16 +149,16 @@ export const NOTIFICATION_PLACES = [
     ['top', 'Top middle', 'where GNOME always has them.'],
     ['top-left', 'Top left', 'the upper left corner.'],
     ['top-right', 'Top right', 'the upper right corner.'],
-    ['bottom', 'Bottom middle', 'just above the dock.'],
-    ['bottom-left', 'Bottom left', 'the lower left corner, above a taskbar.'],
-    ['bottom-right', 'Bottom right', 'the lower right corner, above a taskbar.'],
+    ['bottom', 'Bottom middle', 'the lower edge, clear of the dock.'],
+    ['bottom-left', 'Bottom left', 'the lower left corner.'],
+    ['bottom-right', 'Bottom right', 'the lower right corner.'],
 ];
 export const SYSTEM_POPUP_PLACES = [
-    ['bottom', 'Bottom middle', 'where GNOME always has it, but above the dock.'],
+    ['bottom', 'Bottom middle', 'where GNOME always has it, but clear of the dock.'],
     ['bottom-left', 'Bottom left', 'the lower left corner.'],
     ['bottom-right', 'Bottom right', 'the lower right corner.'],
     ['centre', 'Middle of the screen', 'right in the centre.'],
-    ['top', 'Top middle', 'just below the top bar.'],
+    ['top', 'Top middle', 'the upper edge, clear of the top bar and the dock.'],
     ['top-left', 'Top left', 'the upper left corner.'],
     ['top-right', 'Top right', 'the upper right corner.'],
 ];
@@ -257,4 +273,15 @@ export const MIDDLE_CLICKS = [
     ['terminal', 'Open in a terminal', 'starts it in a terminal, where you can read what it says.'],
     ['administrator', 'Open as administrator', 'starts it with full rights, after asking for your password.'],
     ['nothing', 'Nothing', 'a middle click does nothing.'],
+];
+/** The hotkeys: [setting, name, what it does] */
+export const HOTKEYS = [
+    ['key-dock', 'Use the dock by keyboard', 'Shows a number or letter on everything on the dock. Press one to open it.'],
+    ['key-apps', 'Open your apps', 'Opens the start menu. If you don’t have that on the dock, or have Show Apps too, it shows all your apps instead.'],
+    ['key-toggle-dock', 'Hide or show the dock', 'The dock stays away, or stays in view, until you press it again.'],
+    ['key-screenshot', 'Take a screenshot', 'Choose what to take, and then draw on it. It works without the camera on the dock too.'],
+    ['key-radial', 'Open the radial dock', 'Your apps and widgets in a circle, in the middle of the screen.'],
+    ['key-pip', 'Picture in picture', 'Keeps the video that’s playing in view, in a small picture on top of everything. Press it again to close that.'],
+    ['key-hide-icon', 'Hide or show an app’s icon', 'For the app you’re using. The app itself stays open.'],
+    ['key-settings', 'Open these settings', 'From anywhere, without the mouse.'],
 ];

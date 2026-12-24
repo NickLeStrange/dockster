@@ -22,19 +22,22 @@ function withPicture(settings, key, row, [w, h]) {
         cr.setSourceRGB(0.55, 0.65, 0.75);
         cr.paint();
         cr.setSourceRGB(0.12, 0.12, 0.12);
-        if (settings.get_boolean('taskbar'))
-            cr.rectangle(0, height - 8, width, 8);
-        else
-            roundedBox(cr, width * 0.25, height - 9, width * 0.5, 7, 3);
+        const position = settings.get_string('position'), side = position === 'left' || position === 'right';
+        const [long, room] = side ? [height, width] : [width, height], bar = settings.get_boolean('taskbar');
+        const [along, length] = bar ? [0, long] : [long * 0.25, long * 0.5];
+        const across = position === 'left' || position === 'top' ? 1 : room - 8;
+        roundedBox(cr, ...side ? [across, along, 7, length] : [along, across, length, 7], bar ? 0 : 3);
         cr.fill();
-        const place = settings.get_string(key), across = place.endsWith('left') ? 0 : place.endsWith('right') ? 1 : 0.5;
-        const down = place.startsWith('top') ? 0 : place === 'centre' ? 0.5 : 1;
-        roundedBox(cr, 3 + (width - 6 - width * w) * across, 3 + (height - 15 - height * h) * down, width * w, height * h, 3);
+        const clear = edge => position === edge ? 12 : 3; // px kept from this edge
+        const [left, up] = [clear('left'), clear('top')], free = [width - left - clear('right'), height - up - clear('bottom')];
+        const place = settings.get_string(key), x = place.endsWith('left') ? 0 : place.endsWith('right') ? 1 : 0.5;
+        const y = place.startsWith('top') ? 0 : place === 'centre' ? 0.5 : 1;
+        roundedBox(cr, left + (free[0] - width * w) * x, up + (free[1] - height * h) * y, width * w, height * h, 3);
         cr.setSourceRGB(1, 1, 1);
         cr.fill();
         cr.$dispose();
     });
-    for (const changed of [key, 'taskbar'])
+    for (const changed of [key, 'taskbar', 'position'])
         settings.connect(`changed::${changed}`, () => area.queue_draw());
     row.add_prefix(area);
     return row;

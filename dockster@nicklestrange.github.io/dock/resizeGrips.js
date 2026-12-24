@@ -19,8 +19,8 @@ const GRIPS = {
     'top-left': [-1, -1, CursorType.NWSE_RESIZE], 'top-right': [1, -1, CursorType.NESW_RESIZE],
     'bottom-left': [-1, 1, CursorType.NESW_RESIZE], 'bottom-right': [1, 1, CursorType.NWSE_RESIZE],
 }; // (the corners last: they are over the edges)
-const AT_DOCK = {bottom: 1, left: -1, right: 1}; // the way to the dock
-const LINES = {bottom: 'top-right', left: 'bottom-right', right: 'bottom-left'}; // which corner has them
+const AT_DOCK = {bottom: 1, top: -1, left: -1, right: 1}; // the way to the dock
+const LINES = {bottom: 'top-right', top: 'bottom-right', left: 'bottom-right', right: 'bottom-left'}; // which corner has them
 
 const align = way => ({'-1': START, 0: FILL, 1: END})[way];
 
@@ -49,7 +49,7 @@ export class ResizeGrips {
         this._position = position;
         this._grips.forEach(grip => grip.destroy());
         this._grips.clear();
-        const scale = scaleFactor(), across = position !== 'bottom';
+        const scale = scaleFactor(), across = position === 'left' || position === 'right';
         for (const [name, [dx, dy, cursor]] of Object.entries(GRIPS)) {
             if ((across ? dx : dy) === AT_DOCK[position])
                 continue;
@@ -124,7 +124,7 @@ export class ResizeGrips {
                 return length;
             const more = way * (at[i] - drag.off[i] - (way > 0 ? start[i] + length : start[i]));
             // In the middle over what it points at, it grows on both sides at once; at the screen's edge on one.
-            const along = i === (this._position === 'bottom' ? 0 : 1), centred = Math.abs(start[i] + length / 2 - middle[i]) < 2;
+            const along = i === (this._position === 'left' || this._position === 'right' ? 1 : 0), centred = Math.abs(start[i] + length / 2 - middle[i]) < 2;
             return length + more * (along && centred ? 2 : 1);
         });
         drag.moved = true;

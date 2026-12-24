@@ -21,7 +21,7 @@ import {scaleFactor, toggleStyleClass} from './util.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const ASPECT = 0.6; // of the arrow: how wide for its height
-const ARROWS = {bottom: 'go-up-symbolic', left: 'go-next-symbolic', right: 'go-previous-symbolic'};
+const ARROWS = {bottom: 'go-up-symbolic', top: 'go-down-symbolic', left: 'go-next-symbolic', right: 'go-previous-symbolic'};
 const [ON_LIGHT, ON_DARK] = [[40, 40, 40], [255, 255, 255]];
 
 /** For the widgets in the fly-out, their dock. */

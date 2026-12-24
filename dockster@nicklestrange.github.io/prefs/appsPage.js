@@ -10,8 +10,9 @@ import Gtk from 'gi://Gtk';
 import {chosenFor, choose, ICONS, OPTIONS, ownIcon, splitOptions} from '../shared/perApp.js';
 import {terminals} from '../shared/terminals.js';
 import {chooseApp, FALLBACK_ICON} from './apps.js';
+import {hiddenGroup, placesGroup} from './hidden.js';
 import {chooseImage} from './images.js';
-import {comboRow, iconButton, listRows, removeButton, unlessLocked} from './rows.js';
+import {comboRow, iconButton, listRows, removeButton} from './rows.js';
 
 const appWith = id => Gio.AppInfo.get_all().find(app => app.get_id() === id) ?? null;
 const nameOf = id => appWith(id)?.get_display_name() ?? id;
@@ -83,39 +84,6 @@ function optionsGroup(settings, window) {
     return group;
 }
 
-function hiddenGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: 'Hidden icons', description: 'What you’ve hidden from the dock. Bring any of it back here.'});
-    listRows(settings, 'hidden-icons', group, () => {
-        const hidden = settings.get_strv('hidden-icons');
-        if (!hidden.length)
-            return [new Adw.ActionRow({title: 'Nothing is hidden', subtitle: 'To hide an app’s icon, right-click it on the dock and choose Hide Icon.'})];
-        return hidden.map(key => {
-            const app = appWith(key);
-            const name = app?.get_display_name() ?? describe(settings, key);
-            const row = new Adw.ActionRow({title: GLib.markup_escape_text(name, -1), subtitle: 'Hidden from the dock.'});
-            row.add_prefix(new Gtk.Image({gicon: app?.get_icon() ?? FALLBACK_ICON, pixel_size: 32}));
-            const show = new Gtk.Button({label: 'Show', valign: Gtk.Align.CENTER});
-            show.connect('clicked', () => settings.set_strv('hidden-icons', settings.get_strv('hidden-icons').filter(k => k !== key)));
-            row.add_suffix(show);
-            row.activatable_widget = show;
-            return unlessLocked(settings, row);
-        });
-    });
-    return group;
-}
-
-/** What isn't an app, by its key (shared/layout.js). */
-function describe(settings, key) {
-    if (key === 'show-apps')
-        return 'Show Apps';
-    if (key.startsWith('folder:'))
-        return decodeURIComponent(key.split('/').at(-1));
-    if (key.startsWith('widget:show-'))
-        return `Widget: ${key.slice('widget:show-'.length).replaceAll('-', ' ')}`;
-    const group = settings.get_value('app-groups').deepUnpack().find(([id]) => key === `group:${id}`);
-    return group ? `App folder: ${group[1]}` : key;
-}
-
 export function appsPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Apps', icon_name: 'view-app-grid-symbolic'});
     page.add(iconsGroup(settings, window));
@@ -127,5 +95,6 @@ export function appsPage(settings, window) {
     ]));
     page.add(terminal);
     page.add(hiddenGroup(settings));
+    page.add(placesGroup(settings));
     return page;
 }
