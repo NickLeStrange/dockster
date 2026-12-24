@@ -15,6 +15,7 @@ import {roundedBox} from '../shared/shapes.js';
 import {appRow, isOfKind} from './apps.js';
 import {ANALOG_LOOKS, CALENDAR_SHOWS, CLOCK_CLICKS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS, WORKSPACE_LOOKS} from './choices.js';
 import {ASK_AGAIN, CLEAR_TIMES, KEEP_COUNTS, KEEP_TIMES} from './choices.js';
+import {flyOutGroup} from './flyOut.js';
 import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked} from './rows.js';
 import {startIconRow} from './startIcon.js';
 
@@ -149,6 +150,7 @@ export function widgetsPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Widgets', icon_name: 'view-grid-symbolic', banner: lockedBanner(settings)});
     const text = key => settings.get_string(key);
 
+    page.add(flyOutGroup(settings));
     page.add(widgetGroup(settings, {
         title: 'Start menu', description: 'All your apps, folders and the power buttons in one menu.',
         key: 'show-start-menu', on: 'Show a start menu',

@@ -8,7 +8,7 @@ import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {isStart, SHOW_APPS} from '../shared/layout.js';
+import {flownOut, isStart, SHOW_APPS} from '../shared/layout.js';
 import {dataFile} from '../shared/storage.js';
 import {Backups} from './backups.js';
 import {BrowserTabs} from './browserTabs.js';
@@ -18,6 +18,7 @@ import {Desktop} from './desktop.js';
 import {Dock} from './dock.js';
 import {DragOff} from './dragOff.js';
 import {Hotkeys} from './hotkeys.js';
+import {MediaPlayers} from './mediaPlayers.js';
 import {MinimizeEffects} from './minimize.js';
 import {Notices} from './notices.js';
 import {OverviewDash} from './overviewDash.js';
@@ -30,8 +31,9 @@ import {Sounds} from './sounds.js';
 import {Screenshots} from './screenshot.js';
 import {Store} from './store.js';
 import {TopBar} from './topBar.js';
+import {WindowGroups} from './windowGroups.js';
 
-const BADGE_SETTINGS = /^(show-)?(badges?|sound)\b/;
+const BADGE_SETTINGS = /^(show-)?(badges?|sound|media)\b/;
 
 export class Docks {
     constructor(extension) {
@@ -48,8 +50,14 @@ export class Docks {
         this.sounds = new Sounds(this.settings, () => {
             this._queueBadges();
             this.all.forEach(dock => dock.previews.syncVolume());
-            this.pip?.syncVolume();
+            this.pip?.syncControls();
         });
+        this.players = new MediaPlayers(() => {
+            this._queueBadges();
+            this.all.forEach(dock => dock.previews.syncMedia());
+            this.pip?.syncControls();
+        });
+        this.windowGroups = new WindowGroups(this.settings, () => this.all.forEach(dock => dock.redisplay()));
         this.browserTabs = new BrowserTabs();
         this.backups = new Backups(this);
         this.time = extension.time; // it goes on without the docks
@@ -73,6 +81,8 @@ export class Docks {
         this.settings.connectObject('changed', (_settings, key) => {
             if (BADGE_SETTINGS.test(key))
                 this._queueBadges();
+            if (key === 'taskbar' || key === 'taskbar-places' || key === 'dock-fly-out' || key.startsWith('show-'))
+                this._followFlyOut();
         }, this);
         // For what only shows on some displays or workspaces.
         const moved = () => this._queueMoved();
@@ -82,6 +92,7 @@ export class Docks {
         global.workspace_manager.connectObject('active-workspace-changed', moved, 'notify::n-workspaces', moved, this);
         for (const window of global.display.list_all_windows())
             this._follow(window);
+        this._followFlyOut();
         this._sync();
         this.pip = new PictureInPicture(this);
         this.radial = new RadialDock(this);
@@ -179,6 +190,21 @@ export class Docks {
             this.settings.set_strv('taskbar-order', order.filter(key => !isStart(key)));
     }
 
+    /** With only one widget left in it, the fly-out goes, and that one is back on the dock. (Not when it is the first.) */
+    _followFlyOut() {
+        const {settings} = this, bar = settings.get_boolean('taskbar'), count = flownOut(settings, bar).length;
+        const before = this._flown;
+        this._flown = {bar, count};
+        if (before?.bar === bar && before.count > 1 && count === 1) {
+            this._flyOutId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { // (what changed it isn't done yet)
+                this._flyOutId = 0;
+                if (flownOut(settings, bar).length === 1 && settings.get_boolean('taskbar') === bar)
+                    this.main?.emptyFlyOut();
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+    }
+
     _follow(window) {
         if (this._windows.has(window))
             return;
@@ -199,11 +225,12 @@ export class Docks {
             this.settings.get_value('item-places').n_children() > 0;
     }
 
-    /** What the badges on an icon say, for these apps together: {count, sound}, as in shared/badges.js. */
+    /** What the badges on an icon say, for these apps together: {count, sound, media}, as in shared/badges.js. */
     badgesOf(apps) {
         const count = this.settings.get_boolean('show-badges')
             ? apps.reduce((sum, app) => sum + Math.max(this.notices.countFor(app), this.progress.countFor(app)), 0) : 0;
-        return {count, sound: this.settings.get_boolean('show-sound') ? this.sounds.stateOf(apps) : null};
+        return {count, sound: this.settings.get_boolean('show-sound') ? this.sounds.stateOf(apps) : null,
+            media: this.settings.get_boolean('show-media') ? this.players.stateOf(apps) : null};
     }
 
     _queueBadges() {
@@ -248,6 +275,10 @@ export class Docks {
             GLib.Source.remove(this._movedId);
             this._movedId = 0;
         }
+        if (this._flyOutId) {
+            GLib.Source.remove(this._flyOutId);
+            this._flyOutId = 0;
+        }
         if (this._badgesId) {
             GLib.Source.remove(this._badgesId);
             this._badgesId = null;
@@ -255,6 +286,8 @@ export class Docks {
         this.overviewDash.stop();
         this.notices.stop();
         this.sounds.stop();
+        this.players.stop();
+        this.windowGroups.stop();
         this.progress.stop();
         this.browserTabs.stop();
         this.time.touched = null;

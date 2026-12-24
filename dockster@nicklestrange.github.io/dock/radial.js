@@ -2,7 +2,10 @@
 //
 // The radial dock: a ring in the middle of the screen, there only while it is wanted. A hotkey brings it: for as long as
 // that is held, or until it is pressed again, Escape, or something is chosen. A page at a time, it has what is pinned,
-// what else is open, and the widgets (shared/radial.js); the arrows on its sides go from one to the next.
+// what else is open, and the widgets (shared/radial.js); the arrows on its sides go from one to the next. By keyboard, the
+// arrow keys go round it and past its sides to the next page, letters find something by its name, Enter uses it.
+//
+// Its background is an actor of its own under it, as the dock's is, for Blur my Shell to blur behind it (backdrop.js).
 //
 // All that moves is worked out for each frame of one timeline: coming and going, one page after another, and the zoom.
 
@@ -15,12 +18,12 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {cssColour} from '../shared/colours.js';
-import {RUNNING, SHOW_APPS} from '../shared/layout.js';
-import {angleOf, nearness, pagesOf, RADIAL_ANIMATIONS, ringRadius} from '../shared/radial.js';
+import {RUNNING, SHOW_APPS, widgetKey} from '../shared/layout.js';
+import {angleOf, nearness, pagesOf, RADIAL_ANIMATIONS, ringRadius, towards} from '../shared/radial.js';
 import {AppGroupIcon} from './appGroups.js';
 import {DockAppIcon} from './appIcon.js';
-import {GradientFill} from './backdrop.js';
+import {WIDGET_NAMES} from '../shared/widgetNames.js';
+import {Backdrop} from './backdrop.js';
 import {folderUri, widgetSetting} from './contents.js';
 import {DockFolderIcon} from './folders.js';
 import {RadialHost} from './radialHost.js';
@@ -37,6 +40,8 @@ const WHEEL_MS = 180; // apart, at least, for one more page
 const FAINTEST = 0.4; // its background, however clear the dock's is
 const MARGIN = 24; // px between the ring and the edge of the screen
 const ARROW = 44, ARROW_GAP = 14; // px
+const START = widgetKey('show-start-menu');
+const plain = text => text.toLocaleLowerCase();
 
 export const Radial = GObject.registerClass({
     Signals: {'closed': {}},
@@ -75,12 +80,14 @@ export const Radial = GObject.registerClass({
 
     /** The dock's things in the dock's own order: pinned with folders, open apps, and what else there is. */
     _readSections() {
-        const {_dock: dock} = this, keys = dock.order.filter(key => key !== RUNNING && dock.showsHere(key));
+        const {_dock: dock, _settings: settings} = this, keys = dock.order.filter(key => key !== RUNNING && dock.showsHere(key));
+        // These two are there or not whatever the dock has.
+        const ways = [[START, 'radial-start-menu'], [SHOW_APPS, 'radial-show-apps']].filter(([, on]) => settings.get_boolean(on)).map(([key]) => key);
         const pinned = new Set(dock.pinned.map(({key}) => key));
         return [
             {title: 'Pinned', keys: keys.filter(key => folderUri(key) || pinned.has(key) && this._appsOf(key).length)},
             {title: 'Open', keys: dock.runningIcons.map(icon => icon.key)},
-            {title: 'Widgets', keys: keys.filter(key => widgetSetting(key) || key === SHOW_APPS && this._settings.get_boolean('show-apps'))},
+            {title: 'Widgets', keys: [...ways, ...keys.filter(key => widgetSetting(key) && key !== START)]},
         ];
     }
 
@@ -88,6 +95,16 @@ export const Radial = GObject.registerClass({
     _appsOf(key) {
         const group = this._dock.pinned.find(entry => entry.key === key)?.group;
         return (group?.apps ?? [key]).map(id => Shell.AppSystem.get_default().lookup_app(id)).filter(Boolean);
+    }
+
+    /** What it is called, there or on another page. */
+    _nameOf(key) {
+        if (key === SHOW_APPS)
+            return 'Show Apps';
+        if (folderUri(key))
+            return decodeURIComponent(folderUri(key).split('/').findLast(Boolean));
+        return WIDGET_NAMES[widgetSetting(key)] ?? this._dock.pinned.find(entry => entry.key === key)?.group?.name ??
+            this._appsOf(key)[0]?.get_name() ?? this._dock.runningIcons.find(icon => icon.key === key)?.app.get_name() ?? '';
     }
 
     _make(key) {
@@ -124,20 +141,6 @@ export const Radial = GObject.registerClass({
 
     _build() {
         const scale = scaleFactor(), [cx, cy] = this._middle, {_outer: outer} = this;
-        this._veil = new St.Widget({style_class: 'dockster-radial-veil', width: this.width, height: this.height, opacity: 0});
-        this.add_child(this._veil);
-        const {colour, gradient, opacity: set} = this._dock.background, opacity = Math.max(FAINTEST, set);
-        this._disc = new St.Widget({style_class: 'dockster-radial-disc', x: cx - outer, y: cy - outer, width: outer * 2, height: outer * 2,
-            layout_manager: new Clutter.BinLayout()});
-        this._disc.set_pivot_point(0.5, 0.5);
-        this._disc.set_style(`background-color: ${cssColour(colour, gradient ? 0 : opacity)}; border-radius: ${Math.ceil(outer / scale)}px;`);
-        if (gradient) {
-            const fill = new GradientFill({x_expand: true, y_expand: true});
-            fill.setLook({gradient, alpha: opacity, radii: Array(4).fill(outer / scale)});
-            this._disc.add_child(fill);
-        }
-        this.add_child(this._disc);
-
         this._text = new St.BoxLayout({style_class: 'dockster-radial-text', orientation: Clutter.Orientation.VERTICAL});
         this._name = new St.Label({style_class: 'dockster-radial-name', x_align: Clutter.ActorAlign.CENTER});
         this._name.clutter_text.set({line_wrap: true, line_alignment: Pango.Alignment.CENTER, ellipsize: Pango.EllipsizeMode.END});
@@ -160,6 +163,31 @@ export const Radial = GObject.registerClass({
             this.add_child(button);
             return button;
         });
+    }
+
+    /** Under it: the screen a little darker, and its disc. */
+    _makeBackground() {
+        const {x, y, width, height} = this, [cx, cy] = this._middle, size = Math.round(this._outer) * 2;
+        this._veil = new St.Widget({style_class: 'dockster-radial-veil', x, y, width, height, opacity: 0});
+        this._disc = new Backdrop({blurrable: this._settings.get_boolean('radial-blur')});
+        this._disc.set_pivot_point(0.5, 0.5);
+        this._disc.bgActor.add_style_class_name('dockster-radial-disc');
+        for (const actor of [this._veil, this._disc])
+            this.get_parent().insert_child_below(actor, this);
+        this._disc.setRect({x: Math.round(x + cx - size / 2), y: Math.round(y + cy - size / 2), width: size, height: size});
+        this._disc.connectObject('blurred-changed', () => this._syncDisc(), this);
+        this._syncDisc();
+    }
+
+    /** As the dock's: blurred, only a colour the user has chosen goes over it (Dock.syncLook). */
+    _syncDisc() {
+        const {colour, gradient, opacity, chosen} = this._dock.background, {blurred} = this._disc;
+        this._disc.setLook({colour, gradient: blurred && !chosen ? null : gradient, opacity: blurred ? 0 : Math.max(FAINTEST, opacity),
+            tint: blurred && chosen ? opacity : 0, radius: this._outer / scaleFactor(), edge: null});
+    }
+
+    get backdrop() {
+        return this._disc;
     }
 
     /** The page of the moment. */
@@ -254,6 +282,7 @@ export const Radial = GObject.registerClass({
         }
         global.compositor.disable_unredirect(); // over full screens too
         this._shownOver = true;
+        this._makeBackground();
         this._dock.connectObject('destroy', () => this.close({now: true}), this);
         const before = global.display.focus_window;
         global.display.connectObject('window-created', () => this.close(), 'notify::focus-window', () => {
@@ -281,6 +310,14 @@ export const Radial = GObject.registerClass({
             this.destroy();
         else
             this._timeline.start();
+    }
+
+    destroy() {
+        this._veil?.destroy();
+        this._disc?.disconnectObject(this);
+        this._disc?.destroy();
+        this._veil = this._disc = null;
+        super.destroy();
     }
 
     _release() {
@@ -313,7 +350,7 @@ export const Radial = GObject.registerClass({
         if (camera && global.get_pointer()[2] & Clutter.ModifierType.BUTTON3_MASK)
             return;
         if (camera)
-            this.hide();
+            [this, this._veil, this._disc].forEach(actor => actor.hide());
         this._closeId ||= global.compositor.get_laters().add(Meta.LaterType.IDLE, () => {
             this._closeId = 0;
             if (!this._host.menuManager.activeMenu)
@@ -362,14 +399,22 @@ export const Radial = GObject.registerClass({
 
     /** by: 1 or -1; after the last comes the first */
     turn(by) {
-        if (this._pages.length < 2 || !this.isOpen)
+        const {length} = this._pages;
+        this._goTo((this._page + by + length) % Math.max(1, length), by);
+    }
+
+    /** by: which way it goes round meanwhile */
+    _goTo(page, by) {
+        if (page === this._page || !this.isOpen)
             return;
+        if (this.items.includes(global.stage.key_focus))
+            this.grab_key_focus(); // before the item that has it goes
         this._leaving.forEach(({item}) => item.destroy());
         this._leaving = this._items;
         this._leaving.forEach(({item}) => (item.reactive = false));
         this._turned = 0;
-        this._by = by;
-        this._page = (this._page + by + this._pages.length) % this._pages.length;
+        this._by = Math.sign(by);
+        this._page = page;
         this._fill();
         if (this._still)
             this._turned = 1;
@@ -401,7 +446,8 @@ export const Radial = GObject.registerClass({
         const near = Math.exp(-dt / ZOOM_S);
         let moving = false;
         for (const entry of this._items) {
-            const to = wanted ? nearness(x - this.x - cx, y - this.y - cy, entry.angle, this._radius, this._length) : 0;
+            const chosen = this._byKeys && entry.item === global.stage.key_focus;
+            const to = !wanted ? 0 : this._byKeys ? Number(chosen) : nearness(x - this.x - cx, y - this.y - cy, entry.angle, this._radius, this._length);
             const next = to + (entry.zoom - to) * near;
             moving ||= Math.abs(to - next) > 0.002;
             entry.zoom = Math.abs(to - next) > 0.002 ? next : to;
@@ -445,7 +491,7 @@ export const Radial = GObject.registerClass({
     vfunc_event(event) {
         switch (event.type()) {
         case Clutter.EventType.MOTION:
-            this._timeline.start();
+            this._pointed();
             return Clutter.EVENT_PROPAGATE;
         case Clutter.EventType.BUTTON_PRESS:
             return this._pressed(event);
@@ -478,41 +524,110 @@ export const Radial = GObject.registerClass({
         return Clutter.EVENT_STOP;
     }
 
+    /** The pointer has it again. */
+    _pointed() {
+        if (this._byKeys) {
+            this._byKeys = false;
+            this.grab_key_focus();
+            this._sayName(null);
+        }
+        this._timeline.start();
+    }
+
     _keyPressed(event) {
-        switch (event.get_key_symbol()) {
+        const {items} = this, symbol = event.get_key_symbol(), control = event.get_state() & Clutter.ModifierType.CONTROL_MASK;
+        switch (symbol) {
         case Clutter.KEY_Escape:
             this.close();
             break;
-        case Clutter.KEY_Left:
         case Clutter.KEY_Page_Up:
-            this.turn(-1);
-            break;
-        case Clutter.KEY_Right:
         case Clutter.KEY_Page_Down:
-            this.turn(1);
+            this._turnByKey(symbol === Clutter.KEY_Page_Up ? -1 : 1);
+            break;
+        case Clutter.KEY_Left:
+        case Clutter.KEY_KP_Left:
+        case Clutter.KEY_Right:
+        case Clutter.KEY_KP_Right: {
+            const way = symbol === Clutter.KEY_Left || symbol === Clutter.KEY_KP_Left ? -1 : 1;
+            if (control || !this._chooseTowards([way, 0]))
+                this._turnByKey(way, true);
+            break;
+        }
+        case Clutter.KEY_Up:
+        case Clutter.KEY_KP_Up:
+            this._chooseTowards([0, -1]);
             break;
         case Clutter.KEY_Down:
-        case Clutter.KEY_Tab:
-            this._choose(1);
+        case Clutter.KEY_KP_Down:
+            this._chooseTowards([0, 1]);
             break;
-        case Clutter.KEY_Up:
+        case Clutter.KEY_Tab:
+            this._chooseNext(1);
+            break;
         case Clutter.KEY_ISO_Left_Tab:
-            this._choose(-1);
+            this._chooseNext(-1);
+            break;
+        case Clutter.KEY_Home:
+            this._choose(items[0]);
+            break;
+        case Clutter.KEY_End:
+            this._choose(items.at(-1));
             break;
         default:
-            return Clutter.EVENT_PROPAGATE;
+            return !control && this._findByLetter(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
         }
         return Clutter.EVENT_STOP;
     }
 
-    /** The next one, or the one before, by keyboard: Enter then uses it. */
-    _choose(by) {
-        const {items} = this;
-        if (!items.length)
+    /** Which one the keyboard is on, or null. */
+    get _at() {
+        const at = this.items.indexOf(global.stage.key_focus);
+        return at < 0 ? null : at;
+    }
+
+    /** By keyboard: Enter then uses it, and the Menu key opens its menu. */
+    _choose(item) {
+        if (!item)
             return;
-        const at = items.indexOf(global.stage.key_focus), next = items[at < 0 ? by > 0 ? 0 : items.length - 1 : (at + by + items.length) % items.length];
-        next.grab_key_focus();
-        this._sayName(next);
+        this._byKeys = true;
+        item.grab_key_focus();
+        this._sayName(item);
+        this._timeline.start();
+    }
+
+    /** Says whether there was anything further that way. */
+    _chooseTowards(way) {
+        const {items} = this, next = towards(this._at, items.length, way);
+        this._choose(items[next]);
+        return next !== null;
+    }
+
+    _chooseNext(by) {
+        const {items, _at: at} = this, {length} = items;
+        this._choose(items[at === null ? by > 0 ? 0 : length - 1 : (at + by + length) % length]);
+    }
+
+    /** on: it goes on from the side it came in at; else from the top */
+    _turnByKey(by, on = false) {
+        const chosen = this._at !== null;
+        this.turn(by);
+        if (chosen)
+            this._choose(this.items[on ? towards(null, this.items.length, [-by, 0]) : 0]);
+    }
+
+    /** The next one with a name that begins with it, here or on the pages after. */
+    _findByLetter(event) {
+        const letter = plain(event.get_key_unicode() ?? '');
+        if (!/[\p{L}\p{N}]/u.test(letter))
+            return false;
+        const all = this._pages.flatMap(({keys}, page) => keys.map((key, n) => ({page, n, name: plain(this._nameOf(key))})));
+        const from = all.findIndex(({page, n}) => page === this._page && n === (this._at ?? 0)) + (this._at === null ? 0 : 1);
+        const found = [...all.slice(from), ...all.slice(0, from)].find(({name}) => name.startsWith(letter));
+        if (!found)
+            return false;
+        this._goTo(found.page, found.page < this._page ? -1 : 1);
+        this._choose(this.items[found.n]);
+        return true;
     }
 
     /** The hotkey was let go: its modifiers, or its key if it has none. An open menu may still be used. */

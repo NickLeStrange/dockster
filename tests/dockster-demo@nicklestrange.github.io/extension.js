@@ -644,7 +644,8 @@ export default class DocksterDemo extends Extension {
         global.settings.set_strv('favorite-apps', APPS.slice(0, 4));
         this._captionY = 95;
         await sleep(700);
-        this._start({...VIEW, height: 720});
+        this._captionX = 60;
+        this._start({width: 1200, height: 720});
         await this._move([1060, 110], 100);
         await sleep(700);
         await this._combo([['Super_L', 'Super'], ['x', 'X']], {hold: 250});
@@ -734,17 +735,21 @@ export default class DocksterDemo extends Extension {
         const app = await waitFor(() => Shell.AppSystem.get_default().lookup_app(id));
         app.get_app_info().launch_uris(pages, null);
         const [window] = await waitFor(() => app.get_windows().length && app.get_windows(), 25000);
+        await sleep(1500);
         window.unmaximize();
-        await sleep(500);
+        await waitFor(() => window.get_frame_rect().width < 1270);
+        await sleep(700);
         window.move_resize_frame(false, 230, 260, 820, 420);
         await sleep(5000);
         const icon = this._icon(id);
-        this._start({...VIEW, height: 550});
+        this._start({...VIEW, height: 800});
         await sleep(300);
         await this._click(icon);
         await sleep(1300);
         await this._click(icon, Clutter.BUTTON_SECONDARY);
-        await sleep(1300);
+        await sleep(900);
+        await this._click(await this._menuItem(icon.menu, 'Open Tabs'));
+        await sleep(1000);
         await this._click(await this._menuItem(icon.menu, 'Train times'));
         await sleep(2000);
     }
@@ -757,7 +762,7 @@ export default class DocksterDemo extends Extension {
         this.settings.set_boolean('start-menu-name', false);
         global.settings.set_strv('favorite-apps', APPS.filter(id => id !== PIN.calculator));
         await sleep(700);
-        this._start({width: 1280, height: 720});
+        this._start({width: 1280, height: 800});
         await sleep(400);
         const start = this.dock.widgetFor('show-start-menu');
         await this._click(start);
@@ -895,27 +900,166 @@ export default class DocksterDemo extends Extension {
     }
 
     async _flyout() {
+        const caption = (...names) => {
+            this._captionX = names[0] ? 470 : this._captionX;
+            this._caption(names);
+        };
         await this._taskbarProps('cpu', 'memory', 'calendar', 'trash');
-        this.settings.set_boolean('taskbar', true);
-        this.settings.set_value('taskbar-places', new GLib.Variant('a(ss)', [['widget:show-memory', 'fly-out'], ['widget:show-trash', 'fly-out']]));
+        ['tray', 'notifications', 'start-menu'].forEach(name => this.settings.set_boolean(`show-${name}`, false));
+        global.get_window_actors().forEach(({meta_window: window}) => window.minimize());
         await sleep(900);
-        this._start({width: 1280, height: 480});
+        const {dock} = this, {flyOut} = dock, widget = name => dock.widgetFor(`show-${name}`);
+        this._start({width: 1280, height: 400});
+        this._captionY = 440;
+        caption('On a dock');
+        await sleep(700);
+        await this._drag(widget('cpu'), centre(widget('memory')), 1300);
+        await sleep(900);
+        await this._drag(widget('trash'), centre(flyOut), 1100);
         await sleep(600);
-        const {flyOut} = this.dock;
-        for (const key of ['show-cpu', 'show-calendar']) {
-            await this._drag(this.dock.widgetFor(key), centre(flyOut), 1100);
-            await sleep(600);
-        }
         await this._click(flyOut);
-        await sleep(1700);
-        await this._drag(this.dock.widgetFor('show-calendar'), [this.dock.x + this.dock.width - 4, centre(flyOut)[1]], 1300);
-        await sleep(900);
-        await this._drag(this.dock.widgetFor('show-digital-clock'), centre(flyOut), 900);
-        await sleep(500);
+        await sleep(1500);
+        await this._drag(widget('trash'), [centre(this._icon(PIN.music))[0] + dock.iconSize * 0.75, centre(flyOut)[1]], 1200);
+        await sleep(700);
         await this._click(flyOut);
-        await sleep(900);
-        await this._click(this.dock.widgetFor('show-digital-clock'));
+        await sleep(800);
+        await this._drag(widget('cpu'), [centre(this._icon(PIN.music))[0] + dock.iconSize * 0.75, centre(flyOut)[1]], 1200);
+        await sleep(1500);
+        this.settings.set_boolean('taskbar', true);
+        caption('On a taskbar');
+        await sleep(1300);
+        await this._drag(widget('cpu'), centre(widget('memory')), 1100);
+        await sleep(700);
+        await this._click(flyOut);
         await sleep(1900);
+    }
+
+    async _solid() {
+        this.settings.set_int('transparency', 75);
+        this.settings.set_string('solid-when', 'near');
+        this.settings.set_int('solid-distance', 30);
+        this.settings.set_int('solid-time', 500);
+        const window = await this._open(PIN.editor, {x: 250, y: 60, width: 780, height: 420}, [`file://${HOME}/Documents/Ideas.txt`]);
+        await sleep(900);
+        this._start({width: 1280, height: 800});
+        this._captionX = 40;
+        this._captionY = 640;
+        await sleep(900);
+        const drag = async dy => {
+            const {x, y} = window.get_frame_rect();
+            await this._move([x + 200, y + 22], 500);
+            await this._button('PRESSED');
+            await this._move([x + 200, y + 22 + dy], 1100);
+            await this._button('RELEASED');
+            await this._move([1150, 560], 400);
+        };
+        await drag(228);
+        this._caption(['A window is near']);
+        await sleep(1500);
+        await drag(-210);
+        this._caption(['It’s gone again']);
+        await sleep(1300);
+        this.settings.set_string('solid-fill', 'other');
+        this.settings.set_string('solid-colour', '#1a5fb4');
+        window.maximize();
+        this._captionY = 560;
+        this._caption(['Maximised, in another colour']);
+        await sleep(2000);
+        window.unmaximize();
+        this._keys.destroy();
+        this._keys = null;
+        await sleep(1500);
+    }
+
+    async _together() {
+        const MANAGER = 'io.github.dockster.Manager.desktop', SETTINGS = 'org.gnome.Shell.Extensions.desktop';
+        global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, MANAGER, PIN.calendar, PIN.music]);
+        const manager = await this._open(MANAGER, {x: 60, y: 90, width: 560, height: 400});
+        const system = Shell.AppSystem.get_default();
+        const options = async title => {
+            const process = Gio.Subprocess.new(['python3', '/tmp/src/tests/testapp.py', 'org.gnome.Shell.Extensions', title], 0);
+            const [window] = await waitFor(() => system.lookup_app(SETTINGS)?.get_windows().length && system.lookup_app(SETTINGS).get_windows());
+            window.move_resize_frame(false, 660, 90, 560, 400);
+            return process;
+        };
+        await sleep(900);
+        this._start({width: 1280, height: 800});
+        this._captionX = 40;
+        this._captionY = 30;
+        await sleep(300);
+        this._caption(['An extension’s settings get their own icon']);
+        const first = await options('Weather: settings');
+        await sleep(1300);
+        const icon = this._icon(SETTINGS);
+        await this._click(icon, Clutter.BUTTON_SECONDARY);
+        await sleep(700);
+        await this._click(await this._menuItem(icon.menu, 'Group Windows'));
+        await sleep(900);
+        this._caption(['Put them under Extension Manager']);
+        await this._click(await this._menuItem(icon.menu, 'Extension Manager'));
+        await sleep(1000);
+        await this._reach(this._icon(MANAGER));
+        await sleep(2000);
+        await this._move([1000, 560], 600);
+        first.force_exit();
+        await sleep(700);
+        manager.activate(global.get_current_time());
+        this._caption(['The next time, they go there by themselves']);
+        await options('Clock: settings');
+        await sleep(600);
+        await this._reach(this._icon(MANAGER));
+        await sleep(2000);
+    }
+
+    async _appimage() {
+        this.settings.set_boolean('icon-zoom', false);
+        const window = await this._open(PIN.files, {x: 260, y: 315, width: 760, height: 370}, [`file://${HOME}/Downloads`]);
+        await sleep(1800);
+        const {x, y} = window.get_frame_rect(), before = global.settings.get_strv('favorite-apps').length;
+        this._start();
+        await this._move([x + 340, y + 130], 700);
+        await sleep(300);
+        await this._button('PRESSED');
+        await this._move([this._at[0] + 25, this._at[1] + 40], 350);
+        const [left, right] = [PIN.clocks, PIN.calendar].map(id => centre(this._icon(id)));
+        await this._move([(left[0] + right[0]) / 2, left[1]], 1200);
+        await this._move([(left[0] + right[0]) / 2 + 2, left[1]], 200);
+        await sleep(1300);
+        await this._button('RELEASED');
+        await waitFor(() => global.settings.get_strv('favorite-apps').length > before);
+        await sleep(700);
+        await this._move([640, 560], 500);
+        await sleep(500);
+        await this._reach(this._icon(global.settings.get_strv('favorite-apps').find(id => id.startsWith('dockster-appimage-'))));
+        await sleep(1800);
+    }
+
+    async _playpause() {
+        const VIDEO = 'io.github.dockster.Video.desktop', {players} = this.dock.docks, app = Shell.AppSystem.get_default().lookup_app(VIDEO);
+        global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, VIDEO, PIN.calendar, PIN.music]);
+        await this._open(VIDEO, {x: 240, y: 90, width: 800, height: 520});
+        const badge = () => this._icon(VIDEO)._frame.badges.get_children().find(child => /^(Play|Pause) /.test(child.accessible_name));
+        await waitFor(badge);
+        await sleep(900);
+        this._start({width: 900, height: 640});
+        await sleep(700);
+        const to = playing => waitFor(() => players.stateOf([app]) === (playing ? 'playing' : 'paused'));
+        await this._click(badge());
+        await to(false);
+        await this._move([1050, 660], 600);
+        await sleep(1000);
+        await this._click(badge());
+        await to(true);
+        await sleep(500);
+        await waitFor(() => this.dock.previews._mediaButtons.length);
+        await sleep(600);
+        const {button} = this.dock.previews._mediaButtons[0];
+        await this._click(button);
+        await sleep(1100);
+        await this._click(button);
+        await sleep(1000);
+        await this._move([1050, 640], 600);
+        await sleep(900);
     }
 
     async _popups() {
@@ -1048,16 +1192,29 @@ export default class DocksterDemo extends Extension {
         await round(ring, 2200);
         await this._click(ring.arrows[1]);
         await sleep(1100);
-        await this._click(ring.arrows[1]);
+        const press = async (key, name, times) => {
+            this._caption([name]);
+            for (let i = 0; i < times; i++) {
+                await this._press(key);
+                await sleep(380);
+            }
+        };
+        await this._move([1180, 740], 500);
+        await press(Clutter.KEY_Down, '↓', 2);
+        await press(Clutter.KEY_Right, '→', 1);
         await waitFor(() => ring.settled);
-        await round(ring, 1800);
-        await this._move([640, 400], 300);
-        this._caption(['Escape']);
-        await this._press(Clutter.KEY_Escape);
-        await sleep(1400);
-        await this._combo([['Super_L', 'Super'], ['r', 'R']], {hold: 200});
-        await this._click((await there()).items[2]);
-        await sleep(2200);
+        await press(Clutter.KEY_Right, '→', 3);
+        await sleep(400);
+        await press(Clutter.KEY_c, 'C', 1);
+        await waitFor(() => ring.settled);
+        await sleep(500);
+        for (let i = 0; i < 6 && global.stage.key_focus?.key !== PIN.calculator; i++) {
+            await press(Clutter.KEY_c, 'C', 1);
+            await waitFor(() => ring.settled);
+        }
+        await sleep(700);
+        await press(Clutter.KEY_Return, 'Enter', 1);
+        await sleep(1900);
     }
 
     async _radialways() {

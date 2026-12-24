@@ -100,10 +100,11 @@ export class MinimizeEffects {
     /** Where the window goes (stage coordinates, the middle): its app's icon, on the dock of the window's display or
      * else on another; without one, Show Apps, or the dock itself. */
     target(window) {
-        const app = Shell.WindowTracker.get_default().get_window_app(window);
+        const app = Shell.WindowTracker.get_default().get_window_app(window), host = app && this._docks.windowGroups.hostOf(app);
         const own = this._docks.on(window.get_monitor());
         const docks = own ? [own, ...this._docks.all.filter(dock => dock !== own)] : this._docks.all;
-        const found = docks.map(dock => [dock, app && (dock.windowIcons.iconFor(window) ?? dock.iconFor(app.get_id()))]).find(([, found]) => found);
+        const iconOn = dock => app && (dock.windowIcons.iconFor(window) ?? dock.iconFor(app.get_id()) ?? (host && dock.iconFor(host)));
+        const found = docks.map(dock => [dock, iconOn(dock)]).find(([, icon]) => icon);
         const [dock, itsIcon] = found ?? [docks[0], null];
         const icon = [itsIcon, dock?.showApps, dock].find(actor => actor?.get_stage());
         if (!icon)

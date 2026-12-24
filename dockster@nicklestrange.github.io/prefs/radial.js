@@ -4,7 +4,8 @@
 
 import Adw from 'gi://Adw';
 
-import {RADIAL_ANIMATIONS, RADIAL_HOLDS} from './choices.js';
+import {RADIAL_ANIMATIONS, RADIAL_DOCKS, RADIAL_HOLDS} from './choices.js';
+import {blurSubtitle} from './blur.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
 import {hotkeyRow} from './shortcuts.js';
 
@@ -24,8 +25,10 @@ export function radialGroup(settings, window, hotkeys) {
             {lower: 4, upper: 16, step: 1, format: n => `${Math.round(n)}`}),
         sliderRow(settings, 'radial-icon-size', 'Icon size in the circle', 'How big its icons are. They get smaller if the circle doesn’t fit on your screen.',
             {lower: 32, upper: 128, step: 4, marks: [64], format: px => `${Math.round(px)}`}),
-        switchRow(settings, 'radial-only', 'Use only the radial dock',
-            'Keeps the normal dock out of sight. You still see it for a moment when you push the mouse against its edge of the screen.'),
+        switchRow(settings, 'radial-start-menu', 'Start menu in the circle', 'It’s there even if the start menu isn’t on your dock.'),
+        switchRow(settings, 'radial-show-apps', 'Show Apps in the circle', 'The button for all your apps, even if it isn’t on your dock.'),
+        switchRow(settings, 'radial-blur', 'Blur my Shell in the circle', blurSubtitle('the circle')),
+        comboRow(settings, 'radial-dock', 'The normal dock', 'What your dock or taskbar does while you have the radial dock.', RADIAL_DOCKS),
     ])
         group.add(row);
     return group;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Files dragged from another app (Files, the desktop) onto a folder on the dock: moved or copied there. Or onto the
-// trash (widgets.js).
+// trash (widgets.js). AppImages can go anywhere on the dock: they are pinned (appImages.js).
 //
 // The apps' own drags never reach the shell's actors as events. GNOME says that one is on and where the pointer is
 // (Meta.Dnd), and what is dragged can be read like the clipboard. The drag ends for its app as if it was dropped
@@ -12,15 +12,21 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {nameFrom} from '../shared/appImage.js';
+import {addAppImage, isAppImage} from './appImages.js';
 import {labelBeside, markTarget} from './dragPreview.js';
 import {DockPopup} from './popup.js';
 
 const TYPE = 'text/uri-list';
 const MAX_BYTES = 4 * 1024 * 1024;
+const APP_WAIT_MS = 10000; // for GNOME to notice a new app
+const [ONTO, STILL_ONTO] = [0.25, 0.8]; // of a folder's length from its middle, for what can also go beside it
 const EDGE = 2; // px: this near its edge of the screen, a hidden dock comes out
 const {SELECTION_DND} = Meta.SelectionType;
 
@@ -90,6 +96,8 @@ export class FileDrops {
         this._files = null; // and they, once read
         this._icon = null; // the folder they are over
         this._over = false;
+        this._source = null; // AppImages, as dragPreview.js has it
+        this._waiting = new Set(); // for an app to be there: what to call when it doesn't matter any more
         this._dnd = global.backend.get_dnd();
         this._dnd.connectObject(
             'dnd-enter', () => this._begin(),
@@ -124,7 +132,7 @@ export class FileDrops {
 
     _begin() {
         this._files = this._reading = null;
-        if (!this._dock.dropTargets.length || !global.display.get_selection().get_mimetypes(SELECTION_DND).includes(TYPE))
+        if (!this._dock.dropTargets.length && !this._canPin || !global.display.get_selection().get_mimetypes(SELECTION_DND).includes(TYPE))
             return;
         this._cancellable = new Gio.Cancellable();
         const reading = this._reading = readFiles(this._cancellable).catch(e => {
@@ -154,7 +162,81 @@ export class FileDrops {
                 dock.previews.close();
             dock.autohide.queueCheck();
         }
-        this._setIcon(over ? dock.dropTargets.find(inside) ?? null : null);
+        const along = dock.vertical ? y - dock.get_transformed_position()[1] : x - dock.get_transformed_position()[0];
+        const pins = over && this._canPin && this._files?.length > 0 && this._files.every(isAppImage);
+        const onto = pins ? icon => this._isOnto(icon, along) : inside;
+        const icon = over ? dock.dropTargets.find(onto) ?? null : null;
+        this._setIcon(icon);
+        if (pins && !icon)
+            this._showPlace(along);
+        else if (this._source)
+            this._preview.leave();
+    }
+
+    // ---- AppImages ----
+
+    get _canPin() {
+        return !this._dock.isDesktop && !this._dock.settings.get_boolean('locked');
+    }
+
+    get _preview() {
+        return this._dock.iconDrops.preview;
+    }
+
+    /** Whether that is the middle of the icon. It may have moved to make room, and goes back once this says so: then a
+     * good deal more counts, or it would be off and on. */
+    _isOnto(icon, along) {
+        const {vertical} = this._dock, box = icon.get_allocation_box(), still = icon === this._icon;
+        const [start, end, moved] = vertical ? [box.y1, box.y2, icon.translation_y] : [box.x1, box.x2, icon.translation_x];
+        return Math.abs(along - (start + end) / 2 - (still ? 0 : moved)) < (end - start) * (still ? STILL_ONTO : ONTO);
+    }
+
+    /** As for an icon that is dragged there (dragPreview.js). */
+    _showPlace(along) {
+        const [file] = this._files, {length} = this._files;
+        this._source ??= {
+            text: length > 1 ? `Pin ${length} apps to the dock` : `Pin “${nameFrom(file.get_basename())}” to the dock`,
+            makePicture: size => new St.Icon({icon_name: 'application-x-executable', icon_size: size}),
+        };
+        this._preview.motion(this._source, along);
+    }
+
+    async _pin(files, {before, area}) {
+        const cancellable = this._pinning ??= new Gio.Cancellable();
+        for (const file of files) {
+            const name = nameFrom(file.get_basename());
+            try {
+                const id = await addAppImage(file);
+                await this._appIsThere(id);
+                if (cancellable.is_cancelled())
+                    return;
+                this._dock.place(id, before, area);
+            } catch (e) {
+                Main.notifyError(`Couldn’t pin ${name}`, e.message);
+            }
+        }
+    }
+
+    /** GNOME takes a moment to see that there is a new app. */
+    _appIsThere(id) {
+        const system = Shell.AppSystem.get_default(), cancellable = {};
+        if (system.lookup_app(id))
+            return Promise.resolve();
+        return new Promise((resolve, reject) => {
+            const done = answer => {
+                system.disconnectObject(cancellable);
+                this._waiting.delete(cancelled);
+                GLib.Source.remove(timeoutId);
+                answer();
+            };
+            const cancelled = () => done(resolve);
+            const timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, APP_WAIT_MS, () => {
+                done(() => reject(new Error('GNOME doesn’t see it as an app.')));
+                return GLib.SOURCE_REMOVE;
+            });
+            this._waiting.add(cancelled);
+            system.connectObject('installed-changed', () => system.lookup_app(id) && done(resolve), cancellable);
+        });
     }
 
     /** A drag doesn't push against the edge of the screen as the pointer otherwise does. */
@@ -220,6 +302,10 @@ export class FileDrops {
     _end() {
         const [icon, reading, action] = [this._icon, this._reading, this._action()];
         const [, , held] = global.get_pointer();
+        const files = this._files, place = this._source && this._preview.active ? this._preview.target : null;
+        if (this._source)
+            this._preview.end({animate: !place});
+        this._source = null;
         this._setIcon(null);
         this._reading = this._files = null;
         if (this._over) {
@@ -228,6 +314,8 @@ export class FileDrops {
         }
         if (icon && !icon.missing && !(held & Clutter.ModifierType.BUTTON1_MASK))
             this._drop(icon, reading, action).catch(e => console.error(e));
+        else if (!icon && place && place.before !== undefined && !(held & Clutter.ModifierType.BUTTON1_MASK))
+            this._pin(files, place);
     }
 
     async _drop(icon, reading, action) {
@@ -264,6 +352,8 @@ export class FileDrops {
     stop() {
         this._dnd.disconnectObject(this);
         this._cancellable?.cancel();
+        this._pinning?.cancel();
+        this._waiting.forEach(cancelled => cancelled());
         this._reading = this._files = null;
         this._over = false;
     }

@@ -74,7 +74,7 @@ export async function displayChecks(test, docks, win, {sleep, waitFor}) {
     test._check('menus, folders, the tray and previews open on the display they were clicked on', !menus.length, menus.join('; '));
 
     // Keeping windows apart.
-    const marks = dock => dock.windowsFor(dock.iconFor(id)?.app ?? {get_windows: () => []}).length;
+    const marks = dock => dock.windowsFor(dock.iconFor(id)?.app ?? {get_id: () => '', get_windows: () => []}).length;
     win.move_to_monitor(first);
     s.set_boolean('isolate-displays', true);
     await sleep(500);

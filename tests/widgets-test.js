@@ -6,6 +6,7 @@ import System from 'system';
 
 const dir = `file://${Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path()}/dockster@nicklestrange.github.io`;
 const T = await import(`${dir}/shared/dates.js`), U = await import(`${dir}/dock/usage.js`);
+const {towards} = await import(`${dir}/shared/radial.js`), {mix} = await import(`${dir}/shared/colours.js`);
 
 let failed = 0;
 const test = (name, got, want) => {
@@ -42,4 +43,11 @@ const net = 'Inter-| Receive\n face |bytes\n    lo: 99 0 0 0 0 0 0 0 99 0\nwlp2s
 test('real connections only', U.parseNetwork(net), {received: 1200, sent: 80});
 test('rates, short', [0, 499, 34000, 1.24e6, 9.96e6, 120e6, 1.1e9].map(U.shortRate), ['0K', '0K', '34K', '1.2M', '10M', '120M', '1.1G']);
 print(failed ? `FAILED: ${failed}` : 'dates and meters: all passed');
+// The radial dock by keyboard, and colours on their way to another.
+const [LEFT, RIGHT, UP, DOWN] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+test('arrow keys, from none', [LEFT, RIGHT, UP, DOWN].map(way => towards(null, 4, way)), [3, 1, 0, 2]);
+test('and from the top', [LEFT, RIGHT, UP, DOWN].map(way => towards(0, 4, way)), [3, 1, null, null].map((v, i) => i === 3 ? towards(0, 4, DOWN) : v));
+test('down and down reaches the bottom', [1, 5].map(n => [towards(n, 6, DOWN), towards(3, 6, DOWN)]), [[2, null], [4, null]]);
+test('one alone, and none', [towards(null, 1, LEFT), towards(0, 1, LEFT), towards(null, 0, LEFT)], [0, null, null]);
+test('mixing colours', [0, 0.5, 1].map(t => mix([0, 100, 200], [100, 0, 200], t)), [[0, 100, 200], [50, 50, 200], [100, 0, 200]]);
 System.exit(failed ? 1 : 0);

@@ -11,6 +11,9 @@ export function cssColour([r, g, b], alpha = 1) {
     return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
 }
 
+/** t of the way from one to another. */
+export const mix = (from, to, t) => from.map((c, i) => Math.round(c + (to[i] - c) * t));
+
 /** Light enough for dark things to show better on it than light ones. */
 export function isLight([r, g, b]) {
     return 0.299 * r + 0.587 * g + 0.114 * b > 150;

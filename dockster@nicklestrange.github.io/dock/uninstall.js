@@ -2,12 +2,15 @@
 //
 // Whether an app can be uninstalled from the dock, and uninstalling it.
 //   flatpak: a Flatpak app, the user's or the system's: `flatpak uninstall`. Its data in ~/.var/app is kept.
+//   appimage: one the user dropped on the dock: only its launcher (shared/appImage.js).
 //   package: a package the user added to an atomic Fedora system: `rpm-ostree uninstall`, done after a restart.
 //   system:  part of the system, or of a package manager the dock doesn't know: not removable here.
 // The tools run as the user, and ask for a password themselves where the system wants one.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+
+import {isOurs, removeAppImage} from '../shared/appImage.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 
@@ -78,6 +81,8 @@ export async function check(id, path, cancellable = null) {
         const own = inside(path, GLib.build_filenamev([GLib.get_user_data_dir(), 'flatpak']));
         return {removable: true, kind: 'flatpak', app, installation: own ? 'user' : 'system'};
     }
+    if (isOurs(path))
+        return {removable: true, kind: 'appimage'};
     if (inside(path, GLib.get_home_dir()))
         return no('user', 'a launcher in your home folder');
     if (!GLib.find_program_in_path('rpm'))
@@ -98,6 +103,10 @@ export async function remove(id, path) {
     const info = await check(id, path);
     if (!info.removable)
         throw new Error(`Can't uninstall: ${info.reason}`);
+    if (info.kind === 'appimage') {
+        removeAppImage(path);
+        return 'The AppImage file is still where it was.';
+    }
     const argv = info.kind === 'flatpak'
         ? ['flatpak', 'uninstall', '--noninteractive', '-y', `--${info.installation}`, info.app]
         : ['rpm-ostree', 'uninstall', info.package];

@@ -14,7 +14,7 @@ import {MAX_MENU_APPS} from '../shared/limits.js';
 import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
 import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, HOTKEYS, POSITIONS, TOP_BAR_MODES} from './choices.js';
 import {chooseImage} from './images.js';
-import {comboRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked} from './rows.js';
+import {comboRow, distanceRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked} from './rows.js';
 import {pipGroup} from './pip.js';
 import {popupsGroup} from './popups.js';
 import {radialGroup} from './radial.js';
@@ -192,13 +192,6 @@ function appFoldersGroup(settings) {
         });
     });
     return group;
-}
-
-/** A distance in pixels. */
-function distanceRow(settings, key, title, subtitle) {
-    const row = new Adw.SpinRow({title, subtitle, adjustment: new Gtk.Adjustment({lower: 0, upper: 300, step_increment: 1, page_increment: 10})});
-    settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
-    return row;
 }
 
 /** GNOME's own bar. */

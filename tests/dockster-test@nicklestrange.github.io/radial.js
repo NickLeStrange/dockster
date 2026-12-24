@@ -69,9 +69,9 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
     await waitFor(() => ring.settled, 2000);
     check('the arrow on the right goes on', ring.page === 1 && ring.items[0].key === TEST, `${ring.page} ${ring.items[0]?.key}`);
     await test._shot('radial-open-apps');
-    await press(K.KEY_Right);
+    await press(K.KEY_Page_Down);
     await waitFor(() => ring.settled, 2000);
-    check('so does the right arrow key, to the widgets', ring.page === 2 && ring.items.some(i => i.placeKey === 'widget:show-calendar') && ring.items.length === 7, `${ring.items.map(i => i.placeKey)}`);
+    check('so does Page Down, to the widgets', ring.page === 2 && ring.items.some(i => i.placeKey === 'widget:show-calendar') && ring.items.length === 7 && ring.items[0].key === 'show-start-menu', `${ring.items.map(i => i.placeKey)}`);
     check('icons keep apart', ring.items.every((a, i) => ring.items.every((b, j) => i === j || Math.hypot(middle(a)[0] - middle(b)[0], middle(a)[1] - middle(b)[1]) > 60)));
     const calendar = ring.items.find(i => i.placeKey === 'widget:show-calendar'), before = calendar.get_transformed_size()[0];
     await mouse.move(...middle(calendar));
@@ -112,6 +112,9 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
     check('what is taken off the dock goes from the ring too', radial.ring === ring && !dock.order.includes('widget:show-notes'));
     await press(K.KEY_Down);
     check('the keyboard goes round it', global.stage.key_focus === ring.items[0]);
+    await press(K.KEY_Page_Down);
+    check('with it, the first of the next page is chosen', global.stage.key_focus === ring.items[0] && ring.page === 1);
+    await press(K.KEY_Page_Up);
     await press(K.KEY_Page_Up);
     await waitFor(() => ring.settled, 2000);
     check('before the first page comes the last', ring.page === 2 && ring.items.length === 6, `${ring.page} ${ring.items.length}`);
@@ -123,6 +126,102 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(300);
     await press(K.KEY_Escape);
     await gone();
+
+    // ---- The keyboard ----
+    win.minimize(); // (while it is open, another window coming to the front would close it)
+    await sleep(700);
+    await call();
+    ring = await there();
+    const focus = () => ring.items.indexOf(global.stage.key_focus), {length: many} = (ring.turn(-1), ring.items);
+    await waitFor(() => ring.settled, 2000);
+    const went = [];
+    for (const key of [K.KEY_Down, K.KEY_Right, K.KEY_Up, K.KEY_Down]) {
+        await press(key);
+        went.push(focus());
+    }
+    check('the arrow keys go to what is that way', went.join() === '3,2,1,2' && many === 6, went.join());
+    await sleep(500);
+    check('it is larger, and named in the middle', ring.items[2].scale_x > 1.2 && ring._name.visible && ring._name.text === ring.items[2].labelText, `${ring.items[2].scale_x} ${ring._name.text}`);
+    await test._shot('radial-keyboard');
+    const spots = [];
+    for (const key of [K.KEY_Home, K.KEY_End, K.KEY_Tab, K.KEY_ISO_Left_Tab]) {
+        await press(...key === K.KEY_ISO_Left_Tab ? [K.KEY_Shift_L, K.KEY_Tab] : [key]);
+        spots.push(focus());
+    }
+    check('Home, End, Tab and Shift+Tab', spots.join() === '0,5,0,5', spots.join());
+    for (let i = 0; i < 3; i++)
+        await press(K.KEY_Right);
+    await waitFor(() => ring.settled, 2000);
+    check('past the right side comes the next page', ring.page === 0 && focus() === 0, `${ring.page} ${focus()}`);
+    await press(K.KEY_c);
+    await waitFor(() => ring.settled, 2000);
+    check('a letter finds what begins with it, on any page', ring.page === 2 && global.stage.key_focus.key === 'show-calendar', `${ring.page} ${global.stage.key_focus?.key}`);
+    await press(K.KEY_Menu);
+    await sleep(500);
+    check('the Menu key opens its menu', ring.menuManager.activeMenu?.isOpen);
+    await press(K.KEY_Escape);
+    await sleep(300);
+    await mouse.move(cx + 5, cy + 5);
+    check('the mouse takes over again', focus() < 0);
+    const found = [];
+    for (let i = 0; i < 2 || i < 4 && found.at(-1) !== TEST; i++) {
+        await press(K.KEY_t);
+        await waitFor(() => ring.settled, 2000);
+        found.push(global.stage.key_focus?.key);
+    }
+    check('the same letter goes on to the next', found.includes(TEST) && found.includes('show-trash') && found.at(-1) === TEST, found);
+    const onWhat = `${global.stage.key_focus?.key ?? global.stage.key_focus} ${focus()} ${ring.isOpen}`;
+    await press(K.KEY_Return);
+    const left = Boolean(await gone());
+    check('Enter opens it', left && await waitFor(() => !win.minimized, 2000), `minimised: ${win.minimized}, gone: ${left}, was on: ${onWhat}`);
+
+    // ---- What is on it ----
+    s.set_boolean('radial-start-menu', false);
+    s.set_boolean('radial-show-apps', false);
+    await call();
+    ring = await there();
+    ring.turn(-1);
+    await waitFor(() => ring.settled, 2000);
+    check('without the start menu and Show Apps', ring.items.length === 4 && !ring.items.some(i => ['show-apps', 'widget:show-start-menu'].includes(i.placeKey)), ring.items.map(i => i.placeKey));
+    s.set_boolean('show-start-menu', false);
+    s.set_boolean('show-apps', false);
+    ['radial-start-menu', 'radial-show-apps'].forEach(key => s.reset(key));
+    await sleep(500);
+    check('or with them, even if they aren’t on the dock', ring.items.slice(0, 2).map(i => i.placeKey).join() === 'widget:show-start-menu,show-apps' && dock.order.join().includes('calendar') && !dock.contains(dock.showApps),
+        ring.items.map(i => i.placeKey));
+    await press(K.KEY_Escape);
+    await gone();
+    s.set_boolean('show-start-menu', true);
+    s.reset('show-apps');
+
+    // ---- The real Blur my Shell ----
+    const blur = 'blur-my-shell@aunetx';
+    if (Main.extensionManager.lookup(blur)) {
+        s.set_string('dock-colour', '#1e1e1e');
+        s.reset('dock-colour');
+        await Main.extensionManager.enableExtension(blur);
+        await sleep(1500);
+        await call();
+        ring = await there();
+        const {backdrop} = ring, clear = () => backdrop.bgActor.get_theme_node().get_background_color().alpha === 0;
+        await waitFor(() => backdrop.blurred, 2000);
+        await sleep(400);
+        await test._shot('radial-blurred');
+        const behind = backdrop.get_children().find(c => c.name === 'bms-dash-backgroundgroup')?.get_first_child(), clip = behind?.get_clip() ?? [];
+        check('Blur my Shell blurs behind the circle', backdrop.blurred && clear() && Math.abs(clip[2] - backdrop.width) <= 2 && Math.abs(clip[3] - backdrop.height) <= 2, `${backdrop.blurred} ${clip} ${backdrop.width}`);
+        await press(K.KEY_Escape);
+        await gone();
+        s.set_boolean('radial-blur', false);
+        await call();
+        ring = await there();
+        await sleep(400);
+        check('unless that is switched off', !ring.backdrop.blurred && ring.backdrop.bgActor.get_theme_node().get_background_color().alpha > 0);
+        await press(K.KEY_Escape);
+        await gone();
+        s.reset('radial-blur');
+        await Main.extensionManager.disableExtension(blur);
+    }
+    check('its background goes with it', !Main.uiGroup.get_children().some(c => c.name === 'DhruvaContainer' && c !== dock.backdrop));
 
     // ---- Held down ----
     s.set_boolean('radial-hold', true);
@@ -189,14 +288,47 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
     await gone();
     win.unmake_fullscreen();
     await mouse.move(cx, cy);
-    s.set_boolean('radial-only', true);
+    s.set_string('radial-dock', 'edge');
     await waitFor(() => !dock.autohide.shown, 2000);
     check('the normal dock can stay away', !dock.autohide.shown);
     await call();
     check('while the ring still comes', await there());
     await press(K.KEY_Escape);
     await gone();
-    s.set_boolean('radial-only', false);
-    check('and comes back', await waitFor(() => dock.autohide.shown, 2000));
+    Main.overview.show();
+    check('it is in the overview', await waitFor(() => dock.autohide.shown, 2000));
+    Main.overview.hide();
+    await waitFor(() => !dock.autohide.shown, 3000);
+    const push = async () => {
+        await mouse.move(cx, m.y + m.height - 1, 10);
+        await sleep(700);
+        const came = dock.autohide.shown;
+        await mouse.move(cx, cy);
+        await sleep(300);
+        return came;
+    };
+    check('and at the edge of the screen', await push());
+    await waitFor(() => !dock.autohide.shown, 4000);
+    for (const mode of ['fixed', 'autohide']) {
+        s.set_string('hide-mode', mode);
+        s.set_string('radial-dock', 'never');
+        await waitFor(() => !dock.autohide.shown, 2000);
+        await sleep(500);
+        const edge = await push();
+        Main.overview.show();
+        await sleep(1200);
+        await test._shot(`radial-no-dock-${mode}`);
+        check(`or never to be seen: ${mode}`, !edge && !dock.autohide.shown && dock.opacity === 0, `${edge} ${dock.autohide.shown} ${dock.opacity}`);
+        Main.overview.hide();
+        await sleep(700);
+        dock.docks.hotkeys._toggleDocks();
+        check('but for its own hotkey', await waitFor(() => dock.autohide.shown && dock.opacity === 255, 2000));
+        dock.docks.hotkeys._toggleDocks();
+        await waitFor(() => !dock.autohide.shown, 2000);
+        s.set_string('radial-dock', 'shown');
+        await sleep(300);
+    }
+    s.set_string('hide-mode', 'fixed');
+    check('and comes back', await waitFor(() => dock.autohide.shown && dock.opacity === 255, 2000));
     check('nothing is left over', !Main.uiGroup.get_children().some(c => c.name === 'docksterRadial'));
 }

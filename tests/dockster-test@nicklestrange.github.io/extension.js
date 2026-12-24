@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, popups, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, popups, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -28,6 +28,10 @@ import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
 import {pipChecks} from './pip.js';
 import {radialChecks} from './radial.js';
+import {solidChecks} from './solid.js';
+import {flyOutChecks} from './flyOut.js';
+import {groupingChecks} from './grouping.js';
+import {mediaChecks} from './media.js';
 import {popupChecks} from './popups.js';
 import {screenshotChecks} from './screenshot.js';
 import {soundChecks} from './sound.js';
@@ -1130,7 +1134,7 @@ export default class DocksterTest extends Extension {
         const menu = trash.menu?.isOpen && entries().join('|');
         await this._shot('widgets-menu');
         trash.menu.close(false);
-        this._check('its menu', menu === 'Open Trash|Empty Trash…|Show On|Widget Settings…|Remove from Dock', menu);
+        this._check('its menu', menu === 'Open Trash|Empty Trash…|Keep in the Fly-Out|Show On|Widget Settings…|Remove from Dock', menu);
         await run(`rm -rf "${home}"/.local/share/Trash/files/* "${home}"/.local/share/Trash/info/*`);
         this._check('and empty again', await waitFor(() => trash.state === 'empty', 6000), trash.labelText);
         s.reset('trash-full-size');
@@ -1751,6 +1755,9 @@ export default class DocksterTest extends Extension {
             return item?.visible && item;
         }, 5000);
         await sleep(300);
+        this._check('they are folded away at first', list && !list.menu.isOpen);
+        list?.setSubmenuShown(true);
+        await sleep(500);
         await this._shot('extras-tabs');
         const tabs = list ? items(list.menu) : [];
         const names = tabs.map(i => `${i.label.text}${i._ornament === PopupMenu.Ornament.DOT ? '*' : ''}`).join();
@@ -1880,7 +1887,7 @@ export default class DocksterTest extends Extension {
             if (path) {
                 const own = Gio.DesktopAppInfo.new_from_filename(path);
                 icon.app = {get_app_info: () => own, get_id: () => GLib.path_get_basename(path), get_name: () => 'Test Flatpak',
-                    is_window_backed: () => false, can_open_new_window: () => false, get_windows: () => []};
+                    is_window_backed: () => false, can_open_new_window: () => false, get_windows: () => [], get_pids: () => []};
             }
             const opened = icon.openMenu();
             await sleep(1000);
@@ -2339,6 +2346,14 @@ export default class DocksterTest extends Extension {
             await pipChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'radial') {
             await radialChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'solid') {
+            await solidChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'grouping') {
+            await groupingChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'media') {
+            await mediaChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'flyout') {
+            await flyOutChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'top') {
             await topChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'taskbar') {

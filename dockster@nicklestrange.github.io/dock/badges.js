@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The badges on an app's icon (shared/badges.js): its notifications, and a loudspeaker that mutes it with a click.
+// The badges on an app's icon (shared/badges.js): its notifications, a loudspeaker that mutes it with a click, and a
+// button that pauses what it plays.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -23,11 +24,11 @@ class Badges extends St.Widget {
             this.add_constraint(new Clutter.BindConstraint({source: picture, coordinate}));
     }
 
-    /** state: {count, sound, name, toggle()}, the last for a click on the loudspeaker; size of the icon, and how large it gets */
+    /** state: {count, sound, media, name, toggles: {sound(), media()}}, the last for clicks on those; size of the icon, and how large it gets */
     setState(state, size, zoom) {
         const places = badgesFor(this._settings, state);
         const look = JSON.stringify([places, this._settings.get_int('badge-size'), size, zoom, scaleFactor()]);
-        this._toggle = state.toggle;
+        this._toggles = state.toggles;
         if (look === this._look)
             return; // one that is being clicked stays
         this._look = look;
@@ -67,10 +68,10 @@ class Badges extends St.Widget {
         if (badge.kind === 'badge')
             return image;
         const button = new St.Button({style_class: 'dockster-sound', child: image, button_mask: ALL_BUTTONS,
-            accessible_name: `${badge.what.silent ? 'Unmute' : 'Mute'} ${name}`});
+            accessible_name: `${badge.does} ${name}`});
         button.connect('clicked', (_b, which) => {
             if (which === Clutter.BUTTON_PRIMARY)
-                this._toggle();
+                this._toggles[badge.kind]();
             else
                 this._icon.emit('clicked', which); // its menu, or a new window
         });

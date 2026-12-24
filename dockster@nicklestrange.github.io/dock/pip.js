@@ -12,7 +12,6 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {MediaPlayers} from './mediaPlayers.js';
 import {PipWindow} from './pipWindow.js';
 import {scaleFactor} from './util.js';
 import {VideoFinder} from './videoFinder.js';
@@ -26,7 +25,6 @@ export class PictureInPicture {
         this._docks = docks;
         this._settings = docks.settings;
         this._pip = null;
-        this.players = new MediaPlayers(() => this._pip?.controls.sync());
         this._settings.connectObject('changed', (_settings, key) => {
             if (key.startsWith('pip-'))
                 this._pip?.controls.sync();
@@ -37,6 +35,11 @@ export class PictureInPicture {
     /** The window it shows, or null. */
     get window() {
         return this._pip ? this._window : null;
+    }
+
+    /** What plays, for all of the dock (docks.js). */
+    get players() {
+        return this._docks.players;
     }
 
     get actor() {
@@ -116,8 +119,8 @@ export class PictureInPicture {
         return own.length ? own : sounds;
     }
 
-    /** It may be louder now, or gone. */
-    syncVolume() {
+    /** What plays may be louder now, paused, or gone. */
+    syncControls() {
         this._pip?.controls.sync();
     }
 
@@ -204,6 +207,5 @@ export class PictureInPicture {
         this.close();
         this._settings.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
-        this.players.stop();
     }
 }

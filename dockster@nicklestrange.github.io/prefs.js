@@ -8,6 +8,7 @@
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {aboutPage} from './prefs/aboutPage.js';
 import {appsPage} from './prefs/appsPage.js';
 import {backupPage} from './prefs/backupPage.js';
 import {dockPage} from './prefs/dockPage.js';
@@ -24,5 +25,6 @@ export default class DocksterPreferences extends ExtensionPreferences {
         window.add(keysPage(settings, window));
         window.add(appsPage(settings, window));
         window.add(backupPage(settings, window));
+        window.add(aboutPage(this.metadata));
     }
 }

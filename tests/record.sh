@@ -27,8 +27,13 @@ case $DOCKSTER_SCENE in startkeys|startmenu|resize|top) for f in /usr/share/appl
     case $f in *Nautilus*|*TextEditor*|*Calculator*|*Calendar*|*clocks*|*Loupe*|*Rhythmbox*|*Settings.desktop|*Characters*|*DiskUtility*|*SystemMonitor*|*Snapshot*|*Papers*|*Logs*|*font-viewer*) ;;
     *) printf '[Desktop Entry]\nType=Application\nName=-\nExec=true\nNoDisplay=true\n' > ~/.local/share/applications/"${f##*/}" ;; esac
 done ;; esac
-[ "$DOCKSTER_SCENE" != pip ] || printf '%s\n' '[Desktop Entry]' Type=Application Name=Videos 'Exec=python3 /tmp/src/tests/testvideo.py sound Videos' \
-    Icon=org.gnome.Totem > ~/.local/share/applications/io.github.dockster.Video.desktop
+case $DOCKSTER_SCENE in
+pip|playpause) printf '%s\n' '[Desktop Entry]' Type=Application Name=Videos 'Exec=python3 /tmp/src/tests/testvideo.py sound Videos' \
+    Icon="$(ls /usr/share/icons/Yaru/48x48@2x/apps/org.gnome.Totem.png 2>/dev/null || echo video-display)" > ~/.local/share/applications/io.github.dockster.Video.desktop ;;
+together) printf '%s\n' '[Desktop Entry]' Type=Application Name='Extension Manager' 'Exec=python3 /tmp/src/tests/testapp.py io.github.dockster.Manager "Extension Manager"' \
+    Icon=org.gnome.Extensions > ~/.local/share/applications/io.github.dockster.Manager.desktop ;;
+appimage) python3 /tmp/src/tests/testappimage.py "$HOME/Downloads/Paint_Box-2.1-x86_64.AppImage" "Paint Box" ;;
+esac
 mkdir /tmp/firefox; echo 'user_pref("browser.startup.homepage_override.mstone", "ignore"); user_pref("datareporting.policy.firstRunURL", ""); user_pref("browser.aboutwelcome.enabled", false); user_pref("termsofuse.bypassNotification", true); user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);' > /tmp/firefox/user.js
 cat > /tmp/bus.conf <<'C'
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
@@ -45,7 +50,7 @@ gsettings set org.gnome.shell enabled-extensions "[$UUIDS]"
 /tmp/src/install.sh
 dbus-update-activation-environment --all
 export WAYLAND_DISPLAY=wayland-0; dbus-update-activation-environment WAYLAND_DISPLAY; unset WAYLAND_DISPLAY
-case $DOCKSTER_SCENE in mute|volume|wheel|alarm|stopwatch|pip) . /tmp/src/tests/sound.sh ;; esac
+case $DOCKSTER_SCENE in mute|volume|wheel|alarm|stopwatch|pip|playpause) . /tmp/src/tests/sound.sh ;; esac
 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 > /tmp/out/shell.log 2>&1 & S=\$!
 for _ in \$(seq 240); do [ -e /tmp/out/done ] && break; sleep 0.5; done
 kill \$S

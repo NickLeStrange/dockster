@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The small icons over an app's icon: how many notifications wait, and a loudspeaker for one that plays sound. How they
-// look and where they go; the dock (dock/badges.js) and the settings window (prefs/badges.js) both use this.
+// The small icons over an app's icon: how many notifications wait, a loudspeaker for one that plays sound, and a
+// button to pause or play its music or video. How they look and where they go; the dock
+// (dock/badges.js) and the settings window (prefs/badges.js) both use this.
 
 import Cairo from 'cairo';
 
@@ -77,7 +78,22 @@ function drawSpeaker(cr, [x, y, w, h], ink, behind, silent) {
     cr.restore();
 }
 
-/** what: a text, which may be empty, or {silent} for a loudspeaker */
+/** Two bars: it plays, and a click pauses it; or a triangle. */
+function drawMedia(cr, [x, y, w, h], ink, paused) {
+    const s = Math.min(w, h);
+    cr.save();
+    cr.translate(x + (w - s) / 2, y + (h - s) / 2);
+    cr.scale(s, s);
+    cr.setSourceRGB(...ink.map(c => c / 255));
+    if (paused)
+        corners([[0.16, 0.02], [1, 0.5], [0.16, 0.98]])(cr, 1, 1);
+    else
+        [0.12, 0.58].forEach(left => cr.rectangle(left, 0.06, 0.3, 0.88));
+    cr.fill();
+    cr.restore();
+}
+
+/** what: a text, which may be empty, {silent} for a loudspeaker, or {paused} for a play or pause button */
 export function drawBadge(cr, w, h, {shape, colour, what}) {
     const {path, room: [rx, ry, rw, rh]} = SHAPES[shape];
     const ink = isLight(colour) ? DARK : LIGHT;
@@ -94,22 +110,26 @@ export function drawBadge(cr, w, h, {shape, colour, what}) {
     cr.setLineJoin(Cairo.LineJoin.ROUND);
     cr.stroke();
     const room = [rx * w, ry * h, rw * w, rh * h];
-    if (typeof what !== 'string')
+    if (what.paused !== undefined)
+        drawMedia(cr, room, ink, what.paused);
+    else if (typeof what !== 'string')
         drawSpeaker(cr, room, ink, colour, what.silent);
     else if (what)
         write(cr, what, ...room, ink, {like: what.length > 1 ? what : '8'});
     cr.restore();
 }
 
-/** What the settings say, for {count, sound: 'on', 'silent' or null}: the badges by where they go,
+/** What the settings say, for {count, sound: 'on', 'silent' or null, media: 'playing', 'paused' or null}: the badges by where they go,
  * [[place, [{kind, shape, colour, what}]]]. In the same place the notifications come first. */
-export function badgesFor(settings, {count, sound}) {
+export function badgesFor(settings, {count, sound, media}) {
     const badges = [];
     if (count > 0) {
         badges.push({kind: 'badge', what: settings.get_string('badge-content') === 'number' ? countText(count) : ''});
     }
     if (sound)
-        badges.push({kind: 'sound', what: {silent: sound === 'silent'}});
+        badges.push({kind: 'sound', what: {silent: sound === 'silent'}, does: sound === 'silent' ? 'Unmute' : 'Mute'});
+    if (media)
+        badges.push({kind: 'media', what: {paused: media === 'paused'}, does: media === 'paused' ? 'Play' : 'Pause'});
     const places = new Map();
     for (const badge of badges) {
         const read = name => settings.get_string(`${badge.kind}-${name}`);

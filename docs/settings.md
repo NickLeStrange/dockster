@@ -5,8 +5,8 @@ A list to look things up in. If you're new to Dockster, start with [How to use D
 **To open the settings:** right-click an empty part of the dock and choose **Dockster Settings…**. The gear beside Dockster in
 Extension Manager opens them too. Changes show straight away.
 
-The settings have six pages: [Dock](#the-dock-page), [Look](#the-look-page), [Widgets](#the-widgets-page),
-[Keys](#the-keys-page), [Apps](#the-apps-page) and [Backup](#the-backup-page). In the lists below, the choice in **bold** is the one you start with. In brackets is how low and how
+The settings have seven pages: [Dock](#the-dock-page), [Look](#the-look-page), [Widgets](#the-widgets-page),
+[Keys](#the-keys-page), [Apps](#the-apps-page), [Backup](#the-backup-page) and [About](#the-about-page). In the lists below, the choice in **bold** is the one you start with. In brackets is how low and how
 high you can go.
 
 ## The Dock page
@@ -43,7 +43,7 @@ A bar along the whole edge of the screen instead of a dock. [How to set one up](
 | Apps on the taskbar | **On the left**, In the middle | Where your apps are |
 | Start menu on the taskbar | **At the far left**, In the middle | Where the start menu and Show Apps are |
 | Light up open apps | **On**, off | On: apps that are open stand on a lighter tile |
-| Where your widgets go | **Right**, Left, Middle, In the fly-out | A choice for each widget on your dock. The [fly-out](guide.md#widgets-behind-the-arrow) keeps them behind a small arrow |
+| Where your widgets go | **Right**, Left, Middle, In the fly-out | A choice for each widget on your dock. The [fly-out](guide.md#widgets-behind-the-arrow) keeps them behind a small arrow. Dragging a widget there changes this too |
 | Arrangement | **Usual Places** | A button that puts everything back where a taskbar usually has it |
 
 While the dock is a taskbar, *Float above the edge* and *Stretch when a window is maximised* do nothing, so you can't change them.
@@ -61,7 +61,10 @@ A second dock, in a circle in the middle of the screen, that comes when you pres
 | Animation time | **0.50** seconds (0.05–2) | How long it takes to open and to close |
 | Icons in the circle | **10** (4–16) | How many you see at once. The rest are one page further |
 | Icon size in the circle | **64** (32–128) | How big its icons are, in pixels. They're made smaller if the circle wouldn't fit on your screen |
-| Use only the radial dock | **Off**, on | On: the normal dock stays out of sight. Push the pointer against its edge of the screen to see it for a moment |
+| Start menu in the circle | **On**, off | The start menu, among your widgets. It's there even if it isn't on your dock |
+| Show Apps in the circle | **On**, off | The button for all your apps, likewise |
+| Blur my Shell in the circle | **On**, off | If you have the *Blur my Shell* extension, the circle gets the look you chose for docks there. [More about it](guide.md#a-frosted-or-liquid-glass-look) |
+| The normal dock | **Stays as it is**, Out of sight, Never visible | What your dock or taskbar does while you have the radial dock. *Out of sight*: push the pointer against its edge of the screen to see it for a moment. *Never visible*: it doesn't come out at all, except with its own hotkeys |
 
 ### Picture in picture
 A video in a small picture that stays on top of everything. [How to use it](guide.md#picture-in-picture)
@@ -213,6 +216,7 @@ Colours, corners, dividers, and icons that grow.
 | Blur my Shell | **On**, off | Works with the separate *Blur my Shell* extension, if you have it, for a [frosted-glass look](guide.md#colours-and-gradients). With the dock on a side and against the edge, it can only round all four corners |
 | Rounded corners | **50%** (0–100%) | 0% is square, and at 100% the ends of the dock are half circles. Where the dock touches the edge of the screen, its corners stay square |
 | Separators | **On**, off | The dividers between your pinned apps, other open apps and folders |
+| Separator before other open apps | **On**, off | The divider between your pinned apps and the apps that are only there because they're open. Off: they stand next to each other |
 | Separator style | **Thin line**, Faded line, Double line, Short bar, Dots | What they look like |
 | Zoom icons | **On**, off | Icons grow under the pointer and their neighbours make room |
 | Zoom size | **160%** (110–250%) | How big the icon right under the pointer gets |
@@ -220,6 +224,20 @@ Colours, corners, dividers, and icons that grow.
 These appear when you choose a gradient:
 
 ![The settings for a gradient](images/settings-gradient-appearance.png)
+
+### Background near windows
+The background can turn solid when a window fills the screen or comes near the dock. [How it works](guide.md#a-background-that-turns-solid)
+
+![The Background near windows section](images/settings-background-near-windows.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Turn solid when | **Never**, A window is maximised, A window comes near | When the background changes. It works in every *Auto-hide* choice, also when the dock never hides |
+| Distance that counts as near | **10** pixels (0–300) | How close a window has to come. 0: only when it touches the dock |
+| What it turns into | **The dock's own colours**, The default colour, Another colour | *The dock's own colours*: the same colour or gradient you have now, only less see-through. *The default colour*: dark grey |
+| Solid colour | **Dark grey**, any colour | Used when *What it turns into* is *Another colour* |
+| How solid | **100%** (0–100%) | 100% hides everything behind the dock. Lower lets some of it through |
+| Time to change | **0.30** seconds (0–2) | How long the fade takes. 0: at once |
 
 ### Running indicator
 The [marks](guide.md#marks-under-the-icons) that show which apps are open.
@@ -248,7 +266,7 @@ The small mark on an app's icon when it has [notifications for you](guide.md#not
 | Shape | **Round**, Rounded square, Square, Diamond, Triangle, Hexagon, Star | What it looks like |
 | Badge colour | **Red**, any colour | The number turns dark or light by itself, so that you can read it |
 | List them when you point at the app | **On**, off | Shows an app's [notifications](guide.md#on-each-app) when you rest the pointer on it, to open or clear them |
-| Badge size | **38%** (25–60%) | How big badges are next to the icon. This also counts for the speaker |
+| Badge size | **38%** (25–60%) | How big badges are next to the icon. This also counts for the speaker and the play button |
 
 ### App sound
 See [which app is making sound](guide.md#sound-from-your-apps), and turn it down or off.
@@ -264,6 +282,18 @@ See [which app is making sound](guide.md#sound-from-your-apps), and turn it down
 | Volume slider | **On**, off | Rest the pointer on an app that's playing sound to [turn it up or down](guide.md#turning-one-app-up-or-down) |
 | Allow louder than 100% | **On**, off | On: the slider goes up to 150%, and is orange past 100% |
 
+### Play and pause
+[Pause music or a video](guide.md#pausing-music-or-a-video) from the dock.
+
+![The Play and pause section](images/settings-play-and-pause.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show a play button on apps with music or video | **On**, off | Click it to pause, and again to go on. The app's window previews have the button either way |
+| Play button's place on the icon | **Bottom left**, Top left, Top right, Bottom right, Centre | In the same place as another badge, they sit side by side |
+| Play button's shape | **Round**, Rounded square, Square, Diamond, Triangle, Hexagon, Star | What's behind the play or pause sign |
+| Play button's colour | **Blue**, any colour | The colour behind the sign |
+
 ### Minimise effect
 How [windows go into the dock](guide.md#window-animations) and come back out.
 
@@ -277,6 +307,12 @@ How [windows go into the dock](guide.md#window-animations) and come back out.
 
 ## The Widgets page
 All [widgets](guide.md#widgets) are off until you switch them on here.
+
+### Widget fly-out
+![The Widget fly-out section, opened](images/settings-widget-fly-out.png)
+
+**Widgets in the fly-out** has a switch for each widget on your dock or taskbar. On: it waits [behind a small
+arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-out or out of it, its switch here changes too.
 
 ### Start menu
 ![The Start menu section](images/settings-start-menu.png)
@@ -466,6 +502,17 @@ What you've changed for single apps. You can do all of it by right-clicking an a
 |---|---|---|
 | Add start options… | **none**, any app | Extra words for an app each time the dock opens it. [What they're for](guide.md#start-options) |
 
+### Windows that belong together
+Windows that count as another app, but should share an app's icon. [How it works](guide.md#windows-that-dont-stay-with-their-app)
+
+![The Windows that belong together section](images/settings-windows-that-belong-together.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Group what an app opens… | **none**, any app | Windows that open while you're using that app go under its icon. The app is listed here, with a button to stop it |
+
+Below it are the windows Dockster remembers, and which app each goes under. The button beside one gives it its own icon again.
+
 ### Terminal
 ![The Terminal section](images/settings-terminal.png)
 
@@ -512,3 +559,8 @@ What a [backup](guide.md#backups) is, and how to bring one back.
 - **Export…** saves a backup wherever you like, to take with you.
 - **Import…** brings back a backup from a file.
 - If you change the backup password, older backups keep the one they were made with.
+
+## The About page
+Which version of Dockster you have, which versions of GNOME it works with, who made it, its licence, and a link to its page on GitHub.
+
+![The About page](images/settings-page-about.png)

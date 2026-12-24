@@ -8,6 +8,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 |---|---|
 | `extension.js`, `prefs.js` | Turn the dock on and off, with the API for other extensions; open the settings window |
 | **`dock/`** | |
+| `solid.js` | The background that turns solid near windows |
 | `docks.js`, `displays.js` | A dock for each display, and what they share; which displays there are |
 | `places.js`, `windows.js` | The “Show On” menu; centring windows and sending them to workspaces |
 | `dock.js` | Puts the contents together and passes on what the settings say |
@@ -18,14 +19,16 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `appIcon.js`, `showApps.js`, `appGroups.js`, `folders.js` | Apps; Show Apps and the power menu; app folders; pinned folders |
 | `apps.js`, `buttons.js`, `iconImage.js`, `iconColour.js` | What a click on an app does; mouse buttons; an icon's picture at two sizes, and its colour |
 | `stackPicture.js`, `windowIcons.js` | An app with several windows as a stack; an icon for each window, always or while the stack is spread out |
+| `windowGroups.js` | Windows of other apps under one app's icon |
 | `resizeGrips.js` | Dragging the start menu larger |
-| `stack.js`, `flyOut.js` | What fans out above a folder of either kind; the taskbar's arrow and the widgets behind it |
+| `stack.js`, `flyOut.js` | What fans out above a folder of either kind; the arrow of a dock or taskbar and the widgets behind it |
 | `radialDock.js`, `radial.js`, `radialHost.js` | The radial dock: when it comes; the circle and its pages; what its icons take for their dock |
 | `pip.js`, `pipWindow.js`, `pipControls.js`, `pipPicture.js` | Picture in picture: when it opens and what it remembers; the picture; its buttons; its icon |
 | `videoFinder.js`, `mediaPlayers.js` | Where the video is in a window; playing, pausing and skipping (MPRIS) |
 | `popupPlaces.js` | Where notifications, GNOME's volume bar and apps' own messages appear |
 | `iconDrops.js`, `dragPreview.js`, `pinned.js` | Dragging icons; showing where they will go; what is pinned, as lists |
 | `fileDrops.js`, `files.js`, `launcher.js` | Files dragged from other apps; reading folders without holding up the desktop; opening files |
+| `appImages.js` | Launchers for AppImages dropped on the dock, with what is in the file |
 | `menu.js`, `dockMenu.js`, `browserTabs.js`, `uninstall.js` | An app's menu; the dock's own; a browser's tabs; uninstalling apps |
 | `indicators.js`, `progress.js`, `progressBar.js` | The marks of running apps; what apps are busy with; the bar that shows it |
 | `previews.js`, `zoom.js`, `separator.js` | Window previews and names; icons growing; the dividers |
@@ -49,14 +52,16 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
 | `stackLooks.js`, `widgetNames.js` | The looks of a stack of windows; what each widget is called |
+| `windowGroups.js`, `appImage.js` | Which windows go with which app; how an AppImage is made up |
 | `radial.js`, `motion.js` | Pages, places and animations of the radial dock; which part of a picture moves |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
 | `layout.js`, `categories.js`, `noteColours.js` | Order and places of what is on the dock; kinds of apps; colours of notes |
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
 | `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
 | **`prefs/`** | |
-| `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js` | The six pages |
-| `taskbar.js`, `popups.js`, `stacks.js`, `badges.js` | The sections for the taskbar, for where messages appear, for stacks of windows, and for badges and sound |
+| `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js`, `aboutPage.js` | The seven pages |
+| `taskbar.js`, `popups.js`, `stacks.js`, `badges.js` | The sections for the taskbar, for where messages appear, for stacks of windows, and for badges, sound and media |
+| `solid.js`, `flyOut.js`, `windowGroups.js`, `blur.js` | The sections for the solid background, the widget fly-out and windows that belong together; what the switches for Blur my Shell say |
 | `radial.js`, `pip.js`, `hidden.js` | The sections for the radial dock and picture in picture; the lists of what is hidden, and where |
 | `rows.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; colours and gradients; choosing an app; the names of all choices |
 | **`tools/`** | |
@@ -97,7 +102,7 @@ to 1). Then add it to the choices in the schema, to `RADIAL_ANIMATIONS` in `pref
 const dock = Main.extensionManager.lookup('dockster@nicklestrange.github.io')?.stateObj?.api;
 dock?.addMenuProvider({
     id: 'my-extension',
-    order: 70, // built in: windows 10, tabs 15, launch 20, picture in picture 39, on-top 40, pin/properties/uninstall 50-60, quit 90
+    order: 70, // built in: windows 10, minimise 12, tabs 15, launch 20, picture in picture 39, on-top 40, pin/properties/uninstall 50-60, quit 90
     build(ctx) { // app, windows, icon, dock, menu, addAction(label, callback, options), addItem(item), close()
         if (ctx.windows.length)
             ctx.addAction('Do something', () => doSomething(ctx.app));

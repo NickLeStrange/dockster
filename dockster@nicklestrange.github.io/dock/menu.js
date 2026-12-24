@@ -13,7 +13,6 @@ import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
-import St from 'gi://St';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -21,6 +20,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {setBrowserTabs} from '../shared/accessibility.js';
 import {chosenFor, choose, ICONS, OPTIONS} from '../shared/perApp.js';
+import {group, OPENERS, setOpener, ungroup} from '../shared/windowGroups.js';
 import {openNewWindow} from './apps.js';
 import {isBrowser} from './browserTabs.js';
 import {chooseImage} from './chooseImage.js';
@@ -31,6 +31,7 @@ import {addPlaces, addRemoval, workspaceCount} from './places.js';
 import {DockPopup} from './popup.js';
 import {END, KILL, processesOf, sharedWith, stopApp} from './processes.js';
 import * as Uninstall from './uninstall.js';
+import {whoIsApp} from './windowGroups.js';
 import {centre, sendTo} from './windows.js';
 
 export class AppMenu extends DockPopup {
@@ -106,6 +107,56 @@ function windowsProvider(ctx) {
     }
 }
 
+/** All of its windows away at once, or back. */
+function minimizeProvider(ctx) {
+    const {windows} = ctx, there = windows.filter(window => !window.minimized && window.can_minimize());
+    if (there.length) {
+        ctx.addAction(windows.length > 1 ? 'Minimise All Windows' : 'Minimise', () => there.forEach(window => window.minimize()));
+    } else if (windows.length && windows.every(window => window.minimized)) {
+        ctx.addAction(windows.length > 1 ? 'Bring Back All Windows' : 'Bring Back', () => {
+            [...windows].reverse().forEach(window => window.unminimize()); // the one used last ends up on top
+            Main.activateWindow(windows[0]);
+        });
+    }
+}
+
+/** Which windows go under this icon (windowGroups.js). */
+function groupProvider(ctx) {
+    const {app, dock, windows} = ctx, {settings, docks: {windowGroups: groups}} = dock, id = app.get_id();
+    if (dock.isDesktop || settings.get_boolean('locked'))
+        return;
+    const list = new PopupMenu.PopupSubMenuMenuItem('Group Windows');
+    const add = (label, callback) => {
+        const item = list.menu.addAction(label, () => {
+            ctx.close();
+            callback();
+        });
+        item.setOrnament(PopupMenu.Ornament.NONE); // (room for a tick, on all of them)
+        return item;
+    };
+    if (!app.is_window_backed()) {
+        const on = settings.get_strv(OPENERS).includes(id);
+        const item = add('Windows This App Opens', () => setOpener(settings, id, !on));
+        if (on)
+            item.setOrnament(PopupMenu.Ornament.CHECK);
+        for (const member of groups.membersOf(app))
+            add(`Ungroup ${member.get_name()}`, () => ungroup(settings, whoIsApp(member)));
+    }
+    // An open app that isn't pinned can go under another.
+    if (windows.length && !AppFavorites.getAppFavorites().isFavorite(id)) {
+        const others = Shell.AppSystem.get_default().get_running().filter(other => other !== app && !other.is_window_backed() && !groups.hostOf(other) &&
+            other.get_windows().some(window => !window.skip_taskbar));
+        if (others.length)
+            list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Put under the icon of'));
+        for (const other of others.sort((a, b) => a.get_name().localeCompare(b.get_name())))
+            add(other.get_name(), () => group(settings, whoIsApp(app), other.get_id()));
+    }
+    if (list.menu.numMenuItems)
+        ctx.addItem(list);
+    else
+        list.destroy();
+}
+
 // ---- A browser's tabs ----
 
 /** Its tabs, once they are known; or, with that turned off, how to turn it on. */
@@ -158,8 +209,7 @@ function fillTabs(list, known, close) {
         }
     });
     list.menu.actor.add_style_class_name('dockster-tabs');
-    list.menu.open(false);
-    list.menu.actor.vscrollbar_policy = St.PolicyType.AUTOMATIC; // GNOME only scrolls in menus with a height of their own
+    list.menu._needsScrollbar = () => true; // GNOME only scrolls in menus with a height of their own
 }
 
 function offerTabs(app, settings) {
@@ -455,6 +505,7 @@ function confirmUninstall(app, args, info) {
     confirm({
         title: `Uninstall ${name}?`,
         description: info.kind === 'flatpak' ? `${name} will be removed. Your files and its settings are kept.`
+            : info.kind === 'appimage' ? `${name} will be gone from the dock and your apps. The AppImage file stays where it is.`
             : `${name} (package “${info.package}”) will be removed from the system. The change takes effect after you restart.`,
         label: `Uninstall ${name}`,
         action: () => uninstall(app, args),
@@ -483,8 +534,8 @@ function quitProvider(ctx) {
     if (!ctx.windows.length)
         return;
     const {length} = ctx.dock.windowsFor(ctx.app);
-    ctx.addAction(length > 1 ? `Quit ${length} Windows` : 'Quit',
-        () => ctx.app.request_quit());
+    const apps = [ctx.app, ...ctx.dock.docks.windowGroups.membersOf(ctx.app)].filter(app => app.get_windows().length);
+    ctx.addAction(length > 1 ? `Quit ${length} Windows` : 'Quit', () => apps.forEach(app => app.request_quit()));
 }
 
 /** Asks, then stops the app whether it wants to or not. signal: as in processes.js */
@@ -518,6 +569,7 @@ function stopProvider(ctx) {
 
 export const BUILTIN_PROVIDERS = [
     {id: 'windows', order: 10, build: windowsProvider},
+    {id: 'minimize', order: 12, build: minimizeProvider},
     {id: 'tabs', order: 15, build: tabsProvider},
     {id: 'launch', order: 20, build: launchProvider},
     {id: 'ways', order: 22, group: 'launch', build: waysProvider},
@@ -528,6 +580,7 @@ export const BUILTIN_PROVIDERS = [
     {id: 'pin', order: 50, group: 'app', build: pinProvider},
     {id: 'places', order: 52, group: 'app', build: placesProvider},
     {id: 'hide', order: 53, group: 'app', build: hideProvider},
+    {id: 'group', order: 51, group: 'app', build: groupProvider},
     {id: 'icon', order: 54, group: 'app', build: iconProvider},
     {id: 'properties', order: 55, group: 'app', build: propertiesProvider},
     {id: 'uninstall', order: 60, group: 'app', build: uninstallProvider},

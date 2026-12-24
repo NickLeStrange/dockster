@@ -26,6 +26,11 @@ const AREA_NAMES = {left: ['Left', 'Top'], centre: ['Middle', 'Middle'], right: 
 /** Which area of the taskbar it is in. Apps stay together, but for those dragged elsewhere. */
 function addAreas(menu, {docks, monitorIndex, settings}, key) {
     const dock = docks.on(monitorIndex);
+    if (dock && !dock.isTaskbar && canFlyOut(key) && !settings.get_boolean('locked')) {
+        const inside = dock.areaOf(key) === IN_FLY_OUT;
+        menu.addAction(inside ? 'Take Out of the Fly-Out' : 'Keep in the Fly-Out', () => dock.setArea(key, inside ? AREAS[1] : IN_FLY_OUT));
+        return;
+    }
     if (!dock?.isTaskbar || settings.get_boolean('locked') || isPinnedKey(key))
         return;
     const list = new PopupMenu.PopupSubMenuMenuItem('Place on the Taskbar');

@@ -4,30 +4,18 @@
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {badgesGroup, soundGroup} from './badges.js';
+import {badgesGroup, mediaGroup, soundGroup} from './badges.js';
+import {blurSubtitle} from './blur.js';
 import {FILLS, INDICATOR_COLOURS, INDICATORS, MINIMIZE_EFFECTS, SEPARATORS, SIDES} from './choices.js';
 import {colourRow, dockSample, gradientRow, presetsRow} from './colours.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
+import {solidGroup} from './solid.js';
 
 const AROUND = ['outline', 'highlight', 'glow']; // these marks have no side
 const WITH_ANGLE = ['linear', 'reflected', 'sweep', 'bands'];
 const COLOUR_KEYS = ['dock-colour', 'dock-fill', 'gradient-colours', 'gradient-angle'];
-
-/** Whether Blur my Shell is there and on, said under its switch. */
-function blurSubtitle() {
-    const help = 'Blur my Shell is a separate extension that gives things a frosted-glass look.';
-    const id = 'blur-my-shell@aunetx';
-    const installed = [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()].some(dir =>
-        GLib.file_test(GLib.build_filenamev([dir, 'gnome-shell', 'extensions', id]), GLib.FileTest.IS_DIR));
-    if (!installed)
-        return `${help} You don’t have it installed, so this does nothing for now.`;
-    const on = new Gio.Settings({schema_id: 'org.gnome.shell'}).get_strv('enabled-extensions').includes(id);
-    return on ? `${help} On: it blurs what’s behind the dock. Transparency then only counts if you’ve picked a dock colour, which goes over the blur.`
-        : `${help} You have it, but it’s turned off, so this does nothing for now.`;
-}
 
 function appearanceGroup(settings) {
     const group = new Adw.PreferencesGroup({title: 'Appearance', description: 'How the dock looks.'});
@@ -62,15 +50,20 @@ function appearanceGroup(settings) {
         'How see-through the dock is. 0% is solid; at 100% only the icons are left.', {lower: 0, upper: 100, step: 5});
     settings.bind('transparent', level, 'sensitive', Gio.SettingsBindFlags.GET);
     group.add(level);
-    group.add(switchRow(settings, 'blur-my-shell', 'Blur my Shell', blurSubtitle()));
+    group.add(switchRow(settings, 'blur-my-shell', 'Blur my Shell', blurSubtitle('the dock')));
     group.add(sliderRow(settings, 'corner-roundness', 'Rounded corners',
         'How round the dock’s corners are. 0% is square; at 100% the ends are half circles.',
         {lower: 0, upper: 100, step: 5, marks: [50]}));
     group.add(switchRow(settings, 'separators', 'Separators',
         'Small dividers on the dock that keep your pinned apps, other open apps and folders apart.'));
-    const style = comboRow(settings, 'separator-style', 'Separator style', 'What those dividers look like.', SEPARATORS);
-    settings.bind('separators', style, 'sensitive', Gio.SettingsBindFlags.GET);
-    group.add(style);
+    for (const row of [
+        switchRow(settings, 'separator-running', 'Separator before other open apps',
+            'The divider between your pinned apps and the apps that are only there because they’re open. Off: they stand next to each other.'),
+        comboRow(settings, 'separator-style', 'Separator style', 'What those dividers look like.', SEPARATORS),
+    ]) {
+        settings.bind('separators', row, 'sensitive', Gio.SettingsBindFlags.GET);
+        group.add(row);
+    }
     group.add(switchRow(settings, 'icon-zoom', 'Zoom icons', 'Icons get bigger as you move the mouse pointer over them, like under a magnifying glass.'));
     const zoom = sliderRow(settings, 'icon-zoom-size', 'Zoom size',
         'How big an icon gets when you point at it. 200% is twice its normal size.', {lower: 110, upper: 250, step: 10});
@@ -148,9 +141,11 @@ function effectsGroup(settings) {
 export function lookPage(settings) {
     const page = new Adw.PreferencesPage({title: 'Look', icon_name: 'applications-graphics-symbolic'});
     page.add(appearanceGroup(settings));
+    page.add(solidGroup(settings));
     page.add(indicatorGroup(settings));
     page.add(badgesGroup(settings));
     page.add(soundGroup(settings));
+    page.add(mediaGroup(settings));
     page.add(effectsGroup(settings));
     return page;
 }

@@ -91,7 +91,7 @@ class AppGroupIcon extends DockItem {
         const states = this.apps.map(app => this.dock.progressOf(app));
         const working = this.apps[states.findIndex(s => typeof s === 'number')] ?? this.apps[states.indexOf('busy')] ?? this.apps[0];
         this._frame.showProgress(combine(states), this.dock.markColours(working));
-        this._frame.showBadges(this.apps, this.group.name);
+        this._frame.showBadges(this.dock.docks.windowGroups.withMembers(this.apps), this.group.name);
         for (const item of this._stack?.items ?? [])
             item.sync();
     }
@@ -193,7 +193,7 @@ class AppGroupItem extends St.Button {
     sync() {
         this._frame.show(this.windows.map(window => ({app: this.app, window})));
         this._frame.showProgress(this.dock.progressOf(this.app), this.dock.markColours(this.app));
-        this._frame.showBadges([this.app], this.app.get_name());
+        this._frame.showBadges(this.dock.docks.windowGroups.withMembers([this.app]), this.app.get_name());
     }
 
     getDragActor() {

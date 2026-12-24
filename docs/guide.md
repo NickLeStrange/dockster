@@ -15,6 +15,7 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Reach my files from the dock | [Folders on the dock](#folders-on-the-dock) |
 | Get the dock out of the way | [Hiding the dock](#hiding-the-dock) |
 | Move the dock to another edge | [Choosing an edge](#choosing-an-edge-of-the-screen) |
+| Make the dock solid when a window is near | [A background that turns solid](#a-background-that-turns-solid) |
 | Have a dock in the middle of the screen | [The radial dock](#the-radial-dock) |
 | Keep watching a video while I do something else | [Picture in picture](#picture-in-picture) |
 | Have a taskbar instead of a dock | [Turning the dock into a taskbar](#turning-the-dock-into-a-taskbar) |
@@ -26,6 +27,10 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Set an alarm, or time something | [Alarms](#alarms) · [Stopwatch](#stopwatch) |
 | Take a screenshot and draw on it | [Screenshots](#screenshots) |
 | Mute one app, or turn it down | [Sound from your apps](#sound-from-your-apps) |
+| Pause music or a video | [Pausing music or a video](#pausing-music-or-a-video) |
+| Put stray windows under the right icon | [Windows that don't stay with their app](#windows-that-dont-stay-with-their-app) |
+| Put an AppImage on the dock | [AppImages](#appimages) |
+| Have fewer widgets in sight | [Widgets behind the arrow](#widgets-behind-the-arrow) |
 | Use the dock without the mouse | [Using the keyboard](#using-the-keyboard) |
 | Give an app another icon, or hide it | [Changing an app's icon](#changing-an-apps-icon) · [Hiding icons](#hiding-icons) |
 | Close an app that hangs | [When an app won't quit](#when-an-app-wont-quit) |
@@ -67,6 +72,7 @@ go there, or its × to close it.
 | Rest the pointer on an icon | You see its windows, or its name |
 | Stay on an app with several windows | It opens up into [an icon for each window](#stacks-of-windows) |
 | Click the speaker on an app | The app is muted, or you hear it again |
+| Click the play or pause sign on an app | Its music or video pauses, or goes on |
 | Right-click an app | Its menu opens |
 | Right-click an empty part of the dock | The dock's own menu opens |
 | Right-click **Show Apps** | You can lock, log out, suspend, restart or shut down |
@@ -77,6 +83,8 @@ Right-click an app to see its open windows, whatever the app itself offers, and 
 | Choose | To |
 |---|---|
 | **Pin to Dock** | Keep it on the dock when it's closed. **Unpin from Dock** undoes it |
+| **Minimise All Windows** | Put all its windows away at once. When they're all away, it says **Bring Back All Windows**. With one window it says **Minimise** and **Bring Back** |
+| **Group Windows** | [Put stray windows under one icon](#windows-that-dont-stay-with-their-app) |
 | **More Ways to Open** | Open it [in a terminal, as administrator, or with options](#other-ways-to-open-an-app) |
 | **Hide Icon** | [Take its icon off the dock](#hiding-icons) without unpinning or closing it |
 | **Change Icon…** | [Give it a picture of your own](#changing-an-apps-icon) |
@@ -86,11 +94,11 @@ Right-click an app to see its open windows, whatever the app itself offers, and 
 | **Move to Workspace** | Send its windows to another [workspace](#words-explained) |
 | **Show On** | Choose which screens and workspaces it has an icon on |
 | **Open Tabs** | Go to one of your [browser's tabs](#browser-tabs) |
-| **Uninstall…** | Remove the app from your computer. It asks first |
+| **Uninstall…** | Remove the app from your computer. It asks first. For an [AppImage](#appimages), only its place on the dock and in your apps goes |
 | **Quit** | Close all its windows |
 | **If It Won't Quit** | [Stop an app that hangs](#when-an-app-wont-quit) |
 
-You won't see **Uninstall…** for every app. It's there for Flatpak apps and, on some kinds of Fedora, for packages you added.
+You won't see **Uninstall…** for every app. It's there for Flatpak apps, AppImages you put on the dock and, on some kinds of Fedora, for packages you added.
 Remove other apps where you got them, such as your software centre.
 
 ### The dock's own menu
@@ -199,6 +207,31 @@ In the same place you can:
 - **Make it quicker or slower:** drag *Time before it spreads out*.
 
 If the dock has no room for so many icons, the stack stays closed. The pictures still show all your windows.
+
+### Windows that don't stay with their app
+Some apps open a window that gets an icon of its own. Extension Manager is one: open an extension's settings from it, and they appear
+as a separate app. You can put such windows under one icon, and Dockster remembers it.
+
+![Opening an extension's settings from another app: they get their own icon, are put under the app's icon from the menu, and go there by themselves the next time](images/together.gif)
+
+**To do it for everything an app opens:**
+1. Right-click the app on the dock. That's the one you want everything under.
+2. Choose **Group Windows** → **Windows This App Opens**. A tick appears.
+
+From now on, a new window that appears while you're using that app goes under its icon.
+
+**To do it for one window that's open now:** right-click *its* icon, choose **Group Windows**, and under *Put under the icon of*, pick
+the app it belongs to.
+
+**To undo it:** right-click the app that has the windows, then choose **Group Windows** → **Ungroup**. Or open the settings' **Apps**
+page, and look under **Windows that belong together**. Everything Dockster remembers is listed there.
+
+![The settings for windows that belong together](images/settings-windows-that-belong-together.png)
+
+**Good to know**
+- Apps you've **pinned** always keep their own icon. So do apps you open yourself from the dock, the start menu or Show Apps.
+- When the main app is closed and not pinned, its stray windows have their own icon until it's open again.
+- Dockster goes by which app you were using when the window appeared. Did the wrong thing end up under an icon? Ungroup it.
 
 ## Folders on the dock
 You can also put ordinary folders on the dock, such as Documents or Downloads, and reach your files without opening the
@@ -317,22 +350,36 @@ it sits right against it.
 The *radial dock* is a second dock, in a circle. You don't see it until you ask for it. Then it opens in the middle of the screen, on
 top of whatever you're doing.
 
-![Opening the radial dock with Super + R, going round it, turning to open apps and widgets, closing it with Escape, and opening the calculator from it](images/radial.gif)
+![Opening the radial dock with Super + R and going round it with the mouse, then with the arrow keys, over to the next page, and typing a letter to find the calculator](images/radial.gif)
 
 1. Press **Super + R**. The circle opens.
 2. Click what you want. It opens, and the circle goes away.
 
 It starts with your **pinned** apps. The arrows on its left and right take you to apps that are **open** but not pinned, and to your
-**widgets**. After the last page comes the first again. The dots in the middle show which page you're on.
+**widgets**, with the start menu and Show Apps. After the last page comes the first again. The dots in the middle show which page you're on.
 
 Everything works as it does on the dock: right-click for an app's menu, notification badges and speakers show, and icons grow under the
 pointer. If you've turned that off with *Zoom icons*, the icon you point at lights up instead.
 
 | To | Do this |
 |---|---|
-| Go to the next page, or back | Click an arrow, turn the mouse wheel, or press **←** and **→** |
-| Choose by keyboard | Press **↓** and **↑** to go round, and **Enter** to open |
+| Go to the next page, or back | Click an arrow, turn the mouse wheel, or press **Page Down** and **Page Up** |
 | Close it | Press **Escape** or **Super + R**, or click beside the circle |
+
+### Without the mouse
+Open the circle with **Super + R**, then leave the mouse alone:
+
+| Press | What happens |
+|---|---|
+| The **arrow keys** | You go to the icon that lies that way. The one you're on gets bigger, and its name is in the middle |
+| **→** when you're at the far right | You go on to the next page. **←** at the far left goes to the page before |
+| **Page Down**, **Page Up** | The next page, or the one before |
+| A **letter** | You jump to the next thing whose name begins with it, on any page. Press it again for the one after |
+| **Tab**, **Shift + Tab** | Round the circle, one by one |
+| **Home**, **End** | The first or the last on this page |
+| **Enter** | It opens |
+| The **Menu** key, or **Shift + F10** | Its menu opens |
+| **Escape** | The circle closes |
 
 ### Press the hotkey, or hold it down
 In the settings, on the **Dock** page under **Radial dock**, *How the hotkey works* has two choices:
@@ -357,8 +404,24 @@ You can also choose how long it takes, how many icons you see at once, and how b
 
 ![The settings for the radial dock](images/settings-radial-dock.png)
 
-**Only want the circle?** Turn on *Use only the radial dock*. The normal dock then stays out of sight. Push the pointer against its
-edge of the screen if you need it for a moment.
+### Only the circle, or both
+*The normal dock*, in the same section, says what your dock or taskbar does:
+
+| Choose | What happens |
+|---|---|
+| **Stays as it is** | You have both. This is how it starts out |
+| **Out of sight** | The dock stays away. Push the pointer against its edge of the screen to see it for a moment. It's also in the Activities overview |
+| **Never visible** | You don't see the dock at all, only the circle |
+
+Even with *Never visible*, **Super + B** brings the dock out, and puts it away again. **Super + ,** (comma) opens these settings.
+
+**Don't need the start menu or Show Apps in there?** Turn off *Start menu in the circle* or *Show Apps in the circle*. They're there or
+not whatever you have on your dock.
+
+### A frosted or liquid glass look
+Do you have the *Blur my Shell* extension? Then the circle joins in, just like the dock. It gets the look you chose for **docks** in Blur my
+Shell. If your version of it has a liquid glass effect, and you use that for docks, the circle has it too. To keep the circle plain,
+turn off *Blur my Shell in the circle*.
 
 ## Picture in picture
 Keep watching a video while you do something else. *Picture in picture* shows it in a small picture that stays on top of
@@ -455,22 +518,28 @@ workspace switcher, the bell, the system tray, the clock and the calendar.
 A taskbar on the left or right side of the screen has its parts from top to bottom.
 
 ### Widgets behind the arrow
-Too many widgets? Keep the ones you don't need all the time in the *fly-out*. They wait behind a small arrow, and fan out above the
-taskbar when you click it, like the apps in an app folder.
+Too many widgets? Keep the ones you don't need all the time in the *fly-out*. They wait behind a small arrow, and fan out when you click
+it, like the apps in an app folder. It works on a dock and on a taskbar.
 
-![Dropping widgets on the arrow, clicking it to fan them out, and opening the clock from there](images/flyout.gif)
+![Dragging one widget onto another on the dock, which makes an arrow; fanning them out; dragging one back, so that the arrow goes away; then the same on a taskbar](images/flyout.gif)
 
-**To put the first one in:** right-click a widget, then choose **Place on the Taskbar** → **In the Fly-Out**. The arrow appears.
+**To make one:** drag a widget onto the middle of another one. *Keep both in a fly-out* appears. Let go, and there's the arrow.
 
 | Do this | What happens |
 |---|---|
 | Click the arrow | The widgets fan out. Click one, and it does what it always does |
 | Drag a widget onto the arrow | It goes in |
-| Drag a widget out of the fly-out, onto the taskbar | It's back on the taskbar, where you drop it |
-| Right-click the arrow, then **Put All Back on the Taskbar** | It's empty, and the arrow goes away |
+| Drag a widget out of the fly-out, onto the dock | It's back on the dock, where you drop it |
+| Take out all but one | The last one goes back by itself, and the arrow goes away |
+| Right-click the arrow, then **Put All Back on the Dock** | They're all back, and the arrow goes away |
 
-The start menu can't go in, and neither can apps; for those there are [app folders](#app-folders). A dock has no fly-out: turn the
-taskbar back into a dock, and the widgets are simply on it.
+**Prefer switches?** Open the settings' **Widgets** page. *Widgets in the fly-out*, at the top, has a switch for each widget. When you
+drag a widget, its switch changes too.
+
+![The switches for the widget fly-out](images/settings-widget-fly-out.png)
+
+The start menu can't go in, and neither can apps; for those there are [app folders](#app-folders). The dock and the taskbar each
+remember their own fly-out.
 
 ## Choosing where messages pop up
 When an email comes in, a message appears for a few seconds: a *notification*. GNOME always shows it at the top, in the middle. With
@@ -552,6 +621,29 @@ Open the settings' **Look** page and find **Appearance**.
 **Want a frosted-glass look?** That takes another extension, called *Blur my Shell*. Once it's installed and on, Dockster
 works with it by itself. How strong the blur is, you set in Blur my Shell.
 
+### A background that turns solid
+A see-through dock looks good on your wallpaper, but it can be hard to read with a window behind it. Let it turn solid when a window is
+near, and see-through again when the window is gone.
+
+![A window coming near a see-through dock, which turns solid; then a maximised window, with the dock in another colour](images/solid.gif)
+
+On the settings' **Look** page, find **Background near windows**, and choose *Turn solid when*:
+
+| Choose | When it turns solid |
+|---|---|
+| **Never** | It always looks the same. This is how it starts out |
+| **A window is maximised** | While a window fills the screen |
+| **A window comes near** | Also when a window comes close to the dock. You choose how close |
+
+![The settings for a background that turns solid](images/settings-background-near-windows.png)
+
+- **Keep your own colours:** *The dock's own colours* uses the colour or gradient you already have, only less see-through.
+- **Or change colour:** choose *The default colour*, which is dark grey, or *Another colour* and pick one.
+- **Not completely solid?** Lower *How solid*.
+- **Faster or slower:** drag *Time to change*.
+
+It works for the dock and the taskbar, whether they hide or not.
+
 ## Marks under the icons
 The marks show which apps are open. There are ten styles, in any colour, on any side of the icon. You find them under
 **Running indicator** on the settings' **Look** page.
@@ -629,6 +721,22 @@ Click the speaker. It gets a red cross through it, and only that app goes quiet.
 You choose where the speaker goes, just like the notification badge. If you choose the same place for both, they sit side by
 side, with the notifications first.
 
+### Pausing music or a video
+An app that plays music or a video has a small **pause** sign on its icon. Click it, and the music stops. It's now a **play** sign: click
+it to go on.
+
+![Pausing a video with the sign on its icon and letting it go on, then the same with the button on its preview](images/playpause.gif)
+
+**The same button is on the small picture** you see when you rest the pointer on the app. That's handy with several windows: each has its
+own.
+
+On the settings' **Look** page, under **Play and pause**, you can move the sign to another corner of the icon, change its shape and
+colour, or turn it off.
+
+![The settings for play and pause](images/settings-play-and-pause.png)
+
+It works with every app your keyboard's play and pause keys work with, such as browsers and nearly all music and video players.
+
 ### Turning one app up or down
 Rest the pointer on an app that's playing sound, and a slider appears above its icon. Drag it to the left for softer, to the
 right for louder. The rest of your computer stays as loud as it was.
@@ -675,6 +783,26 @@ Don't like an app's icon? Use any picture you have.
 
 To go back, right-click it again and choose **Use Its Own Icon**. Your picture shows on the dock, on the desktop and in the start
 menu, but not in GNOME's own Show Apps. Keep the picture where it is: if you delete it, the app gets its own icon back.
+
+### AppImages
+An *AppImage* is an app in a single file, which you download from its maker's website. The file's name ends in *.AppImage*. Usually it
+isn't in your list of apps, so you have to look for the file each time. Not any more:
+
+![Dragging an AppImage from Files onto the dock, where it gets a place and its own icon](images/appimage.gif)
+
+1. Open **Files** and find the AppImage. Put it where it can stay, because it has to keep its place.
+2. Drag it onto the dock. *Pin … to the dock* appears, and the other icons make room.
+3. Let go. It's now on your dock and among your other apps.
+
+**Its icon** comes out of the file. Is there none, or can't it be read? Then you see the picture for an unknown file. Give it another
+one with [**Change Icon…**](#changing-an-apps-icon).
+
+**To get rid of it,** right-click it and choose **Uninstall…**. The AppImage file itself stays where it is.
+
+**Good to know**
+- Only use AppImages from people you trust, as with any app. Dockster allows the file to be started, which your computer otherwise
+  asks of you. It doesn't start it until you click it.
+- Did you move or delete the file? Then the icon no longer opens anything. Uninstall it, and drag the file in from its new place.
 
 ### Hiding icons
 Right-click an app and choose **Hide Icon**. The app stays pinned, and stays open if it was. Only its icon is gone.
@@ -748,7 +876,9 @@ settings' **Look** page.
 ## Browser tabs
 Right-click your browser on the dock and pick the tab you want. It works even when the browser is put away.
 
-![Right-clicking Firefox and choosing a tab](images/tabs.gif)
+![Right-clicking Firefox, unfolding Open Tabs and choosing one](images/tabs.gif)
+
+The tabs are folded away under **Open Tabs**, so that the menu stays short. Click it to see them.
 
 **To turn it on:**
 1. Right-click your browser on the dock.
@@ -1111,7 +1241,7 @@ Is it only the colours? Use *Default colour* on the **Look** page instead.
 
 **An app's messages don't appear where I chose.** Some apps draw their own instead of leaving it to GNOME. [Read more](#choosing-where-messages-pop-up).
 
-**A widget has gone from my taskbar.** It may be in the fly-out. Click the small arrow near the clock.
+**A widget has gone from my dock or taskbar.** It may be in the fly-out. Click the small arrow.
 
 **The app's menu has no “Picture in Picture”.** It's there while the app plays a video or sound that your computer knows about, the same
 way it knows for its play and pause keys. Start the video first, then right-click again.
@@ -1119,6 +1249,18 @@ way it knows for its play and pause keys. Start the video first, then right-clic
 **Picture in picture shows the wrong part.** Rest the pointer on it, click the dotted square, and drag a box round the video.
 
 **An app or widget isn't on one of my screens.** [Bring it back](#an-icon-on-some-screens-only) from the list in the settings.
+
+**I only have the radial dock, and want my normal dock back.** Press **Super + ,** (comma) for the settings. On the **Dock** page, under
+**Radial dock**, set *The normal dock* to **Stays as it is**.
+
+**A window went under the wrong app's icon.** Right-click that icon and choose **Group Windows** → **Ungroup**. [Read
+more](#windows-that-dont-stay-with-their-app).
+
+**My AppImage has no icon of its own.** Dockster reads the icon with a small program called *unsquashfs*. If your computer doesn't have it,
+install the package “squashfs-tools”, then drag the file onto the dock again. A few AppImages are made in another way and can't be read.
+
+**There's no play or pause sign on my app.** The app has to let others control it, as your keyboard's play key does. Start the music first,
+and check that *Show a play button on apps with music or video* is on.
 
 **I updated Dockster, and nothing is different.** Log out and back in.
 
@@ -1165,6 +1307,7 @@ have.
 
 | Word | What it means |
 |---|---|
+| **AppImage** | An app in a single file, which you download and open without installing |
 | **Administrator** | Someone who may change anything on the computer. Your system asks for your password first |
 | **App folder** | Several apps under one icon on the dock |
 | **Clipboard** | Where your computer keeps what you copy, until you paste it |
@@ -1173,7 +1316,7 @@ have.
 | **Extension** | A small add-on for your desktop. Dockster is one |
 | **Extension Manager** | The app that switches extensions on and off |
 | **GNOME** | The desktop you see when you log in: the top bar, the windows, the settings |
-| **Fly-out** | Where a taskbar keeps the widgets you don't need all the time, behind a small arrow |
+| **Fly-out** | Where the dock or taskbar keeps the widgets you don't need all the time, behind a small arrow |
 | **Gradient** | Colours that blend into each other |
 | **Hotkey** | Keys you press together to do something, such as Super + Z |
 | **Login password** | The password you type to log in to your computer. Also called your system password |

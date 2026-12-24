@@ -22,6 +22,11 @@ export const RADIAL_HOLDS = [
     [false, 'Press it', 'it stays open until you press the hotkey again, or choose something.'],
     [true, 'Hold it down', 'it’s open for as long as you hold the hotkey down, and closes when you let go.'],
 ];
+export const RADIAL_DOCKS = [
+    ['shown', 'Stays as it is', 'you have both.'],
+    ['edge', 'Out of sight', 'push the mouse against its edge of the screen to see it for a moment. It’s also in the Activities overview.'],
+    ['never', 'Never visible', 'it doesn’t come out at all. Only its own hotkeys on the Keys page can still bring it.'],
+];
 export const SKIP_UNITS = [
     ['s', 'Seconds', 'handy for most videos, such as 10 seconds.'],
     ['ms', 'Milliseconds', 'thousandths of a second, for very small steps. 1000 is one second.'],
@@ -175,6 +180,16 @@ export const HIDE_MODES = [
     ['fixed', 'Never', 'the dock is always in view, and windows don’t cover it.'],
 ];
 
+export const SOLID_WHEN = [
+    ['never', 'Never', 'the dock always looks the same.'],
+    ['maximised', 'A window is maximised', 'while a window fills the screen.'],
+    ['near', 'A window comes near', 'while a window fills the screen, covers the dock or comes near it. You choose how near.'],
+];
+export const SOLID_FILLS = [
+    ['same', 'The dock’s own colours', 'the colour or gradient you chose above, only less see-through.'],
+    ['usual', 'The default colour', 'the dark grey the dock came with.'],
+    ['other', 'Another colour', 'the colour you pick below.'],
+];
 export const FILLS = [
     ['solid', 'One colour', 'the dock colour above.'],
     ['linear', 'Straight', 'the colours run into each other from one side to the other.'],

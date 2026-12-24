@@ -56,6 +56,10 @@ class Player {
         return this._get('PlaybackStatus') === 'Playing';
     }
 
+    get paused() {
+        return this._get('PlaybackStatus') === 'Paused';
+    }
+
     /** Of the video, or the page it is on. */
     get title() {
         return this._get('Metadata')?.['xesam:title'] ?? '';
@@ -134,6 +138,26 @@ export class MediaPlayers {
     for(app, window) {
         const players = this.of(app), title = window.get_title() ?? '';
         return players.find(player => player.title && title.includes(player.title)) ?? players[0] ?? null;
+    }
+
+    /** 'playing', 'paused', or null: these apps have nothing to play. */
+    stateOf(apps) {
+        const players = apps.flatMap(app => this.of(app));
+        return players.some(player => player.playing) ? 'playing' : players.some(player => player.paused) ? 'paused' : null;
+    }
+
+    /** Pauses all that these apps play; if nothing does, one goes on. */
+    toggle(apps) {
+        const players = apps.flatMap(app => this.of(app)), playing = players.filter(player => player.playing);
+        (playing.length ? playing : players.filter(player => player.paused).slice(0, 1)).forEach(player => player.playPause());
+    }
+
+    /** What the button on this window's preview is for, or null: it has nothing to play, or another window of the app has it. */
+    inWindow(app, window) {
+        const players = this.of(app).filter(player => player.playing || player.paused);
+        const has = (player, w) => Boolean(player.title && w.get_title()?.includes(player.title));
+        return players.find(player => has(player, window)) ??
+            players.find(player => !app.get_windows().some(w => has(player, w))) ?? null;
     }
 
     stop() {

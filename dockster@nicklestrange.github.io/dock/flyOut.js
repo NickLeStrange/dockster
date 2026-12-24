@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The taskbar's fly-out: an arrow, with the widgets that aren't needed all the time kept behind it. A click fans them out,
-// as an app folder does its apps (stack.js). They are the very same widgets, so every click and turn of the wheel does what
-// it does on the dock; what they open points at the arrow, in place of the fly-out. The arrow is there while a widget is
-// (`taskbar-places`): put in from its menu, by dropping it on the arrow or in the settings, and out again by dragging.
+// The fly-out: an arrow, with the widgets that aren't needed all the time kept behind it. A click fans them out, as an app
+// folder does its apps (stack.js). They are the very same widgets, so every click and turn of the wheel does what it does
+// on the dock; what they open points at the arrow, in place of the fly-out. The arrow is there while a widget is
+// (`taskbar-places`, or `dock-fly-out` on a dock): dropped on another widget, on the arrow, or put in from its menu or the
+// settings. Out again it is dragged; the last one that is left goes back by itself (docks.js).
 
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -203,17 +203,12 @@ class FlyOut extends DockItem {
     makeMenu() {
         const {dock} = this, menu = new DockPopup(dock, this.menuSource);
         if (!dock.settings.get_boolean('locked'))
-            menu.addAction('Put All Back on the Taskbar', () => this._empty());
+            menu.addAction(dock.isTaskbar ? 'Put All Back on the Taskbar' : 'Put All Back on the Dock', () => dock.emptyFlyOut());
         addPlaces(menu, dock, FLY_OUT);
         if (!menu.isEmpty())
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         menu.addAction('Widget Settings…', () => dock.openSettings());
         return menu;
-    }
-
-    _empty() {
-        const {settings} = this.dock, places = settings.get_value('taskbar-places').deepUnpack();
-        settings.set_value('taskbar-places', new GLib.Variant('a(ss)', places.filter(([, area]) => area !== IN_FLY_OUT)));
     }
 
     // ---- Widgets dropped on it ----

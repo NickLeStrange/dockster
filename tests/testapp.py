@@ -1,11 +1,12 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Minimal GTK 4 app for the shell test, dark so that it stands out from the white background. Drag from it, and it is
-~/drag me.txt that is dragged. Its actions "busy" and "idle" say so to the desktop; "half" says that a task is half
+~/drag me.txt that is dragged, or $DOCKSTER_DRAG. Its actions "busy" and "idle" say so to the desktop; "half" says that a task is half
 done, under another name than its own. "notify" sends a notification and "clear" takes the last one back; "unread"
 says that 120 messages are; "another" opens one more window; "song" and "game" play a sound each, from a process of their own, until "quiet". With "tabs" it has some, as a browser does.
 Usage: testapp.py <app-id> [title [tabs]]"""
 import math
+import os
 import struct
 import subprocess
 import sys
@@ -29,7 +30,7 @@ def activate(application):
     Gtk.Settings.get_default().props.gtk_application_prefer_dark_theme = True
     win = Gtk.ApplicationWindow(application=application, title=name, default_width=640, default_height=420)
     label = Gtk.Label(label=name)
-    files = Gdk.FileList.new_from_list([Gio.File.new_for_path(str(Path.home() / "drag me.txt"))])
+    files = Gdk.FileList.new_from_list([Gio.File.new_for_path(os.environ.get("DOCKSTER_DRAG", str(Path.home() / "drag me.txt")))])
     label.add_controller(Gtk.DragSource(actions=Gdk.DragAction.COPY | Gdk.DragAction.MOVE,
                                         content=Gdk.ContentProvider.new_for_value(files)))
     if "tabs" in sys.argv[3:]:

@@ -49,6 +49,7 @@ export class AutoHide {
         this._shown = true;
         this._revealed = false;
         this._put = null; // 'out' or 'away', by the user
+        this._only = false; // away as there is the radial dock, whatever the mode
         this._leaving = false; // put away with the pointer on it: that doesn't count until it has been elsewhere
         this._whenOut = null; // what to do once it is all there
         this._held = false; // the pointer brought it, or was on it, and hasn't gone elsewhere since
@@ -71,11 +72,20 @@ export class AutoHide {
         return this._shown;
     }
 
-    /** The radial dock is all the user wants: this one is away until they ask for it. */
+    /** With the radial dock, this one can be out of sight ('edge': it still comes to the pointer; 'never': only when the
+     * user asks for it with a hotkey). */
     syncRadial() {
-        const only = this._dock.settings.get_boolean('radial-only');
-        if (only !== this.away)
-            this.put(!only);
+        if (this._radialOnly || this._only)
+            this.put(!this._radialOnly);
+    }
+
+    get _radialOnly() {
+        return this._dock.settings.get_string('radial-dock') !== 'shown';
+    }
+
+    /** Not even the overview or the pointer bring it. */
+    get _gone() {
+        return this._only && this._dock.settings.get_string('radial-dock') === 'never';
     }
 
     onGeometryChanged() {
@@ -125,11 +135,11 @@ export class AutoHide {
 
     /** Decide whether the dock should be shown now. */
     wantShown() {
-        if (Main.overview.visible || Main.overview.animationInProgress)
+        if (!this._gone && (Main.overview.visible || Main.overview.animationInProgress))
             return true;
         if (this._dock.busy || this._revealed || !this._leaving && (this._dock.hover || this._held))
             return true;
-        return this._put ? this._put === 'out' : this._wantedByMode();
+        return this._put ? this._put === 'out' : !this._only && this._wantedByMode();
     }
 
     _wantedByMode() {
@@ -141,6 +151,7 @@ export class AutoHide {
         this._dock.previews.close();
         this._revealed = this._held = false;
         this._leaving = !out && (this._dock.hover || this._pointerAtDock());
+        this._only = !out && this._radialOnly;
         this._put = out === this._wantedByMode() ? null : out ? 'out' : 'away';
         this._dock.placement.syncStrut(); // windows may have its room meanwhile
         this._setupBarrier();
@@ -152,7 +163,7 @@ export class AutoHide {
     }
 
     get away() {
-        return this._put === 'away';
+        return this._only || this._put === 'away';
     }
 
     /** Brings it out for a moment, if it isn't, and does something once it is all there (a menu points at it). */
@@ -181,6 +192,8 @@ export class AutoHide {
         // else asks (auto-hide, "Never", or while the dock is revealed or hovered).
         this._watch?.follow();
         this._dock.placement.syncTaskbar(); // first: the space the dock needs depends on it
+        if (this._watch)
+            this._dock.solid.sync(this._watch);
         this._dock.zoom.wake(); // a menu may have closed, or the pointer left meanwhile
         this._syncHeld();
         if (this._leaving || this._held && !this._dock.hover)
@@ -226,18 +239,23 @@ export class AutoHide {
         }[position]);
     }
 
+    /** px of it that stay in view when it is hidden. */
+    get _edge() {
+        return this._gone ? 0 : EDGE_STRIP_PX;
+    }
+
     /** How far to its edge of the screen, leaving `strip` px of it in view. */
     _translation(strip) {
         const dock = this._dock, m = dock.monitor;
         switch (dock.position) {
         case 'left':
-            return {translation_x: -(dock.x + strip - m.x - EDGE_STRIP_PX), translation_y: 0};
+            return {translation_x: -(dock.x + strip - m.x - this._edge), translation_y: 0};
         case 'right':
-            return {translation_x: m.x + m.width - (dock.x + dock.width - strip) - EDGE_STRIP_PX, translation_y: 0};
+            return {translation_x: m.x + m.width - (dock.x + dock.width - strip) - this._edge, translation_y: 0};
         case 'top':
-            return {translation_x: 0, translation_y: -(dock.y + strip - dock.placement.topEdge - EDGE_STRIP_PX)};
+            return {translation_x: 0, translation_y: -(dock.y + strip - dock.placement.topEdge - this._edge)};
         default:
-            return {translation_x: 0, translation_y: m.y + m.height - (dock.y + dock.height - strip) - EDGE_STRIP_PX};
+            return {translation_x: 0, translation_y: m.y + m.height - (dock.y + dock.height - strip) - this._edge};
         }
     }
 
@@ -247,14 +265,14 @@ export class AutoHide {
         const {vertical, width, height} = this._dock;
         if (!this._hasNeighbour)
             return {...this._translation(vertical ? width : height), scale_x: 1, scale_y: 1};
-        const flat = EDGE_STRIP_PX / Math.max(1, vertical ? width : height);
-        return {...this._translation(EDGE_STRIP_PX), scale_x: vertical ? flat : 1, scale_y: vertical ? 1 : flat};
+        const flat = this._edge / Math.max(1, vertical ? width : height);
+        return {...this._translation(this._edge), scale_x: vertical ? flat : 1, scale_y: vertical ? 1 : flat};
     }
 
     /** Hidden, without any animation. */
     _settleHidden() {
-        if (this._dock.monitor)
-            this._dock.set({...this._hiddenState, opacity: 255}); // it stays pickable: hovering the strip reveals it
+        if (this._dock.monitor) // it stays pickable: hovering the strip reveals it, if anything is to
+            this._dock.set({...this._hiddenState, opacity: this._gone ? 0 : 255});
     }
 
     _show() {
@@ -343,7 +361,7 @@ export class AutoHide {
         if (this._dock.hover) {
             if (this._revealed)
                 this._revealedHovered = true;
-            if (!this._shown)
+            if (!this._shown && !this._gone)
                 this.reveal(); // hovering the hidden edge strip
         } else if (this._revealed && this._revealedHovered) {
             this._revealed = false;
@@ -353,7 +371,7 @@ export class AutoHide {
 
     _setupBarrier() {
         this._removeBarrier();
-        if (this.mode === 'fixed' && !this.away)
+        if (this._gone || this.mode === 'fixed' && !this.away)
             return;
         const r = this._dock.placement.shownRect();
         const m = this._dock.monitor;

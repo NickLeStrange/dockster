@@ -204,7 +204,7 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
     dock.setArea(w('cpu'), 'fly-out');
     await sleep(500);
     await quietly(() => s.set_boolean('taskbar', false));
-    check('a dock has no fly-out: they are on it', !dock.contains(flyOut) && dock.contains(dock.widgetFor('show-cpu')) && dock.widgetFor('show-cpu').dock === dock);
+    check('a dock has a fly-out of its own: they are on it', !dock.contains(flyOut) && dock.contains(dock.widgetFor('show-cpu')) && dock.widgetFor('show-cpu').dock === dock);
     s.reset('taskbar-places');
     await quietly(() => s.set_boolean('taskbar', true));
 

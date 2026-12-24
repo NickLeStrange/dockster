@@ -42,7 +42,7 @@ export async function pipChecks(test, dock, win, {sleep, waitFor}) {
     const [video] = app.get_windows();
     video.move_resize_frame(false, m.x + 80, m.y + 80, 800, 560);
     await away();
-    const player = await waitFor(() => pip.players.for(app, video), 5000);
+    const player = await waitFor(() => dock.docks.players.for(app, video), 5000);
     check('the app with the video is known by what it lets others control', player?.playing && player.title === 'The Sea' && player.canSeek, `${player?.name} ${player?.title}`);
     check('an app that plays nothing has no picture in picture in its menu', !pip.plays(dock.icons.find(i => i.app !== app)?.app ?? app) || dock.icons.length < 2);
 

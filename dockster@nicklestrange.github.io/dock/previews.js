@@ -7,7 +7,8 @@
 // Previews appear on hover (no click) when the app is running and not the focused app (setting
 // preview-focused-app also shows them for the focused one). An app folder shows those of all its apps, each with its
 // app's icon. A bar on a preview shows what its app is busy with (progress.js). Each preview is a live clone of the window: click it to
-// switch to that window, middle-click or the × to close it. The popup stays while the pointer is on the icon or on
+// switch to that window, middle-click or the × to close it. Music or a video in it has a button to pause it.
+// The popup stays while the pointer is on the icon or on
 // the popup, and goes away shortly after it leaves both.
 //
 // A stack of windows (stackPicture.js) shows all of them, also for the app in use. When the pointer rests on it for some
@@ -21,6 +22,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -52,6 +54,7 @@ export class PreviewController {
         this._popup = null;
         this._icon = null;
         this._bars = []; // [bar, app] of each preview shown
+        this._mediaButtons = []; // likewise, {button, app, window}
         this._cards = new Map(); // window -> its preview
         this._label = null;
         this._volume = null; // the VolumePanel, if there is one
@@ -123,15 +126,27 @@ export class PreviewController {
     }
 
     /** The windows to show for an icon, [{app, window}]: its app's, or those of all apps in an app folder, the most
-     * recently used first. Without the app in use, unless the setting says so. */
+     * recently used first. Without the app in use, unless the setting says so, or it has something to play or pause. */
     _windowsOf(icon) {
         const apps = this._appsOf(icon);
         const focus = global.display.focus_window, {windowIcons} = this._dock;
         const windowsOf = app => icon.apps || windowIcons.isSpread(app) ? this._dock.windowsFor(app) : icon.windows;
         return apps.map(app => windowsOf(app).map(window => ({app, window})))
             .filter(list => icon.app && (icon.stackCount > 1 || windowIcons.isSpread(icon.app)) ||
-                this.settings.get_boolean('preview-focused-app') || !list.some(({window}) => window === focus))
+                this.settings.get_boolean('preview-focused-app') || !list.some(({app, window}) => window === focus && !this._dock.docks.players.stateOf([app])))
             .flat().sort((a, b) => icon.apps ? b.window.get_user_time() - a.window.get_user_time() : 0);
+    }
+
+    /** An app may have paused what it plays, or begun. */
+    syncMedia() {
+        for (const {button, app, window} of this._mediaButtons) {
+            const player = this._dock.docks.players.inWindow(app, window);
+            button.visible = Boolean(player);
+            if (player) {
+                button.child.icon_name = `media-playback-${player.playing ? 'pause' : 'start'}-symbolic`;
+                button.accessible_name = player.playing ? 'Pause' : 'Play';
+            }
+        }
     }
 
     /** What an app is busy with may have changed. */
@@ -338,6 +353,7 @@ export class PreviewController {
             this._popup.destroy();
             this._popup = null;
             this._bars = [];
+            this._mediaButtons = [];
             this._cards.clear();
             this._label = this._volume = this._notices = null;
         }
@@ -379,6 +395,7 @@ export class PreviewController {
             }
         }
         this.syncProgress();
+        this.syncMedia();
         return box;
     }
 
@@ -443,6 +460,7 @@ export class PreviewController {
         closeButton.connect('clicked', () => {
             window.delete(global.get_current_time());
             this._bars = this._bars.filter(([b]) => b !== bar);
+            this._mediaButtons = this._mediaButtons.filter(({button}) => button !== mediaButton);
             this._cards.delete(window);
             card.destroy();
             if (!this._cards.size)
@@ -484,6 +502,13 @@ export class PreviewController {
         const bar = new ProgressBar();
         frame.add_child(bar);
         this._bars.push([bar, app, width]);
+        const mediaButton = new St.Button({style_class: 'dockster-preview-media', child: new St.Icon({icon_size: 18}), can_focus: true,
+            x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END});
+        // (it may be another app's, with this one's windows: windowGroups.js)
+        const plays = Shell.WindowTracker.get_default().get_window_app(window) ?? app;
+        mediaButton.connect('clicked', () => this._dock.docks.players.inWindow(plays, window)?.playPause());
+        frame.add_child(mediaButton);
+        this._mediaButtons.push({button: mediaButton, app: plays, window});
         if (window.minimized)
             frame.add_style_class_name('dockster-preview-minimized');
 

@@ -8,7 +8,7 @@
 // DhruvaContainer holding a `boxActor` (what is on the dock) and a `bgActor` (its background, whose size and corner
 // radius the blur takes); it puts its blur between the two. The backdrop has that shape, so it is blurred like any
 // other dock, as a dock and stretched. While it is, the blur is the background and ours is clear; a colour the user has
-// chosen goes over the blur.
+// chosen goes over the blur. The radial dock (radial.js) has a backdrop of the same shape.
 
 import GObject from 'gi://GObject';
 import St from 'gi://St';
@@ -23,7 +23,7 @@ import {scaleFactor} from './util.js';
 const BLUR_NAME = 'DhruvaContainer'; // the name Blur my Shell looks for
 const PLAIN_NAME = 'docksterBackdrop';
 
-export const GradientFill = GObject.registerClass(
+const GradientFill = GObject.registerClass(
 class GradientFill extends St.DrawingArea {
     /** look: {gradient, alpha, radii}, the radii in px as roundedBox() takes them */
     setLook(look) {
@@ -42,14 +42,11 @@ class GradientFill extends St.DrawingArea {
     }
 });
 
-export const DockBackdrop = GObject.registerClass({
+export const Backdrop = GObject.registerClass({
     Signals: {'blurred-changed': {}},
-}, class DockBackdrop extends St.Widget {
-    constructor(dock, {blurrable}) {
+}, class DocksterBackdrop extends St.Widget {
+    constructor({blurrable}) {
         super({name: blurrable ? BLUR_NAME : PLAIN_NAME, reactive: false});
-        this._dock = dock;
-        this._delegate = dock.iconDrops.delegate; // where it reaches past the dock, icons can be dropped too
-        this._spread = [0, 0];
         this.bgActor = new St.Widget({name: 'docksterBackground', style_class: 'dockster-background'});
         this.boxActor = new St.Widget({name: 'docksterBox'});
         this.add_child(this.bgActor);
@@ -57,16 +54,6 @@ export const DockBackdrop = GObject.registerClass({
         const changed = () => this.emit('blurred-changed');
         this.connect('child-added', changed);
         this.connect('child-removed', changed);
-
-        dock.get_parent().insert_child_below(this, dock);
-        dock.connectObject(
-            'notify::translation-x', () => this._follow(),
-            'notify::translation-y', () => this._follow(),
-            'notify::scale-x', () => this._follow(),
-            'notify::scale-y', () => this._follow(),
-            'notify::opacity', () => this._follow(),
-            'notify::visible', () => this._follow(), this);
-        this._follow();
     }
 
     /** Blur my Shell (or anything else that knows this shape) has put a blur in. */
@@ -74,36 +61,24 @@ export const DockBackdrop = GObject.registerClass({
         return this.get_children().some(c => c !== this.bgActor && c !== this.boxActor);
     }
 
-    _follow() {
-        const {translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible} = this._dock;
-        this.set({translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible});
-    }
-
-    /** The dock's place and size (without its slide in and out). */
+    /** Its place and size. */
     setRect({x, y, width, height}) {
         this.set_position(x, y);
         this.set_size(width, height);
         this.boxActor.set_size(width, height);
         this._rect = {width, height};
         this._layOut();
-        // Layout changes can restack chrome: keep below the dock.
-        const siblings = this.get_parent().get_children();
-        if (siblings.indexOf(this) > siblings.indexOf(this._dock))
-            Main.uiGroup.set_child_below_sibling(this, this._dock);
     }
 
-    /** How far the background reaches past the dock at its start and end (left/right, or top/bottom on a side). */
-    setSpread(start, end) {
-        this._spread = [start, end];
-        this._layOut();
+    /** Where the background itself is in that. */
+    _boxIn({width, height}) {
+        return {x: 0, y: 0, width, height};
     }
 
     _layOut() {
         if (!this._rect)
             return;
-        const {width, height} = this._rect, [start, end] = this._spread;
-        const box = this._dock.vertical ? {x: 0, y: -start, width, height: height + start + end}
-            : {x: -start, y: 0, width: width + start + end, height};
+        const box = this._boxIn(this._rect);
         this.bgActor.set(box);
         this._tint?.set(box);
         this._fill?.set_size(box.width, box.height);
@@ -144,5 +119,50 @@ export const DockBackdrop = GObject.registerClass({
             parent.add_child(this._fill);
         }
         this._fill.setLook({gradient, alpha, radii});
+    }
+});
+
+/** The dock's: it goes where the dock goes. */
+export const DockBackdrop = GObject.registerClass(
+class DockBackdrop extends Backdrop {
+    constructor(dock, params) {
+        super(params);
+        this._dock = dock;
+        this._delegate = dock.iconDrops.delegate; // where it reaches past the dock, icons can be dropped too
+        this._spread = [0, 0];
+        dock.get_parent().insert_child_below(this, dock);
+        dock.connectObject(
+            'notify::translation-x', () => this._follow(),
+            'notify::translation-y', () => this._follow(),
+            'notify::scale-x', () => this._follow(),
+            'notify::scale-y', () => this._follow(),
+            'notify::opacity', () => this._follow(),
+            'notify::visible', () => this._follow(), this);
+        this._follow();
+    }
+
+    _follow() {
+        const {translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible} = this._dock;
+        this.set({translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible});
+    }
+
+    /** Without the dock's slide in and out. */
+    setRect(rect) {
+        super.setRect(rect);
+        // Layout changes can restack chrome: keep below the dock.
+        const siblings = this.get_parent().get_children();
+        if (siblings.indexOf(this) > siblings.indexOf(this._dock))
+            Main.uiGroup.set_child_below_sibling(this, this._dock);
+    }
+
+    /** How far the background reaches past the dock at its start and end (left/right, or top/bottom on a side). */
+    setSpread(start, end) {
+        this._spread = [start, end];
+        this._layOut();
+    }
+
+    _boxIn({width, height}) {
+        const [start, end] = this._spread;
+        return this._dock.vertical ? {x: 0, y: -start, width, height: height + start + end} : {x: -start, y: 0, width: width + start + end, height};
     }
 });

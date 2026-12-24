@@ -42,10 +42,14 @@ export function commandOf(app) {
 
 const context = () => global.create_app_launch_context(global.get_current_time(), -1);
 
+/** What was started last, and when. */
+export const launches = {id: null, time: 0};
+
 /** Starts the app, with the user's options if there are any. newWindow: it is open already */
 export function launch(settings, app, {newWindow = false} = {}) {
     const options = optionsFor(settings, app), command = options.length ? commandOf(app) : null;
     const path = app.get_app_info()?.get_filename();
+    Object.assign(launches, {id: app.get_id(), time: GLib.get_monotonic_time()});
     if (command && path) {
         try {
             const file = new GLib.KeyFile();

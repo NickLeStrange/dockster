@@ -12,7 +12,7 @@ import * as Pinned from './pinned.js';
 
 const GROUPS_TYPE = 'a(ssas)';
 const FOLDER = 'folder:', WIDGET = 'widget:';
-const CHANGED = ['app-groups', 'folders', 'dock-order', 'taskbar-order', 'taskbar-places', 'desktop-items', 'desktop-groups',
+const CHANGED = ['app-groups', 'folders', 'dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out', 'desktop-items', 'desktop-groups',
     'hidden-icons']; // by what can be undone
 
 /** A setting's app folders: [{id, name, apps}] */

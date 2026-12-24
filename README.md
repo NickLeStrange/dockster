@@ -136,12 +136,24 @@ opens up into an icon for each window. [More about stacks](docs/guide.md#stacks-
 
 ![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](docs/images/stacks.gif)
 
+Does an app open windows that get an icon of their own, such as an extension's settings from Extension Manager? Put them under the app's
+icon once, and Dockster remembers. [More about it](docs/guide.md#windows-that-dont-stay-with-their-app)
+
+![Opening an extension's settings from another app: they get their own icon, are put under the app's icon from the menu, and go there by themselves the next time](docs/images/together.gif)
+
 ### Drop files where they belong
 
 Put the folders you use most on the dock, such as Documents. Drop files on one to move or copy them there, or click it to
 see what's inside.
 
 ![Dragging a picture from Files onto the Pictures folder on the dock and choosing Copy Here](docs/images/files.gif)
+
+### Pin an AppImage
+
+Drag an AppImage from Files onto the dock. It gets its own icon, straight from the file. [More about
+AppImages](docs/guide.md#appimages)
+
+![Dragging an AppImage from Files onto the dock, where it gets a place and its own icon](docs/images/appimage.gif)
 
 ### Go straight to a browser tab
 
@@ -201,6 +213,13 @@ Even quicker: put the pointer on the app and turn the mouse wheel.
 
 ![Turning the mouse wheel on a music app, which gets softer and louder](docs/images/wheel.gif)
 
+### Pause it, right from the icon
+
+Music or a video has a pause sign on its app's icon, and on the small picture of its window. Click it to stop, and again to go on.
+[More about it](docs/guide.md#pausing-music-or-a-video)
+
+![Pausing a video with the sign on its icon and letting it go on, then the same with the button on its preview](docs/images/playpause.gif)
+
 ### Leave the mouse alone
 
 Press **Super + Z** (Super is the key with the Windows logo), and everything on your dock gets a number. Press a number to open that
@@ -245,10 +264,12 @@ one. Put your apps on the left or in the middle, and everything else where you l
 
 ![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](docs/images/taskbar.gif)
 
-Widgets you don't need all the time can wait behind a small arrow, and fly out when you click it.
+### Tidy your widgets away
+
+Drag one widget onto another, on a dock or a taskbar. Both wait behind a small arrow, and fly out when you click it.
 [More about the fly-out](docs/guide.md#widgets-behind-the-arrow)
 
-![Dropping widgets on the arrow, clicking it to fan them out, and opening the clock from there](docs/images/flyout.gif)
+![Dragging one widget onto another on the dock, which makes an arrow; fanning them out; dragging one back, so that the arrow goes away; then the same on a taskbar](docs/images/flyout.gif)
 
 ### On any side of the screen
 
@@ -259,9 +280,10 @@ Bottom, left, right or top. Menus and previews open the right way by themselves.
 ### A dock in the middle of the screen
 
 Press **Super + R**, and your apps open in a circle, right where you're looking. Turn the page for your other open apps and your widgets.
-Click one, and the circle is gone. [More about the radial dock](docs/guide.md#the-radial-dock)
+Use the mouse, or only the keyboard: the arrow keys go round, and a letter finds an app. Keep your normal dock beside it, or don't see that
+at all. [More about the radial dock](docs/guide.md#the-radial-dock)
 
-![Opening the radial dock with Super + R, going round it, turning to open apps and widgets, closing it with Escape, and opening the calculator from it](docs/images/radial.gif)
+![Opening the radial dock with Super + R and going round it with the mouse, then with the arrow keys, over to the next page, and typing a letter to find the calculator](docs/images/radial.gif)
 
 It opens in five ways. The first one is sucked back into the middle like dust into a vacuum cleaner.
 
@@ -331,6 +353,13 @@ One colour, or several that blend into each other. Choose a ready-made mix, or m
 
 ![The dock going through its gradients and marks](docs/images/colours.gif)
 
+### Solid when it needs to be
+
+See-through on your wallpaper, and solid as soon as a window comes near or fills the screen. In your own colours, or another one.
+[More about it](docs/guide.md#a-background-that-turns-solid)
+
+![A window coming near a see-through dock, which turns solid; then a maximised window, with the dock in another colour](docs/images/solid.gif)
+
 ### Windows that leave in style
 
 When you put a window away, it goes into its icon on the dock. Choose from six animations, from calm to wild.
@@ -343,6 +372,7 @@ When you put a window away, it goes into its icon on the dock. Choose from six a
 - **Keep on Top** for a window that should stay in front
 - **Progress bars** under apps that are copying, downloading or exporting
 - **A dock that hides** when a window needs the room, or comes near
+- **Minimise all windows** of one app, or bring them back, from its menu
 - **Centre a window** on the screen from its app's menu
 - **A dock that stretches** from edge to edge while a window fills the screen, if you like
 - **Icons that grow** under the pointer, by as much as you want
@@ -361,6 +391,8 @@ Right-click an empty part of the dock and choose **Dockster Settings…**
 | Keys | Apps | Backup |
 |---|---|---|
 | ![The Keys page](docs/images/settings-page-keys.png) | ![The Apps page](docs/images/settings-page-apps.png) | ![The Backup page](docs/images/settings-page-backup.png) |
+
+The **About** page shows your version, the licence and a link to this page.
 
 ## Learn more
 

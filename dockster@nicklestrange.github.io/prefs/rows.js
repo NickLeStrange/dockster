@@ -57,6 +57,13 @@ export function sliderRow(settings, key, title, subtitle, {lower, upper, step, m
     return row;
 }
 
+/** A distance in pixels. */
+export function distanceRow(settings, key, title, subtitle) {
+    const row = new Adw.SpinRow({title, subtitle, adjustment: new Gtk.Adjustment({lower: 0, upper: 300, step_increment: 1, page_increment: 10})});
+    settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+    return row;
+}
+
 /** Can't be used while the dock is locked. */
 export function unlessLocked(settings, widget) {
     settings.bind('locked', widget, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN);

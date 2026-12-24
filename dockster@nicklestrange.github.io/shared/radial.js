@@ -29,6 +29,17 @@ export function ringRadius(count, length) {
 /** Where the nth is: radians clockwise from the right, the first at the top. */
 export const angleOf = (n, count) => TURN * n / count - Math.PI / 2;
 
+/** Which one an arrow key goes to from the nth (null: from none yet): the one beside it that is further [dx, dy]-wards, or
+ * null if there is nothing further that way. */
+export function towards(n, count, [dx, dy]) {
+    const along = i => dx * Math.cos(angleOf(i, count)) + dy * Math.sin(angleOf(i, count));
+    const furthest = list => list.reduce((best, i) => along(i) > along(best) + 0.001 ? i : best);
+    if (n === null)
+        return count ? furthest(Array.from({length: count}, (_v, i) => i)) : null;
+    const next = furthest([(n + 1) % count, (n + count - 1) % count]);
+    return along(next) > along(n) + 0.001 ? next : null;
+}
+
 /** How much of its zoom an icon has with the pointer at (x, y) from the middle: 0 to 1. */
 export function nearness(x, y, angle, radius, length) {
     const away = Math.hypot(x, y);

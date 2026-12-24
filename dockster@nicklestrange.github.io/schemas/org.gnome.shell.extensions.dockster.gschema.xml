@@ -22,6 +22,36 @@
       <default>'slide'</default>
       <summary>How the dock goes out of sight and comes back</summary>
     </key>
+    <key name="solid-when" type="s">
+      <choices><choice value="never"/><choice value="maximised"/><choice value="near"/></choices>
+      <default>'never'</default>
+      <summary>When the dock's background turns more solid</summary>
+      <description>maximised: while a window is. near: also while one is over the dock, or nearer than solid-distance.</description>
+    </key>
+    <key name="solid-distance" type="i">
+      <range min="0" max="300"/>
+      <default>10</default>
+      <summary>How near a window may come before the background turns solid, in pixels</summary>
+    </key>
+    <key name="solid-fill" type="s">
+      <choices><choice value="same"/><choice value="usual"/><choice value="other"/></choices>
+      <default>'same'</default>
+      <summary>What it turns into: the dock's own colour or gradient, the colour it came with, or solid-colour</summary>
+    </key>
+    <key name="solid-colour" type="s">
+      <default>'#1e1e1e'</default>
+      <summary>The other colour (#rrggbb)</summary>
+    </key>
+    <key name="solid-opacity" type="i">
+      <range min="0" max="100"/>
+      <default>100</default>
+      <summary>How solid it turns, in percent</summary>
+    </key>
+    <key name="solid-time" type="i">
+      <range min="0" max="2000"/>
+      <default>300</default>
+      <summary>How long the background takes to change, in milliseconds</summary>
+    </key>
     <key name="hide-time" type="i">
       <range min="0" max="2000"/>
       <default>200</default>
@@ -68,6 +98,11 @@
       <default>[]</default>
       <summary>What is in another area of the taskbar than usual, or in its fly-out</summary>
       <description>(key, left, centre, right or fly-out). The keys are those of shared/layout.js.</description>
+    </key>
+    <key name="dock-fly-out" type="as">
+      <default>[]</default>
+      <summary>The widgets in the dock's fly-out, while it isn't a taskbar</summary>
+      <description>Keys as in shared/layout.js.</description>
     </key>
     <key name="taskbar-order" type="as">
       <default>[]</default>
@@ -203,6 +238,32 @@
       <default>'#3d3846'</default>
       <summary>Its colour, #rrggbb</summary>
     </key>
+    <key name="show-media" type="b">
+      <default>true</default>
+      <summary>Show a play or pause button on the icon of an app with music or video; a click does it</summary>
+    </key>
+    <key name="media-place" type="s">
+      <choices><choice value="top-left"/><choice value="top-right"/><choice value="bottom-left"/><choice value="bottom-right"/><choice value="centre"/></choices>
+      <default>'bottom-left'</default>
+      <summary>Where on the icon it is; beside the others if they are in the same place</summary>
+    </key>
+    <key name="media-shape" type="s">
+      <choices><choice value="circle"/><choice value="rounded"/><choice value="square"/><choice value="diamond"/><choice value="triangle"/><choice value="hexagon"/><choice value="star"/></choices>
+      <default>'circle'</default>
+      <summary>Its shape</summary>
+    </key>
+    <key name="media-colour" type="s">
+      <default>'#1c71d8'</default>
+      <summary>Its colour, #rrggbb</summary>
+    </key>
+    <key name="window-groups" type="a{ss}">
+      <default>{}</default>
+      <summary>Whose windows go with another app's icon: an app's id, or class: and a window's class -> the other app's id</summary>
+    </key>
+    <key name="group-openers" type="as">
+      <default>[]</default>
+      <summary>Apps whose icon is also that of the windows they open, whichever app those count as</summary>
+    </key>
     <key name="show-volume" type="b">
       <default>true</default>
       <summary>Show a volume slider over the icon of an app that plays sound</summary>
@@ -243,9 +304,23 @@
       <default>false</default>
       <summary>The radial dock is there for as long as its hotkey is held down</summary>
     </key>
-    <key name="radial-only" type="b">
-      <default>false</default>
-      <summary>Keep the normal dock away: the radial one is enough</summary>
+    <key name="radial-dock" type="s">
+      <choices><choice value="shown"/><choice value="edge"/><choice value="never"/></choices>
+      <default>'shown'</default>
+      <summary>What the normal dock does beside the radial one</summary>
+      <description>edge: out of sight until the pointer pushes against its edge of the screen. never: always out of sight, also in the overview.</description>
+    </key>
+    <key name="radial-start-menu" type="b">
+      <default>true</default>
+      <summary>Have the start menu in the radial dock</summary>
+    </key>
+    <key name="radial-show-apps" type="b">
+      <default>true</default>
+      <summary>Have Show Apps in the radial dock</summary>
+    </key>
+    <key name="radial-blur" type="b">
+      <default>true</default>
+      <summary>Let Blur my Shell blur behind the radial dock</summary>
     </key>
     <key name="radial-animation" type="s">
       <choices><choice value="vacuum"/><choice value="grow"/><choice value="whirl"/><choice value="fan"/><choice value="pop"/></choices>
@@ -358,6 +433,10 @@
     <key name="separators" type="b">
       <default>true</default>
       <summary>Show separators between pinned apps, running apps and folders</summary>
+    </key>
+    <key name="separator-running" type="b">
+      <default>true</default>
+      <summary>One of them is before the running apps that aren't pinned</summary>
     </key>
     <key name="separator-style" type="s">
       <choices><choice value="line"/><choice value="faded"/><choice value="double"/><choice value="bar"/><choice value="dots"/></choices>

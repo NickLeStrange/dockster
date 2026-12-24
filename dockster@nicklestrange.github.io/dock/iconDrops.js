@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Dragging icons on the dock: pinning apps from the app grid, putting whatever is on the dock in another order, putting
-// apps together in folders, and apps on the workspace switcher. dragPreview.js shows where it will go. Files from other apps are another matter (fileDrops.js).
+// apps together in folders and widgets in the fly-out, and apps on the workspace switcher. dragPreview.js shows where it will go.
+// Files from other apps are another matter (fileDrops.js).
 
 import GLib from 'gi://GLib';
 
@@ -9,6 +10,7 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {canFlyOut} from '../shared/layout.js';
 import {putOn} from './contents.js';
 import {makeDraggable} from './dragging.js';
 import {DragPreview} from './dragPreview.js';
@@ -63,12 +65,20 @@ export class IconDrops {
         if (icon.describeDrop(source))
             return true;
         if (!source.app)
-            return false; // a folder doesn't go into another
+            return this._makesFlyOut(source, icon); // a folder doesn't go into another
         return this.canPlace(source) && Boolean(icon.group || icon.app && !icon.app.is_window_backed() && icon.key !== source.app.get_id());
+    }
+
+    /** One widget onto another, while there is no arrow to drop them on. */
+    _makesFlyOut({placeKey}, icon) {
+        return !this._dock.flyOut.widgets.length && icon.placeKey !== placeKey &&
+            [placeKey, icon.placeKey].every(key => key && canFlyOut(key));
     }
 
     /** What dropping it between two icons does, where that isn't plain to see. */
     describePlacing(source) {
+        if (source.text)
+            return source.text; // from another app (fileDrops.js)
         if (source.dock?.isDesktop)
             return 'Put it on the dock';
         if (source.dock === this._dock.flyOut.host)
@@ -83,6 +93,8 @@ export class IconDrops {
         const own = icon.describeDrop(source);
         if (own)
             return own;
+        if (!source.app)
+            return 'Keep both in a fly-out';
         const name = source.app.get_name();
         return icon.group ? `Put ${name} in “${icon.group.name}”` : `New folder with ${icon.app.get_name()} and ${name}`;
     }
@@ -143,6 +155,10 @@ export class IconDrops {
         const dock = this._dock;
         if (!onto) {
             dock.place(key, before, area);
+            return null;
+        }
+        if (!app) {
+            dock.makeFlyOut(onto, key);
             return null;
         }
         const other = dock.icons.find(icon => icon.key === onto)?.app;

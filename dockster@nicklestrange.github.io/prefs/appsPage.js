@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The page for single apps: their icons, what they start with, the terminal to open them in, and icons that are hidden.
+// The page for single apps: their icons, what they start with, whose windows go together, the terminal to open them in, and icons that are hidden.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -13,6 +13,7 @@ import {chooseApp, FALLBACK_ICON} from './apps.js';
 import {hiddenGroup, placesGroup} from './hidden.js';
 import {chooseImage} from './images.js';
 import {comboRow, iconButton, listRows, removeButton} from './rows.js';
+import {windowGroupsGroup} from './windowGroups.js';
 
 const appWith = id => Gio.AppInfo.get_all().find(app => app.get_id() === id) ?? null;
 const nameOf = id => appWith(id)?.get_display_name() ?? id;
@@ -88,6 +89,7 @@ export function appsPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Apps', icon_name: 'view-app-grid-symbolic'});
     page.add(iconsGroup(settings, window));
     page.add(optionsGroup(settings, window));
+    page.add(windowGroupsGroup(settings, window));
     const terminal = new Adw.PreferencesGroup({title: 'Terminal', description: 'For opening an app in a terminal, from its right-click menu.'});
     terminal.add(comboRow(settings, 'terminal', 'Terminal to use', 'The window with the text where you can read what an app says.', [
         ['', 'Automatic', 'your PC’s usual terminal, or else the first one found.'],

@@ -148,10 +148,11 @@ class IconFrame extends St.BoxLayout {
         this.marks.opacity = this._under && state !== null ? 0 : 255;
     }
 
-    /** The notifications and sounds of these apps, under this name. */
+    /** The notifications, sounds and media of these apps, under this name. */
     showBadges(apps, name) {
         const {docks} = this._dock;
-        this.badges.setState({...docks.badgesOf(apps), name, toggle: () => docks.sounds.toggle(apps)}, this._size(), this._zoom());
+        this.badges.setState({...docks.badgesOf(apps), name,
+            toggles: {sound: () => docks.sounds.toggle(apps), media: () => docks.players.toggle(apps)}}, this._size(), this._zoom());
     }
 
     _showBeside(style, windows, focused, upright) {

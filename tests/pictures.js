@@ -17,7 +17,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 export class ExtensionPreferences {
     path = '${dir}';
-    metadata = {};
+    metadata = JSON.parse(new TextDecoder().decode(GLib.file_get_contents('${dir}/metadata.json')[1]));
     getSettings() {
         const source = Gio.SettingsSchemaSource.new_from_directory('${dir}/schemas',
             Gio.SettingsSchemaSource.get_default(), false);
@@ -103,23 +103,39 @@ for (const page of pages) {
     window.visible_page = page;
     await settle();
     picture(window, `page ${page.title}`);
-    groups().forEach(group => picture(group, group.title));
+    groups().filter(group => group.title).forEach(group => picture(group, group.title));
 }
 // What else there is to set once a gradient is chosen.
 window.visible_page = pages[1];
 settings.set_string('dock-fill', 'linear');
 settings.set_string('indicator-colour', 'gradient');
 await settle();
-groups().slice(0, 2).forEach(group => picture(group, `gradient ${group.title}`));
+groups().filter(group => ['Appearance', 'Running indicator'].includes(group.title)).forEach(group => picture(group, `gradient ${group.title}`));
+// The solid background, once it is on.
+settings.reset('dock-fill');
+settings.set_string('solid-when', 'near');
+settings.set_string('solid-fill', 'other');
+await settle();
+picture(groups().find(group => group.title === 'Background near windows'), 'background near windows');
 // The start menu's icon, to choose from.
 window.visible_page = pages[2];
 settings.set_boolean('show-start-menu', true);
 await settle();
-const [startMenu] = groups();
+const startMenu = groups().find(group => group.title === 'Start menu');
 const expander = find(startMenu, Adw.ExpanderRow);
 expander.expanded = true;
 await settle();
 picture(expander, 'start icon');
+// Widgets in the fly-out.
+for (const key of ['notes', 'calendar', 'trash', 'cpu', 'memory'])
+    settings.set_boolean(`show-${key}`, true);
+settings.set_strv('dock-fly-out', ['widget:show-cpu', 'widget:show-memory']);
+await settle();
+const flyOut = groups().find(group => group.title === 'Widget fly-out');
+find(flyOut, Adw.ExpanderRow).expanded = true;
+await settle();
+picture(flyOut, 'widget fly-out');
+['calendar', 'trash', 'memory'].forEach(key => settings.reset(`show-${key}`));
 // The taskbar's own settings, once it is one.
 window.visible_page = pages[0];
 settings.set_boolean('taskbar', true);
@@ -137,9 +153,12 @@ picture(taskbar, 'taskbar');
 picture(groups().find(group => group.title === 'Notifications and pop-ups'), 'notifications and pop-ups');
 // What only shows in some places.
 window.visible_page = pages.find(page => page.title === 'Apps');
+settings.set_strv('group-openers', ['org.gnome.Nautilus.desktop']);
+settings.set_value('window-groups', new GLib.Variant('a{ss}', {'class:Previewer': 'org.gnome.Nautilus.desktop'}));
 settings.set_strv('hidden-icons', ['org.gnome.Nautilus.desktop']);
 settings.set_value('item-places', new GLib.Variant('a(sasai)', [['widget:show-cpu', [], [0, 1]], ['widget:show-notes', [], [1]]]));
 await settle();
+picture(groups().find(group => group.title === 'Windows that belong together'), 'windows that belong together');
 const places = groups().find(group => group.title.startsWith('Hidden on'));
 find(places, Adw.ExpanderRow).expanded = true;
 await settle();

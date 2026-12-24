@@ -10,11 +10,11 @@
 //
 // As a taskbar the dock has an order of its own (`taskbar-order`), and three areas: left, centre and right (from top to
 // bottom on a side of the screen). `taskbar-places` has the area of what isn't where it usually is, or that a widget is
-// in the fly-out.
+// in the fly-out. A dock has a fly-out too: `dock-fly-out` has the widgets in it.
 
 export const RUNNING = 'running';
 export const SHOW_APPS = 'show-apps';
-export const FLY_OUT = 'fly-out'; // the arrow on the taskbar, with the widgets kept behind it
+export const FLY_OUT = 'fly-out'; // the arrow, with the widgets kept behind it
 
 export const folderKey = uri => `folder:${uri}`;
 export const widgetKey = name => `widget:${name}`;
@@ -96,6 +96,13 @@ export function areaOf(key, places, usual) {
 export function setArea(places, key, area, usual) {
     const rest = places.filter(([k]) => k !== key);
     return area === usualArea(key, usual) ? rest : [...rest, [key, area]];
+}
+
+/** The widgets that are in a fly-out and switched on. bar: of the taskbar, or of the dock */
+export function flownOut(settings, bar) {
+    const keys = bar ? settings.get_value('taskbar-places').deepUnpack().filter(([, area]) => area === IN_FLY_OUT).map(([key]) => key)
+        : settings.get_strv('dock-fly-out');
+    return keys.filter(key => canFlyOut(key) && settings.get_boolean(key.slice(widgetKey('').length)));
 }
 
 /** Where something shows: [key, displays, workspaces], from the `item-places` setting; empty lists are everywhere. */

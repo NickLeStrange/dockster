@@ -49,4 +49,8 @@ test('somewhere else', [moved, L.areaOf(w('cpu'), moved, places)], [[[w('cpu'), 
 test('back where it usually is: nothing is kept', L.setArea(moved, w('cpu'), 'right', places), []);
 test('only widgets go in the fly-out, not the start menu', [w('cpu'), w('start-menu'), 'a', 'folder:x', 'show-apps'].map(key => L.areaOf(key, [[key, 'fly-out']], places)),
     ['fly-out', 'left', 'left', 'left', 'left']);
+test('what is in the fly-out', [['dock-fly-out', 'show-cpu'], ['show-cpu']].map(on => {
+    const settings = {get_boolean: key => on.includes(key), get_strv: () => [w('cpu'), w('memory')], get_value: () => ({deepUnpack: () => [[w('memory'), 'fly-out']]})};
+    return [L.flownOut(settings, false), L.flownOut(settings, true)];
+}), [[[w('cpu')], []], [[w('cpu')], []]]);
 System.exit(failed ? 1 : 0);
