@@ -455,20 +455,24 @@ Notes aren't encrypted. Put passwords in the [password manager](#passwords) inst
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the password manager | **Off**, on | A safe for your passwords |
-| A copied password stays for | **30 seconds**, 10 seconds, A minute, 5 minutes | Then it's taken off the clipboard |
+| Clear the clipboard after copying one | **After 30 seconds**, After 10 seconds, After a minute, After 5 minutes, Never | Takes only the copy off the clipboard. The password itself stays in your list for good |
 
 ![The password manager](images/dock-passwords.png)
 
-- **The first time,** think of one password that opens all the others. It's asked for every time you open the safe, and
-  the safe locks as soon as you close it.
-- **Add one:** **Add**. A strong password is made up for you; type your own over it if you already have one.
+- **Open it:** click it and type the password you log in with. It asks every time, and locks as soon as you close it.
+  Everything in it is encrypted, and your passwords stay until you delete them.
+- **Add one:** **Add**, say what it's for, add a description if you like, and type the password.
+- **Need a new one?** Click **Generate a Strong Password** until you see one you like. When you stop clicking, it's saved
+  by itself, as soon as you've said what it's for.
 - **Use one:** the copy button beside it, then paste it where you need it.
-- **Look at or change one:** click its name.
-- **Change the password that opens them:** the padlock at the top.
+- **Look at or change one:** click its name. If you change a password, the one before it can still be copied, for when a
+  website asks for it.
+- **Changed your login password?** It asks for the old one once more, then the new one opens it.
+
+![Adding a password](images/dock-passwords-new.png)
 
 > [!IMPORTANT]
-> Nobody can recover the password that opens the safe. If you forget it, the passwords in it are lost, also those in your
-> [backups](#backups).
+> If your login password was reset and you don't know the old one, nobody can open the safe any more.
 
 ### Trash
 ![The Trash section](images/settings-trash.png)
@@ -576,8 +580,8 @@ passwords. For when you reinstall your system, or move to another PC.
 - **Bring one back:** choose it under **Your backups** and type its password. It replaces what you have now.
 - **On a new system:** install Dockster, open **Backup** → **Import…**, and choose the file. Backups go on from there.
 - **Export…** saves a single file wherever you like, to take with you.
-- **Passwords inside a backup stay locked** with their own password, and so does a protected clipboard: with the login
-  password you had when you made the backup. If you have a new one, the clipboard asks for the old one once.
+- **Passwords and a protected clipboard stay locked inside a backup,** with the login password you had when you made it. If
+  you have a new one, or another one on a new PC, each asks for the old one once.
 - **A changed backup password** counts for new backups. Older ones keep the one they were made with.
 - Of very large clipboards, only the newest 200 MB of images are included.
 

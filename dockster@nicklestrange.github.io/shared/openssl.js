@@ -47,12 +47,17 @@ export const unlock = (password, bytes) => openssl([...CIPHER, '-iter', `${ROUND
 export const encrypt = (key, bytes) => openssl([...CIPHER, '-iter', '1'], withPassword(key, bytes));
 export const decrypt = (key, bytes) => openssl([...CIPHER, '-iter', '1', '-d'], withPassword(key, bytes));
 
+/** From the system, fit for secrets. */
+export function randomBytes(count) {
+    const stream = Gio.File.new_for_path('/dev/urandom').read(null);
+    const bytes = stream.read_bytes(count, null).toArray();
+    stream.close(null);
+    return bytes;
+}
+
 /** 256 random bits, in hexadecimal. */
 export function randomKey() {
-    const stream = Gio.File.new_for_path('/dev/urandom').read(null);
-    const bytes = stream.read_bytes(32, null).toArray();
-    stream.close(null);
-    return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+    return [...randomBytes(32)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** What proves that the bytes are as they were (hexadecimal, 64 letters). */

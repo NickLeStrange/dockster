@@ -152,11 +152,12 @@ export function widgetsPage(settings, window) {
     page.add(clipboardGroup(settings));
 
     page.add(widgetGroup(settings, {
-        title: 'Passwords', description: 'A safe for your passwords, on the dock.',
+        title: 'Passwords', description: 'A safe for your passwords, on the dock. They stay in it for as long as you want.',
         key: 'show-passwords', on: 'Show the password manager',
-        help: 'The first time, you think of one password that opens all the others. It’s asked for every time you open the safe, and ' +
-            'everything in it is encrypted. Nobody can recover that password, so don’t forget it.',
-    }, [comboRow(settings, 'passwords-clear-seconds', 'A copied password stays for', 'How long you have to paste it.', CLEAR_TIMES)]));
+        help: 'Everything in it is encrypted, and your login password opens it: it’s asked for every time. Say what each password is for, ' +
+            'and copy it when you need it. It can also make up strong ones for you.',
+    }, [comboRow(settings, 'passwords-clear-seconds', 'Clear the clipboard after copying one',
+        'Only the copy goes. The password itself stays in your list for good.', CLEAR_TIMES)]));
 
     page.add(widgetGroup(settings, {
         title: 'Trash', description: 'What you’ve deleted, until you empty it.',

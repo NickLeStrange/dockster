@@ -160,8 +160,9 @@ export const ASK_AGAIN = [
     [60, 'After an hour', 'counted from when you close it.'],
 ];
 export const CLEAR_TIMES = [
-    [10, '10 seconds', 'then it’s taken off the clipboard.'],
-    [30, '30 seconds', 'then it’s taken off the clipboard.'],
-    [60, 'A minute', 'then it’s taken off the clipboard.'],
-    [300, '5 minutes', 'then it’s taken off the clipboard.'],
+    [10, 'After 10 seconds', 'long enough to paste it straight away.'],
+    [30, 'After 30 seconds', 'long enough to paste it.'],
+    [60, 'After a minute', 'if you need a little longer.'],
+    [300, 'After 5 minutes', 'if you take your time.'],
+    [0, 'Never', 'it’s there until you copy something else.'],
 ];

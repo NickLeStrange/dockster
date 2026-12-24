@@ -157,7 +157,8 @@ system tray, a workspace switcher in six styles, and meters for the processor, m
 ### A start menu, notes, clipboard and passwords
 
 A start menu with all your apps from A to Z, by category or by typing. Sticky notes that spread out over the screen. A
-history of everything you copied, and a safe for your passwords, both encrypted.
+history of everything you copied, and a safe for your passwords that makes up strong ones too. Both are encrypted, and
+your login password opens them.
 [How they work](docs/guide.md#widgets)
 
 | Start menu | Sticky notes |

@@ -1,22 +1,31 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The user's passwords, in a vault (shared/vault.js) that a password of their own opens. They are only in memory while
-// the vault is open, which is while the widget is.
+// The user's passwords, for good, in a vault (shared/vault.js) that the login password opens. They are only in memory
+// while the vault is open, which is while the widget is.
 
 import GLib from 'gi://GLib';
 
-import {canEncrypt, decode, encode} from '../shared/openssl.js';
+import {canEncrypt, decode, encode, randomBytes} from '../shared/openssl.js';
 import {dataFile, readFile, removeFile, writeFile} from '../shared/storage.js';
-import {Vault, WrongPassword} from '../shared/vault.js';
+import {Vault} from '../shared/vault.js';
 import {copyText, readText} from './copyWatcher.js';
+import {NOT_YOURS, openWithLogin, openWithOld} from './loginVault.js';
 import {Store} from './store.js';
+import {isSystemPassword} from './systemPassword.js';
 
 const file = name => dataFile('passwords', name);
 const LETTERS = ['abcdefghijkmnopqrstuvwxyz', 'ABCDEFGHJKLMNPQRSTUVWXYZ', '23456789', '!#$%&*+-=?@_'];
 
+function pick(letters) {
+    for (;;) {
+        const [byte] = randomBytes(1);
+        if (byte < 256 - 256 % letters.length) // else the first letters would come up more often
+            return letters[byte % letters.length];
+    }
+}
+
 /** One that can't be guessed, with every kind of letter in it; without those that look alike (l, 1, O, 0). */
 export function makePassword(length = 20) {
-    const pick = letters => letters[GLib.random_int_range(0, letters.length)];
     for (;;) {
         const made = Array.from({length}, () => pick(LETTERS.join(''))).join('');
         if (LETTERS.every(kind => [...made].some(letter => kind.includes(letter))))
@@ -31,10 +40,15 @@ export class PasswordStore {
         this._settings = settings;
         this._clipboard = clipboard;
         this._vault = this._store = null;
+        this.isSystemPassword = isSystemPassword; // the tests have their own
     }
 
     get items() {
         return this._store?.items ?? [];
+    }
+
+    get isOpen() {
+        return this._store !== null;
     }
 
     /** 'open'; 'locked'; 'new': there is no vault yet; 'missing': there is no OpenSSL. */
@@ -49,45 +63,52 @@ export class PasswordStore {
         return this._vault ? 'locked' : 'new';
     }
 
-    async create(password) {
-        this._vault = await Vault.create(password);
-        await this._saveVault();
-        await this._load();
-    }
-
-    /** Returns what is wrong, or null. */
-    async unlock(password) {
-        try {
-            await this._vault.unlock(password);
-        } catch (e) {
-            if (e instanceof WrongPassword)
-                return 'That isn’t the right password.';
-            throw e;
+    /**
+     * With the login password; the first time, that makes the vault. Returns what is wrong, or null; 'changed' if this
+     * is the login password now, but wasn't before (unlockWithOld); 'unsure' if a new vault is to have a password that
+     * can't be checked here: ask for it twice, and say that it's sure.
+     */
+    async unlock(password, {sure = false} = {}) {
+        let vault = this._vault;
+        if (vault) {
+            const problem = await openWithLogin(vault, password, this.isSystemPassword);
+            if (problem)
+                return problem;
+        } else {
+            const right = sure || await this.isSystemPassword(password);
+            if (!right)
+                return right === null ? 'unsure' : NOT_YOURS;
+            vault = await Vault.create(password);
+            await this._saveVault(vault);
         }
-        await this._load();
+        await this._load(vault);
         return null;
     }
 
-    /** The password is forgotten: an empty one. */
+    async unlockWithOld(old, password) {
+        const vault = this._vault, problem = await openWithOld(vault, old, password);
+        if (problem)
+            return problem;
+        await this._saveVault(vault);
+        await this._load(vault);
+        return null;
+    }
+
+    /** The password they are locked with is forgotten: an empty one. */
     async startOver() {
         await this.lock();
         await removeFile(file('index'));
         await removeFile(file('vault.json'));
     }
 
-    async changePassword(password) {
-        await this._vault.changePassword(password);
-        await this._saveVault();
+    _saveVault(vault) {
+        return writeFile(file('vault.json'), encode(JSON.stringify(vault)));
     }
 
-    _saveVault() {
-        return writeFile(file('vault.json'), encode(JSON.stringify(this._vault)));
-    }
-
-    async _load() {
-        const vault = this._vault;
+    async _load(vault) {
         const store = new Store(file('index'), {toBytes: b => vault.seal(b), fromBytes: b => vault.open(b), touched: this._touched});
         await store.load();
+        this._vault = vault;
         this._store = store;
     }
 
@@ -114,12 +135,15 @@ export class PasswordStore {
         this.lock();
     }
 
-    /** On the clipboard for a moment, and not in its history. */
+    /** Not into the clipboard's history, and off the clipboard after a while if the user wants that. */
     copy(text) {
         this._clipboard.keepOut(text);
         copyText(text);
         this._stopClearing();
-        this._clearId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, this._settings.get_int('passwords-clear-seconds'), () => {
+        const seconds = this._settings.get_int('passwords-clear-seconds');
+        if (!seconds)
+            return;
+        this._clearId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, seconds, () => {
             this._clearId = 0;
             readText().then(now => {
                 if (now === text)

@@ -10,10 +10,11 @@ import GLib from 'gi://GLib';
 
 import {canEncrypt, decode, encode} from '../shared/openssl.js';
 import {dataFile, readFile, removeFile, writeFile} from '../shared/storage.js';
-import {Vault, WrongPassword} from '../shared/vault.js';
+import {Vault} from '../shared/vault.js';
 import {CopyTargets} from './copyTargets.js';
 import {CopyWatcher, fingerprint} from './copyWatcher.js';
 import {childrenOf} from './files.js';
+import {NOT_YOURS, openWithLogin, openWithOld} from './loginVault.js';
 import {Store} from './store.js';
 import {isSystemPassword} from './systemPassword.js';
 
@@ -90,31 +91,21 @@ export class ClipboardHistory {
         const vault = this._vault;
         if (!vault) {
             if (await this.isSystemPassword(password) === false)
-                return 'That isn’t your login password.';
+                return NOT_YOURS;
             await this._makeVault(password);
             return null;
         }
-        try {
-            await vault.unlock(password);
-        } catch (e) {
-            if (!(e instanceof WrongPassword))
-                throw e;
-            return await this.isSystemPassword(password) ? 'changed' : 'That isn’t your login password.';
-        }
-        await this._load();
-        return null;
+        const problem = await openWithLogin(vault, password, this.isSystemPassword);
+        if (!problem)
+            await this._load();
+        return problem;
     }
 
     /** With the login password there was before; then the one there is now opens it. */
     async unlockWithOld(old, password) {
-        try {
-            await this._vault.unlock(old);
-        } catch (e) {
-            if (e instanceof WrongPassword)
-                return 'That isn’t the password you had before.';
-            throw e;
-        }
-        await this._vault.changePassword(password);
+        const problem = await openWithOld(this._vault, old, password);
+        if (problem)
+            return problem;
         await this._saveVault();
         await this._load();
         return null;

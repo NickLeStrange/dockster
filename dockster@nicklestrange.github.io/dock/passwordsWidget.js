@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The password manager on the dock. It asks for its password each time it is opened, and locks when it closes
+// The password manager on the dock. It asks for the login password each time it is opened, and locks when it closes
 // (passwordStore.js has the passwords).
 
 import Clutter from 'gi://Clutter';
@@ -19,7 +19,7 @@ import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
 
 const [WIDTH, HEIGHT] = [400, 520];
-const SHORTEST = 8;
+const SAVE_AFTER_MS = 1500; // without another click or letter
 
 const address = text => /^[a-z][\w+.-]*:\/\//i.test(text) ? text : `https://${text}`;
 
@@ -40,6 +40,7 @@ class PasswordsBubble extends DockBubble {
 
     close(animate) {
         if (this.isOpen) {
+            this._leaveForm();
             super.close(animate);
             this.empty(); // nothing of them stays, not even unseen
             this._store.lock().catch(e => Main.notifyError('Couldn’t save your passwords', e.message));
@@ -48,6 +49,7 @@ class PasswordsBubble extends DockBubble {
 
     /** fill(frame) puts in what is there now. */
     _page(fill, tall = false) {
+        this._leaveForm();
         this.pane = null;
         this.empty();
         const frame = column('dockster-bubble-frame', {width: Math.min(WIDTH, this.room[0]) * scaleFactor()});
@@ -73,33 +75,54 @@ class PasswordsBubble extends DockBubble {
             this._page(frame => frame.add_child(paragraph('Keeping passwords safe needs the program OpenSSL, which isn’t installed. ' +
                 'Install the package “openssl” first.', {style_class: 'dockster-unlock-text'})));
         } else if (state === 'new') {
-            this._ask({
-                title: 'Keep Your Passwords Here', action: 'Create',
-                text: 'Think of one password that opens all the others. It’s asked for every time. Nobody can recover it, so if you forget it, ' +
-                    'the passwords in here are lost.',
-                hint: 'New password', repeat: true, minimum: SHORTEST,
-                done: async password => {
-                    await this._store.create(password);
-                    this._opened();
-                },
+            this._askLogin({
+                title: 'Keep Your Passwords Here', action: 'Protect',
+                text: 'They stay here for as long as you want, encrypted. Only your login password opens them: type the password you log in with.',
             });
         } else {
-            this._ask({
-                title: 'Passwords', text: 'Type the password that opens them.',
-                done: async password => {
-                    const problem = await this._store.unlock(password);
-                    if (!problem)
-                        this._opened();
-                    return problem;
-                },
-                other: {label: 'I Forgot It', run: () => this._forgotten()},
-            });
+            this._askLogin({title: 'Passwords', text: 'Type your login password to see your passwords.'});
         }
+    }
+
+    _askLogin(params, sure = false) {
+        this._ask({
+            hint: 'Login password', ...params,
+            done: async password => {
+                const problem = await this._store.unlock(password, {sure});
+                if (!problem) {
+                    this._opened();
+                } else if (this.isOpen && problem === 'changed') {
+                    this._askOld(password);
+                } else if (this.isOpen && problem === 'unsure') {
+                    this._askLogin({
+                        title: 'Type It Twice', action: 'Protect', repeat: true,
+                        text: 'Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your passwords.',
+                    }, true);
+                } else {
+                    return problem;
+                }
+                return null;
+            },
+        });
+    }
+
+    _askOld(password) {
+        this._ask({
+            title: 'Your Login Password Has Changed', hint: 'Previous login password',
+            text: 'Your passwords are still locked with the one you had before. Type that one once more. From then on, the new one opens them.',
+            done: async old => {
+                const problem = await this._store.unlockWithOld(old, password);
+                if (!problem)
+                    this._opened();
+                return problem;
+            },
+            other: {label: 'I Forgot It', run: () => this._forgotten()},
+        });
     }
 
     _forgotten() {
         this._page(frame => {
-            frame.add_child(new St.Label({text: 'Forgot the Password?', style_class: 'dockster-unlock-title', x_align: Clutter.ActorAlign.CENTER}));
+            frame.add_child(new St.Label({text: 'Forgot the Previous One?', style_class: 'dockster-unlock-title', x_align: Clutter.ActorAlign.CENTER}));
             frame.add_child(paragraph('Without it, nobody can open what’s in here, and that includes Dockster. You can start again, but the passwords ' +
                 'you kept here are then gone for good.', {style_class: 'dockster-unlock-text'}));
             const begin = () => this._begin().catch(e => console.error(`dockster: the passwords: ${e.message}`));
@@ -125,7 +148,6 @@ class PasswordsBubble extends DockBubble {
         this._page(frame => {
             const header = new St.BoxLayout({style: 'spacing: 6px;'});
             header.add_child(new St.Label({text: 'Passwords', style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
-            header.add_child(tool('changes-prevent', 'Change the password that opens them', () => this._change()));
             header.add_child(button('Add', 'list-add', () => this.edit(null), 'dockster-suggested'));
             this.search = new St.Entry({hint_text: 'Search', can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
             this.search.clutter_text.connect('text-changed', () => this._fill());
@@ -140,11 +162,11 @@ class PasswordsBubble extends DockBubble {
     _fill() {
         this.list.destroy_all_children();
         const words = this.search.text.trim().toLowerCase();
-        const found = this._store.items.filter(({title, user, website}) => `${title} ${user} ${website}`.toLowerCase().includes(words));
+        const found = this._store.items.filter(({title, notes, user, website}) => `${title} ${notes} ${user} ${website}`.toLowerCase().includes(words));
         for (const item of found) {
             const row = new St.BoxLayout({style_class: 'dockster-copy', x_expand: true, reactive: true, track_hover: true});
             const texts = column('', {x_expand: true});
-            for (const [text, style] of [[item.title, 'dockster-copy-text'], [item.user, 'dockster-copy-note']]) {
+            for (const [text, style] of [[item.title, 'dockster-copy-text'], [item.notes, 'dockster-copy-note'], [item.user, 'dockster-copy-note']]) {
                 const label = new St.Label({text, style_class: style, visible: Boolean(text)});
                 label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
                 texts.add_child(label);
@@ -165,70 +187,58 @@ class PasswordsBubble extends DockBubble {
     }
 
     _copy(text, what) {
-        const seconds = this.dock.settings.get_int('passwords-clear-seconds');
+        if (!text)
+            return;
         this._store.copy(text);
         this.close();
-        Main.osdWindowManager.showOne(this.dock.monitorIndex, Gio.ThemedIcon.new('edit-copy-symbolic'), `${what} copied for ${seconds} seconds`);
-    }
-
-    _change() {
-        this._ask({
-            title: 'Change the Password', action: 'Change', text: 'From now on, this new password opens all the others.',
-            hint: 'New password', repeat: true, minimum: SHORTEST,
-            done: async password => {
-                await this._store.changePassword(password);
-                this._opened();
-            },
-            other: {label: 'Cancel', run: () => this.showList()},
-        });
+        Main.osdWindowManager.showOne(this.dock.monitorIndex, Gio.ThemedIcon.new('edit-copy-symbolic'), `${what} copied`);
     }
 
     // ---- One of them ----
 
     /** item: null for a new one */
     edit(item) {
-        const now = item ?? {title: '', user: '', password: makePassword(), website: '', notes: ''};
-        this.fields = {};
         this._page(frame => {
             const header = new St.BoxLayout({style: 'spacing: 6px;'});
             header.add_child(tool('go-previous', 'Back', () => this.showList()));
             header.add_child(new St.Label({text: item ? 'Password' : 'New Password', style_class: 'dockster-bubble-title', x_expand: true,
                 y_align: Clutter.ActorAlign.CENTER}));
             frame.add_child(header);
-            const field = (key, label, ...tools) => {
+            const fields = {};
+            const field = (key, label, hint, ...tools) => {
                 frame.add_child(new St.Label({text: label, style_class: 'dockster-copy-note'}));
                 const row = new St.BoxLayout({style: 'spacing: 6px;'});
                 const Entry = key === 'password' ? St.PasswordEntry : St.Entry; // hidden until its eye is clicked
-                const entry = new Entry({text: now[key] ?? '', can_focus: true, x_expand: true, accessible_name: label});
-                entry.clutter_text.connect('activate', () => this.save(item));
+                const entry = new Entry({text: item?.[key] ?? '', hint_text: hint, can_focus: true, x_expand: true, accessible_name: label});
+                entry.clutter_text.connect('text-changed', () => this._typed(key));
+                entry.clutter_text.connect('activate', () => this.save());
                 row.add_child(entry);
                 tools.forEach(t => row.add_child(t));
                 frame.add_child(row);
-                this.fields[key] = entry;
+                fields[key] = entry;
             };
-            field('title', 'Name, such as the website or app');
-            field('user', 'User name or email', tool('edit-copy', 'Copy the user name', () => this._copy(this.fields.user.text, 'User name')));
-            field('password', 'Password',
-                tool('view-refresh', 'Make up a strong password', () => {
-                    this.fields.password.text = makePassword();
-                    this.fields.password.password_visible = true;
-                }),
-                tool('edit-copy', 'Copy the password', () => this._copy(this.fields.password.text, 'Password')));
-            field('website', 'Website', tool('web-browser', 'Open the website', () => {
-                const {text} = this.fields.website;
-                if (!text.trim())
+            field('title', 'What is it for?', 'Such as a website or an app');
+            field('notes', 'Description', 'Anything you want to remember about it');
+            field('user', 'User name or email', '', tool('edit-copy', 'Copy the user name', () => this._copy(fields.user.text, 'User name')));
+            const previous = tool('edit-undo', 'Copy the previous password', () => this._copy(this._item.previous, 'Previous password'));
+            field('password', 'Password', '', previous, tool('edit-copy', 'Copy the password', () => this._copy(fields.password.text, 'Password')));
+            this.generate = button('Generate a Strong Password', 'view-refresh', () => this._generate());
+            frame.add_child(this.generate);
+            field('website', 'Website', '', tool('web-browser', 'Open the website', () => {
+                const text = fields.website.text.trim();
+                if (!text)
                     return;
                 this.close();
-                Gio.AppInfo.launch_default_for_uri(address(text.trim()), global.create_app_launch_context(0, -1));
+                Gio.AppInfo.launch_default_for_uri(address(text), global.create_app_launch_context(0, -1));
             }));
-            field('notes', 'Notes');
-            this.problem = paragraph('', {style_class: 'dockster-unlock-error', visible: false});
-            frame.add_child(this.problem);
+            this.status = paragraph('', {style_class: 'dockster-copy-note'});
+            frame.add_child(this.status);
             const footer = new St.BoxLayout({style: 'spacing: 6px;'});
             if (item) {
                 let sure = false;
                 const remove = button('Delete', 'user-trash', () => {
                     if (sure) {
+                        this._unsaved = false;
                         this._store.items.splice(this._store.items.indexOf(item), 1);
                         this._store.changed();
                         this.showList();
@@ -240,26 +250,92 @@ class PasswordsBubble extends DockBubble {
                 footer.add_child(remove);
             }
             footer.add_child(new St.Widget({x_expand: true}));
-            footer.add_child(button('Save', null, () => this.save(item), 'dockster-suggested'));
+            footer.add_child(button('Save', null, () => this.save(), 'dockster-suggested'));
             frame.add_child(footer);
+            this.fields = fields;
+            this._previous = previous;
+            this._item = item;
+            this._before = item && {password: item.password, previous: item.previous};
+            this._byItself = this._unsaved = false;
+            previous.visible = Boolean(item?.previous);
         });
-        this.fields.password.password_visible = !item;
         this.fields.title.grab_key_focus();
     }
 
-    save(item) {
-        const values = Object.fromEntries(Object.entries(this.fields).map(([key, entry]) => [key, key === 'password' ? entry.text : entry.text.trim()]));
-        if (!values.title || !values.password) {
-            this.problem.text = values.title ? 'Type a password first.' : 'Give it a name first, so that you can find it.';
-            this.problem.show();
+    /** Another one with each click; once the user stops, it is saved by itself, as soon as it has a name. */
+    _generate() {
+        this.fields.password.text = makePassword();
+        this.fields.password.password_visible = true;
+        this.generate.setLabel('Generate Another One');
+        this._byItself = true;
+        this._saveSoon();
+    }
+
+    _typed(key) {
+        if (!this.fields)
+            return;
+        this._unsaved = true;
+        if (key === 'password') // one of the user's own (_generate says otherwise after this)
+            this._byItself = false;
+        this._saveSoon();
+    }
+
+    _saveSoon() {
+        this._stopSaving();
+        this.status.text = '';
+        if (!this._byItself)
+            return;
+        if (!this.fields.title.text.trim()) {
+            this.status.text = 'Say what it’s for, and it’s saved by itself.';
             return;
         }
-        if (item)
-            Object.assign(item, values, {changed: Date.now()});
-        else
-            this._store.items.push({id: GLib.uuid_string_random(), ...values, changed: Date.now()});
+        this._saveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SAVE_AFTER_MS, () => {
+            this._saveId = 0;
+            this._keep();
+            this.status.text = 'Saved';
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _stopSaving() {
+        if (this._saveId)
+            GLib.Source.remove(this._saveId);
+        this._saveId = 0;
+    }
+
+    /** What is in the fields goes into the list, if there is enough of it. */
+    _keep() {
+        const values = Object.fromEntries(Object.entries(this.fields).map(([key, entry]) => [key, key === 'password' ? entry.text : entry.text.trim()]));
+        if (!values.title || !values.password || !this._store.isOpen)
+            return false;
+        if (!this._item) {
+            this._item = {id: GLib.uuid_string_random()};
+            this._store.items.push(this._item);
+        }
+        // The one before this stays to be had: a website asks for it before it takes a new one.
+        const before = this._before;
+        const previous = before && before.password !== values.password ? before.password : before?.previous;
+        Object.assign(this._item, values, {previous, changed: Date.now()});
+        this._previous.visible = Boolean(previous);
+        this._unsaved = false;
         this._store.changed();
-        this.showList();
+        return true;
+    }
+
+    save() {
+        if (this._keep())
+            this.showList();
+        else
+            this.status.text = this.fields.title.text.trim() ? 'Type a password first, or generate one.' : 'Say what it’s for first, so that you can find it.';
+    }
+
+    /** Nothing typed is lost by going elsewhere. */
+    _leaveForm() {
+        this._stopSaving();
+        if (this.fields && this._unsaved)
+            this._keep();
+        this.fields = this._item = this._before = null;
+        this._unsaved = false;
     }
 
     destroy() {
