@@ -72,8 +72,26 @@ export async function startChecks(test, dock, {sleep, waitFor}) {
     await sleep(400);
     await test._shot('start-app-menu');
     const labels = items(bubble.appMenu).map(i => i.label?.text).filter(Boolean);
-    test._check('an app’s menu comes in its place', !bubble.isOpen && labels.includes('Pin to Dock'), labels);
-    bubble.appMenu.close(false);
+    test._check('an app’s menu comes beside it, and the start menu stays', bubble.isOpen && bubble.appMenu.isOpen && labels.includes('Pin to Dock'), labels);
+    const {appMenu} = bubble, [mx, my] = appMenu._boxPointer.get_transformed_position(), [mw, mh] = appMenu._boxPointer.get_transformed_size();
+    const [rx, ry] = rows()[0].get_transformed_position(), [rw] = rows()[0].get_transformed_size();
+    test._check('next to its row, on the screen', (mx >= rx + rw - 20 || mx + mw <= rx + 20) && my <= ry + 40 && my + mh >= ry && mx >= m.x && mx + mw <= m.x + m.width &&
+        my >= m.y && my + mh <= m.y + m.height, `menu ${mx},${my} ${mw}x${mh}, row ${rx},${ry} ${rw}`);
+    items(appMenu).find(i => i.label?.text === 'Pin to Dock').activate(Clutter.get_current_event());
+    await sleep(500);
+    test._check('pinning the app leaves the start menu open too', bubble.isOpen && !appMenu.isOpen &&
+        global.settings.get_strv('favorite-apps').includes('org.test.Zebra.desktop'));
+    bubble.openAppMenu(rows()[0]);
+    await sleep(300);
+    keyboard.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Escape, Clutter.KeyState.PRESSED);
+    keyboard.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Escape, Clutter.KeyState.RELEASED);
+    await sleep(400);
+    test._check('Escape closes only the app’s menu', bubble.isOpen && !bubble.appMenu.isOpen);
+    bubble.openAppMenu(rows()[0]);
+    await sleep(300);
+    items(bubble.appMenu).find(i => i.label?.text === 'Unpin from Dock').activate(Clutter.get_current_event());
+    await sleep(300);
+    bubble.close(false);
 
     // Opened, it isn't new any more; and what the user turns off is gone.
     bubble.newApps.opened('org.test.Fresh.desktop');

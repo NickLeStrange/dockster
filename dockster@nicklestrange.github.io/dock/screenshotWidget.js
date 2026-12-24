@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The camera on the dock (screenshot.js does the work).
+
+import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
+import St from 'gi://St';
+
+import {scaleFactor} from './util.js';
+import {DockWidget} from './widget.js';
+
+const DELAYS = [3, 10];
+
+export const ScreenshotWidget = GObject.registerClass(
+class ScreenshotWidget extends DockWidget {
+    constructor(dock, key) {
+        super(dock, key);
+        this.refresh();
+    }
+
+    get labelText() {
+        return 'Take a screenshot';
+    }
+
+    makePicture(size) {
+        const tile = new St.Bin({
+            style_class: 'dockster-widget-tile dockster-screenshot-tile',
+            style: `border-radius: ${Math.round(size * 0.22)}px;`,
+            child: new St.Icon({icon_name: 'camera-photo-symbolic', icon_size: Math.round(size * 0.56), x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER}),
+        });
+        tile.set_size(size * scaleFactor(), size * scaleFactor());
+        return tile;
+    }
+
+    activate() {
+        this.dock.previews.close();
+        this.dock.docks.screenshots.start();
+    }
+
+    addMenuItems(menu) {
+        const {screenshots} = this.dock.docks;
+        menu.addAction('Take a Screenshot', () => screenshots.start());
+        for (const seconds of DELAYS)
+            menu.addAction(`Take One in ${seconds} Seconds`, () => screenshots.start(seconds));
+    }
+});

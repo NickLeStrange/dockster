@@ -14,8 +14,12 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Move things, or put apps together | [Arranging your dock](#arranging-your-dock) · [App folders](#app-folders) |
 | Reach my files from the dock | [Folders on the dock](#folders-on-the-dock) |
 | Get the dock out of the way | [Hiding the dock](#hiding-the-dock) |
+| Get rid of the bar at the top | [Hiding the top bar](#hiding-the-top-bar) |
 | Change how it looks | [Colours](#colours-and-gradients) · [Marks under icons](#marks-under-the-icons) · [Window animations](#window-animations) |
 | See which app has news for me | [Notification badges](#notification-badges) |
+| Read or clear my notifications | [Notifications on the dock](#notifications-on-the-dock) |
+| Set an alarm, or time something | [Alarms](#alarms) · [Stopwatch](#stopwatch) |
+| Take a screenshot and draw on it | [Screenshots](#screenshots) |
 | Mute one app, or turn it down | [Sound from your apps](#sound-from-your-apps) |
 | Use the dock without the mouse | [Using the keyboard](#using-the-keyboard) |
 | Give an app another icon, or hide it | [Changing an app's icon](#changing-an-apps-icon) · [Hiding icons](#hiding-icons) |
@@ -190,6 +194,7 @@ with the Windows logo on most keyboards.
 | **Super + Z** | See a number on everything on the dock, and open one by pressing its number |
 | **Super + X** | Open the start menu, or all your apps |
 | **Super + B** | Hide the dock, or bring it back |
+| **Shift + Super + S** | [Take a screenshot](#screenshots) |
 | **Super + I** | Hide the icon of the app you're using, or show it again |
 | **Super + ,** (comma) | Open Dockster's settings |
 
@@ -252,6 +257,43 @@ When a window fills the screen, the dock stretches from edge to edge, like a tas
 turns back into a dock. To stop that, turn off *Stretch when a window is maximised*. To always see the taskbar, set
 *Auto-hide* to **Never**.
 
+## Hiding the top bar
+The *top bar* is the strip along the top of your screen, with the clock in the middle. It belongs to GNOME, not to Dockster, but
+Dockster can put it away for you.
+
+![The top bar going away when a window covers it, appearing only for a maximised window, and then staying away](images/topbar.gif)
+
+1. Right-click an empty part of the dock and choose **Dockster Settings…**
+2. On the **Dock** page, find **Top bar**.
+3. Beside *Show the top bar*, choose what you'd like:
+
+| Choose | What the top bar does |
+|---|---|
+| **Always shown** | It stays where it is. This is how it starts out |
+| **Only with a maximised window** | It's hidden, and appears when a window fills the screen. It stays away for games |
+| **Hide when covered** | It goes when a window is in its place, and comes back when the window leaves |
+| **Dodge windows** | It goes as soon as a window comes near. You choose how near |
+| **Never shown** | It's always hidden |
+
+![The settings for the top bar](images/settings-top-bar.png)
+
+**Need it for a moment?** Push the pointer against the top of the screen, and it comes out. It stays for as long as the pointer
+is on it. With **Never shown** it doesn't come out, not even that way.
+
+**What about everything that's on it?** You can have it all on the dock. Switch these on, on the settings' **Widgets** page:
+
+| From the top bar | On the dock |
+|---|---|
+| The time | A [clock](#clocks) |
+| Notifications | [The bell](#the-bell-all-your-notifications-in-one-place) |
+| Sound, Wi-Fi, Bluetooth and the power button | The [system tray](#system-tray) |
+
+**Good to know**
+- When an app, video or game fills the *whole* screen, GNOME hides the top bar itself, whatever you choose.
+- Dockster recognises a game by what the game says about itself. If one isn't recognised, the bar appears when its window is
+  maximised. Play it full screen, or choose another way of hiding.
+- The bar is always there on the lock screen.
+
 ## Colours and gradients
 Open the settings' **Look** page and find **Appearance**.
 
@@ -290,8 +332,8 @@ When an app has notifications for you, a small badge appears on its icon with th
 
 ![Badges counting up on three apps, then moving to each corner and changing shape and colour](images/badges.gif)
 
-**When does it go away?** The badge counts what's in the list you open by clicking the clock at the top of the screen. Clear a
-notification there, and the number goes down. Many apps also clear their own when you open them. Some mail and chat apps tell
+**When does it go away?** When you [open or clear the notification](#notifications-on-the-dock), on the dock or in the list under
+the clock at the top of the screen. Many apps also clear their own when you open them. Some mail and chat apps tell
 the desktop how many messages you haven't read; then the badge shows that number if it's higher.
 
 **On an app folder,** the badge adds up all the apps inside. Open the folder to see which one it was.
@@ -307,6 +349,37 @@ on the **Look** page:
 - **Badge colour** and **Badge size:** the picture near the top of the settings shows the result straight away.
 
 ![The seven shapes: rounded square, square, diamond, triangle, hexagon, star and round](images/dock-badges.png)
+
+## Notifications on the dock
+You can read, open and clear your notifications without the top bar.
+
+![Resting the pointer on Calendar to see its notifications, clearing one, opening another, then clearing the rest from the bell](images/notifications.gif)
+
+### On each app
+Rest the pointer on an app with a badge. Its notifications appear, under the small pictures of its windows.
+
+![Three notifications from Calendar, above its icon](images/dock-notices.png)
+
+- **Open one:** click it. The app comes to the front, usually at the thing the notification is about, such as the message.
+- **Clear one:** click its ×.
+- **Clear them all:** click **Clear All**. Only this app's notifications go.
+
+Would you rather not see them there? Turn off *List them when you point at the app*, under **Notification badges** on the
+settings' **Look** page.
+
+### The bell: all your notifications in one place
+The bell lists the notifications of every app, the newest first. It's handy when you've hidden the top bar, and for apps that
+aren't on your dock.
+
+![The bell's list, with notifications from three apps](images/dock-bell.png)
+
+**To switch it on,** open the settings, go to the **Widgets** page, and turn on *Show the notification bell*, under
+**Notifications**.
+
+- **See them:** click the bell. Its badge says how many there are.
+- **Open or clear them:** just as on an app.
+- **Want some peace?** Click the small bell at the top of the list. That's *Do Not Disturb*: new notifications don't pop up, but
+  they still wait for you in the list. Click it again to turn it off.
 
 ## Sound from your apps
 Is something making noise, and you don't know what? A small speaker appears on the icon of every app that's playing sound.
@@ -483,9 +556,12 @@ All your apps in one menu, with your picture, your folders and the power buttons
 
 - **Find an app:** open the menu and start typing. **Enter** opens the first one.
 - **Browse:** apps are listed from A to Z, or choose a kind on the left, such as Games.
-- **Pin an app:** drag it onto the dock.
+- **Pin an app:** drag it onto the dock, or right-click it and choose **Pin to Dock**.
+- **Do more with an app:** right-click it. [Its menu](#an-apps-menu) opens beside it, and the start menu stays where it is.
 - **Spot what's new:** apps you've just installed say “New” until you open them.
 - **Log out or switch off:** use the buttons at the bottom right.
+
+![Right-clicking Calculator in the start menu to pin it and unpin it, while the start menu stays open](images/startmenu.gif)
 
 It takes the place of Show Apps unless you say otherwise. [Its settings](settings.md#start-menu)
 
@@ -604,6 +680,109 @@ There's a digital one and one with hands, each in five looks.
 
 ![The five analogue clocks](images/dock-analog-clocks.png)
 
+Click a clock to set an [alarm](#alarms) or use the [stopwatch](#stopwatch). Would you rather have a click open your clocks app?
+Change *Clicking a clock opens*, under **Alarms and stopwatch** on the settings' **Widgets** page. Whichever you choose, the other
+one is in the clock's right-click menu.
+
+### Alarms
+For getting up, taking a cake out of the oven, or leaving on time. You need a [clock](#clocks) on the dock.
+
+![Setting an alarm called “Wake up” for half past seven on weekdays, and the alarm ringing](images/alarm.gif)
+
+1. Click the clock, then **New Alarm**.
+2. **Set the time.** Click the hour or the minutes and type, or use the small arrows.
+3. **Give it a name,** such as “Wake up”. You see it when the alarm rings. You can leave it empty.
+4. **Choose how often it rings:**
+
+   | Choose | For | What happens |
+   |---|---|---|
+   | **Once** | Something today or on another day | It rings, and then it's gone. The arrows beside the day choose another day |
+   | **Once, and keep it** | An alarm you use now and then | It rings, and then switches itself off. Switch it on again whenever you need it |
+   | **Repeat** | Every weekday, or every day | It rings on the days you choose, every week. Click a day to leave it out |
+
+5. **Choose a sound:** Sunrise, Bells, Marimba, Digital or Classic. Click ▶ to hear it.
+6. Click **Save**.
+
+![A new alarm, for every weekday](images/dock-alarm.png)
+
+**Wake up to your own music.** Click **My own music…** and pick a file. MP3, WAV, Ogg and FLAC all work. Leave the file where it
+is: if it's gone when the alarm rings, you hear one of the built-in sounds instead.
+
+**Start softly, and get louder.** With this on, the alarm begins quietly and takes a minute to reach its full volume.
+
+**When it rings,** a message appears with two buttons. **Stop** ends it. **Snooze** lets it ring again in ten minutes. You can
+change that time with *Snooze time*, under **Alarms and stopwatch** in the settings. If you press neither, it stops by itself after
+ten minutes.
+
+**Change or remove one.** Click the clock to see all your alarms. Click one to change it, use its switch to turn it off for now, or
+its bin to delete it.
+
+![The settings for alarms and the stopwatch](images/settings-alarms-and-stopwatch.png)
+
+> [!IMPORTANT]
+> **Your computer has to be on and awake.** An alarm can't wake a computer that's off or asleep. If you count on an alarm, keep
+> the computer from going to sleep: in your system's **Settings → Power**, turn off *Automatic Suspend*, and leave a laptop open.
+> If an alarm was missed, Dockster tells you when you're back.
+
+**Good to know**
+- Alarms also ring while your screen is locked. Unlock it to press **Stop** or **Snooze**.
+- They ring as loud as your computer is set. If its sound is off, you hear nothing.
+- They only ring while you're logged in and Dockster is on. They still do if you take the clock off the dock.
+
+### Stopwatch
+Count how long something takes, and hear a sound when it's been long enough. Click a clock on the dock, then **Stopwatch**.
+
+![Setting a goal of five seconds, starting the stopwatch, and the message when it gets there](images/stopwatch.gif)
+
+- **Just count:** click **Start**. **Pause** holds it, **Go On** continues, and **Reset** goes back to zero.
+- **Get a signal:** under *Ring when it reaches*, fill in hours, minutes and seconds. For tea, that's 4 minutes.
+- **Choose the sound:** Ding, Chime, Whistle, Fanfare or Beeps, or **My own music…**
+
+The stopwatch goes on counting after it has rung, so you can see how far past your goal you are. You can close the panel in the meantime: it
+keeps counting.
+
+### Screenshots
+A screenshot is a picture of what's on your screen. Take one, draw on it, and paste it into an email or a chat.
+
+![Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it](images/screenshot.gif)
+
+**To start,** press **Shift + Super + S**. Or put a camera on the dock: turn on *Show the camera*, under **Screenshots** on the
+settings' **Widgets** page, and click it.
+
+The screen goes darker, and at the top you choose what to take:
+
+| Choose | Then |
+|---|---|
+| **Rectangle** | Drag from one corner to the other |
+| **Window** | Click the window you want |
+| **Full Screen** | Nothing more to do: it takes everything |
+| **Freeform** | Draw around what you want, in any shape. What's outside it becomes see-through |
+
+Changed your mind? Press **Escape**.
+
+**It's saved by itself,** in the **Screenshots** folder inside your **Pictures** folder. It's also copied, so you can paste it straight
+away with **Ctrl + V**.
+
+#### Drawing on it
+After you take it, the screenshot opens in a window of its own.
+
+![A screenshot with a circle, an arrow and the words “Look here!”](images/dock-screenshot.png)
+
+- **Draw:** choose a pen, a highlighter, a line, an arrow, a rectangle or an oval, and drag over the picture.
+- **Write:** choose the **T**, click where the words should go, type, and press **Enter**.
+- **Change the look:** click a colour, and drag the slider for thicker or thinner lines.
+- **Made a mistake?** Press **Ctrl + Z** to undo, or drag the eraser over a drawing to take it away.
+- **Paste it somewhere:** click **Copy**, go to your email or chat, and press **Ctrl + V**. Your drawings come along.
+- **Keep it:** click **Save**. You get a second picture with “(drawn on)” in its name, so the first one stays as it was.
+
+Don't want this window each time? Turn off *Draw on it afterwards*. You then get a message instead, with a **Draw on It** button for
+when you do.
+
+![The settings for screenshots](images/settings-screenshots.png)
+
+**Is the thing you want gone as soon as you click?** Right-click the camera and choose **Take One in 3 Seconds** or **Take One in 10
+Seconds**. That leaves you time to open a menu first.
+
 ### System tray
 The same menu as at the top right of your screen: sound, Wi-Fi, Bluetooth, brightness and more. Click it to open the menu,
 or scroll on it to change the volume.
@@ -620,7 +799,7 @@ network turn red when they're nearly at their limit, from 90%. Click one to see 
 your graphics card doesn't say how busy it is.
 
 ## Backups
-A backup is a copy of your whole dock in one file: settings, folders, pinned apps, notes, clipboard and passwords. The file is
+A backup is a copy of your whole dock in one file: settings, folders, pinned apps, notes, alarms, clipboard and passwords. The file is
 encrypted, so nobody can read it without your backup password.
 
 **Set it up once,** on the settings' **Backup** page:
@@ -663,6 +842,14 @@ Is it only the colours? Use *Default colour* on the **Look** page instead.
 **Windows don't play their animation.** Check that animations are on, in your system's **Settings → Accessibility**. If
 another extension animates windows too, turn that one off. Computers without a working graphics driver show a plain
 animation instead.
+
+**The bar at the top of the screen is gone.** You may have hidden it. Look at *Show the top bar* on the settings' **Dock** page.
+
+**My alarm didn't ring.** Was the computer asleep or off? Then it couldn't. Dockster tells you which alarm you missed. Otherwise,
+check that the computer's sound is on, and that the alarm's switch is on.
+
+**My own music doesn't play.** Some systems leave out what's needed for certain kinds of music, MP3 most of all. Try a WAV, Ogg or
+FLAC file, or one of the built-in sounds.
 
 **Icons don't grow under the pointer.** That follows the same animation setting. Also check *Zoom icons* on the **Look** page.
 
@@ -711,7 +898,9 @@ have.
 | **Overview** | The screen with all your windows, which opens with the Super key (often with a Windows logo) |
 | **Pin** | Keep an app or folder on the dock, also when it's closed |
 | **Process** | A program that's running. One app can have several |
+| **Screenshot** | A picture of what's on your screen |
 | **Super key** | The key with the Windows logo on most keyboards, or ⌘ on a Mac's |
 | **Terminal** | An app where you type commands and programs answer in text |
+| **Top bar** | The strip along the top of the screen, with the clock |
 | **Widget** | A small extra on the dock, such as a clock |
 | **Workspace** | A separate desktop with its own windows, like a second desk |

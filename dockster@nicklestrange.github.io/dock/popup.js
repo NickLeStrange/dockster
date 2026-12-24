@@ -13,19 +13,22 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {scaleFactor} from './util.js';
 
 export class DockPopup extends PopupMenu.PopupMenu {
-    /** source: what the arrow points at */
-    constructor(dock, source, {alignment = 0.5, styleClass = 'app-menu'} = {}) {
-        super(source, alignment, dock.side);
+    /** source: what the arrow points at; within: the open menu it belongs to, which stays open beside it */
+    constructor(dock, source, {alignment = 0.5, styleClass = 'app-menu', within = null} = {}) {
+        super(source, alignment, within ? St.Side.LEFT : dock.side);
         this.dock = dock;
+        this._within = within;
         this.actor.add_style_class_name(styleClass);
         Main.uiGroup.add_child(this.actor);
         this.actor.hide();
         this.connect('open-state-changed', () => dock.autohide.queueCheck());
-        dock.menuManager.addMenu(this);
+        // (one manager has one menu open at a time)
+        (within ? new PopupMenu.PopupMenuManager(within) : dock.menuManager).addMenu(this);
     }
 
     open(animate) {
-        this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor); // the dock may be on another edge since
+        if (!this._within)
+            this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor); // the dock may be on another edge since
         super.open(animate);
     }
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Asking for an image: the desktop's own window for choosing files, which GNOME Shell can only get through the portal.
+// Asking for an image, or for music: the desktop's own window for choosing files, which GNOME Shell can only get through the portal.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -13,8 +13,16 @@ export function stopChoosing() {
     waiting?.();
 }
 
+const IMAGES = ['Images', [[1, 'image/*']]];
+const MUSIC = ['Music', [[1, 'audio/*'], ...['mp3', 'wav', 'ogg', 'flac'].map(kind => [0, `*.${kind}`])]];
+
 /** Calls chosen(uri) once there is one, or failed(message) if there is no such window. */
-export function chooseImage(title, chosen, failed) {
+export const chooseImage = (title, chosen, failed) => chooseFile(title, IMAGES, chosen, failed);
+
+/** The same; chosen(null) if the user chose none. */
+export const chooseMusic = (title, chosen, failed) => chooseFile(title, MUSIC, chosen, failed, () => chosen(null));
+
+function chooseFile(title, filter, chosen, failed, cancelled = () => {}) {
     stopChoosing();
     const bus = Gio.DBus.session, token = `dockster${GLib.random_int()}`;
     const path = `/org/freedesktop/portal/desktop/request/${bus.get_unique_name().slice(1).replaceAll('.', '_')}/${token}`;
@@ -23,6 +31,8 @@ export function chooseImage(title, chosen, failed) {
         const [response, {uris}] = answer.recursiveUnpack();
         if (response === 0 && uris?.length)
             chosen(uris[0]);
+        else
+            cancelled();
     });
     waiting = () => {
         waiting = null;
@@ -31,7 +41,7 @@ export function chooseImage(title, chosen, failed) {
     const mine = waiting;
     const options = {
         handle_token: new GLib.Variant('s', token),
-        filters: new GLib.Variant('a(sa(us))', [['Images', [[1, 'image/*']]]]),
+        filters: new GLib.Variant('a(sa(us))', [filter]),
     };
     bus.call(PORTAL, '/org/freedesktop/portal/desktop', 'org.freedesktop.portal.FileChooser', 'OpenFile',
         new GLib.Variant('(ssa{sv})', ['', title, options]), null, Gio.DBusCallFlags.NONE, -1, null, (_bus, result) => {

@@ -13,7 +13,7 @@ import {DIGITAL, drawAnalog, drawCalendar, drawMeter} from '../shared/faces.js';
 import {widgetInUse} from '../shared/layout.js';
 import {roundedBox} from '../shared/shapes.js';
 import {appRow, isOfKind} from './apps.js';
-import {ANALOG_LOOKS, CALENDAR_SHOWS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS, WORKSPACE_LOOKS} from './choices.js';
+import {ANALOG_LOOKS, CALENDAR_SHOWS, CLOCK_CLICKS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS, WORKSPACE_LOOKS} from './choices.js';
 import {ASK_AGAIN, CLEAR_TIMES, KEEP_COUNTS, KEEP_TIMES} from './choices.js';
 import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked} from './rows.js';
 import {startIconRow} from './startIcon.js';
@@ -200,7 +200,7 @@ export function widgetsPage(settings, window) {
         : desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
     page.add(widgetGroup(settings, {
         title: 'Digital clock', description: 'The time in figures.',
-        key: 'show-digital-clock', on: 'Show a digital clock', help: 'Point at it for the date. Click it to open your clocks.',
+        key: 'show-digital-clock', on: 'Show a digital clock', help: 'Point at it for the date. Click it for alarms and a stopwatch.',
     }, [
         comboRow(settings, 'digital-clock-format', 'Time format', 'How the hours are counted.', TIME_FORMATS),
         withPreview(comboRow(settings, 'digital-clock-look', 'Digital clock look', 'What the clock looks like.', DIGITAL_LOOKS),
@@ -210,13 +210,35 @@ export function widgetsPage(settings, window) {
 
     page.add(widgetGroup(settings, {
         title: 'Analogue clock', description: 'The time with hands.',
-        key: 'show-analog-clock', on: 'Show an analogue clock', help: 'Point at it for the date. Click it to open your clocks.',
+        key: 'show-analog-clock', on: 'Show an analogue clock', help: 'Point at it for the date. Click it for alarms and a stopwatch.',
     }, [
         withPreview(comboRow(settings, 'analog-clock-look', 'Analogue clock look', 'What the clock looks like.', ANALOG_LOOKS),
             preview(settings, ['analog-clock-look', 'analog-clock-seconds'], (cr, w, h) =>
                 drawAnalog(cr, w, h, text('analog-clock-look'), new Date(), settings.get_boolean('analog-clock-seconds'), LIGHT))),
         switchRow(settings, 'analog-clock-seconds', 'Second hand', 'Adds a red hand that moves every second.'),
     ]));
+
+    const alarms = new Adw.PreferencesGroup({title: 'Alarms and stopwatch',
+        description: 'Click a clock on the dock to set an alarm or time something. You choose the sound there.'});
+    alarms.add(comboRow(settings, 'clock-opens', 'Clicking a clock opens', 'The other one is in its right-click menu.', CLOCK_CLICKS));
+    alarms.add(sliderRow(settings, 'alarm-snooze', 'Snooze time', 'How long an alarm waits before it rings again, when you press Snooze.',
+        {lower: 1, upper: 60, step: 1, format: minutes => `${Math.round(minutes)} min`}));
+    page.add(alarms);
+
+    page.add(widgetGroup(settings, {
+        title: 'Notifications', description: 'Messages from your apps, such as a new email.',
+        key: 'show-notifications', on: 'Show the notification bell',
+        help: 'Click it for a list of all your notifications. Click one to open it, or its cross to clear it. Handy if you hide the top bar.',
+    }));
+
+    const screenshots = widgetGroup(settings, {
+        title: 'Screenshots', description: 'Pictures of your screen. They’re saved in the Screenshots folder in Pictures, and ready to paste.',
+        key: 'show-screenshot', on: 'Show the camera',
+        help: 'Click it, and choose a rectangle, a window, the full screen, or draw around something.',
+    });
+    screenshots.add(switchRow(settings, 'screenshot-edit', 'Draw on it afterwards', 'Opens each screenshot in a window where you can draw and write on it. ' +
+        'Off: you get a message, and can still do so from there.'));
+    page.add(screenshots);
 
     page.add(widgetGroup(settings, {
         title: 'System tray', description: 'Your computer’s quick settings, on the dock.',

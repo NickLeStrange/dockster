@@ -24,7 +24,9 @@ import {OverviewDash} from './overviewDash.js';
 import {PasswordStore} from './passwordStore.js';
 import {ProgressWatcher} from './progress.js';
 import {Sounds} from './sounds.js';
+import {Screenshots} from './screenshot.js';
 import {Store} from './store.js';
+import {TopBar} from './topBar.js';
 
 const BADGE_SETTINGS = /^(show-)?(badges?|sound)\b/;
 
@@ -38,13 +40,15 @@ export class Docks {
             this.all.forEach(dock => dock.syncProgress());
             this.desktop.sync();
         });
-        this.notices = new Notices(() => this._queueBadges());
+        this.notices = new Notices(() => this._queueBadges()); // (and what else shows them)
         this.sounds = new Sounds(this.settings, () => {
             this._queueBadges();
             this.all.forEach(dock => dock.previews.syncVolume());
         });
         this.browserTabs = new BrowserTabs();
         this.backups = new Backups(this);
+        this.time = extension.time; // it goes on without the docks
+        this.time.touched = () => this.backups.changed();
         this.notes = new Store(dataFile('notes.json'), {touched: () => this.backups.changed()});
         this._loadNotes();
         this.clipboard = new ClipboardHistory(this.settings);
@@ -74,6 +78,8 @@ export class Docks {
             this._follow(window);
         this._sync();
         this.hotkeys = new Hotkeys(this);
+        this._topBar = new TopBar(this.settings);
+        this.screenshots = new Screenshots(this.settings);
     }
 
     _loadNotes() {
@@ -83,6 +89,7 @@ export class Docks {
     /** A backup was put back, in the settings window. */
     _reload() {
         this._loadNotes();
+        this.time.alarms.load();
         this.passwords.forget();
         this.clipboard.reload();
     }
@@ -98,6 +105,10 @@ export class Docks {
 
     on(index) {
         return this._docks.get(index) ?? null;
+    }
+
+    get topBar() {
+        return this._topBar;
     }
 
     openSettings() {
@@ -179,7 +190,11 @@ export class Docks {
     _queueBadges() {
         this._badgesId ??= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._badgesId = null;
-            this.all.forEach(dock => dock.syncBadges());
+            this.all.forEach(dock => {
+                dock.syncBadges();
+                dock.previews.syncNotices();
+                dock.widgetFor('show-notifications')?.sync();
+            });
             this.desktop.sync();
             return GLib.SOURCE_REMOVE;
         });
@@ -198,6 +213,8 @@ export class Docks {
     /** Everything that is going on or listened to. */
     _stop() {
         this.hotkeys.stop();
+        this._topBar.stop();
+        this.screenshots.stop();
         this.dragOff.destroy();
         this.desktop.destroy();
         this.minimizeEffect.destroy(); // finishes any window still on its way in
@@ -217,6 +234,7 @@ export class Docks {
         this.sounds.stop();
         this.progress.stop();
         this.browserTabs.stop();
+        this.time.touched = null;
         this.notes.stop();
         this.passwords.stop();
         this.backups.stop();

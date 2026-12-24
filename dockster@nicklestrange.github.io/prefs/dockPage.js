@@ -12,7 +12,7 @@ import {setBrowserTabs} from '../shared/accessibility.js';
 import {restoreDefaults} from '../shared/defaults.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
-import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS} from './choices.js';
+import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS, TOP_BAR_MODES} from './choices.js';
 import {chooseImage} from './images.js';
 import {comboRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked} from './rows.js';
 
@@ -188,15 +188,33 @@ function appFoldersGroup(settings) {
     return group;
 }
 
+/** A distance in pixels. */
+function distanceRow(settings, key, title, subtitle) {
+    const row = new Adw.SpinRow({title, subtitle, adjustment: new Gtk.Adjustment({lower: 0, upper: 300, step_increment: 1, page_increment: 10})});
+    settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+    return row;
+}
+
+/** GNOME's own bar. */
+function topBarGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Top bar',
+        description: 'The bar at the top of the screen, with the clock. It belongs to GNOME, but the dock can do its work: ' +
+            'see the clocks, system tray and notifications on the Widgets page.'});
+    const distance = distanceRow(settings, 'top-bar-distance', 'Top bar dodge distance', 'How near a window may come before the top bar goes, in pixels. ' +
+        '0: only when it touches the bar.');
+    group.add(comboRow(settings, 'top-bar', 'Show the top bar', 'While it’s hidden, push the mouse against the top of the screen to see it for a moment. ' +
+        '“Never shown” leaves that out.', TOP_BAR_MODES));
+    group.add(distance);
+    const sync = () => (distance.visible = settings.get_string('top-bar') === 'dodge');
+    sync();
+    settings.connect('changed::top-bar', sync);
+    return group;
+}
+
 /** How near a window may come, and how the dock goes and comes back: only those that count in the way of hiding chosen. */
 function hideRows(settings) {
-    const distance = new Adw.SpinRow({
-        title: 'Dodge distance',
-        subtitle: 'How near a window may come before the dock gets out of its way, in pixels (the tiny dots your screen is made of). ' +
-            '0: only when it touches the dock.',
-        adjustment: new Gtk.Adjustment({lower: 0, upper: 300, step_increment: 1, page_increment: 10}),
-    });
-    settings.bind('dodge-distance', distance, 'value', Gio.SettingsBindFlags.DEFAULT);
+    const distance = distanceRow(settings, 'dodge-distance', 'Dodge distance', 'How near a window may come before the dock gets out of its way, in pixels ' +
+        '(the tiny dots your screen is made of). 0: only when it touches the dock.');
     const time = (key, title, subtitle) => sliderRow(settings, key, title, subtitle,
         {lower: 0, upper: 2000, step: 50, marks: [200], format: ms => `${(ms / 1000).toFixed(2)} s`});
     const rows = [
@@ -364,7 +382,7 @@ function askReset(settings, window) {
 
 export function dockPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic', banner: lockedBanner(settings)});
-    for (const group of [dockGroup(settings), desktopGroup(settings), displaysGroup(settings), behaviourGroup(settings),
+    for (const group of [dockGroup(settings), topBarGroup(settings), desktopGroup(settings), displaysGroup(settings), behaviourGroup(settings),
         showAppsGroup(settings, window), appFoldersGroup(settings), foldersGroup(settings, window), menuGroup(settings, window), resetGroup(settings, window)])
         page.add(group);
     return page;

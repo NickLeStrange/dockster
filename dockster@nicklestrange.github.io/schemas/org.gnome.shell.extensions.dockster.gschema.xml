@@ -650,5 +650,63 @@
       <default>'ring'</default>
       <summary>What the meters look like</summary>
     </key>
+    <key name="top-bar" type="s">
+      <choices><choice value="shown"/><choice value="maximised"/><choice value="smart"/><choice value="dodge"/><choice value="never"/></choices>
+      <default>'shown'</default>
+      <summary>When GNOME's top bar shows</summary>
+    </key>
+    <key name="top-bar-distance" type="i">
+      <range min="0" max="300"/>
+      <default>10</default>
+      <summary>With "dodge": how near a window may come to the top bar, in pixels</summary>
+    </key>
+    <key name="show-notices" type="b">
+      <default>true</default>
+      <summary>Show an app's notifications when the pointer is on its icon</summary>
+    </key>
+    <key name="show-notifications" type="b">
+      <default>false</default>
+      <summary>Have a bell with all notifications on the dock</summary>
+    </key>
+    <key name="clock-opens" type="s">
+      <choices><choice value="alarms"/><choice value="app"/></choices>
+      <default>'alarms'</default>
+      <summary>What a click on a clock opens: the alarms and the stopwatch, or the user's clocks app</summary>
+    </key>
+    <key name="alarm-snooze" type="i">
+      <range min="1" max="60"/>
+      <default>10</default>
+      <summary>How long an alarm is put off, in minutes</summary>
+    </key>
+    <key name="stopwatch-goal" type="i">
+      <range min="0" max="359999"/>
+      <default>0</default>
+      <summary>When the stopwatch rings, in seconds; 0: it doesn't</summary>
+    </key>
+    <key name="stopwatch-sound" type="s">
+      <default>'chime'</default>
+      <summary>What it plays then: one of Dockster's sounds, or a file's address</summary>
+    </key>
+    <key name="stopwatch-gradual" type="b">
+      <default>false</default>
+      <summary>Whether that begins softly</summary>
+    </key>
+    <key name="show-screenshot" type="b">
+      <default>false</default>
+      <summary>Have a camera on the dock, for screenshots</summary>
+    </key>
+    <key name="screenshot-edit" type="b">
+      <default>true</default>
+      <summary>Open each screenshot to draw on it</summary>
+    </key>
+    <key name="screenshot-mode" type="s">
+      <choices><choice value="rectangle"/><choice value="window"/><choice value="freeform"/></choices>
+      <default>'rectangle'</default>
+      <summary>What the last screenshot was of</summary>
+    </key>
+    <key name="key-screenshot" type="as">
+      <default>['&lt;Shift&gt;&lt;Super&gt;s']</default>
+      <summary>Takes a screenshot</summary>
+    </key>
   </schema>
 </schemalist>

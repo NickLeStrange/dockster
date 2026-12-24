@@ -199,6 +199,19 @@ export const DOCK_KEYS = [
     ['letters', 'Only letters', 'from A on. The keys below are left out.'],
 ];
 
+export const TOP_BAR_MODES = [
+    ['shown', 'Always shown', 'the top bar stays where it is.'],
+    ['maximised', 'Only with a maximised window', 'it’s hidden until a window fills the screen. Not for games.'],
+    ['smart', 'Hide when covered', 'it goes when a window is in its place, and comes back after.'],
+    ['dodge', 'Dodge windows', 'it goes before a window gets to it. You choose how near.'],
+    ['never', 'Never shown', 'it’s always hidden.'],
+];
+
+export const CLOCK_CLICKS = [
+    ['alarms', 'Alarms and stopwatch', 'opens them on the dock.'],
+    ['app', 'Your clocks app', 'opens GNOME’s Clocks, if you have it, or else the calendar in the top bar.'],
+];
+
 export const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'].map(letter => [letter, letter.toUpperCase()]);
 
 export const MIDDLE_CLICKS = [

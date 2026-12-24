@@ -22,6 +22,8 @@ import Shell from 'gi://Shell';
 import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {WindowWatch} from './windowWatch.js';
+
 const HIDE_DELAY_MS = 500;
 const DODGE_DELAY_MS = 80; // it is asked to get out of the way
 const CHECK_DELAY_MS = 100;
@@ -30,9 +32,6 @@ const PRESSURE_THRESHOLD = 100; // px of pointer push, as the hot corner uses
 const PRESSURE_TIMEOUT_MS = 1000;
 const SHRUNK = 0.6;
 const EDGE_STRIP_PX = 1; // visible part when hidden: hovering it reveals the dock too
-
-const OVERLAP_TYPES = new Set([Meta.WindowType.NORMAL, Meta.WindowType.DIALOG, Meta.WindowType.MODAL_DIALOG,
-    Meta.WindowType.UTILITY, Meta.WindowType.TOOLBAR, Meta.WindowType.SPLASHSCREEN]);
 
 /** slides: it goes off its edge, else it fades or shrinks where it is; fades: meanwhile; mode: how it moves, away and back */
 const {EASE_IN_QUAD, EASE_OUT_QUAD, EASE_OUT_BACK, EASE_IN_BACK} = Clutter.AnimationMode;
@@ -44,10 +43,6 @@ const ANIMATIONS = {
     bounce: {slides: true, away: EASE_IN_BACK, back: EASE_OUT_BACK},
 };
 
-function rectsOverlap(a, b) {
-    return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-}
-
 export class AutoHide {
     constructor(dock) {
         this._dock = dock;
@@ -57,25 +52,12 @@ export class AutoHide {
         this._leaving = false; // put away with the pointer on it: that doesn't count until it has been elsewhere
         this._whenOut = null; // what to do once it is all there
         this._held = false; // the pointer brought it, or was on it, and hasn't gone elsewhere since
-        this._windowSignals = new Map();
 
         dock.connectObject('notify::hover', () => this._onHoverChanged(), this);
-        global.display.connectObject(
-            'restacked', () => this.queueCheck(),
-            'window-created', () => this.queueCheck(),
-            'grab-op-end', () => this.queueCheck(), this);
-        global.workspace_manager.connectObject('active-workspace-changed', () => this.queueCheck(), this);
-        global.window_manager.connectObject(
-            'minimize', () => this.queueCheck(),
-            'unminimize', () => this.queueCheck(),
-            'map', () => this.queueCheck(),
-            'destroy', () => this.queueCheck(),
-            // At the start of a (un)maximise: the window's new size arrives later (Wayland: when the app has drawn
-            // it), so check again then too. Each window's own size-changed catches it as well (_trackWindows).
-            'size-change', () => {
-                this.queueCheck();
-                this._queueLateCheck();
-            }, this);
+        this._watch = new WindowWatch(() => this.queueCheck(), () => {
+            this.queueCheck();
+            this._queueLateCheck();
+        });
         Main.overview.connectObject(
             'showing', () => this.update(),
             'hidden', () => this.queueCheck(), this);
@@ -98,7 +80,7 @@ export class AutoHide {
     }
 
     queueCheck() {
-        if (this._checkId || !this._windowSignals)
+        if (this._checkId || !this._watch)
             return;
         this._checkId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, CHECK_DELAY_MS, () => {
             this._checkId = 0;
@@ -109,40 +91,8 @@ export class AutoHide {
 
     /** Is any window on the active workspace over the dock's shown rectangle, or, to dodge, nearer than it may be? */
     windowOverlaps() {
-        const shown = this._dock.placement.shownRect();
-        if (!shown)
-            return false;
-        const near = this.mode === 'dodge' ? this._dock.settings.get_int('dodge-distance') : 0;
-        const rect = {x: shown.x - near, y: shown.y - near, width: shown.width + 2 * near, height: shown.height + 2 * near};
-        this._trackWindows();
-        const workspace = global.workspace_manager.get_active_workspace();
-        return workspace.list_windows().some(w =>
-            OVERLAP_TYPES.has(w.get_window_type()) && w.showing_on_its_workspace() && !w.minimized &&
-            !w.is_hidden() && w.get_monitor() === this._dock.monitorIndex && rectsOverlap(w.get_frame_rect(), rect));
-    }
-
-    /** Re-check when any window on the workspace moves or resizes (e.g. dragged over the dock). */
-    _trackWindows() {
-        const windows = new Set(global.workspace_manager.get_active_workspace().list_windows());
-        for (const [w, ids] of this._windowSignals) {
-            if (!windows.has(w)) {
-                ids.forEach(id => w.disconnect(id));
-                this._windowSignals.delete(w);
-            }
-        }
-        for (const w of windows) {
-            if (this._windowSignals.has(w))
-                continue;
-            this._windowSignals.set(w, [
-                w.connect('position-changed', () => this.queueCheck()),
-                w.connect('size-changed', () => this.queueCheck()),
-                w.connect('unmanaged', () => {
-                    this._windowSignals.get(w)?.forEach(id => w.disconnect(id));
-                    this._windowSignals.delete(w);
-                    this.queueCheck();
-                }),
-            ]);
-        }
+        const {placement, monitorIndex, settings} = this._dock, shown = placement.shownRect();
+        return Boolean(shown) && this._watch.overlaps(monitorIndex, shown, this.mode === 'dodge' ? settings.get_int('dodge-distance') : 0);
     }
 
     /** Is the pointer where the dock is when shown, or between that and its edge of the screen? */
@@ -222,7 +172,7 @@ export class AutoHide {
     update() {
         // Follow every window's moves and resizes in every mode: the taskbar depends on them even when nothing
         // else asks (auto-hide, "Never", or while the dock is revealed or hovered).
-        this._trackWindows();
+        this._watch?.follow();
         this._dock.placement.syncTaskbar(); // first: the space the dock needs depends on it
         this._dock.zoom.wake(); // a menu may have closed, or the pointer left meanwhile
         this._syncHeld();
@@ -444,14 +394,10 @@ export class AutoHide {
                 GLib.Source.remove(id);
         }
         this._checkId = this._lateCheckId = this._hideId = this._revealTimeoutId = 0;
-        for (const [w, ids] of this._windowSignals ?? [])
-            ids.forEach(id => w.disconnect(id));
         this._whenOut = null;
-        this._windowSignals = null; // nothing is checked after this
+        this._watch?.stop();
+        this._watch = null; // nothing is checked after this
         this._removeBarrier();
-        global.display.disconnectObject(this);
-        global.workspace_manager.disconnectObject(this);
-        global.window_manager.disconnectObject(this);
         Main.overview.disconnectObject(this);
     }
 

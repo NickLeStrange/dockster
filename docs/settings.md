@@ -32,6 +32,16 @@ Where the dock is, how big it is, and when it hides.
 
 ![The dock right against the edge, with *Float above the edge* off](images/dock-against-edge.png)
 
+### Top bar
+The bar at the top of the screen, with the clock. [What each choice does](guide.md#hiding-the-top-bar)
+
+![The Top bar section](images/settings-top-bar.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the top bar | **Always shown**, Only with a maximised window, Hide when covered, Dodge windows, Never shown | When it's there. While it's hidden, push the pointer against the top of the screen to see it, except with *Never shown* |
+| Top bar dodge distance | **10** pixels (0–300) | For *Dodge windows*: how near a window may come before the bar goes. 0: only when it touches the bar |
+
 ### Desktop
 What happens when you [drag something off the dock](guide.md#taking-things-off-the-dock), and how big things on your desktop are.
 
@@ -169,6 +179,7 @@ The small mark on an app's icon when it has [notifications for you](guide.md#not
 | Place on the icon | **Top right**, Top left, Bottom left, Bottom right, Centre | Where the badge goes |
 | Shape | **Round**, Rounded square, Square, Diamond, Triangle, Hexagon, Star | What it looks like |
 | Badge colour | **Red**, any colour | The number turns dark or light by itself, so that you can read it |
+| List them when you point at the app | **On**, off | Shows an app's [notifications](guide.md#on-each-app) when you rest the pointer on it, to open or clear them |
 | Badge size | **38%** (25–60%) | How big badges are next to the icon. This also counts for the speaker |
 
 ### App sound
@@ -278,6 +289,31 @@ All [widgets](guide.md#widgets) are off until you switch them on here.
 | Analogue clock look | **Classic**, Numbers, Minimal, Night, Station | What it looks like |
 | Second hand | **Off**, on | A red hand that moves every second |
 
+### Alarms and stopwatch
+You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and choose their sounds, by clicking a clock on the dock.
+
+![The Alarms and stopwatch section](images/settings-alarms-and-stopwatch.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Clicking a clock opens | **Alarms and stopwatch**, Your clocks app | What a click on either clock does. The other one is in its right-click menu |
+| Snooze time | **10** minutes (1–60) | How long an alarm waits before it rings again when you press Snooze |
+
+### Notifications
+![The Notifications section](images/settings-notifications.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the notification bell | **Off**, on | A bell with [all your notifications](guide.md#the-bell-all-your-notifications-in-one-place) |
+
+### Screenshots
+![The Screenshots section](images/settings-screenshots.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the camera | **Off**, on | A button for [taking screenshots](guide.md#screenshots). The hotkey works without it |
+| Draw on it afterwards | **On**, off | On: each screenshot opens in a window where you can draw and write on it. Off: you get a message, and can still do so from there |
+
 ### System tray
 ![The System tray section](images/settings-system-tray.png)
 
@@ -319,6 +355,7 @@ Click a hotkey, then press the keys you want instead. The small button beside it
 | Use the dock by keyboard | **Super+Z**, any keys, none | Shows a number or letter on everything on the dock. Press one to open it |
 | Open your apps | **Super+X**, any keys, none | Opens the start menu. If that isn't on the dock, or Show Apps is there too, all your apps |
 | Hide or show the dock | **Super+B**, any keys, none | The dock stays away, or stays in view, until you press it again |
+| Take a screenshot | **Shift+Super+S**, any keys, none | Lets you choose [what to take](guide.md#screenshots). It works without the camera on the dock |
 | Hide or show an app's icon | **Super+I**, any keys, none | For the app you're using. The app stays open |
 | Open these settings | **Super+Comma**, any keys, none | Opens the settings from anywhere |
 

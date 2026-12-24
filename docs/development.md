@@ -1,7 +1,8 @@
 # Developing Dockster
 
 The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME Shell, `prefs/` in the settings window, and
-`shared/` in both, so nothing there may use the libraries of either (`just lint` checks).
+`shared/` in both, so nothing there may use the libraries of either (`just lint` checks). `tools/` has small programs that
+Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 
 | File | What it does |
 |---|---|
@@ -12,6 +13,7 @@ The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME S
 | `dock.js` | Puts the contents together and passes on what the settings say |
 | `placement.js`, `backdrop.js` | Where the dock is, its size and stretching; its background, in a shape Blur my Shell recognises |
 | `autohide.js`, `overviewDash.js` | When the dock hides; standing in for GNOME's dash in the overview |
+| `topBar.js`, `windowWatch.js` | When GNOME's top bar shows; which windows are where, for it and for the dock |
 | `item.js`, `popup.js` | What everything clickable on the dock has in common, and all its menus |
 | `appIcon.js`, `showApps.js`, `appGroups.js`, `folders.js` | Apps; Show Apps and the power menu; app folders; pinned folders |
 | `apps.js`, `buttons.js`, `iconImage.js`, `iconColour.js` | What a click on an app does; mouse buttons; an icon's picture at two sizes, and its colour |
@@ -25,22 +27,33 @@ The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME S
 | `launching.js`, `processes.js`, `confirm.js` | Opening an app with options, in a terminal or as administrator; ending its process; asking first |
 | `appPictures.js`, `chooseImage.js`, `hiddenIcons.js` | An app's own or chosen icon; the window to choose a file; what is hidden |
 | `middleClick.js`, `scrollVolume.js` | What a middle click does; the mouse wheel on an app with sound |
+| `notices.js`, `noticeList.js`, `notificationsWidget.js` | An app's notifications; a list of them to open and clear; the bell |
 | `minimize.js`, `effects.js` | Taking minimising over from GNOME and drawing it; how each effect looks |
 | `widgets.js`, `widget.js` | The list of widgets, and what they have in common |
 | `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
 | `notes.js`, `overlay.js`, `store.js` | Sticky notes; the large panel they are on; saving what widgets hold |
 | `clipboardWidget.js`, `clipboardHistory.js`, `copyWatcher.js`, `copyTargets.js` | The clipboard; what it keeps; reading what is copied; where copied files go |
 | `passwordsWidget.js`, `passwordStore.js`, `systemPassword.js`, `controls.js` | The password manager; what it keeps; checking the login password; asking for one |
+| `timekeeper.js`, `alarms.js`, `stopwatch.js` | The alarms and stopwatch, which run without a dock too, such as while the screen is locked |
+| `ringing.js`, `soundPlayer.js` | Something that rings until it's stopped; playing its sound |
+| `clockPanel.js`, `timeControls.js` | What opens above a clock; its number boxes and choices |
+| `screenshot.js`, `screenshotPicker.js`, `screenshotWidget.js` | Taking and saving a screenshot; choosing what to take; the camera |
 | `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js` | The widgets, and where the meters' numbers come from |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
 | `layout.js`, `categories.js`, `noteColours.js` | Order and places of what is on the dock; kinds of apps; colours of notes |
+| `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
 | `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
 | **`prefs/`** | |
-| `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `backupPage.js` | The four pages |
+| `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js` | The six pages |
 | `rows.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; colours and gradients; choosing an app; the names of all choices |
+| **`tools/`** | |
+| `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |
+| `editor.js`, `drawings.js` | The window for drawing on a screenshot (GTK); how each kind of drawing looks |
+| `cut.js` | Cuts a freeform screenshot out |
+| **`sounds/`** | The ten sounds. `python3 tests/make-sounds.py` calculates them again; it needs `ffmpeg` |
 
 ## Testing
 `just lint` takes seconds. `just test` installs the dock with its installer and drives it in two headless GNOME Shells:
@@ -71,7 +84,7 @@ const dock = Main.extensionManager.lookup('dockster@nicklestrange.github.io')?.s
 dock?.addMenuProvider({
     id: 'my-extension',
     order: 70, // built in: windows 10, tabs 15, launch 20, on-top 40, pin/properties/uninstall 50-60, quit 90
-    build(ctx) { // app, windows, icon, dock, menu, addAction(label, callback), addItem(item), close()
+    build(ctx) { // app, windows, icon, dock, menu, addAction(label, callback, options), addItem(item), close()
         if (ctx.windows.length)
             ctx.addAction('Do something', () => doSomething(ctx.app));
     },

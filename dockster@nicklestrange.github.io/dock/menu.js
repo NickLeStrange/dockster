@@ -34,10 +34,12 @@ import * as Uninstall from './uninstall.js';
 import {centre, sendTo} from './windows.js';
 
 export class AppMenu extends DockPopup {
-    /** icon: an app's on the dock, or in an app folder (then source is what the menu points at) */
-    constructor(icon, source = icon) {
-        super(icon.dock, source);
+    /** icon: an app's on the dock, or in an app folder (then source is what the menu points at); within: the menu it was
+     * opened in; chosen(): something was done with the app, so that one can go too */
+    constructor(icon, source = icon, {within = null, chosen = () => {}} = {}) {
+        super(icon.dock, source, {within});
         this._icon = icon;
+        this._chosen = chosen;
     }
 
     /** Made anew each time, also when GNOME opens it: the pointer came here from another open menu. */
@@ -62,8 +64,16 @@ export class AppMenu extends DockPopup {
                 dock: icon.dock,
                 windows: icon.windows,
                 menu: section,
-                close: () => this.close(),
-                addAction: (label, callback) => section.addAction(label, () => callback()),
+                close: () => {
+                    this.close();
+                    this._chosen();
+                },
+                // stays: it only changes what is on the dock
+                addAction: (label, callback, {stays = false} = {}) => section.addAction(label, () => {
+                    if (!stays)
+                        this._chosen();
+                    callback();
+                }),
                 addItem: item => section.addMenuItem(item),
             };
             try {
@@ -313,7 +323,7 @@ function iconProvider(ctx) {
 function hideProvider(ctx) {
     const {app, dock, icon} = ctx;
     if (!dock.isDesktop && icon.placeKey && !dock.settings.get_boolean('locked'))
-        ctx.addAction('Hide Icon', () => toggleHidden(dock.settings, icon.placeKey, app.get_name()));
+        ctx.addAction('Hide Icon', () => toggleHidden(dock.settings, icon.placeKey, app.get_name()), {stays: true});
 }
 
 function pinProvider(ctx) {
@@ -327,11 +337,11 @@ function pinProvider(ctx) {
     const favorites = AppFavorites.getAppFavorites();
     const id = app.get_id();
     if (ctx.dock.groupWith(id))
-        ctx.addAction('Take Out of Folder', () => ctx.dock.takeOut(id));
+        ctx.addAction('Take Out of Folder', () => ctx.dock.takeOut(id), {stays: true});
     if (favorites.isFavorite(id))
-        ctx.addAction('Unpin from Dock', () => favorites.removeFavorite(id));
+        ctx.addAction('Unpin from Dock', () => favorites.removeFavorite(id), {stays: true});
     else
-        ctx.addAction('Pin to Dock', () => favorites.addFavorite(id));
+        ctx.addAction('Pin to Dock', () => favorites.addFavorite(id), {stays: true});
 }
 
 const SETTINGS_ID = 'org.gnome.Settings.desktop';
@@ -422,7 +432,10 @@ function uninstallProvider(ctx) {
         if (gone || !result.removable)
             return;
         item.visible = true;
-        item.connect('activate', () => confirmUninstall(app, args, result));
+        item.connect('activate', () => {
+            ctx.close();
+            confirmUninstall(app, args, result);
+        });
     }).catch(e => console.warn(`dockster: uninstall check: ${e.message}`));
 }
 

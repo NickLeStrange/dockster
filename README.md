@@ -169,6 +169,13 @@ leave out the number. [More about badges](docs/guide.md#notification-badges)
 
 ![Badges counting up on three apps, then moving to each corner and changing shape and colour](docs/images/badges.gif)
 
+### Read and clear your notifications on the dock
+
+Rest the pointer on an app to read what it has to say. Click a notification to go to it, or clear it. A bell can list those of all
+your apps. [More about notifications](docs/guide.md#notifications-on-the-dock)
+
+![Resting the pointer on Calendar to see its notifications, clearing one, opening another, then clearing the rest from the bell](docs/images/notifications.gif)
+
 ### Find the noisy app, and mute it
 
 A speaker appears on every app that's playing sound. Click it, and only that app goes quiet. [More about
@@ -209,6 +216,27 @@ menu, and meters that show how hard your computer is working. Switch on only the
 
 ![Widgets appearing on the dock one after another, then changing looks](docs/images/widgets.gif)
 
+### Alarms and a stopwatch
+
+Click a clock on the dock to set an alarm: once, or every week on the days you choose. Wake up to one of five sounds or your own music,
+which can start softly. The stopwatch rings when you've reached your goal. [More about alarms](docs/guide.md#alarms)
+
+![Setting an alarm called “Wake up” for half past seven on weekdays, and the alarm ringing](docs/images/alarm.gif)
+
+### Take a screenshot, and draw on it
+
+Take the whole screen, a window, a rectangle or any shape you draw. Add arrows, circles and words, and paste it wherever you
+like. [More about screenshots](docs/guide.md#screenshots)
+
+![Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it](docs/images/screenshot.gif)
+
+### Hide the bar at the top
+
+Never see it, only see it when a window fills the screen, or let it move out of the way of your windows. The clock, the notifications and
+the Wi-Fi menu can all be on the dock instead. [More about the top bar](docs/guide.md#hiding-the-top-bar)
+
+![The top bar going away when a window covers it, appearing only for a maximised window, and then staying away](docs/images/topbar.gif)
+
 ### A start menu, notes, clipboard and passwords
 
 - **[Start menu](docs/guide.md#start-menu):** all your apps from A to Z, and the buttons to log out or switch off.
@@ -219,7 +247,7 @@ menu, and meters that show how hard your computer is working. Switch on only the
 The clipboard and the passwords are locked. Only the password you log in with opens them.
 
 You can go through the start menu with the arrow keys, or just start typing. Its button can have your Linux system's logo, or any
-picture you like.
+picture you like. Right-click an app in it for more, such as pinning it to the dock.
 
 ![Opening the start menu, going through it with the arrow keys, then typing “calc” and pressing Enter](docs/images/startkeys.gif)
 

@@ -81,6 +81,48 @@
   -barlevel-overdrive-separator-width: 2px;
   -slider-handle-radius: 8px;
 }
+/* Notifications (noticeList.js), under an app's previews and in the bell's list */
+.dockster-notices { spacing: 6px; padding: 2px 4px; }
+.dockster-notices-rows { spacing: 6px; }
+.dockster-notice-row { border-radius: 12px; background-color: rgba(128, 128, 128, 0.2); }
+.dockster-notice { border-radius: 12px; padding: 8px 10px; }
+.dockster-notice:hover, .dockster-notice:focus { background-color: rgba(128, 128, 128, 0.25); }
+.dockster-notice-text { spacing: 2px; text-align: left; }
+.dockster-notice-title { font-weight: bold; }
+.dockster-notice-body { font-size: 0.92em; max-height: 2.8em; }
+.dockster-notice-when { font-size: 0.8em; opacity: 180; }
+.dockster-notice-clear { padding: 5px; margin: 5px; }
+.dockster-notices-clear { padding: 4px 14px; }
+.dockster-previews .dockster-notices { color: #ffffff; }
+.dockster-previews .dockster-notices-clear { background-color: rgba(255, 255, 255, 0.14); color: #ffffff; }
+.dockster-previews .dockster-notices-clear:hover, .dockster-previews .dockster-notices-clear:focus { background-color: rgba(255, 255, 255, 0.25); }
+/* The alarms and the stopwatch (clockPanel.js, timeControls.js) */
+.dockster-clock-pane { spacing: 12px; width: 410px; }
+.dockster-chip.dockster-tab { padding: 6px 20px; }
+.dockster-chip.dockster-small-chip { font-size: 0.9em; padding: 4px 9px; }
+.dockster-alarms { spacing: 8px; }
+.dockster-alarm { spacing: 6px; }
+.dockster-alarm-open { text-align: left; border-radius: 10px; padding: 2px 4px; }
+.dockster-alarm-time { font-size: 1.6em; font-weight: bold; font-feature-settings: "tnum"; }
+.dockster-alarm-clock { spacing: 10px; }
+.dockster-alarm-colon { font-size: 2.2em; font-weight: bold; }
+.dockster-alarm-day { min-width: 130px; text-align: center; font-weight: bold; }
+.dockster-chip.dockster-day { padding: 5px 0; min-width: 44px; }
+.dockster-switch { border-radius: 99px; padding: 3px; }
+.dockster-switch:focus { background-color: rgba(128, 128, 128, 0.3); }
+.dockster-number { spacing: 2px; }
+.dockster-number-step { border-radius: 8px; padding: 3px 0; }
+.dockster-number-step:hover, .dockster-number-step:focus { background-color: rgba(128, 128, 128, 0.3); }
+.dockster-number-entry { width: 62px; font-size: 1.9em; font-weight: bold; text-align: center; padding: 4px 0; border-radius: 10px; background-color: rgba(128, 128, 128, 0.18); border: 2px solid transparent; font-feature-settings: "tnum"; }
+.dockster-number-entry:focus { border-color: -st-accent-color; }
+.dockster-stopwatch-time { font-size: 3em; font-weight: bold; font-feature-settings: "tnum"; }
+/* Taking a screenshot (screenshotPicker.js) */
+.dockster-screenshot-tile { background-gradient-direction: vertical; background-gradient-start: #dc8add; background-gradient-end: #813d9c; }
+.dockster-shot-frame { border: 2px solid #ffffff; }
+.dockster-shot-bar { background-color: rgba(32, 32, 32, 0.96); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 6px; spacing: 4px; }
+.dockster-shot-button { border-radius: 10px; padding: 9px 14px; }
+.dockster-shot-button:hover, .dockster-shot-button:focus { background-color: rgba(255, 255, 255, 0.16); }
+.dockster-shot-size { font-weight: normal; }
 /* An app folder (appGroups.js); its corners are set there. */
 .dockster-group-tile { background-color: rgba(255, 255, 255, 0.16); }
 /* Dragging (dragPreview.js): the gap an icon will go into, and the icon it will go onto. */

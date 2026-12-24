@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -15,6 +15,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
+import {alarmChecks} from './alarms.js';
 import {appChecks} from './apps.js';
 import {backupChecks} from './backup.js';
 import {clipboardChecks} from './clipboard.js';
@@ -23,9 +24,12 @@ import {displayChecks} from './displays.js';
 import {hidingChecks} from './hiding.js';
 import {keyChecks} from './keys.js';
 import {noteChecks} from './notes.js';
+import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
+import {screenshotChecks} from './screenshot.js';
 import {soundChecks} from './sound.js';
 import {startChecks} from './startMenu.js';
+import {topBarChecks} from './topBar.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
 const PART = GLib.getenv('DOCKSTER_TEST_PART') ?? 'dock';
@@ -2303,6 +2307,14 @@ export default class DocksterTest extends Extension {
             await passwordChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'backup') {
             await backupChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'topbar') {
+            await topBarChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'notices') {
+            await noticeChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'alarms') {
+            await alarmChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'screenshot') {
+            await screenshotChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'extras') {
             await this._extraChecks(dock, win);
         } else if (PART === 'scales') {

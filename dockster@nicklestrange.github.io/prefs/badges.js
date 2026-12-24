@@ -66,6 +66,8 @@ export function badgesGroup(settings) {
         comboRow(settings, 'badge-shape', 'Shape', 'What the badge looks like.', BADGE_SHAPES),
         colourRow(settings, 'badge-colour', 'Badge colour', 'The badge’s colour. The number turns dark or light by itself, so you can read it.'),
     ], group);
+    group.add(switchRow(settings, 'show-notices', 'List them when you point at the app',
+        'Rest the pointer on an app to read its notifications. Click one to open it, or its cross to clear it.'));
     group.add(sliderRow(settings, 'badge-size', 'Badge size',
         'How big badges are next to the icon. This also counts for the speaker below.', {lower: 25, upper: 60, step: 1}));
     return group;

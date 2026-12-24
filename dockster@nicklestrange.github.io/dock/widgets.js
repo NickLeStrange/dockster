@@ -5,8 +5,10 @@
 import {AnalogClock, Calendar, DigitalClock} from './clocks.js';
 import {METERS} from './meters.js';
 import {ClipboardWidget} from './clipboardWidget.js';
+import {NotificationsWidget} from './notificationsWidget.js';
 import {NotesWidget} from './notes.js';
 import {PasswordsWidget} from './passwordsWidget.js';
+import {ScreenshotWidget} from './screenshotWidget.js';
 import {StartMenu} from './startMenu.js';
 import {Trash} from './trash.js';
 import {TrayWidget} from './tray.js';
@@ -24,6 +26,8 @@ export const WIDGET_NAMES = {
     'show-notes': 'Sticky Notes',
     'show-clipboard': 'Clipboard',
     'show-passwords': 'Passwords',
+    'show-screenshot': 'Screenshots',
+    'show-notifications': 'Notifications',
     'show-tray': 'System Tray',
     'show-digital-clock': 'Digital Clock',
     'show-analog-clock': 'Analogue Clock',
@@ -42,6 +46,8 @@ export const WIDGETS = [
     ['show-notes', NotesWidget],
     ['show-clipboard', ClipboardWidget],
     ['show-passwords', PasswordsWidget],
+    ['show-screenshot', ScreenshotWidget],
+    ['show-notifications', NotificationsWidget],
     ['show-tray', TrayWidget],
     ['show-digital-clock', DigitalClock],
     ['show-analog-clock', AnalogClock],

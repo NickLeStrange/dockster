@@ -166,6 +166,8 @@ class StartBubble extends DockBubble {
             this._listed = this._apps;
 
         this._categoryRows = null;
+        this._appMenu?.destroy(); // it hangs from a row
+        this._appMenu = null;
         this._row.destroy_all_children();
         this._row.set_height(Math.min(HEIGHT, this.room[1]) * scaleFactor());
         this._category = ALL;
@@ -266,6 +268,11 @@ class StartBubble extends DockBubble {
             toggleStyleClass(row, 'dockster-start-chosen', key === this._category && !this._search.text);
     }
 
+    close(animate) {
+        this._appMenu?.close();
+        super.close(animate);
+    }
+
     launch(app, newWindow = false) {
         this.close();
         this.newApps.opened(app.get_id());
@@ -277,10 +284,11 @@ class StartBubble extends DockBubble {
             activateApp(this.dock, app);
     }
 
-    /** The app's menu, in place of this one. */
+    /** The app's menu, beside its row: this one stays, unless something is done that opens or closes a window. */
     openAppMenu(row) {
         this._appMenu?.destroy();
-        this._appMenu = new AppMenu({app: row.app, dock: this.dock, windows: row.windows}, this._widget.menuSource);
+        this._appMenu = new AppMenu({app: row.app, dock: this.dock, windows: row.windows}, row,
+            {within: this.actor, chosen: () => this.close()});
         this._appMenu.open();
     }
 

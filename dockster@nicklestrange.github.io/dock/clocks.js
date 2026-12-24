@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The widgets that go with the time: the clocks and the calendar. How they look is in shared/faces.js.
+// The widgets that go with the time: the clocks, which open the alarms and the stopwatch, and the calendar. How they look
+// is in shared/faces.js.
 
 import Gio from 'gi://Gio';
 import GnomeDesktop from 'gi://GnomeDesktop';
@@ -8,8 +9,10 @@ import GObject from 'gi://GObject';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {spanText, whenText} from '../shared/alarmTimes.js';
 import {fullDate, pageText, timeText} from '../shared/dates.js';
 import {DIGITAL, drawAnalog, drawCalendar} from '../shared/faces.js';
+import {ClockBubble} from './clockPanel.js';
 import {DockWidget, openApp} from './widget.js';
 
 /** Drawn again each minute, or each second. */
@@ -44,19 +47,74 @@ class TimeWidget extends DockWidget {
         return fullDate(this.now, this.settings.get_string('calendar-region'));
     }
 
-    activate() {
-        if (!openApp('org.gnome.clocks.desktop'))
-            Main.panel.toggleCalendar();
-    }
-
     stop() {
         this._clock?.disconnectObject(this);
         this._clock = null;
     }
 });
 
+const ClockWidget = GObject.registerClass(
+class ClockWidget extends TimeWidget {
+    constructor(dock, key) {
+        super(dock, key);
+        this._stopListening = dock.docks.time.listen(() => this.syncLabel());
+    }
+
+    /** The date, the next alarm, and the stopwatch if it runs. */
+    get labelText() {
+        const {time} = this.dock.docks, {alarms: {next}, stopwatch} = time;
+        return [super.labelText, next && `Alarm ${whenText(next.at, this.now)} at ${time.clockText(new Date(next.at))}${next.name ? `: ${next.name}` : ''}`,
+            stopwatch.running && `Stopwatch: ${spanText(stopwatch.elapsed)}`].filter(Boolean).join('\n');
+    }
+
+    get bubble() {
+        return this._bubble ?? null;
+    }
+
+    activate() {
+        if (this.settings.get_string('clock-opens') === 'app') {
+            this._openClocks();
+        } else {
+            this._bubble ??= new ClockBubble(this);
+            this._bubble.toggle();
+        }
+    }
+
+    _openClocks() {
+        if (!openApp('org.gnome.clocks.desktop'))
+            Main.panel.toggleCalendar();
+    }
+
+    /** One of the panel's tabs, or a new alarm. */
+    _open(tab) {
+        this._bubble ??= new ClockBubble(this);
+        this._bubble.show(tab);
+        this._bubble.open();
+    }
+
+    addMenuItems(menu) {
+        const {stopwatch} = this.dock.docks.time;
+        menu.addAction('Alarms', () => this._open('alarms'));
+        menu.addAction('Stopwatch', () => this._open('stopwatch'));
+        if (stopwatch.running)
+            menu.addAction('Pause the Stopwatch', () => stopwatch.toggle());
+        menu.addAction('Open Clocks', () => this._openClocks());
+    }
+
+    stop() {
+        this._stopListening?.();
+        super.stop();
+    }
+
+    destroy() {
+        this._bubble?.destroy();
+        this._bubble = null;
+        super.destroy();
+    }
+});
+
 export const DigitalClock = GObject.registerClass(
-class DigitalClock extends TimeWidget {
+class DigitalClock extends ClockWidget {
     get _look() {
         return DIGITAL[this.settings.get_string('digital-clock-look')];
     }
@@ -83,7 +141,7 @@ class DigitalClock extends TimeWidget {
 });
 
 export const AnalogClock = GObject.registerClass(
-class AnalogClock extends TimeWidget {
+class AnalogClock extends ClockWidget {
     get withSeconds() {
         return this.settings.get_boolean('analog-clock-seconds');
     }

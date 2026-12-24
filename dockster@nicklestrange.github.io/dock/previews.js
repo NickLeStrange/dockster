@@ -10,7 +10,8 @@
 // switch to that window, middle-click or the × to close it. The popup stays while the pointer is on the icon or on
 // the popup, and goes away shortly after it leaves both.
 //
-// Under either is the volume of what the app plays (volumePanel.js), for as long as it does.
+// Under either are the app's notifications (noticeList.js), and the volume of what it plays (volumePanel.js), for as long
+// as there are any.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -22,6 +23,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {appPicture} from './appPictures.js';
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
+import {NoticeList} from './noticeList.js';
 import {ProgressBar} from './progressBar.js';
 import {VolumePanel} from './volumePanel.js';
 
@@ -33,6 +35,7 @@ const TITLE = 36;
 const APP_ICON = 16;
 const MAX_PREVIEWS = 8;
 const GAP = 8;
+const MOST_NOTICES = 4; // the rest scrolls
 const LEAVE_DELAY_MS = 300;
 const FADE_MS = 120;
 
@@ -44,6 +47,7 @@ export class PreviewController {
         this._bars = []; // [bar, app] of each preview shown
         this._label = null;
         this._volume = null; // the VolumePanel, if there is one
+        this._notices = null; // the NoticeList, likewise
     }
 
     get isOpen() {
@@ -74,19 +78,37 @@ export class PreviewController {
         return icon.apps ?? (icon.app ? [icon.app] : []); // (Show Apps and other folders have none)
     }
 
+    /** Whether its apps have notifications that are to be shown. */
+    _noticed(icon) {
+        return this.settings.get_boolean('show-notices') && this._dock.docks.notices.list(this._appsOf(icon)).length > 0;
+    }
+
+    get noticeList() {
+        return this._notices;
+    }
+
     get volumePanel() {
         return this._volume;
     }
 
     /** What apps play may be something else now, or louder. */
     syncVolume() {
-        if (this._volume) {
-            this._volume.sync();
-            if (!this._volume.visible && this._popup.get_n_children() === 1)
-                this.close(); // there was nothing else in it
-            else
+        this._syncPart(this._volume, () => this._playing(this._icon).length > 0);
+    }
+
+    /** So may its notifications. */
+    syncNotices() {
+        this._syncPart(this._notices, () => this._noticed(this._icon));
+    }
+
+    _syncPart(part, there) {
+        if (part) {
+            part.sync();
+            if (this._popup.get_children().some(child => child.visible))
                 this._queuePlace();
-        } else if (this._popup && this._playing(this._icon).length) {
+            else
+                this.close(); // there was nothing else in it
+        } else if (this._popup && there()) {
             this.open(this._icon); // it began just now
         }
     }
@@ -173,15 +195,15 @@ export class PreviewController {
     }
 
     open(icon) {
-        const playing = this._playing(icon).length > 0;
-        const kind = this.kindFor(icon);
-        this.close(!kind && !playing);
-        if (!kind && !playing)
+        const playing = this._playing(icon).length > 0, noticed = this._noticed(icon);
+        const kind = this.kindFor(icon), nothing = !kind && !playing && !noticed;
+        this.close(nothing);
+        if (nothing)
             return null;
         this._icon = icon;
         this._popup = kind === 'previews' ? this._buildPreviews(icon) : kind ? this._buildLabel(icon) : null;
-        if (playing)
-            this._popup = this._withVolume(icon, this._popup);
+        if (playing || noticed)
+            this._popup = this._withParts(icon, this._popup, {playing, noticed});
         this._popup.connect('notify::hover', () => {
             if (this._popup?.hover)
                 this._cancelLeave();
@@ -192,7 +214,7 @@ export class PreviewController {
         this._popup.opacity = 0;
         this._queuePlace();
         this._dock.autohide.queueCheck();
-        return kind ?? 'volume';
+        return kind ?? (playing ? 'volume' : 'notices');
     }
 
     /** Places it once it has a size, and shows it if it isn't yet. */
@@ -207,20 +229,26 @@ export class PreviewController {
         });
     }
 
-    /** What the popup shows, if anything, with the volume under it. */
-    _withVolume(icon, content) {
-        this._volume = new VolumePanel(this._dock.docks, this._appsOf(icon), () => {
-            this._volume?.sync();
-            if (!this._popup?.hover)
-                this._queueLeave();
-        });
+    /** What the popup shows, if anything, with the notifications and the volume under it. */
+    _withParts(icon, content, {playing, noticed}) {
+        const {docks} = this._dock, apps = this._appsOf(icon);
+        if (playing) {
+            this._volume = new VolumePanel(docks, apps, () => {
+                this._volume?.sync();
+                if (!this._popup?.hover)
+                    this._queueLeave();
+            });
+        }
+        if (noticed)
+            this._notices = new NoticeList(docks.notices, apps, {most: MOST_NOTICES, opened: () => this.close()});
         const box = new St.BoxLayout({style_class: 'dockster-previews', reactive: true, track_hover: true,
             orientation: Clutter.Orientation.VERTICAL});
         if (content) {
             content.style_class = content === this._label ? 'dockster-volume-name' : 'dockster-cards';
             box.add_child(content);
         }
-        box.add_child(this._volume);
+        for (const part of [this._notices, this._volume].filter(Boolean))
+            box.add_child(part);
         return box;
     }
 
@@ -235,7 +263,7 @@ export class PreviewController {
             this._popup.destroy();
             this._popup = null;
             this._bars = [];
-            this._label = this._volume = null;
+            this._label = this._volume = this._notices = null;
         }
         this._icon = null;
         if (notify)

@@ -484,10 +484,10 @@ export default class DocksterDemo extends Extension {
     }
 
     /** As an app sends one. */
-    _notify(id, title) {
+    _notify(id, title, body = '') {
         this._sent = (this._sent ?? 0) + 1;
         Gio.DBus.session.call('org.gtk.Notifications', '/org/gtk/Notifications', 'org.gtk.Notifications', 'AddNotification',
-            new GLib.Variant('(ssa{sv})', [id.replace('.desktop', ''), `${this._sent}`, {title: new GLib.Variant('s', title)}]), null, 0, -1, null, null);
+            new GLib.Variant('(ssa{sv})', [id.replace('.desktop', ''), `${this._sent}`, {title: new GLib.Variant('s', title), body: new GLib.Variant('s', body)}]), null, 0, -1, null, null);
     }
 
     /** As an app plays one; it stops with the scene. */
@@ -747,5 +747,216 @@ export default class DocksterDemo extends Extension {
         await sleep(1300);
         await this._click(await this._menuItem(icon.menu, 'Train times'));
         await sleep(2000);
+    }
+
+    /** An app's menu in the start menu, which stays. */
+    async _startmenu() {
+        this.settings.set_boolean('show-start-menu', true);
+        this.settings.set_string('start-menu-icon', 'gnome');
+        this.settings.set_boolean('icon-zoom', false);
+        this.settings.set_boolean('start-menu-name', false);
+        global.settings.set_strv('favorite-apps', APPS.filter(id => id !== PIN.calculator));
+        await sleep(700);
+        this._start({width: 1280, height: 720});
+        await sleep(400);
+        const start = this.dock.widgetFor('show-start-menu');
+        await this._click(start);
+        await sleep(900);
+        const {bubble} = start, row = () => bubble._list.get_children().find(r => r.app?.get_id() === PIN.calculator);
+        for (const label of ['Pin to Dock', 'Unpin from Dock']) {
+            await this._click(row(), Clutter.BUTTON_SECONDARY);
+            await waitFor(() => bubble.appMenu?.isOpen);
+            await sleep(900);
+            await this._click(await this._menuItem(bubble.appMenu, label));
+            await sleep(1300);
+        }
+        await this._click(row());
+        await sleep(1700);
+    }
+
+    async _topbar() {
+        this.settings.set_boolean('show-digital-clock', true);
+        const window = await this._open(PIN.editor, {x: 330, y: 230, width: 620, height: 380}, [`file://${HOME}/Documents/Ideas.txt`]);
+        this.settings.set_string('top-bar', 'smart');
+        this._captionY = 600;
+        await sleep(600);
+        this._start({...VIEW, height: 800});
+        this._caption(['Hide when covered']);
+        const carry = async y => {
+            const r = window.get_frame_rect(), x = r.x + 250;
+            await this._move([x, r.y + 20], 700);
+            await this._button('PRESSED');
+            await this._move([x, y + 20], 1100);
+            await this._button('RELEASED');
+            await sleep(1100);
+        };
+        await carry(6);
+        await this._move([700, 1], 600);
+        this.dock.docks.topBar.reveal();
+        await sleep(1300);
+        await this._move([700, 350], 500);
+        await sleep(900);
+        await carry(230);
+        this.settings.set_string('top-bar', 'maximised');
+        this._caption(['Only with a maximised window']);
+        await sleep(1500);
+        window.maximize();
+        await sleep(1700);
+        window.unmaximize();
+        await sleep(1700);
+        this.settings.set_string('top-bar', 'never');
+        this._caption(['Never shown']);
+        window.maximize();
+        await sleep(1900);
+    }
+
+    async _notifications() {
+        this.settings.set_boolean('show-notifications', true);
+        this.settings.set_boolean('icon-zoom', false);
+        this.dock.docks.notices.list().forEach(notification => notification.destroy());
+        await this._open(PIN.calendar, {x: 260, y: 270, width: 700, height: 400});
+        const [window] = Shell.AppSystem.get_default().lookup_app(PIN.calendar).get_windows();
+        window.unmaximize();
+        await sleep(600);
+        window.move_resize_frame(false, 260, 270, 700, 400);
+        await sleep(400);
+        window.minimize();
+        await sleep(900);
+        for (const [id, title, body] of [[PIN.clocks, 'Bread is ready', 'Take it out of the oven'], [PIN.editor, 'Saved', 'Ideas.txt'],
+            [PIN.calendar, 'Dentist', 'Tomorrow at 10:00'], [PIN.calendar, 'Lunch with Sam', 'Today at 12:30'], [PIN.calendar, 'Call Grandma', 'She’s home after six']]) {
+            this._notify(id, title, body);
+            await sleep(150);
+        }
+        this._start({...VIEW, height: 640});
+        await sleep(500);
+        const {previews} = this.dock;
+        await this._reach(this._icon(PIN.calendar));
+        const list = await waitFor(() => previews.noticeList);
+        await sleep(1300);
+        await this._click(list.rows[1].remove);
+        await sleep(1100);
+        await this._click(list.rows[0].open);
+        await sleep(1900);
+        const bell = this.dock.widgetFor('show-notifications');
+        await this._click(bell);
+        await sleep(1500);
+        await this._click(bell.bubble.list._clear);
+        await sleep(1500);
+    }
+
+    async _alarm() {
+        this.settings.set_boolean('show-digital-clock', true);
+        this.settings.set_boolean('icon-zoom', false);
+        const {alarms} = this.dock.docks.time;
+        this.dock.docks.notices.list().forEach(notification => notification.destroy()); // GNOME's own
+        await sleep(600);
+        this._start({...VIEW, height: 800});
+        await sleep(400);
+        const clock = this.dock.widgetFor('show-digital-clock');
+        await this._click(clock);
+        await sleep(900);
+        const {bubble} = clock, chip = (box, value) => box.get_children().find(c => c.value === value);
+        await this._click(bubble.newButton);
+        await sleep(700);
+        await this._click(bubble.hour.entry);
+        await this._type('07');
+        await this._click(bubble.minute.entry);
+        await this._type('30');
+        await this._click(bubble.name);
+        await this._type('Wake up');
+        await this._click(chip(bubble.repeats, 'days'));
+        await sleep(500);
+        for (const day of [6, 0])
+            await this._click(bubble.week.get_children().find(c => c.value === day));
+        await this._click(chip(bubble.sound.chips, 'marimba'));
+        await sleep(500);
+        await this._click(bubble.save);
+        await sleep(1600);
+        await this._press(Clutter.KEY_Escape);
+        await sleep(600);
+        Main.messageTray.bannerBlocked = false;
+        alarms.items[0].at = Date.now() - 1000;
+        alarms.check();
+        await sleep(2300);
+        await this._move([590, 100], 900);
+        await sleep(800);
+    }
+
+    async _stopwatch() {
+        this.settings.set_boolean('show-analog-clock', true);
+        this.settings.set_boolean('icon-zoom', false);
+        this.dock.docks.notices.list().forEach(notification => notification.destroy());
+        await sleep(600);
+        this._start({...VIEW, height: 800});
+        await sleep(400);
+        const clock = this.dock.widgetFor('show-analog-clock');
+        await this._click(clock);
+        await sleep(600);
+        const {bubble} = clock;
+        await this._click(bubble.box.get_first_child().get_first_child().get_last_child());
+        await sleep(600);
+        await this._click(bubble.goal[2].entry);
+        await this._type('05');
+        await sleep(400);
+        Main.messageTray.bannerBlocked = false;
+        await this._click(bubble.start);
+        await this._move([this._at[0] + 90, this._at[1] + 40], 500);
+        await sleep(7300);
+    }
+
+    async _screenshot() {
+        this.settings.set_boolean('show-screenshot', true);
+        this.settings.set_boolean('icon-zoom', false);
+        await this._open(PIN.pictures, {x: 250, y: 130, width: 560, height: 420}, [`file://${HOME}/wallpaper.png`]);
+        await sleep(1200);
+        const {screenshots} = this.dock.docks;
+        this._start({...VIEW, height: 800});
+        await sleep(400);
+        await this._reach(this.dock.widgetFor('show-screenshot'));
+        await this._button('PRESSED');
+        this._cursor.hide(); // or it is in the picture
+        await this._button('RELEASED');
+        await waitFor(() => screenshots.picker);
+        this._cursor.show();
+        await sleep(1300);
+        await this._move([560, 110], 800);
+        await this._button('PRESSED');
+        await this._move([1060, 450], 1300);
+        await sleep(500);
+        await this._button('RELEASED');
+        const editor = await waitFor(() => global.get_window_actors().map(a => a.meta_window).find(w => w.get_title() === 'Screenshot'));
+        await sleep(900);
+        editor.move_resize_frame(false, 215, 90, 850, 590);
+        await sleep(900);
+        const {x, y} = editor.get_frame_rect(), at = (dx, dy) => [x + dx, y + dy];
+        const press = async place => {
+            await this._move(place, 600);
+            await this._button('PRESSED');
+            await this._button('RELEASED');
+            await sleep(300);
+        };
+        const draw = async (...points) => {
+            await this._move(points[0], 500);
+            await this._button('PRESSED');
+            for (const point of points.slice(1))
+                await this._move(point, 700);
+            await this._button('RELEASED');
+            await sleep(400);
+        };
+        const [arrow, oval, text, yellow, copy] = [163, 256, 299, 483, 826].map(dx => at(dx, dx === 826 ? 27 : 73)); // the buttons
+        await draw(at(130, 470), at(220, 420), at(310, 480), at(400, 420), at(490, 480));
+        await press(yellow);
+        await press(oval);
+        await draw(at(350, 123), at(652, 419));
+        await press(arrow);
+        await draw(at(190, 285), at(340, 272));
+        await press(text);
+        await press(at(105, 245));
+        await sleep(500);
+        await this._type('Look here!');
+        await this._press(Clutter.KEY_Return);
+        await sleep(900);
+        await press(copy);
+        await sleep(1800);
     }
 }

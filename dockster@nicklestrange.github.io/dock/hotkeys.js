@@ -24,6 +24,7 @@ export class Hotkeys {
             'key-toggle-dock': [NORMAL, () => this._toggleDocks()],
             'key-apps': [NORMAL | OVERVIEW | POPUP, () => this.openApps()],
             'key-settings': [NORMAL | OVERVIEW, () => docks.openSettings()],
+            'key-screenshot': [NORMAL | OVERVIEW | POPUP, () => docks.screenshots.start()],
             'key-hide-icon': [NORMAL, () => this._toggleIcon()],
         };
         for (const [key, [modes, action]] of Object.entries(this._actions)) {

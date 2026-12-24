@@ -18,11 +18,13 @@
 // The API object stays the same while the dock is enabled; providers registered before a dock restart are kept.
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Docks} from './dock/docks.js';
 import {stopChoosing} from './dock/chooseImage.js';
 import {clearColours} from './dock/iconColour.js';
 import {BUILTIN_PROVIDERS, cancelPending} from './dock/menu.js';
+import {Timekeeper} from './dock/timekeeper.js';
 import {stopSettling} from './dock/windows.js';
 
 const API_VERSION = 1;
@@ -40,10 +42,34 @@ export default class DocksterExtension extends Extension {
     }
 
     enable() {
-        this._docks = new Docks(this);
+        this._time = new Timekeeper(this.getSettings());
+        Main.sessionMode.connectObject('updated', () => this._sync(), this);
+        this._sync();
     }
 
+    /** The session mode "unlock-dialog" is only for the alarms and the stopwatch, which must ring while the screen is
+     * locked. All else is gone then, as it would be without that mode. */
     disable() {
+        Main.sessionMode.disconnectObject(this);
+        this._stopDocks();
+        this._time.stop();
+        this._time = null;
+    }
+
+    get time() {
+        return this._time;
+    }
+
+    _sync() {
+        if (Main.sessionMode.isLocked)
+            this._stopDocks();
+        else
+            this._docks ??= new Docks(this);
+    }
+
+    _stopDocks() {
+        if (!this._docks)
+            return;
         this._docks.destroy();
         this._docks = null;
         cancelPending();

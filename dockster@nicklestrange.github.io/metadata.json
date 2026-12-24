@@ -1,8 +1,9 @@
 {
   "uuid": "dockster@nicklestrange.github.io",
   "name": "Dockster",
-  "description": "A dock with folders you can drop files on, apps you can group, live window previews, notification badges, a volume slider for each app, hotkeys, widgets, gradients and six minimise effects. Right-click an app to pin it, change its icon, keep its window on top, or go straight to one of your browser's tabs. Everything can be changed in the settings, with an explanation in plain words. Extras such as a start menu, sticky notes, calendar, clocks, trash and system meters are off until you switch them on. The optional clipboard history reads the clipboard and the password manager writes to it; both keep their data on your computer only, encrypted, and never send it anywhere. Opening an app as administrator, from its menu, asks for the password with the system's own prompt (pkexec).",
+  "description": "A dock with folders you can drop files on, apps you can group, live window previews, notification badges, your notifications, a volume slider for each app, hotkeys, widgets, gradients and six minimise effects. Right-click an app to pin it, change its icon, keep its window on top, or go straight to one of your browser's tabs. Everything can be changed in the settings, with an explanation in plain words. Extras such as a start menu, sticky notes, calendar, clocks with alarms and a stopwatch, screenshots you can draw on, trash and system meters are off until you switch them on. It can also hide the top bar. The optional clipboard history reads the clipboard and the password manager writes to it; both keep their data on your computer only, encrypted, and never send it anywhere. Opening an app as administrator, from its menu, asks for the password with the system's own prompt (pkexec).",
   "shell-version": ["50", "51"],
+  "session-modes": ["user", "unlock-dialog"],
   "url": "https://github.com/NickLeStrange/dockster",
   "settings-schema": "org.gnome.shell.extensions.dockster",
   "version-name": "1.1.0"
