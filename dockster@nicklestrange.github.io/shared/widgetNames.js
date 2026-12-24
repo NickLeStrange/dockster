@@ -14,6 +14,7 @@ export const WIDGET_NAMES = {
     'show-clipboard': 'Clipboard',
     'show-passwords': 'Passwords',
     'show-screenshot': 'Screenshots',
+    'show-background-apps': 'Background Apps',
     'show-notifications': 'Notifications',
     'show-tray': 'System Tray',
     'show-digital-clock': 'Digital Clock',

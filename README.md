@@ -264,9 +264,26 @@ one. Put your apps on the left or in the middle, and everything else where you l
 
 ![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](docs/images/taskbar.gif)
 
+Open apps glow in the colour of their icon, and a thin button in the corner puts all your windows away and brings them back.
+
+![Clicking three open apps on the taskbar, each glowing in turn; then the button in the corner puts all windows away and brings them back](docs/images/tiles.gif)
+
+### As thin or as roomy as you like
+One switch makes the dock or the taskbar skinny. Or set the room around and between the icons yourself.
+[More about room](docs/guide.md#room-around-your-icons)
+
+![More and less room between the icons, room above them and at the end, then a skinny dock and a skinny taskbar](docs/images/spacing.gif)
+
+### See what runs in the background
+Chat, music and cloud apps that keep going after you close them have their little icons on the dock, with their menus.
+[More about background apps](docs/guide.md#background-apps)
+
+![Three apps' icons appearing on the taskbar by themselves, a click opening the menu of one, and then all of them behind one icon](docs/images/background.gif)
+
 ### Tidy your widgets away
 
 Drag one widget onto another, on a dock or a taskbar. Both wait behind a small arrow, and fly out when you click it.
+The arrow has eight looks to choose from, and the notification bell has six.
 [More about the fly-out](docs/guide.md#widgets-behind-the-arrow)
 
 ![Dragging one widget onto another on the dock, which makes an arrow; fanning them out; dragging one back, so that the arrow goes away; then the same on a taskbar](docs/images/flyout.gif)
@@ -362,9 +379,18 @@ See-through on your wallpaper, and solid as soon as a window comes near or fills
 
 ### Windows that leave in style
 
-When you put a window away, it goes into its icon on the dock. Choose from six animations, from calm to wild.
+When you put a window away, it goes into its icon on the dock. Choose from sixteen animations, from calm to wild: fire, water,
+pixels, confetti, or a window that hops home.
 
-![A window minimising and coming back with five effects](docs/images/effects.gif)
+![Flames, water, pixels, confetti and fairy dust](docs/images/magic.gif)
+
+![Hop, jelly, stunt plane, old television and slices](docs/images/antics.gif)
+
+![Black hole, magic lamp, spin, fold and shatter](docs/images/effects.gif)
+
+The dock itself has ten ways to go out of sight and come back.
+
+![The dock going and coming back in five ways: glide, sink, step back, curtain and tilt](docs/images/hiding.gif)
 
 ### And the little things
 

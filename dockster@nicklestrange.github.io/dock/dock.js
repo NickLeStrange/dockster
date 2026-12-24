@@ -39,6 +39,7 @@ import {Placement} from './placement.js';
 import {PreviewController} from './previews.js';
 import {DockSeparator} from './separator.js';
 import {ShowAppsButton} from './showApps.js';
+import {ShowDesktopButton} from './showDesktop.js';
 import {SolidBackground} from './solid.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
@@ -48,6 +49,7 @@ import {IconZoom} from './zoom.js';
 
 const [LIGHT, DARK] = [[255, 255, 255], [40, 40, 40]]; // marks without a colour, on a dark dock and a light one
 const ZOOM_PIVOTS = {bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}; // icons grow away from the dock's edge
+const ITEM_PADDING = 4; // px either side of an icon, as in the stylesheet
 const MARK_SIDES = ['top', 'left', 'right', 'around']; // those the stylesheet makes room for; the bottom has it already
 
 /** Destroys those of the map that aren't wanted any more. */
@@ -85,6 +87,7 @@ class Dockster extends St.BoxLayout {
         this._delegate = this.iconDrops.delegate;
         this.showApps = new ShowAppsButton(this);
         this.flyOut = new FlyOut(this); // the arrow, with the widgets kept behind it
+        this.showDesktop = new ShowDesktopButton(this);
         // Before the running apps, the folders and the widgets.
         [this._runningSeparator, this._folderSeparator, this._widgetSeparator] = [1, 2, 3].map(() => new DockSeparator());
 
@@ -101,6 +104,7 @@ class Dockster extends St.BoxLayout {
         this._connect();
         this._syncZoomSetting();
         this._syncTiles();
+        this._syncSpacing();
         this._applyPosition();
         this._syncMarks();
         this.redisplay();
@@ -137,6 +141,17 @@ class Dockster extends St.BoxLayout {
         return this.settings.get_boolean('icon-zoom') ? this.settings.get_int('icon-zoom-size') / 100 : 1;
     }
 
+    /** Hardly thicker than its icons. */
+    get skinny() {
+        return this.settings.get_boolean(this.isTaskbar ? 'skinny-taskbar' : 'skinny-dock');
+    }
+
+    /** The room between two icons: some of it is on them, for their highlight, the rest between them, px. */
+    get spacing() {
+        const all = this.settings.get_int('item-spacing'), on = Math.min(ITEM_PADDING, Math.floor(all / 2));
+        return {on, between: all - 2 * on};
+    }
+
     get position() {
         return this.settings.get_string('position');
     }
@@ -153,6 +168,11 @@ class Dockster extends St.BoxLayout {
     /** The same, for what is at this actor (on the desktop it depends on where that is). */
     sideFor(_actor) {
         return this.side;
+    }
+
+    /** Where it is when it shows: what opens from it stays clear of that (standOff.js). */
+    edgeRect() {
+        return this.placement.shownRect();
     }
 
     get monitor() {
@@ -224,7 +244,8 @@ class Dockster extends St.BoxLayout {
 
     /** An icon's length along the dock with the room around it, px. */
     get itemLength() {
-        const lengths = this.zoomItems.filter(item => item.setZoom && item !== this.flyOut).map(item => this.vertical ? item.height : item.width);
+        const lengths = this.zoomItems.filter(item => item.setZoom && item !== this.flyOut && item !== this.showDesktop)
+            .map(item => this.vertical ? item.height : item.width);
         return lengths.length ? Math.min(...lengths) : this.iconSize * scaleFactor();
     }
 
@@ -235,7 +256,7 @@ class Dockster extends St.BoxLayout {
 
     /** What can be used, by keyboard too: the same and the icons of single windows. */
     get usableItems() {
-        return this.zoomItems.filter(item => item.placeKey || item.window);
+        return this.zoomItems.filter(item => (item.placeKey || item.window) && item !== this.showDesktop);
     }
 
     get _separators() {
@@ -325,7 +346,7 @@ class Dockster extends St.BoxLayout {
         const start = Layout.widgetKey('show-start-menu');
         const ends = [...widgets.filter(key => key === start), Layout.SHOW_APPS];
         const all = [...pinned.map(({key}) => key), Layout.RUNNING, ...folders, ...widgets.filter(key => key !== start),
-            Layout.FLY_OUT];
+            Layout.FLY_OUT, ...this.isTaskbar && this.settings.get_boolean('taskbar-show-desktop') ? [Layout.SHOW_DESKTOP] : []];
         return this.showAppsFirst ? [...ends, ...all] : [...all, ...ends];
     }
 
@@ -670,17 +691,34 @@ class Dockster extends St.BoxLayout {
             this.syncLook();
             this.placement.queueUpdate();
             break;
+        case 'padding-top':
+        case 'padding-bottom':
+        case 'padding-left':
+        case 'padding-right':
+        case 'item-spacing':
+        case 'skinny-dock':
+        case 'skinny-taskbar':
+            this._syncSpacing();
+            this.placement.queueUpdate();
+            break;
+        case 'fly-out-look':
+            this.flyOut.refresh();
+            break;
         case 'taskbar':
             this._syncTiles();
+            this._syncSpacing();
             this.redisplay();
             this.autohide.queueCheck();
             break;
         case 'taskbar-apps':
         case 'taskbar-start':
+        case 'taskbar-show-desktop':
             this.redisplay();
             break;
         case 'taskbar-tiles':
+        case 'taskbar-tile-look':
             this._syncTiles();
+            this._syncMarks();
             break;
         case 'stretch':
             this.autohide.queueCheck();
@@ -733,6 +771,7 @@ class Dockster extends St.BoxLayout {
         toggleStyleClass(this, 'dockster-vertical', this.vertical);
         this._syncZoomPivots();
         this.flyOut.refresh(); // its arrow points away from the edge
+        this.showDesktop.refresh();
         this.syncLook(); // which corners are square
         this._syncSeparators();
         this._refreshWidgets();
@@ -748,7 +787,7 @@ class Dockster extends St.BoxLayout {
 
     /** What there always is a picture of, on the dock or not. */
     get _allItems() {
-        return [...this._markedIcons, ...this.widgets, this.showApps, this.flyOut];
+        return [...this._markedIcons, ...this.widgets, this.showApps, this.flyOut, this.showDesktop];
     }
 
     _syncZoomPivots() {
@@ -765,7 +804,21 @@ class Dockster extends St.BoxLayout {
     /** A tile behind the icons of open apps. */
     _syncTiles() {
         toggleStyleClass(this, 'dockster-taskbar', this.isTaskbar);
-        toggleStyleClass(this, 'dockster-tiles', this.isTaskbar && this.settings.get_boolean('taskbar-tiles'));
+        toggleStyleClass(this, 'dockster-tiles', this.isTaskbar && this.settings.get_boolean('taskbar-tiles') &&
+            this.settings.get_string('taskbar-tile-look') === 'plain');
+    }
+
+    /** What the tile of an open app is lit with (glassTile.js), or null: it has none, or a plain one. */
+    tileColour(app) {
+        const {settings} = this;
+        return this.isTaskbar && settings.get_boolean('taskbar-tiles') && settings.get_string('taskbar-tile-look') === 'glass'
+            ? this._iconColour(app, this._light) : null;
+    }
+
+    _syncSpacing() {
+        toggleStyleClass(this, 'dockster-skinny', this.skinny);
+        for (let px = 0; px < ITEM_PADDING; px++)
+            toggleStyleClass(this, `dockster-snug-${px}`, px === this.spacing.on);
     }
 
     _syncSeparators() {
@@ -774,8 +827,8 @@ class Dockster extends St.BoxLayout {
     }
 
     _refreshWidgets() {
-        for (const widget of this.widgets)
-            widget.refresh();
+        for (const item of [...this.widgets, this.flyOut])
+            item.refresh();
     }
 
     // ---- Marks and progress ----
@@ -826,6 +879,12 @@ class Dockster extends St.BoxLayout {
     /** A menu that points at something on the dock is open. */
     get menuOpen() {
         return Boolean(this.menuManager.activeMenu) || Boolean(this.widgetFor('show-tray')?.isOpen);
+    }
+
+    /** It is another size, or elsewhere: so is what is open. */
+    keepMenuPlace() {
+        this.menuManager.activeMenu?.keepPlace?.();
+        this.widgetFor('show-tray')?.keepPlace();
     }
 
     /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use. */
@@ -884,6 +943,7 @@ class Dockster extends St.BoxLayout {
         inFlyOut.forEach(widget => byKey.delete(widget.placeKey));
         if (inFlyOut.length)
             byKey.set(Layout.FLY_OUT, this.flyOut);
+        byKey.set(Layout.SHOW_DESKTOP, this.showDesktop); // (in the order only on a taskbar)
         const lay = keys => {
             const items = keys.flatMap(key => key === Layout.RUNNING ? running : byKey.get(key) ?? []);
             return this._withSeparators(items, running).flatMap(item => [item, ...beside.get(item.app) ?? []]);

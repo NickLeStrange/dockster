@@ -9,7 +9,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const ANIMATIONS = ['slide', 'slide-fade', 'fade', 'shrink', 'bounce'];
+const ANIMATIONS = ['slide', 'slide-fade', 'fade', 'shrink', 'bounce', 'glide', 'sink', 'recede', 'curtain', 'tilt'];
 
 /** test: the driver, with _check(); docks: the extension's */
 export async function hidingChecks(test, docks, win, part, {sleep, waitFor}) {

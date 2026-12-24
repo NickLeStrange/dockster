@@ -8,6 +8,7 @@ import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {drawBell} from '../shared/smallLooks.js';
 import {column, paragraph, tool} from './controls.js';
 import {NoticeList} from './noticeList.js';
 import {DockBubble} from './popup.js';
@@ -85,7 +86,17 @@ class NotificationsWidget extends DockWidget {
         return `${count || 'No'} notification${count === 1 ? '' : 's'}${this.isQuiet ? '. Do Not Disturb is on' : ''}`;
     }
 
+    draw(cr, width, height) {
+        drawBell(cr, width, height, this._look, this.dock.ink, {waiting: this._count > 0, quiet: this.isQuiet});
+    }
+
+    get _look() {
+        return this.settings.get_string('notifications-look');
+    }
+
     makePicture(size) {
+        if (this._look !== 'gnome')
+            return super.makePicture(size);
         const icon = new St.Icon({icon_name: this.isQuiet ? 'notifications-disabled-symbolic' : 'preferences-system-notifications-symbolic',
             icon_size: Math.round(size * 0.66)});
         icon.set_size(size * scaleFactor(), size * scaleFactor());
@@ -96,6 +107,10 @@ class NotificationsWidget extends DockWidget {
     sync() {
         super.sync();
         this.frame.badges.setState({count: this._count, sound: null, name: ''}, this.dock.iconSize, this.dock.iconZoomMax);
+        if (this._shownCount !== this._count) {
+            this._shownCount = this._count;
+            this.repaint(); // (some looks show it)
+        }
         this.syncLabel();
         this._bubble?.sync();
     }

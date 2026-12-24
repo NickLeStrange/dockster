@@ -13,6 +13,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
+import {StandOff} from './standOff.js';
 import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
 
@@ -173,8 +174,10 @@ class TrayWidget extends DockWidget {
         }
         const box = menu._boxPointer;
         const own = {source: menu.sourceActor, alignment: menu._arrowAlignment, side: box._userArrowSide};
-        this._borrowed = {menu, giveBack: () => {
+        const standOff = new StandOff(box);
+        this._borrowed = {menu, standOff, giveBack: () => {
             menu.disconnectObject(this);
+            standOff.destroy();
             menu.sourceActor = own.source;
             menu._arrowAlignment = own.alignment;
             box._userArrowSide = own.side;
@@ -189,6 +192,13 @@ class TrayWidget extends DockWidget {
             this.dock.autohide.queueCheck();
         }, this);
         menu.open();
+        this.keepPlace();
+    }
+
+    /** As far from the dock as all else that opens from it. */
+    keepPlace() {
+        if (this._borrowed)
+            this._borrowed.standOff.sync(this.dock, this._borrowed.menu.sourceActor, this.dock.sideFor(this));
     }
 
     stop() {

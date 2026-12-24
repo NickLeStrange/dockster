@@ -52,7 +52,8 @@ export async function topChecks(test, dock, win, {sleep, waitFor}) {
     await test._shot('top-start-menu');
     const menu = () => boxOf(dock.menuManager.activeMenu.actor);
     const [ix, iy, iw, ih] = boxOf(start), open = dock.menuManager.activeMenu ? menu() : [];
-    check('the start menu opens below its button', open.length && open[1] >= iy + ih - 8 && open[0] < ix + iw / 2 && open[0] + open[2] > ix + iw / 2 &&
+    const edge = dock.edgeRect();
+    check('the start menu opens below the dock, at its button', open.length && open[1] >= edge.y + edge.height && open[0] < ix + iw / 2 && open[0] + open[2] > ix + iw / 2 &&
         open[1] + open[3] <= m.y + m.height, `${open} from ${[ix, iy, iw, ih]}`);
     dock.menuManager.activeMenu?.close();
     await sleep(400);

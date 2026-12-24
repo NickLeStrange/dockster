@@ -37,7 +37,9 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `appPictures.js`, `chooseImage.js`, `hiddenIcons.js` | An app's own or chosen icon; the window to choose a file; what is hidden |
 | `middleClick.js`, `scrollVolume.js` | What a middle click does; the mouse wheel on an app with sound |
 | `notices.js`, `noticeList.js`, `notificationsWidget.js` | An app's notifications; a list of them to open and clear; the bell |
-| `minimize.js`, `effects.js` | Taking minimising over from GNOME and drawing it; how each effect looks |
+| `minimize.js`, `effects.js`, `playfulEffects.js`, `effectSums.js` | Taking minimising over from GNOME and drawing it; how each effect looks; the sums they share |
+| `standOff.js` | How far everything that opens from the dock stays from it |
+| `glassTile.js`, `showDesktop.js` | What open apps stand on, on a taskbar; the button that puts all windows away |
 | `widgets.js`, `widget.js` | The list of widgets, and what they have in common |
 | `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
 | `notes.js`, `overlay.js`, `store.js` | Sticky notes; the large panel they are on; saving what widgets hold |
@@ -47,11 +49,12 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `ringing.js`, `soundPlayer.js` | Something that rings until it's stopped; playing its sound |
 | `clockPanel.js`, `timeControls.js` | What opens above a clock; its number boxes and choices |
 | `screenshot.js`, `screenshotPicker.js`, `screenshotWidget.js` | Taking and saving a screenshot; choosing what to take; the camera |
+| `backgroundApps.js`, `statusItems.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; their menus; where they report to (StatusNotifierItem) |
 | `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js` | The widgets, and where the meters' numbers come from |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
-| `stackLooks.js`, `widgetNames.js` | The looks of a stack of windows; what each widget is called |
+| `stackLooks.js`, `smallLooks.js`, `widgetNames.js` | The looks of a stack of windows; of the fly-out's arrow and the bell; what each widget is called |
 | `windowGroups.js`, `appImage.js` | Which windows go with which app; how an AppImage is made up |
 | `radial.js`, `motion.js` | Pages, places and animations of the radial dock; which part of a picture moves |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
@@ -63,7 +66,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `taskbar.js`, `popups.js`, `stacks.js`, `badges.js` | The sections for the taskbar, for where messages appear, for stacks of windows, and for badges, sound and media |
 | `solid.js`, `flyOut.js`, `windowGroups.js`, `blur.js` | The sections for the solid background, the widget fly-out and windows that belong together; what the switches for Blur my Shell say |
 | `radial.js`, `pip.js`, `hidden.js` | The sections for the radial dock and picture in picture; the lists of what is hidden, and where |
-| `rows.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; colours and gradients; choosing an app; the names of all choices |
+| `rows.js`, `preview.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; a picture of a look beside its setting; colours and gradients; choosing an app; the names of all choices |
 | **`tools/`** | |
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |
 | `editor.js`, `sheet.js`, `drawings.js` | The window for drawing on a screenshot (GTK); the picture in it, with room around it; how each kind of drawing looks |
@@ -89,7 +92,8 @@ password is checked by GNOME's login service, as on the lock screen (`dock/syste
   PC's apps and without its files. The scene with tabs needs Firefox.
 
 ## Adding a minimise effect
-An effect is a function in `dock/effects.js` from progress (0 to 1) to the pieces of the window to draw. Add it to `EFFECTS`,
+An effect is a function in `dock/effects.js` or `dock/playfulEffects.js` from progress (0 to 1) to the pieces of the window to
+draw, and specks of colour such as sparks. Add it to `EFFECTS` or `PLAYFUL`,
 to the choices in the schema, to `MINIMIZE_EFFECTS` in `prefs/choices.js`, and to [the guide](guide.md#window-animations).
 `just test` then checks its shape on every side of the screen and takes pictures of it.
 

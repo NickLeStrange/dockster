@@ -19,8 +19,9 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {scaleFactor} from './util.js';
 
 export const GAP = 6; // px between a floating dock and its screen edge (none as a taskbar, or with `floating` off)
-const PADDING = 6; // px between the dock's edge and what is on it (as in stylesheet.css)
-const ITEM_RADIUS = 12; // px, the corners of what is on it (the same)
+const USUAL = 6; // px between the dock's edge and what is on it, if the user has it no other way
+const SKINNY = 1; // px, the same across a skinny one
+const ITEM_RADIUS = 12; // px, the corners of what is on it (as in stylesheet.css)
 const TASKBAR_MS = 250;
 const PANEL_MS = 200; // as the top bar comes and goes (topBar.js)
 
@@ -124,14 +125,18 @@ export class Placement {
      * How round the corners are: the setting is in percent of the roundest the dock can be, its ends half circles.
      * Corners rounder than those of the icons' own boxes would cut into the room around the first and last of them,
      * so these move in, by just enough to keep the padding: with the centre of their corner straight below the centre
-     * of the dock's, no point of the one is nearer to the other than PADDING.
+     * of the dock's, no point of the one is nearer to the other than that.
      */
     _syncCorners() {
         const dock = this._dock, [width, height] = this.naturalSize();
         const thickness = (dock.vertical ? width : height) / scaleFactor();
         this._ownRadius = Math.floor(thickness / 2 * dock.settings.get_int('corner-roundness') / 100);
-        const ends = this.hasAreas ? PADDING : PADDING + Math.max(0, this._ownRadius - ITEM_RADIUS - PADDING);
-        dock.set_style(dock.vertical ? `padding: ${ends}px ${PADDING}px;` : `padding: ${PADDING}px ${ends}px;`);
+        const more = this.hasAreas ? 0 : Math.max(0, this._ownRadius - ITEM_RADIUS - USUAL);
+        const sides = ['top', 'right', 'bottom', 'left'].map((side, i) => {
+            const own = dock.settings.get_int(`padding-${side}`), isEnd = i % 2 === (dock.vertical ? 0 : 1);
+            return isEnd ? own + more : dock.skinny ? SKINNY : own;
+        });
+        dock.set_style(`padding: ${sides.map(px => `${px}px`).join(' ')}; spacing: ${dock.spacing.between}px;`);
     }
 
     /** The dock's own size (its contents), whatever size it has been given as a taskbar. */
@@ -229,6 +234,7 @@ export class Placement {
             this.cornerRadius = radius;
             dock.syncLook();
         }
+        dock.keepMenuPlace();
         dock.zoom.wake(); // the icons may have moved under the pointer
         // Space for windows and the edge barrier follow the settled dock, not every step of the change.
         if (settled || p === 0 || p === 1) {

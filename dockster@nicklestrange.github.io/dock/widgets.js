@@ -5,6 +5,7 @@
 import {AnalogClock, Calendar, DigitalClock} from './clocks.js';
 import {METERS} from './meters.js';
 import {ClipboardWidget} from './clipboardWidget.js';
+import {BackgroundAppsWidget} from './backgroundApps.js';
 import {NotificationsWidget} from './notificationsWidget.js';
 import {NotesWidget} from './notes.js';
 import {PasswordsWidget} from './passwordsWidget.js';
@@ -15,7 +16,7 @@ import {TrayWidget} from './tray.js';
 import {WorkspacesWidget} from './workspaces.js';
 
 /** The settings of what they look like. */
-export const WIDGET_LOOKS = /^(trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)-/;
+export const WIDGET_LOOKS = /^(background-apps|notifications-look|trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)\b/;
 
 /** [the setting that switches it on, what it is] */
 export const WIDGETS = [
@@ -26,6 +27,7 @@ export const WIDGETS = [
     ['show-clipboard', ClipboardWidget],
     ['show-passwords', PasswordsWidget],
     ['show-screenshot', ScreenshotWidget],
+    ['show-background-apps', BackgroundAppsWidget],
     ['show-notifications', NotificationsWidget],
     ['show-tray', TrayWidget],
     ['show-digital-clock', DigitalClock],

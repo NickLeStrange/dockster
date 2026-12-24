@@ -22,7 +22,7 @@ Where the dock is, how big it is, and when it hides.
 | Position | **Bottom**, Left, Right, Top | Which edge of the screen the dock is on. At the top it goes just below GNOME's own bar |
 | Auto-hide | **Smart**, Dodge, Always, Never | When it gets out of the way. [What each one does](guide.md#hiding-the-dock) |
 | Dodge distance | **10** pixels (0–300) | For *Dodge*: how near a window may come before the dock hides. A pixel is one of the tiny dots your screen is made of. 0: only when they touch |
-| Hide animation | **Slide**, Slide and fade, Fade, Shrink, Bounce | How the dock goes out of sight and comes back |
+| Hide animation | **Slide**, Slide and fade, Fade, Shrink, Bounce, Glide, Sink, Step back, Curtain, Tilt | How the dock goes out of sight and comes back. [What each one looks like](guide.md#ten-ways-to-go-and-come-back) |
 | Time to hide | **0.20** seconds (0–2) | How long it takes to go out of sight |
 | Time to come back | **0.20** seconds (0–2) | How long it takes to appear again |
 | Icon size | **48** (24–96) | How big the icons are, in pixels. The dock grows and shrinks with them |
@@ -31,6 +31,21 @@ Where the dock is, how big it is, and when it hides.
 | Show running apps that aren't pinned | **On**, off | Off: only pinned apps are shown, running or not |
 
 ![The dock right against the edge, with *Float above the edge* off](images/dock-against-edge.png)
+
+### Size and spacing
+How much [room there is around your icons](guide.md#room-around-your-icons), on a dock and on a taskbar.
+
+![The Size and spacing section](images/settings-size-and-spacing.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Skinny dock | **Off**, on | On: the dock is as thin as it can be, hardly thicker than its icons |
+| Between the icons | **12** pixels (0–60) | The room between apps, the start menu, widgets and everything else |
+| Above the icons | **6** pixels (0–40) | The room above them |
+| Below the icons | **6** pixels (0–40) | The room below them |
+| Left of the icons | **6** pixels (0–40) | The room to the left of the first one |
+| Right of the icons | **6** pixels (0–40) | The room to the right of the last one |
+| Usual spacing | **Usual Spacing** | A button that puts these five back |
 
 ### Taskbar
 A bar along the whole edge of the screen instead of a dock. [How to set one up](guide.md#turning-the-dock-into-a-taskbar)
@@ -42,7 +57,10 @@ A bar along the whole edge of the screen instead of a dock. [How to set one up](
 | Turn the dock into a taskbar | **Off**, on | On: the dock becomes a taskbar. The settings below appear once it is one |
 | Apps on the taskbar | **On the left**, In the middle | Where your apps are |
 | Start menu on the taskbar | **At the far left**, In the middle | Where the start menu and Show Apps are |
-| Light up open apps | **On**, off | On: apps that are open stand on a lighter tile |
+| Skinny taskbar | **Off**, on | On: the taskbar is as thin as it can be, hardly thicker than its icons |
+| Highlight open apps | **On**, off | On: apps that are open [stand on a tile](guide.md#open-apps-light-up). Off: only the small marks show it |
+| Highlight look | **Coloured glass**, Plain | *Coloured glass* takes on the colour of the app's icon, and glows for the app you're using. *Plain* is a little lighter than the taskbar |
+| Show desktop button | **On**, off | A [thin button](guide.md#the-show-desktop-button) at the far end that puts all windows away, and brings them back |
 | Where your widgets go | **Right**, Left, Middle, In the fly-out | A choice for each widget on your dock. The [fly-out](guide.md#widgets-behind-the-arrow) keeps them behind a small arrow. Dragging a widget there changes this too |
 | Arrangement | **Usual Places** | A button that puts everything back where a taskbar usually has it |
 
@@ -301,7 +319,7 @@ How [windows go into the dock](guide.md#window-animations) and come back out.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Effect | **Black hole**, Magic lamp, Scale, Spin, Fold, Shatter, GNOME | How windows leave and come back. [What they look like](guide.md#window-animations) |
+| Effect | **Black hole**, Magic lamp, Scale, Spin, Fold, Shatter, Flames, Water, Pixels, Confetti, Fairy dust, Hop, Jelly, Stunt plane, Old television, Slices, GNOME | How windows leave and come back. [What they look like](guide.md#window-animations) |
 | Animation speed | **100%** (25–300%) | How fast the effect plays. 200% is twice as fast, 50% half as fast |
 | Animation scale | **100%** (50–200%) | How big its movements are. Lower is calmer, higher is wilder. [What they look like](guide.md#window-animations) |
 
@@ -313,6 +331,10 @@ All [widgets](guide.md#widgets) are off until you switch them on here.
 
 **Widgets in the fly-out** has a switch for each widget on your dock or taskbar. On: it waits [behind a small
 arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-out or out of it, its switch here changes too.
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Fly-out look | **Slim arrow**, Solid arrow, Round button, Dot, Three dots, Four squares, Line, GNOME | What the arrow looks like |
 
 ### Start menu
 ![The Start menu section](images/settings-start-menu.png)
@@ -410,6 +432,15 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the notification bell | **Off**, on | A bell with [all your notifications](guide.md#the-bell-all-your-notifications-in-one-place) |
+| Notification bell look | **Slim bell**, Solid bell, Bell on a tile, Speech bubble, Dot, GNOME | What it looks like |
+
+### Background apps
+![The Background apps section](images/settings-background-apps.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show background apps | **Off**, on | The little icons of [apps that keep running](guide.md#background-apps) after you close their window |
+| Background apps look | **Side by side**, All in one | An icon for each, or one that opens a list of them |
 
 ### Screenshots
 ![The Screenshots section](images/settings-screenshots.png)

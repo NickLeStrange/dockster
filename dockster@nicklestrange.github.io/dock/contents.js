@@ -7,7 +7,7 @@ import GLib from 'gi://GLib';
 
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
-import {isPinnedKey, SHOW_APPS} from '../shared/layout.js';
+import {isPinnedKey, SHOW_APPS, SHOW_DESKTOP} from '../shared/layout.js';
 import * as Pinned from './pinned.js';
 
 const GROUPS_TYPE = 'a(ssas)';
@@ -35,7 +35,7 @@ export const folderUri = key => key.startsWith(FOLDER) ? key.slice(FOLDER.length
 export const widgetSetting = key => key.startsWith(WIDGET) ? key.slice(WIDGET.length) : null;
 
 /** The setting that has it on the dock, for what is switched on and off. */
-const switchFor = key => key === SHOW_APPS ? 'show-apps' : widgetSetting(key);
+const switchFor = key => ({[SHOW_APPS]: 'show-apps', [SHOW_DESKTOP]: 'taskbar-show-desktop'})[key] ?? widgetSetting(key);
 
 /** Whether it can be taken off. An app that is only there because it is open can't. */
 export function canTakeOff(settings, key) {

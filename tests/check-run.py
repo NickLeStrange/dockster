@@ -92,13 +92,15 @@ if bh:
 for effect, e in data.get("effects", {}).items():
     name = f"{effect}: the window is drawn on its way in"
     try:
+        # (some are small early on, or little more than a line)
+        least = {"hop": (300, 60), "stunt": (300, 60), "television": (0, 0)}.get(effect, (500, 60))
         dark = []
         for i in range(1, 4):
             img = GdkPixbuf.Pixbuf.new_from_file(f"{OUT}/effect-{effect}-{i}.png")
             px, st, n = img.get_pixels(), img.get_rowstride(), img.get_n_channels()
             dark.append(sum(min(px[y * st + x * n:y * st + x * n + 3]) < 200
                             for y in range(bh["top"] + 4, int(bh["icon"]["y"]) - 8, 4) for x in range(0, img.get_width(), 4)))
-        checks.append({"name": name, "ok": dark[0] > 500 and dark[1] > 60, "detail": f"dark samples {dark} at {e['shots']}"})
+        checks.append({"name": name, "ok": dark[0] > least[0] and dark[1] > least[1], "detail": f"dark samples {dark} at {e['shots']}"})
     except Exception as x:  # noqa: BLE001
         checks.append({"name": name, "ok": False, "detail": repr(x)})
 # The gradients: along the middle of the dock, near its start, at its middle and near its end; which colour leads there.

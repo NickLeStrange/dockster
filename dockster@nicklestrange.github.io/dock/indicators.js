@@ -129,6 +129,7 @@ class IconFrame extends St.BoxLayout {
         if (button) {
             toggleStyleClass(button, 'dockster-open', windows.length > 0);
             toggleStyleClass(button, 'dockster-in-use', Boolean(focused));
+            button.setOpen?.(focused ?? windows[0]?.app ?? null, Boolean(focused));
         }
         if (!windows.length)
             return;
@@ -166,9 +167,11 @@ class IconFrame extends St.BoxLayout {
         const fit = Math.min(1, (size - (marks.length - 1) * GAP) / lengths.reduce((a, b) => a + b));
         const long = marks.map((_mark, i) => Math.max(2, Math.round(lengths[i] * fit)));
         // A gradient runs along the icon: each mark has the part of it that it is on.
+        // On its own glowing tile the icon's colour would be lost.
+        const ink = this._dock.settings.get_string('indicator-colour') === 'app' ? this.get_parent()?.tile?.ink : null;
         let start = (size - long.reduce((a, b) => a + b) - (marks.length - 1) * GAP) / 2;
         marks.forEach(({app}, i) => {
-            const length = long[i], all = this._dock.markColours(app);
+            const length = long[i], all = ink && app === focused ? [ink] : this._dock.markColours(app);
             const colours = all.length > 1 ? [start, start + length].map(at => colourAt(all, at / size)) : all;
             start += length + GAP;
             // (a border comes on top of the size in a style)

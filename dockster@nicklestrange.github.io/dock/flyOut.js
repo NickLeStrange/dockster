@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The fly-out: an arrow, with the widgets that aren't needed all the time kept behind it. A click fans them out, as an app
-// folder does its apps (stack.js). They are the very same widgets, so every click and turn of the wheel does what it does
-// on the dock; what they open points at the arrow, in place of the fly-out. The arrow is there while a widget is
-// (`taskbar-places`, or `dock-fly-out` on a dock): dropped on another widget, on the arrow, or put in from its menu or the
-// settings. Out again it is dragged; the last one that is left goes back by itself (docks.js).
+// The fly-out: an arrow (or another small mark, shared/smallLooks.js), with the widgets that aren't needed all the time
+// kept behind it. A click fans them out, as an app folder does its apps (stack.js). They are the very same widgets, so
+// every click and turn of the wheel does what it does on the dock; what they open points at the arrow, in place of the fly-
+// out. The arrow is there while a widget is (`taskbar-places`, or `dock-fly-out` on a dock): dropped on another widget, on
+// the arrow, or put in from its menu or the settings. Out again it is dragged; the last one that is left goes back by
+// itself (docks.js).
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -13,11 +14,13 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {canFlyOut, FLY_OUT, IN_FLY_OUT} from '../shared/layout.js';
+import {Face} from './face.js';
 import {DockItem} from './item.js';
 import {addPlaces} from './places.js';
 import {DockPopup} from './popup.js';
 import {ITEM_ICON, itemLabel, Stack} from './stack.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
+import {drawArrow} from '../shared/smallLooks.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const ASPECT = 0.6; // of the arrow: how wide for its height
@@ -53,6 +56,10 @@ class Host {
 
     get autohide() {
         return this._dock.autohide;
+    }
+
+    edgeRect() {
+        return this._dock.edgeRect();
     }
 
     get monitor() {
@@ -182,7 +189,10 @@ class FlyOut extends DockItem {
     }
 
     makePicture(size) {
-        const {vertical, position} = this.dock, aspect = vertical ? 1 : ASPECT, scale = scaleFactor();
+        const {vertical, position, ink, settings} = this.dock, aspect = vertical ? 1 : ASPECT, look = settings.get_string('fly-out-look');
+        if (look !== 'arrow')
+            return new Face(size * aspect, size, (cr, width, height) => drawArrow(cr, width, height, look, ink, position));
+        const scale = scaleFactor();
         const icon = new St.Icon({icon_name: ARROWS[position], icon_size: Math.round(size * 0.4)});
         icon.set_size(size * aspect * scale, size * scale);
         return icon;

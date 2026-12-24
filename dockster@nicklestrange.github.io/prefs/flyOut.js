@@ -7,7 +7,10 @@ import GLib from 'gi://GLib';
 
 import {areaOf, canFlyOut, IN_FLY_OUT, setArea, widgetKey} from '../shared/layout.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
-import {unlessLocked} from './rows.js';
+import {drawArrow} from '../shared/smallLooks.js';
+import {FLY_OUT_LOOKS} from './choices.js';
+import {preview, withPreview} from './preview.js';
+import {comboRow, unlessLocked} from './rows.js';
 
 const PLACES = 'taskbar-places', INSIDE = 'dock-fly-out', BAR = 'taskbar';
 const usual = settings => ({apps: settings.get_string('taskbar-apps'), start: settings.get_string('taskbar-start')});
@@ -25,6 +28,11 @@ function put(settings, key, inside) {
         const others = settings.get_strv(INSIDE).filter(k => k !== key);
         settings.set_strv(INSIDE, inside ? [...others, key] : others);
     }
+}
+
+function drawPreview(cr, w, h, settings) {
+    const look = settings.get_string('fly-out-look');
+    drawArrow(cr, w, h, look === 'arrow' ? 'chevron' : look, [255, 255, 255], settings.get_string('position'));
 }
 
 export function flyOutGroup(settings) {
@@ -53,5 +61,7 @@ export function flyOutGroup(settings) {
     Object.keys(WIDGET_NAMES).forEach(name => settings.connect(`changed::${name}`, make));
     [PLACES, INSIDE, BAR].forEach(key => settings.connect(`changed::${key}`, sync));
     group.add(unlessLocked(settings, row));
+    group.add(withPreview(comboRow(settings, 'fly-out-look', 'Fly-out look', 'What the arrow looks like.', FLY_OUT_LOOKS),
+        preview(settings, ['fly-out-look', 'position'], (cr, w, h) => drawPreview(cr, w, h, settings))));
     return group;
 }

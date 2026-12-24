@@ -77,7 +77,7 @@ export async function startChecks(test, dock, {sleep, waitFor}) {
     test._check('an app’s menu comes beside it, and the start menu stays', bubble.isOpen && bubble.appMenu.isOpen && labels.includes('Pin to Dock'), labels);
     const {appMenu} = bubble, [mx, my] = appMenu._boxPointer.get_transformed_position(), [mw, mh] = appMenu._boxPointer.get_transformed_size();
     const [rx, ry] = rows()[0].get_transformed_position(), [rw] = rows()[0].get_transformed_size();
-    test._check('next to its row, on the screen', (mx >= rx + rw - 20 || mx + mw <= rx + 20) && my <= ry + 40 && my + mh >= ry && mx >= m.x && mx + mw <= m.x + m.width &&
+    test._check('on its row, on the screen', Math.abs(mx - rx - rw / 2) < 12 && my <= ry + 40 && my + mh >= ry && mx >= m.x && mx + mw <= m.x + m.width &&
         my >= m.y && my + mh <= m.y + m.height, `menu ${mx},${my} ${mw}x${mh}, row ${rx},${ry} ${rw}`);
     items(appMenu).find(i => i.label?.text === 'Pin to Dock').activate(Clutter.get_current_event());
     await sleep(500);
@@ -93,10 +93,22 @@ export async function startChecks(test, dock, {sleep, waitFor}) {
     await sleep(300);
     items(bubble.appMenu).find(i => i.label?.text === 'Unpin from Dock').activate(Clutter.get_current_event());
     await sleep(300);
+    // With the mouse: right where it was clicked.
+    const mouse = hand(sleep), row = rows()[0], [wx, wy] = [row.get_transformed_position()[0] + 60, mouse.middle(row)[1]];
+    await mouse.move(wx, wy, 8);
+    await sleep(200);
+    await mouse.button('PRESSED', Clutter.BUTTON_SECONDARY);
+    await mouse.button('RELEASED', Clutter.BUTTON_SECONDARY);
+    await sleep(700);
+    await test._shot('start-right-click');
+    const seen = bubble.appMenu._boxPointer.bin.child, [sx, sy] = seen.get_transformed_position(), [, sh] = seen.get_transformed_size();
+    test._check('a right click opens it at the pointer, and its row stays marked', bubble.isOpen && bubble.appMenu.isOpen && sx - wx >= 0 && sx - wx < 12 && sy <= wy && sy + sh >= wy &&
+        row.has_style_class_name('dockster-start-chosen'), `pointer ${wx},${wy}, menu ${sx},${sy}`);
+    bubble.appMenu.close(false);
+    test._check('which goes with it', bubble.isOpen && !row.has_style_class_name('dockster-start-chosen'));
     bubble.close(false);
 
     // ---- As large as you like ----
-    const mouse = hand(sleep);
     new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
     const pull = async (name, dx, dy) => {
         const grip = bubble.grips.grips.get(name), at = mouse.middle(grip);

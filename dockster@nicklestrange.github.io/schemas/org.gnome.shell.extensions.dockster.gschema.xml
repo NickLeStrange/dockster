@@ -18,7 +18,7 @@
       <summary>How near a window may come before the dock dodges it, in pixels</summary>
     </key>
     <key name="hide-animation" type="s">
-      <choices><choice value="slide"/><choice value="slide-fade"/><choice value="fade"/><choice value="shrink"/><choice value="bounce"/></choices>
+      <choices><choice value="slide"/><choice value="slide-fade"/><choice value="fade"/><choice value="shrink"/><choice value="bounce"/><choice value="glide"/><choice value="sink"/><choice value="recede"/><choice value="curtain"/><choice value="tilt"/></choices>
       <default>'slide'</default>
       <summary>How the dock goes out of sight and comes back</summary>
     </key>
@@ -67,6 +67,40 @@
       <default>48</default>
       <summary>Icon size in pixels</summary>
     </key>
+    <key name="padding-top" type="i">
+      <range min="0" max="40"/>
+      <default>6</default>
+      <summary>Room between what is on the dock and its top edge, in pixels</summary>
+    </key>
+    <key name="padding-bottom" type="i">
+      <range min="0" max="40"/>
+      <default>6</default>
+      <summary>Room between what is on the dock and its bottom edge, in pixels</summary>
+    </key>
+    <key name="padding-left" type="i">
+      <range min="0" max="40"/>
+      <default>6</default>
+      <summary>Room between what is on the dock and its left end, in pixels</summary>
+    </key>
+    <key name="padding-right" type="i">
+      <range min="0" max="40"/>
+      <default>6</default>
+      <summary>Room between what is on the dock and its right end, in pixels</summary>
+    </key>
+    <key name="item-spacing" type="i">
+      <range min="0" max="60"/>
+      <default>12</default>
+      <summary>Room between the icons on the dock, in pixels</summary>
+    </key>
+    <key name="skinny-dock" type="b">
+      <default>false</default>
+      <summary>Have the dock hardly thicker than its icons</summary>
+      <description>The padding on the side of the screen's edge and opposite it doesn't count then.</description>
+    </key>
+    <key name="skinny-taskbar" type="b">
+      <default>false</default>
+      <summary>The same for the taskbar</summary>
+    </key>
     <key name="floating" type="b">
       <default>true</default>
       <summary>Leave a small gap between the dock and its screen edge</summary>
@@ -93,6 +127,21 @@
     <key name="taskbar-tiles" type="b">
       <default>true</default>
       <summary>On the taskbar, a lit tile behind the icons of open apps</summary>
+    </key>
+    <key name="taskbar-tile-look" type="s">
+      <choices><choice value="glass"/><choice value="plain"/></choices>
+      <default>'glass'</default>
+      <summary>What that tile looks like</summary>
+      <description>glass: clear, taking on the main colour of the app's icon towards its lower edge. plain: a little lighter than the taskbar.</description>
+    </key>
+    <key name="taskbar-show-desktop" type="b">
+      <default>true</default>
+      <summary>A thin button at the end of the taskbar that puts all windows away, or brings them back</summary>
+    </key>
+    <key name="fly-out-look" type="s">
+      <choices><choice value="chevron"/><choice value="arrow"/><choice value="triangle"/><choice value="disc"/><choice value="dot"/><choice value="dots"/><choice value="squares"/><choice value="bar"/></choices>
+      <default>'chevron'</default>
+      <summary>What the button of the widget fly-out looks like</summary>
     </key>
     <key name="taskbar-places" type="a(ss)">
       <default>[]</default>
@@ -594,7 +643,7 @@
       <description>In rows of up to five; the rest of the folder is a scroll away.</description>
     </key>
     <key name="minimize-effect" type="s">
-      <choices><choice value="black-hole"/><choice value="magic-lamp"/><choice value="scale"/><choice value="spin"/><choice value="fold"/><choice value="shatter"/><choice value="gnome"/></choices>
+      <choices><choice value="black-hole"/><choice value="magic-lamp"/><choice value="scale"/><choice value="spin"/><choice value="fold"/><choice value="shatter"/><choice value="flames"/><choice value="water"/><choice value="pixels"/><choice value="confetti"/><choice value="fairy-dust"/><choice value="hop"/><choice value="jelly"/><choice value="stunt"/><choice value="television"/><choice value="slices"/><choice value="gnome"/></choices>
       <default>'black-hole'</default>
       <summary>How windows minimise</summary>
       <description>All but gnome take the window into its icon on the dock, and back out of it when restored (effects.js). gnome: GNOME's own animation.</description>
@@ -875,6 +924,20 @@
     <key name="show-notices" type="b">
       <default>true</default>
       <summary>Show an app's notifications when the pointer is on its icon</summary>
+    </key>
+    <key name="notifications-look" type="s">
+      <choices><choice value="line"/><choice value="solid"/><choice value="tile"/><choice value="bubble"/><choice value="dot"/><choice value="gnome"/></choices>
+      <default>'line'</default>
+      <summary>What the notifications widget looks like</summary>
+    </key>
+    <key name="show-background-apps" type="b">
+      <default>false</default>
+      <summary>Show the icons of apps that run in the background on the dock</summary>
+    </key>
+    <key name="background-apps-look" type="s">
+      <choices><choice value="icons"/><choice value="single"/></choices>
+      <default>'icons'</default>
+      <summary>Whether each has its icon there, or all are behind one</summary>
     </key>
     <key name="show-notifications" type="b">
       <default>false</default>

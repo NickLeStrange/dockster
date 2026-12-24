@@ -8,6 +8,7 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {PRIMARY_AND_SECONDARY} from './buttons.js';
+import {GlassTile} from './glassTile.js';
 import {IconImage} from './iconImage.js';
 import {IconFrame} from './indicators.js';
 import {scrollVolume} from './scrollVolume.js';
@@ -78,6 +79,35 @@ class DockItem extends St.Button {
         return this._frame;
     }
 
+    /** app: whose windows are open, or null; lit: it is in use. On a taskbar it stands on a tile then. */
+    setOpen(app, lit) {
+        const colour = app && this.dock.tileColour?.(app);
+        if (!colour) {
+            this._tile?.destroy();
+            this._tile = null;
+            return;
+        }
+        if (!this._tile) {
+            this._tile = new GlassTile();
+            this._tile.set_pivot_point(...this.get_pivot_point());
+            this.frame.insert_child_at_index(this._tile, 0);
+        }
+        this._tile.setLook(colour, lit);
+    }
+
+    get tile() {
+        return this._tile ?? null;
+    }
+
+    /** The tile is under all of the button, not only under what is in it. */
+    vfunc_allocate(box) {
+        super.vfunc_allocate(box);
+        if (!this._tile)
+            return;
+        const {x1, y1} = this.frame.get_allocation_box();
+        this._tile.allocate(new Clutter.ActorBox({x1: -x1, y1: -y1, x2: box.get_width() - x1, y2: box.get_height() - y1}));
+    }
+
     /** Its marks and progress. */
     sync() {
         this._frame.show([]);
@@ -134,12 +164,14 @@ class DockItem extends St.Button {
     setZoomPivot(x, y) {
         this.set_pivot_point(x, y);
         this.marks.set_pivot_point(x, y);
+        this._tile?.set_pivot_point(x, y);
     }
 
     /** Drawn this much larger (zoom.js), without taking more room; the marks of its windows stay as they are. */
     setZoom(scale) {
         this.set_scale(scale, scale);
         this.marks.set_scale(1 / scale, 1 / scale);
+        this._tile?.set_scale(1 / scale, 1 / scale);
         this.image.zoomed = this._frame.badges.zoomed = scale > 1.01;
     }
 

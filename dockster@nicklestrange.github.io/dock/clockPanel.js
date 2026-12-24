@@ -277,10 +277,11 @@ export class ClockBubble extends DockBubble {
     }
 
     _syncStopwatch() {
-        const {stopwatch} = this._time, {elapsed, goal, running} = stopwatch;
+        const {stopwatch} = this._time, {elapsed, goal, running, done} = stopwatch;
         this._elapsed.text = `${spanText(elapsed)}.${Math.floor(elapsed / 100) % 10}`;
-        this._left.text = !goal ? 'No goal set' : elapsed < goal ? `${spanText(goal - elapsed + 999)} to go` : `Past your goal of ${spanText(goal)}`;
-        this.start.setLabel(running ? 'Pause' : elapsed ? 'Go On' : 'Start');
+        this._left.text = !goal ? 'No goal set' : elapsed < goal ? `${spanText(goal - elapsed + 999)} to go`
+            : done ? `You’ve reached ${spanText(goal)}` : `Past your goal of ${spanText(goal)}`;
+        this.start.setLabel(running ? 'Pause' : done ? 'Start Again' : elapsed ? 'Go On' : 'Start');
         this.reset.reactive = elapsed > 0;
         this.reset.opacity = elapsed > 0 ? 255 : 120;
         if (!running) {

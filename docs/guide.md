@@ -14,12 +14,15 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Move things, or put apps together | [Arranging your dock](#arranging-your-dock) · [App folders](#app-folders) |
 | Reach my files from the dock | [Folders on the dock](#folders-on-the-dock) |
 | Get the dock out of the way | [Hiding the dock](#hiding-the-dock) |
+| Make the dock or taskbar thinner, or roomier | [Room around your icons](#room-around-your-icons) |
 | Move the dock to another edge | [Choosing an edge](#choosing-an-edge-of-the-screen) |
 | Make the dock solid when a window is near | [A background that turns solid](#a-background-that-turns-solid) |
 | Have a dock in the middle of the screen | [The radial dock](#the-radial-dock) |
 | Keep watching a video while I do something else | [Picture in picture](#picture-in-picture) |
 | Have a taskbar instead of a dock | [Turning the dock into a taskbar](#turning-the-dock-into-a-taskbar) |
 | Choose where messages pop up | [Choosing where messages pop up](#choosing-where-messages-pop-up) |
+| See my windows out of the way at once | [The show desktop button](#the-show-desktop-button) |
+| See chat and cloud apps that keep running | [Background apps](#background-apps) |
 | Get rid of the bar at the top | [Hiding the top bar](#hiding-the-top-bar) |
 | Change how it looks | [Colours](#colours-and-gradients) · [Marks under icons](#marks-under-the-icons) · [Window animations](#window-animations) |
 | See which app has news for me | [Notification badges](#notification-badges) |
@@ -323,13 +326,60 @@ Choose how the dock behaves with *Auto-hide*, on the settings' **Dock** page:
 
 **To bring a hidden dock back,** push the pointer against its edge of the screen. It stays for as long as the pointer is there.
 
-You can also choose *how* it leaves and comes back, such as sliding, fading or bouncing, and how fast. When an app or a
-video fills the whole screen, the dock is always hidden.
+When an app or a video fills the whole screen, the dock is always hidden.
+
+### Ten ways to go and come back
+Choose how the dock moves with *Hide animation*, just below *Auto-hide*. *Time to hide* and *Time to come back* set how fast.
+
+![The dock going and coming back in five ways: glide, sink, step back, curtain and tilt](images/hiding.gif)
+
+| Name | What the dock does |
+|---|---|
+| **Slide** | It slides off the edge of the screen. This is how it starts out |
+| **Slide and fade** | It slides away while it fades |
+| **Fade** | It fades away where it is |
+| **Shrink** | It gets smaller and fades into the edge |
+| **Bounce** | It slides with a little swing |
+| **Glide** | It slides very softly, starting and stopping slowly |
+| **Sink** | It sinks a little way while it fades |
+| **Step back** | It takes a small step back and fades |
+| **Curtain** | It draws together towards the middle, and opens again like a curtain |
+| **Tilt** | It tips back, like a lid being closed |
+
+If another screen is right beside that edge, the dock shrinks away instead of sliding, so that it doesn't turn up over there.
 
 ### Stretching when a window fills the screen
 When a window fills the screen, the dock stretches from edge to edge, like a taskbar. When the window gets smaller again, it
 turns back into a dock. To stop that, turn off *Stretch when a window is maximised*. To always see the taskbar, set
 *Auto-hide* to **Never**. Would you like a taskbar all the time? See the next part.
+
+## Room around your icons
+You decide how much empty room there is on the dock or taskbar: around the icons, and between them.
+
+![More and less room between the icons, room above them and at the end, then a skinny dock and a skinny taskbar](images/spacing.gif)
+
+**The quick way: make it skinny.** One switch makes it as thin as it can be, hardly thicker than the icons.
+
+- **For a dock:** on the settings' **Dock** page, under **Size and spacing**, turn on *Skinny dock*.
+- **For a taskbar:** a little further down, under **Taskbar**, turn on *Skinny taskbar*.
+
+Each remembers its own switch. For a thinner one still, make the icons smaller with *Icon size*, at the top of the same page.
+
+**The precise way: set each part yourself.** Under **Size and spacing**, drag the sliders. The dock changes while you do.
+
+![The Size and spacing section of the settings](images/settings-size-and-spacing.png)
+
+| Slider | What it changes |
+|---|---|
+| *Between the icons* | The room between everything on it: apps, the start menu, widgets, the system tray |
+| *Above the icons* and *Below the icons* | How thick the dock is, if it's at the top or bottom of the screen |
+| *Left of the icons* and *Right of the icons* | The room at both ends |
+
+If the dock is on the left or right side of the screen, it's the other way round: left and right make it thicker.
+
+**Not what you wanted?** *Usual Spacing* puts all five back.
+
+While it's skinny, the two sliders for its thickness are greyed out. The others still work.
 
 ## Choosing an edge of the screen
 The dock can be on any of the four edges: bottom, left, right or top.
@@ -501,12 +551,29 @@ On the settings' **Dock** page, under **Taskbar**, a small drawing shows how you
 
 ![The Taskbar section of the settings](images/settings-taskbar.png)
 
-Apps that are open stand on a lighter tile, and the app you're using has the brightest one. Don't like that? Turn off *Light up open
-apps*.
+### Open apps light up
+Each app that's open stands on a small tile of glass, in the colour of its icon. The top is clear, and the colour gets stronger towards
+the bottom. Apps that are open have a faint one. The app you're using glows, like glass with a light on.
+
+![Clicking three open apps on the taskbar, each glowing in turn; then the button in the corner puts all windows away and brings them back](images/tiles.gif)
+
+- **Don't like it?** On the settings' **Dock** page, under **Taskbar**, turn off *Highlight open apps*. The small marks under the icons stay.
+- **Something quieter?** Set *Highlight look* to **Plain**, for a tile that's only a little lighter than the taskbar.
+
+### The show desktop button
+At the far end of the taskbar, in the corner of the screen, is a thin button.
+
+- **Click it,** and all your windows go away, so you can see your desktop.
+- **Click it again,** and they come back as they were. Windows you had put away yourself stay away.
+
+You don't have to aim: push the pointer into the corner and click. It works on the workspace you're on, and leaves the others alone.
+
+You can drag it to another place, like everything on the taskbar. To take it off, right-click it and choose **Remove from Dock**, or
+turn off *Show desktop button* in the settings. It's only there on a taskbar, not on a dock.
 
 ### Putting things where you want them
 The taskbar has three parts: left, middle and right. At first, widgets are on the right in this order: your other widgets, the
-workspace switcher, the bell, the system tray, the clock and the calendar.
+workspace switcher, the background apps, the bell, the system tray, the clock, the calendar, and the show desktop button.
 
 - **Drag** anything to another place, also from one part to another. Dropped on an empty stretch, it goes to the nearest part.
 - **Or right-click it,** choose **Place on the Taskbar**, and pick **Left**, **Middle** or **Right**. Apps don't have this; drag those.
@@ -537,6 +604,11 @@ it, like the apps in an app folder. It works on a dock and on a taskbar.
 drag a widget, its switch changes too.
 
 ![The switches for the widget fly-out](images/settings-widget-fly-out.png)
+
+**Don't like the arrow?** Under the switches, *Fly-out look* has eight looks: a **Slim arrow**, a **Solid arrow**, a **Round button**, a
+**Dot**, **Three dots**, **Four squares**, a **Line**, or the arrow of **GNOME** itself. Beside it you see what you'll get.
+
+![The arrow going through its looks, then the bell through its own](images/looks.gif)
 
 The start menu can't go in, and neither can apps; for those there are [app folders](#app-folders). The dock and the taskbar each
 remember their own fly-out.
@@ -579,7 +651,7 @@ Dockster can put it away for you.
 | **Only with a maximised window** | It's hidden, and appears when a window fills the screen. It stays away for games |
 | **Hide when covered** | It goes when a window is in its place, and comes back when the window leaves |
 | **Dodge windows** | It goes as soon as a window comes near. You choose how near |
-| **Never shown** | It's always hidden |
+| **Never shown** | It's always hidden, from the moment you log in |
 
 ![The settings for the top bar](images/settings-top-bar.png)
 
@@ -704,6 +776,9 @@ aren't on your dock.
 
 **To switch it on,** open the settings, go to the **Widgets** page, and turn on *Show the notification bell*, under
 **Notifications**.
+
+**Another look?** *Notification bell look*, in the same place, has a **Slim bell**, a **Solid bell**, a **Bell on a tile**, a **Speech bubble**,
+a **Dot** that fills up when there's something to read, and the bell of **GNOME** itself.
 
 - **See them:** click the bell. Its badge says how many there are.
 - **Open or clear them:** just as on an app.
@@ -859,7 +934,7 @@ the app, kill it, minimise it, mute it, hide its icon, open it in a terminal or 
 A window you put away goes into its icon on the dock, and comes back out of it. Choose how under **Minimise effect** on the
 settings' **Look** page.
 
-![Five of the effects](images/effects.gif)
+![Black hole, magic lamp, spin, fold and shatter](images/effects.gif)
 
 | Name | What the window does |
 |---|---|
@@ -869,7 +944,21 @@ settings' **Look** page.
 | **Spin** | It turns round as it shrinks |
 | **Fold** | It folds up like a letter |
 | **Shatter** | It bursts into pieces that fly into the icon |
+| **Flames** | It catches fire and burns away, and its embers fly into the icon |
+| **Water** | It ripples, runs down into the icon, and splashes |
+| **Pixels** | It turns into big pixels, as in an old computer game, which drop into the icon |
+| **Confetti** | It goes pop, and coloured paper flutters about before it's swept up |
+| **Fairy dust** | A magic wand passes over it and turns it into glitter |
+| **Hop** | It gets as small as a toy, hops along the dock and jumps into the icon |
+| **Jelly** | It wobbles like jelly and slips into the icon |
+| **Stunt plane** | It loops the loop, trailing smoke, and dives into the icon |
+| **Old television** | It shrinks to a bright line, then to a dot, like an old television being switched off |
+| **Slices** | It's sliced like bread, and the slices drop into the icon one by one |
 | **GNOME** | Your system's own plain animation |
+
+![Flames, water, pixels, confetti and fairy dust](images/magic.gif)
+
+![Hop, jelly, stunt plane, old television and slices](images/antics.gif)
 
 *Animation speed* makes it faster or slower. *Animation scale* makes it calmer or wilder.
 
@@ -1128,8 +1217,9 @@ Count how long something takes, and hear a sound when it's been long enough. Cli
 - **Get a signal:** under *Ring when it reaches*, fill in hours, minutes and seconds. For tea, that's 4 minutes.
 - **Choose the sound:** Ding, Chime, Whistle, Fanfare or Beeps, or **My own music…**
 
-The stopwatch goes on counting after it has rung, so you can see how far past your goal you are. You can close the panel in the meantime: it
-keeps counting.
+**At your goal it stops.** The sound plays until you click **Stop** on the message. **Start Again** counts to the same goal once more, from zero.
+
+You can close the panel while it runs: it keeps counting.
 
 ### Screenshots
 A screenshot is a picture of what's on your screen. Take one, draw on it, and paste it into an email or a chat.
@@ -1180,6 +1270,38 @@ The same menu as at the top right of your screen: sound, Wi-Fi, Bluetooth, brigh
 or scroll on it to change the volume.
 
 ![The system tray's menu above the dock](images/dock-tray.png)
+
+### Background apps
+Some apps keep running after you close their window: chat apps that wait for messages, cloud storage, music players. They have a little
+icon to show that they're there. This widget puts those icons on your dock. Some people call them *app indicators*.
+
+![Three apps' icons appearing on the taskbar by themselves, a click opening the menu of one, and then all of them behind one icon](images/background.gif)
+
+**To switch it on,** open the settings, go to the **Widgets** page, and turn on *Show background apps*. You don't have to add any
+apps: they show up by themselves, and go when you quit them.
+
+| Do this | What happens |
+|---|---|
+| Rest the pointer on an icon | You see which app it is |
+| Click it | The app does what it has for that, such as opening its window. If it only has a menu, that opens |
+| Right-click it | The app's own menu, with the widget's choices under it |
+| Middle-click it, or turn the mouse wheel on it | Whatever the app does with that. Many do nothing |
+
+An icon on a coloured tile wants your attention.
+
+**A lot of them?** Set *Background apps look* to **All in one**. You then have one icon, and a click lists the apps. In the
+[radial dock](#the-radial-dock) it's always like that.
+
+**Where it goes.** On a taskbar it's to the left of the bell and the system tray. Drag it wherever you like, put it in the
+[fly-out](#widgets-behind-the-arrow), or on your desktop.
+
+![The Background apps section of the settings](images/settings-background-apps.png)
+
+**Good to know**
+- Ubuntu shows these icons in the top bar too. The two get along. If you'd rather not see them twice, switch off *Ubuntu
+  AppIndicators* in the **Extensions** app; Dockster then takes over its work.
+- An app you opened before switching the widget on may need to be closed and opened again.
+- Not every app has such an icon. Some only have one if you switch it on in the app's own settings.
 
 ### Workspace switcher
 Shows your [workspaces](#words-explained). It comes in six styles.

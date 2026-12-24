@@ -45,14 +45,14 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
     await quietly(() => s.set_boolean('taskbar', true));
     await test._shot('taskbar');
     check('it goes from edge to edge, against the edge', dock.x === m.x && dock.width === m.width && dock.y + dock.height === m.y + m.height, [dock.x, dock.width, dock.y, dock.height]);
-    const usual = [[w('start-menu'), 'show-apps', TEST, OTHER], [], [w('cpu'), w('workspaces'), w('notifications'), w('tray'), w('digital-clock'), w('calendar')]];
+    const usual = [[w('start-menu'), 'show-apps', TEST, OTHER], [], [w('cpu'), w('workspaces'), w('notifications'), w('tray'), w('digital-clock'), w('calendar'), 'show-desktop']];
     check('start menu and apps are on the left; workspaces, bell, tray, clock on the right', JSON.stringify(areas()) === JSON.stringify(usual), JSON.stringify(areas()));
     const [left, , right] = placement.areas, end = right.at(-1);
     check('right up to both ends', left[0].get_transformed_position()[0] - m.x <= 8 && m.x + m.width - end.get_transformed_position()[0] - end.width <= 8);
     const area = Main.layoutManager.getWorkAreaForMonitor(dock.monitorIndex);
     check('windows keep off all of it', area.y + area.height === dock.y, `${area.y + area.height} ${dock.y}`);
-    check('open apps stand on a tile, the one in use on a brighter one', dock.has_style_class_name('dockster-tiles') &&
-        dock.iconFor(TEST).has_style_class_name('dockster-open'));
+    check('open apps stand on a tile, the one in use on a brighter one', dock.iconFor(TEST).tile && dock.iconFor(OTHER).tile &&
+        dock.iconFor(TEST).tile._shown !== dock.iconFor(OTHER).tile._shown, dock.iconFor(TEST).tile?._shown);
     Main.overview.show();
     await sleep(900);
     check('it stays one in the overview', placement.taskbarProgress === 1 && dock.width === m.width);
@@ -102,7 +102,7 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
     await mouse.move(tray.get_transformed_position()[0] + 4, dock.y + dock.height / 2, 20);
     await sleep(200);
     await mouse.drop();
-    check('within an area too', areas()[2].join() === [w('workspaces'), w('notifications'), w('digital-clock'), w('tray'), w('calendar')].join(), JSON.stringify(areas()));
+    check('within an area too', areas()[2].join() === [w('workspaces'), w('notifications'), w('digital-clock'), w('tray'), w('calendar'), 'show-desktop'].join(), JSON.stringify(areas()));
     await mouse.pick(dock.iconFor(OTHER));
     await mouse.move(...mouse.middle(end), 20);
     await mouse.move(m.x + m.width - 3, dock.y + dock.height / 2, 6);
@@ -133,7 +133,7 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
     find(list.menu, 'In the Fly-Out').activate(Clutter.get_current_event());
     await waitFor(() => dock.contains(flyOut), 2000);
     await sleep(500);
-    check('one can be put behind an arrow', flyOut.widgets.map(i => i.key).join() === 'show-cpu' && areas()[2].join() === [w('workspaces'), 'fly-out', w('notifications'), w('tray'), w('digital-clock'), w('calendar')].join(),
+    check('one can be put behind an arrow', flyOut.widgets.map(i => i.key).join() === 'show-cpu' && areas()[2].join() === [w('workspaces'), 'fly-out', w('notifications'), w('tray'), w('digital-clock'), w('calendar'), 'show-desktop'].join(),
         JSON.stringify(areas()));
     for (const key of ['show-notifications', 'show-digital-clock']) {
         await mouse.pick(dock.widgetFor(key));
@@ -249,7 +249,7 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
         await test._shot(`taskbar-${side}`);
         const top = Main.layoutManager.panelBox.height;
         check(`on the ${side} it runs from the top bar to the bottom`, dock.y === m.y + top && dock.height === m.height - top && (side === 'left' ? dock.x === m.x : dock.x + dock.width === m.x + m.width) &&
-            areas()[0][0] === w('start-menu') && areas()[2].at(-1) === w('calendar'), [dock.x, dock.y, dock.width, dock.height]);
+            areas()[0][0] === w('start-menu') && areas()[2].at(-1) === 'show-desktop', [dock.x, dock.y, dock.width, dock.height]);
     }
     s.reset('position');
     await quietly(() => s.reset('taskbar'));

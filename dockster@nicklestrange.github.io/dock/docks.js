@@ -28,7 +28,9 @@ import {PopupPlaces} from './popupPlaces.js';
 import {ProgressWatcher} from './progress.js';
 import {RadialDock} from './radialDock.js';
 import {Sounds} from './sounds.js';
+import {StatusItems} from './statusItems.js';
 import {Screenshots} from './screenshot.js';
+import {ClearDesktop} from './showDesktop.js';
 import {Store} from './store.js';
 import {TopBar} from './topBar.js';
 import {WindowGroups} from './windowGroups.js';
@@ -66,6 +68,8 @@ export class Docks {
         this._loadNotes();
         this.clipboard = new ClipboardHistory(this.settings);
         this.passwords = new PasswordStore(this.settings, this.clipboard, () => this.backups.changed());
+        this.clearDesktop = new ClearDesktop();
+        this.statusItems = new StatusItems();
         this.dragOff = new DragOff(this);
         this.desktop = new Desktop(this);
         this.overviewDash = new OverviewDash(this);
@@ -266,6 +270,7 @@ export class Docks {
         this.pip.stop();
         this.radial.stop();
         this.dragOff.destroy();
+        this.clearDesktop.stop();
         this.desktop.destroy();
         this.minimizeEffect.destroy(); // finishes any window still on its way in
         for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager, ...this._windows])
@@ -290,6 +295,7 @@ export class Docks {
         this.windowGroups.stop();
         this.progress.stop();
         this.browserTabs.stop();
+        this.statusItems.stop();
         this.time.touched = null;
         this.notes.stop();
         this.passwords.stop();

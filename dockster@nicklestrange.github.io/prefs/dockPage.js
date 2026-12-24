@@ -299,6 +299,40 @@ function dockGroup(settings) {
     return group;
 }
 
+/** How much room there is round and between what is on the dock or taskbar. */
+function spacingGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Size and spacing',
+        description: 'How much empty room there is on the dock or taskbar, in pixels (the tiny dots your screen is made of).'});
+    group.add(switchRow(settings, 'skinny-dock', 'Skinny dock', 'Makes the dock as thin as it can be, hardly thicker than its icons, all at once. ' +
+        'The taskbar has a switch of its own for this, further down.'));
+    const slider = (key, title, subtitle, upper, mark) => sliderRow(settings, key, title, subtitle,
+        {lower: 0, upper, step: 1, marks: [mark], format: px => `${Math.round(px)}`});
+    group.add(slider('item-spacing', 'Between the icons', 'The room between apps, the start menu, widgets and everything else.', 60, 12));
+    const sides = [['top', 'Above the icons', 'The room above the icons.'], ['bottom', 'Below the icons', 'The room below the icons.'],
+        ['left', 'Left of the icons', 'The room to the left of the first icon.'], ['right', 'Right of the icons', 'The room to the right of the last icon.']]
+        .map(([side, title, help]) => [side, help, slider(`padding-${side}`, title, help, 40, 6)]);
+    sides.forEach(([, , row]) => group.add(row));
+    const keys = ['item-spacing', ...sides.map(([side]) => `padding-${side}`)];
+    const row = new Adw.ActionRow({title: 'Usual spacing', subtitle: 'Puts these five back to how they were.'});
+    const button = new Gtk.Button({label: 'Usual Spacing', valign: Gtk.Align.CENTER});
+    button.connect('clicked', () => keys.forEach(key => settings.reset(key)));
+    row.add_suffix(button);
+    group.add(row);
+    // A skinny one has its own room above and below (or beside, on a side of the screen).
+    const sync = () => {
+        const isSide = ['left', 'right'].includes(settings.get_string('position'));
+        const skinny = settings.get_boolean(settings.get_boolean('taskbar') ? 'skinny-taskbar' : 'skinny-dock');
+        for (const [side, help, made] of sides) {
+            made.sensitive = !(skinny && isSide === ['left', 'right'].includes(side));
+            made.subtitle = made.sensitive ? help : `${help} It’s as small as it can be now, as it’s skinny.`;
+        }
+        button.sensitive = keys.some(key => settings.get_user_value(key));
+    };
+    sync();
+    [...keys, 'position', 'taskbar', 'skinny-dock', 'skinny-taskbar'].forEach(key => settings.connect(`changed::${key}`, sync));
+    return group;
+}
+
 /** Dragging things off the dock, and what is on the desktop. */
 function desktopGroup(settings) {
     const group = new Adw.PreferencesGroup({title: 'Desktop',
@@ -386,7 +420,8 @@ function askReset(settings, window) {
 
 export function dockPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic', banner: lockedBanner(settings)});
-    for (const group of [dockGroup(settings), taskbarGroup(settings), radialGroup(settings, window, HOTKEYS), pipGroup(settings, window, HOTKEYS),
+    for (const group of [dockGroup(settings), spacingGroup(settings), taskbarGroup(settings),
+        radialGroup(settings, window, HOTKEYS), pipGroup(settings, window, HOTKEYS),
         topBarGroup(settings), popupsGroup(settings), desktopGroup(settings),
         displaysGroup(settings), behaviourGroup(settings), stacksGroup(settings), showAppsGroup(settings, window),
         appFoldersGroup(settings), foldersGroup(settings, window),

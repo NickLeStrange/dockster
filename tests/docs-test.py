@@ -57,7 +57,11 @@ TITLES = {
     "clock-opens": "Clicking a clock opens", "alarm-snooze": "Snooze time", "show-notifications": "Show the notification bell",
     "show-screenshot": "Show the camera", "screenshot-edit": "Draw on it afterwards", "key-screenshot": "Take a screenshot",
     "taskbar": "Turn the dock into a taskbar", "taskbar-apps": "Apps on the taskbar", "taskbar-start": "Start menu on the taskbar",
-    "taskbar-tiles": "Light up open apps", "notifications-at": "Notifications appear", "system-popups-at": "Volume and brightness appear",
+    "taskbar-tiles": "Highlight open apps", "taskbar-tile-look": "Highlight look", "taskbar-show-desktop": "Show desktop button",
+    "skinny-dock": "Skinny dock", "skinny-taskbar": "Skinny taskbar", "item-spacing": "Between the icons", "padding-top": "Above the icons",
+    "padding-bottom": "Below the icons", "padding-left": "Left of the icons", "padding-right": "Right of the icons",
+    "fly-out-look": "Fly-out look", "notifications-look": "Notification bell look", "show-background-apps": "Show background apps",
+    "background-apps-look": "Background apps look", "notifications-at": "Notifications appear", "system-popups-at": "Volume and brightness appear",
     "key-radial": "Open the radial dock", "radial-hold": "How the hotkey works", "radial-animation": "Animation", "radial-time": "Animation time",
     "radial-items": "Icons in the circle", "radial-icon-size": "Icon size in the circle", "radial-dock": "The normal dock",
     "radial-start-menu": "Start menu in the circle", "radial-show-apps": "Show Apps in the circle", "radial-blur": "Blur my Shell in the circle",
@@ -74,7 +78,8 @@ SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "plain": "Plain",
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "classic": "Classic", "tile": "Tile", "ring": "Rings"}
-SHOWN_FOR = {"radial-dock": "Stays as it is", "solid-when": "Never", "solid-fill": "The dock's own colours", "solid-time": "0.30", "media-place": "Bottom left", "media-colour": "Blue",
+SHOWN_FOR = {"taskbar-tile-look": "Coloured glass", "fly-out-look": "Slim arrow", "notifications-look": "Slim bell", "background-apps-look": "Side by side",
+             "radial-dock": "Stays as it is", "solid-when": "Never", "solid-fill": "The dock's own colours", "solid-time": "0.30", "media-place": "Bottom left", "media-colour": "Blue",
              "group-openers": "none", "window-groups": "none", "key-radial": "Super+R", "radial-hold": "Press it", "radial-animation": "Vacuum", "radial-time": "0.50", "key-pip": "Shift+Super+P",
              "pip-skip-unit": "Seconds", "pip-skip-back": "10", "pip-skip-ahead": "10", "taskbar-apps": "On the left", "taskbar-start": "At the far left", "notifications-at": "Top middle", "system-popups-at": "Bottom middle",
              "stack-look": "Staggered", "stack-spread-delay": "1 second", "start-menu-size": "The usual", "key-screenshot": "Shift+Super+S", "top-bar": "Always shown", "clock-opens": "Alarms and stopwatch",
@@ -104,7 +109,8 @@ for key, title in TITLES.items():
 effects = re.findall(r"\['[\w-]+', '([^']+)'", prefs[prefs.index("MINIMIZE_EFFECTS = "):prefs.index("];", prefs.index("MINIMIZE_EFFECTS = "))])
 bad += [f"{e}: not in the guide's effects" for e in effects if f"| **{e}** |" not in guide]
 choices = {c.get("value") for c in keys["minimize-effect"].iter("choice")} - {"gnome"}
-drawn = (EXTENSION / "dock/effects.js").read_text().partition("export const EFFECTS")[2]
+drawn = "".join((EXTENSION / f"dock/{file}").read_text().partition(f"export const {name}")[2]
+                for file, name in [("effects.js", "EFFECTS"), ("playfulEffects.js", "PLAYFUL")])
 if choices != set(re.findall(r"^    '?([\w-]+)'?: \{", drawn, re.M)):
     bad.append("effects.js and the schema have different effects")
 styles = {c.get("value") for c in keys["separator-style"].iter("choice")}
@@ -127,7 +133,9 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("badge-place", "BADGE_PLACES", None), ("sound-place", "BADGE_PLACES", None), ("media-place", "BADGE_PLACES", None), ("media-shape", "BADGE_SHAPES", None),
                         ("radial-dock", "RADIAL_DOCKS", None), ("solid-when", "SOLID_WHEN", None), ("solid-fill", "SOLID_FILLS", None), ("badge-content", "BADGE_CONTENTS", None),
                         ("dock-keys-style", "DOCK_KEYS", None), ("middle-click", "MIDDLE_CLICKS", None),
-                        ("top-bar", "TOP_BAR_MODES", None), ("taskbar-apps", "TASKBAR_APPS", None), ("taskbar-start", "TASKBAR_START", None),
+                        ("top-bar", "TOP_BAR_MODES", None), ("hide-animation", "HIDE_ANIMATIONS", None), ("minimize-effect", "MINIMIZE_EFFECTS", None),
+                        ("taskbar-tile-look", "TILE_LOOKS", None), ("fly-out-look", "FLY_OUT_LOOKS", None), ("notifications-look", "NOTIFICATION_LOOKS", None),
+                        ("background-apps-look", "BACKGROUND_LOOKS", None), ("taskbar-apps", "TASKBAR_APPS", None), ("taskbar-start", "TASKBAR_START", None),
                         ("notifications-at", "NOTIFICATION_PLACES", None), ("system-popups-at", "SYSTEM_POPUP_PLACES", None), ("clock-opens", "CLOCK_CLICKS", None),
                         ("radial-animation", "RADIAL_ANIMATIONS", (EXTENSION / "shared/radial.js").read_text().partition("RADIAL_ANIMATIONS = ")[2]),
                         ("pip-skip-unit", "SKIP_UNITS", None), ("position", "POSITIONS", None),

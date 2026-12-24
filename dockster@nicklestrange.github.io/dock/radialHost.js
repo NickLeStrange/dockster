@@ -14,7 +14,7 @@ export class RadialHost {
         this.docks = dock.docks;
         this.settings = dock.settings;
         this.iconSize = size;
-        this.vertical = true; // everything is as wide as it is high
+        this.vertical = this.onlySquares = true; // everything is as wide as it is high
         this.menuManager = new PopupMenu.PopupMenuManager(actor);
         this.autohide = {queueCheck: does.menuChanged};
         this.placement = {shownRect: () => ({width: 0, height: 0})}; // menus may use all of the screen

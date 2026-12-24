@@ -11,34 +11,14 @@ import {fullDate, numericDate, pageText, regions, timeText} from '../shared/date
 import {CATEGORIES} from '../shared/categories.js';
 import {DIGITAL, drawAnalog, drawCalendar, drawMeter} from '../shared/faces.js';
 import {widgetInUse} from '../shared/layout.js';
-import {roundedBox} from '../shared/shapes.js';
+import {drawBell} from '../shared/smallLooks.js';
 import {appRow, isOfKind} from './apps.js';
 import {ANALOG_LOOKS, CALENDAR_SHOWS, CLOCK_CLICKS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS, WORKSPACE_LOOKS} from './choices.js';
-import {ASK_AGAIN, CLEAR_TIMES, KEEP_COUNTS, KEEP_TIMES} from './choices.js';
+import {ASK_AGAIN, BACKGROUND_LOOKS, CLEAR_TIMES, KEEP_COUNTS, KEEP_TIMES, NOTIFICATION_LOOKS} from './choices.js';
 import {flyOutGroup} from './flyOut.js';
 import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked} from './rows.js';
+import {preview, withPreview} from './preview.js';
 import {startIconRow} from './startIcon.js';
-
-/** A picture of a look, on a bit of dock. draw(cr, width, height) */
-function preview(settings, keys, draw, aspect = () => 1) {
-    const height = 44;
-    const area = new Gtk.DrawingArea({content_height: height + 12, valign: Gtk.Align.CENTER, margin_top: 6, margin_bottom: 6});
-    area.set_draw_func((_a, cr, w, h) => {
-        roundedBox(cr, 0, 0, w, h, 10);
-        cr.setSourceRGB(0.12, 0.12, 0.12);
-        cr.fill();
-        cr.translate(6, 6);
-        draw(cr, w - 12, h - 12);
-        cr.$dispose();
-    });
-    const sync = () => {
-        area.content_width = Math.round(height * aspect()) + 12;
-        area.queue_draw();
-    };
-    sync();
-    keys.forEach(key => settings.connect(`changed::${key}`, sync));
-    return area;
-}
 
 const LIGHT = [255, 255, 255];
 
@@ -52,11 +32,6 @@ function widgetGroup(settings, {title, description, key, on, help}, rows = []) {
     settings.connect('changed::desktop-items', sync);
     rows.forEach(row => group.add(row));
     return group;
-}
-
-function withPreview(row, area) {
-    row.add_prefix(area);
-    return row;
 }
 
 /** Whose way of writing dates to use: every country's. */
@@ -251,7 +226,15 @@ export function widgetsPage(settings, window) {
         title: 'Notifications', description: 'Messages from your apps, such as a new email.',
         key: 'show-notifications', on: 'Show the notification bell',
         help: 'Click it for a list of all your notifications. Click one to open it, or its cross to clear it. Handy if you hide the top bar.',
-    }));
+    }, [withPreview(comboRow(settings, 'notifications-look', 'Notification bell look', 'What it looks like on the dock.', NOTIFICATION_LOOKS),
+        preview(settings, ['notifications-look'], (cr, w, h) => drawBell(cr, w, h, text('notifications-look'), LIGHT, {waiting: true})))]));
+
+    page.add(widgetGroup(settings, {
+        title: 'Background apps', description: 'Apps that keep running after you close their window, such as chat, music and cloud storage apps.',
+        key: 'show-background-apps', on: 'Show background apps',
+        help: 'Shows their little icons, which some people call app indicators. Click one to open the app or its menu, or right-click it for the menu. ' +
+            'Apps show up here by themselves.',
+    }, [comboRow(settings, 'background-apps-look', 'Background apps look', 'How they’re shown.', BACKGROUND_LOOKS)]));
 
     const screenshots = widgetGroup(settings, {
         title: 'Screenshots', description: 'Pictures of your screen. They’re saved in the Screenshots folder in Pictures, and ready to paste.',

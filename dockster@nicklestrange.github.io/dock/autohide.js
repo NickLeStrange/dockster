@@ -33,14 +33,23 @@ const PRESSURE_TIMEOUT_MS = 1000;
 const SHRUNK = 0.6;
 const EDGE_STRIP_PX = 1; // visible part when hidden: hovering it reveals the dock too
 
-/** slides: it goes off its edge, else it fades or shrinks where it is; fades: meanwhile; mode: how it moves, away and back */
-const {EASE_IN_QUAD, EASE_OUT_QUAD, EASE_OUT_BACK, EASE_IN_BACK} = Clutter.AnimationMode;
+/** slides: it goes off its edge, or that part of the way, else it fades where it is; fades: meanwhile; shape: what else becomes
+ * of it, for a dock at that edge; centred: round its middle, not its edge; away, back: how it moves */
+const {EASE_IN_QUAD, EASE_OUT_QUAD, EASE_OUT_BACK, EASE_IN_BACK, EASE_IN_OUT_CUBIC, EASE_OUT_QUINT, EASE_IN_CUBIC, EASE_OUT_CUBIC} = Clutter.AnimationMode;
+const REST = {translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1, rotation_angle_x: 0, rotation_angle_y: 0, opacity: 255};
+const isUpright = edge => edge === 'left' || edge === 'right';
+const TILTED = {bottom: {rotation_angle_x: 80}, top: {rotation_angle_x: -80}, left: {rotation_angle_y: 80}, right: {rotation_angle_y: -80}};
 const ANIMATIONS = {
-    slide: {slides: true},
-    'slide-fade': {slides: true, fades: true},
+    slide: {slides: 1},
+    'slide-fade': {slides: 1, fades: true},
     fade: {fades: true},
-    shrink: {shrinks: true, fades: true},
-    bounce: {slides: true, away: EASE_IN_BACK, back: EASE_OUT_BACK},
+    shrink: {shape: () => ({scale_x: SHRUNK, scale_y: SHRUNK}), fades: true},
+    bounce: {slides: 1, away: EASE_IN_BACK, back: EASE_OUT_BACK},
+    glide: {slides: 1, away: EASE_IN_OUT_CUBIC, back: EASE_OUT_QUINT},
+    sink: {slides: 0.45, fades: true, away: EASE_IN_OUT_CUBIC, back: EASE_OUT_CUBIC},
+    recede: {shape: () => ({scale_x: 0.93, scale_y: 0.93}), centred: true, fades: true, away: EASE_IN_OUT_CUBIC, back: EASE_OUT_CUBIC},
+    curtain: {shape: edge => isUpright(edge) ? {scale_y: 0.02} : {scale_x: 0.02}, fades: true, away: EASE_IN_CUBIC, back: EASE_OUT_QUINT},
+    tilt: {shape: edge => TILTED[edge], fades: true, away: EASE_IN_CUBIC, back: EASE_OUT_CUBIC},
 };
 
 export class AutoHide {
@@ -271,27 +280,24 @@ export class AutoHide {
 
     /** Hidden, without any animation. */
     _settleHidden() {
-        if (this._dock.monitor) // it stays pickable: hovering the strip reveals it, if anything is to
-            this._dock.set({...this._hiddenState, opacity: this._gone ? 0 : 255});
+        if (!this._dock.monitor)
+            return;
+        this._setPivot(); // it stays pickable: hovering the strip reveals it, if anything is to
+        this._dock.set({...REST, ...this._hiddenState, opacity: this._gone ? 0 : 255});
     }
 
     _show() {
-        const dock = this._dock, {back = EASE_OUT_QUAD, slides, fades, shrinks} = this._animation;
-        const inPlace = !dock.translation_x && !dock.translation_y && dock.scale_x === 1 && dock.scale_y === 1 && dock.opacity === 255;
+        const dock = this._dock, animation = this._animation;
+        const inPlace = Object.entries(REST).every(([name, value]) => dock[name] === value);
         if (this._shown && (inPlace || this._moving))
             return;
         const wasSettled = !this._shown && !this._moving;
         this._shown = true;
         if (wasSettled) { // where the animation starts from
-            this._setPivot();
-            dock.set({
-                ...slides ? this._hiddenState : {translation_x: 0, translation_y: 0},
-                scale_x: shrinks ? SHRUNK : 1,
-                scale_y: shrinks ? SHRUNK : 1,
-                opacity: fades ? 0 : 255,
-            });
+            this._setPivot(animation.centred);
+            dock.set(this._awayState(animation));
         }
-        this._move({translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1, opacity: 255}, 'show-time', back);
+        this._move(REST, 'show-time', animation.back ?? EASE_OUT_QUAD);
     }
 
     _hide() {
@@ -299,18 +305,20 @@ export class AutoHide {
             return;
         this._shown = false;
         this._dock.previews.close();
-        const {away = EASE_IN_QUAD, slides, fades, shrinks} = this._animation;
-        this._setPivot();
-        this._move({
-            ...slides ? this._hiddenState : {},
-            ...shrinks ? {scale_x: SHRUNK, scale_y: SHRUNK} : {},
-            opacity: fades ? 0 : 255,
-        }, 'hide-time', away);
+        const animation = this._animation;
+        this._setPivot(animation.centred);
+        this._move(this._awayState(animation), 'hide-time', animation.away ?? EASE_IN_QUAD);
     }
 
-    /** It shrinks into its edge. */
-    _setPivot() {
-        this._dock.set_pivot_point(...{bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}[this._dock.position]);
+    /** Where an animation takes it. */
+    _awayState({slides = 0, shape, fades}) {
+        const {translation_x: x, translation_y: y} = this._hiddenState;
+        return {...REST, translation_x: x * slides, translation_y: y * slides, ...shape?.(this._dock.position), opacity: fades ? 0 : 255};
+    }
+
+    /** What it does is towards its edge. */
+    _setPivot(centred = false) {
+        this._dock.set_pivot_point(...centred ? [0.5, 0.5] : {bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}[this._dock.position]);
     }
 
     _move(to, time, mode) {
@@ -437,7 +445,7 @@ export class AutoHide {
         this.stop();
         this._dock.disconnectObject(this);
         this._dock.remove_all_transitions();
-        this._dock.set({translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1, opacity: 255});
+        this._dock.set(REST);
     }
 }
 

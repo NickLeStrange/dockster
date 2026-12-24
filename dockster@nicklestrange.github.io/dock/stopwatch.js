@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The stopwatch: it counts up, and rings when it reaches its goal, if it has one. It counts on after that.
+// The stopwatch: it counts up, and rings when it reaches its goal, if it has one. There it stops;
+// started again, it begins at nothing.
 
 import GLib from 'gi://GLib';
 
@@ -35,8 +36,14 @@ export class Stopwatch {
         return this._ringing ?? null;
     }
 
+    /** It has stopped at its goal. */
+    get done() {
+        return !this.running && this.goal > 0 && this._before === this.goal;
+    }
+
     toggle() {
-        this._before = this.elapsed;
+        this._before = this.done ? 0 : this.elapsed;
+        this._ringing?.stop();
         this._since = this.running ? 0 : Date.now();
         this._sync();
     }
@@ -54,10 +61,14 @@ export class Stopwatch {
         if (this.running && this.goal && left > 0) {
             this._goalId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, left, () => {
                 this._goalId = 0;
-                if (this.elapsed < this.goal)
+                if (this.elapsed < this.goal) {
                     this._sync(); // (the computer's clock was set)
-                else
+                } else {
+                    this._before = this.goal;
+                    this._since = 0;
                     this._ring();
+                    this._changed();
+                }
                 return GLib.SOURCE_REMOVE;
             });
         }

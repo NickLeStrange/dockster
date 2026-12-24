@@ -455,6 +455,163 @@ export default class DocksterDemo extends Extension {
         }
     }
 
+    /** The more playful effects, each there and back. */
+    async _playful(effects) {
+        this.settings.set_int('effect-speed', 70);
+        await this._open(PIN.editor, {x: 330, y: 325, width: 620, height: 340}, [`file://${HOME}/Documents/Ideas.txt`]);
+        const icon = this._icon(PIN.editor);
+        await this._reach(icon);
+        this._start();
+        this._captionY = 312;
+        await sleep(200);
+        for (const [effect, name] of effects) {
+            this.settings.set_string('minimize-effect', effect);
+            this._caption([name]);
+            for (let i = 0; i < 2; i++) {
+                await this._button('PRESSED');
+                await this._button('RELEASED');
+                await sleep(1650);
+            }
+        }
+    }
+
+    _magic() {
+        return this._playful([['flames', 'Flames'], ['water', 'Water'], ['pixels', 'Pixels'], ['confetti', 'Confetti'], ['fairy-dust', 'Fairy dust']]);
+    }
+
+    _antics() {
+        return this._playful([['hop', 'Hop'], ['jelly', 'Jelly'], ['stunt', 'Stunt plane'], ['television', 'Old television'], ['slices', 'Slices']]);
+    }
+
+    /** The dock going and coming back. */
+    async _hiding() {
+        this.settings.set_int('icon-size', 64);
+        this.settings.set_int('hide-time', 550);
+        this.settings.set_int('show-time', 550);
+        await sleep(700);
+        this._start({...VIEW, height: 200});
+        this._captionY = 610;
+        const {autohide} = this.dock;
+        for (const [animation, name] of [['glide', 'Glide'], ['sink', 'Sink'], ['recede', 'Step back'], ['curtain', 'Curtain'], ['tilt', 'Tilt']]) {
+            this.settings.set_string('hide-animation', animation);
+            this._caption([name]);
+            await sleep(500);
+            autohide.put(false);
+            await sleep(900);
+            autohide.put(true);
+            await sleep(900);
+        }
+    }
+
+    /** More and less room, and a skinny one. */
+    async _spacing() {
+        await this._taskbarProps();
+        global.get_window_actors().forEach(({meta_window: window}) => window.minimize());
+        await sleep(900);
+        this._start({width: 1280, height: 240});
+        this._captionY = 575;
+        const set = async (name, values, caption) => {
+            this._caption([caption]);
+            for (const px of values) {
+                this.settings.set_int(name, px);
+                await sleep(90);
+            }
+            await sleep(800);
+        };
+        const up = (from, to, step) => Array.from({length: Math.abs(to - from) / step + 1}, (_v, i) => from + Math.sign(to - from) * i * step);
+        await sleep(500);
+        await set('item-spacing', up(12, 36, 3), 'More room between the icons');
+        await set('item-spacing', up(36, 3, 3), 'Less room between them');
+        this.settings.reset('item-spacing');
+        await set('padding-top', up(6, 24, 3), 'Room above');
+        await set('padding-left', up(6, 36, 5), 'Room at the end');
+        this.settings.reset('padding-top');
+        this.settings.reset('padding-left');
+        await sleep(400);
+        this.settings.set_boolean('skinny-dock', true);
+        this._caption(['Skinny dock']);
+        await sleep(1700);
+        this.settings.set_boolean('taskbar', true);
+        this._caption(['Taskbar']);
+        await sleep(1500);
+        this.settings.set_boolean('skinny-taskbar', true);
+        this._caption(['Skinny taskbar']);
+        await sleep(1900);
+    }
+
+    /** Open apps on glass, and the button at the end. */
+    async _tiles() {
+        await this._taskbarProps();
+        await this._open(PIN.editor, {x: 180, y: 180, width: 560, height: 330}, [`file://${HOME}/Documents/Ideas.txt`]);
+        await this._open(PIN.calculator, {x: 820, y: 170, width: 330, height: 430});
+        this.settings.set_boolean('taskbar', true);
+        await sleep(900);
+        this._start({width: 1280, height: 660});
+        await sleep(300);
+        for (const id of [PIN.files, PIN.editor, PIN.calculator]) {
+            await this._click(this._icon(id));
+            await sleep(1000);
+        }
+        for (let i = 0; i < 2; i++) {
+            await this._move([1278, 798], i ? 200 : 900);
+            await sleep(500);
+            await this._button('PRESSED');
+            await this._button('RELEASED');
+            await sleep(1500);
+        }
+    }
+
+    /** The arrow's looks, and the bell's. */
+    async _looks() {
+        await this._taskbarProps('cpu', 'memory');
+        global.get_window_actors().forEach(({meta_window: window}) => window.minimize());
+        this.settings.set_strv('dock-fly-out', ['widget:show-cpu', 'widget:show-memory']);
+        this.settings.set_int('icon-size', 72);
+        await sleep(1200);
+        this._start({width: 1280, height: 200});
+        this._captionY = 610;
+        for (const [key, looks] of [
+            ['fly-out-look', [['chevron', 'Slim arrow'], ['triangle', 'Solid arrow'], ['disc', 'Round button'], ['dot', 'Dot'], ['dots', 'Three dots'], ['squares', 'Four squares'], ['bar', 'Line']]],
+            ['notifications-look', [['line', 'Slim bell'], ['solid', 'Solid bell'], ['tile', 'Bell on a tile'], ['bubble', 'Speech bubble'], ['dot', 'Dot']]],
+        ]) {
+            await this._move([centre(key === 'fly-out-look' ? this.dock.flyOut : this.dock.widgetFor('show-notifications'))[0], 690], 400);
+            for (const [look, name] of looks) {
+                this.settings.set_string(key, look);
+                this._caption([name]);
+                await sleep(800);
+            }
+        }
+    }
+
+    /** Apps that run in the background; these are made up. */
+    async _background() {
+        const {App} = await import('file:///tmp/src/tests/dockster-test@nicklestrange.github.io/background.js');
+        await this._taskbarProps();
+        global.get_window_actors().forEach(({meta_window: window}) => window.minimize());
+        this.settings.set_boolean('show-background-apps', true);
+        this.settings.set_boolean('taskbar', true);
+        await sleep(2500);
+        this._start({width: 1280, height: 420});
+        this._captionY = 420;
+        const widget = () => this.dock.widgetFor('show-background-apps');
+        for (const [name, icon] of [['Chat', 'user-available'], ['Cloud Storage', 'weather-overcast'], ['Music', 'audio-x-generic']]) {
+            this._apps = [...this._apps ?? [], await new App(name, {IconName: icon, Menu: '/MenuBar', ItemIsMenu: true}).start()];
+            await sleep(500);
+        }
+        this._caption(['Their icons show up by themselves']);
+        await sleep(900);
+        await this._click(widget().cells[0], Clutter.BUTTON_PRIMARY);
+        this._caption(['Click one for its menu']);
+        await sleep(1600);
+        await this._click(await this._menuItem(widget().appMenu, 'Mute'));
+        await sleep(700);
+        this.settings.set_string('background-apps-look', 'single');
+        this._caption(['Or keep them all behind one icon']);
+        await sleep(1200);
+        await this._click(widget());
+        await sleep(1900);
+    }
+
     async _colours() {
         this.settings.set_int('transparency', 0);
         await this._open(PIN.editor, {x: 330, y: 200, width: 620, height: 350}, [`file://${HOME}/Documents/Ideas.txt`]);

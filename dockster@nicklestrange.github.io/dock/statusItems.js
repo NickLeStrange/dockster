@@ -1,0 +1,260 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The apps that run in the background and have an icon to show for it (StatusNotifierItem), as whoever collects them on the
+// session bus knows them: another extension, or Dockster itself (statusWatcher.js). Followed only while a widget shows them.
+
+import GdkPixbuf from 'gi://GdkPixbuf';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import St from 'gi://St';
+
+import {ITEM_PATH, StatusWatcher, WATCHER, WATCHER_PATH} from './statusWatcher.js';
+
+const ITEM = 'org.kde.StatusNotifierItem';
+const PROPERTIES = 'org.freedesktop.DBus.Properties';
+const SETTLE_MS = 60; // an app often says several things are new
+const FALLBACK = 'application-x-executable-symbolic';
+
+/** Asks an app something: resolves to what it says, unpacked one level, or rejects. */
+export function ask(name, path, iface, method, args = null, cancellable = null) {
+    return new Promise((resolve, reject) => {
+        Gio.DBus.session.call(name, path, iface, method, args, null, Gio.DBusCallFlags.NO_AUTO_START, -1, cancellable, (bus, result) => {
+            try {
+                resolve(bus.call_finish(result).deepUnpack());
+            } catch (e) {
+                reject(e);
+            }
+        });
+    });
+}
+
+/** [width, height, bytes]: alpha, red, green, blue */
+function iconOf([width, height, bytes]) {
+    const pixels = new Uint8Array(width * height * 4);
+    for (let i = 0; i < pixels.length; i += 4)
+        [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]] = [bytes[i + 1], bytes[i + 2], bytes[i + 3], bytes[i]];
+    const pixbuf = GdkPixbuf.Pixbuf.new_from_bytes(new GLib.Bytes(pixels), GdkPixbuf.Colorspace.RGB, true, 8, width, height, width * 4);
+    const [, png] = pixbuf.save_to_bufferv('png', [], []);
+    return new Gio.BytesIcon({bytes: new GLib.Bytes(png)});
+}
+
+/** The smallest picture that is large enough, else the largest. */
+function pictureFor(pictures, size) {
+    const usable = (pictures ?? []).filter(([w, h, bytes]) => w > 0 && h > 0 && w <= 1024 && h <= 1024 && bytes.length >= w * h * 4)
+        .sort((a, b) => a[0] - b[0]);
+    const best = usable.find(([w]) => w >= size) ?? usable.at(-1);
+    return best ? iconOf(best) : null;
+}
+
+class StatusItem {
+    constructor(id, changed) {
+        const at = id.search(/[@/]/);
+        this.id = id;
+        [this.name, this.path] = at < 0 ? [id, ITEM_PATH] : [id.slice(0, at), id.slice(id.indexOf('/'))];
+        this._changed = changed;
+        this._now = {};
+        this._cancellable = new Gio.Cancellable();
+        const bus = Gio.DBus.session;
+        this._signalIds = [[ITEM, null], [PROPERTIES, 'PropertiesChanged']].map(([iface, signal]) =>
+            bus.signal_subscribe(this.name, iface, signal, this.path, null, Gio.DBusSignalFlags.NONE, () => this._queue()));
+        this._read();
+    }
+
+    _queue() {
+        this._queueId ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT, SETTLE_MS, () => {
+            this._queueId = 0;
+            this._read();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    async _read() {
+        try {
+            const [values] = await ask(this.name, this.path, PROPERTIES, 'GetAll', new GLib.Variant('(s)', [ITEM]), this._cancellable);
+            this._now = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.recursiveUnpack()]));
+            this._icons = new Map();
+            this.isKnown = true;
+            this._changed();
+        } catch (e) {
+            if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                console.debug(`dockster: nothing from the background app ${this.id}: ${e.message}`);
+        }
+    }
+
+    /** The app would like to be seen. */
+    get isShown() {
+        return Boolean(this.isKnown) && this._now.Status !== 'Passive';
+    }
+
+    get isUrgent() {
+        return this._now.Status === 'NeedsAttention';
+    }
+
+    get title() {
+        const {Title, ToolTip, Id} = this._now;
+        return [Title, ToolTip?.[2], Id].map(text => `${text ?? ''}`.trim()).find(Boolean) ?? 'Background app';
+    }
+
+    /** What more there is to say, such as “2 new messages”. */
+    get hint() {
+        const text = `${this._now.ToolTip?.[2] ?? ''}`.replace(/<[^>]*>/g, '').trim();
+        return text === this.title ? '' : text;
+    }
+
+    get menuPath() {
+        const path = this._now.Menu;
+        return path && path !== '/' && path !== '/NO_DBUSMENU' ? path : null;
+    }
+
+    /** Its icon, for so many px of the screen. */
+    icon(size) {
+        if (!this._icons?.has(size))
+            this._icons?.set(size, this._makeIcon(size));
+        return this._icons?.get(size) ?? new Gio.ThemedIcon({name: FALLBACK});
+    }
+
+    _makeIcon(size) {
+        const now = this._now, urgent = this.isUrgent && (now.AttentionIconName || now.AttentionIconPixmap?.length);
+        const [name, pictures] = urgent ? [now.AttentionIconName, now.AttentionIconPixmap] : [now.IconName, now.IconPixmap];
+        try {
+            return this._named(name, size) ?? pictureFor(pictures, size) ?? new Gio.ThemedIcon({name: name || FALLBACK});
+        } catch (e) {
+            console.debug(`dockster: no icon for ${this.id}: ${e.message}`);
+            return new Gio.ThemedIcon({name: FALLBACK});
+        }
+    }
+
+    /** An icon of the theme, of a folder of the app's own, or a file. */
+    _named(name, size) {
+        if (!name)
+            return null;
+        if (name.startsWith('/'))
+            return GLib.file_test(name, GLib.FileTest.EXISTS) ? new Gio.FileIcon({file: Gio.File.new_for_path(name)}) : null;
+        const own = this._now.IconThemePath, theme = new St.IconTheme();
+        if (own) {
+            theme.prepend_search_path(own);
+            const file = theme.lookup_icon(name, size, 0)?.get_filename();
+            if (file?.startsWith(own))
+                return new Gio.FileIcon({file: Gio.File.new_for_path(file)});
+        }
+        return theme.has_icon(name) ? new Gio.ThemedIcon({name}) : null;
+    }
+
+    // ---- Using it ----
+
+    /** Has the app do what a click does there; false if it has nothing for that, only a menu. */
+    async activate(x, y) {
+        if (this._now.ItemIsMenu && this.menuPath)
+            return false;
+        return this._do('Activate', '(ii)', [x, y]);
+    }
+
+    secondary(x, y) {
+        return this._do('SecondaryActivate', '(ii)', [x, y]);
+    }
+
+    /** The app shows a menu of its own. */
+    ownMenu(x, y) {
+        return this._do('ContextMenu', '(ii)', [x, y]);
+    }
+
+    scroll(delta) {
+        return this._do('Scroll', '(is)', [delta, 'vertical']);
+    }
+
+    async _do(method, type, args) {
+        try {
+            await ask(this.name, this.path, ITEM, method, new GLib.Variant(type, args), this._cancellable);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    stop() {
+        this._cancellable.cancel();
+        this._signalIds.forEach(id => Gio.DBus.session.signal_unsubscribe(id));
+        if (this._queueId)
+            GLib.Source.remove(this._queueId);
+        this._queueId = 0;
+    }
+}
+
+export class StatusItems {
+    constructor() {
+        this._listeners = new Set();
+        this._items = new Map(); // id -> StatusItem
+    }
+
+    /** Those to show, in the order they came. */
+    get items() {
+        return [...this._items.values()].filter(item => item.isShown);
+    }
+
+    /** Calls this when anything changes, until what it returns is called. */
+    follow(changed) {
+        this._listeners.add(changed);
+        if (this._listeners.size === 1)
+            this._start();
+        return () => {
+            if (this._listeners.delete(changed) && !this._listeners.size)
+                this.stop();
+        };
+    }
+
+    _start() {
+        const bus = Gio.DBus.session;
+        this._watcher = new StatusWatcher();
+        this._signalIds = [['StatusNotifierItemRegistered', id => this._add(id)], ['StatusNotifierItemUnregistered', id => this._remove(id)]]
+            .map(([signal, then]) => bus.signal_subscribe(WATCHER, WATCHER, signal, WATCHER_PATH, null, Gio.DBusSignalFlags.NONE,
+                (_bus, _sender, _path, _iface, _signal, args) => then(args.deepUnpack()[0])));
+        this._watchId = bus.watch_name(WATCHER, Gio.BusNameWatcherFlags.NONE, () => this._readAll(), () => this._clear());
+    }
+
+    async _readAll() {
+        const cancellable = this._cancellable = new Gio.Cancellable();
+        this._clear();
+        try {
+            const args = new GLib.Variant('(ss)', [WATCHER, 'RegisteredStatusNotifierItems']);
+            const [value] = await ask(WATCHER, WATCHER_PATH, PROPERTIES, 'Get', args, cancellable);
+            value.deepUnpack().forEach(id => this._add(id));
+        } catch (e) {
+            if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                console.debug(`dockster: can't read which apps run in the background: ${e.message}`);
+        }
+    }
+
+    _add(id) {
+        this._remove(id);
+        this._items.set(id, new StatusItem(id, () => this._tell()));
+    }
+
+    _remove(id) {
+        const item = this._items.get(id);
+        if (!item)
+            return;
+        item.stop();
+        this._items.delete(id);
+        this._tell();
+    }
+
+    _clear() {
+        [...this._items.keys()].forEach(id => this._remove(id));
+    }
+
+    _tell() {
+        this._listeners.forEach(changed => changed());
+    }
+
+    stop() {
+        if (!this._watcher)
+            return;
+        this._cancellable?.cancel();
+        this._signalIds.forEach(id => Gio.DBus.session.signal_unsubscribe(id));
+        Gio.DBus.session.unwatch_name(this._watchId);
+        this._watcher.stop();
+        this._watcher = null;
+        this._listeners.clear();
+        this._clear();
+    }
+}

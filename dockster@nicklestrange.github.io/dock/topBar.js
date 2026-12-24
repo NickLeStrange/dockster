@@ -5,7 +5,7 @@
 //   maximised: only while a window is maximised, and not for games.
 //   smart:     hidden while a window is over its place.
 //   dodge:     the same, but already when a window comes nearer than a distance of the user's choice.
-//   never:     always hidden, also in the overview.
+//   never:     always hidden, also in the overview, and from the very start as the user logs in.
 // Hidden, it still is where it was, only without a height: GNOME's hotkeys for its menus, and the dock's system tray, need
 // it there. Pushing the pointer against the top of the screen brings it back for a moment, except with "never". In
 // fullscreen GNOME hides it itself. Not on the lock screen: Dockster gives it back before.
@@ -35,11 +35,12 @@ export class TopBar {
     constructor(settings, moved) {
         this._settings = settings;
         this._moved = moved;
+        this._fresh = true;
         this._box = Main.layoutManager.panelBox;
         settings.connectObject('changed::top-bar', () => this._sync(), 'changed::top-bar-distance', () => this._queue(), this);
-        // GNOME slides it in when the user logs in.
         Main.layoutManager.connectObject('startup-complete', () => this._sync(), 'monitors-changed', () => this._onMonitors(), this);
-        if (!Main.layoutManager._startingUp)
+        // While GNOME is starting up there are no windows to go by yet; but never is never.
+        if (this.mode === 'never' || !Main.layoutManager._startingUp)
             this._sync();
     }
 
@@ -57,10 +58,12 @@ export class TopBar {
             this._moved();
             return;
         }
+        const fresh = this._fresh; // logged in, or unlocked: it isn't seen to go
+        this._fresh = false;
         if (!this._watch)
             this._take();
         this._syncBarrier();
-        this._update();
+        this._update({now: fresh});
     }
 
     _onMonitors() {
@@ -80,7 +83,7 @@ export class TopBar {
         });
         Main.overview.connectObject('showing', () => this._update(), 'hidden', () => this._queue(), this);
         for (const {menu} of [Main.panel.statusArea.dateMenu, Main.panel.statusArea.quickSettings])
-            menu.connectObject('open-state-changed', () => this._update({now: true}), this);
+            menu.connectObject('open-state-changed', (_m, open) => this._update({now: open}), this);
         this._box.connectObject('notify::height', () => this._queue(), this);
     }
 
@@ -150,7 +153,7 @@ export class TopBar {
         return !this._watch.overlaps(primaryIndex, place, mode === 'dodge' ? this._settings.get_int('top-bar-distance') : 0);
     }
 
-    /** now: without moving, as a menu is opening from it */
+    /** now: without moving, as a menu is opening from it, or nobody has seen it yet */
     _update({now = false} = {}) {
         this._syncRoom();
         const wanted = this._wanted();
@@ -160,7 +163,7 @@ export class TopBar {
         if (wanted)
             this._show(now);
         else
-            this._hide();
+            this._hide(now);
         this._moved();
     }
 
@@ -199,8 +202,8 @@ export class TopBar {
         this._move({translation_y: 0, opacity: 255}, now ? 0 : MOVE_MS);
     }
 
-    _hide() {
-        this._move(this._away, MOVE_MS, () => this._box.set({scale_y: 0, translation_y: 0, opacity: 255}));
+    _hide(now) {
+        this._move(this._away, now ? 0 : MOVE_MS, () => this._box.set({scale_y: 0, translation_y: 0, opacity: 255}));
     }
 
     _move(to, duration, done = () => {}) {

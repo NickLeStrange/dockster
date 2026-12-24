@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Minimising into the dock: the window goes into its app's icon by the effect chosen in the settings
-// (effects.js: black hole, magic lamp, scale, spin, fold, shatter) and the icon gives a little pulse as it lands.
+// (effects.js, playfulEffects.js) and the icon gives a little pulse as it lands.
 // Restoring plays it backwards: the window comes back out of the icon.
 //
 // How: GNOME's own minimise animation (windowManager.js) starts first, on every minimise; this takes the window over
@@ -27,7 +27,20 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {EFFECTS, turnFor} from './effects.js';
 import {reducedMotion} from './util.js';
 
-const SHADES = 32; // brightness steps (one pipeline each)
+const SHADES = 32; // steps of brightness, of each colour and of how clear it is (one pipeline each)
+const SPECK = 64; // px, the pictures of specks
+const PLAIN = [1, 1, 1];
+const SHOWN = {disc: [0, 0, 1, 1], glow: [0, 0, 1, 1], box: [0.5, 0.5, 0.5, 0.5]}; // of its picture: a box is the middle of a disc
+
+/** A white round picture; strength: how much of it there is, for how far from the middle (0..1). */
+function roundPicture(ctx, strength) {
+    const data = new Uint8Array(SPECK * SPECK * 4), half = SPECK / 2;
+    for (let i = 0; i < SPECK * SPECK; i++) {
+        const away = Math.hypot(i % SPECK + 0.5 - half, Math.floor(i / SPECK) + 0.5 - half) / half;
+        data.fill(Math.round(255 * Math.min(1, Math.max(0, strength(away)))), i * 4, i * 4 + 4);
+    }
+    return Cogl.Texture2D.new_from_data(ctx, SPECK, SPECK, Cogl.PixelFormat.RGBA_8888_PRE, SPECK * 4, data);
+}
 
 // Draws a window snapshot in the effect's pieces, over the whole screen.
 const FlyingWindow = GObject.registerClass(
@@ -39,24 +52,39 @@ class FlyingWindow extends Clutter.Actor {
         this.move = move;
         this.progress = 0;
         const ctx = global.stage.context.get_backend().get_cogl_context();
-        this._base = Cogl.Pipeline.new(ctx);
-        this._base.set_layer_texture(0, texture);
-        this._base.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
-        this._base.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
-        this._shades = new Map();
+        this._ctx = ctx;
+        this._kinds = new Map([['window', this._makeKind(texture)]]);
     }
 
-    _pipeline(brightness, alpha) {
-        const [b, a] = [Math.round(brightness * SHADES), Math.round(alpha * SHADES)];
-        const key = b * (SHADES + 1) + a;
-        let pipeline = this._shades.get(key);
+    /** What pieces are painted with: a picture, and that in each shade there has been. */
+    _makeKind(texture) {
+        const base = Cogl.Pipeline.new(this._ctx);
+        base.set_layer_texture(0, texture);
+        base.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
+        base.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
+        return {base, shades: new Map()};
+    }
+
+    _kind(shape) {
+        const name = {glow: 'glow', disc: 'disc', box: 'disc'}[shape] ?? 'window';
+        let kind = this._kinds.get(name);
+        if (!kind) {
+            kind = this._makeKind(roundPicture(this._ctx, name === 'glow' ? away => (1 - Math.min(1, away)) ** 2 : away => (1 - away) * SPECK / 4));
+            this._kinds.set(name, kind);
+        }
+        return kind;
+    }
+
+    _pipeline({shape, brightness, alpha, colour = PLAIN, tint = colour}) {
+        const {base, shades} = this._kind(shape), steps = [...tint.map(c => c * brightness), alpha].map(v => Math.round(v * SHADES));
+        const key = steps.reduce((sum, step) => sum * (SHADES + 1) + step, 0);
+        let pipeline = shades.get(key);
         if (!pipeline) {
-            pipeline = this._base.copy();
-            const c = new Cogl.Color();
-            const [lb, la] = [b / SHADES, a / SHADES];
-            c.init_from_4f(lb * la, lb * la, lb * la, la); // premultiplied
+            pipeline = base.copy();
+            const c = new Cogl.Color(), [r, g, b, a] = steps.map(step => step / SHADES);
+            c.init_from_4f(r * a, g * a, b * a, shape === 'glow' ? a * 0.85 : a); // premultiplied; a light also adds to what is behind it
             pipeline.set_color(c);
-            this._shades.set(key, pipeline);
+            shades.set(key, pipeline);
         }
         return pipeline;
     }
@@ -66,16 +94,16 @@ class FlyingWindow extends Clutter.Actor {
         for (const q of this._effect.at(this.progress, this.move)) {
             if (q.alpha <= 0 || q.x2 - q.x1 < 0.05 || q.y2 - q.y1 < 0.05)
                 continue;
-            const pipeline = this._pipeline(q.brightness, q.alpha);
+            const pipeline = this._pipeline(q), [s1, t1, s2, t2] = SHOWN[q.shape] ?? [q.s1, q.t1, q.s2, q.t2];
             if (!q.angle) {
-                fb.draw_textured_rectangle(pipeline, q.x1, q.y1, q.x2, q.y2, q.s1, q.t1, q.s2, q.t2);
+                fb.draw_textured_rectangle(pipeline, q.x1, q.y1, q.x2, q.y2, s1, t1, s2, t2);
                 continue;
             }
             const [w, h] = [(q.x2 - q.x1) / 2, (q.y2 - q.y1) / 2];
             fb.push_matrix();
             fb.translate(q.x1 + w, q.y1 + h, 0);
             fb.rotate(q.angle, 0, 0, 1);
-            fb.draw_textured_rectangle(pipeline, -w, -h, w, h, q.s1, q.t1, q.s2, q.t2);
+            fb.draw_textured_rectangle(pipeline, -w, -h, w, h, s1, t1, s2, t2);
             fb.pop_matrix();
         }
     }

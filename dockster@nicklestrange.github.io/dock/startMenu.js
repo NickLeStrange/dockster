@@ -29,7 +29,7 @@ import {commonFolders} from './folders.js';
 import {launcher} from './launcher.js';
 import {moveFocus} from './startMenuKeys.js';
 import {AppMenu} from './menu.js';
-import {DockBubble} from './popup.js';
+import {besidePointer, DockBubble} from './popup.js';
 import {followPower, powerActions} from './power.js';
 import {ResizeGrips} from './resizeGrips.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
@@ -378,11 +378,12 @@ class StartBubble extends DockBubble {
             activateApp(this.dock, app);
     }
 
-    /** The app's menu, beside its row: this one stays, unless something is done that opens or closes a window. */
+    /** The app's menu, right where it was asked for: this one stays, unless something is done that opens or closes a window. */
     openAppMenu(row) {
         this._appMenu?.destroy();
         this._appMenu = new AppMenu({app: row.app, dock: this.dock, windows: row.windows}, row,
-            {within: this.actor, chosen: () => this.close()});
+            {within: this.actor, at: besidePointer(row), chosen: () => this.close()});
+        this._appMenu.connect('open-state-changed', (_m, open) => toggleStyleClass(row, 'dockster-start-chosen', open));
         this._appMenu.open();
     }
 

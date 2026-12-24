@@ -9,45 +9,16 @@
 //   side: the dock's edge ('bottom', 'left', 'right'); turn: which way round it goes, -1 or 1 (turnFor, at the start);
 //   scale: how big its movements are, 1 = as designed (the animation scale setting).
 // A piece is a rectangle of the stage (x1, y1, x2, y2), the part of the window it shows (s1, t1, s2, t2, 0..1; swapped
-// ends mirror it), its brightness and alpha, and optionally an angle: degrees, clockwise, round its middle.
+// ends mirror it), its brightness and alpha, and optionally an angle: degrees, clockwise, round its middle, and a tint:
+// how much of its red, green and blue is left. A piece with a shape is a speck of a colour instead of a part of the window:
+// 'disc', 'box' or 'glow' (a soft light), colour: [r, g, b], 0..1.
+
+import {chance, clamp01, framed, iconScale, middle, mix, part, smooth, strip, whole} from './effectSums.js';
+import {PLAYFUL} from './playfulEffects.js';
 
 const SPREAD = 0.6; // black hole: how much later the far side of the window starts falling than the near side (0..1)
 const SWIRL = 1.5; // black hole: radians the strand turns round the hole on its way in, at scale 1
 const STRIPS = 96;
-
-const smooth = t => t * t * (3 - 2 * t);
-const clamp01 = t => Math.min(1, Math.max(0, t));
-const mix = (a, b, t) => a + (b - a) * t;
-/** How far through its own part of the way, from..to, p is (0..1). */
-const part = (p, from, to) => clamp01((p - from) / (to - from));
-
-// Stage <-> a frame where the hole is below the window: x across the fall, y along it.
-const FRAMES = {
-    bottom: {to: (x, y) => [x, y], from: (x, y) => [x, y]},
-    top: {to: (x, y) => [x, -y], from: (x, y) => [x, -y]},
-    right: {to: (x, y) => [y, x], from: (x, y) => [y, x]},
-    left: {to: (x, y) => [y, -x], from: (x, y) => [-y, x]},
-};
-
-function framed(rect, hole, side) {
-    const f = FRAMES[side] ?? FRAMES.bottom;
-    const [ax, ay] = f.to(rect.x, rect.y);
-    const [bx, by] = f.to(rect.x + rect.width, rect.y + rect.height);
-    const [hx, hy] = f.to(...hole);
-    return {f, hx, hy, x0: Math.min(ax, bx), x1: Math.max(ax, bx), y0: Math.min(ay, by), y1: Math.max(ay, by)};
-}
-
-/** A strip across the fall, in the frame's coordinates, showing the window from..to along the fall (0 = far side). */
-function strip(f, side, [x1, y1, x2, y2], from, to, look) {
-    const [ax, ay] = f.from(x1, y1);
-    const [bx, by] = f.from(x2, y2);
-    // Across the fall the whole window. The far side is the top for a dock at the bottom, the bottom for one at the
-    // top, the right for a dock on the left, the left for one on the right.
-    const [s1, t1, s2, t2] = {top: [0, 1 - to, 1, 1 - from], left: [1 - to, 0, 1 - from, 1], right: [from, 0, to, 1]}[side] ?? [0, from, 1, to];
-    return {
-        x1: Math.min(ax, bx), y1: Math.min(ay, by), x2: Math.max(ax, bx), y2: Math.max(ay, by), s1, t1, s2, t2, ...look,
-    };
-}
 
 /** Which way round it goes: round the side of the hole the window's middle is on (-1 or 1; 1 when centred). Chosen
  * once per effect: with the icon near the window's middle (a maximised window, its icon mid-dock) the icon moves a
@@ -116,15 +87,6 @@ function lampAt(p, {rect, hole, size, side, scale = 1}) {
     });
 }
 
-/** The whole window as one piece, its middle at (x, y), k times its size. */
-const whole = (rect, x, y, k, look) => ({
-    x1: x - rect.width * k / 2, y1: y - rect.height * k / 2, x2: x + rect.width * k / 2, y2: y + rect.height * k / 2,
-    s1: 0, t1: 0, s2: 1, t2: 1, brightness: 1, alpha: 1, ...look,
-});
-const middle = rect => [rect.x + rect.width / 2, rect.y + rect.height / 2];
-/** The size at which the window fits in the icon, times its own. */
-const iconScale = (rect, size) => Math.min(1, size / Math.max(rect.width, rect.height));
-
 /** Scale: shrinks straight into the icon, fading as it gets there. Above scale 1 it swells a little first. */
 function scaleAt(p, {rect, hole, size, scale = 1}) {
     const [cx, cy] = middle(rect);
@@ -189,12 +151,6 @@ function foldAt(p, {rect, hole, size, turn, scale = 1}) {
 }
 
 const SHARDS = 120; // about how many
-/** The same "random" number (0..1) for the same shard in every frame. */
-const chance = (i, salt) => {
-    const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
-    return v - Math.floor(v);
-};
-
 /** Shatter: bursts into tumbling shards, which the icon draws in, the nearest first. */
 function shatterAt(p, {rect, hole, size, scale = 1}) {
     const side = Math.sqrt(rect.width * rect.height / SHARDS);
@@ -234,4 +190,5 @@ export const EFFECTS = {
     spin: {minimizeMs: 480, restoreMs: 420, at: spinAt},
     fold: {minimizeMs: 680, restoreMs: 580, at: foldAt},
     shatter: {minimizeMs: 720, restoreMs: 620, at: shatterAt},
+    ...PLAYFUL,
 };

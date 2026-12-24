@@ -12,14 +12,29 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {rectOf, StandOff} from './standOff.js';
 import {scaleFactor} from './util.js';
 
+const BESIDE = 2; // px between a menu in a menu and where it was asked for
+
+/** Where a menu for a row of an open menu goes: at the pointer, level with the row; from the keyboard, in its middle. */
+export function besidePointer(row) {
+    const {x, y, width} = rectOf(row), [pointer] = global.get_pointer();
+    return {x: row.hover ? pointer : x + width / 2, y, width: 1, height: 1};
+}
+
+const mix = (from, to, part) => Math.round(from + (to - from) * part);
+
 export class DockPopup extends PopupMenu.PopupMenu {
-    /** source: what the arrow points at; within: the open menu it belongs to, which stays open beside it */
-    constructor(dock, source, {alignment = 0.5, styleClass = 'app-menu', within = null} = {}) {
+    /** source: what the arrow points at; within: the open menu it belongs to, which stays open beside it; at: where it opens
+     * then, {x, y, width, height}; over: as it, what it opens over, if that is only a part of the source */
+    constructor(dock, source, {alignment = 0.5, styleClass = 'app-menu', within = null, at = null, over = null} = {}) {
         super(source, alignment, within ? St.Side.LEFT : dock.side);
         this.dock = dock;
         this._within = within;
+        this._at = at;
+        this._overRect = over;
+        this._standOff = new StandOff(this._boxPointer, this.isBubble);
         this.actor.add_style_class_name(styleClass);
         this._makeScroll();
         Main.uiGroup.add_child(this.actor);
@@ -33,7 +48,38 @@ export class DockPopup extends PopupMenu.PopupMenu {
         if (!this._within)
             this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor); // the dock may be on another edge since
         this._limitHeight();
+        if (this._within)
+            this._standOut();
         super.open(animate);
+        this.keepPlace();
+    }
+
+    /** On top of another menu, which has the same colours: a little lighter, with an edge and a shadow. */
+    _standOut() {
+        const content = this._boxPointer.bin.child;
+        content.set_style(null);
+        const {red, green, blue} = content.get_theme_node().get_background_color(), dark = red + green + blue < 384;
+        const colour = [red, green, blue].map(c => mix(c, 255, dark ? 0.1 : 1)), edge = dark ? '255, 255, 255, 0.3' : '0, 0, 0, 0.28';
+        content.set_style(`background-color: rgb(${colour.join(', ')}); border: 1px solid rgba(${edge}); box-shadow: 0 8px 28px 4px rgba(0, 0, 0, 0.55);`);
+    }
+
+    /** It draws its own background. */
+    get isBubble() {
+        return false;
+    }
+
+    /** As far from the dock as all else that opens from it; again when the dock changed. */
+    keepPlace() {
+        if (!this.isOpen)
+            return;
+        const {_within: within, _at: at} = this;
+        this._standOff.sync(this.dock, this.sourceActor, this._boxPointer._userArrowSide,
+            {alignment: this._arrowAlignment, over: this._overRect, ...within ? {at, clear: BESIDE} : {}});
+    }
+
+    destroy() {
+        this._standOff.destroy();
+        super.destroy();
     }
 
     /** All in it scrolls once it is longer than the screen has room for, as when something in it is unfolded. */
@@ -88,8 +134,11 @@ export class DockBubble extends DockPopup {
 
     open(animate) {
         this._matchTheme();
-        this._keepClear();
         super.open(animate);
+    }
+
+    get isBubble() {
+        return true;
     }
 
     /** Whoever fills it goes by its `room`. */
@@ -106,25 +155,6 @@ export class DockBubble extends DockPopup {
             `-arrow-border-color: ${css(node.get_border_color(St.Side.TOP))}; -arrow-border-width: ${border}px; ` +
             `-arrow-border-radius: ${radius}px;`);
         this.box.set_style('background-color: transparent; border-color: transparent; box-shadow: none;');
-    }
-
-    /** All of the dock's bubbles are as far from it, also those that hang from what is in a button instead of the button. */
-    _keepClear() {
-        const source = this.sourceActor;
-        let button = source;
-        while (button && !(button instanceof St.Button))
-            button = button.get_parent();
-        if (!button)
-            return;
-        const [inner, outer] = [source, button].map(actor => actor.get_transformed_extents());
-        const [first, last] = [outer.get_top_left(), outer.get_bottom_right()], [from, to] = [inner.get_top_left(), inner.get_bottom_right()];
-        const gap = {
-            [St.Side.BOTTOM]: from.y - first.y,
-            [St.Side.TOP]: last.y - to.y,
-            [St.Side.LEFT]: last.x - to.x,
-            [St.Side.RIGHT]: from.x - first.x,
-        }[this.dock.sideFor(source)] / (button.scale_y || 1) / scaleFactor();
-        this.actor.set_style(`${this.actor.get_style()} -boxpointer-gap: ${Math.max(0, Math.round(gap))}px;`);
     }
 
     /** What the theme paints menus with. */

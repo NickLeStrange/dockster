@@ -7,10 +7,10 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {areaOf, AREAS, FLY_OUT, IN_FLY_OUT, setArea, SHOW_APPS, taskbarKeys, widgetKey} from '../shared/layout.js';
+import {areaOf, AREAS, FLY_OUT, IN_FLY_OUT, setArea, SHOW_APPS, SHOW_DESKTOP, taskbarKeys, widgetKey} from '../shared/layout.js';
 import {roundedBox} from '../shared/shapes.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
-import {TASKBAR_APPS, TASKBAR_START} from './choices.js';
+import {TASKBAR_APPS, TASKBAR_START, TILE_LOOKS} from './choices.js';
 import {comboRow, switchRow, unlessLocked} from './rows.js';
 
 const PLACES = 'taskbar-places', ORDER = 'taskbar-order', START = 'show-start-menu';
@@ -38,10 +38,16 @@ function picture(settings) {
         const places = read(settings);
         const start = settings.get_boolean(START) || settings.get_boolean('show-apps') ? [SHOW_APPS] : [];
         const things = taskbarKeys([...start, ...APPS.map((_c, i) => `${i}`), ...widgetsOn(settings).filter(key => key !== START).map(widgetKey)])
-            .filter(key => key !== FLY_OUT || places.some(([, at]) => at === IN_FLY_OUT));
+            .filter(key => key !== SHOW_DESKTOP && (key !== FLY_OUT || places.some(([, at]) => at === IN_FLY_OUT)));
         const lists = AREAS.map(at => things.filter(key => areaOf(key, places, usual(settings)) === at));
         const longs = lists.map(list => list.length * (DOT + GAP) - GAP);
-        [GAP, (width - longs[1]) / 2, width - GAP - longs[2]].forEach((from, i) => lists[i].forEach((key, n) => {
+        const desktop = settings.get_boolean('taskbar-show-desktop') ? GAP : 0; // the thin button at the end
+        if (desktop) {
+            cr.rectangle(width - desktop, top, 1, BAR);
+            cr.setSourceRGBA(1, 1, 1, 0.45);
+            cr.fill();
+        }
+        [GAP, (width - longs[1]) / 2, width - GAP - desktop - longs[2]].forEach((from, i) => lists[i].forEach((key, n) => {
             roundedBox(cr, from + n * (DOT + GAP), top + (BAR - DOT) / 2, DOT, DOT, 3);
             cr.setSourceRGB(...key === SHOW_APPS ? [0.21, 0.52, 0.89] : APPS[key] ?? [0.72, 0.72, 0.72]);
             cr.fill();
@@ -105,18 +111,27 @@ export function taskbarGroup(settings) {
             'Everything on it works just as it does on the dock.'});
     group.add(unlessLocked(settings, switchRow(settings, 'taskbar', 'Turn the dock into a taskbar',
         'To keep it in view all the time, set Auto-hide above to Never.')));
+    const tiles = switchRow(settings, 'taskbar-tiles', 'Highlight open apps', 'Puts a tile behind the icon of each app that’s open. ' +
+        'The one you’re using has the brightest. Off: no tiles, only the small marks.');
+    const tileLook = comboRow(settings, 'taskbar-tile-look', 'Highlight look', 'What those tiles look like.', TILE_LOOKS);
+    settings.bind('taskbar-tiles', tileLook, 'sensitive', Gio.SettingsBindFlags.GET);
     const rows = [
         picture(settings),
         comboRow(settings, 'taskbar-apps', 'Apps on the taskbar', 'Where your apps are.', TASKBAR_APPS),
         comboRow(settings, 'taskbar-start', 'Start menu on the taskbar', 'Where the start menu and Show Apps are.', TASKBAR_START),
-        switchRow(settings, 'taskbar-tiles', 'Light up open apps', 'Apps that are open stand on a lighter tile. The one you’re using has the brightest.'),
+        switchRow(settings, 'skinny-taskbar', 'Skinny taskbar', 'Makes the taskbar as thin as it can be, hardly thicker than its icons, all at once. ' +
+            'For a thinner one still, make the icons smaller with Icon size above.'),
+        tiles,
+        tileLook,
+        unlessLocked(settings, switchRow(settings, 'taskbar-show-desktop', 'Show desktop button', 'A thin button at the far end of the taskbar. ' +
+            'Click it to put all your windows away and see your desktop, and click it again to bring them back.')),
         widgetsRow(settings),
         usualRow(settings),
     ];
     const sync = () => rows.forEach(row => (row.visible = settings.get_boolean('taskbar')));
     sync();
     settings.connect('changed::taskbar', sync);
-    rows.slice(4).forEach(row => settings.bind('locked', row, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN));
+    rows.slice(-2).forEach(row => settings.bind('locked', row, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN));
     rows.forEach(row => group.add(row));
     return group;
 }

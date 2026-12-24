@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, popups, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -40,6 +40,8 @@ import {startChecks} from './startMenu.js';
 import {taskbarChecks} from './taskbar.js';
 import {topChecks} from './top.js';
 import {topBarChecks} from './topBar.js';
+import {trimChecks} from './trim.js';
+import {backgroundChecks} from './background.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
 const PART = GLib.getenv('DOCKSTER_TEST_PART') ?? 'dock';
@@ -201,7 +203,8 @@ export default class DocksterTest extends Extension {
                 [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]);
         };
         const extent = (qs, faded = false) => {
-            const seen = qs.filter(q => faded || q.alpha > 0.02).flatMap(corners);
+            const seen = qs.filter(q => faded ? !q.shape : q.alpha > 0.02) // (specks come and go)
+               .flatMap(corners);
             const [xs, ys] = [seen.map(c => c[0]), seen.map(c => c[1])];
             return seen.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null;
         };
@@ -2354,6 +2357,10 @@ export default class DocksterTest extends Extension {
             await mediaChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'flyout') {
             await flyOutChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'trim') {
+            await trimChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'background') {
+            await backgroundChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'top') {
             await topChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'taskbar') {

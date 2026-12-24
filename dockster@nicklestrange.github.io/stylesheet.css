@@ -1,11 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Flat. Its padding and the items' corners are also in dock.js, which adds padding at its ends for rounder corners.
+/* Flat. Its padding and spacing are the user's (placement.js), which also has the items' corners.
  * Its gap to the screen edge is set in dock.js (none as a taskbar). Its background is an actor under it, with its
  * colour, transparency and corner radius set in backdrop.js. */
-.dockster {
-  padding: 6px;
-  spacing: 4px;
-}
 .dockster-item {
   border-radius: 12px;
   padding: 4px 4px 2px 4px;
@@ -45,6 +41,28 @@
 .dockster-marks-right .dockster-item { padding: 4px 2px 4px 4px; }
 .dockster-marks-right .dockster-marks { width: 5px; height: auto; margin: 0 0 0 3px; }
 .dockster-marks-around .dockster-item { padding: 4px; }
+/* Less room between icons than they have on them (dock.js) */
+.dockster-snug-0 .dockster-item { padding-left: 0px; padding-right: 0px; }
+.dockster-vertical.dockster-snug-0 .dockster-item { padding: 0px 4px; }
+.dockster-snug-1 .dockster-item { padding-left: 1px; padding-right: 1px; }
+.dockster-vertical.dockster-snug-1 .dockster-item { padding: 1px 4px; }
+.dockster-snug-2 .dockster-item { padding-left: 2px; padding-right: 2px; }
+.dockster-vertical.dockster-snug-2 .dockster-item { padding: 2px 4px; }
+.dockster-snug-3 .dockster-item { padding-left: 3px; padding-right: 3px; }
+.dockster-vertical.dockster-snug-3 .dockster-item { padding: 3px 4px; }
+/* Hardly thicker than its icons */
+.dockster-skinny .dockster-item { padding-top: 1px; padding-bottom: 1px; }
+.dockster-vertical.dockster-skinny .dockster-item { padding-left: 1px; padding-right: 1px; }
+.dockster-skinny .dockster-marks { margin: 1px 0 0 0; }
+.dockster-skinny.dockster-marks-top .dockster-marks { margin: 0 0 1px 0; }
+.dockster-skinny.dockster-marks-left .dockster-marks { margin: 0 1px 0 0; }
+.dockster-skinny.dockster-marks-right .dockster-marks { margin: 0 0 0 1px; }
+.dockster-skinny .dockster-separator { margin: 4px 3px; }
+.dockster-vertical.dockster-skinny .dockster-separator { margin: 3px 4px; }
+/* The button at the end of the taskbar (showDesktop.js) */
+.dockster .dockster-item.dockster-show-desktop { border-radius: 0; padding: 0 2px; border: 0 solid rgba(255, 255, 255, 0.3); border-left-width: 1px; }
+.dockster .dockster-item.dockster-show-desktop.dockster-lying { padding: 2px 0; border-left-width: 0; border-top-width: 1px; }
+.dockster-light .dockster-item.dockster-show-desktop { border-color: rgba(0, 0, 0, 0.3); }
 .dockster-label {
   background-color: rgba(20, 20, 20, 0.92);
   color: #ffffff;
@@ -266,6 +284,12 @@
 .dockster-workspace-tile.dockster-workspace-current { background-color: -st-accent-color; color: -st-accent-fg-color; }
 .dockster-workspace-window { background-color: rgba(255, 255, 255, 0.55); border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 2px; }
 
+/* Apps that run in the background (backgroundApps.js): what the pointer is on is one of them, not the whole widget */
+.dockster-background-cell { border-radius: 8px; }
+.dockster-background-cell.dockster-background-over { background-color: rgba(255, 255, 255, 0.16); }
+.dockster-light .dockster-background-cell.dockster-background-over { background-color: rgba(0, 0, 0, 0.12); }
+.dockster-background-cell.dockster-background-urgent { background-color: -st-accent-color; }
+.dockster-background-list { spacing: 2px; min-width: 260px; }
 /* A browser's open tabs, in its menu: they scroll when there are many (menu.js) */
 .dockster-tabs {
   max-height: 300px;

@@ -9,6 +9,16 @@ export const MINIMIZE_EFFECTS = [
     ['spin', 'Spin', 'the window turns round while it shrinks into its icon.'],
     ['fold', 'Fold', 'the window folds up like a letter and slips into its icon.'],
     ['shatter', 'Shatter', 'the window breaks into pieces that fly into its icon.'],
+    ['flames', 'Flames', 'the window catches fire and burns away, and its embers are drawn into the icon.'],
+    ['water', 'Water', 'the window ripples, runs down into its icon, and splashes.'],
+    ['pixels', 'Pixels', 'the window turns into big pixels, as in an old computer game, which drop into the icon.'],
+    ['confetti', 'Confetti', 'the window goes pop, and coloured paper flutters about before it’s swept up.'],
+    ['fairy-dust', 'Fairy dust', 'a magic wand passes over the window and turns it into glitter.'],
+    ['hop', 'Hop', 'the window gets as small as a toy, hops along the dock, and jumps into its icon.'],
+    ['jelly', 'Jelly', 'the window wobbles like jelly and slips into its icon.'],
+    ['stunt', 'Stunt plane', 'the window loops the loop, trailing smoke, and dives into its icon.'],
+    ['television', 'Old television', 'the picture shrinks to a bright line, then to a dot, like an old television being switched off.'],
+    ['slices', 'Slices', 'the window is sliced like bread, and the slices drop into the icon one by one.'],
     ['gnome', 'GNOME', 'the plain animation your computer comes with. The two settings below don’t change it.'],
 ];
 export const RADIAL_ANIMATIONS = [
@@ -205,11 +215,42 @@ export const HIDE_ANIMATIONS = [
     ['fade', 'Fade', 'it fades away where it is.'],
     ['shrink', 'Shrink', 'it gets smaller and fades into the edge of the screen.'],
     ['bounce', 'Bounce', 'it slides with a little swing, like something on a spring.'],
+    ['glide', 'Glide', 'it slides very softly: it starts slowly and comes to rest slowly.'],
+    ['sink', 'Sink', 'it sinks a little way towards the edge of the screen while it fades.'],
+    ['recede', 'Step back', 'it takes a small step back and fades, without leaving its place.'],
+    ['curtain', 'Curtain', 'it draws together towards its middle, and opens again like a curtain.'],
+    ['tilt', 'Tilt', 'it tips back round its edge, like a lid being closed.'],
 ];
 export const DISPLAY_CHOICES = [
     ['primary', 'Main display', 'only the one with GNOME’s top bar.'],
     ['all', 'All displays', 'every display has its own dock.'],
     ['chosen', 'Displays you choose', 'switch them on below.'],
+];
+export const TILE_LOOKS = [
+    ['glass', 'Coloured glass', 'clear glass in the colour of the app’s icon, stronger towards the bottom. The app you’re using glows, as if lit.'],
+    ['plain', 'Plain', 'a tile a little lighter than the taskbar.'],
+];
+export const FLY_OUT_LOOKS = [
+    ['chevron', 'Slim arrow', 'two thin lines.'],
+    ['triangle', 'Solid arrow', 'a filled triangle with round corners.'],
+    ['disc', 'Round button', 'a solid circle with an arrow in it.'],
+    ['dot', 'Dot', 'a single dot.'],
+    ['dots', 'Three dots', 'three small dots in a row.'],
+    ['squares', 'Four squares', 'four small squares, like a tiny set of widgets.'],
+    ['bar', 'Line', 'a short, solid line.'],
+    ['arrow', 'GNOME', 'the arrow GNOME itself uses.'],
+];
+export const NOTIFICATION_LOOKS = [
+    ['line', 'Slim bell', 'the outline of a bell.'],
+    ['solid', 'Solid bell', 'a filled bell.'],
+    ['tile', 'Bell on a tile', 'a bell cut out of a solid tile.'],
+    ['bubble', 'Speech bubble', 'a solid bubble with three dots.'],
+    ['dot', 'Dot', 'a ring that fills up when there’s something to read.'],
+    ['gnome', 'GNOME', 'the bell GNOME itself uses.'],
+];
+export const BACKGROUND_LOOKS = [
+    ['icons', 'Side by side', 'each app has its own icon.'],
+    ['single', 'All in one', 'one icon, which opens a list of them.'],
 ];
 export const WORKSPACE_LOOKS = [
     ['dots', 'Dots', 'a dot for each workspace, and a long one for the one you’re on.'],

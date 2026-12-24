@@ -36,9 +36,9 @@ import {centre, sendTo} from './windows.js';
 
 export class AppMenu extends DockPopup {
     /** icon: an app's on the dock, or in an app folder (then source is what the menu points at); within: the menu it was
-     * opened in; chosen(): something was done with the app, so that one can go too */
-    constructor(icon, source = icon, {within = null, chosen = () => {}} = {}) {
-        super(icon.dock, source, {within});
+     * opened in, at: and where; chosen(): something was done with the app, so that one can go too */
+    constructor(icon, source = icon, {within = null, at = null, chosen = () => {}} = {}) {
+        super(icon.dock, source, {within, at, alignment: within ? 0 : 0.5});
         this._icon = icon;
         this._chosen = chosen;
     }

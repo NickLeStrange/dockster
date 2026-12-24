@@ -187,7 +187,14 @@ export async function alarmChecks(test, dock, _win, {sleep, waitFor}) {
     const rang = await waitFor(() => stopwatch.ringing?.isPlaying, 6000), when = stopwatch.elapsed;
     await sleep(600);
     await test._shot('alarms-goal');
-    check('at its goal it rings, and counts on', rang && when >= 4000 && when < 4600 && stopwatch.running, `${rang} ${when}`);
+    check('at its goal it rings, and stops there', rang && when === 4000 && stopwatch.elapsed === 4000 && !stopwatch.running && stopwatch.done,
+        `${rang} ${when} ${stopwatch.elapsed} running ${stopwatch.running}`);
+    stopwatch.ringing?.stop();
+    await sleep(600);
+    check('and still stands there once it is quiet', stopwatch.elapsed === 4000 && !stopwatch.running && !stopwatch.ringing, `${stopwatch.elapsed}`);
+    stopwatch.toggle();
+    await sleep(500);
+    check('started again it begins at nothing', stopwatch.running && stopwatch.elapsed > 300 && stopwatch.elapsed < 1500, `${stopwatch.elapsed}`);
     stopwatch.reset();
     check('reset it is at nothing, and quiet', stopwatch.elapsed === 0 && !stopwatch.ringing);
 
