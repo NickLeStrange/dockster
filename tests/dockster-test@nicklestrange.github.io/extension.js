@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras,
-// displays (two of them), start (the start menu), notes, clipboard, passwords, backup, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -18,6 +18,7 @@ import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.j
 import {backupChecks} from './backup.js';
 import {clipboardChecks} from './clipboard.js';
 import {displayChecks} from './displays.js';
+import {hidingChecks} from './hiding.js';
 import {noteChecks} from './notes.js';
 import {passwordChecks} from './passwords.js';
 import {startChecks} from './startMenu.js';
@@ -95,7 +96,8 @@ export default class DocksterTest extends Extension {
         const mode = modes.find(m => m[6]['is-current']) ?? modes[0];
         const scale = mode[5].reduce((a, b) => Math.abs(b - wanted) < Math.abs(a - wanted) ? b : a);
         await displayConfig('ApplyMonitorsConfig', new GLib.Variant('(uua(iiduba(ssa{sv}))a{sv})',
-            [serial, 1, [[0, 0, scale, 0, true, [[connector, mode[0], {}]]]], {'layout-mode': new GLib.Variant('u', 1)}]));
+            [serial, 1, monitors.map(([[name], all], i) => i === 0 ? [0, 0, scale, 0, true, [[connector, mode[0], {}]]]
+                : [Math.round(mode[1] / scale), 0, 1, 0, false, [[name, (all.find(m => m[6]['is-current']) ?? all[0])[0], {}]]]), {'layout-mode': new GLib.Variant('u', 1)}]));
         await sleep(700);
         return scale;
     }
@@ -2278,6 +2280,8 @@ export default class DocksterTest extends Extension {
             await displayChecks(this, Main.extensionManager.lookup(DOCK).stateObj._docks, win, {sleep, waitFor});
         } else if (PART === 'start') {
             await startChecks(this, dock, {sleep, waitFor});
+        } else if (PART.startsWith('hiding')) {
+            await hidingChecks(this, Main.extensionManager.lookup(DOCK).stateObj._docks, win, PART, {sleep, waitFor});
         } else if (PART === 'notes') {
             await noteChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'clipboard') {

@@ -9,7 +9,8 @@
 // How it goes and comes back is the user's choice too (ANIMATIONS), and how long that takes.
 // Every hiding mode reveals the dock when the pointer pushes against its screen edge (a pressure barrier, like
 // the hot corner) or hovers over its hidden edge strip, and keeps it up while the pointer, a menu, a preview or a
-// drag is on it. In the overview it is always shown; in fullscreen it is hidden (layout manager).
+// drag is on it. The dock itself moves under the pointer as it comes (and floats a few px off the edge), so that the
+// pointer "left" it doesn't count until it is really elsewhere (_syncHeld). In the overview it is always shown; in fullscreen it is hidden (layout manager).
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -50,6 +51,7 @@ export class AutoHide {
         this._dock = dock;
         this._shown = true;
         this._revealed = false;
+        this._held = false; // the pointer brought it, or was on it, and hasn't gone elsewhere since
         this._windowSignals = new Map();
 
         dock.connectObject('notify::hover', () => this._onHoverChanged(), this);
@@ -138,13 +140,28 @@ export class AutoHide {
         }
     }
 
+    /** Is the pointer where the dock is when shown, or between that and its edge of the screen? */
+    _pointerAtDock() {
+        const rect = this._dock.placement.shownRect(), {monitor: m, position} = this._dock;
+        if (!rect || !m)
+            return false;
+        const [x, y] = global.get_pointer();
+        const left = position === 'left' ? m.x : rect.x, right = position === 'right' ? m.x + m.width : rect.x + rect.width;
+        const bottom = position === 'bottom' ? m.y + m.height : rect.y + rect.height;
+        return x >= left && x < right && y >= rect.y && y < bottom;
+    }
+
+    _syncHeld() {
+        this._held = this._dock.hover || this._held && this._pointerAtDock();
+    }
+
     /** Decide whether the dock should be shown now. */
     wantShown() {
         if (Main.overview.visible || Main.overview.animationInProgress)
             return true;
         if (this.mode === 'fixed')
             return true;
-        if (this._dock.hover || this._dock.busy)
+        if (this._dock.hover || this._dock.busy || this._held)
             return true;
         if (this._revealed)
             return true;
@@ -170,6 +187,9 @@ export class AutoHide {
         this._trackWindows();
         this._dock.placement.syncTaskbar(); // first: the space the dock needs depends on it
         this._dock.zoom.wake(); // a menu may have closed, or the pointer left meanwhile
+        this._syncHeld();
+        if (this._held && !this._dock.hover)
+            this.queueCheck(); // nothing tells when the pointer goes from there
         const want = this.wantShown();
         if (want) {
             this._cancelHide();
@@ -297,6 +317,7 @@ export class AutoHide {
     reveal() {
         this._revealed = true;
         this._revealedHovered = false;
+        this._held = this._pointerAtDock();
         this.update();
         // If the pointer never reaches the dock, drop the reveal after a while.
         if (this._revealTimeoutId)

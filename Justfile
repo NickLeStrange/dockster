@@ -24,7 +24,7 @@ lint:
     python3 tests/docs-test.py
 
 # Drive the dock in a real GNOME Shell: this PC's and the test image's (needs bubblewrap, podman and `just test-image`)
-test: lint (_run "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress" "host widgets" "container widgets" "host extras" "container extras" "host displays" "container displays" "host start" "container start" "host notes" "container notes" "host clipboard" "container clipboard" "host passwords" "container passwords" "host backup" "container backup")
+test: lint (_run "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress" "host widgets" "container widgets" "host extras" "container extras" "host displays" "container displays" "host hiding" "container hiding" "host hiding-more" "container hiding-more" "host hiding-two" "container hiding-two" "host start" "container start" "host notes" "container notes" "host clipboard" "container clipboard" "host passwords" "container passwords" "host backup" "container backup")
 
 # The same at display scales from 100 to 200 %
 test-scales: (_run "host scales 1,1.25" "container scales 1,1.25" "host scales 1.5,2" "container scales 1.5,2")
