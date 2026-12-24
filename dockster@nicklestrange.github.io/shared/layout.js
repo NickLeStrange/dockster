@@ -14,6 +14,10 @@ export const SHOW_APPS = 'show-apps';
 export const folderKey = uri => `folder:${uri}`;
 export const widgetKey = name => `widget:${name}`;
 
+/** Whether a widget (its setting) is on the dock or on the desktop. */
+export const widgetInUse = (settings, name) => settings.get_boolean(name) ||
+    settings.get_value('desktop-items').deepUnpack().some(([key]) => key === widgetKey(name));
+
 /** Whether what has this key is a pinned app or app folder. */
 export function isPinnedKey(key) {
     return key !== RUNNING && key !== SHOW_APPS && !key.startsWith('folder:') && !key.startsWith('widget:');

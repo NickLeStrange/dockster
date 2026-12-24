@@ -71,6 +71,20 @@
   background-color: -st-accent-color;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
 }
+/* What is on the desktop (desktop.js): an item has the dock's padding, which is also in desktop.js. */
+.dockster-desktop { color: #ffffff; }
+.dockster-desktop-item { spacing: 2px; }
+.dockster-desktop-item .dockster-item { padding: 4px; }
+.dockster-desktop-item .dockster-item:hover, .dockster-desktop-item .dockster-item:focus { background-color: rgba(128, 128, 128, 0.35); }
+.dockster-desktop-item .dockster-group-tile { background-color: rgba(60, 60, 60, 0.45); }
+.dockster-desktop-name {
+  max-width: 120px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+  font-size: 0.95em;
+}
 /* A folder's stack (stack.js): GNOME's popup bubble, with its arrow pointing at the folder's icon. */
 .dockster-stack { -arrow-rise: 10px; -arrow-base: 22px; }
 .dockster-stack .popup-menu-content { padding: 10px 8px 8px 8px; }

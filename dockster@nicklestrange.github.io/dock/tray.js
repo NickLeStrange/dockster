@@ -182,7 +182,7 @@ class TrayWidget extends DockWidget {
         }};
         menu.sourceActor = this;
         menu._arrowAlignment = 0.5;
-        box._userArrowSide = this.dock.side;
+        box._userArrowSide = this.dock.sideFor(this);
         menu.connectObject('open-state-changed', (_m, open) => {
             if (!open)
                 this._borrowed?.giveBack();

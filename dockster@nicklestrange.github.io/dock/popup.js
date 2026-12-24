@@ -25,7 +25,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
     }
 
     open(animate) {
-        this._boxPointer._userArrowSide = this.dock.side; // the dock may be on another edge since
+        this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor); // the dock may be on another edge since
         super.open(animate);
     }
 }

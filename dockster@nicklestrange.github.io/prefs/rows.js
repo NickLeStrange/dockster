@@ -61,6 +61,20 @@ export function sliderRow(settings, key, title, subtitle, {lower, upper, step, m
     return row;
 }
 
+/** Can't be used while the dock is locked. */
+export function unlessLocked(settings, widget) {
+    settings.bind('locked', widget, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN);
+    return widget;
+}
+
+/** Across the top of a page while the dock is locked. */
+export function lockedBanner(settings) {
+    const banner = new Adw.Banner({title: 'The dock is locked, so you can’t add or remove anything.', button_label: 'Unlock'});
+    settings.bind('locked', banner, 'revealed', Gio.SettingsBindFlags.GET);
+    banner.connect('button-clicked', () => settings.set_boolean('locked', false));
+    return banner;
+}
+
 /** A button without a frame. */
 export function iconButton(icon, tooltip, clicked) {
     const button = new Gtk.Button({icon_name: icon, tooltip_text: tooltip, valign: Gtk.Align.CENTER, css_classes: ['flat']});

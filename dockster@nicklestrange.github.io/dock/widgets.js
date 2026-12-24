@@ -12,6 +12,28 @@ import {Trash} from './trash.js';
 import {TrayWidget} from './tray.js';
 import {WorkspacesWidget} from './workspaces.js';
 
+/** What they are called: their labels say what they show. */
+export const WIDGET_NAMES = {
+    'show-start-menu': 'Start Menu',
+    'show-workspaces': 'Workspace Switcher',
+    'show-cpu': 'Processor Meter',
+    'show-memory': 'Memory Meter',
+    'show-disk': 'Disk Meter',
+    'show-gpu': 'Graphics Card Meter',
+    'show-network': 'Network Meter',
+    'show-notes': 'Sticky Notes',
+    'show-clipboard': 'Clipboard',
+    'show-passwords': 'Passwords',
+    'show-tray': 'System Tray',
+    'show-digital-clock': 'Digital Clock',
+    'show-analog-clock': 'Analogue Clock',
+    'show-calendar': 'Calendar',
+    'show-trash': 'Trash',
+};
+
+/** The settings of what they look like. */
+export const WIDGET_LOOKS = /^(trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)-/;
+
 /** [the setting that switches it on, what it is] */
 export const WIDGETS = [
     ['show-start-menu', StartMenu],

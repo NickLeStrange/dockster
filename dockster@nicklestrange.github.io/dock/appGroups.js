@@ -14,7 +14,7 @@ import {ALL_BUTTONS} from './buttons.js';
 import {IconFrame} from './indicators.js';
 import {DockItem} from './item.js';
 import {AppMenu} from './menu.js';
-import {addPlaces} from './places.js';
+import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
 import {combine} from './progress.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
@@ -120,8 +120,11 @@ class AppGroupIcon extends DockItem {
     makeMenu() {
         const menu = new DockPopup(this.dock, this.menuSource);
         menu.addAction('Rename…', () => this.toggleStack({naming: true}));
-        menu.addAction('Separate the Apps', () => this.dock.separateGroup(this.key));
+        if (!this.dock.settings.get_boolean('locked'))
+            menu.addAction('Separate the Apps', () => this.dock.separateGroup(this.key));
         addPlaces(menu, this.dock, this.placeKey);
+        if (this.dock.isDesktop)
+            addRemoval(menu, this);
         return menu;
     }
 
@@ -153,6 +156,7 @@ class AppGroupItem extends St.Button {
             accessible_name: app.get_name(),
         });
         this._delegate = this; // DND source
+        this.inFolder = true;
         this.dock = groupIcon.dock;
         this.app = app;
         const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});

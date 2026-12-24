@@ -12,18 +12,18 @@ import {setBrowserTabs} from '../shared/accessibility.js';
 import {restoreDefaults} from '../shared/defaults.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
-import {DISPLAY_CHOICES, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS} from './choices.js';
-import {comboRow, listRows, removeButton, resetButton, sliderRow, switchRow} from './rows.js';
+import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS} from './choices.js';
+import {comboRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked} from './rows.js';
 
 /** Show Apps: which end of the dock it is at, and its image (any image file, or GNOME's icon). */
 function showAppsGroup(settings, window) {
     const key = 'show-apps-image';
     const group = new Adw.PreferencesGroup({title: 'Show Apps button',
         description: 'The button on the dock that shows all your apps. Right-click it to lock, restart or shut down your PC.'});
-    group.add(switchRow(settings, 'show-apps', 'Show the button',
-        'Off: the button isn’t on the dock. Your apps are still a press of the Super (Windows) key away.'));
-    group.add(switchRow(settings, 'show-apps-first', 'On the left',
-        'Puts the button first on the dock instead of last. If the dock is on a side of the screen, that’s at the top.'));
+    group.add(unlessLocked(settings, switchRow(settings, 'show-apps', 'Show the button',
+        'Off: the button isn’t on the dock. Your apps are still a press of the Super (Windows) key away.')));
+    group.add(unlessLocked(settings, switchRow(settings, 'show-apps-first', 'On the left',
+        'Puts the button first on the dock instead of last. If the dock is on a side of the screen, that’s at the top.')));
 
     const row = new Adw.ActionRow({title: 'Image'});
     const preview = new Gtk.Image({pixel_size: 32});
@@ -133,7 +133,7 @@ function foldersGroup(settings, window) {
                 settings.set_strv('folders', [...pinned, folder.get_uri()]);
         });
     });
-    group.set_header_suffix(add);
+    group.set_header_suffix(unlessLocked(settings, add));
 
     const items = new Adw.SpinRow({
         title: 'Items shown before scrolling',
@@ -157,8 +157,8 @@ function foldersGroup(settings, window) {
             const [title, subtitle] = [file.get_basename(), file.get_path() ?? uri].map(text => GLib.markup_escape_text(text, -1));
             const row = new Adw.ActionRow({title, subtitle});
             row.add_prefix(new Gtk.Image({icon_name: 'folder-symbolic'}));
-            row.add_suffix(removeButton('Remove from Dock', () =>
-                settings.set_strv('folders', settings.get_strv('folders').filter(other => other !== uri))));
+            row.add_suffix(unlessLocked(settings, removeButton('Remove from Dock', () =>
+                settings.set_strv('folders', settings.get_strv('folders').filter(other => other !== uri)))));
             return row;
         });
     });
@@ -194,8 +194,8 @@ function appFoldersGroup(settings) {
                 else
                     row.text = name;
             });
-            row.add_suffix(removeButton('Remove the folder; its apps stay on the dock', () =>
-                write(read().filter(g => g[0] !== id))));
+            row.add_suffix(unlessLocked(settings, removeButton('Remove the folder; its apps stay on the dock', () =>
+                write(read().filter(g => g[0] !== id)))));
             return row;
         });
     });
@@ -267,6 +267,9 @@ function displaysGroup(settings) {
 function dockGroup(settings) {
     const group = new Adw.PreferencesGroup({title: 'Dock',
         description: 'The dock is the bar with your apps. Changes here show at once.'});
+    group.add(switchRow(settings, 'locked', 'Lock the dock',
+        'Keeps everything as it is: apps, folders and widgets can’t be moved, added or removed, on the dock or on the desktop. ' +
+        'They still open as usual. You can also right-click an empty part of the dock to lock or unlock it.'));
     group.add(comboRow(settings, 'position', 'Position', 'Which edge of the screen the dock is on.', POSITIONS));
     group.add(comboRow(settings, 'hide-mode', 'Auto-hide',
         'Whether the dock goes out of sight to leave more room for your windows.', HIDE_MODES));
@@ -285,6 +288,18 @@ function dockGroup(settings) {
         'When a window fills the screen, the dock becomes a bar along the whole edge. It goes back when the window does.'));
     group.add(switchRow(settings, 'show-running', 'Show running apps that aren’t pinned',
         'Pinned apps are the ones you keep on the dock. On: other apps appear there too while they’re open.'));
+    return group;
+}
+
+/** Dragging things off the dock, and what is on the desktop. */
+function desktopGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Desktop',
+        description: 'Drag an app, folder or widget off the dock to put it on your desktop, behind your windows. ' +
+            'To take it away again, right-click it there or drag it back.'});
+    group.add(unlessLocked(settings, comboRow(settings, 'drag-off', 'Dragging off the dock',
+        'What happens when you drag something away from the dock and let go.', DRAG_OFF)));
+    group.add(sliderRow(settings, 'desktop-icon-size', 'Size on the desktop',
+        'How big the icons and widgets on your desktop are.', {lower: 32, upper: 256, step: 8, marks: [64], format: px => `${Math.round(px)}`}));
     return group;
 }
 
@@ -344,7 +359,7 @@ function resetGroup(settings, window) {
 }
 
 function askReset(settings, window) {
-    const keep = new Adw.SwitchRow({title: 'Keep my folders and app folders', active: true});
+    const keep = new Adw.SwitchRow({title: 'Keep my folders, app folders and what’s on the desktop', active: true});
     const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
     list.append(keep);
     const dialog = new Adw.AlertDialog({
@@ -362,9 +377,9 @@ function askReset(settings, window) {
 }
 
 export function dockPage(settings, window) {
-    const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic'});
-    for (const group of [dockGroup(settings), displaysGroup(settings), behaviourGroup(settings), showAppsGroup(settings, window), appFoldersGroup(settings),
-        foldersGroup(settings, window), menuGroup(settings, window), resetGroup(settings, window)])
+    const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic', banner: lockedBanner(settings)});
+    for (const group of [dockGroup(settings), desktopGroup(settings), displaysGroup(settings), behaviourGroup(settings),
+        showAppsGroup(settings, window), appFoldersGroup(settings), foldersGroup(settings, window), menuGroup(settings, window), resetGroup(settings, window)])
         page.add(group);
     return page;
 }

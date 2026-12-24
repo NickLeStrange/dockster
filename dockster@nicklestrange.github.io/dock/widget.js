@@ -12,7 +12,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {widgetKey} from '../shared/layout.js';
 import {DockItem} from './item.js';
-import {addPlaces} from './places.js';
+import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
 import {scaleFactor} from './util.js';
 
@@ -115,14 +115,7 @@ class DockWidget extends DockItem {
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         addPlaces(menu, this.dock, this.placeKey);
         menu.addAction('Widget Settings…', () => this.dock.openSettings());
-        menu.addAction('Remove from Dock', () => this.settings.set_boolean(this.key, false));
+        addRemoval(menu, this);
         return menu;
-    }
-
-    /** Made each time: what it says goes with what the widget shows. */
-    openMenu() {
-        this._menu?.destroy();
-        this._menu = null;
-        return super.openMenu();
     }
 });

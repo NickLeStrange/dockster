@@ -145,9 +145,22 @@ Right-click your browser, and pick one of its open tabs. It works with Firefox, 
 
 ### Arrange it by dragging
 
-Drag apps, folders and widgets to where you want them. The others make room.
-
+Drag apps, folders and widgets to where you want them. The others make room. 
 ![Dragging icons along the dock while the others make room](docs/images/reorder.gif)
+
+### Remove things, or put them on your desktop
+
+Drag anything off the dock and let go. Remove it, or put it on your desktop: apps, folders, clocks, notes and more. Drag it
+back whenever you like. [More about the desktop](docs/guide.md#taking-things-off-the-dock)
+
+![Dragging an app off the dock to remove it, putting an app, a folder and a clock on the desktop, then dragging the app back](docs/images/desktop.gif)
+
+### Lock it when you're happy
+
+Right-click the dock and choose **Lock the Dock**. Nothing can be moved, added or removed by accident until you
+[unlock it](docs/guide.md#locking-the-dock).
+
+![Locking the dock, trying to move an app, then unlocking it and moving the app](docs/images/lock.gif)
 
 ### Add clocks, a calendar and more
 

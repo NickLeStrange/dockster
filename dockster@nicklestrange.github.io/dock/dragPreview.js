@@ -235,7 +235,7 @@ export class DragPreview {
             const place = dock.vertical ? {x: like.x1, y: gap} : {x: gap, y: like.y1};
             if (!this._frame) {
                 this._frame = new St.Bin({style_class: 'dockster-drop-frame', opacity: 0});
-                const picture = this._source.getDragActor();
+                const picture = this._source.makePicture?.(dock.iconSize) ?? this._source.getDragActor();
                 picture.opacity = 110;
                 this._frame.set_child(picture);
                 dock.backdrop.boxActor.add_child(this._frame);

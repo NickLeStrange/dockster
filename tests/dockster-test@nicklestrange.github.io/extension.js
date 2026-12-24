@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
-// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras,
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop,
 // displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
@@ -17,6 +17,7 @@ import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.j
 
 import {backupChecks} from './backup.js';
 import {clipboardChecks} from './clipboard.js';
+import {desktopChecks} from './desktop.js';
 import {displayChecks} from './displays.js';
 import {hidingChecks} from './hiding.js';
 import {noteChecks} from './notes.js';
@@ -1539,7 +1540,8 @@ export default class DocksterTest extends Extension {
         await drop();
         this._check('dropped there, that is where it is', order() === '120345' && settled(), `${order()}, settled ${settled()}`);
 
-        // Let go away from the dock: nothing changes.
+        // Let go away from the dock: nothing changes, if the settings say so (desktop.js has the rest).
+        s.set_string('drag-off', 'nothing');
         await pick(icon(b));
         await move(...point(icon(d)), 10);
         await move(800, 400);
@@ -1821,7 +1823,7 @@ export default class DocksterTest extends Extension {
         dock.dockMenu.close();
         const want = apps.slice(0, 4).map(a => a.get_name()); // five, one of them gone
         this._check('the dock menu has the apps added, five at most, without those gone',
-            JSON.stringify(listed.slice(2, -3)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
+            JSON.stringify(listed.slice(2, -4)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
         s.reset('menu-apps');
 
         // What GNOME would do is caught: nothing really locks or shuts down.
@@ -2278,6 +2280,8 @@ export default class DocksterTest extends Extension {
             await this._progressChecks(dock, win);
         } else if (PART === 'displays') {
             await displayChecks(this, Main.extensionManager.lookup(DOCK).stateObj._docks, win, {sleep, waitFor});
+        } else if (PART === 'desktop') {
+            await desktopChecks(this, dock, win, {sleep});
         } else if (PART === 'start') {
             await startChecks(this, dock, {sleep, waitFor});
         } else if (PART.startsWith('hiding')) {

@@ -93,6 +93,12 @@ export const POSITIONS = [
     ['left', 'Left', 'down the left side of the screen.'],
     ['right', 'Right', 'down the right side of the screen.'],
 ];
+export const DRAG_OFF = [
+    ['ask', 'Ask each time', 'a small menu lets you choose.'],
+    ['remove', 'Remove it', 'it’s gone from the dock. You can undo that for a moment.'],
+    ['desktop', 'Put it on the desktop', 'it moves to where you let go.'],
+    ['nothing', 'Nothing', 'it goes back to its place on the dock.'],
+];
 export const HIDE_MODES = [
     ['intellihide', 'Smart', 'the dock stays in view until a window covers it, such as one that fills the screen.'],
     ['dodge', 'Dodge', 'the dock gets out of the way as soon as a window comes near. You choose how near below.'],

@@ -237,6 +237,92 @@ export default class DocksterDemo extends Extension {
         await sleep(500);
     }
 
+    /** Picks something up from where it is and lets it go at this place. */
+    async _drag(actor, to, ms = 1100) {
+        await this._reach(actor);
+        await sleep(200);
+        await this._button('PRESSED');
+        await this._move([this._at[0], this._at[1] - 30], 250);
+        await this._move(to, ms);
+        await sleep(700);
+        await this._button('RELEASED');
+    }
+
+    async _desktop() {
+        const {dragOff, desktop} = this.dock.docks;
+        this.settings.set_boolean('icon-zoom', false);
+        this.settings.set_int('desktop-icon-size', 80);
+        this.settings.set_string('analog-clock-look', 'station');
+        this.settings.set_boolean('show-analog-clock', true);
+        const pictures = await this._pinFolder('Pictures'), key = pictures.placeKey;
+        await sleep(500);
+        this._start();
+        await sleep(400);
+        const choose = async label => {
+            const menu = await waitFor(() => dragOff.menu?.isOpen && dragOff.menu);
+            await sleep(800);
+            await this._click(await this._menuItem(menu, label));
+            await sleep(900);
+        };
+        await this._drag(this._icon(PIN.music), [540, 530]);
+        await choose('Remove from Dock');
+        await this._drag(this._icon(PIN.calendar), [340, 500]);
+        await choose('Put on the Desktop');
+        await this._drag(pictures, [340, 620]);
+        await choose('Put on the Desktop');
+        await this._drag(this.dock.widgetFor('show-analog-clock'), [700, 520]);
+        await choose('Put on the Desktop');
+        await this._click(desktop.itemFor(key).icon);
+        await sleep(1500);
+        await this._press(Clutter.KEY_Escape);
+        await sleep(400);
+        await this._drag(desktop.itemFor(PIN.calendar).icon, centre(this._icon(PIN.clocks)).map((v, i) => i ? v : v - 28));
+        await sleep(1100);
+        await this._move([640, 560], 500);
+        await sleep(600);
+    }
+
+    async _lock() {
+        // GNOME's System Monitor may not be on this PC.
+        GLib.file_set_contents(`${HOME}/.local/share/applications/monitor.desktop`,
+            '[Desktop Entry]\nType=Application\nName=System Monitor\nExec=true\nIcon=utilities-system-monitor\n');
+        await waitFor(() => Shell.AppSystem.get_default().lookup_app('monitor.desktop'));
+        this.settings.set_string('resource-manager', 'monitor.desktop');
+        this.settings.set_boolean('icon-zoom', false);
+        await sleep(400);
+        this._start({...VIEW, height: 400});
+        await sleep(400);
+        const choose = async label => {
+            const [x, y] = this.dock.get_transformed_position();
+            await this._move([x + 3, y + this.dock.height / 2], 800);
+            await sleep(200);
+            await this._button('PRESSED', Clutter.BUTTON_SECONDARY);
+            await this._button('RELEASED', Clutter.BUTTON_SECONDARY);
+            await waitFor(() => this.dock.dockMenu.isOpen);
+            await sleep(700);
+            await this._click(await this._menuItem(this.dock.dockMenu, label));
+            await sleep(700);
+        };
+        const caption = new St.Label({style_class: 'dockster-label', style: 'font-size: 20px; padding: 8px 20px;', opacity: 0});
+        Main.uiGroup.add_child(caption);
+        const say = text => {
+            caption.text = text;
+            caption.set_position(Math.round(640 - caption.get_preferred_width(-1)[1] / 2), 424);
+            caption.opacity = 255;
+        };
+        const beside = () => centre(this._icon(PIN.pictures)).map((v, i) => i ? v - 8 : v + 30);
+        await choose('Lock the Dock');
+        say('Locked: nothing can be moved');
+        await this._drag(this._icon(PIN.calculator), beside()); // it stays
+        await sleep(700);
+        await choose('Unlock the Dock');
+        say('Unlocked: you can move things again');
+        await this._drag(this._icon(PIN.calculator), beside());
+        await sleep(1000);
+        await this._move([640, 560], 500);
+        await sleep(500);
+    }
+
     async _group() {
         this._start({...VIEW, height: 380});
         await this._reach(this._icon(PIN.clocks));

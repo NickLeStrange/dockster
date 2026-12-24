@@ -10,11 +10,12 @@ import Gtk from 'gi://Gtk';
 import {fullDate, numericDate, pageText, regions, timeText} from '../shared/dates.js';
 import {CATEGORIES} from '../shared/categories.js';
 import {DIGITAL, drawAnalog, drawCalendar, drawMeter} from '../shared/faces.js';
+import {widgetInUse} from '../shared/layout.js';
 import {roundedBox} from '../shared/shapes.js';
 import {appRow, isOfKind} from './apps.js';
 import {ANALOG_LOOKS, CALENDAR_SHOWS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS, WORKSPACE_LOOKS} from './choices.js';
 import {ASK_AGAIN, CLEAR_TIMES, KEEP_COUNTS, KEEP_TIMES} from './choices.js';
-import {comboRow, sliderRow, switchRow} from './rows.js';
+import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked} from './rows.js';
 
 /** A picture of a look, on a bit of dock. draw(cr, width, height) */
 function preview(settings, keys, draw, aspect = () => 1) {
@@ -39,14 +40,15 @@ function preview(settings, keys, draw, aspect = () => 1) {
 
 const LIGHT = [255, 255, 255];
 
-/** A widget's settings: its switch, then the rest, which only count while it is on. */
+/** A widget's settings: its switch, then the rest, which only count while it is on the dock or the desktop. */
 function widgetGroup(settings, {title, description, key, on, help}, rows = []) {
     const group = new Adw.PreferencesGroup({title, description});
-    group.add(switchRow(settings, key, on, help));
-    for (const row of rows) {
-        settings.bind(key, row, 'sensitive', Gio.SettingsBindFlags.GET);
-        group.add(row);
-    }
+    group.add(unlessLocked(settings, switchRow(settings, key, on, help)));
+    const sync = () => rows.forEach(row => (row.sensitive = widgetInUse(settings, key)));
+    sync();
+    settings.connect(`changed::${key}`, sync);
+    settings.connect('changed::desktop-items', sync);
+    rows.forEach(row => group.add(row));
     return group;
 }
 
@@ -125,7 +127,7 @@ function clipboardGroup(settings) {
 }
 
 export function widgetsPage(settings, window) {
-    const page = new Adw.PreferencesPage({title: 'Widgets', icon_name: 'view-grid-symbolic'});
+    const page = new Adw.PreferencesPage({title: 'Widgets', icon_name: 'view-grid-symbolic', banner: lockedBanner(settings)});
     const text = key => settings.get_string(key);
 
     page.add(widgetGroup(settings, {
@@ -238,7 +240,7 @@ export function widgetsPage(settings, window) {
         ['show-gpu', 'Graphics card (GPU)', 'How hard the part that draws the screen is working. Not every graphics card reports this.'],
         ['show-network', 'Network', 'How much is coming in and going out over your internet or network connection.'],
     ])
-        meters.add(switchRow(settings, key, title, help));
+        meters.add(unlessLocked(settings, switchRow(settings, key, title, help)));
     meters.add(withPreview(comboRow(settings, 'meter-look', 'Meter look', 'What the meters look like.', METER_LOOKS),
         preview(settings, ['meter-look'], (cr, w, h) => drawMeter(cr, w, h, text('meter-look'), {
             name: 'CPU', text: '42%', fraction: 0.42, colour: [53, 132, 228],

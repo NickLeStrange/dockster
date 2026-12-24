@@ -34,5 +34,7 @@ test('from one folder into an app', show(P.combine(P.combine(start, 'd', 'group:
 test('out of a folder of two: no folder any more', show(P.placeApp(start, 'c', 'a')), 'c a b d');
 test('separating', show(P.separate(start, 'group:1')), 'a b c d');
 test('renaming', P.rename(start, 'group:1', 'Play')[1].group.name, 'Play');
+test('taking an app off, and a folder with its apps', [show(P.remove(start, 'b')), show(P.remove(start, 'group:1'))], ['a c d', 'a d']);
+test('a folder put back, its apps nowhere else', show(P.addGroup(P.toEntries(['a', 'b', 'd'], []), work)), 'a d [b c]');
 test('names for new folders', [P.nameFor('GTK;Game;', 'Game;Logic;'), P.nameFor('Office;', 'Game;'), P.nameFor(null, 'Game;')], ['Games', 'Folder', 'Folder']);
 System.exit(failed ? 1 : 0);

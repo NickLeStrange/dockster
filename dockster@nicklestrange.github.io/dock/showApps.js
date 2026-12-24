@@ -12,7 +12,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {SHOW_APPS} from '../shared/layout.js';
 import {DockItem} from './item.js';
-import {addPlaces} from './places.js';
+import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
 import {followPower, powerActions} from './power.js';
 import {scaleFactor} from './util.js';
@@ -65,6 +65,7 @@ class ShowAppsButton extends DockItem {
 class PowerMenu extends DockPopup {
     constructor(button) {
         super(button.dock, button);
+        this._button = button;
         this._syncs = powerActions().map(({label, allowed, run}, i) => {
             if (i === 2)
                 this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -87,7 +88,7 @@ class PowerMenu extends DockPopup {
         sync();
         this._section.removeAll();
         addPlaces(this._section, this.dock, SHOW_APPS);
-        this._section.addAction('Remove from Dock', () => this.dock.settings.set_boolean('show-apps', false));
+        addRemoval(this._section, this._button);
         super.open(animate);
     }
 }

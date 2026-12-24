@@ -24,6 +24,7 @@ import {AppGroupIcon} from './appGroups.js';
 import {DockAppIcon} from './appIcon.js';
 import {AutoHide} from './autohide.js';
 import {DockBackdrop} from './backdrop.js';
+import {readPinned, writePinned} from './contents.js';
 import {DockMenu} from './dockMenu.js';
 import {FileDrops} from './fileDrops.js';
 import {DockFolderIcon} from './folders.js';
@@ -37,7 +38,7 @@ import {DockSeparator} from './separator.js';
 import {ShowAppsButton} from './showApps.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
-import {WIDGETS} from './widgets.js';
+import {WIDGET_LOOKS, WIDGETS} from './widgets.js';
 import {IconZoom} from './zoom.js';
 
 const [LIGHT, DARK] = [[255, 255, 255], [40, 40, 40]]; // marks without a colour, on a dark dock and a light one
@@ -136,6 +137,11 @@ class Dockster extends St.BoxLayout {
     /** St.Side the dock is on, for menus and previews (they open away from the edge). */
     get side() {
         return {bottom: St.Side.BOTTOM, left: St.Side.LEFT, right: St.Side.RIGHT}[this.position];
+    }
+
+    /** The same, for what is at this actor (on the desktop it depends on where that is). */
+    sideFor(_actor) {
+        return this.side;
     }
 
     get monitor() {
@@ -305,14 +311,11 @@ class Dockster extends St.BoxLayout {
 
     /** What is pinned, as pinned.js has it: also apps that aren't installed at the moment. */
     get pinned() {
-        const groups = this.settings.get_value('app-groups').deepUnpack().map(([id, name, apps]) => ({id, name, apps}));
-        return Pinned.toEntries(global.settings.get_strv('favorite-apps'), groups);
+        return readPinned(this.settings);
     }
 
     set pinned(entries) {
-        const {favourites, groups} = Pinned.fromEntries(entries);
-        this.settings.set_value('app-groups', new GLib.Variant('a(ssas)', groups.map(g => [g.id, g.name, g.apps])));
-        global.settings.set_strv('favorite-apps', favourites);
+        writePinned(this.settings, entries);
     }
 
     renameGroup(key, name) {
@@ -337,10 +340,6 @@ class Dockster extends St.BoxLayout {
         const pinned = this.settings.get_strv('folders');
         if (!pinned.includes(uri))
             this.settings.set_strv('folders', [...pinned, uri]);
-    }
-
-    unpinFolder(uri) {
-        this.settings.set_strv('folders', this.settings.get_strv('folders').filter(u => u !== uri));
     }
 
     // ---- Colours ----
@@ -508,7 +507,7 @@ class Dockster extends St.BoxLayout {
         default:
             if (WIDGETS.some(([shown]) => shown === key))
                 this.redisplay();
-            else if (/^(trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)-/.test(key))
+            else if (WIDGET_LOOKS.test(key))
                 this._refreshWidgets();
             else if (key.startsWith('indicator-'))
                 this._syncMarks();

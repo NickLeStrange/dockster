@@ -18,7 +18,7 @@ import {folderKey} from '../shared/layout.js';
 import {childrenOf} from './files.js';
 import {DockItem} from './item.js';
 import {launcher} from './launcher.js';
-import {addPlaces} from './places.js';
+import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
 
@@ -124,7 +124,7 @@ class DockFolderIcon extends DockItem {
         menu.addAction('Open in Files', () => launcher.open(this.file));
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         addPlaces(menu, this.dock, this.placeKey);
-        menu.addAction('Remove from Dock', () => this.dock.unpinFolder(this.uri));
+        addRemoval(menu, this);
         return menu;
     }
 

@@ -25,7 +25,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {setBrowserTabs} from '../shared/accessibility.js';
 import {openNewWindow} from './apps.js';
 import {isBrowser} from './browserTabs.js';
-import {addPlaces, workspaceCount} from './places.js';
+import {addPlaces, addRemoval, workspaceCount} from './places.js';
 import {DockPopup} from './popup.js';
 import * as Uninstall from './uninstall.js';
 import {centre, sendTo} from './windows.js';
@@ -272,9 +272,13 @@ function launchProvider(ctx) {
 }
 
 function pinProvider(ctx) {
-    const {app} = ctx;
-    if (app.is_window_backed())
+    const {app, icon, dock} = ctx;
+    if (app.is_window_backed() || dock.settings.get_boolean('locked'))
         return;
+    if (dock.isDesktop && icon.placeKey) {
+        addRemoval(ctx.menu, icon);
+        return;
+    }
     const favorites = AppFavorites.getAppFavorites();
     const id = app.get_id();
     if (ctx.dock.groupWith(id))

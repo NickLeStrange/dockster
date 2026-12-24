@@ -24,6 +24,7 @@ TITLES = {
     "indicator-gradient-colours": "Marks' gradient", "browser-tabs": "Browser tabs in the menu",
     "indicator-style": "Style",
     "indicator-side": "Side of the icon", "indicator-colour": "Colour", "indicator-custom-colour": "Your colour",
+    "locked": "Lock the dock", "drag-off": "Dragging off the dock", "desktop-icon-size": "Size on the desktop",
     "show-progress": "Progress of tasks", "drop-action": "Dropping files on a folder",
     "displays": "Show the dock on", "isolate-displays": "Only windows of the same display", "isolate-workspaces": "Only windows of the same workspace",
     "dodge-distance": "Dodge distance", "hide-animation": "Hide animation", "hide-time": "Time to hide", "show-time": "Time to come back",
@@ -51,7 +52,7 @@ SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole",
 SHOWN_FOR = {"displays": "Main display", "dodge-distance": "10", "hide-animation": "Slide", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
+INTERNAL = {"desktop-items", "desktop-groups", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))

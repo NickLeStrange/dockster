@@ -72,16 +72,58 @@ You won't see **Uninstall…** for every app. It's there for Flatpak apps and, o
 Remove other apps where you got them, such as your software centre.
 
 ### The dock's own menu
-Right-click an empty part of the dock for its settings, Extension Manager, **Add Folder to Dock**, and an app that shows how
+Right-click an empty part of the dock for its settings, Extension Manager, **Add Folder to Dock**,
+[**Lock the Dock**](#locking-the-dock), and an app that shows how
 busy your computer is. You can [add up to five apps of your own](settings.md#dock-menu).
 
 ## Arranging your dock
 Drag anything to where you want it: apps, folders, widgets, and Show Apps too. The others move aside to show where it will
-land. Changed your mind? Let go away from the dock, and nothing changes.
+land. Changed your mind? Press **Escape** before you let go, and nothing changes.
 
 ![Dragging icons along the dock while the others make room](images/reorder.gif)
 
 Open apps that you haven't pinned stay together in one group.
+
+### Taking things off the dock
+Drag an app, folder or widget well away from the dock and let go. A small menu asks what you want:
+
+- **Remove from Dock:** it's gone from the dock. Nothing is deleted or uninstalled. A message with an **Undo** button appears
+  for a moment, in case you didn't mean it.
+- **Put on the Desktop:** it moves to your desktop, right where you let go.
+- **Cancel:** it stays on the dock.
+
+![Dragging an app off the dock to remove it, putting an app, a folder and a clock on the desktop, then dragging the app back](images/desktop.gif)
+
+Always want the same thing? Choose it once under [Desktop](settings.md#desktop) in the settings, and you won't be asked again.
+
+An app that you haven't pinned is on the dock because it's open. It can go on the desktop, but it only leaves the dock when you
+close it.
+
+### Things on your desktop
+Apps, folders, app folders and widgets work on the desktop just as they do on the dock: click them to open them. They stay behind
+your windows.
+
+![A folder on the desktop, opened, beside a calendar app and a clock](images/dock-desktop.png)
+
+- **Move one:** drag it.
+- **Put it back on the dock:** drag it onto the dock. Or right-click it and choose **Put Back on the Dock**.
+- **Take it away:** right-click it and choose **Remove from Desktop**.
+- **Make them all bigger or smaller:** use [Size on the desktop](settings.md#desktop) in the settings.
+
+You can't drop files on a folder or the trash on the desktop. That only works on the dock.
+
+### Locking the dock
+Happy with how it looks? Lock it, and nothing gets moved by accident.
+
+- **Lock it:** right-click an empty part of the dock and choose **Lock the Dock**.
+- **Unlock it:** do the same and choose **Unlock the Dock**.
+
+![Locking the dock, trying to move an app, then unlocking it and moving the app](images/lock.gif)
+
+There's a switch for it at the top of the [settings](settings.md#dock) too. While the dock is locked, you can't move, add or remove
+anything, on the dock or on the desktop. Everything still opens as usual, and you can still drop files on folders.
+
+One thing gets around the lock: GNOME's own menu in Show Apps can still pin and unpin apps.
 
 ## App folders
 An app folder keeps several apps under one icon, such as all your games.

@@ -52,6 +52,17 @@ function withoutApp(entries, app) {
     });
 }
 
+/** Without an app or an app folder, all of its apps with it. */
+export function remove(entries, key) {
+    return withoutApp(entries.filter(e => e.key !== key), key);
+}
+
+/** An app folder at the end; its apps are nowhere else. */
+export function addGroup(entries, group) {
+    const rest = group.apps.reduce((all, app) => withoutApp(all, app), entries);
+    return [...rest.filter(e => e.key !== groupKey(group.id)), {key: groupKey(group.id), group}];
+}
+
 /** With the entry put before the one with the key `before` (null: at the end). */
 function insert(entries, entry, before) {
     const at = entries.findIndex(e => e.key === before);

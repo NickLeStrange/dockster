@@ -11,6 +11,7 @@ import GLib from 'gi://GLib';
 import {canEncrypt, decode, encode} from '../shared/openssl.js';
 import {dataFile, readFile, removeFile, writeFile} from '../shared/storage.js';
 import {Vault} from '../shared/vault.js';
+import {widgetInUse} from '../shared/layout.js';
 import {CopyTargets} from './copyTargets.js';
 import {CopyWatcher, fingerprint} from './copyWatcher.js';
 import {childrenOf} from './files.js';
@@ -31,7 +32,8 @@ export class ClipboardHistory {
         this._hush = new Set(); // fingerprints of what isn't to be kept
         this.isSystemPassword = isSystemPassword; // the tests have their own
         settings.connectObject(
-            'changed::show-clipboard', () => this._sync(),
+            'changed::show-clipboard', () => this._syncUse(),
+            'changed::desktop-items', () => this._syncUse(),
             'changed::clipboard-secure', () => this._sync(),
             'changed::clipboard-keep-hours', () => this._prune(),
             'changed::clipboard-max-items', () => this._prune(), this);
@@ -197,8 +199,14 @@ export class ClipboardHistory {
     }
 
     /** On or off, secure or public. */
+    /** From the dock to the desktop or back, it goes on as it was. */
+    _syncUse() {
+        if (widgetInUse(this._settings, 'show-clipboard') !== this._inUse)
+            this._sync();
+    }
+
     _sync() {
-        const on = this._settings.get_boolean('show-clipboard');
+        const on = this._inUse = widgetInUse(this._settings, 'show-clipboard');
         if (on && !this._watcher) {
             this._targets = new CopyTargets();
             this._watcher = new CopyWatcher(what => this._copied(what));

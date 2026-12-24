@@ -18,6 +18,7 @@ Where the dock is, how big it is, and when it hides.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
+| Lock the dock | **Off**, on | On: nothing on the dock or the desktop can be moved, added or removed. [More about locking](guide.md#locking-the-dock) |
 | Position | **Bottom**, Left, Right | Which side of the screen the dock is on |
 | Auto-hide | **Smart**, Dodge, Always, Never | When it gets out of the way. [What each one does](guide.md#hiding-the-dock) |
 | Dodge distance | **10** pixels (0–300) | For *Dodge*: how near a window may come before the dock hides. A pixel is one of the tiny dots your screen is made of. 0: only when they touch |
@@ -30,6 +31,16 @@ Where the dock is, how big it is, and when it hides.
 | Show running apps that aren't pinned | **On**, off | Off: only pinned apps are shown, running or not |
 
 ![The dock right against the edge, with *Float above the edge* off](images/dock-against-edge.png)
+
+### Desktop
+What happens when you [drag something off the dock](guide.md#taking-things-off-the-dock), and how big things on your desktop are.
+
+![The Desktop section](images/settings-desktop.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Dragging off the dock | **Ask each time**, Remove it, Put it on the desktop, Nothing | What happens when you drag something away from the dock and let go |
+| Size on the desktop | **64** (32–256) | How big the icons and widgets on your desktop are, in pixels |
 
 ### Displays and workspaces
 For more than one screen, or more than one [workspace](guide.md#words-explained).

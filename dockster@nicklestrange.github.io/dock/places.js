@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// "Show On" in the menus of what is on the dock: which displays and workspaces it shows on (shared/layout.js).
+// Where things are, in the menus of what is on the dock or the desktop: "Show On", for the displays and workspaces it
+// shows on (shared/layout.js), and taking it off. None of it while the dock is locked.
 
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -8,6 +9,7 @@ import Meta from 'gi://Meta';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {togglePlace} from '../shared/layout.js';
+import {takeOff} from './contents.js';
 
 const TYPE = 'a(sasai)';
 const [DISPLAYS, WORKSPACES] = [0, 1];
@@ -22,7 +24,7 @@ function dockDisplays(docks) {
 /** Adds the list to a menu, for what has this key. Nothing to choose from, no list. */
 export function addPlaces(menu, dock, key) {
     const displays = dockDisplays(dock.docks), count = workspaceCount();
-    if (!displays.length && count < 2)
+    if (dock.isDesktop || dock.settings.get_boolean('locked') || !displays.length && count < 2)
         return;
     const list = new PopupMenu.PopupSubMenuMenuItem('Show On');
     const {settings} = dock;
@@ -52,4 +54,17 @@ export function addPlaces(menu, dock, key) {
     }
     syncs.forEach(sync => sync());
     menu.addMenuItem(list);
+}
+
+/** Adds how to take an item off the dock; or off the desktop, also back to the dock. */
+export function addRemoval(menu, {dock, placeKey}) {
+    if (dock.settings.get_boolean('locked'))
+        return;
+    if (!dock.isDesktop) {
+        menu.addAction('Remove from Dock', () => takeOff(dock.settings, placeKey));
+        return;
+    }
+    const {desktop} = dock.docks;
+    menu.addAction('Put Back on the Dock', () => desktop.putBack(placeKey));
+    menu.addAction('Remove from Desktop', () => desktop.remove(placeKey));
 }

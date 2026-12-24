@@ -53,7 +53,7 @@ class DockItem extends St.Button {
     /** A left click. */
     activate() {}
 
-    /** A new menu (popup.js) for a right click; made the first time it is needed. */
+    /** A new menu (popup.js) for a right click. */
     makeMenu() {
         return null;
     }
@@ -84,8 +84,10 @@ class DockItem extends St.Button {
         return this.child;
     }
 
+    /** Made each time: what it says depends on what the item shows, and on whether the dock is locked. */
     openMenu() {
-        this._menu ??= this.makeMenu();
+        this._menu?.destroy();
+        this._menu = this.makeMenu();
         this._menu.open();
         return this._menu;
     }

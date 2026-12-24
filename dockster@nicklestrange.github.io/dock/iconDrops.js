@@ -9,10 +9,10 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {putOn} from './contents.js';
+import {makeDraggable} from './dragging.js';
 import {DragPreview} from './dragPreview.js';
 import * as Pinned from './pinned.js';
-
-const HOLD_MS = 200; // before a press becomes a drag on a touch screen
 
 export class IconDrops {
     constructor(dock) {
@@ -33,22 +33,17 @@ export class IconDrops {
             'item-drag-cancelled', () => this.ended(), this);
     }
 
-    /** Lets an icon (on the dock, or in an app folder) be dragged. It is its own DND delegate, with its app or group. */
+    /** Lets an icon (on the dock, or in an app folder) be dragged. */
     makeDraggable(icon, begun = () => {}) {
-        const draggable = DND.makeDraggable(icon, {timeoutThreshold: HOLD_MS});
-        draggable.connect('drag-begin', () => {
+        makeDraggable(icon, () => {
             this._dock.previews.close();
             this.dragging = true;
             begun();
         });
-        // The docks of other displays have followed it too.
-        const ended = () => this._dock.docks.all.forEach(dock => dock.iconDrops.ended());
-        draggable.connect('drag-end', ended);
-        draggable.connect('drag-cancelled', ended);
     }
 
     _takes(source) {
-        return Boolean(source?.app || source?.placeKey);
+        return !this._dock.settings.get_boolean('locked') && Boolean(source?.app || source?.placeKey);
     }
 
     /** Not an app that GNOME knows only by its window: that can't be pinned, so it can only go onto something. */
@@ -72,6 +67,8 @@ export class IconDrops {
 
     /** What dropping it between two icons does, where that isn't plain to see. */
     describePlacing(source) {
+        if (source.dock?.isDesktop)
+            return 'Put it on the dock';
         if (this._wouldPin(source))
             return 'Pin to the dock';
         const folder = source.app && this._dock.groupWith(source.app.get_id());
@@ -114,11 +111,16 @@ export class IconDrops {
             return false;
         this._dragOver(source, x, y); // it may have moved since
         const {target} = this.preview, {app} = source, key = source.placeKey ?? app.get_id();
+        const {settings, docks: {desktop}} = this._dock, fromDesktop = Boolean(source.dock?.isDesktop);
         // Later: changing what is pinned rebuilds the dock, which must not happen mid-drop.
         if (this._dropId)
             GLib.Source.remove(this._dropId);
         this._dropId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._dropId = 0;
+            if (fromDesktop && target && !target.taker) {
+                putOn(settings, key, desktop.groupFor(key));
+                desktop.remove(key);
+            }
             const made = target && !target.taker ? this._put(key, app, target) : null;
             target?.taker?.dropApp(app);
             this.preview.end({animate: false});

@@ -22,7 +22,7 @@ export class DockMenu extends DockPopup {
         super(dock, Main.layoutManager.dummyCursor, {alignment: 0});
     }
 
-    /** Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, then Show Apps. */
+    /** Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, locking the dock, then Show Apps. */
     rebuild() {
         this.removeAll();
         const apps = Shell.AppSystem.get_default();
@@ -36,7 +36,10 @@ export class DockMenu extends DockPopup {
             this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         own.forEach(app => this._addApp(app));
         this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this._addFolders();
+        const {settings} = this.dock, locked = settings.get_boolean('locked');
+        if (!locked)
+            this._addFolders();
+        this.addAction(locked ? 'Unlock the Dock' : 'Lock the Dock', () => settings.set_boolean('locked', !locked));
         this.addAction('Show Apps', () => Main.overview.showApps());
         this.addAction('Dockster Settings…', () => this.dock.openSettings());
     }

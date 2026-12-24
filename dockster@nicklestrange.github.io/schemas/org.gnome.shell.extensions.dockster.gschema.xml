@@ -113,6 +113,33 @@
       <summary>Show what apps are busy with under their icons and on their previews</summary>
       <description>For apps that tell the desktop (progress.js), and for files dropped on a folder on the dock.</description>
     </key>
+    <key name="locked" type="b">
+      <default>false</default>
+      <summary>Nothing on the dock or the desktop can be moved, added or removed</summary>
+    </key>
+    <key name="drag-off" type="s">
+      <choices>
+        <choice value="ask"/>
+        <choice value="remove"/>
+        <choice value="desktop"/>
+        <choice value="nothing"/>
+      </choices>
+      <default>'ask'</default>
+      <summary>What dragging something off the dock does</summary>
+    </key>
+    <key name="desktop-icon-size" type="i">
+      <range min="32" max="256"/>
+      <default>64</default>
+      <summary>How large what is on the desktop is</summary>
+    </key>
+    <key name="desktop-items" type="a(ssii)">
+      <default>[]</default>
+      <summary>What is on the desktop: its key, its display, and where its middle is from the display's corner</summary>
+    </key>
+    <key name="desktop-groups" type="a(ssas)">
+      <default>[]</default>
+      <summary>The app folders on the desktop: id, name and apps</summary>
+    </key>
     <key name="drop-action" type="s">
       <choices><choice value="ask"/><choice value="move"/><choice value="copy"/></choices>
       <default>'ask'</default>

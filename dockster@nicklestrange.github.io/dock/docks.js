@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The docks: one on each display the settings choose. What there is only one of, however many docks: following what apps
-// are busy with, browsers' tabs, the effects of minimising, and standing in for GNOME's dash. Each dock has its own
+// are busy with, browsers' tabs, what is on the desktop, the effects of minimising, and standing in for GNOME's dash. Each dock has its own
 // menus, previews and hiding, so what is opened on a display stays there.
 
 import GLib from 'gi://GLib';
@@ -14,7 +14,9 @@ import {Backups} from './backups.js';
 import {BrowserTabs} from './browserTabs.js';
 import {ClipboardHistory} from './clipboardHistory.js';
 import {chosenDisplays, displays} from './displays.js';
+import {Desktop} from './desktop.js';
 import {Dock} from './dock.js';
+import {DragOff} from './dragOff.js';
 import {MinimizeEffects} from './minimize.js';
 import {OverviewDash} from './overviewDash.js';
 import {PasswordStore} from './passwordStore.js';
@@ -27,13 +29,18 @@ export class Docks {
         this._extension = extension;
         this._docks = new Map(); // display's index -> Dock
         this._windows = new Set(); // whose workspace is followed
-        this.progress = new ProgressWatcher(() => this.all.forEach(dock => dock.syncProgress()));
+        this.progress = new ProgressWatcher(() => {
+            this.all.forEach(dock => dock.syncProgress());
+            this.desktop.sync();
+        });
         this.browserTabs = new BrowserTabs();
         this.backups = new Backups(this);
         this.notes = new Store(dataFile('notes.json'), {touched: () => this.backups.changed()});
         this._loadNotes();
         this.clipboard = new ClipboardHistory(this.settings);
         this.passwords = new PasswordStore(this.settings, this.clipboard, () => this.backups.changed());
+        this.dragOff = new DragOff(this);
+        this.desktop = new Desktop(this);
         this.overviewDash = new OverviewDash(this);
         this.minimizeEffect = new MinimizeEffects(this);
 
@@ -104,6 +111,7 @@ export class Docks {
             else
                 this._add(index);
         }
+        this.desktop.syncDisplays();
         this.overviewDash.sync();
     }
 
@@ -130,8 +138,10 @@ export class Docks {
         if (this._windows.has(window))
             return;
         this._windows.add(window);
+        this.desktop.queuePlace();
         window.connectObject(
             'workspace-changed', () => this._queueMoved(),
+            'notify::window-type', () => this.desktop.queuePlace(),
             'unmanaged', () => {
                 window.disconnectObject(this);
                 this._windows.delete(window);
@@ -156,6 +166,8 @@ export class Docks {
 
     /** Everything that is going on or listened to. */
     _stop() {
+        this.dragOff.destroy();
+        this.desktop.destroy();
         this.minimizeEffect.destroy(); // finishes any window still on its way in
         for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager, ...this._windows])
             source.disconnectObject(this);
