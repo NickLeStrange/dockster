@@ -5,5 +5,5 @@
   "shell-version": ["50", "51"],
   "url": "https://github.com/NickLeStrange/dockster",
   "settings-schema": "org.gnome.shell.extensions.dockster",
-  "version-name": "1.0.0"
+  "version-name": "1.1.0"
 }
