@@ -58,7 +58,7 @@ password is checked by GNOME's login service, as on the lock screen (`dock/syste
 
 ## Adding a minimise effect
 An effect is a function in `dock/effects.js` from progress (0 to 1) to the pieces of the window to draw. Add it to `EFFECTS`,
-to the choices in the schema, to `MINIMIZE_EFFECTS` in `prefs/choices.js`, and to [the guide](guide.md#minimise-effects).
+to the choices in the schema, to `MINIMIZE_EFFECTS` in `prefs/choices.js`, and to [the guide](guide.md#window-animations).
 `just test` then checks its shape on every side of the screen and takes pictures of it.
 
 ## Adding to an app's menu from another extension

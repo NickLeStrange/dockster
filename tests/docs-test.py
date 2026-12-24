@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""The guide has every setting, by its name in the settings window, with its real default; links and pictures exist."""
+"""The list of settings (docs/settings.md) has every one, by its name in the settings window, with its real default; links and pictures exist."""
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -56,7 +56,7 @@ bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))
 schema = (EXTENSION / "schemas/org.gnome.shell.extensions.dockster.gschema.xml").read_text()
-guide = plain((ROOT / "docs/guide.md").read_text())
+guide = plain("\n".join((ROOT / f"docs/{name}.md").read_text() for name in ("settings", "guide")))
 rows = {c[1].strip(): c[2].strip() for c in (line.split("|") for line in guide.splitlines()) if len(c) > 4}
 keys = {k.get("name"): k for k in ET.fromstring(schema.encode()).iter("key") if k.get("name") not in INTERNAL}
 if set(keys) != set(TITLES):
