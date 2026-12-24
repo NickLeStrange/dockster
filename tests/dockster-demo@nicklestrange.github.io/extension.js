@@ -455,6 +455,127 @@ export default class DocksterDemo extends Extension {
         }
     }
 
+    /** As an app sends one. */
+    _notify(id, title) {
+        this._sent = (this._sent ?? 0) + 1;
+        Gio.DBus.session.call('org.gtk.Notifications', '/org/gtk/Notifications', 'org.gtk.Notifications', 'AddNotification',
+            new GLib.Variant('(ssa{sv})', [id.replace('.desktop', ''), `${this._sent}`, {title: new GLib.Variant('s', title)}]), null, 0, -1, null, null);
+    }
+
+    /** As an app plays one; it stops with the scene. */
+    async _sound(id, title) {
+        GLib.spawn_async(null, ['pw-play', '-P', `{application.id="${id.replace('.desktop', '')}" media.name="${title}"}`, `${HOME}/sound.wav`],
+            null, GLib.SpawnFlags.SEARCH_PATH, null);
+        const app = Shell.AppSystem.get_default().lookup_app(id), {sounds} = this.dock.docks;
+        return waitFor(() => sounds.playedBy(app).find(sound => sound.title === title));
+    }
+
+    _speaker(id) {
+        return this._icon(id)._frame.badges.get_children().at(-1);
+    }
+
+    async _badges() {
+        this.settings.set_int('icon-size', 64);
+        this.settings.set_int('badge-size', 40);
+        await sleep(500);
+        this._start({...VIEW, height: 170});
+        await sleep(700);
+        for (const [id, title] of [[PIN.calendar, 'Lunch'], [PIN.clocks, 'Tea'], [PIN.calendar, 'Dentist'], [PIN.editor, 'Saved'],
+            [PIN.calendar, 'Call Grandma'], [PIN.clocks, 'Bread']]) {
+            this._notify(id, title);
+            await sleep(500);
+        }
+        await sleep(700);
+        for (const place of ['top-left', 'bottom-left', 'bottom-right', 'centre', 'top-right']) {
+            this.settings.set_string('badge-place', place);
+            await sleep(650);
+        }
+        for (const [shape, colour] of [['rounded', '#e01b24'], ['square', '#1c71d8'], ['diamond', '#9141ac'], ['triangle', '#e66100'],
+            ['hexagon', '#26a269'], ['star', '#f6d32d'], ['circle', '#e01b24']]) {
+            this.settings.set_string('badge-colour', colour);
+            this.settings.set_string('badge-shape', shape);
+            await sleep(800);
+        }
+        this.settings.set_string('badge-content', 'blank');
+        await sleep(1200);
+    }
+
+    async _mute() {
+        this.settings.set_int('icon-size', 64);
+        this.settings.set_int('badge-size', 40);
+        this.settings.set_boolean('show-labels', false);
+        this.settings.set_boolean('show-volume', false);
+        await sleep(500);
+        this._start({...VIEW, height: 190});
+        await sleep(600);
+        await this._sound(PIN.music, 'Morning song');
+        await sleep(1300);
+        for (let i = 0; i < 2; i++) {
+            await this._click(this._speaker(PIN.music));
+            await sleep(1300);
+        }
+        await this._move([640, 640], 500);
+        this._notify(PIN.music, 'Now playing');
+        await sleep(600);
+        this._notify(PIN.music, 'New album');
+        await sleep(1100);
+        this.settings.set_string('sound-place', 'top-right'); // beside the other
+        await sleep(1500);
+        await this._click(this._speaker(PIN.music));
+        await this._move([640, 640], 500);
+        await sleep(1500);
+    }
+
+    async _volume() {
+        const id = 'firefox.desktop';
+        global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, id, PIN.music, PIN.calendar]);
+        this.settings.set_int('icon-size', 64);
+        await sleep(500);
+        const app = await waitFor(() => Shell.AppSystem.get_default().lookup_app(id));
+        GLib.file_set_contents('/tmp/page.html', '<title>Baking bread</title><body style="background:#fff8ec;color:#444;font:30px sans-serif;margin:50px"><h1>Baking bread</h1>');
+        app.get_app_info().launch_uris(['file:///tmp/page.html'], null);
+        const [window] = await waitFor(() => app.get_windows().length && app.get_windows(), 25000);
+        await sleep(3000);
+        window.unmaximize(); // (Firefox may only have made it large just now)
+        await sleep(700);
+        window.move_resize_frame(false, 230, 40, 820, 400);
+        await waitFor(() => window.get_frame_rect().height === 400);
+        await sleep(500);
+        this.settings.set_boolean('preview-focused-app', true);
+        const song = await this._sound(PIN.music, 'Morning song');
+        await this._sound(id, 'Baking bread');
+        this._start({...VIEW, height: 580});
+        await sleep(500);
+        const {previews} = this.dock;
+        const spot = (row, volume) => {
+            const [x, y] = row.slider.get_transformed_position(), [w, h] = row.slider.get_transformed_size();
+            return [x + 8 + (w - 16) * volume / 1.5, y + h / 2];
+        };
+        const slide = async (row, stops) => {
+            await this._move(spot(row, 1), 700);
+            await this._button('PRESSED');
+            for (const volume of stops) {
+                await this._move(spot(row, volume), 1000);
+                await sleep(500);
+            }
+            await this._button('RELEASED');
+            await sleep(600);
+        };
+        await this._reach(this._icon(PIN.music));
+        await waitFor(() => previews.volumePanel);
+        await sleep(900);
+        await slide(previews.volumePanel.rows[0], [0.3, 1.5, 0]);
+        await sleep(700);
+        song.volume = 1;
+        await this._reach(this._icon(id));
+        await this._sound(id, 'Radio');
+        await sleep(1300);
+        await slide(previews.volumePanel.rows[1], [0.4]);
+        await slide(previews.volumePanel.all, [0.6]);
+        await this._move([640, 520], 500);
+        await sleep(600);
+    }
+
     async _tabs() {
         const id = 'firefox.desktop';
         global.settings.set_strv('favorite-apps', [PIN.files, id, ...APPS.slice(1, 5)]);

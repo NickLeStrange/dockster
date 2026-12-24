@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The docks: one on each display the settings choose. What there is only one of, however many docks: following what apps
-// are busy with, browsers' tabs, what is on the desktop, the effects of minimising, and standing in for GNOME's dash. Each dock has its own
-// menus, previews and hiding, so what is opened on a display stays there.
+// are busy with, their notifications and sounds, browsers' tabs, what is on the desktop, the effects of minimising, and
+// standing in for GNOME's dash. Each dock has its own menus, previews and hiding, so what is opened on a display stays there.
 
 import GLib from 'gi://GLib';
 
@@ -18,10 +18,14 @@ import {Desktop} from './desktop.js';
 import {Dock} from './dock.js';
 import {DragOff} from './dragOff.js';
 import {MinimizeEffects} from './minimize.js';
+import {Notices} from './notices.js';
 import {OverviewDash} from './overviewDash.js';
 import {PasswordStore} from './passwordStore.js';
 import {ProgressWatcher} from './progress.js';
+import {Sounds} from './sounds.js';
 import {Store} from './store.js';
+
+const BADGE_SETTINGS = /^(show-)?(badges?|sound)\b/;
 
 export class Docks {
     constructor(extension) {
@@ -32,6 +36,11 @@ export class Docks {
         this.progress = new ProgressWatcher(() => {
             this.all.forEach(dock => dock.syncProgress());
             this.desktop.sync();
+        });
+        this.notices = new Notices(() => this._queueBadges());
+        this.sounds = new Sounds(this.settings, () => {
+            this._queueBadges();
+            this.all.forEach(dock => dock.previews.syncVolume());
         });
         this.browserTabs = new BrowserTabs();
         this.backups = new Backups(this);
@@ -50,6 +59,10 @@ export class Docks {
             'changed::displays', () => this._sync(),
             'changed::chosen-displays', () => this._sync(),
             'changed::show-apps-first', () => this._forgetShowApps(), this);
+        this.settings.connectObject('changed', (_settings, key) => {
+            if (BADGE_SETTINGS.test(key))
+                this._queueBadges();
+        }, this);
         // For what only shows on some displays or workspaces.
         const moved = () => this._queueMoved();
         global.display.connectObject(
@@ -154,6 +167,22 @@ export class Docks {
             this.settings.get_value('item-places').n_children() > 0;
     }
 
+    /** What the badges on an icon say, for these apps together: {count, sound}, as in shared/badges.js. */
+    badgesOf(apps) {
+        const count = this.settings.get_boolean('show-badges')
+            ? apps.reduce((sum, app) => sum + Math.max(this.notices.countFor(app), this.progress.countFor(app)), 0) : 0;
+        return {count, sound: this.settings.get_boolean('show-sound') ? this.sounds.stateOf(apps) : null};
+    }
+
+    _queueBadges() {
+        this._badgesId ??= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._badgesId = null;
+            this.all.forEach(dock => dock.syncBadges());
+            this.desktop.sync();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     _queueMoved() {
         if (this._movedId || !this._divided)
             return;
@@ -176,7 +205,13 @@ export class Docks {
             GLib.Source.remove(this._movedId);
             this._movedId = 0;
         }
+        if (this._badgesId) {
+            GLib.Source.remove(this._badgesId);
+            this._badgesId = null;
+        }
         this.overviewDash.stop();
+        this.notices.stop();
+        this.sounds.stop();
         this.progress.stop();
         this.browserTabs.stop();
         this.notes.stop();

@@ -162,6 +162,27 @@ Right-click the dock and choose **Lock the Dock**. Nothing can be moved, added o
 
 ![Locking the dock, trying to move an app, then unlocking it and moving the app](docs/images/lock.gif)
 
+### See who has news for you
+
+A small badge on an app's icon shows how many notifications are waiting. Choose its corner, its shape and its colour, or
+leave out the number. [More about badges](docs/guide.md#notification-badges)
+
+![Badges counting up on three apps, then moving to each corner and changing shape and colour](docs/images/badges.gif)
+
+### Find the noisy app, and mute it
+
+A speaker appears on every app that's playing sound. Click it, and only that app goes quiet. [More about
+sound](docs/guide.md#sound-from-your-apps)
+
+![Clicking the speaker on a music app to mute it and hear it again; then a notification badge with the speaker beside it](docs/images/mute.gif)
+
+### Turn one app up or down
+
+Rest the pointer on an app that's playing, and drag the slider. Two sounds at once? Each has its own. Too quiet? Go past
+100%, where the slider turns orange.
+
+![Turning a music app down, past 100%, and to nothing; then a browser with two sounds, each with its own slider](docs/images/volume.gif)
+
 ### Add clocks, a calendar and more
 
 *Widgets* are small extras for the dock: a calendar, clocks in ten looks, a bin you can drop files on, your sound and Wi-Fi

@@ -25,6 +25,10 @@ TITLES = {
     "indicator-style": "Style",
     "indicator-side": "Side of the icon", "indicator-colour": "Colour", "indicator-custom-colour": "Your colour",
     "locked": "Lock the dock", "drag-off": "Dragging off the dock", "desktop-icon-size": "Size on the desktop",
+    "show-badges": "Show notification badges", "badge-content": "What's in it", "badge-place": "Place on the icon", "badge-shape": "Shape",
+    "badge-colour": "Badge colour", "badge-size": "Badge size", "show-sound": "Show a speaker on apps that play sound",
+    "sound-place": "Speaker's place on the icon", "sound-shape": "Speaker's shape", "sound-colour": "Speaker's colour",
+    "show-volume": "Volume slider", "volume-boost": "Allow louder than 100%",
     "show-progress": "Progress of tasks", "drop-action": "Dropping files on a folder",
     "displays": "Show the dock on", "isolate-displays": "Only windows of the same display", "isolate-workspaces": "Only windows of the same workspace",
     "dodge-distance": "Dodge distance", "hide-animation": "Hide animation", "hide-time": "Time to hide", "show-time": "Time to come back",
@@ -48,6 +52,7 @@ TITLES = {
 SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole", "true": "On", "false": "Off",
          "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "solid": "One colour", "350": "0.35",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "plain": "Plain",
+         "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "classic": "Classic", "tile": "Tile", "ring": "Rings"}
 SHOWN_FOR = {"displays": "Main display", "dodge-distance": "10", "hide-animation": "Slide", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
@@ -86,10 +91,12 @@ if not marks == set(re.findall(r"^    (\w+): \{", looks, re.M)) == {n[0] for n i
     bad.append("indicators.js, the settings window and the schema have different styles")
 bad += [f"{n}: not in the guide's running indicators" for _, n in names if n not in rows.get("Style", "")]
 # The widgets' looks and choices: the same in the schema, the settings window and the code that draws them, and in the guide.
-faces, dates, tray = [(EXTENSION / f).read_text() for f in ("shared/faces.js", "shared/dates.js", "dock/tray.js")]
+faces, dates, tray, badges = [(EXTENSION / f).read_text() for f in ("shared/faces.js", "shared/dates.js", "dock/tray.js", "shared/badges.js")]
 for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-clock-format", "TIME_FORMATS", None),
                         ("digital-clock-look", "DIGITAL_LOOKS", faces.partition("const DIGITAL")[2]),
                         ("analog-clock-look", "ANALOG_LOOKS", faces.partition("const ANALOG")[2]),
+                        ("badge-shape", "BADGE_SHAPES", badges.partition("const SHAPES")[2]), ("sound-shape", "BADGE_SHAPES", None),
+                        ("badge-place", "BADGE_PLACES", None), ("sound-place", "BADGE_PLACES", None), ("badge-content", "BADGE_CONTENTS", None),
                         ("meter-look", "METER_LOOKS", faces.partition("const METERS")[2]),
                         ("tray-look", "TRAY_LOOKS", tray.partition("const LOOKS")[2])]:
     offered = {c.get("value") for c in keys[key].iter("choice")}

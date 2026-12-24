@@ -15,6 +15,8 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Reach my files from the dock | [Folders on the dock](#folders-on-the-dock) |
 | Get the dock out of the way | [Hiding the dock](#hiding-the-dock) |
 | Change how it looks | [Colours](#colours-and-gradients) · [Marks under icons](#marks-under-the-icons) · [Window animations](#window-animations) |
+| See which app has news for me | [Notification badges](#notification-badges) |
+| Mute one app, or turn it down | [Sound from your apps](#sound-from-your-apps) |
 | Jump to a browser tab | [Browser tabs](#browser-tabs) |
 | Use more than one screen | [Several displays and workspaces](#several-displays-and-workspaces) |
 | Add a clock, a start menu, notes or passwords | [Widgets](#widgets) |
@@ -49,6 +51,7 @@ go there, or its × to close it.
 | Click any other open app | Its windows come to the front |
 | Click an app with the mouse wheel | It opens another window |
 | Rest the pointer on an icon | You see its windows, or its name |
+| Click the speaker on an app | The app is muted, or you hear it again |
 | Right-click an app | Its menu opens |
 | Right-click an empty part of the dock | The dock's own menu opens |
 | Right-click **Show Apps** | You can lock, log out, suspend, restart or shut down |
@@ -221,6 +224,66 @@ back and forth means the app is busy, but doesn't say how far it has got. Not ev
 progress, and those that don't show nothing.
 
 ![A bar filling up, and the light of an app that's busy](images/dock-progress.png)
+
+## Notification badges
+When an app has notifications for you, a small badge appears on its icon with the number that's waiting.
+
+![Badges counting up on three apps, then moving to each corner and changing shape and colour](images/badges.gif)
+
+**When does it go away?** The badge counts what's in the list you open by clicking the clock at the top of the screen. Clear a
+notification there, and the number goes down. Many apps also clear their own when you open them. Some mail and chat apps tell
+the desktop how many messages you haven't read; then the badge shows that number if it's higher.
+
+**On an app folder,** the badge adds up all the apps inside. Open the folder to see which one it was.
+
+**Make it your own.** Right-click an empty part of the dock, choose **Dockster Settings…**, and go to **Notification badges**
+on the **Look** page:
+
+![The settings for notification badges](images/settings-notification-badges.png)
+
+- **What's in it:** a number, or blank if you only want to know *that* there's something.
+- **Place on the icon:** any corner, or the centre.
+- **Shape:** choose one of these seven.
+- **Badge colour** and **Badge size:** the picture near the top of the settings shows the result straight away.
+
+![The seven shapes: rounded square, square, diamond, triangle, hexagon, star and round](images/dock-badges.png)
+
+## Sound from your apps
+Is something making noise, and you don't know what? A small speaker appears on the icon of every app that's playing sound.
+
+### Muting an app
+Click the speaker. It gets a red cross through it, and only that app goes quiet. Click it again to hear the app.
+
+![Clicking the speaker on a music app to mute it and hear it again; then a notification badge with the speaker beside it](images/mute.gif)
+
+You choose where the speaker goes, just like the notification badge. If you choose the same place for both, they sit side by
+side, with the notifications first.
+
+### Turning one app up or down
+Rest the pointer on an app that's playing sound, and a slider appears above its icon. Drag it to the left for softer, to the
+right for louder. The rest of your computer stays as loud as it was.
+
+![Turning a music app down, past 100%, and to nothing; then a browser with two sounds, each with its own slider](images/volume.gif)
+
+| What you see | What it means |
+|---|---|
+| A white line | Up to 100%, the normal volume |
+| An orange line | Louder than normal, up to 150%. Handy for a quiet video |
+| 0%, and a cross through the speaker | The app is muted. Click the speaker to get the volume from before back |
+| Several sliders | The app plays several sounds at once, such as two browser tabs. Each has its own slider, and **Everything** moves them all together |
+
+![A browser that plays two sounds: one slider for everything, and one for each](images/dock-volume.png)
+
+**Be careful past 100%.** It can sound distorted, and be hard on your ears and speakers. To never go past it, turn off *Allow
+louder than 100%* under **App sound** on the **Look** page.
+
+![The settings for app sound](images/settings-app-sound.png)
+
+**Good to know**
+- The speaker goes away when you pause. Some apps and websites keep their sound open while they're silent; those keep the
+  speaker.
+- For an app on your desktop you can click the speaker, but the slider is only on the dock.
+- How a sound is called is up to the app. A browser may give the page's title, or only its own name.
 
 ## Window animations
 A window you put away goes into its icon on the dock, and comes back out of it. Choose how under **Minimise effect** on the
@@ -450,6 +513,12 @@ animation instead.
 
 **The clipboard or the passwords ask for OpenSSL.** That's the program that does the encrypting. Install the package
 “openssl” from your software centre or with your system's package manager.
+
+**An app plays sound, but has no speaker.** It appears after a quarter of a second, so short pings don't show it. The app also has to
+be on the dock, pinned or open.
+
+**The speaker stays while the app is paused.** Dockster asks your sound system whether an app is paused, with a small program
+called *pw-dump*. Most systems have it; if yours doesn't, install the package “pipewire-bin” or “pipewire-utils”.
 
 **My login password isn't accepted.** Check that Caps Lock is off, and that it's the password you log in to this computer
 with, not a PIN or your backup password.

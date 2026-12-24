@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+import {badgesGroup, soundGroup} from './badges.js';
 import {FILLS, INDICATOR_COLOURS, INDICATORS, MINIMIZE_EFFECTS, SEPARATORS, SIDES} from './choices.js';
 import {colourRow, dockSample, gradientRow, presetsRow} from './colours.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
@@ -148,6 +149,8 @@ export function lookPage(settings) {
     const page = new Adw.PreferencesPage({title: 'Look', icon_name: 'applications-graphics-symbolic'});
     page.add(appearanceGroup(settings));
     page.add(indicatorGroup(settings));
+    page.add(badgesGroup(settings));
+    page.add(soundGroup(settings));
     page.add(effectsGroup(settings));
     return page;
 }

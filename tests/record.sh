@@ -39,6 +39,7 @@ gsettings set org.gnome.shell enabled-extensions "[$UUIDS]"
 /tmp/src/install.sh
 dbus-update-activation-environment --all
 export WAYLAND_DISPLAY=wayland-0; dbus-update-activation-environment WAYLAND_DISPLAY; unset WAYLAND_DISPLAY
+case $DOCKSTER_SCENE in mute|volume) . /tmp/src/tests/sound.sh ;; esac
 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 > /tmp/out/shell.log 2>&1 & S=\$!
 for _ in \$(seq 240); do [ -e /tmp/out/done ] && break; sleep 0.5; done
 kill \$S

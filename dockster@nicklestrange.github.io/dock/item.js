@@ -122,7 +122,7 @@ class DockItem extends St.Button {
     setZoom(scale) {
         this.set_scale(scale, scale);
         this.marks.set_scale(1 / scale, 1 / scale);
-        this.image.zoomed = scale > 1.01;
+        this.image.zoomed = this._frame.badges.zoomed = scale > 1.01;
     }
 
     destroy() {

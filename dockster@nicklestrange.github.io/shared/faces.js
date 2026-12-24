@@ -18,7 +18,7 @@ function colour(cr, [r, g, b], alpha = 1) {
 }
 
 /** Text as large as fits in the box, in its middle. like: a text to go by for the size, so that it stays the same. */
-function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text} = {}) {
+export function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text} = {}) {
     const layout = PangoCairo.create_layout(cr);
     const font = Pango.FontDescription.from_string('Sans');
     font.set_weight(weight);

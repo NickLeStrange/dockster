@@ -113,6 +113,60 @@
       <summary>Show what apps are busy with under their icons and on their previews</summary>
       <description>For apps that tell the desktop (progress.js), and for files dropped on a folder on the dock.</description>
     </key>
+    <key name="show-badges" type="b">
+      <default>true</default>
+      <summary>Show on an app's icon how many of its notifications wait</summary>
+    </key>
+    <key name="badge-content" type="s">
+      <choices><choice value="number"/><choice value="blank"/></choices>
+      <default>'number'</default>
+      <summary>What the badge for notifications says</summary>
+    </key>
+    <key name="badge-place" type="s">
+      <choices><choice value="top-left"/><choice value="top-right"/><choice value="bottom-left"/><choice value="bottom-right"/><choice value="centre"/></choices>
+      <default>'top-right'</default>
+      <summary>Where on the icon it is</summary>
+    </key>
+    <key name="badge-shape" type="s">
+      <choices><choice value="circle"/><choice value="rounded"/><choice value="square"/><choice value="diamond"/><choice value="triangle"/><choice value="hexagon"/><choice value="star"/></choices>
+      <default>'circle'</default>
+      <summary>Its shape</summary>
+    </key>
+    <key name="badge-colour" type="s">
+      <default>'#e01b24'</default>
+      <summary>Its colour, #rrggbb</summary>
+    </key>
+    <key name="badge-size" type="i">
+      <range min="25" max="60"/>
+      <default>38</default>
+      <summary>How high badges are, for notifications and sound, in percent of the icon</summary>
+    </key>
+    <key name="show-sound" type="b">
+      <default>true</default>
+      <summary>Show a loudspeaker on the icon of an app that plays sound; a click mutes it</summary>
+    </key>
+    <key name="sound-place" type="s">
+      <choices><choice value="top-left"/><choice value="top-right"/><choice value="bottom-left"/><choice value="bottom-right"/><choice value="centre"/></choices>
+      <default>'bottom-right'</default>
+      <summary>Where on the icon it is; beside the badge for notifications if that is in the same place</summary>
+    </key>
+    <key name="sound-shape" type="s">
+      <choices><choice value="circle"/><choice value="rounded"/><choice value="square"/><choice value="diamond"/><choice value="triangle"/><choice value="hexagon"/><choice value="star"/></choices>
+      <default>'circle'</default>
+      <summary>Its shape</summary>
+    </key>
+    <key name="sound-colour" type="s">
+      <default>'#3d3846'</default>
+      <summary>Its colour, #rrggbb</summary>
+    </key>
+    <key name="show-volume" type="b">
+      <default>true</default>
+      <summary>Show a volume slider over the icon of an app that plays sound</summary>
+    </key>
+    <key name="volume-boost" type="b">
+      <default>true</default>
+      <summary>Those sliders go up to 150 %</summary>
+    </key>
     <key name="locked" type="b">
       <default>false</default>
       <summary>Nothing on the dock or the desktop can be moved, added or removed</summary>

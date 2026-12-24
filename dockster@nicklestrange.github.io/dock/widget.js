@@ -5,31 +5,15 @@
 
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
-import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {widgetKey} from '../shared/layout.js';
+import {Face} from './face.js';
 import {DockItem} from './item.js';
 import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
-import {scaleFactor} from './util.js';
-
-/** Something drawn with Cairo: draw(cr, width, height). */
-const Face = GObject.registerClass(
-class Face extends St.DrawingArea {
-    constructor(width, height, draw) {
-        super({width: width * scaleFactor(), height: height * scaleFactor()});
-        this._draw = draw;
-    }
-
-    vfunc_repaint() {
-        const cr = this.get_context();
-        this._draw(cr, ...this.get_surface_size());
-        cr.$dispose();
-    }
-});
 
 /** Opens the first of these apps that is installed (their ids); says whether one was. */
 export function openApp(...ids) {

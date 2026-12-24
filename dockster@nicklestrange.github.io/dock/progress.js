@@ -5,7 +5,7 @@
 //
 // Apps can tell in two ways, and those that use neither show nothing:
 //   - com.canonical.Unity.LauncherEntry: a signal on the session bus with how far a task is (browsers' downloads, and
-//     others). Several apps only send it when somebody owns the name com.canonical.Unity.
+//     others), and how many unread messages there are. Several apps only send it when somebody owns the name com.canonical.Unity.
 //   - "busy", which GTK apps can set (g_application_mark_busy); GNOME Shell keeps it for each app.
 //
 // GNOME's Files says nothing of what it was asked to copy or move by a drop on the dock (fileDrops.js), so that is
@@ -123,6 +123,14 @@ export class ProgressWatcher {
         const id = app.get_id();
         const states = [...this._entries.values()].filter(e => e.appId === id).map(e => launcherState(e.props));
         return combine(states) ?? (app.get_busy() ? 'busy' : null);
+    }
+
+    /** How many unread messages or the like the app says it has. */
+    countFor(app) {
+        const id = app.get_id();
+        const counts = [...this._entries.values()].filter(({appId, props}) => appId === id && props['count-visible'])
+            .map(({props}) => Number(props.count)).filter(count => count > 0);
+        return Math.max(0, ...counts);
     }
 
     /** What is on its way into the folder by a drop on the dock. */

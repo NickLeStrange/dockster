@@ -2,9 +2,14 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Minimal GTK 4 app for the shell test, dark so that it stands out from the white background. Drag from it, and it is
 ~/drag me.txt that is dragged. Its actions "busy" and "idle" say so to the desktop; "half" says that a task is half
-done, under another name than its own. With "tabs" it has some, as a browser does.
+done, under another name than its own. "notify" sends a notification and "clear" takes the last one back; "unread"
+says that 120 messages are; "song" and "game" play a sound each, from a process of their own, until "quiet". With "tabs" it has some, as a browser does.
 Usage: testapp.py <app-id> [title [tabs]]"""
+import math
+import struct
+import subprocess
 import sys
+import wave
 from pathlib import Path
 
 import gi
@@ -41,6 +46,49 @@ def half(*_args):
                                           GLib.Variant("(sa{sv})", ("application://other-name.desktop", props)))
 
 
+sent, playing = [], []
+
+
+def bus(method, *args):
+    return app.get_dbus_connection().call_sync("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                                               "org.freedesktop.Notifications", method, *args, None, 0, 5000, None)
+
+
+def notify(*_args):
+    text = GLib.Variant("(susssasa{sv}i)", (title, 0, "", f"Message {len(sent) + 1}", "Hello", [], {}, -1))
+    sent.append(bus("Notify", text)[0])
+
+
+def clear(*_args):
+    bus("CloseNotification", GLib.Variant("(u)", (sent.pop(),)))
+
+
+def unread(*_args):
+    props = {"count": GLib.Variant("x", 120), "count-visible": GLib.Variant("b", True)}
+    app.get_dbus_connection().emit_signal(None, "/test", "com.canonical.Unity.LauncherEntry", "Update",
+                                          GLib.Variant("(sa{sv})", (f"application://{app_id}.desktop", props)))
+
+
+def play(name, tone):
+    path = f"/tmp/{name}.wav"
+    with wave.open(path, "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(8000)
+        out.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(i / 8000 * tone * math.tau))) for i in range(8000 * 120)))
+    playing.append(subprocess.Popen(["sh", "-c", f"pw-play -P '{{media.name=\"{name}\"}}' '{path}'; true"], start_new_session=True))
+
+
+def quiet(*_args):
+    while playing:
+        subprocess.run(["pkill", "-s", str(playing.pop().pid)], check=False)
+
+
+for name, does in {"notify": notify, "clear": clear, "unread": unread, "quiet": quiet,
+                   "song": lambda *_: play("A song", 440), "game": lambda *_: play("A game", 330)}.items():
+    action = Gio.SimpleAction(name=name)
+    action.connect("activate", does)
+    app.add_action(action)
 for name, does in {"busy": lambda *_: app.mark_busy(), "idle": lambda *_: app.unmark_busy(), "half": half}.items():
     action = Gio.SimpleAction(name=name)
     action.connect("activate", does)

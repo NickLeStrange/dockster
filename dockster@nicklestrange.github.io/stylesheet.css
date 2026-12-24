@@ -59,6 +59,28 @@
 }
 .dockster-preview-close:hover { background-color: rgba(255, 255, 255, 0.2); }
 .dockster-preview-minimized { opacity: 0.6; }
+/* The volume of what an app plays (volumePanel.js), under its previews or its name. Orange: past full volume,
+ * so what is below that isn't in the accent colour, which can be orange too. */
+.dockster-cards { spacing: 8px; }
+.dockster-volume { spacing: 8px; padding: 2px 6px; }
+.dockster-volume-name { color: #ffffff; font-weight: bold; padding: 0 6px; }
+.dockster-volume-row { spacing: 2px; }
+.dockster-volume-title { color: rgba(255, 255, 255, 0.75); font-size: 0.85em; max-width: 280px; }
+.dockster-volume-line { spacing: 8px; }
+.dockster-volume-mute { border-radius: 99px; padding: 5px; color: #ffffff; }
+.dockster-volume-mute:hover, .dockster-volume-mute:focus { background-color: rgba(255, 255, 255, 0.2); }
+.dockster-volume-percent { color: #ffffff; font-size: 0.85em; min-width: 40px; text-align: right; }
+.dockster-volume .slider {
+  color: #ffffff;
+  min-width: 190px;
+  height: 20px;
+  -barlevel-height: 5px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.22);
+  -barlevel-active-background-color: rgba(255, 255, 255, 0.85);
+  -barlevel-overdrive-color: #ff7b00;
+  -barlevel-overdrive-separator-width: 2px;
+  -slider-handle-radius: 8px;
+}
 /* An app folder (appGroups.js); its corners are set there. */
 .dockster-group-tile { background-color: rgba(255, 255, 255, 0.16); }
 /* Dragging (dragPreview.js): the gap an icon will go into, and the icon it will go onto. */

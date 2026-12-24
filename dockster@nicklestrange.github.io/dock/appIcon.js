@@ -55,6 +55,7 @@ class DockAppIcon extends DockItem {
         const {windows, app, dock} = this;
         this._frame.show(windows.map(window => ({app, window})));
         this._frame.showProgress(dock.progressOf(app), dock.markColours(app));
+        this._frame.showBadges([app], app.get_name());
         this.accessible_name = windows.length ? `${app.get_name()} (running)` : app.get_name();
     }
 

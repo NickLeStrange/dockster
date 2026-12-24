@@ -3,7 +3,7 @@
 // How a running app is marked on its icon, in the style, place and colour of the settings. Most styles put small marks
 // beside the icon, on any side of it, one per window (up to 4); the last three are drawn around it. The app in use has
 // longer and stronger marks. While an app is busy with a task (progress.js), a bar under the icon shows it, in place of
-// marks that are there.
+// marks that are there. Over the icon are its badges (badges.js).
 
 import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
@@ -14,6 +14,7 @@ import St from 'gi://St';
 import {cssColour, cssFill} from '../shared/colours.js';
 import {average, colourAt, drawGradient} from '../shared/gradients.js';
 import {roundedBox} from '../shared/shapes.js';
+import {Badges} from './badges.js';
 import {ProgressBar, THICKNESS} from './progressBar.js';
 import {scaleFactor} from './util.js';
 
@@ -71,11 +72,12 @@ class GradientOutline extends St.DrawingArea {
 /** An icon's picture with its marks. */
 export const IconFrame = GObject.registerClass(
 class IconFrame extends St.BoxLayout {
-    /** size: () => the icon's size; side: where the marks go, if not where the settings say */
-    constructor(dock, picture, {size = () => dock.iconSize, side = null} = {}) {
+    /** size: () => the icon's size; zoom: () => how large it gets; side: where the marks go, if not where the settings say */
+    constructor(dock, picture, {size = () => dock.iconSize, zoom = () => dock.iconZoomMax, side = null} = {}) {
         super();
         this._dock = dock;
         this._size = size;
+        this._zoom = zoom;
         this._side = side;
         this._halo = new St.Widget({visible: false, layout_manager: new Clutter.BinLayout()});
         this._bind = [Clutter.BindCoordinate.POSITION, Clutter.BindCoordinate.SIZE].map(coordinate => {
@@ -89,6 +91,8 @@ class IconFrame extends St.BoxLayout {
         middle.add_child(picture);
         this.progress = new ProgressBar();
         middle.add_child(this.progress);
+        this.badges = new Badges(dock.settings, picture);
+        middle.add_child(this.badges);
         this.marks = new St.BoxLayout({style_class: 'dockster-marks',
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this.add_child(middle);
@@ -127,6 +131,12 @@ class IconFrame extends St.BoxLayout {
         const track = this._halo.visible ? 'rgba(0, 0, 0, 0.6)' : this._dock.trackColour;
         this.progress.setState(state, {width: this._size() * scale, colours, track});
         this.marks.opacity = this._under && state !== null ? 0 : 255;
+    }
+
+    /** The notifications and sounds of these apps, under this name. */
+    showBadges(apps, name) {
+        const {docks} = this._dock;
+        this.badges.setState({...docks.badgesOf(apps), name, toggle: () => docks.sounds.toggle(apps)}, this._size(), this._zoom());
     }
 
     _showBeside(style, windows, focused, upright) {

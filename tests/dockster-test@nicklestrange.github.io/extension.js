@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
-// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop,
+// starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound,
 // displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
@@ -22,6 +22,7 @@ import {displayChecks} from './displays.js';
 import {hidingChecks} from './hiding.js';
 import {noteChecks} from './notes.js';
 import {passwordChecks} from './passwords.js';
+import {soundChecks} from './sound.js';
 import {startChecks} from './startMenu.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
@@ -2280,6 +2281,8 @@ export default class DocksterTest extends Extension {
             await this._progressChecks(dock, win);
         } else if (PART === 'displays') {
             await displayChecks(this, Main.extensionManager.lookup(DOCK).stateObj._docks, win, {sleep, waitFor});
+        } else if (PART === 'sound') {
+            await soundChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'desktop') {
             await desktopChecks(this, dock, win, {sleep});
         } else if (PART === 'start') {

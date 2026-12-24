@@ -9,6 +9,8 @@
 // app's icon. A bar on a preview shows what its app is busy with (progress.js). Each preview is a live clone of the window: click it to
 // switch to that window, middle-click or the × to close it. The popup stays while the pointer is on the icon or on
 // the popup, and goes away shortly after it leaves both.
+//
+// Under either is the volume of what the app plays (volumePanel.js), for as long as it does.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -20,6 +22,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
 import {ProgressBar} from './progressBar.js';
+import {VolumePanel} from './volumePanel.js';
 
 const PREVIEW_W = 220; // at 100 %
 const PREVIEW_H = 140;
@@ -38,6 +41,8 @@ export class PreviewController {
         this._popup = null;
         this._icon = null;
         this._bars = []; // [bar, app] of each preview shown
+        this._label = null;
+        this._volume = null; // the VolumePanel, if there is one
     }
 
     get isOpen() {
@@ -58,10 +63,37 @@ export class PreviewController {
         return this.settings.get_boolean('show-previews') && this._windowsOf(icon).length ? 'previews' : label;
     }
 
+    /** Its apps that play something, if their volume is to be shown. */
+    _playing(icon) {
+        return this.settings.get_boolean('show-volume')
+            ? this._appsOf(icon).filter(app => this._dock.docks.sounds.playedBy(app).length) : [];
+    }
+
+    _appsOf(icon) {
+        return icon.apps ?? (icon.app ? [icon.app] : []); // (Show Apps and other folders have none)
+    }
+
+    get volumePanel() {
+        return this._volume;
+    }
+
+    /** What apps play may be something else now, or louder. */
+    syncVolume() {
+        if (this._volume) {
+            this._volume.sync();
+            if (!this._volume.visible && this._popup.get_n_children() === 1)
+                this.close(); // there was nothing else in it
+            else
+                this._queuePlace();
+        } else if (this._popup && this._playing(this._icon).length) {
+            this.open(this._icon); // it began just now
+        }
+    }
+
     /** The windows to show for an icon, [{app, window}]: its app's, or those of all apps in an app folder, the most
      * recently used first. Without the app in use, unless the setting says so. */
     _windowsOf(icon) {
-        const apps = icon.apps ?? (icon.app ? [icon.app] : []); // (Show Apps and other folders have none)
+        const apps = this._appsOf(icon);
         const focus = global.display.focus_window;
         return apps.map(app => this._dock.windowsFor(app).map(window => ({app, window})))
             .filter(list => this.settings.get_boolean('preview-focused-app') || !list.some(({window}) => window === focus))
@@ -78,8 +110,8 @@ export class PreviewController {
 
     /** The label it has up may have changed. */
     syncLabel(icon) {
-        if (this._icon === icon && this._popup instanceof St.Label && this._popup.text !== icon.labelText) {
-            this._popup.text = icon.labelText;
+        if (this._icon === icon && this._label && this._label.text !== icon.labelText) {
+            this._label.text = icon.labelText;
             this._place(icon, this._popup);
         }
     }
@@ -133,19 +165,22 @@ export class PreviewController {
         this._cancelLeave();
         this._leaveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LEAVE_DELAY_MS, () => {
             this._leaveId = 0;
-            if (!this._popup?.hover && !this._icon?.hover)
+            if (!this._popup?.hover && !this._icon?.hover && !this._volume?.dragging)
                 this.close();
             return GLib.SOURCE_REMOVE;
         });
     }
 
     open(icon) {
+        const playing = this._playing(icon).length > 0;
         const kind = this.kindFor(icon);
-        this.close(!kind);
-        if (!kind)
+        this.close(!kind && !playing);
+        if (!kind && !playing)
             return null;
         this._icon = icon;
-        this._popup = kind === 'previews' ? this._buildPreviews(icon) : this._buildLabel(icon);
+        this._popup = kind === 'previews' ? this._buildPreviews(icon) : kind ? this._buildLabel(icon) : null;
+        if (playing)
+            this._popup = this._withVolume(icon, this._popup);
         this._popup.connect('notify::hover', () => {
             if (this._popup?.hover)
                 this._cancelLeave();
@@ -154,17 +189,38 @@ export class PreviewController {
         });
         Main.layoutManager.addTopChrome(this._popup);
         this._popup.opacity = 0;
-        // Place it once it has a size.
-        this._placeId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+        this._queuePlace();
+        this._dock.autohide.queueCheck();
+        return kind ?? 'volume';
+    }
+
+    /** Places it once it has a size, and shows it if it isn't yet. */
+    _queuePlace() {
+        this._placeId ||= global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
             this._placeId = 0;
             if (this._popup) {
-                this._place(icon, this._popup);
+                this._place(this._icon, this._popup);
                 this._popup.ease({opacity: 255, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             }
             return GLib.SOURCE_REMOVE;
         });
-        this._dock.autohide.queueCheck();
-        return kind;
+    }
+
+    /** What the popup shows, if anything, with the volume under it. */
+    _withVolume(icon, content) {
+        this._volume = new VolumePanel(this._dock.docks, this._appsOf(icon), () => {
+            this._volume?.sync();
+            if (!this._popup?.hover)
+                this._queueLeave();
+        });
+        const box = new St.BoxLayout({style_class: 'dockster-previews', reactive: true, track_hover: true,
+            orientation: Clutter.Orientation.VERTICAL});
+        if (content) {
+            content.style_class = content === this._label ? 'dockster-volume-name' : 'dockster-cards';
+            box.add_child(content);
+        }
+        box.add_child(this._volume);
+        return box;
     }
 
     close(notify = true) {
@@ -178,6 +234,7 @@ export class PreviewController {
             this._popup.destroy();
             this._popup = null;
             this._bars = [];
+            this._label = this._volume = null;
         }
         this._icon = null;
         if (notify)
@@ -185,7 +242,8 @@ export class PreviewController {
     }
 
     _buildLabel(icon) {
-        return new St.Label({style_class: 'dockster-label', text: icon.labelText});
+        this._label = new St.Label({style_class: 'dockster-label', text: icon.labelText});
+        return this._label;
     }
 
     _buildPreviews(icon) {
@@ -198,7 +256,7 @@ export class PreviewController {
         const windows = this._windowsOf(icon).slice(0, MAX_PREVIEWS);
         const size = this._previewSize(windows.length);
         for (const {app, window} of windows)
-            box.add_child(this._buildPreview(app, window, size, Boolean(icon.apps)));
+            box.add_child(this._buildPreview(box, app, window, size, Boolean(icon.apps)));
         this.syncProgress();
         return box;
     }
@@ -214,7 +272,7 @@ export class PreviewController {
     }
 
     /** withIcon: its app's, as there are other apps' too */
-    _buildPreview(app, window, [width, height], withIcon) {
+    _buildPreview(box, app, window, [width, height], withIcon) {
         const card = new St.Button({
             style_class: 'dockster-preview',
             reactive: true,
@@ -243,7 +301,7 @@ export class PreviewController {
             window.delete(global.get_current_time());
             this._bars = this._bars.filter(([b]) => b !== bar);
             card.destroy();
-            if (!this._popup?.get_n_children())
+            if (!box.get_n_children())
                 this.close();
         });
         if (withIcon)

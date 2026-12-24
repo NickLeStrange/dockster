@@ -42,6 +42,26 @@ export const INDICATOR_COLOURS = [
     ['gradient', 'Your gradient', 'several colours that run into each other along the marks. Pick them below.'],
     ['off', 'Off', 'no colour: plain white, or dark grey if the dock is a light colour.'],
 ];
+export const BADGE_CONTENTS = [
+    ['number', 'A number', 'how many notifications are waiting. More than 99 shows as 99+.'],
+    ['blank', 'Blank', 'just the shape, without a number.'],
+];
+export const BADGE_PLACES = [
+    ['top-left', 'Top left', 'the icon’s upper left corner.'],
+    ['top-right', 'Top right', 'the icon’s upper right corner.'],
+    ['bottom-left', 'Bottom left', 'the icon’s lower left corner.'],
+    ['bottom-right', 'Bottom right', 'the icon’s lower right corner.'],
+    ['centre', 'Centre', 'the middle of the icon.'],
+];
+export const BADGE_SHAPES = [
+    ['circle', 'Round', 'a circle.'],
+    ['rounded', 'Rounded square', 'a square with soft corners.'],
+    ['square', 'Square', 'a square with sharp corners.'],
+    ['diamond', 'Diamond', 'a square standing on its corner.'],
+    ['triangle', 'Triangle', 'like a warning sign.'],
+    ['hexagon', 'Hexagon', 'six sides, like a honeycomb.'],
+    ['star', 'Star', 'five points. What’s in it is small, so it’s best with a larger size.'],
+];
 export const DROP_ACTIONS = [
     ['ask', 'Ask each time', 'a small menu asks whether to move or copy them.'],
     ['move', 'Move', 'they go to the folder and leave the place they were in.'],

@@ -2,6 +2,7 @@
 """What the README's recordings show: a wallpaper in few colours (GIFs stay small), and some files. demo-props.py HOME"""
 import math
 import sys
+import wave
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -24,6 +25,9 @@ def hills(size, sky, sun, layers):
     return img.resize(size, Image.LANCZOS)
 
 
+with wave.open(str(home / "sound.wav"), "wb") as sound:  # nobody hears it, so it needn't be anything
+    sound.setparams((1, 2, 8000, 0, "NONE", ""))
+    sound.writeframes(bytes(2 * 8000 * 120))
 hills((1280, 800), "#2b2f5b", "#f6b26b", ["#3f4a85", "#35618f", "#2a7a8c", "#1f5f73"]).save(home / "wallpaper.png")
 for folder in ("Documents", "Pictures", "Holiday", "Downloads"):
     (home / folder).mkdir(exist_ok=True)

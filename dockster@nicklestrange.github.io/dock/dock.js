@@ -584,6 +584,12 @@ class Dockster extends St.BoxLayout {
         this.previews.syncProgress();
     }
 
+    /** Notifications and sounds. */
+    syncBadges() {
+        for (const icon of [...this.icons, ...this.groupIcons])
+            icon.sync();
+    }
+
     /** What an app is busy with, as in progress.js. */
     progressOf(app) {
         return this.settings.get_boolean('show-progress') ? this.progress.forApp(app) : null;

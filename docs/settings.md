@@ -157,6 +157,34 @@ The [marks](guide.md#marks-under-the-icons) that show which apps are open.
 | Marks' gradient | **Red to yellow**, two to six of your own | Used when *Colour* is *Your gradient*. The colours follow each other along the marks |
 | Progress of tasks | **On**, off | Shows what [apps are busy with](guide.md#marks-under-the-icons) under their icons and on their previews |
 
+### Notification badges
+The small mark on an app's icon when it has [notifications for you](guide.md#notification-badges).
+
+![The Notification badges section](images/settings-notification-badges.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show notification badges | **On**, off | Off: icons never show that there are notifications |
+| What's in it | **A number**, Blank | How many are waiting, or just the shape |
+| Place on the icon | **Top right**, Top left, Bottom left, Bottom right, Centre | Where the badge goes |
+| Shape | **Round**, Rounded square, Square, Diamond, Triangle, Hexagon, Star | What it looks like |
+| Badge colour | **Red**, any colour | The number turns dark or light by itself, so that you can read it |
+| Badge size | **38%** (25–60%) | How big badges are next to the icon. This also counts for the speaker |
+
+### App sound
+See [which app is making sound](guide.md#sound-from-your-apps), and turn it down or off.
+
+![The App sound section](images/settings-app-sound.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show a speaker on apps that play sound | **On**, off | Click the speaker to mute the app, and again to hear it |
+| Speaker's place on the icon | **Bottom right**, Top left, Top right, Bottom left, Centre | In the same place as the notification badge, they sit side by side, the badge first |
+| Speaker's shape | **Round**, Rounded square, Square, Diamond, Triangle, Hexagon, Star | What's behind the speaker |
+| Speaker's colour | **Dark grey**, any colour | The colour behind the speaker |
+| Volume slider | **On**, off | Rest the pointer on an app that's playing sound to [turn it up or down](guide.md#turning-one-app-up-or-down) |
+| Allow louder than 100% | **On**, off | On: the slider goes up to 150%, and is orange past 100% |
+
 ### Minimise effect
 How [windows go into the dock](guide.md#window-animations) and come back out.
 
