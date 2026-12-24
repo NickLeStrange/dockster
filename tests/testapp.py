@@ -3,7 +3,7 @@
 """Minimal GTK 4 app for the shell test, dark so that it stands out from the white background. Drag from it, and it is
 ~/drag me.txt that is dragged. Its actions "busy" and "idle" say so to the desktop; "half" says that a task is half
 done, under another name than its own. "notify" sends a notification and "clear" takes the last one back; "unread"
-says that 120 messages are; "song" and "game" play a sound each, from a process of their own, until "quiet". With "tabs" it has some, as a browser does.
+says that 120 messages are; "another" opens one more window; "song" and "game" play a sound each, from a process of their own, until "quiet". With "tabs" it has some, as a browser does.
 Usage: testapp.py <app-id> [title [tabs]]"""
 import math
 import struct
@@ -24,9 +24,11 @@ app = Gtk.Application(application_id=app_id)
 
 
 def activate(application):
+    count = len(application.get_windows())
+    name = f"{title} {count + 1}" if count else title
     Gtk.Settings.get_default().props.gtk_application_prefer_dark_theme = True
-    win = Gtk.ApplicationWindow(application=application, title=title, default_width=640, default_height=420)
-    label = Gtk.Label(label=title)
+    win = Gtk.ApplicationWindow(application=application, title=name, default_width=640, default_height=420)
+    label = Gtk.Label(label=name)
     files = Gdk.FileList.new_from_list([Gio.File.new_for_path(str(Path.home() / "drag me.txt"))])
     label.add_controller(Gtk.DragSource(actions=Gdk.DragAction.COPY | Gdk.DragAction.MOVE,
                                         content=Gdk.ContentProvider.new_for_value(files)))
@@ -84,7 +86,7 @@ def quiet(*_args):
         subprocess.run(["pkill", "-s", str(playing.pop().pid)], check=False)
 
 
-for name, does in {"notify": notify, "clear": clear, "unread": unread, "quiet": quiet,
+for name, does in {"notify": notify, "clear": clear, "another": lambda *_: activate(app), "unread": unread, "quiet": quiet,
                    "song": lambda *_: play("A song", 440), "game": lambda *_: play("A game", 330)}.items():
     action = Gio.SimpleAction(name=name)
     action.connect("activate", does)

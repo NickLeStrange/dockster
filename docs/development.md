@@ -17,6 +17,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `item.js`, `popup.js` | What everything clickable on the dock has in common, and all its menus |
 | `appIcon.js`, `showApps.js`, `appGroups.js`, `folders.js` | Apps; Show Apps and the power menu; app folders; pinned folders |
 | `apps.js`, `buttons.js`, `iconImage.js`, `iconColour.js` | What a click on an app does; mouse buttons; an icon's picture at two sizes, and its colour |
+| `stackPicture.js`, `windowIcons.js` | An app with several windows as a stack; an icon for each window, always or while the stack is spread out |
+| `resizeGrips.js` | Dragging the start menu larger |
 | `stack.js` | What fans out above a folder of either kind |
 | `iconDrops.js`, `dragPreview.js`, `pinned.js` | Dragging icons; showing where they will go; what is pinned, as lists |
 | `fileDrops.js`, `files.js`, `launcher.js` | Files dragged from other apps; reading folders without holding up the desktop; opening files |
@@ -42,16 +44,18 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js` | The widgets, and where the meters' numbers come from |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
+| `stackLooks.js` | The looks of a stack of windows |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
 | `layout.js`, `categories.js`, `noteColours.js` | Order and places of what is on the dock; kinds of apps; colours of notes |
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
 | `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
 | **`prefs/`** | |
 | `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js` | The six pages |
+| `stacks.js`, `badges.js` | The sections for stacks of windows, and for badges and sound |
 | `rows.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; colours and gradients; choosing an app; the names of all choices |
 | **`tools/`** | |
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |
-| `editor.js`, `drawings.js` | The window for drawing on a screenshot (GTK); how each kind of drawing looks |
+| `editor.js`, `sheet.js`, `drawings.js` | The window for drawing on a screenshot (GTK); the picture in it, with room around it; how each kind of drawing looks |
 | `cut.js` | Cuts a freeform screenshot out |
 | **`sounds/`** | The ten sounds. `python3 tests/make-sounds.py` calculates them again; it needs `ffmpeg` |
 

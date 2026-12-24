@@ -73,10 +73,22 @@ What happens when you click, or rest the pointer on something.
 | Click to minimise | **On**, off | On: clicking the app you're using puts its windows away. Off: that does nothing |
 | Window previews on hover | **On**, off | On: resting the pointer on an app shows its windows. Off: only its name |
 | Preview size | **100%** (50–250%) | How big the previews are. If there are many, they shrink so that they all fit |
-| Previews for the focused app too | **Off**, on | On: you also get previews for the app you're using right now |
+| Previews for the focused app too | **Off**, on | On: you also get previews for the app you're using right now. A stack of windows always has them |
 | Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
 | Hover delay | **0.35 seconds** (0–2) | How long the pointer rests on an icon before anything appears |
 | Browser tabs in the menu | **Off**, on | Lists a browser's open tabs in its right-click menu. See [Browser tabs](guide.md#browser-tabs) |
+
+### Apps with several windows
+What the dock does when you open an app more than once. See [Stacks of windows](guide.md#stacks-of-windows).
+
+![The section for apps with several windows](images/settings-apps-with-several-windows.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Stack an app's windows | **On**, off | On: all windows of an app share one icon. Off: each window has an icon of its own |
+| Look of a stack | **Staggered**, Fanned, Cards, Grid, Just the icon | How the icon shows that there are several windows |
+| Spread out when you stay on it | **On**, off | On: keep the pointer on a stack and it opens up into an icon for each window |
+| Time before it spreads out | **1 second** (0–3) | How much longer to stay on it after the previews have appeared |
 
 ### Show Apps button
 The button that opens all your apps.
@@ -223,6 +235,7 @@ All [widgets](guide.md#widgets) are off until you switch them on here.
 | Point out new apps | **On**, off | Marks apps you've just installed as “New” until you open them |
 | Categories | **On**, off | A list of kinds of apps, such as Games. Off: only the full list |
 | Choose categories | **all of them**, any | Turn off kinds you don't want listed. Searching still finds those apps |
+| Size | **The usual**, any | Drag the open menu's edges or corners to change it. **Usual Size** goes back |
 
 ### Sticky notes
 ![The Sticky notes section](images/settings-sticky-notes.png)

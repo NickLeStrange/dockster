@@ -16,7 +16,8 @@ TITLES = {
     "show-apps-image": "Image", "minimize-effect": "Effect",
     "effect-speed": "Animation speed", "effect-scale": "Animation scale", "click-minimizes": "Click to minimise",
     "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
-    "hover-delay": "Hover delay", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
+    "hover-delay": "Hover delay", "stack-windows": "Stack an app's windows", "stack-look": "Look of a stack",
+    "stack-spread": "Spread out when you stay on it", "stack-spread-delay": "Time before it spreads out", "start-menu-size": "Size", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
     "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
     "show-labels": "Names on hover", "dock-colour": "Dock colour",
@@ -62,7 +63,7 @@ SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "plain": "Plain",
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "classic": "Classic", "tile": "Tile", "ring": "Rings"}
-SHOWN_FOR = {"key-screenshot": "Shift+Super+S", "top-bar": "Always shown", "clock-opens": "Alarms and stopwatch",
+SHOWN_FOR = {"stack-look": "Staggered", "stack-spread-delay": "1 second", "start-menu-size": "The usual", "key-screenshot": "Shift+Super+S", "top-bar": "Always shown", "clock-opens": "Alarms and stopwatch",
              "key-dock": "Super+Z", "key-apps": "Super+X", "key-toggle-dock": "Super+B", "key-hide-icon": "Super+I", "key-settings": "Super+Comma",
              "dock-key-mute": "M", "dock-key-hide": "H", "app-icons": "none", "app-arguments": "none", "terminal": "Automatic", "hidden-icons": "none",
              "start-menu-icon": "GNOME's own", "dock-keys-style": "Numbers, then letters", "middle-click": "New window",
@@ -103,11 +104,12 @@ if not marks == set(re.findall(r"^    (\w+): \{", looks, re.M)) == {n[0] for n i
     bad.append("indicators.js, the settings window and the schema have different styles")
 bad += [f"{n}: not in the guide's running indicators" for _, n in names if n not in rows.get("Style", "")]
 # The widgets' looks and choices: the same in the schema, the settings window and the code that draws them, and in the guide.
-faces, dates, tray, badges = [(EXTENSION / f).read_text() for f in ("shared/faces.js", "shared/dates.js", "dock/tray.js", "shared/badges.js")]
+faces, dates, tray, badges, stacks = [(EXTENSION / f).read_text() for f in ("shared/faces.js", "shared/dates.js", "dock/tray.js", "shared/badges.js", "shared/stackLooks.js")]
 for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-clock-format", "TIME_FORMATS", None),
                         ("digital-clock-look", "DIGITAL_LOOKS", faces.partition("const DIGITAL")[2]),
                         ("analog-clock-look", "ANALOG_LOOKS", faces.partition("const ANALOG")[2]),
                         ("badge-shape", "BADGE_SHAPES", badges.partition("const SHAPES")[2]), ("sound-shape", "BADGE_SHAPES", None),
+                        ("stack-look", "STACK_CHOICES", stacks.partition("export const STACK_LOOKS")[2]),
                         ("badge-place", "BADGE_PLACES", None), ("sound-place", "BADGE_PLACES", None), ("badge-content", "BADGE_CONTENTS", None),
                         ("dock-keys-style", "DOCK_KEYS", None), ("middle-click", "MIDDLE_CLICKS", None),
                         ("top-bar", "TOP_BAR_MODES", None), ("clock-opens", "CLOCK_CLICKS", None),
@@ -115,7 +117,7 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("tray-look", "TRAY_LOOKS", tray.partition("const LOOKS")[2])]:
     offered = {c.get("value") for c in keys[key].iter("choice")}
     named = re.findall(r"\['([\w-]+)', '([^']+)'", prefs.partition(f"const {name}")[2].partition("];")[0])
-    drawn = set(re.findall(r"^    (\w+)(?:: \{|\()", code.partition("\n};")[0], re.M)) if code else offered
+    drawn = set(re.findall(r"^    (\w+)(?:: \{|\(|: .*=>)", code.partition("\n};")[0], re.M)) if code else offered
     if not offered == {n[0] for n in named} == drawn:
         bad.append(f"{key}: the schema, the settings window and the drawing have different choices")
     bad += [f"{n}: not in the guide's {TITLES[key]}" for _, n in named if n not in rows.get(TITLES[key], "")]

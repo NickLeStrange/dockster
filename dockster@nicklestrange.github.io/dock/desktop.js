@@ -268,7 +268,7 @@ class DesktopArea extends St.Widget {
             this.sync();
         } else if (WIDGET_LOOKS.test(key)) {
             icons.filter(icon => icon instanceof DockWidget).forEach(icon => icon.refresh());
-        } else if (key.startsWith('indicator-') || key === 'show-progress') {
+        } else if (key.startsWith('indicator-') || key.startsWith('stack-') || key === 'show-progress') {
             this.sync();
         }
     }

@@ -3,9 +3,11 @@
 // The part "start" (extension.js): the start menu.
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
+import {hand} from './desktop.js';
 import {find, items} from './displays.js';
 
 const walk = actor => [actor, ...actor.get_children().flatMap(walk)];
@@ -14,7 +16,7 @@ const texts = actor => walk(actor).filter(a => a.text !== undefined && a.visible
 const shownName = () => [GLib.get_real_name(), GLib.get_user_name()].find(name => name && name !== 'Unknown');
 
 export async function startChecks(test, dock, {sleep, waitFor}) {
-    const s = dock.settings;
+    const s = dock.settings, check = (...args) => test._check(...args);
     const entry = (id, name, kinds) => {
         const file = `${GLib.get_home_dir()}/.local/share/applications/${id}.desktop`;
         GLib.mkdir_with_parents(GLib.path_get_dirname(file), 0o755);
@@ -91,6 +93,78 @@ export async function startChecks(test, dock, {sleep, waitFor}) {
     await sleep(300);
     items(bubble.appMenu).find(i => i.label?.text === 'Unpin from Dock').activate(Clutter.get_current_event());
     await sleep(300);
+    bubble.close(false);
+
+    // ---- As large as you like ----
+    const mouse = hand(sleep);
+    new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
+    const pull = async (name, dx, dy) => {
+        const grip = bubble.grips.grips.get(name), at = mouse.middle(grip);
+        await mouse.move(...at);
+        await mouse.button('PRESSED');
+        await mouse.move(at[0] + dx, at[1] + dy, 20);
+        await mouse.button('RELEASED');
+        await sleep(300);
+    };
+    const saved = () => s.get_value('start-menu-size').deepUnpack().map(Math.round), box = () => [bubble._row.width, bubble._row.height];
+    const lines = () => {
+        const across = [...new Set(rows().map(r => Math.round(r.get_transformed_position()[0])))], widths = new Set(rows().map(r => Math.round(r.width)));
+        return {across: across.length, same: widths.size === 1};
+    };
+    const inside = () => {
+        const [bx, by] = bubble._boxPointer.get_transformed_position(), [bw, bh] = bubble._boxPointer.get_transformed_size();
+        return bx >= m.x && by >= m.y && bx + bw <= m.x + m.width && by + bh <= m.y + m.height;
+    };
+    await mouse.move(m.x + 60, m.y + 400);
+    start().activate();
+    await sleep(600);
+    const usual = box();
+    await pull('top-right', 160, -160);
+    const large = box();
+    await test._shot('start-large');
+    check('its corner makes it larger, as far as the pointer goes', large[0] > usual[0] + 150 && Math.abs(large[1] - usual[1] - 160) < 4 && inside(), `${usual} to ${large}`);
+    check('with more room the apps are in columns, all as wide', lines().across > 1 && lines().same, JSON.stringify(lines()));
+    check('and it is kept', saved().join() === large.join(), `${saved()}`);
+    bubble.close(false);
+    await sleep(300);
+    start().activate();
+    await sleep(500);
+    check('it is as large the next time', box().join() === large.join(), box());
+
+    // By keyboard, in columns.
+    const press = async key => {
+        keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState.PRESSED);
+        keyboard.notify_keyval(GLib.get_monotonic_time(), key, Clutter.KeyState.RELEASED);
+        await sleep(80);
+    };
+    const chosen = () => rows().indexOf(global.stage.key_focus), {across} = lines(), path = [];
+    for (const key of ['Down', 'Right', 'Down', 'Left', 'Up']) {
+        await press(Clutter[`KEY_${key}`]);
+        path.push(chosen());
+    }
+    check('the arrows go along rows and columns', path.join() === [0, 1, across + 1, across, 0].join(), path);
+
+    await pull('left', 2000, 0);
+    const [narrow] = box();
+    await pull('top', 0, 2000);
+    await test._shot('start-small');
+    check('it doesn’t get too small to use', narrow >= 600 && narrow < 700 && box()[1] === 320 && lines().across === 1, box());
+    await pull('top-left', -2000, -2000);
+    await test._shot('start-largest');
+    check('nor larger than the screen', inside() && box()[0] > 1200 && box()[1] > 750 && lines().across > 2 && lines().same, `${box()} ${JSON.stringify(lines())}`);
+    await mouse.click(bubble.grips.grips.get('top-right'));
+    await mouse.button('PRESSED');
+    await mouse.button('RELEASED');
+    await sleep(100);
+    if (saved().join() !== '0,0') { // (the first two clicks were too far apart)
+        await mouse.move(...mouse.middle(bubble.grips.grips.get('top-right')));
+        for (let i = 0; i < 2; i++) {
+            await mouse.button('PRESSED');
+            await mouse.button('RELEASED');
+        }
+    }
+    await sleep(300);
+    check('a double click gives it its usual size back', saved().join() === '0,0' && box().join() === usual.join(), `${saved()} ${box()}`);
     bubble.close(false);
 
     // Opened, it isn't new any more; and what the user turns off is gone.

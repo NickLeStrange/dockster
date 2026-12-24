@@ -58,8 +58,8 @@ export class IconDrops {
 
     /** Whether the app dragged can go together with what this icon is: an app, or an app folder. */
     canCombine(source, icon) {
-        if (!source.app)
-            return false; // a folder doesn't go into another
+        if (!source.app || icon.window)
+            return false; // a folder doesn't go into another, nor anything onto a single window
         if (icon.describeApp(source.app))
             return true;
         return this.canPlace(source) && Boolean(icon.group || icon.app && !icon.app.is_window_backed() && icon.key !== source.app.get_id());

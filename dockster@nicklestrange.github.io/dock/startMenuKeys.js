@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The start menu by keyboard. Up and Down go along a column (Home, End and the page keys further), Left and Right or Tab
-// to the next one, Enter opens what is chosen, the menu key opens an app's menu, and anything typed goes to the search.
+// The start menu by keyboard. Up and Down go along a pane (Home, End and the page keys further), Left and Right or Tab
+// to the next one; with the apps in several columns, Left and Right go through these first. Enter opens what is chosen,
+// the menu key opens an app's menu, and anything typed goes to the search.
 
 import Clutter from 'gi://Clutter';
 
@@ -62,17 +63,20 @@ export function moveFocus(bubble, event) {
     const at = columns.findIndex(({rows}) => rows.includes(current));
     if (at < 0)
         return Clutter.EVENT_PROPAGATE;
-    const column = columns[at], {rows} = column, i = rows.indexOf(current);
+    const column = columns[at], {rows, across} = column, i = rows.indexOf(current);
     const go = to => focus(bubble, column, rows[Math.max(0, Math.min(rows.length - 1, to))]);
     switch (key) {
     case Clutter.KEY_Down:
-        go(i + 1);
+        if (i + across < rows.length || across === 1)
+            go(i + across);
+        else if (Math.floor(i / across) < Math.floor((rows.length - 1) / across))
+            go(rows.length - 1); // the last row is not full
         break;
     case Clutter.KEY_Up:
-        if (i === 0 && column.apps)
+        if (i < across && column.apps)
             search.grab_key_focus();
         else
-            go(i - 1);
+            go(i - across);
         break;
     case Clutter.KEY_Home:
         go(0);
@@ -81,18 +85,24 @@ export function moveFocus(bubble, event) {
         go(rows.length - 1);
         break;
     case Clutter.KEY_Page_Down:
-        go(i + PAGE);
+        go(i + PAGE * across);
         break;
     case Clutter.KEY_Page_Up:
-        go(i - PAGE);
+        go(i - PAGE * across);
         break;
     case Clutter.KEY_Left:
     case Clutter.KEY_ISO_Left_Tab:
-        sideways(bubble, columns, at, -1, current);
+        if (key === Clutter.KEY_Left && i % across > 0)
+            go(i - 1);
+        else
+            sideways(bubble, columns, at, -1, current);
         break;
     case Clutter.KEY_Right:
     case Clutter.KEY_Tab:
-        sideways(bubble, columns, at, 1, current);
+        if (key === Clutter.KEY_Right && i % across < across - 1 && i + 1 < rows.length)
+            go(i + 1);
+        else
+            sideways(bubble, columns, at, 1, current);
         break;
     default: {
         // Typing: the search goes on from there.

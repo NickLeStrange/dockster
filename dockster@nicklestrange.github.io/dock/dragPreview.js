@@ -119,6 +119,10 @@ export class DragPreview {
             at = items.indexOf(others[this._index]);
         else
             at = others.length ? items.indexOf(others.at(-1)) + 1 : 0;
+        if (!stays && !(this._index < others.length && !this._after)) {
+            while (items[at]?.window && !this._isOwn(items[at - 1]))
+                at++; // past the icons of that app's windows (windowIcons.js)
+        }
         items.forEach((_item, i) => {
             if (own < 0)
                 shifts[i] = i < at ? -step / 2 : step / 2;
@@ -157,9 +161,9 @@ export class DragPreview {
             } else if (at >= 0) {
                 after = hit.part >= 0.5;
                 index = after ? at + 1 : at;
-            } else { // a line between two sections
+            } else { // a line between two sections, or a single window, which goes with its app
                 const items = this._dock.zoomItems;
-                after = hit.part < 0.5;
+                after = Boolean(hit.item.window) || hit.part < 0.5;
                 index = others.filter(item => items.indexOf(item) < items.indexOf(hit.item)).length;
             }
         } else if (index === null && !this._dock.zoomItems.some(item => this._isOwn(item))) {

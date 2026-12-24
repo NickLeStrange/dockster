@@ -23,7 +23,7 @@ python3 /tmp/src/tests/demo-props.py "$HOME"
 [ ! -e /snap/firefox/current/usr/lib/firefox/firefox ] || printf '%s\n' '[Desktop Entry]' Type=Application Name=Firefox \
     'Exec=/snap/firefox/current/usr/lib/firefox/firefox --no-remote --profile /tmp/firefox %U' Categories=WebBrowser\; \
     Icon=/snap/firefox/current/default256.png StartupWMClass=firefox > ~/.local/share/applications/firefox.desktop
-case $DOCKSTER_SCENE in startkeys|startmenu) for f in /usr/share/applications/*.desktop; do  # not all that this PC has
+case $DOCKSTER_SCENE in startkeys|startmenu|resize) for f in /usr/share/applications/*.desktop; do  # not all that this PC has
     case $f in *Nautilus*|*TextEditor*|*Calculator*|*Calendar*|*clocks*|*Loupe*|*Rhythmbox*|*Settings.desktop|*Characters*|*DiskUtility*|*SystemMonitor*|*Snapshot*|*Papers*|*Logs*|*font-viewer*) ;;
     *) printf '[Desktop Entry]\nType=Application\nName=-\nExec=true\nNoDisplay=true\n' > ~/.local/share/applications/"${f##*/}" ;; esac
 done ;; esac

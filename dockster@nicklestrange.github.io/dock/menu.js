@@ -461,10 +461,18 @@ async function uninstall(app, args) {
     }
 }
 
+/** One of several windows, from its own icon. */
+function closeProvider(ctx) {
+    const {app, dock, windows: [window], windows} = ctx;
+    if (windows.length === 1 && dock.windowsFor(app).length > 1)
+        ctx.addAction('Close This Window', () => window.delete(global.get_current_time()));
+}
+
 function quitProvider(ctx) {
     if (!ctx.windows.length)
         return;
-    ctx.addAction(ctx.windows.length > 1 ? `Quit ${ctx.windows.length} Windows` : 'Quit',
+    const {length} = ctx.dock.windowsFor(ctx.app);
+    ctx.addAction(length > 1 ? `Quit ${length} Windows` : 'Quit',
         () => ctx.app.request_quit());
 }
 
@@ -511,6 +519,7 @@ export const BUILTIN_PROVIDERS = [
     {id: 'icon', order: 54, group: 'app', build: iconProvider},
     {id: 'properties', order: 55, group: 'app', build: propertiesProvider},
     {id: 'uninstall', order: 60, group: 'app', build: uninstallProvider},
+    {id: 'close', order: 89, group: 'quit', build: closeProvider},
     {id: 'quit', order: 90, build: quitProvider},
     {id: 'stop', order: 91, group: 'quit', build: stopProvider},
 ];

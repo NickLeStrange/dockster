@@ -14,7 +14,7 @@ import {scrollVolume} from './scrollVolume.js';
 
 export const DockItem = GObject.registerClass(
 class DockItem extends St.Button {
-    constructor(dock, {styleClass = '', buttons = PRIMARY_AND_SECONDARY, name = ''} = {}) {
+    constructor(dock, {styleClass = '', buttons = PRIMARY_AND_SECONDARY, name = '', draggable = true} = {}) {
         super({
             style_class: `dockster-item ${styleClass}`,
             can_focus: true,
@@ -31,7 +31,8 @@ class DockItem extends St.Button {
             dock.previews.close();
             this.clicked(button);
         });
-        dock.iconDrops.makeDraggable(this, () => this.menu?.close());
+        if (draggable)
+            dock.iconDrops.makeDraggable(this, () => this.menu?.close());
         this.connect('popup-menu', () => this.openMenu());
         this.connect('scroll-event', (_a, event) => scrollVolume(dock, this.apps ?? (this.app ? [this.app] : []), event));
         this._hoverId = this.connect('notify::hover', () => dock.previews.hoverChanged(this));

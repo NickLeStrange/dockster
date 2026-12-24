@@ -44,6 +44,9 @@ function keysInOrder(style, taken) {
     return {letters, numbers: [...DIGITS], both: [...DIGITS, ...letters]}[style] ?? [...DIGITS, ...letters];
 }
 
+/** What hiding goes by; a single window's icon goes with its app. */
+const hiddenBy = item => item.placeKey ?? item.app.get_id();
+
 export class DockKeys {
     constructor(docks) {
         this._docks = docks;
@@ -99,10 +102,10 @@ export class DockKeys {
     /** Each thing its key, as many as there are keys. */
     _label() {
         const keys = keysInOrder(this._settings.get_string('dock-keys-style'), Object.keys(this._actions));
-        this._items = new Map(this._dock.placedItems.slice(0, keys.length).map((item, i) => [keys[i], item]));
+        this._items = new Map(this._dock.usableItems.slice(0, keys.length).map((item, i) => [keys[i], item]));
         for (const [key, item] of this._items) {
             item.frame.showKey(key.toUpperCase());
-            item.opacity = isHidden(this._settings, item.placeKey) ? 110 : 255;
+            item.opacity = isHidden(this._settings, hiddenBy(item)) ? 110 : 255;
         }
     }
 
@@ -192,8 +195,8 @@ export class DockKeys {
         if (action === 'mute' && apps.length) {
             this._docks.sounds.toggle(apps);
         } else if (action === 'hide') {
-            toggleHidden(this._settings, item.placeKey, item.labelText, {quiet: true});
-            item.opacity = isHidden(this._settings, item.placeKey) ? 110 : 255;
+            toggleHidden(this._settings, hiddenBy(item), item.labelText, {quiet: true});
+            item.opacity = isHidden(this._settings, hiddenBy(item)) ? 110 : 255;
         }
         if (!this._held)
             this.close();

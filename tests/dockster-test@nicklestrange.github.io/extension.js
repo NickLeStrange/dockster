@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -28,6 +28,7 @@ import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
 import {screenshotChecks} from './screenshot.js';
 import {soundChecks} from './sound.js';
+import {stackChecks} from './stacks.js';
 import {startChecks} from './startMenu.js';
 import {topBarChecks} from './topBar.js';
 
@@ -1017,12 +1018,19 @@ export default class DocksterTest extends Extension {
         await waitFor(() => spaces._marks.get_n_children() === 4, 3000);
         await sleep(300);
         const dots = spaces._marks.get_children();
-        await click(dots[2]);
+        await click(spaces);
+        const shown = await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress, 4000);
+        await this._shot('widgets-overview');
+        spaces.activate();
+        const back = await waitFor(() => !Main.overview.visible, 4000);
+        this._check('a click on the workspaces shows them all, in the overview, without a menu; another goes back', shown && back && at() === 0 &&
+            !spaces.menu?.isOpen, `${shown}, ${back}, at ${at()}`);
+        global.workspace_manager.get_workspace_by_index(2).activate(global.get_current_time());
         const third = at();
-        await sleep(300);
+        await sleep(600);
         const long = dots.map(dot => Math.round(dot.width));
         await this._shot('widgets-workspaces');
-        this._check('a dot for each workspace; a click on one goes there', dots.length === 4 && third === 2 && long[2] > long[0] * 2 &&
+        this._check('a dot for each workspace, a long one for that in use', dots.length === 4 && third === 2 && long[2] > long[0] * 2 &&
             long[0] === long[3], `${dots.length} dots, at ${third}, ${long}`);
         await scroll(spaces, 'UP');
         const up = at();
@@ -2315,6 +2323,8 @@ export default class DocksterTest extends Extension {
             await alarmChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'screenshot') {
             await screenshotChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'stacks') {
+            await stackChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'extras') {
             await this._extraChecks(dock, win);
         } else if (PART === 'scales') {

@@ -60,6 +60,7 @@ go there, or its × to close it.
 | Click an app with the mouse wheel | It opens another window, or [something else you choose](#the-middle-mouse-button) |
 | Turn the mouse wheel on an app that's playing sound | It gets louder or softer |
 | Rest the pointer on an icon | You see its windows, or its name |
+| Stay on an app with several windows | It opens up into [an icon for each window](#stacks-of-windows) |
 | Click the speaker on an app | The app is muted, or you hear it again |
 | Right-click an app | Its menu opens |
 | Right-click an empty part of the dock | The dock's own menu opens |
@@ -160,6 +161,39 @@ An app folder keeps several apps under one icon, such as all your games.
 ![An open app folder](images/dock-app-folder.png)
 
 ![Resting the pointer on an app folder shows the windows of all its apps](images/dock-folder-previews.png)
+
+## Stacks of windows
+Open an app a few times and its windows go under **one icon**, like a stack of paper.
+
+![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](images/stacks.gif)
+
+1. **Rest the pointer on the stack.** You see small pictures of all its windows. Click one to go there.
+2. **Stay on it for a second longer.** The stack opens up into an icon for each window, in the same order as the pictures. Point at an
+   icon, and its picture lights up, so you know which window it is. Click it to go there.
+3. **Move away,** and it's a stack again.
+
+**Clicking the stack itself** works like any other app: it brings the windows to the front, or puts them away.
+
+**Choose how a stack looks.** In the settings, go to **Dock**, then **Apps with several windows**, and pick one under *Look of a stack*:
+
+| Look | What you see |
+|---|---|
+| **Staggered** | Icons one behind the other, each a little further up |
+| **Fanned** | Icons spread like a hand of cards |
+| **Cards** | One icon, with cards peeking out behind it |
+| **Grid** | Up to four small icons side by side |
+| **Just the icon** | Nothing special. The dots under it still tell how many windows there are |
+
+![The settings for apps with several windows](images/settings-apps-with-several-windows.png)
+
+In the same place you can:
+
+- **Have an icon for every window** instead: turn off *Stack an app's windows*. To close just one of them, right-click its icon and choose
+  **Close This Window**.
+- **Stop stacks from opening up:** turn off *Spread out when you stay on it*. The pictures still appear.
+- **Make it quicker or slower:** drag *Time before it spreads out*.
+
+If the dock has no room for so many icons, the stack stays closed. The pictures still show all your windows.
 
 ## Folders on the dock
 You can also put ordinary folders on the dock, such as Documents or Downloads, and reach your files without opening the
@@ -565,6 +599,16 @@ All your apps in one menu, with your picture, your folders and the power buttons
 
 It takes the place of Show Apps unless you say otherwise. [Its settings](settings.md#start-menu)
 
+**Make it larger or smaller.** Open the menu and drag one of its edges, or a corner. The corner with the two small lines is the easiest
+to find. The menu stays that size, also after a restart.
+
+![Dragging the start menu wider, so that the apps go in columns, then lower, and closing and opening it](images/resize.gif)
+
+- **Wider:** the apps go side by side, in two, three or more columns.
+- **Taller:** you see more apps at once. If they all fit with room to spare, their icons get larger.
+- **Back to how it was:** double-click the edge or corner. Or click **Usual Size** in the settings, on the **Widgets** page under **Start
+  menu**.
+
 **With the keyboard.** Press **Super + X** to open it, and again to close it.
 
 ![Opening the start menu, going through it with the arrow keys, then typing “calc” and pressing Enter](images/startkeys.gif)
@@ -574,6 +618,7 @@ It takes the place of Show Apps unless you say otherwise. [Its settings](setting
 | **↓** and **↑** | Go through the apps |
 | **←** | Go to the kinds of apps. Moving up or down shows what's in each |
 | **→** | Go back to the apps, and then on to your folders and the power buttons |
+| **←** and **→** in a wide menu | Go to the app beside it first |
 | **Tab** | Go to the next part of the menu |
 | **Enter** | Open what you're on |
 | Any letter | Search, wherever you are |
@@ -770,6 +815,8 @@ After you take it, the screenshot opens in a window of its own.
 
 - **Draw:** choose a pen, a highlighter, a line, an arrow, a rectangle or an oval, and drag over the picture.
 - **Write:** choose the **T**, click where the words should go, type, and press **Enter**.
+- **Go outside the lines:** there's room around the picture, and you can draw and write there too. The picture grows by just as much as
+  you use. The new part is see-through, shown as grey squares.
 - **Change the look:** click a colour, and drag the slider for thicker or thinner lines.
 - **Made a mistake?** Press **Ctrl + Z** to undo, or drag the eraser over a drawing to take it away.
 - **Paste it somewhere:** click **Copy**, go to your email or chat, and press **Ctrl + V**. Your drawings come along.
@@ -790,8 +837,16 @@ or scroll on it to change the volume.
 ![The system tray's menu above the dock](images/dock-tray.png)
 
 ### Workspace switcher
-Shows your [workspaces](#words-explained). Click one to go there, or scroll to move along. Drag an app from the dock onto one
-to move its windows there. It comes in six styles.
+Shows your [workspaces](#words-explained). It comes in six styles.
+
+![Clicking the workspace switcher to see all workspaces, then right-clicking it for its menu](images/spaces.gif)
+
+| Do this | What happens |
+|---|---|
+| Click it | You see all your workspaces and their windows. Click the one you want |
+| Right-click it | Its menu opens, where you can go straight to a workspace |
+| Scroll on it | You go to the next workspace, or the one before |
+| Drag an app from the dock onto a workspace | The app's windows move there |
 
 ### System performance
 Small meters that show how hard your computer is working: processor, memory, disk, graphics card and network. All but the

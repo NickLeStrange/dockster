@@ -3,6 +3,8 @@
 // The start menu: all apps by name, by category or by what is typed; the user's picture and name; the user's folders; and
 // lock, log out, suspend, restart and shut down. Apps installed since Dockster was are marked until they have been
 // opened. An app can be dragged from it to the dock, and right-clicked for its menu.
+//
+// It is as large as the user made it (resizeGrips.js; the start-menu-size setting). Wide, the apps go in several columns.
 
 import AccountsService from 'gi://AccountsService';
 import Clutter from 'gi://Clutter';
@@ -29,13 +31,23 @@ import {moveFocus} from './startMenuKeys.js';
 import {AppMenu} from './menu.js';
 import {DockBubble} from './popup.js';
 import {followPower, powerActions} from './power.js';
+import {ResizeGrips} from './resizeGrips.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget, openApp} from './widget.js';
 
-const APP_ICON = 32;
-const PICTURE = 72;
+const [APP_ICON, LARGE_APP_ICON] = [32, 44];
+const [ROW_EXTRA, SEARCH_ROOM] = [16, 60]; // px of a row beside its icon; above the apps
+const [PICTURE, LARGE_PICTURE] = [72, 104];
+const TALL = 760; // from this height, the larger picture
 const HEIGHT = 560;
+const GAP = 8; // between the panes, as in the stylesheet
+const [SIDE, SIDE_MOST, SIDE_PART] = [190, 260, 0.2]; // how wide the panes beside the apps are: at least, at most, of the whole
+const APPS = 330, APPS_LEAST = 240; // the apps' pane
+const COLUMN = 250; // the least width of a column of apps
+const LEAST_HEIGHT = 320;
+const COLUMN_GAP = 6;
 const [ALL, NEW] = ['all', 'new'];
+const SIZE_KEY = 'start-menu-size';
 
 const collator = new Intl.Collator(undefined, {sensitivity: 'base', numeric: true});
 
@@ -106,7 +118,7 @@ class Row extends St.Button {
 const AppRow = GObject.registerClass(
 class AppRow extends Row {
     constructor(bubble, app) {
-        super(appPicture(bubble.dock.settings, app, APP_ICON), app.get_name());
+        super(appPicture(bubble.dock.settings, app, bubble.appIconSize), app.get_name());
         this._delegate = this; // drag source
         this.app = app;
         this.dock = bubble.dock;
@@ -120,6 +132,16 @@ class AppRow extends Row {
         });
         this.connect('popup-menu', () => bubble.openAppMenu(this));
         this.dock.iconDrops.makeDraggable(this, () => bubble.close());
+    }
+
+    setIconSize(size) {
+        const picture = this.box.get_first_child();
+        if (picture instanceof St.Icon) {
+            picture.icon_size = size; // (the old picture stays until the new one is there)
+            picture.set_size(size * scaleFactor(), size * scaleFactor());
+        } else {
+            this.box.replace_child(picture, appPicture(this.dock.settings, this.app, size));
+        }
     }
 
     get windows() {
@@ -142,7 +164,17 @@ class StartBubble extends DockBubble {
         this.newApps = widget.newApps;
         this._category = ALL;
         this._row = new St.BoxLayout({style_class: 'dockster-start-panes', reactive: true}); // or it gets no events first
-        this.box.add_child(this._row);
+        this._over = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        this._over.add_child(this._row);
+        this.box.add_child(this._over);
+        this._grips = new ResizeGrips(this, this._over, {
+            resize: (...size) => this._setSize(size.map(v => v / scaleFactor())),
+            done: () => this.dock.settings.set_value(SIZE_KEY, new GLib.Variant('(ii)', this._size)),
+            reset: () => {
+                this.dock.settings.reset(SIZE_KEY);
+                this._setSize(this._savedSize);
+            },
+        });
         this._row.connect('captured-event', (_a, event) => moveFocus(this, event));
     }
 
@@ -169,13 +201,71 @@ class StartBubble extends DockBubble {
         this._appMenu?.destroy(); // it hangs from a row
         this._appMenu = null;
         this._row.destroy_all_children();
-        this._row.set_height(Math.min(HEIGHT, this.room[1]) * scaleFactor());
         this._category = ALL;
         if (this._categorised)
             this._row.add_child(this._makeCategories(hidden));
         this._row.add_child(this._makeList());
         this._row.add_child(this._makeSide());
+        this._across = 0; // columns of apps
+        this._grips.sync(this.dock.position);
+        this._setSize(this._savedSize);
         this._fill();
+    }
+
+    // ---- Its size, in px of CSS ----
+
+    get grips() {
+        return this._grips;
+    }
+
+    get appIconSize() {
+        return this._appIcon;
+    }
+
+    /** How many panes there are beside the apps. */
+    get _sides() {
+        return this._row.get_n_children() - 1;
+    }
+
+    /** As the user made it, or the usual. */
+    get _savedSize() {
+        const [width, height] = this.dock.settings.get_value(SIZE_KEY).deepUnpack();
+        return [width || APPS + this._sides * (SIDE + GAP), height || HEIGHT];
+    }
+
+    /** As near to this as there is room for. What is in it uses all of it. */
+    _setSize([width, height]) {
+        const least = [APPS_LEAST + this._sides * (SIDE + GAP), LEAST_HEIGHT], scale = scaleFactor();
+        const size = [width, height].map((v, i) => Math.round(Math.min(Math.max(v, least[i]), this.room[i])));
+        if (size.join() === this._size?.join() && this._across)
+            return;
+        this._size = size;
+        this._row.set_size(size[0] * scale, size[1] * scale);
+        const side = Math.round(Math.min(SIDE_MOST, Math.max(SIDE, size[0] * SIDE_PART))), apps = size[0] - this._sides * (side + GAP);
+        for (const pane of this._row.get_children())
+            pane.set_style(`width: ${pane === this._appsPane ? apps : side}px;`);
+        this._sizePicture?.(size[1] >= TALL ? LARGE_PICTURE : PICTURE);
+        const across = Math.max(1, Math.floor(apps / COLUMN));
+        const known = this._appIcon, tall = Math.ceil(this._apps.length / across) * (LARGE_APP_ICON + ROW_EXTRA) + SEARCH_ROOM;
+        this._appIcon = size[1] >= tall ? LARGE_APP_ICON : APP_ICON; // (the larger if all apps fit like that)
+        this._columnWidth = Math.floor((apps - (across - 1) * COLUMN_GAP) / across) * scale;
+        if (known !== this._appIcon)
+            this._list.get_children().forEach(row => row.app && row.setIconSize(this._appIcon));
+        if (across !== this._across) {
+            this._across = across;
+            this._arrange(this._list.get_children());
+        } else {
+            this._list.get_children().forEach(row => row.set_width(row.app ? this._columnWidth : -1));
+        }
+    }
+
+    /** The apps, in rows from the left. */
+    _arrange(rows) {
+        this._list.remove_all_children();
+        rows.forEach((row, i) => {
+            row.set_width(row.app ? this._columnWidth : -1);
+            this._list.layout_manager.attach(row, i % this._across, Math.floor(i / this._across), 1, 1);
+        });
     }
 
     // ---- Categories ----
@@ -199,11 +289,12 @@ class StartBubble extends DockBubble {
         return scrolling(box, {style_class: 'dockster-start-pane'});
     }
 
-    /** The three columns, for the keyboard: [{rows, scroll}], and which one has the apps. */
+    /** The three panes, for the keyboard: [{rows, scroll}], which one has the apps, and how many are beside each other. */
     get columns() {
         const rows = box => box.get_children().filter(child => child.visible && child.can_focus);
         const lists = this._row.get_children().map(pane => pane instanceof St.ScrollView ? pane : this._scroll);
-        return lists.map(scroll => ({scroll, rows: rows(scroll.child), apps: scroll === this._scroll}));
+        return lists.map(scroll => ({scroll, rows: rows(scroll === this._scroll ? this._list : scroll.child), apps: scroll === this._scroll,
+            across: scroll === this._scroll ? this._across : 1}));
     }
 
     get search() {
@@ -236,10 +327,15 @@ class StartBubble extends DockBubble {
             if (first?.app)
                 this.launch(first.app);
         });
-        this._list = column('dockster-start-list');
-        this._scroll = scrolling(this._list);
+        const grid = new Clutter.GridLayout({column_homogeneous: true, column_spacing: COLUMN_GAP * scaleFactor(),
+            row_spacing: 2 * scaleFactor()});
+        this._list = new St.Widget({style_class: 'dockster-start-list', layout_manager: grid, x_align: Clutter.ActorAlign.START});
+        const scrolled = column(''); // (a grid can't scroll by itself)
+        scrolled.add_child(this._list);
+        this._scroll = scrolling(scrolled);
         pane.add_child(this._search);
         pane.add_child(this._scroll);
+        this._appsPane = pane;
         return pane;
     }
 
@@ -259,16 +355,14 @@ class StartBubble extends DockBubble {
     _fill() {
         this._list.destroy_all_children();
         const apps = this._found();
-        for (const app of apps)
-            this._list.add_child(new AppRow(this, app));
-        if (!apps.length)
-            this._list.add_child(new St.Label({text: 'No apps found', style_class: 'dockster-stack-note'}));
+        this._arrange(apps.length ? apps.map(app => new AppRow(this, app)) : [new St.Label({text: 'No apps found', style_class: 'dockster-stack-note'})]);
         this._scroll.vadjustment.value = 0;
         for (const [key, row] of this._categoryRows ?? [])
             toggleStyleClass(row, 'dockster-start-chosen', key === this._category && !this._search.text);
     }
 
     close(animate) {
+        this._grips.stop();
         this._appMenu?.close();
         super.close(animate);
     }
@@ -332,6 +426,7 @@ class StartBubble extends DockBubble {
 
     _addUser(side) {
         const {settings} = this.dock;
+        this._sizePicture = null;
         const user = AccountsService.UserManager.get_default().get_user(GLib.get_user_name());
         const [picture, name] = ['start-menu-picture', 'start-menu-name'].map(key => settings.get_boolean(key));
         if (!picture && !name)
@@ -343,18 +438,25 @@ class StartBubble extends DockBubble {
             this.close();
             Gio.Subprocess.new(['gnome-control-center', 'system', 'users'], Gio.SubprocessFlags.NONE);
         });
-        const avatar = picture ? new Avatar(user, {iconSize: PICTURE}) : null;
+        const avatar = picture ? new St.Bin() : null;
         const label = name ? new St.Label({style_class: 'dockster-start-name', x_align: Clutter.ActorAlign.CENTER}) : null;
         if (avatar) {
             avatar.x_align = Clutter.ActorAlign.CENTER;
             box.add_child(avatar);
+            let shown = 0;
+            this._sizePicture = size => {
+                if (size !== shown)
+                    avatar.child = new Avatar(user, {iconSize: size});
+                shown = size;
+            };
+            this._sizePicture(PICTURE);
         }
         if (label) {
             label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
             box.add_child(label);
         }
         const sync = () => {
-            avatar?.update();
+            avatar?.child.update();
             if (label)
                 label.text = [user.is_loaded && user.get_real_name(), GLib.get_real_name(), GLib.get_user_name()].find(n => n && n !== 'Unknown');
         };

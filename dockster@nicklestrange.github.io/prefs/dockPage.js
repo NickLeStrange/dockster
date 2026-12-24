@@ -15,6 +15,7 @@ import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
 import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS, TOP_BAR_MODES} from './choices.js';
 import {chooseImage} from './images.js';
 import {comboRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked} from './rows.js';
+import {stacksGroup} from './stacks.js';
 
 /** Show Apps: which end of the dock it is at, and its image (any image file, or GNOME's icon). */
 function showAppsGroup(settings, window) {
@@ -320,7 +321,7 @@ function behaviourGroup(settings) {
     settings.bind('show-previews', size, 'sensitive', Gio.SettingsBindFlags.GET);
     group.add(size);
     group.add(switchRow(settings, 'preview-focused-app', 'Previews for the focused app too',
-        'Also show those pictures for the app you’re using right now. Off: only for your other open apps.'));
+        'Also show those pictures for the app you’re using right now. Off: only for your other open apps, and for stacks of windows.'));
     group.add(switchRow(settings, 'show-labels', 'Names on hover',
         'Shows the name of an app, folder or button when you point at it. Off: no name appears.'));
     group.add(sliderRow(settings, 'hover-delay', 'Hover delay',
@@ -383,7 +384,8 @@ function askReset(settings, window) {
 export function dockPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic', banner: lockedBanner(settings)});
     for (const group of [dockGroup(settings), topBarGroup(settings), desktopGroup(settings), displaysGroup(settings), behaviourGroup(settings),
-        showAppsGroup(settings, window), appFoldersGroup(settings), foldersGroup(settings, window), menuGroup(settings, window), resetGroup(settings, window)])
+        stacksGroup(settings), showAppsGroup(settings, window), appFoldersGroup(settings), foldersGroup(settings, window),
+        menuGroup(settings, window), resetGroup(settings, window)])
         page.add(group);
     return page;
 }

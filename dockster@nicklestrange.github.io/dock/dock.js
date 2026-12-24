@@ -40,6 +40,7 @@ import {DockSeparator} from './separator.js';
 import {ShowAppsButton} from './showApps.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
+import {WindowIcons} from './windowIcons.js';
 import {WIDGET_LOOKS, WIDGETS} from './widgets.js';
 import {IconZoom} from './zoom.js';
 
@@ -77,6 +78,7 @@ class Dockster extends St.BoxLayout {
 
         this.menuManager = new PopupMenu.PopupMenuManager(this);
         this.previews = new PreviewController(this);
+        this.windowIcons = new WindowIcons(this); // those of single windows, beside their app's
         this.iconDrops = new IconDrops(this);
         this._delegate = this.iconDrops.delegate;
         this.showApps = new ShowAppsButton(this);
@@ -197,7 +199,11 @@ class Dockster extends St.BoxLayout {
 
     /** Those with marks and progress. */
     get _markedIcons() {
-        return [...this.icons, ...this.groupIcons, ...this.folderIcons];
+        return [...this._appIcons, ...this.folderIcons];
+    }
+
+    get _appIcons() {
+        return [...this.icons, ...this.windowIcons.all, ...this.groupIcons];
     }
 
     /** An icon's length along the dock with the room around it, px. */
@@ -209,6 +215,11 @@ class Dockster extends St.BoxLayout {
     /** What can be dragged to another place: all but the lines between the sections. */
     get placedItems() {
         return this.zoomItems.filter(item => item.placeKey);
+    }
+
+    /** What can be used, by keyboard too: the same and the icons of single windows. */
+    get usableItems() {
+        return this.zoomItems.filter(item => item.placeKey || item.window);
     }
 
     get _separators() {
@@ -250,6 +261,19 @@ class Dockster extends St.BoxLayout {
         const ownWorkspace = this.settings.get_boolean('isolate-workspaces') && global.workspace_manager.get_active_workspace();
         return app.get_windows().filter(window => !window.skip_taskbar && (!ownDisplay || window.get_monitor() === this._index) &&
             (!ownWorkspace || window.located_on_workspace(ownWorkspace)));
+    }
+
+    /** An app has opened or closed one: with icons for them all, there is one more or less. */
+    windowsChanged(app) {
+        if (this.windowIcons.isOutdated(app))
+            this.queueRedisplay();
+    }
+
+    /** Whether so many more icons fit on the screen's edge. */
+    hasRoomFor(count) {
+        const [width, height] = this.placement.naturalSize(), m = this.monitor;
+        const [there, room] = this.vertical ? [height, m.height] : [width, m.width];
+        return there + count * (this.itemLength + this.get_theme_node().get_length('spacing')) <= room;
     }
 
     // ---- Order, and where things show (shared/layout.js) ----
@@ -496,9 +520,16 @@ class Dockster extends St.BoxLayout {
             this.widgetFor('show-start-menu')?.refresh();
             break;
         case 'app-icons':
-            for (const icon of [...this.icons, ...this.groupIcons])
+            for (const icon of this._appIcons)
                 icon.setIconSize(this.iconSize);
             this._syncMarks(); // their colours
+            break;
+        case 'stack-windows':
+            this.redisplay();
+            this._syncMarks();
+            break;
+        case 'stack-look':
+            this._syncMarks();
             break;
         case 'separator-style':
             this._syncSeparators();
@@ -594,7 +625,7 @@ class Dockster extends St.BoxLayout {
     }
 
     _syncFocus() {
-        for (const icon of [...this.icons, ...this.groupIcons])
+        for (const icon of this._appIcons)
             icon.sync();
         this.autohide.queueCheck();
     }
@@ -607,7 +638,7 @@ class Dockster extends St.BoxLayout {
 
     /** Notifications and sounds. */
     syncBadges() {
-        for (const icon of [...this.icons, ...this.groupIcons])
+        for (const icon of this._appIcons)
             icon.sync();
     }
 
@@ -675,15 +706,16 @@ class Dockster extends St.BoxLayout {
 
     /** Makes the icons that are missing and removes those that have to go. Returns all that is on the dock, in order. */
     _syncContents() {
-        const {pinned, running} = this._syncPinnedAndRunning();
+        const {pinned, running, beside} = this._syncPinnedAndRunning();
         const byKey = new Map([...pinned, ...this._syncFolders(), ...this._syncWidgets()].map(icon => [icon.placeKey, icon]));
         const replaced = this.settings.get_boolean('show-start-menu') && this.settings.get_boolean('start-menu-replaces');
         if (this.settings.get_boolean('show-apps') && !replaced && this.showsHere(Layout.SHOW_APPS))
             byKey.set(Layout.SHOW_APPS, this.showApps);
         this._running = running;
         const items = this.order.flatMap(key => key === Layout.RUNNING ? running : byKey.get(key) ?? []);
+        const all = this._withSeparators(items, running).flatMap(item => [item, ...beside.get(item.app) ?? []]);
         const [before, after] = this.placement.spacers;
-        return [before, ...this._withSeparators(items, running), after];
+        return [before, ...all, after];
     }
 
     /** A line on either side of the running apps, the folders and the widgets, for those that are together. */
@@ -741,6 +773,7 @@ class Dockster extends St.BoxLayout {
         return {
             pinned: pinned.map(({entry: {key}}) => this._groupIcons.get(key) ?? this._icons.get(key)),
             running: running.map(app => this._icons.get(app.get_id())),
+            beside: this.windowIcons.sync(single, icon => this._remove(icon)),
         };
     }
 
@@ -769,6 +802,7 @@ class Dockster extends St.BoxLayout {
     /** Everything that is going on or listened to; not the actors: GNOME may be destroying them. */
     _stop() {
         this.autohide.stop();
+        this.windowIcons.stop();
         this.previews.destroy();
         this.zoom.destroy();
         this.iconDrops.stop();

@@ -12,6 +12,9 @@
 }
 .dockster-item:hover, .dockster-item:focus { background-color: rgba(255, 255, 255, 0.12); }
 .dockster-item:active, .dockster-item:checked { background-color: rgba(255, 255, 255, 0.2); }
+/* One of a stack that is spread out, whose preview the pointer is on (previews.js) */
+.dockster-item.dockster-item-chosen { background-color: rgba(255, 255, 255, 0.24); }
+.dockster-light .dockster-item.dockster-item-chosen { background-color: rgba(0, 0, 0, 0.18); }
 /* On a light background (dock.js) */
 .dockster-light .dockster-item { color: #282828; }
 .dockster-light .dockster-item:hover, .dockster-light .dockster-item:focus { background-color: rgba(0, 0, 0, 0.1); }
@@ -49,7 +52,7 @@
   border-radius: 10px;
   padding: 6px;
 }
-.dockster-preview:hover { background-color: rgba(255, 255, 255, 0.1); }
+.dockster-preview:hover, .dockster-preview.dockster-preview-chosen { background-color: rgba(255, 255, 255, 0.1); }
 .dockster-preview-header { spacing: 6px; }
 .dockster-preview-title { color: #ffffff; font-size: 0.9em; }
 .dockster-preview-close {
@@ -170,9 +173,9 @@
 .dockster-stack-note { padding: 8px; color: rgba(255, 255, 255, 0.7); }
 /* The start menu (startMenu.js) */
 .dockster-start-panes { spacing: 8px; }
-.dockster-start-pane { width: 190px; }
-.dockster-start-categories, .dockster-start-side, .dockster-start-list { spacing: 2px; }
-.dockster-start-apps { width: 330px; spacing: 8px; }
+/* (How wide the panes are: startMenu.js) */
+.dockster-start-categories, .dockster-start-side { spacing: 2px; }
+.dockster-start-apps { spacing: 8px; }
 .dockster-start-search { margin: 0 4px; }
 .dockster-start-row { border-radius: 10px; padding: 7px 10px; text-align: left; }
 .dockster-start-row:hover, .dockster-start-row:focus { background-color: rgba(128, 128, 128, 0.22); }

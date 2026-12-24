@@ -145,6 +145,21 @@ export async function screenshotChecks(test, dock, win, {sleep, waitFor}) {
     const saved = other.query_exists(null) && GdkPixbuf.Pixbuf.new_from_file(other.get_path());
     check('saved, it is a picture of its own beside the first, which stays as it was', saved && red(saved) > 100 && red(GdkPixbuf.Pixbuf.new_from_file(shots.last.get_path())) === 0 &&
         size(saved) === size(picture), `${saved && red(saved)} ${size(saved)}`);
+    // Beside the picture: what is kept grows by what is drawn there.
+    const outer = f.x + 20;
+    await drag([middle[0] - 100, middle[1] + 60], [outer, middle[1] + 60]);
+    await sleep(500);
+    await test._shot('screenshot-beside');
+    await press(Clutter.KEY_Control_L, Clutter.KEY_s);
+    await sleep(1500);
+    const beside = GdkPixbuf.Pixbuf.new_from_file(other.get_path());
+    const more = beside.width - picture.width, column = [...Array(beside.height).keys()].map(y => pixel(beside, 3, y)[3]);
+    check('drawn beside the picture, it gets wider by just that, see-through but for the drawing', more > 10 && more < 200 && beside.height === picture.height &&
+        column.some(a => a > 200) && column.filter(a => a === 0).length > beside.height * 0.8 && pixel(beside, more + 5, 5)[3] === 255, `${size(beside)} from ${size(picture)}`);
+    await press(Clutter.KEY_Control_L, Clutter.KEY_z);
+    await press(Clutter.KEY_Control_L, Clutter.KEY_s);
+    await sleep(1500);
+    check('undone, it is as it was', size(GdkPixbuf.Pixbuf.new_from_file(other.get_path())) === size(picture));
     await drag([middle[0] - 100, middle[1] + 60], [middle[0] + 100, middle[1] + 60]);
     editor.delete(global.get_current_time());
     await sleep(1000);

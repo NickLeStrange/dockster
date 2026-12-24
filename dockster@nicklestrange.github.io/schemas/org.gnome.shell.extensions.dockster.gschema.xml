@@ -347,6 +347,30 @@
       <default>true</default>
       <summary>Show an icon's name when hovering over it</summary>
     </key>
+    <key name="stack-windows" type="b">
+      <default>true</default>
+      <summary>Show an app with several windows as one stack; otherwise each window has an icon</summary>
+    </key>
+    <key name="stack-look" type="s">
+      <choices>
+        <choice value="staggered"/>
+        <choice value="fanned"/>
+        <choice value="cards"/>
+        <choice value="grid"/>
+        <choice value="plain"/>
+      </choices>
+      <default>'staggered'</default>
+      <summary>What a stack of windows looks like</summary>
+    </key>
+    <key name="stack-spread" type="b">
+      <default>true</default>
+      <summary>Spread a stack out into an icon for each window when the pointer rests on it</summary>
+    </key>
+    <key name="stack-spread-delay" type="i">
+      <range min="0" max="3000"/>
+      <default>1000</default>
+      <summary>Milliseconds between the previews and the spreading</summary>
+    </key>
     <key name="preview-focused-app" type="b">
       <default>false</default>
       <summary>Also show previews for the app that already has focus</summary>
@@ -407,6 +431,10 @@
       <summary>Clicking the focused app minimises it; clicking again restores it</summary>
     </key>
     <!-- Widgets (widgets.js) -->
+    <key name="start-menu-size" type="(ii)">
+      <default>(0, 0)</default>
+      <summary>Width and height of the start menu as the user made it; 0: the usual</summary>
+    </key>
     <key name="show-start-menu" type="b">
       <default>false</default>
       <summary>Have a start menu on the dock</summary>

@@ -82,7 +82,7 @@ export class Placement {
      * of the dock's, no point of the one is nearer to the other than PADDING.
      */
     _syncCorners() {
-        const dock = this._dock, [width, height] = this._naturalSize();
+        const dock = this._dock, [width, height] = this.naturalSize();
         const thickness = (dock.vertical ? width : height) / scaleFactor();
         this._ownRadius = Math.floor(thickness / 2 * dock.settings.get_int('corner-roundness') / 100);
         const ends = PADDING + Math.max(0, this._ownRadius - ITEM_RADIUS - PADDING);
@@ -90,7 +90,7 @@ export class Placement {
     }
 
     /** The dock's own size (its contents), whatever size it has been given as a taskbar. */
-    _naturalSize() {
+    naturalSize() {
         const dock = this._dock, node = dock.get_theme_node();
         const [, contentWidth] = dock.layout_manager.get_preferred_width(dock, -1);
         const [, width] = node.adjust_preferred_width(0, contentWidth);
@@ -104,7 +104,7 @@ export class Placement {
         const m = this._dock.monitor;
         if (!m)
             return null;
-        const [naturalWidth, naturalHeight] = this._naturalSize();
+        const [naturalWidth, naturalHeight] = this.naturalSize();
         const width = Math.min(naturalWidth, m.width), height = Math.min(naturalHeight, m.height);
         // A taskbar on a side runs below the top bar.
         const top = Main.layoutManager.panelBox.visible && this._dock.monitorIndex === Main.layoutManager.primaryIndex ? Main.layoutManager.panelBox.height : 0;

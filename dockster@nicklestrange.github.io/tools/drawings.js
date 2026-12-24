@@ -76,6 +76,29 @@ export function draw(cr, drawing) {
     cr.restore();
 }
 
+/** What it takes up: [left, top, right, bottom]. */
+export function extent(cr, drawing) {
+    const {kind, points, width, text} = drawing;
+    cr.save();
+    let box;
+    if (kind === 'text') {
+        cr.selectFontFace('Sans', Cairo.FontSlant.NORMAL, Cairo.FontWeight.BOLD);
+        cr.setFontSize(textSize(width));
+        const [[x, y]] = points, size = cr.textExtents(text), left = x + size.xBearing, top = y + size.yBearing;
+        box = [left, top, left + size.width, top + size.height];
+    } else {
+        cr.setLineWidth(kind === 'highlighter' ? width * 4 : width);
+        cr.setLineCap(Cairo.LineCap.ROUND);
+        trace(cr, drawing);
+        if (kind === 'arrow')
+            head(cr, drawing);
+        box = cr.strokeExtents();
+        cr.newPath();
+    }
+    cr.restore();
+    return box;
+}
+
 /** Is it at this place, or nearer than `near`? For the eraser. */
 export function touches(cr, drawing, x, y, near) {
     const {kind, points, width, text} = drawing;

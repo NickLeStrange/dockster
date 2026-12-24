@@ -103,7 +103,7 @@ export class MinimizeEffects {
         const app = Shell.WindowTracker.get_default().get_window_app(window);
         const own = this._docks.on(window.get_monitor());
         const docks = own ? [own, ...this._docks.all.filter(dock => dock !== own)] : this._docks.all;
-        const found = docks.map(dock => [dock, app && dock.iconFor(app.get_id())]).find(([, found]) => found);
+        const found = docks.map(dock => [dock, app && (dock.windowIcons.iconFor(window) ?? dock.iconFor(app.get_id()))]).find(([, found]) => found);
         const [dock, itsIcon] = found ?? [docks[0], null];
         const icon = [itsIcon, dock?.showApps, dock].find(actor => actor?.get_stage());
         if (!icon)

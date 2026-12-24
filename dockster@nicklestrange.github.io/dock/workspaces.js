@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The workspace switcher: a mark for each workspace, in the look chosen in the settings. Click one to go there, or
-// scroll. An app dropped on one moves its windows there (iconDrops.js).
+// The workspace switcher: a mark for each workspace, in the look chosen in the settings. A click shows them all, in GNOME's
+// overview; scrolling goes to the next, and its menu to any of them. An app dropped on one moves its windows there (iconDrops.js).
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -188,11 +188,9 @@ class WorkspacesWidget extends DockWidget {
         return distances.indexOf(Math.min(...distances));
     }
 
+    /** The overview, or back from it. */
     activate() {
-        if (this._look.one)
-            this.openMenu();
-        else
-            this._goTo(this._nearest);
+        Main.overview.toggle();
     }
 
     _goTo(index) {

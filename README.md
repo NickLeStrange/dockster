@@ -129,6 +129,13 @@ them all.
 
 ![Dragging Clocks onto Calendar, naming the new folder “Time”, then adding Calculator](docs/images/group.gif)
 
+### Keep an app's windows together
+
+Open an app several times and its windows share one icon, as a stack. Rest the pointer on it to see them all. Stay a second longer, and it
+opens up into an icon for each window. [More about stacks](docs/guide.md#stacks-of-windows)
+
+![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](docs/images/stacks.gif)
+
 ### Drop files where they belong
 
 Put the folders you use most on the dock, such as Documents. Drop files on one to move or copy them there, or click it to
@@ -225,8 +232,8 @@ which can start softly. The stopwatch rings when you've reached your goal. [More
 
 ### Take a screenshot, and draw on it
 
-Take the whole screen, a window, a rectangle or any shape you draw. Add arrows, circles and words, and paste it wherever you
-like. [More about screenshots](docs/guide.md#screenshots)
+Take the whole screen, a window, a rectangle or any shape you draw. Add arrows, circles and words, also
+beside the picture, and paste it wherever you like. [More about screenshots](docs/guide.md#screenshots)
 
 ![Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it](docs/images/screenshot.gif)
 
@@ -250,6 +257,10 @@ You can go through the start menu with the arrow keys, or just start typing. Its
 picture you like. Right-click an app in it for more, such as pinning it to the dock.
 
 ![Opening the start menu, going through it with the arrow keys, then typing “calc” and pressing Enter](docs/images/startkeys.gif)
+
+Drag its edges to make it as large as you like. It remembers.
+
+![Dragging the start menu wider, so that the apps go in columns, then lower, and closing and opening it](docs/images/resize.gif)
 
 ![The start menu button going through a few logos](docs/images/logos.gif)
 

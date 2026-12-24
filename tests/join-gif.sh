@@ -12,4 +12,6 @@ for file in [0-9]*.png; do
     printf "file '%s'\n" "$file"; previous=$file; at=$ms
 done > list.txt
 printf "duration 1.2\nfile '%s'\n" "$previous" >> list.txt  # a rest before it starts again
-ffmpeg -v error -y -f concat -safe 0 -i list.txt -vf "fps=${FPS:-15},split[a][b];[a]palettegen=max_colors=200:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" "$2"
+filters=fps=${FPS:-15}
+case ${2##*/} in spaces.gif) filters=fps=10,scale=800:-1:flags=lanczos ;; esac  # the whole screen moves: large otherwise
+ffmpeg -v error -y -f concat -safe 0 -i list.txt -vf "$filters,split[a][b];[a]palettegen=max_colors=200:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" "$2"

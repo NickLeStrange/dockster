@@ -30,6 +30,13 @@ export const INDICATORS = [
     ['highlight', 'Highlight', 'a coloured tile behind the icon.'],
     ['glow', 'Glow', 'a soft light shining from behind the icon.'],
 ];
+export const STACK_CHOICES = [
+    ['staggered', 'Staggered', 'icons one behind the other, each a little further up.'],
+    ['fanned', 'Fanned', 'icons spread like a hand of cards.'],
+    ['cards', 'Cards', 'one icon, with cards peeking out behind it.'],
+    ['grid', 'Grid', 'up to four small icons side by side.'],
+    ['plain', 'Just the icon', 'nothing special. Only the marks beside it tell how many windows there are.'],
+];
 export const SIDES = [
     ['bottom', 'Bottom', 'under the icon.'],
     ['top', 'Top', 'above the icon.'],

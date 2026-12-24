@@ -85,6 +85,24 @@ function regionRow(settings) {
     return row;
 }
 
+/** The start menu's size is set by dragging it; here is the way back. */
+function startSizeRow(settings) {
+    const key = 'start-menu-size';
+    const row = new Adw.ActionRow({title: 'Size'});
+    const button = new Gtk.Button({label: 'Usual Size', valign: Gtk.Align.CENTER});
+    button.connect('clicked', () => settings.reset(key));
+    row.add_suffix(button);
+    const sync = () => {
+        const [width, height] = settings.get_value(key).deepUnpack();
+        button.sensitive = width > 0 || height > 0;
+        row.subtitle = 'Open the start menu and drag its edges or corners to make it larger or smaller. It stays that way.' +
+            (button.sensitive ? `\nNow: ${width} × ${height}` : '');
+    };
+    sync();
+    settings.connect(`changed::${key}`, sync);
+    return row;
+}
+
 /** Which categories the start menu has. */
 function categoriesRow(settings) {
     const key = 'start-menu-hidden-categories';
@@ -144,6 +162,7 @@ export function widgetsPage(settings, window) {
         switchRow(settings, 'start-menu-new', 'Point out new apps', 'Apps you’ve just installed are marked “New” until you open them.'),
         switchRow(settings, 'start-menu-categories', 'Categories', 'Lists kinds of apps, such as Games or Office. Off: only the full list, from A to Z.'),
         categoriesRow(settings),
+        startSizeRow(settings),
     ]));
 
     page.add(widgetGroup(settings, {

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The window to draw on a screenshot in. It is a program of its own (dock/screenshot.js starts it), so that the desktop
-// goes on whatever happens here.
+// goes on whatever happens here. There is room around the picture to draw in too: what is drawn there makes the picture that
+// is kept larger, by just as much as that takes, and see-through around it.
 //   gjs -m editor.js FILE.png
 
 import Adw from 'gi://Adw?version=1';
@@ -12,12 +13,15 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk?version=4.0';
 
-import {draw, KINDS, touches} from './drawings.js';
+import {draw, extent, KINDS, touches} from './drawings.js';
+import {Sheet} from './sheet.js';
 
 const APP_ID = 'io.github.nicklestrange.dockster.Screenshot'; // also in dock/appPictures.js
 const COLOURS = [['Red', '#e01b24'], ['Orange', '#ff7800'], ['Yellow', '#f6d32d'], ['Green', '#2ec27e'], ['Blue', '#1c71d8'], ['Purple', '#9141ac'],
     ['Black', '#000000'], ['White', '#ffffff']];
 const NEAR = 4; // px of the window, for the eraser
+const ROOM = 56; // px of the window around the picture, to draw in
+const FURTHEST = 4000; // px of the picture that drawings can be away from it
 
 const rgb = text => {
     const rgba = new Gdk.RGBA();
@@ -32,6 +36,7 @@ class Editor extends Adw.ApplicationWindow {
         this._file = file;
         this._picture = Cairo.ImageSurface.createFromPNG(file.get_path());
         this._size = [this._picture.getWidth(), this._picture.getHeight()];
+        this._whole = {x: 0, y: 0, width: this._size[0], height: this._size[1]}; // the picture with what is drawn beside it
         this._drawings = [];
         this._past = []; // what undo goes back to: [drawings, state]
         this._future = []; // and redo
@@ -59,16 +64,20 @@ class Editor extends Adw.ApplicationWindow {
         view.add_top_bar(this._makeTools());
 
         const texture = Gdk.Texture.new_from_file(this._file);
-        const picture = new Gtk.Picture({paintable: texture, content_fit: Gtk.ContentFit.CONTAIN, can_shrink: true});
+        this._sheet = new Sheet(texture, () => ({...this._fit(), whole: this._whole}));
         this._canvas = new Gtk.DrawingArea({hexpand: true, vexpand: true});
         this._canvas.set_cursor_from_name('crosshair');
         this._canvas.set_draw_func((_a, cr) => {
             const {scale, x, y} = this._fit();
             cr.translate(x, y);
             cr.scale(scale, scale);
-            cr.rectangle(0, 0, ...this._size);
+            cr.save();
+            cr.rectangle(this._whole.x, this._whole.y, this._whole.width, this._whole.height);
             cr.clip();
-            [...this._drawings, this._now].filter(Boolean).forEach(drawing => draw(cr, drawing));
+            this._drawings.forEach(drawing => draw(cr, drawing));
+            cr.restore();
+            if (this._now)
+                draw(cr, this._now);
             cr.$dispose();
         });
         const drag = new Gtk.GestureDrag();
@@ -76,14 +85,15 @@ class Editor extends Adw.ApplicationWindow {
         drag.connect('drag-update', (_g, dx, dy) => this._go(dx, dy));
         drag.connect('drag-end', () => this._end());
         this._canvas.add_controller(drag);
-        const over = new Gtk.Overlay({child: picture, margin_top: 12, margin_bottom: 12, margin_start: 12, margin_end: 12});
+        this._canvas.connect('resize', () => this._sheet.queue_draw());
+        const over = new Gtk.Overlay({child: this._sheet});
         over.add_overlay(this._canvas);
         this._toasts = new Adw.ToastOverlay({child: over});
         view.content = this._toasts;
         this.content = view;
 
         const [w, h] = this._size, part = Math.min(1, 1100 / w, 640 / h);
-        this.set_default_size(Math.max(860, Math.round(w * part) + 24), Math.max(420, Math.round(h * part) + 130));
+        this.set_default_size(Math.max(860, Math.round(w * part) + 2 * ROOM), Math.max(460, Math.round(h * part) + 106 + 2 * ROOM));
     }
 
     _button(header, icon, tooltip, action) {
@@ -172,16 +182,33 @@ class Editor extends Adw.ApplicationWindow {
 
     // ---- Drawing ----
 
-    /** Where the picture is in the window, and how large. */
+    /** Where the picture is in the window, and how large: with what is beside it in the middle, and room around that. */
     _fit() {
-        const [w, h] = this._size, {width, height} = {width: this._canvas.get_width(), height: this._canvas.get_height()};
-        const scale = Math.min(width / w, height / h);
-        return {scale, x: (width - w * scale) / 2, y: (height - h * scale) / 2};
+        const [width, height] = [this._canvas.get_width(), this._canvas.get_height()], {x, y, width: w, height: h} = this._whole;
+        const scale = Math.max(0.01, Math.min((width - 2 * ROOM) / w, (height - 2 * ROOM) / h));
+        return {scale, x: (width - w * scale) / 2 - x * scale, y: (height - h * scale) / 2 - y * scale};
     }
 
+    /** A place in the window, in px of the picture; past the window's edge counts as at the edge. */
     _at(x, y) {
-        const fit = this._fit();
-        return [(x - fit.x) / fit.scale, (y - fit.y) / fit.scale];
+        const fit = this._fit(), within = (v, least, most) => Math.min(Math.max(v, least), most);
+        const [cx, cy] = [within(x, 0, this._canvas.get_width()), within(y, 0, this._canvas.get_height())];
+        return [(cx - fit.x) / fit.scale, (cy - fit.y) / fit.scale].map((v, i) => within(v, -FURTHEST, this._size[i] + FURTHEST));
+    }
+
+    /** What is drawn within the picture leaves it as large as it is, also where a thick line is over its edge. */
+    _isInside({kind, points}) {
+        return !['text', 'arrow'].includes(kind) && points.every(at => at.every((v, i) => v >= 0 && v <= this._size[i]));
+    }
+
+    /** The picture and the drawings beside it, in whole px. */
+    _measure() {
+        const cr = new Cairo.Context(this._picture);
+        const boxes = this._drawings.filter(drawing => !this._isInside(drawing)).map(drawing => extent(cr, drawing));
+        cr.$dispose();
+        const [left, top] = [0, 1].map(i => Math.floor(Math.min(0, ...boxes.map(box => box[i]))));
+        const [right, bottom] = [0, 1].map(i => Math.ceil(Math.max(this._size[i], ...boxes.map(box => box[i + 2]))));
+        this._whole = {x: left, y: top, width: right - left, height: bottom - top};
     }
 
     /** As thick as it says on the screen, whatever the size of the picture. */
@@ -264,6 +291,8 @@ class Editor extends Adw.ApplicationWindow {
     }
 
     _sync() {
+        this._measure();
+        this._sheet.queue_draw();
         this._canvas.queue_draw();
         this.lookup_action('undo').enabled = this._past.length > 0;
         this.lookup_action('redo').enabled = this._future.length > 0;
@@ -277,7 +306,9 @@ class Editor extends Adw.ApplicationWindow {
 
     /** The picture with the drawings on it, in this file. */
     _write(file) {
-        const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, ...this._size), cr = new Cairo.Context(surface);
+        const {x, y, width, height} = this._whole;
+        const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width, height), cr = new Cairo.Context(surface);
+        cr.translate(-x, -y);
         cr.setSourceSurface(this._picture, 0, 0);
         cr.paint();
         this._drawings.forEach(drawing => draw(cr, drawing));

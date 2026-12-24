@@ -774,6 +774,84 @@ export default class DocksterDemo extends Extension {
         await sleep(1700);
     }
 
+    async _resize() {
+        for (const [key, value] of [['show-start-menu', true], ['icon-zoom', false], ['start-menu-name', false]])
+            this.settings.set_boolean(key, value);
+        this.settings.set_string('start-menu-icon', 'gnome');
+        await sleep(700);
+        this._start({width: 1280, height: 720});
+        await sleep(300);
+        const start = this.dock.widgetFor('show-start-menu');
+        await this._click(start);
+        await sleep(700);
+        const pull = async (name, dx, dy) => {
+            const at = centre(start.bubble.grips.grips.get(name));
+            await this._move(at, 600);
+            await sleep(250);
+            await this._button('PRESSED');
+            await this._move([at[0] + dx, at[1] + dy], 1300);
+            await this._button('RELEASED');
+            await sleep(900);
+        };
+        await pull('top-right', 170, -30);
+        await pull('top', 0, 190);
+        await this._click(start);
+        await sleep(600);
+        await this._click(start);
+        await sleep(1300);
+    }
+
+    async _spaces() {
+        const [mutter, wm] = ['org.gnome.mutter', 'org.gnome.desktop.wm.preferences'].map(id => new Gio.Settings({schema_id: id}));
+        mutter.set_boolean('dynamic-workspaces', false);
+        wm.set_int('num-workspaces', 3);
+        this.settings.set_boolean('show-workspaces', true);
+        this.settings.set_string('workspaces-look', 'numbers');
+        const calendar = await this._open(PIN.calendar, {x: 220, y: 110, width: 840, height: 560});
+        calendar.change_workspace_by_index(1, false);
+        await this._open(PIN.files, {x: 260, y: 120, width: 760, height: 520});
+        await sleep(500);
+        this._start({width: 1280, height: 800});
+        await sleep(400);
+        await this._click(this.dock.widgetFor('show-workspaces'));
+        await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress);
+        await sleep(1600);
+        Main.overview.hide();
+        await sleep(900);
+        await this._click(this.dock.widgetFor('show-workspaces'), Clutter.BUTTON_SECONDARY);
+        await sleep(1700);
+    }
+
+    async _stacks() {
+        global.settings.set_strv('favorite-apps', [PIN.editor, PIN.files, PIN.calendar, PIN.clocks]);
+        for (const [i, name] of ['Music', 'Pictures', 'Documents'].entries()) {
+            GLib.mkdir_with_parents(`${HOME}/${name}`, 0o755);
+            const app = Shell.AppSystem.get_default().lookup_app(PIN.files), before = app.get_windows();
+            app.get_app_info().launch_uris([`file://${HOME}/${name}`], null);
+            const window = await waitFor(() => app.get_windows().find(w => !before.includes(w)));
+            await sleep(900);
+            window.move_resize_frame(false, 380 + 110 * i, 400 + 40 * i, 620, 340);
+        }
+        this._start({...VIEW, height: 640});
+        await sleep(400);
+        const icon = this._icon(PIN.files), {windowIcons} = this.dock;
+        await this._reach(icon);
+        await waitFor(() => windowIcons.isSpread(icon.app));
+        await sleep(1000);
+        await this._reach(windowIcons.familyOf(icon)[2], 450);
+        await sleep(900);
+        await this._click(windowIcons.familyOf(icon)[2]);
+        await sleep(700);
+        await this._move([800, 480], 500);
+        await sleep(800);
+        this._captionY = 640;
+        for (const look of ['Staggered', 'Fanned', 'Cards', 'Grid']) {
+            this.settings.set_string('stack-look', look.toLowerCase());
+            this._caption([look]);
+            await sleep(1100);
+        }
+    }
+
     async _topbar() {
         this.settings.set_boolean('show-digital-clock', true);
         const window = await this._open(PIN.editor, {x: 330, y: 230, width: 620, height: 380}, [`file://${HOME}/Documents/Ideas.txt`]);
@@ -944,18 +1022,19 @@ export default class DocksterDemo extends Extension {
             await sleep(400);
         };
         const [arrow, oval, text, yellow, copy] = [163, 256, 299, 483, 826].map(dx => at(dx, dx === 826 ? 27 : 73)); // the buttons
-        await draw(at(130, 470), at(220, 420), at(310, 480), at(400, 420), at(490, 480));
+        await draw(at(186, 446), at(259, 406), at(332, 455), at(405, 406), at(478, 455));
         await press(yellow);
         await press(oval);
-        await draw(at(350, 123), at(652, 419));
+        await draw(at(364, 165), at(609, 405));
+        // Beside the picture too: it grows by that.
         await press(arrow);
-        await draw(at(190, 285), at(340, 272));
+        await draw(at(95, 245), at(352, 285));
         await press(text);
-        await press(at(105, 245));
+        await press(at(34, 232));
         await sleep(500);
         await this._type('Look here!');
         await this._press(Clutter.KEY_Return);
-        await sleep(900);
+        await sleep(1500);
         await press(copy);
         await sleep(1800);
     }

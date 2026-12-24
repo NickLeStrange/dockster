@@ -10,6 +10,10 @@
 // switch to that window, middle-click or the × to close it. The popup stays while the pointer is on the icon or on
 // the popup, and goes away shortly after it leaves both.
 //
+// A stack of windows (stackPicture.js) shows all of them, also for the app in use. When the pointer rests on it for some
+// time more (stack-spread-delay), it spreads out into an icon for each window (windowIcons.js), in the order of the
+// previews; pointing at one of either marks the other.
+//
 // Under either are the app's notifications (noticeList.js), and the volume of what it plays (volumePanel.js), for as long
 // as there are any.
 
@@ -25,6 +29,7 @@ import {appPicture} from './appPictures.js';
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
 import {NoticeList} from './noticeList.js';
 import {ProgressBar} from './progressBar.js';
+import {toggleStyleClass} from './util.js';
 import {VolumePanel} from './volumePanel.js';
 
 const PREVIEW_W = 220; // at 100 %
@@ -33,7 +38,8 @@ const PREVIEW_H = 140;
 const CARD = 20;
 const TITLE = 36;
 const APP_ICON = 16;
-const MAX_PREVIEWS = 8;
+const MAX_PREVIEWS = 24;
+const SMALLEST = 0.6; // of the size set: smaller than this in one row, they go in several
 const GAP = 8;
 const MOST_NOTICES = 4; // the rest scrolls
 const LEAVE_DELAY_MS = 300;
@@ -45,9 +51,11 @@ export class PreviewController {
         this._popup = null;
         this._icon = null;
         this._bars = []; // [bar, app] of each preview shown
+        this._cards = new Map(); // window -> its preview
         this._label = null;
         this._volume = null; // the VolumePanel, if there is one
         this._notices = null; // the NoticeList, likewise
+        this._marked = null; // the window whose preview and icon stand out
     }
 
     get isOpen() {
@@ -117,9 +125,11 @@ export class PreviewController {
      * recently used first. Without the app in use, unless the setting says so. */
     _windowsOf(icon) {
         const apps = this._appsOf(icon);
-        const focus = global.display.focus_window;
-        return apps.map(app => this._dock.windowsFor(app).map(window => ({app, window})))
-            .filter(list => this.settings.get_boolean('preview-focused-app') || !list.some(({window}) => window === focus))
+        const focus = global.display.focus_window, {windowIcons} = this._dock;
+        const windowsOf = app => icon.apps || windowIcons.isSpread(app) ? this._dock.windowsFor(app) : icon.windows;
+        return apps.map(app => windowsOf(app).map(window => ({app, window})))
+            .filter(list => icon.app && (icon.stackCount > 1 || windowIcons.isSpread(icon.app)) ||
+                this.settings.get_boolean('preview-focused-app') || !list.some(({window}) => window === focus))
             .flat().sort((a, b) => icon.apps ? b.window.get_user_time() - a.window.get_user_time() : 0);
     }
 
@@ -145,8 +155,10 @@ export class PreviewController {
         if (icon.hover) {
             this._hovered = icon;
             this._cancelLeave();
-            if (this._icon === icon && this._popup)
+            if (this._popup && this._isFor(icon)) {
+                this._mark(icon.windows?.[0] ?? null);
                 return;
+            }
             this._cancelShow();
             // Moving along the dock with a popup open: switch immediately. Otherwise wait for a deliberate hover.
             const delay = this._popup ? 0 : this.settings.get_int('hover-delay');
@@ -158,8 +170,54 @@ export class PreviewController {
             });
         } else {
             this._cancelShow();
+            this._cancelSpread();
+            this._mark(null);
             this._queueLeave();
         }
+    }
+
+    /** What is shown is this icon's; those of a stack spread out have it together. */
+    _isFor(icon) {
+        return this._icon === icon || Boolean(icon.app && this._icon?.app === icon.app && this._dock.windowIcons.isSpread(icon.app));
+    }
+
+    /** The icons the popup is for. */
+    get _family() {
+        const {_icon: icon} = this;
+        return icon?.app && this._dock.windowIcons.isSpread(icon.app) ? this._dock.windowIcons.familyOf(icon) : [icon].filter(Boolean);
+    }
+
+    // ---- Stacks ----
+
+    /** The pointer rests on a stack, and its windows are shown: in a while it spreads out. */
+    _queueSpread(icon) {
+        if (!(icon.stackCount > 1) || !this.settings.get_boolean('stack-spread'))
+            return;
+        this._spreadId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(1, this.settings.get_int('stack-spread-delay')), () => {
+            this._spreadId = 0;
+            if (this._icon === icon && icon.hover && !this._dock.menuOpen && !this._dock.dragging)
+                this._dock.windowIcons.spread(icon.app, [...this._cards.keys()]);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _cancelSpread() {
+        if (this._spreadId) {
+            GLib.Source.remove(this._spreadId);
+            this._spreadId = 0;
+        }
+    }
+
+    /** This window's preview and icon stand out, if the stack is spread out; null: none does. */
+    _mark(window) {
+        if (!window && !this._marked)
+            return;
+        this._marked = window;
+        const {_family: icons} = this;
+        for (const [w, card] of this._cards)
+            toggleStyleClass(card, 'dockster-preview-chosen', w === window && icons.length > 1);
+        for (const icon of icons)
+            toggleStyleClass(icon, 'dockster-item-chosen', icon.windows?.[0] === window && icons.length > 1);
     }
 
     /** The icon is going: nothing may come up for it, or stay. */
@@ -188,10 +246,22 @@ export class PreviewController {
         this._cancelLeave();
         this._leaveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LEAVE_DELAY_MS, () => {
             this._leaveId = 0;
-            if (!this._popup?.hover && !this._icon?.hover && !this._volume?.dragging)
+            if (this._popup?.hover || this._volume?.dragging || this._family.some(icon => icon.hover))
+                return GLib.SOURCE_REMOVE;
+            if (this._betweenIcons())
+                this._queueLeave(); // (no icon will tell when it goes from there)
+            else
                 this.close();
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    /** Whether the pointer is on the narrow gap between two icons of a stack that is spread out. */
+    _betweenIcons() {
+        if (!this._icon || this._family.length < 2)
+            return false;
+        const {x, y, width, height} = this._extent(this._icon), [px, py] = global.get_pointer();
+        return px >= x && px < x + width && py >= y && py < y + height;
     }
 
     open(icon) {
@@ -214,6 +284,8 @@ export class PreviewController {
         this._popup.opacity = 0;
         this._queuePlace();
         this._dock.autohide.queueCheck();
+        if (kind === 'previews' && icon.hover)
+            this._queueSpread(icon);
         return kind ?? (playing ? 'volume' : 'notices');
     }
 
@@ -255,6 +327,8 @@ export class PreviewController {
     close(notify = true) {
         this._cancelShow();
         this._cancelLeave();
+        this._cancelSpread();
+        this._mark(null);
         if (this._placeId) {
             global.compositor.get_laters().remove(this._placeId);
             this._placeId = 0;
@@ -263,9 +337,11 @@ export class PreviewController {
             this._popup.destroy();
             this._popup = null;
             this._bars = [];
+            this._cards.clear();
             this._label = this._volume = this._notices = null;
         }
         this._icon = null;
+        this._dock.windowIcons.gather();
         if (notify)
             this._dock.autohide.queueCheck();
     }
@@ -283,25 +359,62 @@ export class PreviewController {
             orientation: this._dock.vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL,
         });
         const windows = this._windowsOf(icon).slice(0, MAX_PREVIEWS);
-        const size = this._previewSize(windows.length);
-        for (const {app, window} of windows)
-            box.add_child(this._buildPreview(box, app, window, size, Boolean(icon.apps)));
+        const rows = this._rowsFor(windows.length), across = Math.ceil(windows.length / rows);
+        const size = this._previewSize(across, rows);
+        const cards = windows.map(({app, window}) => {
+            const card = this._buildPreview(app, window, size, Boolean(icon.apps));
+            this._cards.set(window, card);
+            return card;
+        });
+        if (rows === 1) {
+            cards.forEach(card => box.add_child(card));
+        } else {
+            box.orientation = this._dock.vertical ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL;
+            for (let i = 0; i < cards.length; i += across) {
+                const row = new St.BoxLayout({style_class: 'dockster-cards',
+                    orientation: this._dock.vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL});
+                cards.slice(i, i + across).forEach(card => row.add_child(card));
+                box.add_child(row);
+            }
+        }
         this.syncProgress();
         return box;
     }
 
+    /** How large the pictures can be, of 100 %, with so many beside each other in so many rows (columns, on a side). */
+    _previewScale(count, rows) {
+        const m = this._dock.monitor, {vertical} = this._dock;
+        const [across, down] = vertical ? [rows, count] : [count, rows];
+        const [width, height] = [m.width - 4 * GAP - (vertical ? this._dock.width : 0),
+            m.height - Main.layoutManager.panelBox.height - 4 * GAP - (vertical ? 0 : this._dock.height)];
+        const fits = [(width / across - CARD) / PREVIEW_W, (height / down - CARD - TITLE) / PREVIEW_H];
+        // (in one row, only the way it runs matters)
+        const room = rows > 1 ? Math.min(...fits) : fits[vertical ? 1 : 0];
+        return Math.min(this.settings.get_int('preview-size') / 100, room);
+    }
+
+    /** One, unless they would get very small. */
+    _rowsFor(count) {
+        const wanted = this.settings.get_int('preview-size') / 100 * SMALLEST;
+        let best = 1;
+        for (let rows = 1; rows <= Math.min(4, count); rows++) {
+            const scale = this._previewScale(Math.ceil(count / rows), rows);
+            if (scale > this._previewScale(Math.ceil(count / best), best) + 0.01)
+                best = rows;
+            if (this._previewScale(Math.ceil(count / best), best) >= wanted)
+                break;
+        }
+        return best;
+    }
+
     /** [width, height] of each window's picture: the size set, or as large as lets them all fit on the screen. */
-    _previewSize(count) {
-        const m = this._dock.monitor;
-        const room = this._dock.vertical
-            ? ((m.height - Main.layoutManager.panelBox.height - 4 * GAP) / count - CARD - TITLE) / PREVIEW_H
-            : ((m.width - 4 * GAP) / count - CARD) / PREVIEW_W;
-        const scale = Math.min(this.settings.get_int('preview-size') / 100, room);
+    _previewSize(count, rows = 1) {
+        const scale = this._previewScale(count, rows);
         return [PREVIEW_W, PREVIEW_H].map(v => Math.floor(v * scale));
     }
 
     /** withIcon: its app's, as there are other apps' too */
-    _buildPreview(box, app, window, [width, height], withIcon) {
+    _buildPreview(app, window, [width, height], withIcon) {
         const card = new St.Button({
             style_class: 'dockster-preview',
             reactive: true,
@@ -329,8 +442,9 @@ export class PreviewController {
         closeButton.connect('clicked', () => {
             window.delete(global.get_current_time());
             this._bars = this._bars.filter(([b]) => b !== bar);
+            this._cards.delete(window);
             card.destroy();
-            if (!box.get_n_children())
+            if (!this._cards.size)
                 this.close();
         });
         if (withIcon)
@@ -366,6 +480,7 @@ export class PreviewController {
         column.add_child(header);
         column.add_child(frame);
         card.set_child(column);
+        card.connect('notify::hover', () => this._mark(card.hover ? window : null));
         card.connect('clicked', (_b, button) => {
             if (button === Clutter.BUTTON_MIDDLE) {
                 window.delete(global.get_current_time());
@@ -383,11 +498,18 @@ export class PreviewController {
             this._place(this._icon, this._popup);
     }
 
+    /** Where the icon is, or the icons, if it is a stack spread out. */
+    _extent(icon) {
+        const icons = this._isFor(icon) ? this._family : [icon];
+        const boxes = (icons.some(i => i.mapped) ? icons.filter(i => i.mapped) : [icon]).map(i => [i.get_transformed_position(), i.get_transformed_size()]);
+        const x = Math.min(...boxes.map(([p]) => p[0])), y = Math.min(...boxes.map(([p]) => p[1]));
+        return {x, y, width: Math.max(...boxes.map(([p, size]) => p[0] + size[0])) - x, height: Math.max(...boxes.map(([p, size]) => p[1] + size[1])) - y};
+    }
+
     /** Above the icon (bottom dock) or beside it (side docks), kept on the monitor. */
     _place(icon, popup) {
         const m = this._dock.monitor;
-        const [ix, iy] = icon.get_transformed_position();
-        const [iw, ih] = icon.get_transformed_size();
+        const {x: ix, y: iy, width: iw, height: ih} = this._extent(icon);
         const [dx, dy] = this._dock.get_transformed_position();
         const [dw, dh] = this._dock.get_transformed_size();
         const [pw, ph] = [popup.width, popup.height];

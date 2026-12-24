@@ -13,9 +13,8 @@ export function openNewWindow(settings, app) {
     Main.overview.hide();
 }
 
-/** What a click on an app does: launch, minimise or restore it. Says which. */
-export function activateApp(dock, app) {
-    const windows = dock.windowsFor(app);
+/** What a click on an app does: launch, minimise or restore it, or only these of its windows. Says which. */
+export function activateApp(dock, app, windows = dock.windowsFor(app)) {
     if (!windows.length) {
         // Its windows may be on another display or workspace, and those kept apart: then it gets one here.
         if (app.get_windows().length && app.can_open_new_window())
