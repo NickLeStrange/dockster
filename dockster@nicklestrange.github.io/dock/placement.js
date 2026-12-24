@@ -2,7 +2,7 @@
 //
 // Where the dock is, and its size: a dock in the middle of its edge, or a taskbar.
 //
-// Taskbar: while a window on the primary monitor's current workspace is maximised, the dock stretches from edge to edge
+// Taskbar: while a window on the display's current workspace is maximised, the dock stretches from edge to edge
 // of its side, flush with it and with square corners, icons centred (a setting turns this off); it goes back when no
 // such window is left and in the overview. The change is animated (taskbarProgress 0 = dock, 1 = taskbar).
 
@@ -65,11 +65,11 @@ export class Placement {
         });
     }
 
-    /** Stretching is on, and a window on the primary monitor's current workspace is maximised (not in the overview). */
+    /** Stretching is on, and a window on the display's current workspace is maximised (not in the overview). */
     _wantsTaskbar() {
         if (!this._dock.settings.get_boolean('stretch') || Main.overview.visible || Main.overview.animationInProgress)
             return false;
-        const index = Main.layoutManager.primaryIndex;
+        const index = this._dock.monitorIndex;
         return global.workspace_manager.get_active_workspace().list_windows().some(window =>
             window.get_window_type() === Meta.WindowType.NORMAL && !window.minimized && window.showing_on_its_workspace() &&
             window.get_monitor() === index && window.is_maximized());
@@ -107,7 +107,7 @@ export class Placement {
         const [naturalWidth, naturalHeight] = this._naturalSize();
         const width = Math.min(naturalWidth, m.width), height = Math.min(naturalHeight, m.height);
         // A taskbar on a side runs below the top bar.
-        const top = Main.layoutManager.panelBox.visible ? Main.layoutManager.panelBox.height : 0;
+        const top = Main.layoutManager.panelBox.visible && this._dock.monitorIndex === Main.layoutManager.primaryIndex ? Main.layoutManager.panelBox.height : 0;
         let dock, bar;
         switch (this._dock.position) {
         case 'left':
@@ -169,7 +169,7 @@ export class Placement {
         if (settled || p === 0 || p === 1) {
             this.syncStrut();
             dock.autohide.onGeometryChanged();
-            dock.overviewDash.sync();
+            dock.docks.overviewDash?.sync();
         }
     }
 

@@ -2,10 +2,12 @@
 //
 // When the dock is shown or hidden.
 //   fixed:       always shown; windows are kept clear of it (struts).
-//   intellihide: shown unless a window overlaps the space it needs, so it gets out of the way of maximised and
-//                nearby windows and comes back when they move, minimise or close.
+//   intellihide: shown unless a window overlaps the space it needs, so it gets out of the way of maximised windows
+//                and comes back when they move, minimise or close.
+//   dodge:       the same, but already when a window comes nearer than a distance of the user's choice.
 //   autohide:    hidden unless revealed.
-// Either hiding mode reveals the dock when the pointer pushes against its screen edge (a pressure barrier, like
+// How it goes and comes back is the user's choice too (ANIMATIONS), and how long that takes.
+// Every hiding mode reveals the dock when the pointer pushes against its screen edge (a pressure barrier, like
 // the hot corner) or hovers over its hidden edge strip, and keeps it up while the pointer, a menu, a preview or a
 // drag is on it. In the overview it is always shown; in fullscreen it is hidden (layout manager).
 
@@ -17,16 +19,27 @@ import Shell from 'gi://Shell';
 import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const ANIMATION_MS = 200;
 const HIDE_DELAY_MS = 500;
+const DODGE_DELAY_MS = 80; // it is asked to get out of the way
 const CHECK_DELAY_MS = 100;
 const LATE_CHECK_MS = 400;
 const PRESSURE_THRESHOLD = 100; // px of pointer push, as the hot corner uses
 const PRESSURE_TIMEOUT_MS = 1000;
+const SHRUNK = 0.6;
 const EDGE_STRIP_PX = 1; // visible part when hidden: hovering it reveals the dock too
 
 const OVERLAP_TYPES = new Set([Meta.WindowType.NORMAL, Meta.WindowType.DIALOG, Meta.WindowType.MODAL_DIALOG,
     Meta.WindowType.UTILITY, Meta.WindowType.TOOLBAR, Meta.WindowType.SPLASHSCREEN]);
+
+/** slides: it goes off its edge, else it fades or shrinks where it is; fades: meanwhile; mode: how it moves, away and back */
+const {EASE_IN_QUAD, EASE_OUT_QUAD, EASE_OUT_BACK, EASE_IN_BACK} = Clutter.AnimationMode;
+const ANIMATIONS = {
+    slide: {slides: true},
+    'slide-fade': {slides: true, fades: true},
+    fade: {fades: true},
+    shrink: {shrinks: true, fades: true},
+    bounce: {slides: true, away: EASE_IN_BACK, back: EASE_OUT_BACK},
+};
 
 function rectsOverlap(a, b) {
     return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -72,10 +85,8 @@ export class AutoHide {
     onGeometryChanged() {
         this._setupBarrier();
         // Hidden while it changed shape (dock <-> taskbar): keep just the edge strip on screen.
-        if (!this._shown && !this._dock.get_transition('translation-y') && !this._dock.get_transition('translation-x')) {
-            const [tx, ty] = this._hiddenTranslation();
-            this._dock.set({translation_x: tx, translation_y: ty});
-        }
+        if (!this._shown && !this._moving)
+            this._settleHidden();
         this.queueCheck();
     }
 
@@ -89,16 +100,18 @@ export class AutoHide {
         });
     }
 
-    /** Does any window on the active workspace overlap the dock's shown rectangle? */
+    /** Is any window on the active workspace over the dock's shown rectangle, or, to dodge, nearer than it may be? */
     windowOverlaps() {
-        const rect = this._dock.placement.shownRect();
-        if (!rect)
+        const shown = this._dock.placement.shownRect();
+        if (!shown)
             return false;
+        const near = this.mode === 'dodge' ? this._dock.settings.get_int('dodge-distance') : 0;
+        const rect = {x: shown.x - near, y: shown.y - near, width: shown.width + 2 * near, height: shown.height + 2 * near};
         this._trackWindows();
         const workspace = global.workspace_manager.get_active_workspace();
         return workspace.list_windows().some(w =>
             OVERLAP_TYPES.has(w.get_window_type()) && w.showing_on_its_workspace() && !w.minimized &&
-            !w.is_hidden() && rectsOverlap(w.get_frame_rect(), rect));
+            !w.is_hidden() && w.get_monitor() === this._dock.monitorIndex && rectsOverlap(w.get_frame_rect(), rect));
     }
 
     /** Re-check when any window on the workspace moves or resizes (e.g. dragged over the dock). */
@@ -163,7 +176,7 @@ export class AutoHide {
             this._show();
         } else if (this._shown && !this._hideId) {
             // A short delay so the dock doesn't flicker when a window brushes past it.
-            this._hideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, HIDE_DELAY_MS, () => {
+            this._hideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this.mode === 'dodge' ? DODGE_DELAY_MS : HIDE_DELAY_MS, () => {
                 this._hideId = 0;
                 if (!this.wantShown())
                     this._hide();
@@ -179,33 +192,70 @@ export class AutoHide {
         }
     }
 
-    /** Slide off the edge, leaving EDGE_STRIP_PX on screen (the dock floats a few px off the edge when shown). */
-    _hiddenTranslation() {
-        const dock = this._dock;
-        const m = dock.monitor;
-        if (!m)
-            return [0, 0];
+    // ---- Going and coming back ----
+
+    get _animation() {
+        const chosen = ANIMATIONS[this._dock.settings.get_string('hide-animation')] ?? ANIMATIONS.slide;
+        // Off its edge there may be another display, where it must not turn up.
+        return chosen.slides && this._hasNeighbour ? {...ANIMATIONS.shrink, fades: Boolean(chosen.fades)} : chosen;
+    }
+
+    /** Another display is on the other side of the dock's edge. */
+    get _hasNeighbour() {
+        const {monitor: m, position} = this._dock;
+        return Main.layoutManager.monitors.some(other => other !== m && {
+            left: other.x + other.width === m.x && other.y < m.y + m.height && m.y < other.y + other.height,
+            right: other.x === m.x + m.width && other.y < m.y + m.height && m.y < other.y + other.height,
+            bottom: other.y === m.y + m.height && other.x < m.x + m.width && m.x < other.x + other.width,
+        }[position]);
+    }
+
+    /** How far to its edge of the screen, leaving `strip` px of it in view. */
+    _translation(strip) {
+        const dock = this._dock, m = dock.monitor;
         switch (dock.position) {
         case 'left':
-            return [-(dock.x + dock.width - m.x - EDGE_STRIP_PX), 0];
+            return {translation_x: -(dock.x + strip - m.x - EDGE_STRIP_PX), translation_y: 0};
         case 'right':
-            return [m.x + m.width - dock.x - EDGE_STRIP_PX, 0];
+            return {translation_x: m.x + m.width - (dock.x + dock.width - strip) - EDGE_STRIP_PX, translation_y: 0};
         default:
-            return [0, m.y + m.height - dock.y - EDGE_STRIP_PX];
+            return {translation_x: 0, translation_y: m.y + m.height - (dock.y + dock.height - strip) - EDGE_STRIP_PX};
         }
     }
 
+    /** Off the edge but for a strip that brings it back (the dock floats a few px off the edge when shown); or, next to
+     * another display, flattened against the edge as that strip. */
+    get _hiddenState() {
+        const {vertical, width, height} = this._dock;
+        if (!this._hasNeighbour)
+            return {...this._translation(vertical ? width : height), scale_x: 1, scale_y: 1};
+        const flat = EDGE_STRIP_PX / Math.max(1, vertical ? width : height);
+        return {...this._translation(EDGE_STRIP_PX), scale_x: vertical ? flat : 1, scale_y: vertical ? 1 : flat};
+    }
+
+    /** Hidden, without any animation. */
+    _settleHidden() {
+        if (this._dock.monitor)
+            this._dock.set({...this._hiddenState, opacity: 255}); // it stays pickable: hovering the strip reveals it
+    }
+
     _show() {
-        if (this._shown && this._dock.translation_x === 0 && this._dock.translation_y === 0)
+        const dock = this._dock, {back = EASE_OUT_QUAD, slides, fades, shrinks} = this._animation;
+        const inPlace = !dock.translation_x && !dock.translation_y && dock.scale_x === 1 && dock.scale_y === 1 && dock.opacity === 255;
+        if (this._shown && (inPlace || this._moving))
             return;
+        const wasSettled = !this._shown && !this._moving;
         this._shown = true;
-        this._dock.ease({
-            translation_x: 0,
-            translation_y: 0,
-            opacity: 255,
-            duration: ANIMATION_MS,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
+        if (wasSettled) { // where the animation starts from
+            this._setPivot();
+            dock.set({
+                ...slides ? this._hiddenState : {translation_x: 0, translation_y: 0},
+                scale_x: shrinks ? SHRUNK : 1,
+                scale_y: shrinks ? SHRUNK : 1,
+                opacity: fades ? 0 : 255,
+            });
+        }
+        this._move({translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1, opacity: 255}, 'show-time', back);
     }
 
     _hide() {
@@ -213,13 +263,33 @@ export class AutoHide {
             return;
         this._shown = false;
         this._dock.previews.close();
-        const [tx, ty] = this._hiddenTranslation();
+        const {away = EASE_IN_QUAD, slides, fades, shrinks} = this._animation;
+        this._setPivot();
+        this._move({
+            ...slides ? this._hiddenState : {},
+            ...shrinks ? {scale_x: SHRUNK, scale_y: SHRUNK} : {},
+            opacity: fades ? 0 : 255,
+        }, 'hide-time', away);
+    }
+
+    /** It shrinks into its edge. */
+    _setPivot() {
+        this._dock.set_pivot_point(...{bottom: [0.5, 1], left: [0, 0.5], right: [1, 0.5]}[this._dock.position]);
+    }
+
+    _move(to, time, mode) {
+        this._moving = true;
         this._dock.ease({
-            translation_x: tx,
-            translation_y: ty,
-            opacity: 255, // stays pickable: hovering the edge strip reveals it
-            duration: ANIMATION_MS,
-            mode: Clutter.AnimationMode.EASE_IN_QUAD,
+            ...to,
+            duration: this._dock.settings.get_int(time),
+            mode,
+            onStopped: finished => {
+                if (!finished)
+                    return; // the other way meanwhile
+                this._moving = false;
+                if (!this._shown)
+                    this._settleHidden();
+            },
         });
     }
 
@@ -320,7 +390,7 @@ export class AutoHide {
         this.stop();
         this._dock.disconnectObject(this);
         this._dock.remove_all_transitions();
-        this._dock.set({translation_x: 0, translation_y: 0, opacity: 255});
+        this._dock.set({translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1, opacity: 255});
     }
 }
 

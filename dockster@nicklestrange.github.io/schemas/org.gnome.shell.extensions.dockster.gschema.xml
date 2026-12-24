@@ -7,10 +7,30 @@
       <summary>Screen edge the dock sits on</summary>
     </key>
     <key name="hide-mode" type="s">
-      <choices><choice value="intellihide"/><choice value="autohide"/><choice value="fixed"/></choices>
+      <choices><choice value="intellihide"/><choice value="dodge"/><choice value="autohide"/><choice value="fixed"/></choices>
       <default>'intellihide'</default>
       <summary>When the dock hides</summary>
-      <description>intellihide: hide only when a window would cover the dock. autohide: always hide until the pointer reaches the screen edge. fixed: always shown, and windows are kept clear of it.</description>
+      <description>intellihide: hide only when a window would cover the dock. dodge: already when one comes nearer than dodge-distance. autohide: always hide until the pointer reaches the screen edge. fixed: always shown, and windows are kept clear of it.</description>
+    </key>
+    <key name="dodge-distance" type="i">
+      <range min="0" max="300"/>
+      <default>10</default>
+      <summary>How near a window may come before the dock dodges it, in pixels</summary>
+    </key>
+    <key name="hide-animation" type="s">
+      <choices><choice value="slide"/><choice value="slide-fade"/><choice value="fade"/><choice value="shrink"/><choice value="bounce"/></choices>
+      <default>'slide'</default>
+      <summary>How the dock goes out of sight and comes back</summary>
+    </key>
+    <key name="hide-time" type="i">
+      <range min="0" max="2000"/>
+      <default>200</default>
+      <summary>How long the dock takes to hide, in milliseconds</summary>
+    </key>
+    <key name="show-time" type="i">
+      <range min="0" max="2000"/>
+      <default>200</default>
+      <summary>How long the dock takes to come back, in milliseconds</summary>
     </key>
     <key name="icon-size" type="i">
       <range min="24" max="96"/>
@@ -127,6 +147,37 @@
       <default>160</default>
       <summary>Size of the icon under the pointer, in percent of its own</summary>
     </key>
+    <key name="displays" type="s">
+      <choices><choice value="primary"/><choice value="all"/><choice value="chosen"/></choices>
+      <default>'primary'</default>
+      <summary>Which displays have a dock</summary>
+    </key>
+    <key name="chosen-displays" type="as">
+      <default>[]</default>
+      <summary>The displays with a dock, by connector, for "chosen"</summary>
+    </key>
+    <key name="isolate-displays" type="b">
+      <default>false</default>
+      <summary>Only show the windows of its own display on a dock</summary>
+    </key>
+    <key name="isolate-workspaces" type="b">
+      <default>false</default>
+      <summary>Only show the windows of the current workspace</summary>
+    </key>
+    <key name="item-places" type="a(sasai)">
+      <default>[]</default>
+      <summary>What only shows on some displays or workspaces</summary>
+      <description>(key, displays' connectors, workspaces counted from 0); an empty list is all of them. The keys are those of shared/layout.js.</description>
+    </key>
+    <key name="dock-order" type="as">
+      <default>[]</default>
+      <summary>The order of what is on the dock, if it isn't the usual one</summary>
+      <description>Keys as in shared/layout.js.</description>
+    </key>
+    <key name="show-apps" type="b">
+      <default>true</default>
+      <summary>Have the Show Apps button on the dock</summary>
+    </key>
     <key name="show-apps-first" type="b">
       <default>false</default>
       <summary>Show Apps at the start of the dock (left, or top on a side) instead of its end</summary>
@@ -210,6 +261,111 @@
       <summary>Clicking the focused app minimises it; clicking again restores it</summary>
     </key>
     <!-- Widgets (widgets.js) -->
+    <key name="show-start-menu" type="b">
+      <default>false</default>
+      <summary>Have a start menu on the dock</summary>
+    </key>
+    <key name="start-menu-replaces" type="b">
+      <default>true</default>
+      <summary>The start menu is there instead of Show Apps</summary>
+    </key>
+    <key name="start-menu-picture" type="b">
+      <default>true</default>
+      <summary>The user's picture is in the start menu</summary>
+    </key>
+    <key name="start-menu-name" type="b">
+      <default>true</default>
+      <summary>The user's name is in the start menu</summary>
+    </key>
+    <key name="start-menu-categories" type="b">
+      <default>true</default>
+      <summary>The start menu has a list of categories</summary>
+    </key>
+    <key name="start-menu-hidden-categories" type="as">
+      <default>[]</default>
+      <summary>Categories that aren't in the start menu, as in shared/categories.js; "Other" for apps without one</summary>
+    </key>
+    <key name="start-menu-new" type="b">
+      <default>true</default>
+      <summary>Newly installed apps are marked in the start menu</summary>
+    </key>
+    <key name="start-known-apps" type="as">
+      <default>[]</default>
+      <summary>Apps that aren't new</summary>
+    </key>
+    <key name="show-notes" type="b">
+      <default>false</default>
+      <summary>Have sticky notes on the dock</summary>
+    </key>
+    <key name="show-clipboard" type="b">
+      <default>false</default>
+      <summary>Have a clipboard history on the dock</summary>
+    </key>
+    <key name="clipboard-secure" type="b">
+      <default>true</default>
+      <summary>It is encrypted, and the login password opens it</summary>
+    </key>
+    <key name="clipboard-text" type="b">
+      <default>true</default>
+      <summary>Copied texts are kept</summary>
+    </key>
+    <key name="clipboard-images" type="b">
+      <default>true</default>
+      <summary>Copied images are kept</summary>
+    </key>
+    <key name="clipboard-files" type="b">
+      <default>true</default>
+      <summary>Which files were copied is kept</summary>
+    </key>
+    <key name="clipboard-keep-hours" type="i">
+      <range min="0" max="87600"/>
+      <default>720</default>
+      <summary>For how long; 0: always</summary>
+    </key>
+    <key name="clipboard-max-items" type="i">
+      <range min="0" max="100000"/>
+      <default>1000</default>
+      <summary>How many at most; 0: all</summary>
+    </key>
+    <key name="clipboard-ask-again" type="i">
+      <range min="0" max="240"/>
+      <default>5</default>
+      <summary>Minutes after closing it until it asks for the password again</summary>
+    </key>
+    <key name="show-passwords" type="b">
+      <default>false</default>
+      <summary>Have a password manager on the dock</summary>
+    </key>
+    <key name="passwords-clear-seconds" type="i">
+      <range min="5" max="600"/>
+      <default>30</default>
+      <summary>Seconds until a copied password is taken off the clipboard</summary>
+    </key>
+    <key name="backup-folder" type="s">
+      <default>''</default>
+      <summary>URI of the folder that the folder with backups is in</summary>
+    </key>
+    <key name="backup-when" type="s">
+      <choices>
+        <choice value="off"/>
+        <choice value="ask"/>
+        <choice value="auto"/>
+      </choices>
+      <default>'ask'</default>
+      <summary>What happens after the dock was changed</summary>
+    </key>
+    <key name="backup-offered" type="b">
+      <default>false</default>
+      <summary>Backups were offered once</summary>
+    </key>
+    <key name="backup-due" type="b">
+      <default>false</default>
+      <summary>The dock changed since the last backup</summary>
+    </key>
+    <key name="data-restored" type="i">
+      <default>0</default>
+      <summary>Counts backups put back, so that the dock reads its files again</summary>
+    </key>
     <key name="show-trash" type="b">
       <default>false</default>
       <summary>Have the trash on the dock</summary>
@@ -306,6 +462,18 @@
     <key name="show-workspaces" type="b">
       <default>false</default>
       <summary>Have the workspace switcher on the dock</summary>
+    </key>
+    <key name="workspaces-look" type="s">
+      <choices>
+        <choice value="dots"/>
+        <choice value="bars"/>
+        <choice value="numbers"/>
+        <choice value="names"/>
+        <choice value="screens"/>
+        <choice value="single"/>
+      </choices>
+      <default>'dots'</default>
+      <summary>What the workspace switcher looks like</summary>
     </key>
     <key name="show-cpu" type="b">
       <default>false</default>

@@ -38,6 +38,7 @@ export class DockMenu extends DockPopup {
         this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._addFolders();
         this.addAction('Show Apps', () => Main.overview.showApps());
+        this.addAction('Dockster Settings…', () => this.dock.openSettings());
     }
 
     /** Add Folder to Dock: the common folders not pinned yet, and Other Folder… (the dock's settings, for any). */

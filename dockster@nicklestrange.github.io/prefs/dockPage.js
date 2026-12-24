@@ -3,6 +3,7 @@
 // The page for the dock itself: where it is, what is on it and what it does.
 
 import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
@@ -11,7 +12,7 @@ import {setBrowserTabs} from '../shared/accessibility.js';
 import {restoreDefaults} from '../shared/defaults.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
-import {DROP_ACTIONS, HIDE_MODES, POSITIONS} from './choices.js';
+import {DISPLAY_CHOICES, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS} from './choices.js';
 import {comboRow, listRows, removeButton, resetButton, sliderRow, switchRow} from './rows.js';
 
 /** Show Apps: which end of the dock it is at, and its image (any image file, or GNOME's icon). */
@@ -19,6 +20,8 @@ function showAppsGroup(settings, window) {
     const key = 'show-apps-image';
     const group = new Adw.PreferencesGroup({title: 'Show Apps button',
         description: 'The button on the dock that shows all your apps. Right-click it to lock, restart or shut down your PC.'});
+    group.add(switchRow(settings, 'show-apps', 'Show the button',
+        'Off: the button isn’t on the dock. Your apps are still a press of the Super (Windows) key away.'));
     group.add(switchRow(settings, 'show-apps-first', 'On the left',
         'Puts the button first on the dock instead of last. If the dock is on a side of the screen, that’s at the top.'));
 
@@ -199,13 +202,76 @@ function appFoldersGroup(settings) {
     return group;
 }
 
+/** How near a window may come, and how the dock goes and comes back: only those that count in the way of hiding chosen. */
+function hideRows(settings) {
+    const distance = new Adw.SpinRow({
+        title: 'Dodge distance',
+        subtitle: 'How near a window may come before the dock gets out of its way, in pixels (the tiny dots your screen is made of). ' +
+            '0: only when it touches the dock.',
+        adjustment: new Gtk.Adjustment({lower: 0, upper: 300, step_increment: 1, page_increment: 10}),
+    });
+    settings.bind('dodge-distance', distance, 'value', Gio.SettingsBindFlags.DEFAULT);
+    const time = (key, title, subtitle) => sliderRow(settings, key, title, subtitle,
+        {lower: 0, upper: 2000, step: 50, marks: [200], format: ms => `${(ms / 1000).toFixed(2)} s`});
+    const rows = [
+        comboRow(settings, 'hide-animation', 'Hide animation', 'How the dock goes out of sight and comes back.', HIDE_ANIMATIONS),
+        time('hide-time', 'Time to hide', 'How long the dock takes to go out of sight. Shorter is faster.'),
+        time('show-time', 'Time to come back', 'How long the dock takes to appear again. Shorter is faster.'),
+    ];
+    const sync = () => {
+        const mode = settings.get_string('hide-mode');
+        distance.visible = mode === 'dodge';
+        rows.forEach(row => (row.visible = mode !== 'fixed'));
+    };
+    sync();
+    settings.connect('changed::hide-mode', sync);
+    return [distance, ...rows];
+}
+
+/** Which displays have a dock, and whether each display and workspace only shows its own windows. */
+function displaysGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Displays and workspaces',
+        description: 'For when you use more than one screen, or spread your windows over several workspaces. ' +
+            'To show an app, folder or widget on some of them only, right-click it on the dock and choose “Show On”.'});
+    group.add(comboRow(settings, 'displays', 'Show the dock on', 'Which of your screens have a dock.', DISPLAY_CHOICES));
+    const key = 'chosen-displays';
+    const monitors = Gdk.Display.get_default().get_monitors();
+    for (let i = 0; i < monitors.get_n_items(); i++) {
+        const monitor = monitors.get_item(i), connector = monitor.get_connector();
+        if (!connector) // it can't be told from others
+            continue;
+        const row = new Adw.SwitchRow({title: GLib.markup_escape_text(monitor.get_description() ?? connector, -1),
+            subtitle: `Have a dock on this display (${connector}).`});
+        const sync = () => {
+            row.visible = settings.get_string('displays') === 'chosen';
+            row.active = settings.get_strv(key).includes(connector);
+        };
+        sync();
+        settings.connect('changed::displays', sync);
+        settings.connect(`changed::${key}`, sync);
+        row.connect('notify::active', () => {
+            const others = settings.get_strv(key).filter(c => c !== connector);
+            if (row.active !== settings.get_strv(key).includes(connector))
+                settings.set_strv(key, row.active ? [...others, connector] : others);
+        });
+        group.add(row);
+    }
+    group.add(switchRow(settings, 'isolate-displays', 'Only windows of the same display',
+        'Each dock shows only the open windows on its own screen. Off: every dock shows all of them.'));
+    group.add(switchRow(settings, 'isolate-workspaces', 'Only windows of the same workspace',
+        'The dock shows only the open windows of the workspace you’re on. Off: it shows those of all workspaces.'));
+    return group;
+}
+
 /** Where the dock is and what is on it. */
 function dockGroup(settings) {
     const group = new Adw.PreferencesGroup({title: 'Dock',
         description: 'The dock is the bar with your apps. Changes here show at once.'});
     group.add(comboRow(settings, 'position', 'Position', 'Which edge of the screen the dock is on.', POSITIONS));
     group.add(comboRow(settings, 'hide-mode', 'Auto-hide',
-        'Whether the dock slides out of sight to leave more room for your windows.', HIDE_MODES));
+        'Whether the dock goes out of sight to leave more room for your windows.', HIDE_MODES));
+    for (const row of hideRows(settings))
+        group.add(row);
     const iconSize = new Adw.SpinRow({
         title: 'Icon size',
         subtitle: 'How big the icons are. A higher number makes the icons, and the dock, bigger.',
@@ -297,7 +363,7 @@ function askReset(settings, window) {
 
 export function dockPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic'});
-    for (const group of [dockGroup(settings), behaviourGroup(settings), showAppsGroup(settings, window), appFoldersGroup(settings),
+    for (const group of [dockGroup(settings), displaysGroup(settings), behaviourGroup(settings), showAppsGroup(settings, window), appFoldersGroup(settings),
         foldersGroup(settings, window), menuGroup(settings, window), resetGroup(settings, window)])
         page.add(group);
     return page;

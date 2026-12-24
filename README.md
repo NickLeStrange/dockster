@@ -142,16 +142,36 @@ Brave. [How it works, and what it needs](docs/guide.md#browser-tabs)
 
 ### Arrange it by dragging
 
-The icons move aside to show exactly where the one you're holding will land.
+Apps, folders and widgets go wherever you want them. The others move aside to show exactly where the one you're holding will
+land.
 
 ![Dragging icons along the dock while the others make room](docs/images/reorder.gif)
 
 ### Widgets for what you check all day
 
 A calendar in your own language and format, digital and analogue clocks in ten looks, a trash you can drop files on, the
-system tray, a workspace switcher, and meters for the processor, memory, disk, graphics card and network.
+system tray, a workspace switcher in six styles, and meters for the processor, memory, disk, graphics card and network.
 
 ![Widgets appearing on the dock one after another, then changing looks](docs/images/widgets.gif)
+
+### A start menu, notes, clipboard and passwords
+
+A start menu with all your apps from A to Z, by category or by typing. Sticky notes that spread out over the screen. A
+history of everything you copied, and a safe for your passwords, both encrypted.
+[How they work](docs/guide.md#widgets)
+
+| Start menu | Sticky notes |
+|---|---|
+| ![The start menu](docs/images/dock-start-menu.png) | ![Sticky notes over the screen](docs/images/dock-notes.png) |
+
+### On every screen, or just one
+
+A dock on all your displays or the ones you choose, each with its own windows if you like. Any app, folder or widget can
+be on some screens or workspaces only. [More about it](docs/guide.md#several-displays-and-workspaces)
+
+### Backups
+
+Your whole dock in one encrypted file, offered when you change something. [How to use them](docs/guide.md#backups)
 
 ### Any colour, or several
 
@@ -172,7 +192,8 @@ the speed and how wild it gets, or keep GNOME's own.
 - **Live previews** of an app's windows when you rest the pointer on it, at the size you like
 - **Keep on Top** for any window, from its app's menu
 - **Progress bars** under apps that are copying, downloading or exporting
-- **Smart hiding**: the dock moves out of the way only when a window needs the room
+- **Hiding your way**: when a window needs the room, or as soon as one comes near, with five animations at any speed
+- **Centre a window**, or send an app to another workspace, from its menu
 - **Stretches into a taskbar** while a window is maximised, if you like
 - **Icons that grow** under the pointer, by as much as you want
 - **Right-click an app** for its properties, to pin it, quit it or uninstall it
@@ -181,7 +202,7 @@ the speed and how wild it gets, or keep GNOME's own.
 
 ## Settings
 
-Right-click an empty part of the dock, choose **Extension Manager**, and click the gear beside Dockster.
+Right-click an empty part of the dock and choose **Dockster Settings…**
 
 | Dock | Look | Widgets |
 |---|---|---|
@@ -215,13 +236,20 @@ minimising too, turn that one off.
 <summary><b>I changed too much. How do I get back?</b></summary>
 
 In the settings, the bottom of the **Dock** page has **Restore default settings**. You can keep your folders. For just the
-colours, use **Default colour** on the **Look** page.
+colours, use **Default colour** on the **Look** page. If you made a [backup](docs/guide.md#backups), you can bring that back.
 </details>
 
 <details>
 <summary><b>Does it send anything anywhere?</b></summary>
 
 No. Dockster never uses the network.
+</details>
+
+<details>
+<summary><b>Does it read what I copy?</b></summary>
+
+Only if you switch on the clipboard widget. What it keeps stays on your computer, encrypted unless you turn that off, and is
+removed after a month or whenever you choose.
 </details>
 
 <details>

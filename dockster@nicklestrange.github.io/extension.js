@@ -5,7 +5,7 @@
 // and can maintain this code.
 //
 // A dock for GNOME. The modules in dock/ run in GNOME Shell, those in prefs/ in the settings window, and those in shared/ in
-// both; dock/dock.js puts the dock together.
+// both; dock/docks.js makes a dock for each display that has one, and dock/dock.js puts it together.
 //
 // Extending the dock from another extension:
 //
@@ -19,9 +19,10 @@
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {Dock} from './dock/dock.js';
+import {Docks} from './dock/docks.js';
 import {clearColours} from './dock/iconColour.js';
 import {BUILTIN_PROVIDERS, cancelPending} from './dock/menu.js';
+import {stopSettling} from './dock/windows.js';
 
 const API_VERSION = 1;
 
@@ -38,13 +39,14 @@ export default class DocksterExtension extends Extension {
     }
 
     enable() {
-        this._dock = new Dock(this);
+        this._docks = new Docks(this);
     }
 
     disable() {
-        this._dock.destroy();
-        this._dock = null;
+        this._docks.destroy();
+        this._docks = null;
         cancelPending();
+        stopSettling();
         clearColours();
     }
 

@@ -8,6 +8,7 @@
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {backupPage} from './prefs/backupPage.js';
 import {dockPage} from './prefs/dockPage.js';
 import {lookPage} from './prefs/lookPage.js';
 import {widgetsPage} from './prefs/widgetsPage.js';
@@ -18,5 +19,6 @@ export default class DocksterPreferences extends ExtensionPreferences {
         window.add(dockPage(settings, window));
         window.add(lookPage(settings));
         window.add(widgetsPage(settings, window));
+        window.add(backupPage(settings, window));
     }
 }

@@ -10,7 +10,9 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {widgetKey} from '../shared/layout.js';
 import {DockItem} from './item.js';
+import {addPlaces} from './places.js';
 import {DockPopup} from './popup.js';
 import {scaleFactor} from './util.js';
 
@@ -46,7 +48,6 @@ class DockWidget extends DockItem {
         super(dock, {styleClass: 'dockster-widget'});
         this.key = key;
         this.settings = dock.settings;
-        this.set_child(this.image);
         this.connect('destroy', () => this.stop()); // at logout there is nothing else
     }
 
@@ -71,6 +72,10 @@ class DockWidget extends DockItem {
 
     // ---- For the dock ----
 
+    get placeKey() {
+        return widgetKey(this.key);
+    }
+
     get shownAspect() {
         return this.dock.vertical ? 1 : this.aspect;
     }
@@ -81,6 +86,7 @@ class DockWidget extends DockItem {
 
     /** Made anew: its size, its look or the dock's changed. */
     refresh() {
+        this.sync();
         this.image.setSize(this.dock.iconSize, this.dock.iconZoomMax, this.shownAspect);
         this.image.zoomed = this.scale_x > 1.01;
         this.syncLabel();
@@ -107,6 +113,7 @@ class DockWidget extends DockItem {
         this.addMenuItems(menu);
         if (!menu.isEmpty())
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        addPlaces(menu, this.dock, this.placeKey);
         menu.addAction('Widget Settings…', () => this.dock.openSettings());
         menu.addAction('Remove from Dock', () => this.settings.set_boolean(this.key, false));
         return menu;

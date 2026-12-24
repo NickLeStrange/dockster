@@ -62,6 +62,8 @@ export const DockBackdrop = GObject.registerClass({
         dock.connectObject(
             'notify::translation-x', () => this._follow(),
             'notify::translation-y', () => this._follow(),
+            'notify::scale-x', () => this._follow(),
+            'notify::scale-y', () => this._follow(),
             'notify::opacity', () => this._follow(),
             'notify::visible', () => this._follow(), this);
         this._follow();
@@ -73,8 +75,8 @@ export const DockBackdrop = GObject.registerClass({
     }
 
     _follow() {
-        const {translation_x, translation_y, opacity, visible} = this._dock;
-        this.set({translation_x, translation_y, opacity, visible});
+        const {translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible} = this._dock;
+        this.set({translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible});
     }
 
     /** The dock's place and size (without its slide in and out). */

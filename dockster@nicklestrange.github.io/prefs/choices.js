@@ -94,7 +94,8 @@ export const POSITIONS = [
     ['right', 'Right', 'down the right side of the screen.'],
 ];
 export const HIDE_MODES = [
-    ['intellihide', 'Smart', 'the dock stays in view until a window needs the space.'],
+    ['intellihide', 'Smart', 'the dock stays in view until a window covers it, such as one that fills the screen.'],
+    ['dodge', 'Dodge', 'the dock gets out of the way as soon as a window comes near. You choose how near below.'],
     ['autohide', 'Always', 'the dock stays hidden until you push the mouse pointer against its edge of the screen.'],
     ['fixed', 'Never', 'the dock is always in view, and windows don’t cover it.'],
 ];
@@ -107,4 +108,60 @@ export const FILLS = [
     ['diamond', 'Diamond', 'spreads out from the middle in diamonds.'],
     ['sweep', 'Sweep', 'goes round the middle, like the hand of a clock.'],
     ['bands', 'Stripes', 'each colour is a stripe of its own.'],
+];
+export const HIDE_ANIMATIONS = [
+    ['slide', 'Slide', 'the dock slides off the edge of the screen and back.'],
+    ['slide-fade', 'Slide and fade', 'it slides away while it fades.'],
+    ['fade', 'Fade', 'it fades away where it is.'],
+    ['shrink', 'Shrink', 'it gets smaller and fades into the edge of the screen.'],
+    ['bounce', 'Bounce', 'it slides with a little swing, like something on a spring.'],
+];
+export const DISPLAY_CHOICES = [
+    ['primary', 'Main display', 'only the one with GNOME’s top bar.'],
+    ['all', 'All displays', 'every display has its own dock.'],
+    ['chosen', 'Displays you choose', 'switch them on below.'],
+];
+export const WORKSPACE_LOOKS = [
+    ['dots', 'Dots', 'a dot for each workspace, and a long one for the one you’re on.'],
+    ['bars', 'Bars', 'an upright bar for each, and a thicker one for the one you’re on.'],
+    ['numbers', 'Numbers', 'a numbered tile for each.'],
+    ['names', 'Names', 'the name of each. If the dock is on a side of the screen, you see numbers.'],
+    ['screens', 'Little screens', 'a small picture of each, with your windows on it.'],
+    ['single', 'One tile', 'only the number of the one you’re on. Click it for a list.'],
+];
+
+export const BACKUP_TIMES = [
+    ['off', 'Do nothing', 'you make backups yourself.'],
+    ['ask', 'Offer a backup', 'a message asks whether to make one.'],
+    ['auto', 'Back up by itself', 'one is made without asking.'],
+];
+
+export const KEEP_TIMES = [
+    [1, 'An hour', 'older things are removed.'],
+    [24, 'A day', 'older things are removed.'],
+    [168, 'A week', 'older things are removed.'],
+    [720, 'A month', 'older things are removed.'],
+    [2160, 'Three months', 'older things are removed.'],
+    [8760, 'A year', 'older things are removed.'],
+    [0, 'Always', 'until you remove them yourself.'],
+];
+export const KEEP_COUNTS = [
+    [50, '50', 'when there are more, the oldest are removed.'],
+    [200, '200', 'when there are more, the oldest are removed.'],
+    [1000, '1000', 'when there are more, the oldest are removed.'],
+    [5000, '5000', 'when there are more, the oldest are removed.'],
+    [0, 'All of them', 'there is no limit.'],
+];
+export const ASK_AGAIN = [
+    [0, 'Every time', 'it locks as soon as you close it.'],
+    [1, 'After a minute', 'counted from when you close it.'],
+    [5, 'After 5 minutes', 'counted from when you close it.'],
+    [15, 'After 15 minutes', 'counted from when you close it.'],
+    [60, 'After an hour', 'counted from when you close it.'],
+];
+export const CLEAR_TIMES = [
+    [10, '10 seconds', 'then it’s taken off the clipboard.'],
+    [30, '30 seconds', 'then it’s taken off the clipboard.'],
+    [60, 'A minute', 'then it’s taken off the clipboard.'],
+    [300, '5 minutes', 'then it’s taken off the clipboard.'],
 ];

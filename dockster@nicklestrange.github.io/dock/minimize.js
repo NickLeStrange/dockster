@@ -82,8 +82,8 @@ class FlyingWindow extends Clutter.Actor {
 });
 
 export class MinimizeEffects {
-    constructor(dock) {
-        this._dock = dock;
+    constructor(docks) {
+        this._docks = docks;
         this._running = new Map(); // window actor -> {kind, flying, finish}
         this._snapshots = new Map(); // minimised window -> its picture as it was minimised, for restoring it
         global.window_manager.connectObject(
@@ -94,20 +94,25 @@ export class MinimizeEffects {
 
     /** The effect chosen in the settings, or null: GNOME's own. */
     get effect() {
-        return EFFECTS[this._dock.settings.get_string('minimize-effect')] ?? null;
+        return EFFECTS[this._docks.settings.get_string('minimize-effect')] ?? null;
     }
 
-    /** Where the window goes: its app's icon on the dock, or Show Apps (stage coordinates, the icon's middle). */
+    /** Where the window goes (stage coordinates, the middle): its app's icon, on the dock of the window's display or
+     * else on another; without one, Show Apps, or the dock itself. */
     target(window) {
         const app = Shell.WindowTracker.get_default().get_window_app(window);
-        const icon = (app && this._dock.iconFor(app.get_id())) || this._dock.showApps;
-        if (!icon.get_stage())
+        const own = this._docks.on(window.get_monitor());
+        const docks = own ? [own, ...this._docks.all.filter(dock => dock !== own)] : this._docks.all;
+        const found = docks.map(dock => [dock, app && dock.iconFor(app.get_id())]).find(([, found]) => found);
+        const [dock, itsIcon] = found ?? [docks[0], null];
+        const icon = [itsIcon, dock?.showApps, dock].find(actor => actor?.get_stage());
+        if (!icon)
             return null;
         const [x, y] = icon.get_transformed_position();
         const [w, h] = icon.get_transformed_size();
         if (![x, y, w, h].every(Number.isFinite))
             return null;
-        return {icon, x: x + w / 2, y: y + h / 2};
+        return {dock, icon, x: x + w / 2, y: y + h / 2};
     }
 
     _takeOver(wm, actor, kind) {
@@ -163,12 +168,12 @@ export class MinimizeEffects {
     _run(wm, actor, kind, first, texture, rect) {
         const minimize = kind === 'minimize';
         const effect = this.effect;
-        const {settings} = this._dock;
+        const {settings} = this._docks;
         const speed = settings.get_int('effect-speed') / 100, scale = settings.get_int('effect-scale') / 100;
-        const side = this._dock.position;
+        const side = first.dock.position;
         const hole = [first.x, first.y];
         const flying = new FlyingWindow(texture, effect,
-            {rect, hole, side, size: this._dock.iconSize, turn: turnFor(rect, hole, side), scale});
+            {rect, hole, side, size: first.dock.iconSize, turn: turnFor(rect, hole, side), scale});
         Main.layoutManager.uiGroup.add_child(flying);
         flying.set_size(global.stage.width, global.stage.height);
 
@@ -215,7 +220,7 @@ export class MinimizeEffects {
 
     /** The icon swallows: a quick swell and back. */
     _pulse(icon) {
-        if (!icon.get_stage())
+        if (!icon.child || !icon.get_stage())
             return;
         icon = icon.child; // what is in it: the zoom has the icon's own scale
         icon.set_pivot_point(0.5, 0.5);

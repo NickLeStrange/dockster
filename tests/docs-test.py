@@ -25,6 +25,17 @@ TITLES = {
     "indicator-style": "Style",
     "indicator-side": "Side of the icon", "indicator-colour": "Colour", "indicator-custom-colour": "Your colour",
     "show-progress": "Progress of tasks", "drop-action": "Dropping files on a folder",
+    "displays": "Show the dock on", "isolate-displays": "Only windows of the same display", "isolate-workspaces": "Only windows of the same workspace",
+    "dodge-distance": "Dodge distance", "hide-animation": "Hide animation", "hide-time": "Time to hide", "show-time": "Time to come back",
+    "show-apps": "Show the button", "workspaces-look": "Workspace switcher look",
+    "show-start-menu": "Show a start menu", "start-menu-replaces": "Use it instead of Show Apps", "start-menu-picture": "Your picture",
+    "start-menu-name": "Your name", "start-menu-new": "Point out new apps", "start-menu-categories": "Categories",
+    "start-menu-hidden-categories": "Choose categories", "show-notes": "Show sticky notes",
+    "show-clipboard": "Show the clipboard", "clipboard-secure": "Protect it", "clipboard-ask-again": "Ask for the password again",
+    "clipboard-text": "Keep texts", "clipboard-images": "Keep images", "clipboard-files": "Keep a record of files",
+    "clipboard-keep-hours": "Keep things for", "clipboard-max-items": "How many to keep",
+    "show-passwords": "Show the password manager", "passwords-clear-seconds": "A copied password stays for",
+    "backup-folder": "Where to keep it", "backup-when": "When your dock changes",
     "show-trash": "Show the trash", "trash-full-size": "Counts as full from", "show-calendar": "Show a calendar",
     "calendar-shows": "What it shows", "calendar-region": "Regional format", "calendar-app": "Calendar app",
     "show-digital-clock": "Show a digital clock", "digital-clock-format": "Time format", "digital-clock-look": "Digital clock look",
@@ -37,8 +48,10 @@ SHOWN = {"bottom": "Bottom", "intellihide": "Smart", "black-hole": "Black hole",
          "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "line": "Thin line", "solid": "One colour", "350": "0.35",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "plain": "Plain",
          "classic": "Classic", "tile": "Tile", "ring": "Rings"}
-SHOWN_FOR = {"gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"accessibility-was-off"}  # not the user's to set
+SHOWN_FOR = {"displays": "Main display", "dodge-distance": "10", "hide-animation": "Slide", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
+             "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
+             "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
+INTERNAL = {"accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))

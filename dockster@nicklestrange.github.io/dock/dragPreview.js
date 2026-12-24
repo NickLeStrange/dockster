@@ -16,6 +16,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const MOVE_MS = 160;
 const EDGE = 0.25; // of an icon, on either side: next to it; the middle is on it
+const TAKER_EDGE = 0.06; // of one that does something with what is put on it (the workspace switcher)
 const SWELL = 1.14;
 const LABEL_GAP = 10; // px
 
@@ -56,7 +57,8 @@ export class DragPreview {
     constructor(dock) {
         this._dock = dock;
         this._source = null;
-        this._index = null; // where it goes among the other pinned icons; null: nowhere yet (it stays where it is)
+        this._index = null; // where it goes among the others; null: nowhere yet (it stays where it is)
+        this._after = false; // the gap is right after the one before it, not before the next (there may be a line between)
         this._onto = null; // the icon it goes onto
         this._frame = null;
         this._label = null;
@@ -66,18 +68,24 @@ export class DragPreview {
         return this._source !== null;
     }
 
-    /** Where it would go now: {onto: key}, {before: key or null for the end}, or null: nowhere. */
+    /** Where it would go now: {onto: key, taker: the icon if it does something of its own with it}, {before: key or null
+     * for the end}, or null: nowhere. */
     get target() {
         if (this._onto)
-            return {onto: this._onto.key};
+            return {onto: this._onto.placeKey, taker: this._onto.describeApp(this._source.app) ? this._onto : null};
         if (this._index === null)
             return null;
-        return {before: this._others()[this._index]?.key ?? null};
+        return {before: this._others()[this._index]?.placeKey ?? null};
     }
 
-    /** The other pinned icons, in order. */
+    /** What is dragged, as it is on this dock: it may come from another display's. */
+    _isOwn(item) {
+        return Boolean(this._source?.placeKey) && item.placeKey === this._source.placeKey;
+    }
+
+    /** All it can go between, in order. */
     _others() {
-        return this._dock.pinnedIcons.filter(i => i !== this._source);
+        return this._dock.placedItems.filter(item => !this._isOwn(item));
     }
 
     _measure() {
@@ -88,8 +96,9 @@ export class DragPreview {
             return dock.vertical ? {item, start: b.y1, end: b.y2} : {item, start: b.x1, end: b.x2};
         });
         const spacing = dock.get_theme_node().get_length('spacing');
-        const icon = boxes.find(b => b.item.setZoom);
-        return {items, boxes, spacing, step: icon.end - icon.start + spacing, own: items.indexOf(this._source)};
+        const own = items.findIndex(item => this._isOwn(item));
+        const length = own < 0 ? dock.itemLength : boxes[own].end - boxes[own].start;
+        return {items, boxes, spacing, step: length + spacing, own};
     }
 
     /** How far each item on the dock moves to make the gap, and where the gap is. */
@@ -104,12 +113,12 @@ export class DragPreview {
         let at;
         if (stays)
             at = own;
+        else if (this._after && this._index > 0)
+            at = items.indexOf(others[this._index - 1]) + 1;
         else if (this._index < others.length)
             at = items.indexOf(others[this._index]);
-        else if (others.length)
-            at = items.indexOf(others.at(-1)) + 1;
         else
-            at = this._dock.showAppsFirst ? 1 : 0;
+            at = others.length ? items.indexOf(others.at(-1)) + 1 : 0;
         items.forEach((_item, i) => {
             if (own < 0)
                 shifts[i] = i < at ? -step / 2 : step / 2;
@@ -134,25 +143,35 @@ export class DragPreview {
         if (this._source !== source)
             this._begin(source);
         const {boxes, shifts, spacing} = this._arrange();
-        const hit = under(along, boxes.flatMap(({item, start, end}, i) => item === source ? []
+        const hit = under(along, boxes.flatMap(({item, start, end}, i) => this._isOwn(item) ? []
             : [{item, start: start + shifts[i] - spacing / 2, end: end + shifts[i] + spacing / 2}]));
         const others = this._others();
-        this._keys = others.map(i => i.key).join();
-        let [index, onto] = [this._index, null];
+        this._keys = others.map(i => i.placeKey).join();
+        let [index, after, onto] = [this._index, this._after, null];
         if (hit) {
             const at = others.indexOf(hit.item);
             const takes = this._dock.iconDrops.canCombine(source, hit.item);
-            if (takes && hit.part > EDGE && hit.part < 1 - EDGE)
+            const edge = takes && hit.item.describeApp(source.app) ? TAKER_EDGE : EDGE;
+            if (takes && hit.part > edge && hit.part < 1 - edge) {
                 onto = hit.item;
-            else if (at >= 0)
-                index = hit.part < 0.5 ? at : at + 1;
-            else
-                index = this._dock.showAppsFirst && hit.item === this._dock.showApps ? 0 : others.length;
-        } else if (index === null && !this._dock.zoomItems.includes(source)) {
-            index = others.length;
+            } else if (at >= 0) {
+                after = hit.part >= 0.5;
+                index = after ? at + 1 : at;
+            } else { // a line between two sections
+                const items = this._dock.zoomItems;
+                after = hit.part < 0.5;
+                index = others.filter(item => items.indexOf(item) < items.indexOf(hit.item)).length;
+            }
+        } else if (index === null && !this._dock.zoomItems.some(item => this._isOwn(item))) {
+            index = others.findLastIndex(item => item.app || item.group) + 1; // next to the other apps
+            after = true;
         }
-        if (index !== this._index || onto !== this._onto || !this._shown) {
+        if (!this._dock.iconDrops.canPlace(source))
+            index = null;
+        const text = onto ? this._dock.iconDrops.describeCombining(source, onto) : this.text;
+        if (index !== this._index || after !== this._after || onto !== this._onto || text !== this.text || !this._shown) {
             this._index = index;
+            this._after = after;
             this._setOnto(onto);
             this._show();
         }
@@ -172,7 +191,7 @@ export class DragPreview {
         if (!this.active)
             return;
         // With other icons than before, what is under the pointer is only known when it moves.
-        if (this._others().map(i => i.key).join() !== this._keys) {
+        if (this._others().map(i => i.placeKey).join() !== this._keys) {
             this._index = null;
             this._onto = null;
         }
@@ -184,8 +203,9 @@ export class DragPreview {
         this._source = source;
         this._dock.previews.close();
         this._dock.zoom.reset();
-        if (this._dock.zoomItems.includes(source))
-            source.child.opacity = 0;
+        this._hidden = this._dock.zoomItems.find(item => this._isOwn(item));
+        if (this._hidden)
+            this._hidden.child.opacity = 0;
     }
 
     _setOnto(icon) {
@@ -245,7 +265,6 @@ export class DragPreview {
     end({animate = true} = {}) {
         if (!this.active)
             return;
-        const source = this._source;
         this._setOnto(null);
         this._source = this._index = null;
         this._shown = false;
@@ -264,9 +283,10 @@ export class DragPreview {
                 item.remove_transition('scale-y');
                 item.set_scale(1, 1);
             }
-            if (item === source)
-                item.child.opacity = 255;
         }
+        if (this._hidden && dock.contains(this._hidden))
+            this._hidden.child.opacity = 255;
+        this._hidden = null;
         dock.setSpread(0, 0);
     }
 }

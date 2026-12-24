@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Offers a backup, or makes one, a minute after the dock was last changed (shared/backup.js makes it).
+
+import GLib from 'gi://GLib';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
+
+import {backUp, hasPassword, NOT_BACKED_UP} from '../shared/backup.js';
+
+const WAIT_S = 60;
+
+export class Backups {
+    constructor(docks) {
+        this._docks = docks;
+        this._settings = docks.settings;
+        this.wait = WAIT_S; // the tests don't
+        this._settings.connectObject('changed', (_s, key) => {
+            if (!NOT_BACKED_UP.includes(key))
+                this.changed();
+        }, this);
+        if (this._settings.get_boolean('backup-due')) // logged out before it was made
+            this._queue();
+    }
+
+    /** Something of the dock changed. */
+    changed() {
+        if (this._settings.get_string('backup-when') === 'off')
+            return;
+        this._settings.set_boolean('backup-due', true);
+        this._queue();
+    }
+
+    _queue() {
+        this._stopWaiting();
+        this._id = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, this.wait, () => {
+            this._id = 0;
+            this._due();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _stopWaiting() {
+        if (this._id)
+            GLib.Source.remove(this._id);
+        this._id = 0;
+    }
+
+    _due() {
+        const when = this._settings.get_string('backup-when');
+        if (when === 'off' || !this._settings.get_boolean('backup-due'))
+            return;
+        if (!this._settings.get_string('backup-folder') || !hasPassword()) {
+            if (!this._settings.get_boolean('backup-offered')) // once: whoever wants it finds it in the settings
+                this._offer('Keep your dock safe?', 'Dockster can keep encrypted backups of your dock, notes and passwords.',
+                    ['Set Up…', () => this._docks.openSettings()]);
+            this._settings.set_boolean('backup-offered', true);
+        } else if (when === 'auto') {
+            this.make();
+        } else {
+            this._offer('Your dock has changed', 'Would you like to back it up?', ['Back Up', () => this.make(true)]);
+        }
+    }
+
+    async make(tell = false) {
+        try {
+            await backUp(this._settings);
+            if (tell && this._settings)
+                this._offer('Your dock is backed up', 'The five newest backups are kept.');
+        } catch (e) {
+            if (this._settings)
+                Main.notifyError('Couldn’t back up your dock', e.message);
+        }
+    }
+
+    /** In place of the last one. */
+    _offer(title, body, action = null) {
+        this._source?.destroy();
+        const source = this._source = new MessageTray.Source({title: 'Dockster', iconName: 'document-save-symbolic'});
+        source.connect('destroy', () => {
+            if (this._source === source)
+                this._source = null;
+        });
+        Main.messageTray.add(source);
+        this.notification = new MessageTray.Notification({source, title, body});
+        if (action)
+            this.notification.addAction(...action);
+        source.addNotification(this.notification);
+    }
+
+    stop() {
+        this._stopWaiting();
+        this._settings.disconnectObject(this);
+        this._settings = null;
+        this._source?.destroy();
+        this.notification = null;
+    }
+}

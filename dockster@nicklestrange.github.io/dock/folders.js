@@ -14,10 +14,11 @@ import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {folderKey} from '../shared/layout.js';
 import {childrenOf} from './files.js';
-import {IconFrame} from './indicators.js';
 import {DockItem} from './item.js';
 import {launcher} from './launcher.js';
+import {addPlaces} from './places.js';
 import {DockPopup} from './popup.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
 
@@ -63,14 +64,16 @@ class DockFolderIcon extends DockItem {
         this.labelText = this.accessible_name = this.file.get_basename() ?? uri;
         this.missing = false;
         this.gicon = Gio.ThemedIcon.new('folder');
-        this._frame = new IconFrame(dock, this.image);
-        this.set_child(this._frame);
         this.sync();
         this.setIconSize(dock.iconSize);
         // Made now: while another menu is open, this one opens when the pointer comes to the folder (popup.js).
         this._stack = new FolderStack(this);
         this._cancellable = new Gio.Cancellable();
         this._look().catch(e => console.error(e));
+    }
+
+    get placeKey() {
+        return folderKey(this.uri);
     }
 
     makePicture(size) {
@@ -120,6 +123,7 @@ class DockFolderIcon extends DockItem {
         const menu = new DockPopup(this.dock, this.menuSource);
         menu.addAction('Open in Files', () => launcher.open(this.file));
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        addPlaces(menu, this.dock, this.placeKey);
         menu.addAction('Remove from Dock', () => this.dock.unpinFolder(this.uri));
         return menu;
     }

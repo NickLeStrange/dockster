@@ -1,0 +1,342 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The clipboard on the dock: what was copied, to copy again, look through and remove (clipboardHistory.js has it).
+
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {button, column, paragraph, PasswordPane, scrolling, symbolic, tool} from './controls.js';
+import {nameOf, putBack} from './copyWatcher.js';
+import {DockBubble} from './popup.js';
+import {scaleFactor, toggleStyleClass} from './util.js';
+import {DockWidget} from './widget.js';
+
+const [WIDTH, HEIGHT] = [420, 560];
+const AT_ONCE = 50; // rows
+const THUMBNAIL = 96;
+const KINDS = [['', 'All'], ['text', 'Text'], ['image', 'Images'], ['files', 'Files']];
+
+/** How long ago, in a few words. */
+function ago(time) {
+    const then = GLib.DateTime.new_from_unix_local(time), today = GLib.DateTime.new_now_local();
+    const minutes = Math.floor(today.difference(then) / GLib.TIME_SPAN_MINUTE);
+    if (minutes < 1)
+        return 'Just now';
+    if (minutes < 60)
+        return `${minutes} min ago`;
+    const day = d => d.format('%x');
+    if (day(then) === day(today))
+        return `Today, ${then.format('%H:%M')}`;
+    return day(then) === day(today.add_days(-1)) ? `Yesterday, ${then.format('%H:%M')}` : then.format('%-d %B %Y, %H:%M');
+}
+
+/** A folder, short: ~/Documents. */
+function placeOf(uri) {
+    const folder = Gio.File.new_for_uri(uri), path = folder.get_path();
+    const home = GLib.get_home_dir();
+    if (!path)
+        return folder.get_parse_name();
+    return path === home ? 'Home' : path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path;
+}
+
+function describe(item) {
+    if (item.kind !== 'files')
+        return item.kind === 'image' ? `Image, ${GLib.format_size(item.size ?? 0)}` : item.text.trim();
+    const names = item.uris.map(nameOf);
+    return names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
+}
+
+/** From where to where. */
+function journey(item) {
+    const from = [...new Set(item.uris.map(uri => Gio.File.new_for_uri(uri).get_parent()?.get_uri()).filter(Boolean))].map(placeOf);
+    const verb = item.action === 'move' ? 'Moved' : 'Copied';
+    return `${verb} from ${from.join(', ')}${item.to?.length ? ` to ${item.to.map(placeOf).join(', ')}` : ''}`;
+}
+
+const searchable = item => (item.kind === 'files' ? `${describe(item)} ${journey(item)}` : describe(item)).toLowerCase();
+
+const CopyRow = GObject.registerClass(
+class CopyRow extends St.BoxLayout {
+    constructor(bubble, item) {
+        super({style_class: 'dockster-copy', x_expand: true, reactive: true, track_hover: true});
+        this.item = item;
+        const words = column('', {x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        const text = new St.Label({text: describe(item).slice(0, 300), style_class: 'dockster-copy-text'});
+        text.clutter_text.set({line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR, ellipsize: Pango.EllipsizeMode.END});
+        text.set_style('max-height: 4.2em;');
+        words.add_child(text);
+        if (item.kind === 'files')
+            words.add_child(paragraph(journey(item), {style_class: 'dockster-copy-note'}));
+        words.add_child(new St.Label({text: ago(item.time), style_class: 'dockster-copy-note'}));
+        const content = new St.BoxLayout({style: 'spacing: 12px;', x_expand: true});
+        this._picture = new St.Bin({child: symbolic({text: 'edit-paste', image: 'image-x-generic', files: 'folder'}[item.kind], 20),
+            y_align: Clutter.ActorAlign.CENTER});
+        content.add_child(this._picture);
+        content.add_child(words);
+        this.main = new St.Button({child: content, x_expand: true, can_focus: true, accessible_name: `Copy again: ${describe(item).slice(0, 80)}`});
+        this.main.connect('clicked', () => bubble.copy(item));
+        this.add_child(this.main);
+        this.add_child(tool('window-close', 'Remove from the history', () => bubble.history.remove([item])));
+        if (item.kind === 'image')
+            this._load(bubble.history);
+    }
+
+    async _load(history) {
+        let there = true;
+        this.connect('destroy', () => (there = false));
+        try {
+            const bytes = await history.image(this.item);
+            if (there && bytes)
+                this._picture.child = new St.Icon({gicon: Gio.BytesIcon.new(new GLib.Bytes(bytes)), icon_size: THUMBNAIL});
+        } catch (e) {
+            console.warn(`dockster: can't show a copied image: ${e.message}`);
+        }
+    }
+});
+
+class ClipboardBubble extends DockBubble {
+    constructor(widget) {
+        super(widget.dock, widget.menuSource, {styleClass: 'dockster-bubble'});
+        this.history = widget.dock.docks.clipboard;
+        this._kind = '';
+        this._unlisten = this.history.listen(() => this._changed());
+    }
+
+    open(animate) {
+        this._stopWaiting();
+        this._shown = AT_ONCE;
+        this._build();
+        super.open(animate);
+        this._focus();
+    }
+
+    close(animate) {
+        if (this.isOpen && this.history.state === 'open' && this.dock.settings.get_boolean('clipboard-secure'))
+            this._lockLater();
+        super.close(animate);
+    }
+
+    /** In as many minutes as the user wants; at once if none. */
+    _lockLater() {
+        this._stopWaiting();
+        const lock = () => this.history.lock().catch(e => console.error(`dockster: can't lock the clipboard: ${e.message}`));
+        const minutes = this.dock.settings.get_int('clipboard-ask-again');
+        if (!minutes) {
+            lock();
+            return;
+        }
+        this._lockId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, minutes * 60, () => {
+            this._lockId = 0;
+            lock();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _stopWaiting() {
+        if (this._lockId)
+            GLib.Source.remove(this._lockId);
+        this._lockId = 0;
+    }
+
+    _focus() {
+        (this._pane?.entry ?? this._search)?.grab_key_focus();
+    }
+
+    _changed() {
+        if (!this.isOpen)
+            return;
+        if (this._list && this.history.state === 'open') {
+            this._fill();
+            return;
+        }
+        this._build();
+        this._focus();
+    }
+
+    // ---- Locked ----
+
+    _build(pane = null) {
+        this.empty();
+        this._pane = this._list = this._search = null;
+        const {state} = this.history;
+        const frame = column('dockster-bubble-frame', {width: Math.min(WIDTH, this.room[0]) * scaleFactor()});
+        this.box.add_child(frame);
+        this._frame = frame;
+        if (state === 'open')
+            this._buildList(frame);
+        else if (state === 'loading')
+            frame.add_child(new St.Label({text: 'One moment…', style_class: 'dockster-stack-note'}));
+        else if (state === 'missing')
+            frame.add_child(paragraph('A protected clipboard needs the program OpenSSL, which isn’t installed. Install the package “openssl”, or ' +
+                'choose an unprotected clipboard in the settings.', {style_class: 'dockster-unlock-text'}));
+        else
+            frame.add_child(this._pane = pane ?? this._askPassword(state));
+    }
+
+    _askPassword(state) {
+        const fresh = state === 'new';
+        return new PasswordPane({
+            icon: 'edit-paste', title: fresh ? 'Protect Your Clipboard' : 'Clipboard',
+            text: fresh ? 'What you copy will be encrypted, and only your login password opens it. Type the password you log in with.'
+                : 'Type your login password to see what you copied.',
+            hint: 'Login password', action: fresh ? 'Protect' : 'Unlock',
+            done: async password => {
+                const problem = await this.history.unlock(password);
+                if (problem !== 'changed')
+                    return problem;
+                if (this.isOpen) {
+                    this._build(this._askOld(password));
+                    this._focus();
+                }
+                return null;
+            },
+        });
+    }
+
+    _askOld(password) {
+        return new PasswordPane({
+            icon: 'edit-paste', title: 'Your Login Password Has Changed',
+            text: 'Your clipboard is still protected with the one you had before. Type that one once more. If you don’t know it, ' +
+                'you can start again with an empty clipboard.',
+            hint: 'Previous login password',
+            done: old => this.history.unlockWithOld(old, password),
+            other: {label: 'Start Again, Empty', run: () => this.history.startOver().catch(e => Main.notifyError('Couldn’t empty the clipboard', e.message))},
+        });
+    }
+
+    // ---- What was copied ----
+
+    _buildList(frame) {
+        frame.set_height(Math.min(HEIGHT, this.room[1]) * scaleFactor());
+        const secure = this.dock.settings.get_boolean('clipboard-secure');
+        const header = new St.BoxLayout({style: 'spacing: 6px;'});
+        header.add_child(new St.Label({text: 'Clipboard', style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+        this._clear = button('Clear', 'user-trash', () => this._clearAll());
+        header.add_child(this._clear);
+        if (secure) {
+            header.add_child(tool('system-lock-screen', 'Lock', () => {
+                this.close();
+                this._stopWaiting();
+                this.history.lock();
+            }));
+        }
+        this._search = new St.Entry({hint_text: 'Search what you copied', can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
+        this._search.clutter_text.connect('text-changed', () => {
+            this._shown = AT_ONCE;
+            this._fill();
+        });
+        this._kinds = new St.BoxLayout({style: 'spacing: 6px;', x_expand: true, x_align: Clutter.ActorAlign.CENTER});
+        for (const [kind, label] of KINDS) {
+            const chip = button(label, null, () => {
+                this._kind = kind;
+                this._shown = AT_ONCE;
+                this._fill();
+            }, 'dockster-chip');
+            chip.kind = kind;
+            this._kinds.add_child(chip);
+        }
+        this._list = column('dockster-start-list', {x_expand: true});
+        for (const child of [header, this._search, this._kinds, scrolling(this._list, {x_expand: true})])
+            frame.add_child(child);
+        this._fill();
+    }
+
+    _found() {
+        const words = this._search.text.trim().toLowerCase();
+        return this.history.items.filter(item => (!this._kind || item.kind === this._kind) && (!words || searchable(item).includes(words)));
+    }
+
+    _fill() {
+        this._list.destroy_all_children();
+        this._kinds.get_children().forEach(chip => toggleStyleClass(chip, 'dockster-suggested', chip.kind === this._kind));
+        const found = this._found();
+        this._sure = false;
+        this._clear.setLabel('Clear');
+        this._clear.visible = found.length > 0;
+        for (const item of found.slice(0, this._shown))
+            this._list.add_child(new CopyRow(this, item));
+        if (found.length > this._shown) {
+            this._list.add_child(button(`Show More (${found.length - this._shown})`, null, () => {
+                this._shown += AT_ONCE;
+                this._fill();
+            }));
+        }
+        if (!found.length) {
+            this._list.add_child(paragraph(this.history.items.length ? 'Nothing found' : 'Nothing here yet. What you copy from now on shows up here.',
+                {style_class: 'dockster-unlock-text'}));
+        }
+    }
+
+    /** All that is listed; asks once more first. */
+    _clearAll() {
+        const found = this._found();
+        if (this._sure) {
+            this.history.remove(found);
+            return;
+        }
+        this._sure = true;
+        this._clear.setLabel(`Really remove ${found.length === 1 ? 'it' : `all ${found.length}`}?`);
+    }
+
+    async copy(item) {
+        try {
+            const bytes = item.kind === 'image' ? await this.history.image(item) : null;
+            putBack(item, bytes);
+            this.close();
+        } catch (e) {
+            Main.notifyError('Couldn’t copy it again', e.message);
+        }
+    }
+
+    destroy() {
+        this._unlisten();
+        if (this._lockId) {
+            this._stopWaiting();
+            this.history.lock();
+        }
+        super.destroy();
+    }
+}
+
+export const ClipboardWidget = GObject.registerClass(
+class ClipboardWidget extends DockWidget {
+    constructor(dock, key) {
+        super(dock, key);
+        this.refresh();
+    }
+
+    get labelText() {
+        return 'Clipboard';
+    }
+
+    makePicture(size) {
+        const icon = symbolic('edit-paste', Math.round(size * 0.56));
+        return new St.Bin({child: icon, style_class: 'dockster-widget-tile dockster-clipboard-tile',
+            style: `border-radius: ${Math.round(size * 0.22)}px;`, width: size * scaleFactor(), height: size * scaleFactor()});
+    }
+
+    get bubble() {
+        return this._bubble ?? null;
+    }
+
+    activate() {
+        this._bubble ??= new ClipboardBubble(this);
+        this._bubble.toggle();
+    }
+
+    addMenuItems(menu) {
+        menu.addAction('Show Clipboard', () => this.activate());
+    }
+
+    destroy() {
+        this._bubble?.destroy();
+        this._bubble = null;
+        super.destroy();
+    }
+});

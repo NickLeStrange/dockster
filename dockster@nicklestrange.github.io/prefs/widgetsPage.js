@@ -8,10 +8,12 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {fullDate, numericDate, pageText, regions, timeText} from '../shared/dates.js';
+import {CATEGORIES} from '../shared/categories.js';
 import {DIGITAL, drawAnalog, drawCalendar, drawMeter} from '../shared/faces.js';
 import {roundedBox} from '../shared/shapes.js';
 import {appRow, isOfKind} from './apps.js';
-import {ANALOG_LOOKS, CALENDAR_SHOWS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS} from './choices.js';
+import {ANALOG_LOOKS, CALENDAR_SHOWS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS, WORKSPACE_LOOKS} from './choices.js';
+import {ASK_AGAIN, CLEAR_TIMES, KEEP_COUNTS, KEEP_TIMES} from './choices.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
 
 /** A picture of a look, on a bit of dock. draw(cr, width, height) */
@@ -80,9 +82,81 @@ function regionRow(settings) {
     return row;
 }
 
+/** Which categories the start menu has. */
+function categoriesRow(settings) {
+    const key = 'start-menu-hidden-categories';
+    const row = new Adw.ExpanderRow({title: 'Choose categories',
+        subtitle: 'Turn off the kinds of apps you don’t want listed. You can still find those apps by typing their name.'});
+    for (const [id, name] of CATEGORIES) {
+        const category = id || 'Other';
+        const line = new Adw.SwitchRow({title: name});
+        const sync = () => (line.active = !settings.get_strv(key).includes(category));
+        sync();
+        settings.connect(`changed::${key}`, sync);
+        line.connect('notify::active', () => {
+            const hidden = settings.get_strv(key);
+            if (line.active === hidden.includes(category))
+                settings.set_strv(key, line.active ? hidden.filter(c => c !== category) : [...hidden, category]);
+        });
+        row.add_row(line);
+    }
+    return row;
+}
+
+function clipboardGroup(settings) {
+    const again = comboRow(settings, 'clipboard-ask-again', 'Ask for the password again', 'How soon the clipboard locks itself.', ASK_AGAIN);
+    const sync = () => (again.visible = settings.get_boolean('clipboard-secure'));
+    settings.connect('changed::clipboard-secure', sync);
+    sync();
+    return widgetGroup(settings, {
+        title: 'Clipboard', description: 'Everything you copied, to find and use again.',
+        key: 'show-clipboard', on: 'Show the clipboard',
+        help: 'Click it for a list of what you copied. Click something in it to copy it again.',
+    }, [
+        switchRow(settings, 'clipboard-secure', 'Protect it', 'Encrypts what you copy, so that other people and programs can’t read it. Your login ' +
+            'password opens it. Off: it opens without a password, and any program on your PC could read it. Each has a list of its own.'),
+        again,
+        switchRow(settings, 'clipboard-text', 'Keep texts', 'Anything you copy that is written.'),
+        switchRow(settings, 'clipboard-images', 'Keep images', 'Pictures you copy, such as screenshots.'),
+        switchRow(settings, 'clipboard-files', 'Keep a record of files', 'Which files and folders you copied, from where, and to where.'),
+        comboRow(settings, 'clipboard-keep-hours', 'Keep things for', 'How long before something is removed by itself.', KEEP_TIMES),
+        comboRow(settings, 'clipboard-max-items', 'How many to keep', 'The most things in the list.', KEEP_COUNTS),
+    ]);
+}
+
 export function widgetsPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Widgets', icon_name: 'view-grid-symbolic'});
     const text = key => settings.get_string(key);
+
+    page.add(widgetGroup(settings, {
+        title: 'Start menu', description: 'All your apps, folders and the power buttons in one menu.',
+        key: 'show-start-menu', on: 'Show a start menu',
+        help: 'Click it for a list of your apps, or type to find one. Drag an app from it to the dock to keep it there. ' +
+            'Like everything on the dock, you can drag the button to where you want it.',
+    }, [
+        switchRow(settings, 'start-menu-replaces', 'Use it instead of Show Apps', 'Hides the Show Apps button while the start menu is on the dock.'),
+        switchRow(settings, 'start-menu-picture', 'Your picture', 'Shows the picture you log in with at the top.'),
+        switchRow(settings, 'start-menu-name', 'Your name', 'Shows your name at the top.'),
+        switchRow(settings, 'start-menu-new', 'Point out new apps', 'Apps you’ve just installed are marked “New” until you open them.'),
+        switchRow(settings, 'start-menu-categories', 'Categories', 'Lists kinds of apps, such as Games or Office. Off: only the full list, from A to Z.'),
+        categoriesRow(settings),
+    ]));
+
+    page.add(widgetGroup(settings, {
+        title: 'Sticky notes', description: 'Little notes to yourself, all under one button on the dock.',
+        key: 'show-notes', on: 'Show sticky notes',
+        help: 'Click the button to see all your notes at once. There you can write, give a note a title and a colour, add notes, ' +
+            'or select several to delete. They’re saved by themselves.',
+    }));
+
+    page.add(clipboardGroup(settings));
+
+    page.add(widgetGroup(settings, {
+        title: 'Passwords', description: 'A safe for your passwords, on the dock.',
+        key: 'show-passwords', on: 'Show the password manager',
+        help: 'The first time, you think of one password that opens all the others. It’s asked for every time you open the safe, and ' +
+            'everything in it is encrypted. Nobody can recover that password, so don’t forget it.',
+    }, [comboRow(settings, 'passwords-clear-seconds', 'A copied password stays for', 'How long you have to paste it.', CLEAR_TIMES)]));
 
     page.add(widgetGroup(settings, {
         title: 'Trash', description: 'What you’ve deleted, until you empty it.',
@@ -149,8 +223,9 @@ export function widgetsPage(settings, window) {
     page.add(widgetGroup(settings, {
         title: 'Workspace switcher', description: 'Workspaces are separate desktops to spread your windows over.',
         key: 'show-workspaces', on: 'Show the workspace switcher',
-        help: 'A dot for each workspace, and a long one for the one you’re on. Click a dot to go there, or scroll with the mouse to move along.',
-    }));
+        help: 'Click a workspace to go there, or scroll with the mouse to move along. ' +
+            'Drag an app from the dock onto one to move its windows there.',
+    }, [comboRow(settings, 'workspaces-look', 'Workspace switcher look', 'What the switcher looks like.', WORKSPACE_LOOKS)]));
 
     const meters = new Adw.PreferencesGroup({title: 'System performance',
         description: 'Small meters for how busy your computer is. Point at one for details. ' +

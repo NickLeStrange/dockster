@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// A vault keeps things that only a password opens. It has a pair of keys: things are encrypted with the open one, so
+// that they can be put in while the vault is locked (what is copied, or a backup by itself), and take the secret one to
+// read, which is itself encrypted with the password. The password isn't kept anywhere.
+//
+// What is sealed: "DOCKSTER1", the length of the sealed key (2 bytes), the sealed key, a signature (64), the content.
+
+import GLib from 'gi://GLib';
+
+import {decode, decrypt, decryptWith, encode, encrypt, encryptFor, join, lock, makeKeys, randomKey, signature, unlock} from './openssl.js';
+
+const MAGIC = encode('DOCKSTER1');
+const SIGNATURE = 64;
+
+export class WrongPassword extends Error {}
+
+export class Vault {
+    /** description: what toJSON gave, or make one with Vault.create */
+    constructor(description) {
+        this._open = description.open;
+        this._locked = description.secret;
+        this._secret = null; // while unlocked
+        this._keys = new Map(); // sealed key (base64) -> key, of what was read
+    }
+
+    static async create(password) {
+        const {open, secret} = await makeKeys();
+        const vault = new Vault({open, secret: GLib.base64_encode(await lock(password, encode(secret)))});
+        vault._secret = secret;
+        return vault;
+    }
+
+    toJSON() {
+        return {version: 1, open: this._open, secret: this._locked};
+    }
+
+    get unlocked() {
+        return this._secret !== null;
+    }
+
+    async unlock(password) {
+        let secret = null;
+        try {
+            secret = decode(await unlock(password, GLib.base64_decode(this._locked)));
+        } catch {
+            // a wrong password makes nonsense, which OpenSSL mostly notices
+        }
+        if (!secret?.startsWith('-----BEGIN'))
+            throw new WrongPassword('That password doesn’t open it');
+        this._secret = secret;
+    }
+
+    lock() {
+        this._secret = null;
+        this._keys.clear();
+    }
+
+    /** Only while unlocked. What is sealed already stays readable. */
+    async changePassword(password) {
+        this._locked = GLib.base64_encode(await lock(password, encode(this._secret)));
+    }
+
+    async seal(bytes) {
+        // One key for all that is sealed until the vault is made again (at each login), so that reading is quick.
+        this._sealing ??= (async () => {
+            const key = randomKey();
+            return {key, sealed: await encryptFor(this._open, encode(key))};
+        })();
+        const {key, sealed} = await this._sealing;
+        const content = await encrypt(key, bytes);
+        return join(MAGIC, Uint8Array.of(sealed.length >> 8, sealed.length & 0xff), sealed, encode(signature(key, content)), content);
+    }
+
+    async open(bytes) {
+        if (!this.unlocked)
+            throw new Error('It is locked');
+        const start = MAGIC.length + 2;
+        if (decode(bytes.subarray(0, MAGIC.length)) !== decode(MAGIC))
+            throw new Error('This isn’t something Dockster made');
+        const end = start + (bytes[MAGIC.length] << 8) + bytes[MAGIC.length + 1];
+        const sealed = bytes.subarray(start, end), id = GLib.base64_encode(sealed);
+        const secret = this._secret;
+        const key = this._keys.get(id) ?? decode(await decryptWith(secret, sealed));
+        if (this.unlocked)
+            this._keys.set(id, key);
+        const content = bytes.subarray(end + SIGNATURE);
+        if (decode(bytes.subarray(end, end + SIGNATURE)) !== signature(key, content))
+            throw new Error('It is damaged');
+        return decrypt(key, content);
+    }
+}

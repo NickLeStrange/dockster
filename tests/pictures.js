@@ -80,7 +80,8 @@ function picture(widget, name) {
 function groups() {
     const all = [];
     for (let group = find(window, Adw.PreferencesGroup); group; group = group.get_next_sibling())
-        all.push(group);
+        if (group.get_mapped())
+            all.push(group);
     return all;
 }
 
@@ -90,6 +91,8 @@ const unexplained = [];
 const walk = w => {
     if (w instanceof Adw.ActionRow && !w.subtitle)
         unexplained.push(w.title);
+    if (w instanceof Adw.ExpanderRow)
+        return; // it explains what is in it
     for (let c = w.get_first_child(); c; c = c.get_next_sibling())
         walk(c);
 };

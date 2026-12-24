@@ -54,8 +54,14 @@ class Trash extends DockWidget {
         return this.state === 'full' ? `Trash is full: ${what}` : `Trash: ${what}`;
     }
 
+    /** The bin of the system's icon theme, as Files shows it. */
+    get _picture() {
+        const names = this.state === 'empty' ? ['user-trash'] : ['user-trash-full', 'user-trash'];
+        return new Gio.ThemedIcon({names});
+    }
+
     makePicture(size) {
-        const icon = new St.Icon({icon_name: this.state === 'empty' ? 'user-trash' : 'user-trash-full', icon_size: size});
+        const icon = new St.Icon({gicon: this._picture, icon_size: size});
         if (this.state !== 'full')
             return icon;
         const picture = new St.Widget({layout_manager: new Clutter.BinLayout()});

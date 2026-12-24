@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The docks: one on each display the settings choose. What there is only one of, however many docks: following what apps
+// are busy with, browsers' tabs, the effects of minimising, and standing in for GNOME's dash. Each dock has its own
+// menus, previews and hiding, so what is opened on a display stays there.
+
+import GLib from 'gi://GLib';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {SHOW_APPS} from '../shared/layout.js';
+import {dataFile} from '../shared/storage.js';
+import {Backups} from './backups.js';
+import {BrowserTabs} from './browserTabs.js';
+import {ClipboardHistory} from './clipboardHistory.js';
+import {chosenDisplays, displays} from './displays.js';
+import {Dock} from './dock.js';
+import {MinimizeEffects} from './minimize.js';
+import {OverviewDash} from './overviewDash.js';
+import {PasswordStore} from './passwordStore.js';
+import {ProgressWatcher} from './progress.js';
+import {Store} from './store.js';
+
+export class Docks {
+    constructor(extension) {
+        this.settings = extension.getSettings();
+        this._extension = extension;
+        this._docks = new Map(); // display's index -> Dock
+        this._windows = new Set(); // whose workspace is followed
+        this.progress = new ProgressWatcher(() => this.all.forEach(dock => dock.syncProgress()));
+        this.browserTabs = new BrowserTabs();
+        this.backups = new Backups(this);
+        this.notes = new Store(dataFile('notes.json'), {touched: () => this.backups.changed()});
+        this._loadNotes();
+        this.clipboard = new ClipboardHistory(this.settings);
+        this.passwords = new PasswordStore(this.settings, this.clipboard, () => this.backups.changed());
+        this.overviewDash = new OverviewDash(this);
+        this.minimizeEffect = new MinimizeEffects(this);
+
+        Main.layoutManager.connectObject('monitors-changed', () => this._sync(), this);
+        this.settings.connectObject(
+            'changed::data-restored', () => this._reload(),
+            'changed::displays', () => this._sync(),
+            'changed::chosen-displays', () => this._sync(),
+            'changed::show-apps-first', () => this._forgetShowApps(), this);
+        // For what only shows on some displays or workspaces.
+        const moved = () => this._queueMoved();
+        global.display.connectObject(
+            'window-entered-monitor', moved,
+            'window-created', (_display, window) => this._follow(window), this);
+        global.workspace_manager.connectObject('active-workspace-changed', moved, 'notify::n-workspaces', moved, this);
+        for (const window of global.display.list_all_windows())
+            this._follow(window);
+        this._sync();
+    }
+
+    _loadNotes() {
+        this.notes.load().catch(e => console.error(`dockster: can't read the notes: ${e.message}`));
+    }
+
+    /** A backup was put back, in the settings window. */
+    _reload() {
+        this._loadNotes();
+        this.passwords.forget();
+        this.clipboard.reload();
+    }
+
+    get all() {
+        return [...this._docks.values()];
+    }
+
+    /** The primary display's, or the first there is. */
+    get main() {
+        return this.on(Main.layoutManager.primaryIndex) ?? this.all[0];
+    }
+
+    on(index) {
+        return this._docks.get(index) ?? null;
+    }
+
+    openSettings() {
+        Promise.resolve(this._extension.openPreferences()).catch(e =>
+            Main.notifyError('Couldn’t open the dock’s settings', e.message));
+    }
+
+    menuProviders() {
+        return this._extension.menuProviders();
+    }
+
+    /** A dock on each display there should be one on. */
+    _sync() {
+        this.connected = displays();
+        const wanted = chosenDisplays(this.settings, this.connected, Main.layoutManager.primaryIndex);
+        for (const [index, dock] of this._docks) {
+            if (!wanted.includes(index)) {
+                this._docks.delete(index);
+                dock.destroy();
+            }
+        }
+        for (const index of wanted) {
+            const dock = this._docks.get(index);
+            if (dock)
+                dock.onDisplayChanged();
+            else
+                this._add(index);
+        }
+        this.overviewDash.sync();
+    }
+
+    _add(index) {
+        const dock = new Dock(this, index);
+        this._docks.set(index, dock);
+        // GNOME destroys actors directly at logout or shutdown, without turning the extension off.
+        dock.connect('destroy', () => {
+            if (this._docks.get(index) !== dock)
+                return;
+            this._docks.delete(index);
+            if (!this._docks.size)
+                this._stop();
+        });
+    }
+
+    _forgetShowApps() {
+        const order = this.settings.get_strv('dock-order');
+        if (order.includes(SHOW_APPS))
+            this.settings.set_strv('dock-order', order.filter(key => key !== SHOW_APPS));
+    }
+
+    _follow(window) {
+        if (this._windows.has(window))
+            return;
+        this._windows.add(window);
+        window.connectObject(
+            'workspace-changed', () => this._queueMoved(),
+            'unmanaged', () => {
+                window.disconnectObject(this);
+                this._windows.delete(window);
+            }, this);
+    }
+
+    /** Whether anything depends on the display or the workspace. */
+    get _divided() {
+        return this.settings.get_boolean('isolate-displays') || this.settings.get_boolean('isolate-workspaces') ||
+            this.settings.get_value('item-places').n_children() > 0;
+    }
+
+    _queueMoved() {
+        if (this._movedId || !this._divided)
+            return;
+        this._movedId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._movedId = 0;
+            this.all.forEach(dock => dock.redisplay());
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    /** Everything that is going on or listened to. */
+    _stop() {
+        this.minimizeEffect.destroy(); // finishes any window still on its way in
+        for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager, ...this._windows])
+            source.disconnectObject(this);
+        this._windows.clear();
+        if (this._movedId) {
+            GLib.Source.remove(this._movedId);
+            this._movedId = 0;
+        }
+        this.overviewDash.stop();
+        this.progress.stop();
+        this.browserTabs.stop();
+        this.notes.stop();
+        this.passwords.stop();
+        this.backups.stop();
+        this.clipboard.stop();
+    }
+
+    destroy() {
+        this._stop();
+        const docks = this.all;
+        this._docks.clear();
+        docks.forEach(dock => dock.destroy());
+        this.overviewDash.destroy();
+    }
+}

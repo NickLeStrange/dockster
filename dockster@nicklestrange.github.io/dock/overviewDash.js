@@ -1,27 +1,45 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// In the overview the dock stands in for GNOME's own dash. The dash stays there, hidden, as high as the dock, so that
-// the overview leaves room for it.
+// In the overview the dock stands in for GNOME's own dash, on the primary display. The dash stays there, hidden, as high
+// as the dock, so that the overview leaves room for it. Without a dock on that display GNOME's dash is as it always was.
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {GAP} from './placement.js';
 
 export class OverviewDash {
-    constructor(dock) {
-        this._dock = dock;
+    constructor(docks) {
+        this._docks = docks;
         this._dash = Main.overview.dash;
-        this._dash.hide();
-        // Hidden, its icons are never drawn, and GNOME 50 throws measuring them: nothing to size until it's back.
-        this._dash._adjustIconSize = () => {};
+        this._replaced = false;
         Main.overview.connectObject(
             'showing', () => this.sync(),
             'hidden', () => this.sync(), this);
     }
 
     sync() {
-        const {dockHeight} = this._dock.placement;
-        this._dash.set_height(this._dock.position !== 'bottom' ? 0 : dockHeight < 0 ? -1 : dockHeight + GAP);
+        const dock = this._docks.on(Main.layoutManager.primaryIndex);
+        this._replace(Boolean(dock));
+        if (!dock)
+            return;
+        const {dockHeight} = dock.placement;
+        this._dash.set_height(dock.position !== 'bottom' ? 0 : dockHeight < 0 ? -1 : dockHeight + GAP);
+    }
+
+    _replace(replaced) {
+        if (replaced === this._replaced)
+            return;
+        this._replaced = replaced;
+        if (replaced) {
+            this._dash.hide();
+            // Hidden, its icons are never drawn, and GNOME 50 throws measuring them: nothing to size until it's back.
+            this._dash._adjustIconSize = () => {};
+        } else {
+            delete this._dash._adjustIconSize;
+            this._dash.set_height(-1);
+            this._dash.show();
+            this._dash._queueRedisplay();
+        }
     }
 
     stop() {
@@ -30,10 +48,7 @@ export class OverviewDash {
 
     destroy() {
         this.stop();
-        delete this._dash._adjustIconSize;
-        this._dash.set_height(-1);
-        this._dash.show();
-        this._dash._queueRedisplay();
+        this._replace(false);
         this._dash = null;
     }
 }

@@ -11,6 +11,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -24,8 +25,10 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {setBrowserTabs} from '../shared/accessibility.js';
 import {openNewWindow} from './apps.js';
 import {isBrowser} from './browserTabs.js';
+import {addPlaces, workspaceCount} from './places.js';
 import {DockPopup} from './popup.js';
 import * as Uninstall from './uninstall.js';
+import {centre, sendTo} from './windows.js';
 
 export class AppMenu extends DockPopup {
     /** icon: an app's on the dock, or in an app folder (then source is what the menu points at) */
@@ -188,6 +191,58 @@ function onTopProvider(ctx) {
         }
         ctx.addItem(list);
     }
+}
+
+/** An entry for each window, or for each display to put them on: with one of both, only the action itself. */
+function windowsOrDisplays(ctx, label, displays, action) {
+    const {app, windows} = ctx;
+    const places = displays.length > 1 ? displays : [null];
+    if (windows.length === 1 && places.length === 1) {
+        ctx.addAction(label, () => action(windows[0], null));
+        return;
+    }
+    const list = new PopupMenu.PopupSubMenuMenuItem(label);
+    for (const display of places) {
+        if (display && windows.length > 1)
+            list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(display.name));
+        for (const window of windows) {
+            list.menu.addAction(windows.length > 1 ? window.get_title() || app.get_name() : `On ${display.name}`, () => {
+                ctx.close();
+                action(window, display?.index ?? null);
+            });
+        }
+    }
+    ctx.addItem(list);
+}
+
+function centreProvider(ctx) {
+    if (ctx.windows.length)
+        windowsOrDisplays(ctx, 'Centre Window', ctx.dock.docks.connected, centre);
+}
+
+/** All of its windows to one workspace. GNOME always has an empty one at the end, if it makes them as needed. */
+function workspaceProvider(ctx) {
+    const {windows} = ctx, count = workspaceCount();
+    if (!windows.length || count < 2)
+        return;
+    const list = new PopupMenu.PopupSubMenuMenuItem('Move to Workspace');
+    for (let i = 0; i < count; i++) {
+        const workspace = global.workspace_manager.get_workspace_by_index(i);
+        const item = list.menu.addAction(Meta.prefs_get_workspace_name(i), () => {
+            ctx.close();
+            sendTo(windows, i);
+        });
+        item.setOrnament(windows.every(window => window.get_workspace() === workspace) ? PopupMenu.Ornament.DOT
+            : PopupMenu.Ornament.NONE);
+    }
+    ctx.addItem(list);
+}
+
+/** Which displays and workspaces the app's icon is on. */
+function placesProvider(ctx) {
+    const {app, dock} = ctx;
+    if (!app.is_window_backed() && !dock.groupWith(app.get_id()))
+        addPlaces(ctx.menu, dock, app.get_id());
 }
 
 /**
@@ -373,7 +428,10 @@ export const BUILTIN_PROVIDERS = [
     {id: 'tabs', order: 15, build: tabsProvider},
     {id: 'launch', order: 20, build: launchProvider},
     {id: 'on-top', order: 40, build: onTopProvider},
+    {id: 'centre', order: 41, group: 'on-top', build: centreProvider},
+    {id: 'workspace', order: 42, group: 'on-top', build: workspaceProvider},
     {id: 'pin', order: 50, group: 'app', build: pinProvider},
+    {id: 'places', order: 52, group: 'app', build: placesProvider},
     {id: 'properties', order: 55, group: 'app', build: propertiesProvider},
     {id: 'uninstall', order: 60, group: 'app', build: uninstallProvider},
     {id: 'quit', order: 90, build: quitProvider},

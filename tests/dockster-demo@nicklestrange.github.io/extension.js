@@ -53,7 +53,7 @@ export default class DocksterDemo extends Extension {
     disable() {}
 
     async _play() {
-        this.dock = await waitFor(() => Main.extensionManager.lookup(DOCK)?.stateObj?._dock);
+        this.dock = await waitFor(() => Main.extensionManager.lookup(DOCK)?.stateObj?._docks?.main);
         this.settings = this.dock.settings;
         St.Settings.get().uninhibit_animations(); // off without a graphics card
         Main.messageTray.bannerBlocked = true;

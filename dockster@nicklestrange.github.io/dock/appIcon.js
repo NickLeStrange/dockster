@@ -12,7 +12,6 @@ import GObject from 'gi://GObject';
 
 import {activateApp, openNewWindow} from './apps.js';
 import {ALL_BUTTONS} from './buttons.js';
-import {IconFrame} from './indicators.js';
 import {DockItem} from './item.js';
 import {AppMenu} from './menu.js';
 
@@ -20,19 +19,11 @@ export const DockAppIcon = GObject.registerClass(
 class DockAppIcon extends DockItem {
     constructor(dock, app) {
         super(dock, {buttons: ALL_BUTTONS, name: app.get_name()});
-        this._delegate = this; // drag source: GNOME's dash and app grid read `source.app`
-        this._frame = new IconFrame(dock, this.image);
-        this.set_child(this._frame);
         this.setApp(app);
-        dock.iconDrops.makeDraggable(this, () => this.menu?.close());
     }
 
     get key() {
         return this.app.get_id(); // as in pinned.js
-    }
-
-    get marks() {
-        return this._frame.marks;
     }
 
     get labelText() {
@@ -80,14 +71,6 @@ class DockAppIcon extends DockItem {
 
     makeMenu() {
         return new AppMenu(this);
-    }
-
-    getDragActor() {
-        return this.makePicture(this.dock.iconSize);
-    }
-
-    getDragActorSource() {
-        return this.image;
     }
 
     destroy() {

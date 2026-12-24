@@ -14,6 +14,7 @@ import {ALL_BUTTONS} from './buttons.js';
 import {IconFrame} from './indicators.js';
 import {DockItem} from './item.js';
 import {AppMenu} from './menu.js';
+import {addPlaces} from './places.js';
 import {DockPopup} from './popup.js';
 import {combine} from './progress.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
@@ -43,17 +44,9 @@ class AppGroupIcon extends DockItem {
     /** entry: from pinned.js; apps: those of its apps that are installed (Shell.App) */
     constructor(dock, entry, apps) {
         super(dock, {styleClass: 'dockster-group'});
-        this._delegate = this; // drag source
         this.key = entry.key;
         this.apps = [];
-        this._frame = new IconFrame(dock, this.image);
-        this.set_child(this._frame);
         this.update(entry, apps);
-        dock.iconDrops.makeDraggable(this);
-    }
-
-    get marks() {
-        return this._frame.marks;
     }
 
     get labelText() {
@@ -86,14 +79,6 @@ class AppGroupIcon extends DockItem {
     _forgetApps() {
         for (const app of this.apps)
             app.disconnectObject(this);
-    }
-
-    getDragActor() {
-        return this.makePicture(this.dock.iconSize);
-    }
-
-    getDragActorSource() {
-        return this.image;
     }
 
     /** Marks: for the windows of all its apps. */
@@ -136,6 +121,7 @@ class AppGroupIcon extends DockItem {
         const menu = new DockPopup(this.dock, this.menuSource);
         menu.addAction('Rename…', () => this.toggleStack({naming: true}));
         menu.addAction('Separate the Apps', () => this.dock.separateGroup(this.key));
+        addPlaces(menu, this.dock, this.placeKey);
         return menu;
     }
 

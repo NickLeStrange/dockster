@@ -6,20 +6,31 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
-/** A list of choices. Under its title: what the setting is for, then what the choice made does. */
+/** A list of choices: [value (a text or a number), name, what it does]. Under its title: what the setting is for, then what
+ * the choice made does. */
 export function comboRow(settings, key, title, help, choices) {
     // (Adw.ComboRow cuts its choice short beside a long explanation)
     const row = new Adw.ActionRow({title});
     const menu = new Gtk.DropDown({model: Gtk.StringList.new(choices.map(c => c[1])), valign: Gtk.Align.CENTER});
     row.add_suffix(menu);
     row.activatable_widget = menu;
+    const number = typeof choices[0][0] === 'number';
+    const now = () => number ? settings.get_int(key) : settings.get_string(key);
     const sync = () => {
-        menu.selected = Math.max(0, choices.findIndex(c => c[0] === settings.get_string(key)));
+        menu.selected = Math.max(0, choices.findIndex(c => c[0] === now()));
         const [, name, does] = choices[menu.selected];
         row.subtitle = `${help}\n${name}: ${does}`;
     };
     sync();
-    menu.connect('notify::selected', () => settings.set_string(key, choices[menu.selected][0]));
+    menu.connect('notify::selected', () => {
+        const [value] = choices[menu.selected];
+        if (value === now())
+            return;
+        if (number)
+            settings.set_int(key, value);
+        else
+            settings.set_string(key, value);
+    });
     settings.connect(`changed::${key}`, sync);
     return row;
 }

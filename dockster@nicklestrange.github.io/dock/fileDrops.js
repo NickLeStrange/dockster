@@ -244,6 +244,7 @@ export class FileDrops {
 
     /** Its icon shows how far it is. */
     _run(action, files, folder) {
+        this._dock.docks.clipboard.record(files, action, folder);
         this._dock.progress.followFiles(files, folder, () => mover.run(action, files, folder));
     }
 

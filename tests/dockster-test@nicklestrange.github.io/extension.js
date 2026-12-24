@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras,
-// clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), start (the start menu), notes, clipboard, passwords, backup, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -14,6 +14,13 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
+
+import {backupChecks} from './backup.js';
+import {clipboardChecks} from './clipboard.js';
+import {displayChecks} from './displays.js';
+import {noteChecks} from './notes.js';
+import {passwordChecks} from './passwords.js';
+import {startChecks} from './startMenu.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
 const PART = GLib.getenv('DOCKSTER_TEST_PART') ?? 'dock';
@@ -112,7 +119,7 @@ export default class DocksterTest extends Extension {
         win.move_resize_frame(false, m.x + 200, m.y + 120, 640, 420);
         await sleep(1200);
         const rect = win.get_buffer_rect();
-        const fx = dock.minimizeEffect;
+        const fx = dock.docks.minimizeEffect;
         const target = fx?.target(win);
         this._check('the black hole aims at the window\'s own icon on the dock',
             target && target.icon === dock.icons.find(i => i.app.get_windows().includes(win)),
@@ -997,9 +1004,9 @@ export default class DocksterTest extends Extension {
 
         // Workspaces.
         const spaces = of('show-workspaces'), at = () => global.workspace_manager.get_active_workspace_index();
-        await waitFor(() => spaces._dots.get_n_children() === 4, 3000);
+        await waitFor(() => spaces._marks.get_n_children() === 4, 3000);
         await sleep(300);
-        const dots = spaces._dots.get_children();
+        const dots = spaces._marks.get_children();
         await click(dots[2]);
         const third = at();
         await sleep(300);
@@ -1014,7 +1021,7 @@ export default class DocksterTest extends Extension {
         this._check('and the wheel moves along', up === 1 && at() === 3, `${up}, ${at()}`);
         global.workspace_manager.get_workspace_by_index(0).activate(global.get_current_time());
         wm.set_int('num-workspaces', 2);
-        this._check('dots come and go with workspaces', await waitFor(() => spaces._dots.get_n_children() === 2, 3000));
+        this._check('dots come and go with workspaces', await waitFor(() => spaces._marks.get_n_children() === 2, 3000));
 
         // System tray.
         const tray = of('show-tray'), quick = Main.panel.statusArea.quickSettings;
@@ -1100,7 +1107,7 @@ export default class DocksterTest extends Extension {
         const menu = trash.menu?.isOpen && entries().join('|');
         await this._shot('widgets-menu');
         trash.menu.close(false);
-        this._check('its menu', menu === 'Open Trash|Empty Trash…|Widget Settings…|Remove from Dock', menu);
+        this._check('its menu', menu === 'Open Trash|Empty Trash…|Show On|Widget Settings…|Remove from Dock', menu);
         await run(`rm -rf "${home}"/.local/share/Trash/files/* "${home}"/.local/share/Trash/info/*`);
         this._check('and empty again', await waitFor(() => trash.state === 'empty', 6000), trash.labelText);
         s.reset('trash-full-size');
@@ -1773,7 +1780,7 @@ export default class DocksterTest extends Extension {
         // Everything back.
         const {restoreDefaults} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/shared/defaults.js`);
         pinFolder(dock, GLib.get_home_dir());
-        const changed = () => s.settings_schema.list_keys().filter(key => s.get_user_value(key) !== null).join();
+        const changed = () => s.settings_schema.list_keys().filter(key => key !== 'backup-due' && s.get_user_value(key) !== null).join();
         s.set_int('icon-size', 32);
         s.set_int('corner-roundness', 100);
         s.set_boolean('floating', false);
@@ -1812,7 +1819,7 @@ export default class DocksterTest extends Extension {
         dock.dockMenu.close();
         const want = apps.slice(0, 4).map(a => a.get_name()); // five, one of them gone
         this._check('the dock menu has the apps added, five at most, without those gone',
-            JSON.stringify(listed.slice(2, -2)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
+            JSON.stringify(listed.slice(2, -3)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
         s.reset('menu-apps');
 
         // What GNOME would do is caught: nothing really locks or shuts down.
@@ -1832,7 +1839,7 @@ export default class DocksterTest extends Extension {
         for (const label of ['Lock', 'Suspend', 'Restart…', 'Shut Down…'])
             menu?._getMenuItems().find(i => i.label?.text === label)?.activate(Clutter.get_current_event());
         this._check('right-clicking Show Apps offers lock, log out, suspend, restart and shut down, each doing its own',
-            power.join() === 'Lock,Log Out…,Suspend,Restart…,Shut Down…' && done.join() === actions.join(), `${power}; ${done}`);
+            power.slice(0, 5).join() === 'Lock,Log Out…,Suspend,Restart…,Shut Down…' && power.at(-1) === 'Remove from Dock' && done.join() === actions.join(), `${power}; ${done}`);
         fake.canSuspend = false;
         Object.defineProperty(system, 'canSuspend', {configurable: true, get: () => false});
         menu?.open();
@@ -2215,7 +2222,7 @@ export default class DocksterTest extends Extension {
         const dash = Main.overview.dash;
         const hidden = !dash.visible;
         Main.extensionManager.disableExtension(DOCK);
-        await waitFor(() => !Main.extensionManager.lookup(DOCK).stateObj?._dock, 4000);
+        await waitFor(() => !Main.extensionManager.lookup(DOCK).stateObj?._docks?.main, 4000);
         Main.overview.show();
         await sleep(1500);
         const icons = dash._box.get_children().filter(c => c.child?._delegate?.icon?.icon);
@@ -2235,7 +2242,7 @@ export default class DocksterTest extends Extension {
         // (an error in the log fails the run).
         Main.extensionManager.enableExtension(DOCK);
         const ext = Main.extensionManager.lookup(DOCK).stateObj;
-        const dock = await waitFor(() => ext._dock, 4000);
+        const dock = await waitFor(() => ext._docks?.main, 4000);
         await sleep(800);
         dock.autohide.queueCheck();
         dock.autohide._queueLateCheck();
@@ -2243,7 +2250,7 @@ export default class DocksterTest extends Extension {
         dock.previews.open(dock.icons[0]);
         dock.queueRedisplay();
         St.BoxLayout.prototype.destroy.call(dock);
-        ext._dock = null;
+        ext._docks = null;
         await sleep(2500);
         this._check('destroyed by GNOME at logout, it stops everything it had going', !dock.autohide._checkId &&
             !dock.autohide._revealTimeoutId && !dock.previews.isOpen);
@@ -2251,7 +2258,7 @@ export default class DocksterTest extends Extension {
 
     async _run() {
         Main.messageTray.bannerBlocked = true; // "… is ready" would come and go over the checks
-        const dock = await waitFor(() => Main.extensionManager.lookup(DOCK)?.stateObj?._dock, 20000);
+        const dock = await waitFor(() => Main.extensionManager.lookup(DOCK)?.stateObj?._docks?.main, 20000);
         await sleep(1500);
         Main.overview.hide();
         const win = await waitFor(() => global.get_window_actors().map(a => a.meta_window)
@@ -2267,6 +2274,18 @@ export default class DocksterTest extends Extension {
             await this._widgetChecks(dock, win);
         } else if (PART === 'progress') {
             await this._progressChecks(dock, win);
+        } else if (PART === 'displays') {
+            await displayChecks(this, Main.extensionManager.lookup(DOCK).stateObj._docks, win, {sleep, waitFor});
+        } else if (PART === 'start') {
+            await startChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'notes') {
+            await noteChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'clipboard') {
+            await clipboardChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'passwords') {
+            await passwordChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'backup') {
+            await backupChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'extras') {
             await this._extraChecks(dock, win);
         } else if (PART === 'scales') {

@@ -8,21 +8,15 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import {DockPopup} from './popup.js';
+import {DockBubble} from './popup.js';
 
 const COLUMNS = 5;
 export const ITEM_ICON = 48;
 
-export class Stack extends DockPopup {
+export class Stack extends DockBubble {
     /** source: what the arrow points at */
     constructor(dock, source) {
-        super(dock, source, {styleClass: 'dockster-stack'});
-        // GNOME's theme paints menus on their content box and leaves the bubble's arrow without a colour, so it
-        // doesn't show. The bubble is drawn whole instead (box and arrow, one shape) in the theme's own menu colours,
-        // read from a hidden stand-in each time it opens (the theme can change, light or dark).
-        this._themeProbe = new St.Widget({style_class: 'popup-menu-content', visible: false});
-        this.actor.add_child(this._themeProbe);
-
+        super(dock, source);
         this.header = new St.BoxLayout({style_class: 'dockster-stack-header'});
         this.box.add_child(this.header);
         this._grid = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL,
@@ -36,27 +30,6 @@ export class Stack extends DockPopup {
         });
         this.box.add_child(this.scroll);
         this.items = [];
-    }
-
-    open(animate) {
-        this._matchTheme();
-        super.open(animate);
-    }
-
-    _matchTheme() {
-        const node = this._themeProbe.get_theme_node();
-        const css = c => `rgba(${c.red}, ${c.green}, ${c.blue}, ${(c.alpha / 255).toFixed(3)})`;
-        const radius = node.get_border_radius(St.Corner.TOPLEFT);
-        const border = node.get_border_width(St.Side.TOP);
-        this.actor.set_style(`-arrow-background-color: ${css(node.get_background_color())}; ` +
-            `-arrow-border-color: ${css(node.get_border_color(St.Side.TOP))}; -arrow-border-width: ${border}px; ` +
-            `-arrow-border-radius: ${radius}px;`);
-        this.box.set_style('background-color: transparent; border-color: transparent; box-shadow: none;');
-    }
-
-    // GNOME opens a menu only if it has menu items; the stack's are its own (header, grid).
-    isEmpty() {
-        return false;
     }
 
     clear() {

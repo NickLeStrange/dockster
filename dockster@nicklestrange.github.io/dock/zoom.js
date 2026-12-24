@@ -135,8 +135,7 @@ export class IconZoom {
         const amount = Math.max(0, (this.factor - 1) * this._strength);
         const along = box => vertical ? [box.y1, box.y2] : [box.x1, box.x2];
         const items = dock.zoomItems;
-        const [a, b] = along(dock.showApps.get_allocation_box()); // (widgets can be wider than an icon)
-        const reach = REACH * (b - a);
+        const reach = REACH * dock.itemLength; // (widgets can be wider than an icon)
         for (const item of items) {
             const [start, end] = along(item.get_allocation_box());
             const {scale, shift} = magnify((start + end) / 2 - this._pointer, amount, reach);

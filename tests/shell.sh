@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, extras, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, extras, displays, start, notes, clipboard, passwords, backup, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}
@@ -59,7 +59,8 @@ gsettings set org.gnome.shell enabled-extensions "['dockster-test@nicklestrange.
 /tmp/src/install.sh && /tmp/src/install.sh || exit 1  # twice: installing over itself is how it updates
 echo "enabled: $(gsettings get org.gnome.shell enabled-extensions)"
 gnome-shell --version
-gnome-shell --headless --wayland --no-x11 --virtual-monitor 1600x1000 > /tmp/out/shell.log 2>&1 & S=$!
+second=(); [ "$DOCKSTER_TEST_PART" != displays ] || second=(--virtual-monitor 1280x1000)
+gnome-shell --headless --wayland --no-x11 --virtual-monitor 1600x1000 "${second[@]}" > /tmp/out/shell.log 2>&1 & S=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.5; done
 dbus-update-activation-environment WAYLAND_DISPLAY=wayland-0  # for Files, started when it is asked to copy
 if [ "$DOCKSTER_TEST_PART" = progress ]; then  # with launchers, so that they can be pinned; and a second one

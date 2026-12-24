@@ -18,7 +18,10 @@ export function openNewWindow(app) {
 export function activateApp(dock, app) {
     const windows = dock.windowsFor(app);
     if (!windows.length) {
-        if (app.state !== Shell.AppState.STARTING)
+        // Its windows may be on another display or workspace, and those kept apart: then it gets one here.
+        if (app.get_windows().length && app.can_open_new_window())
+            app.open_new_window(-1);
+        else if (app.state !== Shell.AppState.STARTING)
             app.activate();
         Main.overview.hide();
         return 'launch';

@@ -6,13 +6,14 @@ The bar of apps at the bottom of the screen: your pinned apps, whatever is runni
 ![Icons growing under the pointer, windows pouring into the dock and back out, and a live preview](images/tour.gif)
 
 **Contents:** [Opening its settings](#opening-the-docks-settings) · [Using it](#using-it) · [Settings](#settings) ·
-[App folders](#app-folders) · [Folders](#folders-on-the-dock) · [Running indicator](#running-indicator) · [Colours and gradients](#colours-and-gradients) · [Browser tabs](#browser-tabs) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
-[Minimise effects](#minimise-effects) · [Widgets](#widgets) · [Transparency and blur](#transparency-and-blur) · [Starting again](#starting-again) · [Good to know](#good-to-know)
+[App folders](#app-folders) · [Folders](#folders-on-the-dock) · [Running indicator](#running-indicator) · [Colours and gradients](#colours-and-gradients) · [Browser tabs](#browser-tabs) · [Moving things](#moving-things-around) · [Several displays](#several-displays-and-workspaces) · [Stretching](#stretching-into-a-taskbar) · [Hiding](#hiding) ·
+[Minimise effects](#minimise-effects) · [Widgets](#widgets) · [Transparency and blur](#transparency-and-blur) · [Backups](#backups) · [Starting again](#starting-again) · [Good to know](#good-to-know)
 
 ## Opening the dock's settings
 1. Right-click an empty part of the dock (between two icons, or beside the first or last one).
-2. Choose **Extension Manager** (or **Extensions**).
-3. Open the settings of **Dockster** (the gear beside it).
+2. Choose **Dockster Settings…**
+
+The gear beside Dockster in **Extension Manager** opens the same window.
 
 Changes apply at once.
 
@@ -48,15 +49,18 @@ stronger dots. You can change their [look, side and colour](#running-indicator).
   apps where you got them, such as in your software centre. Apps that are part of the system can't be removed.
 - **Keep on Top:** the window stays above all others, also while you use another one. A tick shows that it's on; choose it
   again to let go. With several windows, choose which.
+- **Centre Window:** puts the window in the middle of the display it's on. With several displays, choose which.
+- **Move to Workspace:** sends the app's windows to another [workspace](#several-displays-and-workspaces), or a new one.
+- **Show On:** choose the displays and workspaces the app is on the dock for. Folders, widgets and Show Apps have this too.
 - **Open Tabs:** for browsers. See [Browser tabs](#browser-tabs).
 - **Quit:** closes all its windows.
 
-**The dock's menu:** your resource manager, Extension Manager, up to five [apps of your own](#dock-menu), **Add Folder to Dock**, and Show Apps.
+**The dock's menu:** your resource manager, Extension Manager, **Dockster Settings…**, up to five [apps of your own](#dock-menu), **Add Folder to Dock**, and Show Apps.
 
 ## Settings
 
-All of these are in the dock's [settings](#opening-the-docks-settings), which have three pages: **Dock** for where it is and what
-it does, **Look** for how it looks, and **Widgets** for the [widgets](#widgets).
+All of these are in the dock's [settings](#opening-the-docks-settings), which have four pages: **Dock** for where it is and what
+it does, **Look** for how it looks, **Widgets** for the [widgets](#widgets), and **Backup** for [backups](#backups).
 
 **The Dock page**
 
@@ -66,13 +70,28 @@ it does, **Look** for how it looks, and **Widgets** for the [widgets](#widgets).
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Position | **Bottom**, Left, Right | Which edge of the screen the dock is on |
-| Auto-hide | **Smart**, Always, Never | When it gets out of the way. See [Hiding](#hiding) |
+| Auto-hide | **Smart**, Dodge, Always, Never | When it gets out of the way. See [Hiding](#hiding) |
+| Dodge distance | **10** pixels (0–300) | With *Dodge*: how near a window may come before the dock hides. 0: only when it touches |
+| Hide animation | **Slide**, Slide and fade, Fade, Shrink, Bounce | How the dock goes out of sight and comes back |
+| Time to hide | **0.20** seconds (0–2) | How long it takes to go out of sight |
+| Time to come back | **0.20** seconds (0–2) | How long it takes to appear again |
 | Icon size | **48** (24–96) | In pixels. The dock grows and shrinks with it |
 | Float above the edge | **On**, off | On: a small gap between the dock and the edge of the screen. Off: the dock sits right against the edge, with square corners there |
 | Stretch when a window is maximised | **On**, off | See [Stretching](#stretching-into-a-taskbar) |
 | Show running apps that aren't pinned | **On**, off | Off: only pinned apps are shown, running or not |
 
 ![The dock against the edge, not floating](images/dock-against-edge.png)
+
+### Displays and workspaces
+![The Displays and workspaces section](images/settings-displays-and-workspaces.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the dock on | **Main display**, All displays, Displays you choose | Which screens have a dock. With the last one, each screen gets a switch |
+| Only windows of the same display | **Off**, on | On: each dock shows only the windows on its own screen |
+| Only windows of the same workspace | **Off**, on | On: the dock shows only the windows of the workspace you're on |
+
+See [Several displays and workspaces](#several-displays-and-workspaces).
 
 ### Behaviour
 ![The Behaviour section](images/settings-behaviour.png)
@@ -92,6 +111,7 @@ it does, **Look** for how it looks, and **Widgets** for the [widgets](#widgets).
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
+| Show the button | **On**, off | Off: the dock has no Show Apps button. The Super key still opens your apps |
 | On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, with the dock on a side) |
 | Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
 
@@ -285,6 +305,23 @@ leaves your computer. When you turn it off again, the accessibility setting goes
 **Which browsers:** tested with Firefox, Chromium and Brave. GNOME Web doesn't let other programs switch its tabs, and its
 menu says so.
 
+## Moving things around
+Drag anything on the dock to where you want it: apps, folders, widgets and Show Apps. The others move aside to show where
+it will go. Running apps that aren't pinned stay together.
+
+## Several displays and workspaces
+- **A dock on each screen:** *Show the dock on* → **All displays**, or choose which. Menus, folders and widgets always open
+  on the screen you clicked.
+- **Each dock with its own windows:** *Only windows of the same display* and *Only windows of the same workspace*. Previews,
+  the marks under icons and app folders follow them too.
+- **Something on one screen or workspace only:** right-click an app, folder or widget → **Show On**, and untick the others.
+  If the only screen you left ticked is unplugged, it shows everywhere until that screen is back.
+- **Send an app to another workspace:** right-click it → **Move to Workspace**. Or drag it onto a workspace in the
+  [workspace switcher](#workspace-switcher) on the dock.
+- **Centre a window:** right-click its app → **Centre Window**.
+
+![The dock with little screens of the workspaces](images/dock-workspaces.png)
+
 ## Stretching into a taskbar
 While a window is maximised, the dock stretches along its whole edge like a taskbar, with the icons in the middle. It
 turns back into a dock when you restore, minimise or close that window, and in the overview. A window tiled to half the
@@ -298,11 +335,14 @@ pointer against the edge. For a taskbar that's always there, set Auto-hide to **
 | Auto-hide | The dock |
 |---|---|
 | **Smart** | Stays up until a window needs its space, then slides away |
+| **Dodge** | Hides as soon as any window comes near it, as near as *Dodge distance* says, and comes back when the window moves away |
 | **Always** | Is hidden until you ask for it |
 | **Never** | Is always there; maximised windows stop where it begins |
 
 To bring a hidden dock back, push the pointer against its edge of the screen. It stays while the pointer, a menu or a
 preview is on it. It's always shown in the overview, and always hidden for full-screen apps.
+
+*Hide animation* chooses how it goes and comes back, and *Time to hide* and *Time to come back* how fast.
 
 ## Minimise effects
 A window you minimise goes into its icon on the dock, and comes back out of it when you restore it. *Effect* in the
@@ -338,18 +378,104 @@ Small extras for the dock. They're all off until you switch them on, on the **Wi
 
 ![Widgets appearing one after another, then changing looks](images/widgets.gif)
 
-- **They sit together** after your folders, before **Show Apps**.
+- **They start out together** after your folders, before **Show Apps**. Drag them anywhere else on the dock.
 - **Point at one** for more: the full date, how much is in the trash, how much disk space is left.
 - **Right-click one** for its menu, to go to its settings or to take it off the dock.
 - **If the dock gets too long** for your screen, make the icons smaller, or choose narrower looks such as *Stacked* and
   *Tile*. On a side of the screen every widget is as narrow as an icon.
+
+### Start menu
+![The Start menu section](images/settings-start-menu.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show a start menu | **Off**, on | One menu with all your apps, your folders and the power buttons |
+| Use it instead of Show Apps | **On**, off | Off: both are on the dock |
+| Your picture | **On**, off | The picture you log in with, at the top |
+| Your name | **On**, off | Your name, at the top |
+| Point out new apps | **On**, off | Marks apps you've just installed as “New” until you open them |
+| Categories | **On**, off | A list of kinds of apps, such as Games. Off: only the full list |
+| Choose categories | **all of them**, any | Turn off kinds you don't want listed. Searching still finds those apps |
+
+![The start menu](images/dock-start-menu.png)
+
+- **Find an app:** start typing as soon as it's open, and press Enter for the first one. Or scroll; they're from A to Z.
+- **Right-click an app** for its menu, or **drag it** onto the dock to pin it.
+- **Your picture or name** opens your account in Settings, where you can change them.
+- **At the bottom right:** lock, log out, suspend, restart and shut down. You're asked first, except for lock and suspend.
+
+### Sticky notes
+![The Sticky notes section](images/settings-sticky-notes.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show sticky notes | **Off**, on | All your notes under one button, which shows the colours of the first four |
+
+Click it and your notes spread out over the screen.
+
+![Sticky notes over the screen](images/dock-notes.png)
+
+- **Add one:** **New Note**. It gets a colour of its own; the dots at the bottom of a note change it.
+- **Write:** click the title or the text. It's saved by itself.
+- **Delete one:** the bin on the note. **Several:** **Select**, tick them, then **Delete**. **Undo** shows for a few seconds.
+- **Close it:** Escape, the ×, or a click beside the notes.
+
+Notes aren't encrypted. Put passwords in the [password manager](#passwords) instead.
+
+### Clipboard
+![The Clipboard section](images/settings-clipboard.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the clipboard | **Off**, on | A list of what you copied since you switched it on |
+| Protect it | **On**, off | On: it's encrypted, and only your login password opens it. Off: no password, and any program could read it |
+| Ask for the password again | **After 5 minutes**, Every time, After a minute, After 15 minutes, After an hour | How soon it locks after you close it. It also locks with your screen |
+| Keep texts | **On**, off | |
+| Keep images | **On**, off | |
+| Keep a record of files | **On**, off | Which files and folders you copied, from where, and to where |
+| Keep things for | **A month**, An hour, A day, A week, Three months, A year, Always | Older things are removed by themselves |
+| How many to keep | **1000**, 50, 200, 5000, All of them | The oldest make room |
+
+![The clipboard's list](images/dock-clipboard.png)
+
+- **Copy something again:** click it. **Find it:** type a part of it.
+- **Remove one:** the × beside it. **Remove many:** choose a kind or search first, then **Clear**.
+- **Protected?** The first time, type the password you log in with. While it's locked it keeps collecting, but nothing
+  can be read, not even by Dockster. Old things that are due to go are removed when you open it next.
+- **Changed your login password?** It asks for the old one once more, then the new one opens it.
+- **Protected and unprotected lists are separate.** When you first protect it, the unprotected list moves in. If you turn
+  protection off later, the protected list stays locked until you turn it on again.
+- **Where files went** is known for folders on the dock, and for folders open in the Files app when you paste. For other
+  apps, only where the files came from is shown.
+- **Not kept:** what a password manager marks as secret, and passwords you copy from Dockster's own.
+
+### Passwords
+![The Passwords section](images/settings-passwords.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the password manager | **Off**, on | A safe for your passwords |
+| A copied password stays for | **30 seconds**, 10 seconds, A minute, 5 minutes | Then it's taken off the clipboard |
+
+![The password manager](images/dock-passwords.png)
+
+- **The first time,** think of one password that opens all the others. It's asked for every time you open the safe, and
+  the safe locks as soon as you close it.
+- **Add one:** **Add**. A strong password is made up for you; type your own over it if you already have one.
+- **Use one:** the copy button beside it, then paste it where you need it.
+- **Look at or change one:** click its name.
+- **Change the password that opens them:** the padlock at the top.
+
+> [!IMPORTANT]
+> Nobody can recover the password that opens the safe. If you forget it, the passwords in it are lost, also those in your
+> [backups](#backups).
 
 ### Trash
 ![The Trash section](images/settings-trash.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the trash | **Off**, on | A bin on the dock |
+| Show the trash | **Off**, on | A bin on the dock, in the style of your system's icons |
 | Counts as full from | **5** GB, 1 to 100 | How big the trash gets before it counts as full |
 
 The bin shows whether the trash is **empty**, **has something in it**, or is **full** (with a red mark). Click it to open
@@ -412,9 +538,11 @@ Some countries also count the years differently, and the calendar follows them: 
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the workspace switcher | **Off**, on | A dot for each workspace, and a long one for the one you're on |
+| Show the workspace switcher | **Off**, on | Your workspaces on the dock |
+| Workspace switcher look | **Dots**, Bars, Numbers, Names, Little screens, One tile | What it looks like. *Little screens* shows your windows on them |
 
-Click a dot to go there, or scroll with the mouse to move along. Right-click for a list of them by name.
+Click a workspace to go there, or scroll with the mouse to move along. Right-click for a list of them by name. Drag an app from
+the dock onto one to move its windows there.
 
 ### System performance
 ![The System performance section](images/settings-system-performance.png)
@@ -432,9 +560,30 @@ They're measured every two seconds. All but the network turn red from 90%. Click
 [resource manager](#dock-menu). A graphics card that doesn't report how busy it is shows a dash. For Intel graphics, the
 figure is worked out from how long the card has been asleep.
 
+## Backups
+One encrypted file with your whole dock: its settings, folders, pinned apps, sticky notes, clipboard history and
+passwords. For when you reinstall your system, or move to another PC.
+
+![The Keep a backup section](images/settings-keep-a-backup.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Where to keep it | **nowhere**, any folder | Backups go into a folder called *Dockster Backups* there. Best on another drive |
+| Backup password | | Protects your backups. You need it to bring one back, and nobody can recover it |
+| When your dock changes | **Offer a backup**, Do nothing, Back up by itself | About a minute after you change something. Before you've set backups up, it's offered only once |
+| Back up now | | Makes one straight away. The five newest are kept |
+
+- **Bring one back:** choose it under **Your backups** and type its password. It replaces what you have now.
+- **On a new system:** install Dockster, open **Backup** → **Import…**, and choose the file. Backups go on from there.
+- **Export…** saves a single file wherever you like, to take with you.
+- **Passwords inside a backup stay locked** with their own password, and so does a protected clipboard: with the login
+  password you had when you made the backup. If you have a new one, the clipboard asks for the old one once.
+- **A changed backup password** counts for new backups. Older ones keep the one they were made with.
+- Of very large clipboards, only the newest 200 MB of images are included.
+
 ## Starting again
-At the bottom of the settings' **Dock** page, **Restore default settings** undoes everything you've changed on all three
-pages. It asks first, and you can choose to keep your folders and app folders. Your pinned apps always stay. It can't be
+At the bottom of the settings' **Dock** page, **Restore default settings** undoes everything you've changed on the first
+three pages. Your notes, clipboard, passwords and backups aren't deleted. It asks first, and you can choose to keep your folders and app folders. Your pinned apps always stay. It can't be
 undone.
 
 If it's only the colours you want back, use *Default colour* on the **Look** page.

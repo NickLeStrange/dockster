@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// "Show On" in the menus of what is on the dock: which displays and workspaces it shows on (shared/layout.js).
+
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
+
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+
+import {togglePlace} from '../shared/layout.js';
+
+const TYPE = 'a(sasai)';
+const [DISPLAYS, WORKSPACES] = [0, 1];
+
+export const workspaceCount = () => global.workspace_manager.n_workspaces;
+
+/** The displays with a dock, as they are named, if there is more than one. */
+function dockDisplays(docks) {
+    return docks.all.length > 1 ? docks.connected.filter(({index}) => docks.on(index)) : [];
+}
+
+/** Adds the list to a menu, for what has this key. Nothing to choose from, no list. */
+export function addPlaces(menu, dock, key) {
+    const displays = dockDisplays(dock.docks), count = workspaceCount();
+    if (!displays.length && count < 2)
+        return;
+    const list = new PopupMenu.PopupSubMenuMenuItem('Show On');
+    const {settings} = dock;
+    const read = () => settings.get_value('item-places').deepUnpack();
+    const syncs = [];
+    const add = (label, part, value, all) => {
+        const item = new PopupMenu.PopupMenuItem(label);
+        // The menu stays open: there may be more to choose.
+        item.activate = () => {
+            settings.set_value('item-places', new GLib.Variant(TYPE, togglePlace(read(), key, part, value, all)));
+            syncs.forEach(sync => sync());
+        };
+        syncs.push(() => {
+            const chosen = read().find(([k]) => k === key)?.[part + 1] ?? [];
+            item.setOrnament(!chosen.length || chosen.includes(value) ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
+        });
+        list.menu.addMenuItem(item);
+    };
+    if (displays.length) {
+        list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Displays'));
+        displays.forEach(({name, connector}) => add(name, DISPLAYS, connector, displays.map(d => d.connector)));
+    }
+    if (count > 1) {
+        const all = Array.from({length: count}, (_v, i) => i);
+        list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Workspaces'));
+        all.forEach(i => add(Meta.prefs_get_workspace_name(i), WORKSPACES, i, all));
+    }
+    syncs.forEach(sync => sync());
+    menu.addMenuItem(list);
+}

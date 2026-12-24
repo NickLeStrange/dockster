@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Dragging icons on the dock: pinning apps from the app grid, putting pinned icons in another order, and putting apps
-// together in folders. dragPreview.js shows where it will go. Files from other apps are another matter (fileDrops.js).
+// Dragging icons on the dock: pinning apps from the app grid, putting whatever is on the dock in another order, putting
+// apps together in folders, and apps on the workspace switcher. dragPreview.js shows where it will go. Files from other apps are another matter (fileDrops.js).
 
 import GLib from 'gi://GLib';
 
@@ -29,8 +29,8 @@ export class IconDrops {
         this._monitor = {dragMotion: motion => this._onDragMotion(motion)};
         DND.addDragMonitor(this._monitor);
         Main.overview.connectObject( // drags from the app grid
-            'item-drag-end', () => this._ended(),
-            'item-drag-cancelled', () => this._ended(), this);
+            'item-drag-end', () => this.ended(),
+            'item-drag-cancelled', () => this.ended(), this);
     }
 
     /** Lets an icon (on the dock, or in an app folder) be dragged. It is its own DND delegate, with its app or group. */
@@ -41,24 +41,33 @@ export class IconDrops {
             this.dragging = true;
             begun();
         });
-        draggable.connect('drag-end', () => this._ended());
-        draggable.connect('drag-cancelled', () => this._ended());
+        // The docks of other displays have followed it too.
+        const ended = () => this._dock.docks.all.forEach(dock => dock.iconDrops.ended());
+        draggable.connect('drag-end', ended);
+        draggable.connect('drag-cancelled', ended);
     }
 
     _takes(source) {
-        return Boolean(source?.group || source?.app && !source.app.is_window_backed());
+        return Boolean(source?.app || source?.placeKey);
+    }
+
+    /** Not an app that GNOME knows only by its window: that can't be pinned, so it can only go onto something. */
+    canPlace(source) {
+        return !source.app?.is_window_backed();
     }
 
     /** Whether dropping it would pin an app that isn't. */
     _wouldPin(source) {
-        return Boolean(source.app) && !this._favourites.isFavorite(source.app.get_id());
+        return Boolean(source.app) && this.canPlace(source) && !this._favourites.isFavorite(source.app.get_id());
     }
 
     /** Whether the app dragged can go together with what this icon is: an app, or an app folder. */
     canCombine(source, icon) {
         if (!source.app)
             return false; // a folder doesn't go into another
-        return Boolean(icon.group || icon.app && !icon.app.is_window_backed() && icon.key !== source.app.get_id());
+        if (icon.describeApp(source.app))
+            return true;
+        return this.canPlace(source) && Boolean(icon.group || icon.app && !icon.app.is_window_backed() && icon.key !== source.app.get_id());
     }
 
     /** What dropping it between two icons does, where that isn't plain to see. */
@@ -70,7 +79,9 @@ export class IconDrops {
     }
 
     describeCombining(source, icon) {
-        const name = source.app.get_name();
+        const name = source.app.get_name(), own = icon.describeApp(source.app);
+        if (own)
+            return own;
         return icon.group ? `Put ${name} in “${icon.group.name}”` : `New folder with ${icon.app.get_name()} and ${name}`;
     }
 
@@ -84,7 +95,7 @@ export class IconDrops {
         return DND.DragMotionResult.CONTINUE;
     }
 
-    _ended() {
+    ended() {
         this.dragging = false;
         if (!this._dropId)
             this.preview.end();
@@ -102,34 +113,29 @@ export class IconDrops {
         if (!this._takes(source))
             return false;
         this._dragOver(source, x, y); // it may have moved since
-        const {target} = this.preview;
-        const [group, app] = [source.group && source.key, source.app];
+        const {target} = this.preview, {app} = source, key = source.placeKey ?? app.get_id();
         // Later: changing what is pinned rebuilds the dock, which must not happen mid-drop.
         if (this._dropId)
             GLib.Source.remove(this._dropId);
         this._dropId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._dropId = 0;
-            const made = target ? this._put(group, app, target) : null;
+            const made = target && !target.taker ? this._put(key, app, target) : null;
+            target?.taker?.dropApp(app);
             this.preview.end({animate: false});
             this._dock.redisplay();
             if (made)
                 this._nameFolder(this._dock.groupIcons.find(icon => icon.key === made));
             return GLib.SOURCE_REMOVE;
         });
-        this._ended();
+        this.ended();
         return true;
     }
 
     /** What was dropped goes where the preview showed it. Returns the key of the folder made with it, if one was. */
-    _put(group, app, {onto, before}) {
-        const dock = this._dock, entries = dock.pinned;
-        if (group) {
-            dock.pinned = Pinned.placeGroup(entries, group, before);
-            return null;
-        }
-        const id = app.get_id();
+    _put(key, app, {onto, before}) {
+        const dock = this._dock;
         if (!onto) {
-            dock.pinned = Pinned.placeApp(entries, id, before);
+            dock.place(key, before);
             return null;
         }
         const other = dock.icons.find(icon => icon.key === onto)?.app;
@@ -137,8 +143,12 @@ export class IconDrops {
             id: GLib.uuid_string_random(),
             name: Pinned.nameFor(...[app, other].map(a => a?.get_app_info()?.get_categories())),
         };
-        dock.pinned = Pinned.combine(entries, id, onto, made);
-        return other ? Pinned.groupKey(made.id) : null;
+        dock.pinned = Pinned.combine(dock.pinned, app.get_id(), onto, made);
+        if (!other)
+            return null;
+        const folder = Pinned.groupKey(made.id), order = dock.settings.get_strv('dock-order');
+        dock.settings.set_strv('dock-order', order.map(k => k === onto ? folder : k)); // it is where that app was
+        return folder;
     }
 
     _nameFolder(icon) {

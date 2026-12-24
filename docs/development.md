@@ -7,6 +7,8 @@ The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME S
 |---|---|
 | `extension.js`, `prefs.js` | Turn the dock on and off, with the API for other extensions; open the settings window |
 | **`dock/`** | |
+| `docks.js`, `displays.js` | A dock for each display, and what they share; which displays there are |
+| `places.js`, `windows.js` | The “Show On” menu; centring windows and sending them to workspaces |
 | `dock.js` | Puts the contents together and passes on what the settings say |
 | `placement.js`, `backdrop.js` | Where the dock is, its size and stretching; its background, in a shape Blur my Shell recognises |
 | `autohide.js`, `overviewDash.js` | When the dock hides; standing in for GNOME's dash in the overview |
@@ -21,12 +23,19 @@ The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME S
 | `previews.js`, `zoom.js`, `separator.js` | Window previews and names; icons growing; the dividers |
 | `minimize.js`, `effects.js` | Taking minimising over from GNOME and drawing it; how each effect looks |
 | `widgets.js`, `widget.js` | The list of widgets, and what they have in common |
+| `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
+| `notes.js`, `overlay.js`, `store.js` | Sticky notes; the large panel they are on; saving what widgets hold |
+| `clipboardWidget.js`, `clipboardHistory.js`, `copyWatcher.js`, `copyTargets.js` | The clipboard; what it keeps; reading what is copied; where copied files go |
+| `passwordsWidget.js`, `passwordStore.js`, `systemPassword.js`, `controls.js` | The password manager; what it keeps; checking the login password; asking for one |
+| `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js` | The widgets, and where the meters' numbers come from |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
+| `layout.js`, `categories.js`, `noteColours.js` | Order and places of what is on the dock; kinds of apps; colours of notes |
+| `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
 | **`prefs/`** | |
-| `dockPage.js`, `lookPage.js`, `widgetsPage.js` | The three pages |
+| `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `backupPage.js` | The four pages |
 | `rows.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; colours and gradients; choosing an app; the names of all choices |
 
 ## Testing
@@ -34,6 +43,13 @@ The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME S
 this PC's, in a sandbox, and the one in a Fedora container (`just test-image` builds it, once). `just test-scales` does
 the same at display scales from 100 to 200 %. Results and screenshots are in `output/`. The tests never touch the
 session you are in. Try an animation on a PC with 3D acceleration too: the tests draw in software.
+
+## How things are encrypted
+The protected clipboard, the passwords and the backups each have a vault (`shared/vault.js`): a pair of RSA keys, of which
+the secret one is encrypted with the user's password (AES-256, the key made with 600,000 rounds of PBKDF2). What goes in is
+encrypted with a random key (AES-256, signed with HMAC-SHA256) that is sealed with the open key, so things can be put in
+while the vault is locked. OpenSSL gets passwords and keys through its standard input, never on its command line. The login
+password is checked by GNOME's login service, as on the lock screen (`dock/systemPassword.js`), and isn't kept anywhere.
 
 ## Pictures and recordings
 - `just pictures` takes the pictures of the settings window.
