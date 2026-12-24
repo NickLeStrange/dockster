@@ -16,7 +16,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {canTakeOff, takeOff, undoable} from './contents.js';
 import {DockPopup} from './popup.js';
-import {WIDGET_NAMES} from './widgets.js';
+import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const LABEL_OFFSET = 24; // px from the pointer
 

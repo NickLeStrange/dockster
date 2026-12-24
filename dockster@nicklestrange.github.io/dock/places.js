@@ -8,7 +8,7 @@ import Meta from 'gi://Meta';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {togglePlace} from '../shared/layout.js';
+import {AREAS, canFlyOut, IN_FLY_OUT, isPinnedKey, togglePlace} from '../shared/layout.js';
 import {takeOff} from './contents.js';
 
 const TYPE = 'a(sasai)';
@@ -21,8 +21,25 @@ function dockDisplays(docks) {
     return docks.all.length > 1 ? docks.connected.filter(({index}) => docks.on(index)) : [];
 }
 
-/** Adds the list to a menu, for what has this key. Nothing to choose from, no list. */
+const AREA_NAMES = {left: ['Left', 'Top'], centre: ['Middle', 'Middle'], right: ['Right', 'Bottom'], [IN_FLY_OUT]: ['In the Fly-Out', 'In the Fly-Out']};
+
+/** Which area of the taskbar it is in. Apps stay together, but for those dragged elsewhere. */
+function addAreas(menu, {docks, monitorIndex, settings}, key) {
+    const dock = docks.on(monitorIndex);
+    if (!dock?.isTaskbar || settings.get_boolean('locked') || isPinnedKey(key))
+        return;
+    const list = new PopupMenu.PopupSubMenuMenuItem('Place on the Taskbar');
+    for (const area of canFlyOut(key) ? [...AREAS, IN_FLY_OUT] : AREAS) {
+        const item = list.menu.addAction(AREA_NAMES[area][dock.vertical ? 1 : 0], () => dock.setArea(key, area));
+        item.setOrnament(dock.areaOf(key) === area ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
+    }
+    menu.addMenuItem(list);
+}
+
+/** Adds the lists to a menu, for what has this key. Nothing to choose from, no list. */
 export function addPlaces(menu, dock, key) {
+    if (!dock.isDesktop)
+        addAreas(menu, dock, key);
     const displays = dockDisplays(dock.docks), count = workspaceCount();
     if (dock.isDesktop || dock.settings.get_boolean('locked') || !displays.length && count < 2)
         return;

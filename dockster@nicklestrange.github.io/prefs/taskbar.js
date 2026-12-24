@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// On the page Dock: the dock as a taskbar, with a picture of what it will look like, and where each widget goes on it.
+
+import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Gtk from 'gi://Gtk';
+
+import {areaOf, AREAS, FLY_OUT, IN_FLY_OUT, setArea, SHOW_APPS, taskbarKeys, widgetKey} from '../shared/layout.js';
+import {roundedBox} from '../shared/shapes.js';
+import {WIDGET_NAMES} from '../shared/widgetNames.js';
+import {TASKBAR_APPS, TASKBAR_START} from './choices.js';
+import {comboRow, switchRow, unlessLocked} from './rows.js';
+
+const PLACES = 'taskbar-places', ORDER = 'taskbar-order', START = 'show-start-menu';
+const PLACE_NAMES = [[AREAS[0], 'Left'], [AREAS[1], 'Middle'], [AREAS[2], 'Right'], [IN_FLY_OUT, 'In the fly-out']];
+const [WIDTH, HEIGHT, BAR, DOT, GAP] = [420, 96, 24, 14, 5]; // px of the picture
+const APPS = [[0.38, 0.55, 0.78], [0.35, 0.68, 0.47], [0.86, 0.6, 0.3], [0.66, 0.44, 0.72]];
+
+const read = settings => settings.get_value(PLACES).deepUnpack();
+const write = (settings, places) => settings.set_value(PLACES, new GLib.Variant('a(ss)', places));
+const usual = settings => ({apps: settings.get_string('taskbar-apps'), start: settings.get_string('taskbar-start')});
+const widgetsOn = settings => Object.keys(WIDGET_NAMES).filter(key => settings.get_boolean(key));
+
+/** A small screen with the taskbar on it: the start menu in blue, apps in colours, widgets in grey. */
+function picture(settings) {
+    const area = new Gtk.DrawingArea({content_width: WIDTH, content_height: HEIGHT, halign: Gtk.Align.CENTER, margin_top: 12, margin_bottom: 12});
+    area.set_draw_func((_area, cr, width, height) => {
+        roundedBox(cr, 0, 0, width, height, 8);
+        cr.clip();
+        cr.setSourceRGB(0.55, 0.65, 0.75);
+        cr.paint();
+        cr.rectangle(0, height - BAR, width, BAR);
+        cr.setSourceRGBA(0.12, 0.12, 0.12, 0.92);
+        cr.fill();
+        const places = read(settings);
+        const start = settings.get_boolean(START) || settings.get_boolean('show-apps') ? [SHOW_APPS] : [];
+        const things = taskbarKeys([...start, ...APPS.map((_c, i) => `${i}`), ...widgetsOn(settings).filter(key => key !== START).map(widgetKey)])
+            .filter(key => key !== FLY_OUT || places.some(([, at]) => at === IN_FLY_OUT));
+        const lists = AREAS.map(at => things.filter(key => areaOf(key, places, usual(settings)) === at));
+        const longs = lists.map(list => list.length * (DOT + GAP) - GAP);
+        [GAP, (width - longs[1]) / 2, width - GAP - longs[2]].forEach((from, i) => lists[i].forEach((key, n) => {
+            roundedBox(cr, from + n * (DOT + GAP), height - (BAR + DOT) / 2, DOT, DOT, 3);
+            cr.setSourceRGB(...key === SHOW_APPS ? [0.21, 0.52, 0.89] : APPS[key] ?? [0.72, 0.72, 0.72]);
+            cr.fill();
+        }));
+        cr.$dispose();
+    });
+    settings.connect('changed', () => area.queue_draw());
+    return new Adw.PreferencesRow({child: area, activatable: false, focusable: false});
+}
+
+/** Where a widget goes. */
+function placeRow(settings, key) {
+    const row = new Adw.ActionRow({title: WIDGET_NAMES[key]}), keyOf = widgetKey(key);
+    const menu = new Gtk.DropDown({model: Gtk.StringList.new(PLACE_NAMES.map(([, name]) => name)), valign: Gtk.Align.CENTER});
+    const sync = () => (menu.selected = PLACE_NAMES.findIndex(([at]) => at === areaOf(keyOf, read(settings), usual(settings))));
+    sync();
+    menu.connect('notify::selected', () => {
+        const [at] = PLACE_NAMES[menu.selected];
+        if (at !== areaOf(keyOf, read(settings), usual(settings)))
+            write(settings, setArea(read(settings), keyOf, at, usual(settings)));
+    });
+    row.add_suffix(menu);
+    row.activatable_widget = menu;
+    return {row, sync};
+}
+
+function widgetsRow(settings) {
+    const row = new Adw.ExpanderRow({title: 'Where your widgets go'});
+    let rows = [];
+    const syncRows = () => rows.forEach(({sync}) => sync());
+    const make = () => {
+        rows.forEach(made => row.remove(made.row));
+        rows = widgetsOn(settings).filter(key => key !== START).map(key => placeRow(settings, key));
+        rows.forEach(made => row.add_row(made.row));
+        row.subtitle = 'Left, middle or right; or in the fly-out: a small arrow that opens to show the widgets you don’t need ' +
+            'all the time.' +
+            (rows.length ? '' : '\nYou have no widgets on the dock yet. Switch them on on the Widgets page.');
+    };
+    make();
+    Object.keys(WIDGET_NAMES).forEach(key => settings.connect(`changed::${key}`, make));
+    settings.connect(`changed::${PLACES}`, syncRows);
+    return row;
+}
+
+function usualRow(settings) {
+    const row = new Adw.ActionRow({title: 'Arrangement',
+        subtitle: 'Drag anything along the taskbar to where you want it. This button puts everything back in its usual place, ' +
+            'and takes it out of the fly-out.'});
+    const button = new Gtk.Button({label: 'Usual Places', valign: Gtk.Align.CENTER});
+    button.connect('clicked', () => [PLACES, ORDER].forEach(key => settings.reset(key)));
+    row.add_suffix(button);
+    const sync = () => (button.sensitive = read(settings).length > 0 || settings.get_strv(ORDER).length > 0);
+    sync();
+    [PLACES, ORDER].forEach(key => settings.connect(`changed::${key}`, sync));
+    return row;
+}
+
+export function taskbarGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Taskbar',
+        description: 'A bar along the whole edge of the screen, with your apps on the left and the clock on the right. ' +
+            'Everything on it works just as it does on the dock.'});
+    group.add(unlessLocked(settings, switchRow(settings, 'taskbar', 'Turn the dock into a taskbar',
+        'To keep it in view all the time, set Auto-hide above to Never.')));
+    const rows = [
+        picture(settings),
+        comboRow(settings, 'taskbar-apps', 'Apps on the taskbar', 'Where your apps are.', TASKBAR_APPS),
+        comboRow(settings, 'taskbar-start', 'Start menu on the taskbar', 'Where the start menu and Show Apps are.', TASKBAR_START),
+        switchRow(settings, 'taskbar-tiles', 'Light up open apps', 'Apps that are open stand on a lighter tile. The one you’re using has the brightest.'),
+        widgetsRow(settings),
+        usualRow(settings),
+    ];
+    const sync = () => rows.forEach(row => (row.visible = settings.get_boolean('taskbar')));
+    sync();
+    settings.connect('changed::taskbar', sync);
+    rows.slice(4).forEach(row => settings.bind('locked', row, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN));
+    rows.forEach(row => group.add(row));
+    return group;
+}

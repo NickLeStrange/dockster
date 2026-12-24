@@ -89,7 +89,7 @@ class DockItem extends St.Button {
 
     /** What its menu hangs from (popup.js). */
     get menuSource() {
-        return this.child;
+        return this.dock.menuSource ?? this.child;
     }
 
     /** Made each time: what it says depends on what the item shows, and on whether the dock is locked. */
@@ -116,6 +116,16 @@ class DockItem extends St.Button {
     }
 
     dropApp(_app) {}
+
+    /** The same for whatever is dragged. */
+    describeDrop(source) {
+        return source.app ? this.describeApp(source.app) : null;
+    }
+
+    /** what: {app, key}, as the source may be gone by now */
+    takeDrop({app}) {
+        this.dropApp(app);
+    }
 
     setIconSize(size) {
         this.image.setSize(size, this.dock.iconZoomMax);

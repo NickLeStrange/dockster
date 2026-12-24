@@ -35,4 +35,18 @@ const off = L.togglePlace([], 'a', 0, 'DP-1', ['DP-1', 'DP-2']);
 test('switching a display off', off, [['a', ['DP-2'], []]]);
 test('the last place can’t be switched off', L.togglePlace(off, 'a', 0, 'DP-2', ['DP-1', 'DP-2']), off);
 test('all on again: no place is kept', L.togglePlace(off, 'a', 0, 'DP-1', ['DP-1', 'DP-2']), []);
+
+// The taskbar.
+const w = name => `widget:show-${name}`, places = {apps: 'left', start: 'left'};
+const all = ['a', 'running', 'folder:x', w('start-menu'), w('digital-clock'), w('cpu'), w('tray'), w('workspaces'), w('notifications'), 'show-apps'];
+const taskbar = ['show-apps', 'a', 'running', 'folder:x', w('cpu'), w('workspaces'), 'fly-out', w('notifications'), w('tray'), w('digital-clock')];
+test('a taskbar’s usual order', L.taskbarKeys(all), [w('start-menu'), ...taskbar]);
+test('the arrow isn’t an app', L.arrange(taskbar, ['fly-out', 'show-apps', 'a']).indexOf('fly-out'), 0);
+test('usual areas', ['a', 'folder:x', 'show-apps', w('start-menu'), w('cpu'), 'fly-out'].map(key => L.areaOf(key, [], places)), ['left', 'left', 'left', 'left', 'right', 'right']);
+test('apps in the middle, start menu at the left', ['a', 'running', w('start-menu')].map(key => L.areaOf(key, [], {apps: 'centre', start: 'left'})), ['centre', 'centre', 'left']);
+const moved = L.setArea([], w('cpu'), 'left', places);
+test('somewhere else', [moved, L.areaOf(w('cpu'), moved, places)], [[[w('cpu'), 'left']], 'left']);
+test('back where it usually is: nothing is kept', L.setArea(moved, w('cpu'), 'right', places), []);
+test('only widgets go in the fly-out, not the start menu', [w('cpu'), w('start-menu'), 'a', 'folder:x', 'show-apps'].map(key => L.areaOf(key, [[key, 'fly-out']], places)),
+    ['fly-out', 'left', 'left', 'left', 'left']);
 System.exit(failed ? 1 : 0);

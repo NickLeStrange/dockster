@@ -852,6 +852,104 @@ export default class DocksterDemo extends Extension {
         }
     }
 
+    /** What a taskbar usually has on it. */
+    async _taskbarProps(...more) {
+        global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, PIN.calendar, PIN.music]);
+        this.settings.set_string('digital-clock-look', 'date');
+        this.settings.set_boolean('start-menu-name', false);
+        this.settings.set_boolean('icon-zoom', false);
+        for (const name of ['start-menu', 'workspaces', 'notifications', 'tray', 'digital-clock', ...more])
+            this.settings.set_boolean(`show-${name}`, true);
+        this.dock.docks.notices.list().forEach(notification => notification.destroy());
+        await this._open(PIN.files, {x: 330, y: 330, width: 620, height: 320});
+        await sleep(700);
+    }
+
+    async _taskbar() {
+        await this._taskbarProps('cpu');
+        this._start({width: 1280, height: 560});
+        this._captionY = 270;
+        await sleep(700);
+        const [x, y] = this.dock.get_transformed_position();
+        await this._move([x + 3, y + this.dock.height / 2], 800);
+        await this._button('PRESSED', Clutter.BUTTON_SECONDARY);
+        await this._button('RELEASED', Clutter.BUTTON_SECONDARY);
+        await waitFor(() => this.dock.dockMenu.isOpen);
+        await sleep(700);
+        await this._click(await this._menuItem(this.dock.dockMenu, 'Turn into a Taskbar'));
+        await sleep(400);
+        this._caption(['Apps on the left']);
+        await this._move([1000, 560], 600);
+        await sleep(1300);
+        this.settings.set_string('taskbar-apps', 'centre');
+        this._caption(['Apps in the middle']);
+        await sleep(1700);
+        this.settings.set_string('taskbar-start', 'centre');
+        this._caption(['Start menu in the middle too']);
+        await sleep(1700);
+        this.settings.set_string('taskbar-start', 'left');
+        this._caption(['Drag things where you want them']);
+        await sleep(900);
+        await this._drag(this.dock.widgetFor('show-cpu'), [230, this.dock.get_transformed_position()[1] + this.dock.height / 2], 1400);
+        await sleep(1500);
+    }
+
+    async _flyout() {
+        await this._taskbarProps('cpu', 'memory', 'calendar', 'trash');
+        this.settings.set_boolean('taskbar', true);
+        this.settings.set_value('taskbar-places', new GLib.Variant('a(ss)', [['widget:show-memory', 'fly-out'], ['widget:show-trash', 'fly-out']]));
+        await sleep(900);
+        this._start({width: 1280, height: 480});
+        await sleep(600);
+        const {flyOut} = this.dock;
+        for (const key of ['show-cpu', 'show-calendar']) {
+            await this._drag(this.dock.widgetFor(key), centre(flyOut), 1100);
+            await sleep(600);
+        }
+        await this._click(flyOut);
+        await sleep(1700);
+        await this._drag(this.dock.widgetFor('show-calendar'), [this.dock.x + this.dock.width - 4, centre(flyOut)[1]], 1300);
+        await sleep(900);
+        await this._drag(this.dock.widgetFor('show-digital-clock'), centre(flyOut), 900);
+        await sleep(500);
+        await this._click(flyOut);
+        await sleep(900);
+        await this._click(this.dock.widgetFor('show-digital-clock'));
+        await sleep(1900);
+    }
+
+    async _popups() {
+        await this._taskbarProps();
+        this.settings.set_boolean('taskbar', true);
+        await sleep(900);
+        const tray = Main.messageTray;
+        tray.bannerBlocked = false;
+        this._captionY = 260;
+        this._start({width: 1280, height: 800});
+        await sleep(400);
+        for (const [place, name, title, body] of [['top', 'Top middle', 'Lunch with Sam', 'Today at 12:30'], ['bottom-right', 'Bottom right', 'Dentist', 'Tomorrow at 10:00'],
+            ['bottom-left', 'Bottom left', 'Call Grandma', 'She’s home after six']]) {
+            this.settings.set_string('notifications-at', place);
+            this._caption([name]);
+            this._notify(PIN.calendar, title, body);
+            await waitFor(() => tray._banner);
+            await sleep(1900);
+            tray._expireNotification();
+            await waitFor(() => !tray._banner);
+            await sleep(300);
+        }
+        const icon = Gio.ThemedIcon.new('audio-volume-high-symbolic');
+        for (const [place, name] of [['bottom', 'Volume: bottom middle'], ['bottom-right', 'Volume: bottom right']]) {
+            this.settings.set_string('system-popups-at', place);
+            this._caption([name]);
+            for (const level of [0.4, 0.5, 0.6, 0.7]) {
+                Main.osdWindowManager.showAll(icon, null, level, 1);
+                await sleep(220);
+            }
+            await sleep(1900);
+        }
+    }
+
     async _topbar() {
         this.settings.set_boolean('show-digital-clock', true);
         const window = await this._open(PIN.editor, {x: 330, y: 230, width: 620, height: 380}, [`file://${HOME}/Documents/Ideas.txt`]);

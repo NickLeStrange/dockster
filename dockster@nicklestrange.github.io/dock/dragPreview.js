@@ -7,12 +7,16 @@
 // Nothing is laid out while dragging: icons are only shifted (translation), so where they are laid out stays put to
 // count from. What the pointer is on is decided from where the icons are going, not from where they are at the moment,
 // and an icon that moves aside leaves the pointer over the gap it has made, so nothing flickers.
+//
+// On a taskbar only the area moves that it leaves or goes to: the left one from its left end, the right one from its right.
 
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {AREAS} from '../shared/layout.js';
 
 const MOVE_MS = 160;
 const EDGE = 0.25; // of an icon, on either side: next to it; the middle is on it
@@ -59,6 +63,7 @@ export class DragPreview {
         this._source = null;
         this._index = null; // where it goes among the others; null: nowhere yet (it stays where it is)
         this._after = false; // the gap is right after the one before it, not before the next (there may be a line between)
+        this._area = 1; // which of the dock's areas the gap is in (placement.js)
         this._onto = null; // the icon it goes onto
         this._frame = null;
         this._label = null;
@@ -69,13 +74,13 @@ export class DragPreview {
     }
 
     /** Where it would go now: {onto: key, taker: the icon if it does something of its own with it}, {before: key or null
-     * for the end}, or null: nowhere. */
+     * for the end, area: of the taskbar}, or null: nowhere. */
     get target() {
         if (this._onto)
-            return {onto: this._onto.placeKey, taker: this._onto.describeApp(this._source.app) ? this._onto : null};
+            return {onto: this._onto.placeKey, taker: this._onto.describeDrop(this._source) ? this._onto : null};
         if (this._index === null)
             return null;
-        return {before: this._others()[this._index]?.placeKey ?? null};
+        return {before: this._others()[this._index]?.placeKey ?? null, area: AREAS[this._area]};
     }
 
     /** What is dragged, as it is on this dock: it may come from another display's. */
@@ -98,17 +103,28 @@ export class DragPreview {
         const spacing = dock.get_theme_node().get_length('spacing');
         const own = items.findIndex(item => this._isOwn(item));
         const length = own < 0 ? dock.itemLength : boxes[own].end - boxes[own].start;
-        return {items, boxes, spacing, step: length + spacing, own};
+        // Which area each is in, and where the first of each area is, or would be.
+        const areas = dock.placement.areas.map(all => all.filter(item => items.includes(item)));
+        const firsts = [0, areas[0].length, areas[0].length + areas[1].length];
+        const areaOf = i => i < firsts[1] ? 0 : i < firsts[2] ? 1 : 2;
+        return {items, boxes, spacing, step: length + spacing, own, areas, firsts, areaOf};
+    }
+
+    /** Where something this long would be in an area with nothing in it. */
+    _emptyStart(area, length) {
+        const dock = this._dock, node = dock.get_theme_node(), whole = dock.vertical ? dock.height : dock.width;
+        const [first, last] = dock.vertical ? [St.Side.TOP, St.Side.BOTTOM] : [St.Side.LEFT, St.Side.RIGHT];
+        return [node.get_padding(first), (whole - length) / 2, whole - node.get_padding(last) - length][area];
     }
 
     /** How far each item on the dock moves to make the gap, and where the gap is. */
     _arrange() {
-        const {items, boxes, spacing, step, own} = this._measure();
+        const {items, boxes, spacing, step, own, areas, firsts, areaOf} = this._measure();
         const others = this._others();
-        const shifts = items.map(() => 0);
         const stays = this._index === null || !this._source;
+        const measured = {boxes, step, spacing, areas};
         if (stays && own < 0)
-            return {boxes, shifts, gap: null, grown: 0, step, spacing};
+            return {...measured, shifts: items.map(() => 0), gap: null, grown: 0};
         // Before which item the gap comes.
         let at;
         if (stays)
@@ -123,39 +139,58 @@ export class DragPreview {
             while (items[at]?.window && !this._isOwn(items[at - 1]))
                 at++; // past the icons of that app's windows (windowIcons.js)
         }
-        items.forEach((_item, i) => {
-            if (own < 0)
-                shifts[i] = i < at ? -step / 2 : step / 2;
-            else if (i >= at && i < own)
-                shifts[i] = step;
-            else if (i > own && i < at)
-                shifts[i] = -step;
+        const from = own < 0 ? null : areaOf(own), to = stays ? from : this._area;
+        at = Math.max(firsts[to], Math.min(at, firsts[to] + areas[to].length));
+        const shifts = items.map((_item, i) => {
+            const area = areaOf(i), opens = area === to, closes = area === from;
+            const longer = (opens ? step : 0) - (closes ? step : 0);
+            return [0, -longer / 2, -longer][area] + (opens && i >= at ? step : 0) - (closes && i > own ? step : 0);
         });
         let start;
-        const previous = boxes.findLastIndex((_b, i) => i < at && i !== own);
-        if (at === own || at === own + 1 && own >= 0)
+        const previous = boxes.findLastIndex((_b, i) => i < at && i >= firsts[to] && i !== own);
+        if (own >= 0 && to === from && (at === own || at === own + 1))
             start = boxes[own].start;
         else if (previous >= 0)
             start = boxes[previous].end + shifts[previous] + spacing;
-        else
+        else if (areas[to].some(item => !this._isOwn(item)))
             start = boxes[at].start + shifts[at] - step;
-        return {boxes, shifts, gap: start, grown: own < 0 ? step / 2 : 0, step, spacing};
+        else
+            start = this._emptyStart(to, step - spacing);
+        return {...measured, shifts, gap: start, grown: own < 0 ? step / 2 : 0};
+    }
+
+    /** On a taskbar, over none of what is on it: in the area that is nearest, after what is before the pointer there. */
+    _nearestArea(along, {boxes, shifts, gap, step, areas}) {
+        if (gap !== null && along >= gap && along < gap + step)
+            return null; // it is where the gap is already
+        const others = this._others();
+        const ends = areas.map((items, area) => {
+            const there = boxes.map((box, i) => ({...box, shift: shifts[i]})).filter(({item}) => items.includes(item) && !this._isOwn(item));
+            const middle = this._emptyStart(area, 0);
+            return there.length ? [there[0].start + there[0].shift, there.at(-1).end + there.at(-1).shift] : [middle, middle];
+        });
+        const distances = ends.map(([start, end]) => Math.max(start - along, along - end, 0));
+        const area = distances.indexOf(Math.min(...distances));
+        const before = others.filter(item => areas.slice(0, area).some(items => items.includes(item))).length;
+        const passed = boxes.filter(({item, end}, i) => areas[area].includes(item) && others.includes(item) && end + shifts[i] <= along).length;
+        return {area, index: before + passed, after: passed > 0};
     }
 
     /** The icon dragged is over the dock, `along` px from its start. */
     motion(source, along) {
         if (this._source !== source)
             this._begin(source);
-        const {boxes, shifts, spacing} = this._arrange();
+        const arranged = this._arrange(), {boxes, shifts, spacing} = arranged;
         const hit = under(along, boxes.flatMap(({item, start, end}, i) => this._isOwn(item) ? []
             : [{item, start: start + shifts[i] - spacing / 2, end: end + shifts[i] + spacing / 2}]));
         const others = this._others();
         this._keys = others.map(i => i.placeKey).join();
-        let [index, after, onto] = [this._index, this._after, null];
+        let [index, after, area, onto] = [this._index, this._after, this._area, null];
         if (hit) {
+            area = arranged.areas.findIndex(items => items.includes(hit.item));
             const at = others.indexOf(hit.item);
             const takes = this._dock.iconDrops.canCombine(source, hit.item);
-            const edge = takes && hit.item.describeApp(source.app) ? TAKER_EDGE : EDGE;
+            const edge = takes && hit.item.describeDrop(source) ? TAKER_EDGE : EDGE;
             if (takes && hit.part > edge && hit.part < 1 - edge) {
                 onto = hit.item;
             } else if (at >= 0) {
@@ -166,6 +201,8 @@ export class DragPreview {
                 after = Boolean(hit.item.window) || hit.part < 0.5;
                 index = others.filter(item => items.indexOf(item) < items.indexOf(hit.item)).length;
             }
+        } else if (this._dock.isTaskbar) {
+            ({area, index, after} = this._nearestArea(along, arranged) ?? {area, index, after});
         } else if (index === null && !this._dock.zoomItems.some(item => this._isOwn(item))) {
             index = others.findLastIndex(item => item.app || item.group) + 1; // next to the other apps
             after = true;
@@ -173,9 +210,10 @@ export class DragPreview {
         if (!this._dock.iconDrops.canPlace(source))
             index = null;
         const text = onto ? this._dock.iconDrops.describeCombining(source, onto) : this.text;
-        if (index !== this._index || after !== this._after || onto !== this._onto || text !== this.text || !this._shown) {
+        if (index !== this._index || after !== this._after || area !== this._area || onto !== this._onto || text !== this.text || !this._shown) {
             this._index = index;
             this._after = after;
+            this._area = area;
             this._setOnto(onto);
             this._show();
         }
@@ -205,6 +243,7 @@ export class DragPreview {
     _begin(source) {
         this.end({animate: false});
         this._source = source;
+        this._area = 1;
         this._dock.previews.close();
         this._dock.zoom.reset();
         this._hidden = this._dock.zoomItems.find(item => this._isOwn(item));

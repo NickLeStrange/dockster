@@ -16,7 +16,7 @@ import {average, colourAt, drawGradient} from '../shared/gradients.js';
 import {roundedBox} from '../shared/shapes.js';
 import {Badges} from './badges.js';
 import {ProgressBar, THICKNESS} from './progressBar.js';
-import {scaleFactor} from './util.js';
+import {scaleFactor, toggleStyleClass} from './util.js';
 
 const MAX_MARKS = 4;
 const UNFOCUSED_OPACITY = 170;
@@ -125,6 +125,11 @@ class IconFrame extends St.BoxLayout {
 
         const focus = global.display.focus_window;
         const focused = windows.find(w => w.window === focus)?.app;
+        const button = this.get_parent(); // lit on a taskbar (dock.js)
+        if (button) {
+            toggleStyleClass(button, 'dockster-open', windows.length > 0);
+            toggleStyleClass(button, 'dockster-in-use', Boolean(focused));
+        }
         if (!windows.length)
             return;
         if ('around' in style)

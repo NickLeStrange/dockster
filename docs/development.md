@@ -11,7 +11,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `docks.js`, `displays.js` | A dock for each display, and what they share; which displays there are |
 | `places.js`, `windows.js` | The “Show On” menu; centring windows and sending them to workspaces |
 | `dock.js` | Puts the contents together and passes on what the settings say |
-| `placement.js`, `backdrop.js` | Where the dock is, its size and stretching; its background, in a shape Blur my Shell recognises |
+| `placement.js`, `backdrop.js` | Where the dock is, its size and stretching, and the three areas of a taskbar; its background, in a shape Blur my Shell recognises |
 | `autohide.js`, `overviewDash.js` | When the dock hides; standing in for GNOME's dash in the overview |
 | `topBar.js`, `windowWatch.js` | When GNOME's top bar shows; which windows are where, for it and for the dock |
 | `item.js`, `popup.js` | What everything clickable on the dock has in common, and all its menus |
@@ -19,7 +19,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `apps.js`, `buttons.js`, `iconImage.js`, `iconColour.js` | What a click on an app does; mouse buttons; an icon's picture at two sizes, and its colour |
 | `stackPicture.js`, `windowIcons.js` | An app with several windows as a stack; an icon for each window, always or while the stack is spread out |
 | `resizeGrips.js` | Dragging the start menu larger |
-| `stack.js` | What fans out above a folder of either kind |
+| `stack.js`, `flyOut.js` | What fans out above a folder of either kind; the taskbar's arrow and the widgets behind it |
+| `popupPlaces.js` | Where notifications, GNOME's volume bar and apps' own messages appear |
 | `iconDrops.js`, `dragPreview.js`, `pinned.js` | Dragging icons; showing where they will go; what is pinned, as lists |
 | `fileDrops.js`, `files.js`, `launcher.js` | Files dragged from other apps; reading folders without holding up the desktop; opening files |
 | `menu.js`, `dockMenu.js`, `browserTabs.js`, `uninstall.js` | An app's menu; the dock's own; a browser's tabs; uninstalling apps |
@@ -44,14 +45,14 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js` | The widgets, and where the meters' numbers come from |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
-| `stackLooks.js` | The looks of a stack of windows |
+| `stackLooks.js`, `widgetNames.js` | The looks of a stack of windows; what each widget is called |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
 | `layout.js`, `categories.js`, `noteColours.js` | Order and places of what is on the dock; kinds of apps; colours of notes |
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
 | `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
 | **`prefs/`** | |
 | `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js` | The six pages |
-| `stacks.js`, `badges.js` | The sections for stacks of windows, and for badges and sound |
+| `taskbar.js`, `popups.js`, `stacks.js`, `badges.js` | The sections for the taskbar, for where messages appear, for stacks of windows, and for badges and sound |
 | `rows.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; colours and gradients; choosing an app; the names of all choices |
 | **`tools/`** | |
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |

@@ -56,12 +56,14 @@ export class IconDrops {
         return Boolean(source.app) && this.canPlace(source) && !this._favourites.isFavorite(source.app.get_id());
     }
 
-    /** Whether the app dragged can go together with what this icon is: an app, or an app folder. */
+    /** Whether what is dragged can go onto this icon: an app onto an app or an app folder, and what some take themselves. */
     canCombine(source, icon) {
-        if (!source.app || icon.window)
-            return false; // a folder doesn't go into another, nor anything onto a single window
-        if (icon.describeApp(source.app))
+        if (icon.window || !icon.describeDrop)
+            return false; // nothing goes onto a single window, or onto a line
+        if (icon.describeDrop(source))
             return true;
+        if (!source.app)
+            return false; // a folder doesn't go into another
         return this.canPlace(source) && Boolean(icon.group || icon.app && !icon.app.is_window_backed() && icon.key !== source.app.get_id());
     }
 
@@ -69,6 +71,8 @@ export class IconDrops {
     describePlacing(source) {
         if (source.dock?.isDesktop)
             return 'Put it on the dock';
+        if (source.dock === this._dock.flyOut.host)
+            return 'Take it out of the fly-out';
         if (this._wouldPin(source))
             return 'Pin to the dock';
         const folder = source.app && this._dock.groupWith(source.app.get_id());
@@ -76,9 +80,10 @@ export class IconDrops {
     }
 
     describeCombining(source, icon) {
-        const name = source.app.get_name(), own = icon.describeApp(source.app);
+        const own = icon.describeDrop(source);
         if (own)
             return own;
+        const name = source.app.get_name();
         return icon.group ? `Put ${name} in “${icon.group.name}”` : `New folder with ${icon.app.get_name()} and ${name}`;
     }
 
@@ -117,12 +122,12 @@ export class IconDrops {
             GLib.Source.remove(this._dropId);
         this._dropId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._dropId = 0;
-            if (fromDesktop && target && !target.taker) {
+            if (fromDesktop && target && (!target.taker || target.taker === this._dock.flyOut)) {
                 putOn(settings, key, desktop.groupFor(key));
                 desktop.remove(key);
             }
             const made = target && !target.taker ? this._put(key, app, target) : null;
-            target?.taker?.dropApp(app);
+            target?.taker?.takeDrop({app, key});
             this.preview.end({animate: false});
             this._dock.redisplay();
             if (made)
@@ -134,10 +139,10 @@ export class IconDrops {
     }
 
     /** What was dropped goes where the preview showed it. Returns the key of the folder made with it, if one was. */
-    _put(key, app, {onto, before}) {
+    _put(key, app, {onto, before, area}) {
         const dock = this._dock;
         if (!onto) {
-            dock.place(key, before);
+            dock.place(key, before, area);
             return null;
         }
         const other = dock.icons.find(icon => icon.key === onto)?.app;
@@ -148,8 +153,10 @@ export class IconDrops {
         dock.pinned = Pinned.combine(dock.pinned, app.get_id(), onto, made);
         if (!other)
             return null;
-        const folder = Pinned.groupKey(made.id), order = dock.settings.get_strv('dock-order');
-        dock.settings.set_strv('dock-order', order.map(k => k === onto ? folder : k)); // it is where that app was
+        const folder = Pinned.groupKey(made.id), order = dock.settings.get_strv(dock.orderKey);
+        dock.settings.set_strv(dock.orderKey, order.map(k => k === onto ? folder : k)); // it is where that app was
+        if (dock.isTaskbar)
+            dock.setArea(folder, dock.areaOf(onto));
         return folder;
     }
 

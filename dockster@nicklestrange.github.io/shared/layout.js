@@ -7,9 +7,14 @@
 // all running apps that aren't pinned, which stay together. The usual order is pinned apps, running apps, folders,
 // widgets, Show Apps. Once something is dragged elsewhere the `dock-order` setting has the keys in the user's own order.
 // Pinned apps keep GNOME's order among themselves: the setting only says which places are theirs.
+//
+// As a taskbar the dock has an order of its own (`taskbar-order`), and three areas: left, centre and right (from top to
+// bottom on a side of the screen). `taskbar-places` has the area of what isn't where it usually is, or that a widget is
+// in the fly-out.
 
 export const RUNNING = 'running';
 export const SHOW_APPS = 'show-apps';
+export const FLY_OUT = 'fly-out'; // the arrow on the taskbar, with the widgets kept behind it
 
 export const folderKey = uri => `folder:${uri}`;
 export const widgetKey = name => `widget:${name}`;
@@ -20,7 +25,7 @@ export const widgetInUse = (settings, name) => settings.get_boolean(name) ||
 
 /** Whether what has this key is a pinned app or app folder. */
 export function isPinnedKey(key) {
-    return key !== RUNNING && key !== SHOW_APPS && !key.startsWith('folder:') && !key.startsWith('widget:');
+    return key !== RUNNING && key !== SHOW_APPS && key !== FLY_OUT && !key.startsWith('folder:') && !key.startsWith('widget:');
 }
 
 /** The keys (in their usual order) in the user's. What the user's order doesn't know goes after what it usually follows. */
@@ -49,6 +54,48 @@ export function move(keys, key, before) {
         return keys;
     const rest = keys.filter(k => k !== key), at = rest.indexOf(before);
     return at < 0 ? [...rest, key] : rest.toSpliced(at, 0, key);
+}
+
+// ---- The taskbar ----
+
+export const AREAS = ['left', 'centre', 'right'];
+export const IN_FLY_OUT = 'fly-out'; // instead of an area
+
+const START = widgetKey('show-start-menu');
+/** By the clock, in this order; other widgets come before them. */
+const BY_THE_CLOCK = [...['show-workspaces'].map(widgetKey), FLY_OUT,
+    ...['show-notifications', 'show-tray', 'show-digital-clock', 'show-analog-clock', 'show-calendar'].map(widgetKey)];
+
+/** What opens the list of apps, which has a setting for its area. */
+export const isStart = key => key === START || key === SHOW_APPS;
+
+/** Whether something can be kept in the fly-out: widgets, but for the start menu. */
+export const canFlyOut = key => key.startsWith('widget:') && key !== START;
+
+/** The keys as a taskbar usually has them: start menu, Show Apps, apps, folders, widgets, and at the end those by the clock. */
+export function taskbarKeys(keys) {
+    const has = key => keys.includes(key);
+    const rest = keys.filter(key => !isStart(key) && !BY_THE_CLOCK.includes(key));
+    return [...[START, SHOW_APPS].filter(has), ...rest, ...BY_THE_CLOCK.filter(key => key === FLY_OUT || has(key))];
+}
+
+/** Where something usually is. usual: {apps, start}, the areas the settings have for them */
+function usualArea(key, usual) {
+    if (isStart(key))
+        return usual.start;
+    return key === FLY_OUT || key.startsWith('widget:') ? 'right' : usual.apps;
+}
+
+/** Where it is. places: [[key, area]], from the setting */
+export function areaOf(key, places, usual) {
+    const own = places.find(([k]) => k === key)?.[1];
+    return AREAS.includes(own) || own === IN_FLY_OUT && canFlyOut(key) ? own : usualArea(key, usual);
+}
+
+/** The setting with something in another area. */
+export function setArea(places, key, area, usual) {
+    const rest = places.filter(([k]) => k !== key);
+    return area === usualArea(key, usual) ? rest : [...rest, [key, area]];
 }
 
 /** Where something shows: [key, displays, workspaces], from the `item-places` setting; empty lists are everywhere. */

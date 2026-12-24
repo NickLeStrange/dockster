@@ -62,6 +62,11 @@ export class DockBubble extends DockPopup {
         this.box.set_style('background-color: transparent; border-color: transparent; box-shadow: none;');
     }
 
+    /** What the theme paints menus with. */
+    get themeColour() {
+        return this._themeProbe.get_theme_node().get_background_color();
+    }
+
     // GNOME opens a menu only if it has menu items.
     isEmpty() {
         return false;

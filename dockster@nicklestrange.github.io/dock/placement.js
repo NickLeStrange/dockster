@@ -2,7 +2,10 @@
 //
 // Where the dock is, and its size: a dock in the middle of its edge, or a taskbar.
 //
-// Taskbar: while a window on the display's current workspace is maximised, the dock stretches from edge to edge
+// The user can have it as a taskbar for good (setting `taskbar`): along its whole edge, with what is on it in three areas
+// (shared/layout.js) that the spacers keep apart. The middle one is in the middle of the screen whatever is beside it.
+//
+// Else it becomes one for a time: while a window on the display's current workspace is maximised, the dock stretches from edge to edge
 // of its side, flush with it and with square corners, icons centred (a setting turns this off); it goes back when no
 // such window is left and in the overview. The change is animated (taskbarProgress 0 = dock, 1 = taskbar).
 
@@ -23,10 +26,11 @@ const TASKBAR_MS = 250;
 export class Placement {
     constructor(dock) {
         this._dock = dock;
-        // Either side, to keep the icons centred when the dock is stretched.
+        // Between the three areas. On a dock everything is in the middle one: they keep it centred when stretched.
         this.spacers = [0, 1].map(() => new St.Widget({x_expand: true, y_expand: true, visible: false}));
         this.cornerRadius = 0; // px, at the moment: a taskbar has none
         this._ownRadius = 0; // of the dock
+        this._weight = 0; // px the spacers have of their own (_balance)
         this._taskbarWanted = false;
         this._taskbar = new St.Adjustment({actor: dock, lower: 0, upper: 1, value: 0});
         this._taskbar.connect('notify::value', () => this.update());
@@ -52,6 +56,18 @@ export class Placement {
         return this._taskbarWanted;
     }
 
+    /** It is a taskbar for good, with three areas. */
+    get hasAreas() {
+        return this._dock.settings.get_boolean('taskbar');
+    }
+
+    /** What shows in the three areas; on a dock all of it is in the middle one. */
+    get areas() {
+        const children = this._dock.get_children().filter(child => child.visible || this.spacers.includes(child));
+        const [a, b] = this.spacers.map(spacer => children.indexOf(spacer));
+        return [children.slice(0, a), children.slice(a + 1, b), children.slice(b + 1)];
+    }
+
     /** Become the taskbar, or the dock again, as the windows ask (called on every auto-hide check). */
     syncTaskbar() {
         const want = this._wantsTaskbar();
@@ -65,8 +81,10 @@ export class Placement {
         });
     }
 
-    /** Stretching is on, and a window on the display's current workspace is maximised (not in the overview). */
+    /** It always is one; or stretching is on, and a window on the display's current workspace is maximised (not in the overview). */
     _wantsTaskbar() {
+        if (this.hasAreas)
+            return true;
         if (!this._dock.settings.get_boolean('stretch') || Main.overview.visible || Main.overview.animationInProgress)
             return false;
         const index = this._dock.monitorIndex;
@@ -85,7 +103,7 @@ export class Placement {
         const dock = this._dock, [width, height] = this.naturalSize();
         const thickness = (dock.vertical ? width : height) / scaleFactor();
         this._ownRadius = Math.floor(thickness / 2 * dock.settings.get_int('corner-roundness') / 100);
-        const ends = PADDING + Math.max(0, this._ownRadius - ITEM_RADIUS - PADDING);
+        const ends = this.hasAreas ? PADDING : PADDING + Math.max(0, this._ownRadius - ITEM_RADIUS - PADDING);
         dock.set_style(dock.vertical ? `padding: ${ends}px ${PADDING}px;` : `padding: ${PADDING}px ${ends}px;`);
     }
 
@@ -96,7 +114,23 @@ export class Placement {
         const [, width] = node.adjust_preferred_width(0, contentWidth);
         const [, contentHeight] = dock.layout_manager.get_preferred_height(dock, node.adjust_for_width(width));
         const [, height] = node.adjust_preferred_height(0, contentHeight);
-        return [Math.ceil(width), Math.ceil(height)];
+        const [across, along] = dock.vertical ? [0, this._weight] : [this._weight, 0]; // (not what only keeps the middle in the middle)
+        return [Math.ceil(width) - across, Math.ceil(height) - along];
+    }
+
+    /** The area with less in it gets a wider space beside it, as far as there is room: so the middle one is in the middle. */
+    _balance(room) {
+        const dock = this._dock, along = dock.vertical ? 'height' : 'width', across = dock.vertical ? 'width' : 'height';
+        const spacing = dock.get_theme_node().get_length('spacing');
+        const lengthOf = item => (dock.vertical ? item.get_preferred_height(-1) : item.get_preferred_width(-1))[1] + spacing;
+        const [left, , right] = this.areas.map(items => items.reduce((sum, item) => sum + lengthOf(item), 0));
+        const free = Math.max(0, room - this.naturalSize()[dock.vertical ? 1 : 0]);
+        const weights = [right - left, left - right].map(more => Math.round(Math.max(0, Math.min(more, free))));
+        this._weight = weights[0] + weights[1];
+        this.spacers.forEach((spacer, i) => {
+            spacer[along] = weights[i];
+            spacer[across] = 0;
+        });
     }
 
     /** Where the dock is at taskbar progress p (0 = dock, `gap` off its edge; 1 = taskbar, edge to edge). */
@@ -133,8 +167,8 @@ export class Placement {
 
     /** How much of the screen's edge it takes as a dock, with the gap. */
     get dockHeight() {
-        const rect = this._rectAt(0);
-        return rect ? rect.height + this.gap : -1;
+        const rect = this._rectAt(this.hasAreas ? 1 : 0);
+        return rect ? rect.height + (this.hasAreas ? 0 : this.gap) : -1;
     }
 
     queueUpdate() {
@@ -152,7 +186,8 @@ export class Placement {
         if (!rect)
             return;
         for (const spacer of this.spacers)
-            spacer.visible = p > 0;
+            spacer.visible = p > 0 || this.hasAreas;
+        this._balance(dock.vertical ? rect.height : rect.width);
         dock.set_position(rect.x, rect.y);
         if (p > 0)
             dock.set_size(rect.width, rect.height);

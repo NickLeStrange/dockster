@@ -120,4 +120,19 @@ const expander = find(startMenu, Adw.ExpanderRow);
 expander.expanded = true;
 await settle();
 picture(expander, 'start icon');
+// The taskbar's own settings, once it is one.
+window.visible_page = pages[0];
+settings.set_boolean('taskbar', true);
+for (const key of ['notes', 'workspaces', 'notifications', 'tray', 'digital-clock', 'cpu'])
+    settings.set_boolean(`show-${key}`, true);
+settings.set_value('taskbar-places', new GLib.Variant('a(ss)', [['widget:show-cpu', 'fly-out'], ['widget:show-notes', 'left']]));
+settings.set_string('taskbar-apps', 'centre');
+settings.set_string('notifications-at', 'bottom-right');
+await settle();
+const taskbar = groups().find(group => group.title === 'Taskbar');
+const where = find(taskbar, Adw.ExpanderRow);
+where.expanded = true;
+await settle();
+picture(taskbar, 'taskbar');
+picture(groups().find(group => group.title === 'Notifications and pop-ups'), 'notifications and pop-ups');
 System.exit(0);

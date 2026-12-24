@@ -8,7 +8,7 @@ import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {SHOW_APPS} from '../shared/layout.js';
+import {isStart, SHOW_APPS} from '../shared/layout.js';
 import {dataFile} from '../shared/storage.js';
 import {Backups} from './backups.js';
 import {BrowserTabs} from './browserTabs.js';
@@ -22,6 +22,7 @@ import {MinimizeEffects} from './minimize.js';
 import {Notices} from './notices.js';
 import {OverviewDash} from './overviewDash.js';
 import {PasswordStore} from './passwordStore.js';
+import {PopupPlaces} from './popupPlaces.js';
 import {ProgressWatcher} from './progress.js';
 import {Sounds} from './sounds.js';
 import {Screenshots} from './screenshot.js';
@@ -63,7 +64,8 @@ export class Docks {
             'changed::data-restored', () => this._reload(),
             'changed::displays', () => this._sync(),
             'changed::chosen-displays', () => this._sync(),
-            'changed::show-apps-first', () => this._forgetShowApps(), this);
+            'changed::show-apps-first', () => this._forgetShowApps(),
+            'changed::taskbar-start', () => this._forgetStart(), this);
         this.settings.connectObject('changed', (_settings, key) => {
             if (BADGE_SETTINGS.test(key))
                 this._queueBadges();
@@ -79,6 +81,7 @@ export class Docks {
         this._sync();
         this.hotkeys = new Hotkeys(this);
         this._topBar = new TopBar(this.settings);
+        this._popupPlaces = new PopupPlaces(this);
         this.screenshots = new Screenshots(this.settings);
     }
 
@@ -160,6 +163,15 @@ export class Docks {
             this.settings.set_strv('dock-order', order.filter(key => key !== SHOW_APPS));
     }
 
+    /** The same for the taskbar's start menu and Show Apps. */
+    _forgetStart() {
+        const places = this.settings.get_value('taskbar-places').deepUnpack(), order = this.settings.get_strv('taskbar-order');
+        if (places.some(([key]) => isStart(key)))
+            this.settings.set_value('taskbar-places', new GLib.Variant('a(ss)', places.filter(([key]) => !isStart(key))));
+        if (order.some(isStart))
+            this.settings.set_strv('taskbar-order', order.filter(key => !isStart(key)));
+    }
+
     _follow(window) {
         if (this._windows.has(window))
             return;
@@ -214,6 +226,7 @@ export class Docks {
     _stop() {
         this.hotkeys.stop();
         this._topBar.stop();
+        this._popupPlaces.stop();
         this.screenshots.stop();
         this.dragOff.destroy();
         this.desktop.destroy();

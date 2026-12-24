@@ -223,8 +223,9 @@ export function widgetsPage(settings, window) {
     }, [
         comboRow(settings, 'digital-clock-format', 'Time format', 'How the hours are counted.', TIME_FORMATS),
         withPreview(comboRow(settings, 'digital-clock-look', 'Digital clock look', 'What the clock looks like.', DIGITAL_LOOKS),
-            preview(settings, ['digital-clock-look', 'digital-clock-format'], (cr, w, h) =>
-                digital().draw(cr, w, h, timeText(new Date(), format()), LIGHT), () => digital().aspect)),
+            preview(settings, ['digital-clock-look', 'digital-clock-format', 'calendar-region'], (cr, w, h) =>
+                digital().draw(cr, w, h, {...timeText(new Date(), format()), date: numericDate(new Date(), text('calendar-region'))}, LIGHT),
+            () => digital().aspect)),
     ]));
 
     page.add(widgetGroup(settings, {

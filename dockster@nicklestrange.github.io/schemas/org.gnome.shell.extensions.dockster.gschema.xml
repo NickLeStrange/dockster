@@ -46,6 +46,50 @@
       <default>true</default>
       <summary>Stretch the dock from edge to edge while a window is maximised</summary>
     </key>
+    <key name="taskbar" type="b">
+      <default>false</default>
+      <summary>Have the dock from edge to edge, as a taskbar</summary>
+    </key>
+    <key name="taskbar-apps" type="s">
+      <choices><choice value="left"/><choice value="centre"/></choices>
+      <default>'left'</default>
+      <summary>Where the apps are on the taskbar</summary>
+    </key>
+    <key name="taskbar-start" type="s">
+      <choices><choice value="left"/><choice value="centre"/></choices>
+      <default>'left'</default>
+      <summary>Where the start menu and Show Apps are on the taskbar</summary>
+    </key>
+    <key name="taskbar-tiles" type="b">
+      <default>true</default>
+      <summary>On the taskbar, a lit tile behind the icons of open apps</summary>
+    </key>
+    <key name="taskbar-places" type="a(ss)">
+      <default>[]</default>
+      <summary>What is in another area of the taskbar than usual, or in its fly-out</summary>
+      <description>(key, left, centre, right or fly-out). The keys are those of shared/layout.js.</description>
+    </key>
+    <key name="taskbar-order" type="as">
+      <default>[]</default>
+      <summary>The order of what is on the taskbar, if it isn't the usual one</summary>
+      <description>Keys as in shared/layout.js.</description>
+    </key>
+    <key name="notifications-at" type="s">
+      <choices>
+        <choice value="top"/><choice value="top-left"/><choice value="top-right"/>
+        <choice value="bottom"/><choice value="bottom-left"/><choice value="bottom-right"/>
+      </choices>
+      <default>'top'</default>
+      <summary>Where notifications pop up</summary>
+    </key>
+    <key name="system-popups-at" type="s">
+      <choices>
+        <choice value="bottom"/><choice value="bottom-left"/><choice value="bottom-right"/><choice value="centre"/>
+        <choice value="top"/><choice value="top-left"/><choice value="top-right"/>
+      </choices>
+      <default>'bottom'</default>
+      <summary>Where the pop-ups for volume, brightness and the like appear</summary>
+    </key>
     <key name="transparent" type="b">
       <default>true</default>
       <summary>See-through background</summary>
@@ -595,6 +639,7 @@
         <choice value="stacked"/>
         <choice value="flip"/>
         <choice value="lcd"/>
+        <choice value="date"/>
       </choices>
       <default>'plain'</default>
       <summary>What the digital clock looks like</summary>

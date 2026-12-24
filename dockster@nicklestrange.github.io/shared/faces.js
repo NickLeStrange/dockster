@@ -137,6 +137,14 @@ export const DIGITAL = {
                 write(cr, half, w * 0.7, h * 0.74, w * 0.28, h * 0.19, ink, {alpha: 0.75, like: 'PM'});
         },
     },
+    /** As on a taskbar: the date under it. */
+    date: {
+        aspect: 1.75,
+        draw(cr, w, h, time, ink) {
+            writeTime(cr, w * 0.1, h * 0.13, w * 0.8, h * 0.36, time, ink);
+            write(cr, time.date ?? '', w * 0.04, h * 0.6, w * 0.92, h * 0.25, ink, {like: '08/08/2028', alpha: 0.9});
+        },
+    },
     flip: {
         aspect: 1.75,
         draw(cr, w, h, {hours, minutes, half}) {

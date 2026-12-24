@@ -15,7 +15,9 @@ import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
 import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, POSITIONS, TOP_BAR_MODES} from './choices.js';
 import {chooseImage} from './images.js';
 import {comboRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked} from './rows.js';
+import {popupsGroup} from './popups.js';
 import {stacksGroup} from './stacks.js';
+import {taskbarGroup} from './taskbar.js';
 
 /** Show Apps: which end of the dock it is at, and its image (any image file, or GNOME's icon). */
 function showAppsGroup(settings, window) {
@@ -25,7 +27,8 @@ function showAppsGroup(settings, window) {
     group.add(unlessLocked(settings, switchRow(settings, 'show-apps', 'Show the button',
         'Off: the button isn’t on the dock. Your apps are still a press of the Super (Windows) key away.')));
     group.add(unlessLocked(settings, switchRow(settings, 'show-apps-first', 'On the left',
-        'Puts the button first on the dock instead of last. If the dock is on a side of the screen, that’s at the top.')));
+        'Puts the button first on the dock instead of last. If the dock is on a side of the screen, that’s at the top. ' +
+            'A taskbar has a setting of its own for this.')));
 
     const row = new Adw.ActionRow({title: 'Image'});
     const preview = new Gtk.Image({pixel_size: 32});
@@ -287,10 +290,15 @@ function dockGroup(settings) {
     });
     settings.bind('icon-size', iconSize, 'value', Gio.SettingsBindFlags.DEFAULT);
     group.add(iconSize);
-    group.add(switchRow(settings, 'floating', 'Float above the edge',
-        'Leaves a small gap between the dock and the edge of the screen. Off: the dock touches the edge.'));
-    group.add(switchRow(settings, 'stretch', 'Stretch when a window is maximised',
-        'When a window fills the screen, the dock becomes a bar along the whole edge. It goes back when the window does.'));
+    for (const row of [
+        switchRow(settings, 'floating', 'Float above the edge',
+            'Leaves a small gap between the dock and the edge of the screen. Off: the dock touches the edge.'),
+        switchRow(settings, 'stretch', 'Stretch when a window is maximised',
+            'When a window fills the screen, the dock becomes a bar along the whole edge. It goes back when the window does.'),
+    ]) {
+        settings.bind('taskbar', row, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN); // it is one already
+        group.add(row);
+    }
     group.add(switchRow(settings, 'show-running', 'Show running apps that aren’t pinned',
         'Pinned apps are the ones you keep on the dock. On: other apps appear there too while they’re open.'));
     return group;
@@ -383,8 +391,9 @@ function askReset(settings, window) {
 
 export function dockPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Dock', icon_name: 'user-desktop-symbolic', banner: lockedBanner(settings)});
-    for (const group of [dockGroup(settings), topBarGroup(settings), desktopGroup(settings), displaysGroup(settings), behaviourGroup(settings),
-        stacksGroup(settings), showAppsGroup(settings, window), appFoldersGroup(settings), foldersGroup(settings, window),
+    for (const group of [dockGroup(settings), taskbarGroup(settings), topBarGroup(settings), popupsGroup(settings), desktopGroup(settings),
+        displaysGroup(settings), behaviourGroup(settings), stacksGroup(settings), showAppsGroup(settings, window),
+        appFoldersGroup(settings), foldersGroup(settings, window),
         menuGroup(settings, window), resetGroup(settings, window)])
         page.add(group);
     return page;

@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, popups, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}
@@ -62,10 +62,12 @@ gnome-shell --version
 second=(); case $DOCKSTER_TEST_PART in displays|hiding-two|hiding-more) second=(--virtual-monitor 1280x1000) ;; esac
 case $DOCKSTER_TEST_PART in sound|alarms) . /tmp/src/tests/sound.sh ;; esac
 if [ "$DOCKSTER_TEST_PART" = apps ]; then . /tmp/src/tests/stand-ins.sh; fi
-gnome-shell --headless --wayland --no-x11 --virtual-monitor 1600x1000 "${second[@]}" > /tmp/out/shell.log 2>&1 & S=$!
+# Old apps' own pop-ups need X11, where it is there; all else does without.
+x11=(--no-x11); if [ "$DOCKSTER_TEST_PART" = popups ] && command -v Xwayland > /dev/null; then x11=(); export DOCKSTER_TEST_X11=1; fi
+gnome-shell --headless --wayland "${x11[@]}" --virtual-monitor 1600x1000 "${second[@]}" > /tmp/out/shell.log 2>&1 & S=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.5; done
 dbus-update-activation-environment WAYLAND_DISPLAY=wayland-0  # for Files, started when it is asked to copy
-case $DOCKSTER_TEST_PART in progress|sound|keys|apps|topbar|stacks)  # with launchers, so that they can be pinned; and a second one
+case $DOCKSTER_TEST_PART in progress|sound|keys|apps|topbar|stacks|taskbar)  # with launchers, so that they can be pinned; and a second one
   mkdir -p ~/.local/share/applications
   for n in Test Other; do printf '[Desktop Entry]\nType=Application\nName=%s\nExec=true\nIcon=%s\n' "$n" \
     "$([ $n = Test ] && echo folder || echo user-trash)" > ~/.local/share/applications/io.github.dockster.$n.desktop; done

@@ -27,10 +27,26 @@ Where the dock is, how big it is, and when it hides.
 | Time to come back | **0.20** seconds (0–2) | How long it takes to appear again |
 | Icon size | **48** (24–96) | How big the icons are, in pixels. The dock grows and shrinks with them |
 | Float above the edge | **On**, off | On: a small gap between the dock and the edge of the screen. Off: the dock sits right against the edge, with square corners there |
-| Stretch when a window is maximised | **On**, off | On: the dock becomes a [taskbar](guide.md#stretching-into-a-taskbar) while a window fills the screen |
+| Stretch when a window is maximised | **On**, off | On: the dock becomes a [taskbar](guide.md#stretching-when-a-window-fills-the-screen) while a window fills the screen |
 | Show running apps that aren't pinned | **On**, off | Off: only pinned apps are shown, running or not |
 
 ![The dock right against the edge, with *Float above the edge* off](images/dock-against-edge.png)
+
+### Taskbar
+A bar along the whole edge of the screen instead of a dock. [How to set one up](guide.md#turning-the-dock-into-a-taskbar)
+
+![The Taskbar section, with a small drawing of the taskbar](images/settings-taskbar.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Turn the dock into a taskbar | **Off**, on | On: the dock becomes a taskbar. The settings below appear once it is one |
+| Apps on the taskbar | **On the left**, In the middle | Where your apps are |
+| Start menu on the taskbar | **At the far left**, In the middle | Where the start menu and Show Apps are |
+| Light up open apps | **On**, off | On: apps that are open stand on a lighter tile |
+| Where your widgets go | **Right**, Left, Middle, In the fly-out | A choice for each widget on your dock. The [fly-out](guide.md#widgets-behind-the-arrow) keeps them behind a small arrow |
+| Arrangement | **Usual Places** | A button that puts everything back where a taskbar usually has it |
+
+While the dock is a taskbar, *Float above the edge* and *Stretch when a window is maximised* do nothing, so you can't change them.
 
 ### Top bar
 The bar at the top of the screen, with the clock. [What each choice does](guide.md#hiding-the-top-bar)
@@ -41,6 +57,17 @@ The bar at the top of the screen, with the clock. [What each choice does](guide.
 |---|---|---|
 | Show the top bar | **Always shown**, Only with a maximised window, Hide when covered, Dodge windows, Never shown | When it's there. While it's hidden, push the pointer against the top of the screen to see it, except with *Never shown* |
 | Top bar dodge distance | **10** pixels (0–300) | For *Dodge windows*: how near a window may come before the bar goes. 0: only when it touches the bar |
+
+### Notifications and pop-ups
+[Where messages appear](guide.md#choosing-where-messages-pop-up) on your screen.
+
+![The Notifications and pop-ups section, with a small drawing beside each choice](images/settings-notifications-and-pop-ups.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Notifications appear | **Top middle**, Top left, Top right, Bottom middle, Bottom left, Bottom right | Where messages from your apps pop up |
+| Try it | **Show One** | A button that shows you a notification, so you can see where it comes |
+| Volume and brightness appear | **Bottom middle**, Bottom left, Bottom right, Middle of the screen, Top middle, Top left, Top right | Where the small bar appears when you change the volume or the brightness |
 
 ### Desktop
 What happens when you [drag something off the dock](guide.md#taking-things-off-the-dock), and how big things on your desktop are.
@@ -98,7 +125,7 @@ The button that opens all your apps.
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the button | **On**, off | Off: the dock has no Show Apps button. The Super key still opens your apps |
-| On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, if the dock is on a side of the screen) |
+| On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, if the dock is on a side of the screen). A [taskbar](#taskbar) has a setting of its own for this |
 | Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
 
 ### App folders
@@ -291,7 +318,7 @@ All [widgets](guide.md#widgets) are off until you switch them on here.
 |---|---|---|
 | Show a digital clock | **Off**, on | The time in figures |
 | Time format | **Same as the top bar**, 24 hours, 12 hours, 12 hours with AM or PM | How the hours are counted |
-| Digital clock look | **Plain**, Card, Stacked, Flip clock, Digital watch | What it looks like |
+| Digital clock look | **Plain**, Card, Stacked, Flip clock, Digital watch, With the date | What it looks like |
 
 ### Analogue clock
 ![The Analogue clock section](images/settings-analogue-clock.png)

@@ -95,6 +95,7 @@ export const DIGITAL_LOOKS = [
     ['stacked', 'Stacked', 'the hours above the minutes. The narrowest one.'],
     ['flip', 'Flip clock', 'two dark cards, like an old station clock.'],
     ['lcd', 'Digital watch', 'the green screen of an old digital watch.'],
+    ['date', 'With the date', 'the time, with today’s date under it. It suits a taskbar.'],
 ];
 export const ANALOG_LOOKS = [
     ['classic', 'Classic', 'a white face with a mark for each hour.'],
@@ -119,6 +120,31 @@ export const POSITIONS = [
     ['bottom', 'Bottom', 'along the bottom of the screen.'],
     ['left', 'Left', 'down the left side of the screen.'],
     ['right', 'Right', 'down the right side of the screen.'],
+];
+export const TASKBAR_APPS = [
+    ['left', 'On the left', 'next to the start menu.'],
+    ['centre', 'In the middle', 'always in the middle of the screen, whatever is on either side.'],
+];
+export const TASKBAR_START = [
+    ['left', 'At the far left', 'in the corner of the screen.'],
+    ['centre', 'In the middle', 'just before your apps, if those are in the middle too.'],
+];
+export const NOTIFICATION_PLACES = [
+    ['top', 'Top middle', 'where GNOME always has them.'],
+    ['top-left', 'Top left', 'the upper left corner.'],
+    ['top-right', 'Top right', 'the upper right corner.'],
+    ['bottom', 'Bottom middle', 'just above the dock.'],
+    ['bottom-left', 'Bottom left', 'the lower left corner, above a taskbar.'],
+    ['bottom-right', 'Bottom right', 'the lower right corner, above a taskbar.'],
+];
+export const SYSTEM_POPUP_PLACES = [
+    ['bottom', 'Bottom middle', 'where GNOME always has it, but above the dock.'],
+    ['bottom-left', 'Bottom left', 'the lower left corner.'],
+    ['bottom-right', 'Bottom right', 'the lower right corner.'],
+    ['centre', 'Middle of the screen', 'right in the centre.'],
+    ['top', 'Top middle', 'just below the top bar.'],
+    ['top-left', 'Top left', 'the upper left corner.'],
+    ['top-right', 'Top right', 'the upper right corner.'],
 ];
 export const DRAG_OFF = [
     ['ask', 'Ask each time', 'a small menu lets you choose.'],

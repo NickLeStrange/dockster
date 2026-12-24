@@ -14,6 +14,8 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Move things, or put apps together | [Arranging your dock](#arranging-your-dock) · [App folders](#app-folders) |
 | Reach my files from the dock | [Folders on the dock](#folders-on-the-dock) |
 | Get the dock out of the way | [Hiding the dock](#hiding-the-dock) |
+| Have a taskbar instead of a dock | [Turning the dock into a taskbar](#turning-the-dock-into-a-taskbar) |
+| Choose where messages pop up | [Choosing where messages pop up](#choosing-where-messages-pop-up) |
 | Get rid of the bar at the top | [Hiding the top bar](#hiding-the-top-bar) |
 | Change how it looks | [Colours](#colours-and-gradients) · [Marks under icons](#marks-under-the-icons) · [Window animations](#window-animations) |
 | See which app has news for me | [Notification badges](#notification-badges) |
@@ -90,7 +92,7 @@ Remove other apps where you got them, such as your software centre.
 
 ### The dock's own menu
 Right-click an empty part of the dock for its settings, Extension Manager, **Add Folder to Dock**,
-[**Lock the Dock**](#locking-the-dock), and an app that shows how
+[**Turn into a Taskbar**](#turning-the-dock-into-a-taskbar), [**Lock the Dock**](#locking-the-dock), and an app that shows how
 busy your computer is. You can [add up to five apps of your own](settings.md#dock-menu).
 
 ## Arranging your dock
@@ -286,10 +288,101 @@ Choose how the dock behaves with *Auto-hide*, on the settings' **Dock** page:
 You can also choose *how* it leaves and comes back, such as sliding, fading or bouncing, and how fast. When an app or a
 video fills the whole screen, the dock is always hidden.
 
-### Stretching into a taskbar
+### Stretching when a window fills the screen
 When a window fills the screen, the dock stretches from edge to edge, like a taskbar. When the window gets smaller again, it
 turns back into a dock. To stop that, turn off *Stretch when a window is maximised*. To always see the taskbar, set
-*Auto-hide* to **Never**.
+*Auto-hide* to **Never**. Would you like a taskbar all the time? See the next part.
+
+## Turning the dock into a taskbar
+A *taskbar* is a bar along the whole edge of the screen: the start menu in the corner, your apps next to it, and the clock at the
+other end. If you've used Windows, you know it. Dockster's dock can be one too.
+
+![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](images/taskbar.gif)
+
+**To switch it on:** right-click an empty part of the dock and choose **Turn into a Taskbar**. To go back, right-click an empty part
+of the taskbar and choose **Turn into a Dock**. The dock comes back the way you left it.
+
+**Everything works as it did.** Left, middle and right clicks, the mouse wheel, hotkeys, app folders and dropping files are the same
+on both. Only the look and the places are different.
+
+### Setting it up the way you know it
+A few extras make it complete. They're all in the settings: right-click an empty part of the taskbar and choose **Dockster
+Settings…**
+
+1. On the **Dock** page, set *Auto-hide* to **Never**, so that the taskbar is always there.
+2. On the **Widgets** page, switch on what you'd like: *Show a start menu*, *Show the notification bell*, *Show the system tray*,
+   *Show a digital clock* and *Show the workspace switcher*.
+3. Still there, set *Digital clock look* to **With the date**, for the time with the date under it.
+4. If you like, hide the bar at the top: set *Show the top bar* to **Never shown**, on the **Dock** page.
+
+![A taskbar with the start menu and apps on the left, and the widgets and clock on the right](images/dock-taskbar.png)
+
+### Apps on the left or in the middle
+On the settings' **Dock** page, under **Taskbar**, a small drawing shows how your choices will look.
+
+| I want… | Apps on the taskbar | Start menu on the taskbar |
+|---|---|---|
+| Everything on the left | **On the left** | **At the far left** |
+| Apps in the middle, the start menu in the corner | **In the middle** | **At the far left** |
+| Apps and the start menu in the middle | **In the middle** | **In the middle** |
+
+![The Taskbar section of the settings](images/settings-taskbar.png)
+
+Apps that are open stand on a lighter tile, and the app you're using has the brightest one. Don't like that? Turn off *Light up open
+apps*.
+
+### Putting things where you want them
+The taskbar has three parts: left, middle and right. At first, widgets are on the right in this order: your other widgets, the
+workspace switcher, the bell, the system tray, the clock and the calendar.
+
+- **Drag** anything to another place, also from one part to another. Dropped on an empty stretch, it goes to the nearest part.
+- **Or right-click it,** choose **Place on the Taskbar**, and pick **Left**, **Middle** or **Right**. Apps don't have this; drag those.
+- **Or use the settings:** *Where your widgets go* has a choice for each widget.
+
+**Changed your mind?** *Usual Places*, in the same section, puts everything back. If nothing moves, the dock may be
+[locked](#locking-the-dock).
+
+A taskbar on the left or right side of the screen has its parts from top to bottom.
+
+### Widgets behind the arrow
+Too many widgets? Keep the ones you don't need all the time in the *fly-out*. They wait behind a small arrow, and fan out above the
+taskbar when you click it, like the apps in an app folder.
+
+![Dropping widgets on the arrow, clicking it to fan them out, and opening the clock from there](images/flyout.gif)
+
+**To put the first one in:** right-click a widget, then choose **Place on the Taskbar** → **In the Fly-Out**. The arrow appears.
+
+| Do this | What happens |
+|---|---|
+| Click the arrow | The widgets fan out. Click one, and it does what it always does |
+| Drag a widget onto the arrow | It goes in |
+| Drag a widget out of the fly-out, onto the taskbar | It's back on the taskbar, where you drop it |
+| Right-click the arrow, then **Put All Back on the Taskbar** | It's empty, and the arrow goes away |
+
+The start menu can't go in, and neither can apps; for those there are [app folders](#app-folders). A dock has no fly-out: turn the
+taskbar back into a dock, and the widgets are simply on it.
+
+## Choosing where messages pop up
+When an email comes in, a message appears for a few seconds: a *notification*. GNOME always shows it at the top, in the middle. With
+Dockster you choose the place, with a dock as well as with a taskbar.
+
+![A notification at the top, then in the lower right corner above the taskbar, then at the lower left, and the volume bar in a corner](images/popups.gif)
+
+1. Right-click an empty part of the dock and choose **Dockster Settings…**
+2. On the **Dock** page, find **Notifications and pop-ups**.
+3. Beside *Notifications appear*, choose one of the six places. The small drawing shows where that is.
+4. Click **Show One** to try it.
+
+![The settings for notifications and pop-ups](images/settings-notifications-and-pop-ups.png)
+
+Messages stay clear of the dock: at the bottom, they appear just above it.
+
+**The volume and brightness bar,** which you see when you press those keys, has a setting of its own: *Volume and brightness appear*. It
+can also be in the middle of the screen.
+
+**What about apps that draw their own messages?** Most apps leave it to GNOME, so theirs go where you chose. Some older apps draw a
+little window themselves. If such an app tells the system that it's a notification, Dockster moves it to the same place. Some don't
+say so, and then nobody can tell it from any other window: those stay where the app puts them.
 
 ## Hiding the top bar
 The *top bar* is the strip along the top of your screen, with the clock in the middle. It belongs to GNOME, not to Dockster, but
@@ -719,9 +812,9 @@ Shows today's date, in your own language and order. Click it to open your calend
 see.
 
 ### Clocks
-There's a digital one and one with hands, each in five looks.
+There's a digital one in six looks, and one with hands in five.
 
-![The five digital clocks](images/dock-digital-clocks.png)
+![The six digital clocks](images/dock-digital-clocks.png)
 
 ![The five analogue clocks](images/dock-analog-clocks.png)
 
@@ -892,6 +985,12 @@ Is it only the colours? Use *Default colour* on the **Look** page instead.
 **I see two docks.** Your system came with one of its own. Turn that one off in Extension Manager; on Ubuntu it's called
 *Ubuntu Dock*.
 
+**The taskbar goes away when I open a window.** Set *Auto-hide* to **Never**, on the settings' **Dock** page.
+
+**An app's messages don't appear where I chose.** Some apps draw their own instead of leaving it to GNOME. [Read more](#choosing-where-messages-pop-up).
+
+**A widget has gone from my taskbar.** It may be in the fly-out. Click the small arrow near the clock.
+
 **I updated Dockster, and nothing is different.** Log out and back in.
 
 **Windows don't play their animation.** Check that animations are on, in your system's **Settings → Accessibility**. If
@@ -945,16 +1044,19 @@ have.
 | **Extension** | A small add-on for your desktop. Dockster is one |
 | **Extension Manager** | The app that switches extensions on and off |
 | **GNOME** | The desktop you see when you log in: the top bar, the windows, the settings |
+| **Fly-out** | Where a taskbar keeps the widgets you don't need all the time, behind a small arrow |
 | **Gradient** | Colours that blend into each other |
 | **Hotkey** | Keys you press together to do something, such as Super + Z |
 | **Login password** | The password you type to log in to your computer. Also called your system password |
 | **Maximise** | Make a window fill the screen |
 | **Minimise** | Put a window away without closing it |
+| **Notification** | A short message from an app, such as “You have a new email” |
 | **Overview** | The screen with all your windows, which opens with the Super key (often with a Windows logo) |
 | **Pin** | Keep an app or folder on the dock, also when it's closed |
 | **Process** | A program that's running. One app can have several |
 | **Screenshot** | A picture of what's on your screen |
 | **Super key** | The key with the Windows logo on most keyboards, or ⌘ on a Mac's |
+| **Taskbar** | A bar along the whole edge of the screen, with your apps at one end and the clock at the other |
 | **Terminal** | An app where you type commands and programs answer in text |
 | **Top bar** | The strip along the top of the screen, with the clock |
 | **Widget** | A small extra on the dock, such as a clock |

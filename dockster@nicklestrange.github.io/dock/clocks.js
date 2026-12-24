@@ -10,7 +10,7 @@ import GObject from 'gi://GObject';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {spanText, whenText} from '../shared/alarmTimes.js';
-import {fullDate, pageText, timeText} from '../shared/dates.js';
+import {fullDate, numericDate, pageText, timeText} from '../shared/dates.js';
 import {DIGITAL, drawAnalog, drawCalendar} from '../shared/faces.js';
 import {ClockBubble} from './clockPanel.js';
 import {DockWidget, openApp} from './widget.js';
@@ -129,10 +129,8 @@ class DigitalClock extends ClockWidget {
     }
 
     get time() {
-        const format = this.settings.get_string('digital-clock-format');
-        if (format !== 'system')
-            return timeText(this.now, format);
-        return timeText(this.now, this._desktopFormat === '12h' ? '12-ampm' : '24');
+        const format = this.settings.get_string('digital-clock-format'), date = numericDate(this.now, this.settings.get_string('calendar-region'));
+        return {...timeText(this.now, format !== 'system' ? format : this._desktopFormat === '12h' ? '12-ampm' : '24'), date};
     }
 
     draw(cr, w, h) {

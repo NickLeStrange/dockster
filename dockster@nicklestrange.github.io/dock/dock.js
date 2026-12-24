@@ -28,6 +28,7 @@ import {readPinned, writePinned} from './contents.js';
 import {DockMenu} from './dockMenu.js';
 import {ownIcon} from '../shared/perApp.js';
 import {FileDrops} from './fileDrops.js';
+import {FlyOut} from './flyOut.js';
 import {DockFolderIcon} from './folders.js';
 import {appColour, iconColour} from './iconColour.js';
 import {isHidden} from './hiddenIcons.js';
@@ -82,6 +83,7 @@ class Dockster extends St.BoxLayout {
         this.iconDrops = new IconDrops(this);
         this._delegate = this.iconDrops.delegate;
         this.showApps = new ShowAppsButton(this);
+        this.flyOut = new FlyOut(this); // the taskbar's arrow, with the widgets kept behind it
         // Before the running apps, the folders and the widgets.
         [this._runningSeparator, this._folderSeparator, this._widgetSeparator] = [1, 2, 3].map(() => new DockSeparator());
 
@@ -96,6 +98,7 @@ class Dockster extends St.BoxLayout {
 
         this._connect();
         this._syncZoomSetting();
+        this._syncTiles();
         this._applyPosition();
         this._syncMarks();
         this.redisplay();
@@ -175,6 +178,11 @@ class Dockster extends St.BoxLayout {
         this.queueRedisplay();
     }
 
+    /** It is a taskbar for good: with three areas, an order of its own and a fly-out for widgets. */
+    get isTaskbar() {
+        return this.placement.hasAreas;
+    }
+
     get showAppsFirst() {
         return this.settings.get_boolean('show-apps-first');
     }
@@ -208,7 +216,7 @@ class Dockster extends St.BoxLayout {
 
     /** An icon's length along the dock with the room around it, px. */
     get itemLength() {
-        const lengths = this.zoomItems.filter(item => item.setZoom).map(item => this.vertical ? item.height : item.width);
+        const lengths = this.zoomItems.filter(item => item.setZoom && item !== this.flyOut).map(item => this.vertical ? item.height : item.width);
         return lengths.length ? Math.min(...lengths) : this.iconSize * scaleFactor();
     }
 
@@ -233,7 +241,7 @@ class Dockster extends St.BoxLayout {
 
     /** What files can be dropped on (fileDrops.js). */
     get dropTargets() {
-        return [...this.folderIcons, ...this.widgets.filter(widget => widget.isTrash)];
+        return [...this.folderIcons, ...this.widgets.filter(widget => widget.isTrash && widget.dock === this)];
     }
 
     /** The app's icon, or that of the folder it is in. */
@@ -278,8 +286,8 @@ class Dockster extends St.BoxLayout {
 
     // ---- Order, and where things show (shared/layout.js) ----
 
-    /** What there is, by key, in the usual order. */
-    _usualKeys(pinned = this.pinned) {
+    /** What there is, by key, in the usual order of a dock. */
+    _dockKeys(pinned) {
         const folders = this.settings.get_strv('folders').map(Layout.folderKey);
         const widgets = WIDGETS.filter(([key]) => this.settings.get_boolean(key)).map(([key]) => Layout.widgetKey(key));
         // The start menu is where Show Apps is, and may be there instead of it.
@@ -289,13 +297,49 @@ class Dockster extends St.BoxLayout {
         return this.showAppsFirst ? [...ends, ...all] : [...all, ...ends];
     }
 
-    /** The keys of all there is, in the order it has. */
-    get order() {
-        return Layout.arrange(this._usualKeys(), this.settings.get_strv('dock-order'));
+    /** The same, in the usual order of what it is now. */
+    _usualKeys(pinned = this.pinned) {
+        const keys = this._dockKeys(pinned);
+        return this.isTaskbar ? this._byArea(Layout.taskbarKeys(keys)) : keys;
     }
 
-    /** Puts something before another (its key; null: at the end). An app that isn't pinned is pinned by it. */
-    place(key, before) {
+    /** On a taskbar the order goes from left to right too. */
+    _byArea(keys) {
+        const areas = [...Layout.AREAS, Layout.IN_FLY_OUT];
+        return areas.flatMap(area => keys.filter(key => this.areaOf(key) === area));
+    }
+
+    get _areaPlaces() {
+        return this.settings.get_value('taskbar-places').deepUnpack();
+    }
+
+    get _usualAreas() {
+        return {apps: this.settings.get_string('taskbar-apps'), start: this.settings.get_string('taskbar-start')};
+    }
+
+    /** Where something is on the taskbar (shared/layout.js). */
+    areaOf(key) {
+        return Layout.areaOf(key, this._areaPlaces, this._usualAreas);
+    }
+
+    setArea(key, area) {
+        this.settings.set_value('taskbar-places', new GLib.Variant('a(ss)', Layout.setArea(this._areaPlaces, key, area, this._usualAreas)));
+    }
+
+    /** The setting with the order of what it is now. */
+    get orderKey() {
+        return this.isTaskbar ? 'taskbar-order' : 'dock-order';
+    }
+
+    /** The keys of all there is, in the order it has. */
+    get order() {
+        const order = Layout.arrange(this._usualKeys(), this.settings.get_strv(this.orderKey));
+        return this.isTaskbar ? this._byArea(order) : order;
+    }
+
+    /** Puts something before another (its key; null: at the end). An app that isn't pinned is pinned by it.
+     * area: of the taskbar */
+    place(key, before, area = null) {
         const icon = this.icons.find(({key: k}) => k === before);
         if (icon && !this.pinned.some(entry => entry.key === before)) {
             // Among the running apps, which stay together: before or after them all.
@@ -313,10 +357,12 @@ class Dockster extends St.BoxLayout {
             const uris = this.settings.get_strv('folders');
             this.settings.set_strv('folders', order.map(k => uris.find(uri => Layout.folderKey(uri) === k)).filter(Boolean));
         }
+        if (area && this.isTaskbar)
+            this.setArea(key, area);
         // Taken out of a folder of two, an app leaves the other one by itself: `pinned` may have other keys now.
         const usual = this._usualKeys(), there = order.filter(k => usual.includes(k));
         const same = there.length === usual.length && there.every((k, i) => k === usual[i]);
-        this.settings.set_strv('dock-order', same ? [] : there);
+        this.settings.set_strv(this.orderKey, same ? [] : there);
     }
 
     /** Whether something is to show on this dock, on the workspace of the moment. */
@@ -501,6 +547,8 @@ class Dockster extends St.BoxLayout {
             this.redisplay();
             break;
         case 'dock-order':
+        case 'taskbar-order':
+        case 'taskbar-places':
         case 'hidden-icons': // (not while the menu that says so is still open)
             this.queueRedisplay();
             break;
@@ -537,6 +585,18 @@ class Dockster extends St.BoxLayout {
         case 'floating':
             this.syncLook();
             this.placement.queueUpdate();
+            break;
+        case 'taskbar':
+            this._syncTiles();
+            this.redisplay();
+            this.autohide.queueCheck();
+            break;
+        case 'taskbar-apps':
+        case 'taskbar-start':
+            this.redisplay();
+            break;
+        case 'taskbar-tiles':
+            this._syncTiles();
             break;
         case 'stretch':
             this.autohide.queueCheck();
@@ -579,6 +639,7 @@ class Dockster extends St.BoxLayout {
         this.orientation = this.vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
         toggleStyleClass(this, 'dockster-vertical', this.vertical);
         this._syncZoomPivots();
+        this.flyOut.refresh(); // its arrow points away from the edge
         this.syncLook(); // which corners are square
         this._syncSeparators();
         this._refreshWidgets();
@@ -591,15 +652,26 @@ class Dockster extends St.BoxLayout {
         toggleStyleClass(this, 'dockster-zooms', this.settings.get_boolean('icon-zoom'));
     }
 
+    /** What there always is a picture of, on the dock or not. */
+    get _allItems() {
+        return [...this._markedIcons, ...this.widgets, this.showApps, this.flyOut];
+    }
+
     _syncZoomPivots() {
-        for (const icon of [...this._markedIcons, ...this.widgets, this.showApps])
+        for (const icon of this._allItems)
             icon.setZoomPivot(...ZOOM_PIVOTS[this.position]);
     }
 
     _resizeIcons() {
-        for (const icon of [...this._markedIcons, ...this.widgets, this.showApps])
+        for (const icon of this._allItems)
             icon.setIconSize(this.iconSize);
         this._syncMarks(); // as long as the icons are wide
+    }
+
+    /** A tile behind the icons of open apps. */
+    _syncTiles() {
+        toggleStyleClass(this, 'dockster-taskbar', this.isTaskbar);
+        toggleStyleClass(this, 'dockster-tiles', this.isTaskbar && this.settings.get_boolean('taskbar-tiles'));
     }
 
     _syncSeparators() {
@@ -619,7 +691,7 @@ class Dockster extends St.BoxLayout {
         const side = 'around' in STYLES[style] ? 'around' : this.settings.get_string('indicator-side');
         for (const other of MARK_SIDES)
             toggleStyleClass(this, `dockster-marks-${other}`, other === side);
-        for (const icon of [...this._markedIcons, ...this.widgets, this.showApps])
+        for (const icon of this._allItems)
             icon.sync();
         this.placement.queueUpdate();
     }
@@ -712,10 +784,22 @@ class Dockster extends St.BoxLayout {
         if (this.settings.get_boolean('show-apps') && !replaced && this.showsHere(Layout.SHOW_APPS))
             byKey.set(Layout.SHOW_APPS, this.showApps);
         this._running = running;
-        const items = this.order.flatMap(key => key === Layout.RUNNING ? running : byKey.get(key) ?? []);
-        const all = this._withSeparators(items, running).flatMap(item => [item, ...beside.get(item.app) ?? []]);
+        const inFlyOut = this.widgets.filter(widget => widget.dock === this.flyOut.host);
+        this.flyOut.setWidgets(this.order.map(key => inFlyOut.find(widget => widget.placeKey === key)).filter(Boolean));
+        inFlyOut.forEach(widget => byKey.delete(widget.placeKey));
+        if (inFlyOut.length)
+            byKey.set(Layout.FLY_OUT, this.flyOut);
+        const lay = keys => {
+            const items = keys.flatMap(key => key === Layout.RUNNING ? running : byKey.get(key) ?? []);
+            return this._withSeparators(items, running).flatMap(item => [item, ...beside.get(item.app) ?? []]);
+        };
         const [before, after] = this.placement.spacers;
-        return [before, ...all, after];
+        if (!this.isTaskbar)
+            return [before, ...lay(this.order), after];
+        const [left, centre, right] = Layout.AREAS.map(area => lay(this.order.filter(key => this.areaOf(key) === area)));
+        const seen = new Set(); // a line can only be in one place
+        const once = items => items.filter(item => !seen.has(item) && seen.add(item));
+        return [...once(left), before, ...once(centre), after, ...once(right)];
     }
 
     /** A line on either side of the running apps, the folders and the widgets, for those that are together. */
@@ -724,7 +808,7 @@ class Dockster extends St.BoxLayout {
             return items;
         const sections = [[this._runningSeparator, icon => running.includes(icon)],
             [this._folderSeparator, icon => icon instanceof DockFolderIcon],
-            [this._widgetSeparator, icon => icon instanceof DockWidget && icon.key !== 'show-start-menu']];
+            [this._widgetSeparator, icon => icon === this.flyOut || icon instanceof DockWidget && icon.key !== 'show-start-menu']];
         const at = new Map(); // before which item -> which line
         for (const [separator, belongs] of sections) {
             const first = items.findIndex(belongs), last = items.findLastIndex(belongs);
@@ -789,10 +873,12 @@ class Dockster extends St.BoxLayout {
 
     _syncWidgets() {
         const wanted = WIDGETS.filter(([key]) => this.settings.get_boolean(key) && this.showsHere(Layout.widgetKey(key)));
-        dropOthers(this._widgets, new Set(wanted.map(([key]) => key)), widget => this._remove(widget));
+        const hostOf = key => this.isTaskbar && this.areaOf(Layout.widgetKey(key)) === Layout.IN_FLY_OUT ? this.flyOut.host : this;
+        const stay = wanted.filter(([key]) => this._widgets.get(key)?.dock === hostOf(key));
+        dropOthers(this._widgets, new Set(stay.map(([key]) => key)), widget => this._remove(widget));
         return wanted.map(([key, Widget]) => {
             if (!this._widgets.has(key))
-                this._widgets.set(key, new Widget(this, key));
+                this._widgets.set(key, new Widget(hostOf(key), key));
             return this._widgets.get(key);
         });
     }
@@ -823,7 +909,7 @@ class Dockster extends St.BoxLayout {
         this.iconDrops.destroy();
         this.previews.close();
         // Each with its menu; and the separators, which may not be on the dock.
-        for (const child of [...this._markedIcons, ...this.widgets, this.showApps, ...this._separators])
+        for (const child of [...this._allItems, ...this._separators])
             child.destroy();
         this.autohide.destroy();
         this.placement.destroy();

@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, popups, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -26,10 +26,12 @@ import {keyChecks} from './keys.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
+import {popupChecks} from './popups.js';
 import {screenshotChecks} from './screenshot.js';
 import {soundChecks} from './sound.js';
 import {stackChecks} from './stacks.js';
 import {startChecks} from './startMenu.js';
+import {taskbarChecks} from './taskbar.js';
 import {topBarChecks} from './topBar.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
@@ -990,14 +992,14 @@ export default class DocksterTest extends Extension {
             JSON.stringify(times));
         s.set_string('digital-clock-format', '12-ampm');
         const widths = [];
-        for (const look of ['plain', 'card', 'stacked', 'flip', 'lcd']) {
+        for (const look of ['plain', 'card', 'stacked', 'flip', 'lcd', 'date']) {
             s.set_string('digital-clock-look', look);
-            s.set_string('analog-clock-look', {plain: 'classic', card: 'numbers', stacked: 'minimal', flip: 'night', lcd: 'station'}[look]);
+            s.set_string('analog-clock-look', {plain: 'classic', card: 'numbers', stacked: 'minimal', flip: 'night', lcd: 'station', date: 'classic'}[look]);
             await sleep(250);
             widths.push(digital.width > analog.width * 1.3);
             await this._shot(`widgets-clock-${look}`);
         }
-        this._check('five looks each; only the stacked one is as narrow as an icon', widths.join() === 'true,true,false,true,true', widths);
+        this._check('every look is drawn; only the stacked digital one is as narrow as an icon', widths.join() === 'true,true,false,true,true,true', widths);
         let draws = 0;
         const draw = analog.draw;
         analog.draw = (...args) => {
@@ -1838,7 +1840,7 @@ export default class DocksterTest extends Extension {
         dock.dockMenu.close();
         const want = apps.slice(0, 4).map(a => a.get_name()); // five, one of them gone
         this._check('the dock menu has the apps added, five at most, without those gone',
-            JSON.stringify(listed.slice(2, -4)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
+            JSON.stringify(listed.slice(2, -5)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
         s.reset('menu-apps');
 
         // What GNOME would do is caught: nothing really locks or shuts down.
@@ -2239,7 +2241,9 @@ export default class DocksterTest extends Extension {
     /** Turned off, everything is as GNOME has it. */
     async _offChecks() {
         const dash = Main.overview.dash;
-        const hidden = !dash.visible;
+        const hidden = !dash.visible, {settings} = Main.extensionManager.lookup(DOCK).stateObj._docks, banners = Main.messageTray._bannerBin;
+        settings.set_string('notifications-at', 'bottom-left');
+        const moved = banners.y_align === Clutter.ActorAlign.END && banners.margin_bottom > 0;
         Main.extensionManager.disableExtension(DOCK);
         await waitFor(() => !Main.extensionManager.lookup(DOCK).stateObj?._docks?.main, 4000);
         Main.overview.show();
@@ -2248,6 +2252,9 @@ export default class DocksterTest extends Extension {
         this._check('turned off, the dock gives GNOME its own dash back', hidden && dash.visible && dash.height > 40 &&
             icons.length > 0 && !Object.hasOwn(dash, '_adjustIconSize'),
             `hidden before ${hidden}, visible ${dash.visible}, ${dash.height} high, ${icons.length} icons`);
+        settings.reset('notifications-at');
+        this._check('and notifications are where GNOME has them', moved && banners.y_align === Clutter.ActorAlign.START && banners.x_align === Clutter.ActorAlign.CENTER &&
+            !banners.margin_bottom, `${moved} ${banners.y_align} ${banners.margin_bottom}`);
         const left = Main.uiGroup.get_children().map(c => c.name ?? '').filter(n => /dockster|Dhruva/.test(n));
         const menus = Main.uiGroup.get_children().filter(c => c.has_style_class_name?.('app-menu')).length;
         if (menus)
@@ -2325,6 +2332,10 @@ export default class DocksterTest extends Extension {
             await screenshotChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'stacks') {
             await stackChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'taskbar') {
+            await taskbarChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'popups') {
+            await popupChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'extras') {
             await this._extraChecks(dock, win);
         } else if (PART === 'scales') {

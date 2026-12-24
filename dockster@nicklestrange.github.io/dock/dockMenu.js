@@ -40,6 +40,8 @@ export class DockMenu extends DockPopup {
         if (!locked)
             this._addFolders();
         this.addAction(locked ? 'Unlock the Dock' : 'Lock the Dock', () => settings.set_boolean('locked', !locked));
+        if (!locked)
+            this.addAction(this.dock.isTaskbar ? 'Turn into a Dock' : 'Turn into a Taskbar', () => settings.set_boolean('taskbar', !this.dock.isTaskbar));
         this.addAction('Show Apps', () => Main.overview.showApps());
         this.addAction('Dockster Settings…', () => this.dock.openSettings());
     }

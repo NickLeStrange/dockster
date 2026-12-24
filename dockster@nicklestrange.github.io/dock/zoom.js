@@ -11,6 +11,10 @@
 // The shape: at distance d from the pointer an icon is 1 + (zoom - 1) * cos²(πd / 2R) in size, down to its own size at
 // R. Each is moved by what the icons between it and the pointer have grown (that curve's integral), so the gaps keep,
 // what is under the pointer stays under it, and there is no step anywhere.
+//
+// On a taskbar there is nowhere to grow to at the ends: each area stays where it is held (the left one by its left end,
+// the right one by its right, the middle one by its middle). What is pushed the other way for that would slide from under
+// the pointer, so the curve is centred a little aside, on just what comes to be under it.
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -31,6 +35,21 @@ function magnify(d, amount, reach) {
         scale: 1 + amount * (1 + Math.cos(angle)) / 2,
         shift: amount / 2 * (d + reach / Math.PI * Math.sin(angle)),
     };
+}
+
+/** Where the curve has its middle, and how far all of an area is moved, for its hold not to move. hold: its ends or middle */
+function holdStill(hold, pointer, amount, reach) {
+    const offset = at => -hold.reduce((sum, end) => sum + magnify(end - at, amount, reach).shift, 0) / hold.length;
+    // (at + offset(at) only ever grows with at)
+    let [low, high] = [pointer - amount * reach, pointer + amount * reach];
+    for (let i = 0; i < 24; i++) {
+        const at = (low + high) / 2;
+        if (at + offset(at) < pointer)
+            low = at;
+        else
+            high = at;
+    }
+    return {at: low, offset: offset(low)};
 }
 
 export class IconZoom {
@@ -136,15 +155,19 @@ export class IconZoom {
         const along = box => vertical ? [box.y1, box.y2] : [box.x1, box.x2];
         const items = dock.zoomItems;
         const reach = REACH * dock.itemLength; // (widgets can be wider than an icon)
-        for (const item of items) {
-            const [start, end] = along(item.get_allocation_box());
-            const {scale, shift} = magnify((start + end) / 2 - this._pointer, amount, reach);
-            if (vertical)
-                item.translation_y = shift;
-            else
-                item.translation_x = shift;
-            item.setZoom?.(scale);
-        }
+        const groups = dock.isTaskbar ? dock.placement.areas : [items];
+        groups.forEach((group, area) => {
+            if (!group.length)
+                return;
+            const boxes = group.map(item => along(item.get_allocation_box())), [first, last] = [boxes[0][0], boxes.at(-1)[1]];
+            const {at, offset} = dock.isTaskbar ? holdStill([[first], [first, last], [last]][area], this._pointer, amount, reach)
+                : {at: this._pointer, offset: 0};
+            group.forEach((item, i) => {
+                const {scale, shift} = magnify((boxes[i][0] + boxes[i][1]) / 2 - at, amount, reach);
+                item[vertical ? 'translation_y' : 'translation_x'] = shift + offset;
+                item.setZoom?.(scale);
+            });
+        });
         const length = vertical ? dock.height : dock.width;
         dock.setSpread(-magnify(-this._pointer, amount, reach).shift,
             magnify(length - this._pointer, amount, reach).shift);

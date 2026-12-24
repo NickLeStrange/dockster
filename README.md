@@ -237,6 +237,26 @@ beside the picture, and paste it wherever you like. [More about screenshots](doc
 
 ![Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it](docs/images/screenshot.gif)
 
+### Make it a taskbar
+
+Prefer a bar along the whole edge, with the start menu in the corner and the clock at the other end? One click turns the dock into
+one. Put your apps on the left or in the middle, and everything else where you like it.
+[More about the taskbar](docs/guide.md#turning-the-dock-into-a-taskbar)
+
+![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](docs/images/taskbar.gif)
+
+Widgets you don't need all the time can wait behind a small arrow, and fly out when you click it.
+[More about the fly-out](docs/guide.md#widgets-behind-the-arrow)
+
+![Dropping widgets on the arrow, clicking it to fan them out, and opening the clock from there](docs/images/flyout.gif)
+
+### Choose where messages pop up
+
+At the top as usual, or in any corner, just above the dock. The same goes for the volume and brightness bar.
+[More about pop-ups](docs/guide.md#choosing-where-messages-pop-up)
+
+![A notification at the top, then in the lower right corner above the taskbar, then at the lower left, and the volume bar in a corner](docs/images/popups.gif)
+
 ### Hide the bar at the top
 
 Never see it, only see it when a window fills the screen, or let it move out of the way of your windows. The clock, the notifications and
@@ -300,7 +320,7 @@ When you put a window away, it goes into its icon on the dock. Choose from six a
 - **Progress bars** under apps that are copying, downloading or exporting
 - **A dock that hides** when a window needs the room, or comes near
 - **Centre a window** on the screen from its app's menu
-- **A taskbar** from edge to edge while a window fills the screen, if you like
+- **A dock that stretches** from edge to edge while a window fills the screen, if you like
 - **Icons that grow** under the pointer, by as much as you want
 - **Uninstall an app** by right-clicking it
 - **A middle click** that does what you choose: another window, quit, mute and more
