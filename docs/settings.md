@@ -284,7 +284,7 @@ The [marks](guide.md#marks-under-the-icons) that show which apps are open.
 | Colour | **Icon's own**, Your colour, Your gradient, Off | Off: plain white, or dark grey on a light dock |
 | Your colour | **Blue**, any colour | Used when *Colour* is *Your colour* |
 | Marks' gradient | **Red to yellow**, two to six of your own | Used when *Colour* is *Your gradient*. The colours follow each other along the marks |
-| Progress of tasks | **On**, off | Shows what [apps are busy with](guide.md#marks-under-the-icons) under their icons and on their previews |
+| Progress of tasks | **On**, off | Shows what [apps are busy with](guide.md#marks-under-the-icons) under their icons and on their previews. Only for apps that report it, which many browsers don't |
 
 ### Notification badges
 The small mark on an app's icon when it has [notifications for you](guide.md#notification-badges).

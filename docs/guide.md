@@ -841,9 +841,15 @@ The marks show which apps are open, and which one you're using. There are thirty
   using. *Googly eyes* follow your pointer.
 - **Which side?** Most can go on any side of the icon. Those that go around the icon, or on it, stay where they are.
 
-**Progress bars.** When an app copies, downloads or exports something, a bar fills up under its icon. A light that glides
-back and forth means the app is busy, but doesn't say how far it has got. Not every app tells the desktop about its
-progress, and those that don't show nothing.
+**Progress bars.** While an app is busy with something that takes time, such as copying files, a bar can fill up under its
+icon. A light that glides back and forth means the app is busy, but doesn't say how far it has got.
+
+The app has to tell the desktop about its progress, and many don't. Those show nothing. **Downloads in a browser often have no
+bar:** Firefox doesn't report them on most of today's desktops, and other browsers may not either. Look at the browser's own
+download button instead.
+
+You do get one when you [drop files on a folder](#dropping-files-on-a-folder) on the dock and it takes more than a moment,
+because Dockster measures that itself. It appears under the folder.
 
 ![A bar filling up, and the light of an app that's busy](images/dock-progress.png)
 
@@ -1604,6 +1610,10 @@ your system's **Settings → Accessibility**, and the choice for pointing isn't 
 
 **An app plays sound, but has no speaker.** It appears after a quarter of a second, so short pings don't show it. The app also has to
 be on the dock, pinned or open.
+
+**There's no progress bar for my download.** Your browser probably doesn't tell the desktop about its downloads. Firefox usually
+doesn't. There's no setting that changes this, so look at the browser's own download button. More under
+[Marks under the icons](#marks-under-the-icons).
 
 **The speaker stays while the app is paused.** Dockster asks your sound system whether an app is paused, with a small program
 called *pw-dump*. Most systems have it; if yours doesn't, install the package “pipewire-bin” or “pipewire-utils”.

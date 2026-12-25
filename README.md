@@ -29,7 +29,7 @@ It does more than the one you have:
 - **It saves you clicks.** Go straight to the browser tab you want. Drop a file into a folder without opening it. See
   which window is which before you switch.
 - **It keeps things tidy.** Put apps together in folders, and let the dock slide away when a window needs the room.
-- **It shows you more.** The date, the time, how far a download has got, how busy your computer is.
+- **It shows you more.** The date, the time, which apps want your attention, how busy your computer is.
 - **It looks how you like.** Any colour, any size, on any side of the screen. One button puts everything back.
 - **It stays out of your computer's way.** Switch off any extra you don't use. With all of
   them on, it used about 1% of one processor core in our tests.
@@ -419,7 +419,7 @@ The dock itself has ten ways to go out of sight and come back.
 
 - **Small live pictures** of an app's windows when you rest the pointer on it
 - **Keep on Top** for a window that should stay in front
-- **Progress bars** under apps that are copying, downloading or exporting
+- **Progress bars** under apps that tell the desktop how far a task has got. Many browsers don't, Firefox among them
 - **A dock that hides** when a window needs the room, or comes near
 - **Minimise all windows** of one app, or bring them back, from its menu
 - **Centre a window** on the screen from its app's menu
