@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, fresh, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, weather, motion, marks, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, fresh, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}
@@ -72,7 +72,7 @@ if [ "$DOCKSTER_TEST_PART" = grouping ]; then python3 /tmp/src/tests/testappimag
 SHELL_DEBUG=backtrace-warnings gnome-shell --headless --wayland "${x11[@]}" --virtual-monitor 1600x1000 "${second[@]}" > /tmp/out/shell.log 2>&1 & S=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.5; done
 dbus-update-activation-environment WAYLAND_DISPLAY=wayland-0  # for Files, started when it is asked to copy
-case $DOCKSTER_TEST_PART in progress|sound|keys|apps|topbar|stacks|taskbar|top|radial|solid|flyout|grouping|trim)  # with launchers, so that they can be pinned; and a second one
+case $DOCKSTER_TEST_PART in progress|motion|marks|sound|keys|apps|topbar|stacks|taskbar|top|radial|solid|flyout|grouping|trim)  # with launchers, so that they can be pinned; and a second one
   mkdir -p ~/.local/share/applications
   for n in Test Other; do printf '[Desktop Entry]\nType=Application\nName=%s\nExec=true\nIcon=%s\n' "$n" \
     "$([ $n = Test ] && echo folder || echo user-trash)" > ~/.local/share/applications/io.github.dockster.$n.desktop; done

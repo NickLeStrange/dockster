@@ -39,6 +39,7 @@ export class IconDrops {
     makeDraggable(icon, begun = () => {}) {
         makeDraggable(icon, () => {
             this._dock.previews.close();
+            this._dock.hoverMotion?.stop();
             this.dragging = true;
             begun();
         });

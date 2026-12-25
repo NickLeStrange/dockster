@@ -739,11 +739,87 @@ On the settings' **Look** page, find **Background near windows**, and choose *Tu
 
 It works for the dock and the taskbar, whether they hide or not.
 
-## Marks under the icons
-The marks show which apps are open. There are ten styles, in any colour, on any side of the icon. You find them under
-**Running indicator** on the settings' **Look** page.
+## Moving icons
+Icons can come to life: while an app is starting, and when you point at them. There are twenty ways for each, from calm to silly.
 
-![The ten styles](images/dock-indicators.png)
+![An icon that pulses, bounces, takes off like a rocket and bursts into confetti while its app starts; then icons that react to the pointer](images/motions.gif)
+
+1. Right-click an empty part of the dock and choose **Dockster Settings…**.
+2. On the **Look** page, go to **Moving icons**.
+3. Choose one under *When an app starts* and one under *When you point at an icon*. The small moving picture beside each shows
+   what you've chosen.
+
+![The settings for moving icons](images/settings-moving-icons.png)
+
+**While an app starts,** its icon keeps moving until the app's window is there, so you can see that your click worked. If no
+window comes, it stops after ten seconds.
+
+| Choice | What the icon does |
+|---|---|
+| **Pulse** | Gently swells and shrinks |
+| **Breathe** | Slowly fades and comes back |
+| **Ripple** | Rings spread out from it, as in a pond |
+| **Loading ring** | A bright arc runs around it |
+| **Shimmer** | A streak of light sweeps across it |
+| **Bounce** | Jumps up and down, like a ball |
+| **Hop** | Crouches, jumps once and lands softly |
+| **Swing** | Swings from its top, like a shop sign |
+| **Flip** | Turns over like a coin |
+| **Spin** | Turns all the way round |
+| **Rocket** | Takes off on a flame, and lands again |
+| **Fill up** | Goes grey, then fills with colour from the bottom up |
+| **Assemble** | Comes apart in four pieces that fly together again |
+| **Orbit** | Three small lights circle around it |
+| **Spotlight** | A lamp shines on it from above |
+| **Jelly** | Wobbles as if you poked it |
+| **Popcorn** | Pops up at random, like corn in a pan |
+| **Heartbeat** | Beats like a heart |
+| **Dizzy** | Sways, with stars around its head |
+| **Confetti** | Shakes like a present, and bursts into confetti once the app is there |
+
+**When you point at an icon,** it reacts without getting in the way of its neighbours, so these suit a taskbar well.
+
+| Choice | What the icon does |
+|---|---|
+| **Lift** | Comes up a little, with a shadow under it |
+| **Soft tile** | A tile with a soft shine fades in behind it |
+| **Follow light** | A light in the icon's colour follows your pointer |
+| **Sliding tile** | One tile glides along from icon to icon |
+| **Border trace** | A line draws itself around the icon |
+| **Brighten** | Gets a little lighter |
+| **Small grow** | Gets a little larger |
+| **Press in** | Gets a little smaller, like a button you press |
+| **Underline** | A line grows from the middle, below it |
+| **Dim the others** | All other icons fade |
+| **Tilt** | Leans with your pointer, like a card in your hand |
+| **Glass shine** | A streak of light sweeps across it once |
+| **Aura** | Glows in its own colour |
+| **Reflection** | Comes up a little, and is mirrored below |
+| **Magnet** | Is drawn towards your pointer |
+| **Wiggle** | Shakes from side to side for a moment |
+| **Jelly** | Wobbles as if you poked it |
+| **Nod** | Nods twice, as if to say hello |
+| **Peek** | Ducks, and pops up again |
+| **Sparkles** | Small stars twinkle around it |
+
+**Do you like icons that grow a lot, like under a magnifying glass?** Turn on *Zoom icons*, just below. It takes the place of the
+choice for pointing.
+
+**Would you rather have it calm?** Choose **None** and **Plain highlight**.
+
+## Marks under the icons
+The marks show which apps are open, and which one you're using. There are thirty styles, in any colour. You find them under
+**Running indicator** on the settings' **Look** page, with a small picture of the one you've chosen.
+
+![The ten simple styles](images/dock-indicators.png)
+
+![The twenty other styles, each on an app in use and one that isn't](images/dock-marks.png)
+
+- **Which app am I using?** Its mark is longer or brighter than the others.
+- **How many windows are open?** Most styles have a mark for each window, up to four. *Window count* gives you the number.
+- **Some of them move:** *Little flames*, *Equaliser*, *Sound wave*, *Hungry dots* and *Caterpillar*, but only for the app you're
+  using. *Googly eyes* follow your pointer.
+- **Which side?** Most can go on any side of the icon. Those that go around the icon, or on it, stay where they are.
 
 **Progress bars.** When an app copies, downloads or exports something, a bar fills up under its icon. A light that glides
 back and forth means the app is busy, but doesn't say how far it has got. Not every app tells the desktop about its
@@ -894,6 +970,9 @@ isn't in your list of apps, so you have to look for the file each time. Not any 
 
 **Its icon** comes out of the file. Is there none, or can't it be read? Then you see the picture for an unknown file. Give it another
 one with [**Change Icon…**](#changing-an-apps-icon).
+
+**Getting it ready takes a moment.** Until then you see a dimmed icon with a turning circle in its place. The app's own icon takes over as
+soon as it's ready. If something goes wrong, the dimmed icon goes away and a message tells you why.
 
 **To get rid of it,** right-click it and choose **Uninstall…**. The AppImage file itself stays where it is.
 
@@ -1457,6 +1536,9 @@ check that the computer's sound is on, and that the alarm's switch is on.
 FLAC file, or one of the built-in sounds.
 
 **Icons don't grow under the pointer.** Turn on *Zoom icons* on the **Look** page. It also follows the same animation setting.
+
+**Icons don't move when I point at them, or when an app starts.** Look at [Moving icons](#moving-icons). They stand still if animations are off in
+your system's **Settings → Accessibility**, and the choice for pointing isn't used while *Zoom icons* is on.
 
 **The clipboard or the passwords ask for OpenSSL.** That's the program that does the encrypting. Install the package
 “openssl” from your software centre or with your system's package manager.

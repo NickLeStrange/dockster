@@ -14,6 +14,9 @@ export function reducedMotion() {
     return St.ReducedMotion !== undefined && St.Settings.get().reducedMotion === St.ReducedMotion.REDUCE;
 }
 
+/** Things may move. */
+export const animates = () => St.Settings.get().enable_animations && !reducedMotion();
+
 export function toggleStyleClass(actor, name, on) {
     if (on)
         actor.add_style_class_name(name);

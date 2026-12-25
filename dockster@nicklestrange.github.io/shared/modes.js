@@ -23,6 +23,8 @@ export const DOCK_DEFAULTS = {
     'system-popups-at': "'bottom'",
     transparency: '18',
     'separator-style': "'line'",
+    'launch-effect': "'bounce'",
+    'hover-effect': "'lift'",
     'icon-zoom': 'true',
     'icon-zoom-size': '160',
     displays: "'primary'",

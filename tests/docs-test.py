@@ -72,11 +72,12 @@ TITLES = {
     "media-colour": "Play button's colour", "group-openers": "Group what an app opens…", "window-groups": "Group what an app opens…",
     "key-pip": "Picture in picture", "pip-only-video": "Show only the video", "pip-skip-unit": "Set skipping in",
     "pip-skip-back": "Skip back", "pip-skip-ahead": "Skip ahead",
+    "launch-effect": "When an app starts", "hover-effect": "When you point at an icon",
     "show-gpu": "Graphics card (GPU)", "show-network": "Network", "meter-look": "Meter look",
 }
 SHOWN = {"bottom": "Bottom", "fixed": "Never", "magic-lamp": "Magic lamp", "true": "On", "false": "Off",
          "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "solid": "One colour", "900": "0.90",
-         "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "date": "With the date",
+         "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "pill": "Pill", "pulse": "Pulse", "slide": "Sliding tile", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "date": "With the date",
         
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "night": "Night", "row": "Row", "numbers": "Numbers", "ring": "Rings"}
@@ -120,12 +121,14 @@ looks = (EXTENSION / "dock/separator.js").read_text().partition("const STYLES")[
 if styles != set(re.findall(r"^    (\w+): \{", looks, re.M)):
     bad.append("separator.js and the schema have different styles")
 marks = {c.get("value") for c in keys["indicator-style"].iter("choice")}
-looks = (EXTENSION / "dock/indicators.js").read_text().partition("export const STYLES")[2].partition("\n};")[0]
-names = re.findall(r"\['(\w+)', '(\w+)'", prefs.partition("const INDICATORS")[2].partition("];")[0])
+looks = (EXTENSION / "dock/indicators.js").read_text().partition("const STYLES")[2].partition("\n};")[0] + \
+    (EXTENSION / "shared/indicatorLooks.js").read_text().partition("const LOOKS")[2].partition("\n};")[0]
+names = re.findall(r"\['(\w+)', '([^']+)'", prefs.partition("const INDICATORS")[2].partition("];")[0])
 if not marks == set(re.findall(r"^    (\w+): \{", looks, re.M)) == {n[0] for n in names}:
     bad.append("indicators.js, the settings window and the schema have different styles")
 bad += [f"{n}: not in the guide's running indicators" for _, n in names if n not in rows.get("Style", "")]
 # The widgets' looks and choices: the same in the schema, the settings window and the code that draws them, and in the guide.
+motions = (EXTENSION / "shared/iconEffects.js").read_text()
 faces, dates, tray, badges, stacks = [(EXTENSION / f).read_text() for f in ("shared/faces.js", "shared/dates.js", "dock/tray.js", "shared/badges.js", "shared/stackLooks.js")]
 for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-clock-format", "TIME_FORMATS", None),
                         ("digital-clock-look", "DIGITAL_LOOKS", faces.partition("const DIGITAL")[2]),
@@ -141,6 +144,8 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("notifications-at", "NOTIFICATION_PLACES", None), ("system-popups-at", "SYSTEM_POPUP_PLACES", None), ("clock-opens", "CLOCK_CLICKS", None),
                         ("radial-animation", "RADIAL_ANIMATIONS", (EXTENSION / "shared/radial.js").read_text().partition("RADIAL_ANIMATIONS = ")[2]),
                         ("pip-skip-unit", "SKIP_UNITS", None), ("position", "POSITIONS", None),
+                        ("launch-effect", "LAUNCH_EFFECTS", "    none: {\n" + motions.partition("const LAUNCH")[2].partition("= {")[2]),
+                        ("hover-effect", "HOVER_EFFECTS", "    none: {\n" + motions.partition("const HOVER")[2].partition("= {")[2]),
                         ("weather-look", "WEATHER_LOOKS", (EXTENSION / "shared/weatherLooks.js").read_text().partition("const LOOKS")[2]),
                         ("weather-from", "WEATHER_FROM", None), ("weather-unit", "WEATHER_UNITS", None),
                         ("meter-look", "METER_LOOKS", faces.partition("const METERS")[2]),

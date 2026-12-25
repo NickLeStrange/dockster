@@ -207,15 +207,15 @@
       <summary>Which way the gradient runs, in degrees: 0 to the right, 90 down</summary>
     </key>
     <key name="indicator-style" type="s">
-      <choices><choice value="dots"/><choice value="squares"/><choice value="diamonds"/><choice value="rings"/><choice value="dashes"/><choice value="line"/><choice value="segments"/><choice value="outline"/><choice value="highlight"/><choice value="glow"/></choices>
-      <default>'dots'</default>
+      <choices><choice value="dots"/><choice value="squares"/><choice value="diamonds"/><choice value="rings"/><choice value="dashes"/><choice value="line"/><choice value="segments"/><choice value="outline"/><choice value="highlight"/><choice value="glow"/><choice value="pill"/><choice value="lightbar"/><choice value="frosted"/><choice value="corner"/><choice value="fade"/><choice value="neon"/><choice value="brackets"/><choice value="underglow"/><choice value="count"/><choice value="arc"/><choice value="paws"/><choice value="hearts"/><choice value="stars"/><choice value="flame"/><choice value="sprout"/><choice value="equaliser"/><choice value="wave"/><choice value="muncher"/><choice value="eyes"/><choice value="caterpillar"/></choices>
+      <default>'pill'</default>
       <summary>How running apps are marked (indicators.js)</summary>
     </key>
     <key name="indicator-side" type="s">
       <choices><choice value="bottom"/><choice value="top"/><choice value="left"/><choice value="right"/></choices>
       <default>'bottom'</default>
       <summary>Side of the icon the marks are on</summary>
-      <description>Not used by the styles around the icon: outline, highlight and glow.</description>
+      <description>Not used by the styles around the icon.</description>
     </key>
     <key name="indicator-colour" type="s">
       <choices><choice value="app"/><choice value="custom"/><choice value="gradient"/><choice value="off"/></choices>
@@ -495,6 +495,16 @@
       <choices><choice value="line"/><choice value="faded"/><choice value="double"/><choice value="bar"/><choice value="dots"/></choices>
       <default>'dots'</default>
       <summary>What the separators look like (separator.js)</summary>
+    </key>
+    <key name="launch-effect" type="s">
+      <choices><choice value="none"/><choice value="pulse"/><choice value="breathe"/><choice value="ripple"/><choice value="ring"/><choice value="shimmer"/><choice value="bounce"/><choice value="hop"/><choice value="swing"/><choice value="flip"/><choice value="spin"/><choice value="rocket"/><choice value="fill"/><choice value="assemble"/><choice value="orbit"/><choice value="spotlight"/><choice value="jelly"/><choice value="popcorn"/><choice value="heartbeat"/><choice value="dizzy"/><choice value="confetti"/></choices>
+      <default>'pulse'</default>
+      <summary>What an icon does while its app starts (shared/iconEffects.js)</summary>
+    </key>
+    <key name="hover-effect" type="s">
+      <choices><choice value="none"/><choice value="lift"/><choice value="tile"/><choice value="light"/><choice value="slide"/><choice value="trace"/><choice value="brighten"/><choice value="grow"/><choice value="press"/><choice value="underline"/><choice value="dim"/><choice value="tilt"/><choice value="shine"/><choice value="aura"/><choice value="reflection"/><choice value="magnet"/><choice value="wiggle"/><choice value="jelly"/><choice value="nod"/><choice value="peek"/><choice value="sparkles"/></choices>
+      <default>'slide'</default>
+      <summary>What an icon does under the pointer, if it doesn't zoom</summary>
     </key>
     <key name="icon-zoom" type="b">
       <default>false</default>

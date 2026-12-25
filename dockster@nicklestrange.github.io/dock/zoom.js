@@ -17,9 +17,8 @@
 // the pointer, so the curve is centred a little aside, on just what comes to be under it.
 
 import Clutter from 'gi://Clutter';
-import St from 'gi://St';
 
-import {reducedMotion} from './util.js';
+import {animates} from './util.js';
 
 const REACH = 2.6; // icons either side of the pointer that grow
 const SPRING = 26; // 1/s: about a sixth of a second in and out
@@ -71,7 +70,7 @@ export class IconZoom {
 
     /** The setting is on and animations are welcome. */
     get enabled() {
-        return this._dock.settings.get_boolean('icon-zoom') && St.Settings.get().enable_animations && !reducedMotion();
+        return this._dock.settings.get_boolean('icon-zoom') && animates();
     }
 
     /** How much an icon grows right under the pointer (1.5 = half as big again). */

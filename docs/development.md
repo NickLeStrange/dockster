@@ -31,7 +31,9 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `fileDrops.js`, `files.js`, `launcher.js` | Files dragged from other apps; reading folders without holding up the desktop; opening files |
 | `appImages.js` | Launchers for AppImages dropped on the dock, with what is in the file |
 | `menu.js`, `menuApp.js`, `menuWindows.js`, `menuTabs.js`, `menuProperties.js`, `dockMenu.js`, `browserTabs.js`, `uninstall.js` | An app's menu, and its parts; the dock's own; a browser's tabs; uninstalling apps |
-| `indicators.js`, `progress.js`, `progressBar.js` | The marks of running apps; what apps are busy with; the bar that shows it |
+| `indicators.js`, `drawnMarks.js`, `progress.js`, `progressBar.js` | The marks of running apps, simple and drawn; what apps are busy with; the bar that shows it |
+| `pendingApp.js` | What holds the place of an AppImage that is being added |
+| `iconMotion.js`, `launchMotion.js`, `hoverMotion.js` | Moving one icon as an effect says; which icons, while an app starts and under the pointer |
 | `previews.js`, `previewCard.js`, `zoom.js`, `separator.js` | Window previews and names, and one window's preview; icons growing; the dividers |
 | `hotkeys.js`, `dockKeys.js`, `startMenuKeys.js` | The hotkeys; numbers on the dock and what they do; the start menu by keyboard |
 | `launching.js`, `processes.js`, `confirm.js` | Opening an app with options, in a terminal or as administrator; ending its process; asking first |
@@ -56,6 +58,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `weather.js`, `weatherWidget.js`, `weatherPanel.js` | Keeping the forecast up to date (GWeather, and GeoClue for the location); the weather on the dock; what opens above it |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
+| `iconEffects.js`, `indicatorLooks.js` | How icons move, and how marks are drawn, on the dock and in the settings window |
 | `weather.js`, `weatherLooks.js`, `weatherSigns.js`, `cities.js` | A forecast as plain data; the ten looks; the suns and clouds in them; finding a city by its name |
 | `region.js` | Which country's dates and measures are this PC's own |
 | `modes.js` | A dock's own setup beside the taskbar's, and changing from one to the other |
@@ -70,6 +73,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js`, `aboutPage.js` | The seven pages |
 | `taskbar.js`, `popups.js`, `stacks.js`, `badges.js` | The sections for the taskbar, for where messages appear, for stacks of windows, and for badges, sound and media |
 | `solid.js`, `flyOut.js`, `windowGroups.js`, `blur.js` | The sections for the solid background, the widget fly-out and windows that belong together; what the switches for Blur my Shell say |
+| `motionPreview.js` | The moving pictures beside the settings for moving icons and marks |
 | `radial.js`, `pip.js`, `weather.js`, `hidden.js` | The sections for the radial dock, picture in picture and the weather; the lists of what is hidden, and where |
 | `rows.js`, `preview.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; a picture of a look beside its setting; colours and gradients; choosing an app; the names of all choices |
 | **`tools/`** | |
@@ -98,6 +102,9 @@ password is checked by GNOME's login service, as on the lock screen (`dock/syste
   PC's apps and without its files. The scene with tabs needs Firefox.
 
 ## Adding a minimise effect
+A new way for icons to move is an entry in `LAUNCH` or `HOVER` in `shared/iconEffects.js`, and a new mark one in
+`shared/indicatorLooks.js`; each also needs its choice in the schema, `prefs/choices.js` and the guide.
+
 An effect is a function in `dock/effects.js` or `dock/playfulEffects.js` from progress (0 to 1) to the pieces of the window to
 draw, and specks of colour such as sparks. Add it to `EFFECTS` or `PLAYFUL`,
 to the choices in the schema, to `MINIMIZE_EFFECTS` in `prefs/choices.js`, and to [the guide](guide.md#window-animations).

@@ -8,8 +8,9 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {launch} from './launching.js';
 
-export function openNewWindow(settings, app) {
-    launch(settings, app, {newWindow: true});
+export function openNewWindow(dock, app) {
+    launch(dock.settings, app, {newWindow: true});
+    dock.docks.launchMotion.begin(app);
     Main.overview.hide();
 }
 
@@ -28,6 +29,7 @@ export function activateApp(dock, app, windows = dock.windowsFor(app)) {
             launch(dock.settings, app, {newWindow: true});
         else if (app.state !== Shell.AppState.STARTING)
             launch(dock.settings, app);
+        dock.docks.launchMotion.begin(app);
         Main.overview.hide();
         return 'launch';
     }

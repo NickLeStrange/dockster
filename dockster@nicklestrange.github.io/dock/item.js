@@ -10,6 +10,7 @@ import St from 'gi://St';
 import {PRIMARY_AND_SECONDARY} from './buttons.js';
 import {GlassTile} from './glassTile.js';
 import {IconImage} from './iconImage.js';
+import {IconMotion} from './iconMotion.js';
 import {IconFrame} from './indicators.js';
 import {scrollVolume} from './scrollVolume.js';
 
@@ -36,7 +37,10 @@ class DockItem extends St.Button {
             dock.iconDrops.makeDraggable(this, () => this.menu?.close());
         this.connect('popup-menu', () => this.openMenu());
         this.connect('scroll-event', (_a, event) => scrollVolume(dock, this.apps ?? (this.app ? [this.app] : []), event));
-        this._hoverId = this.connect('notify::hover', () => dock.previews.hoverChanged(this));
+        this._hoverId = this.connect('notify::hover', () => {
+            dock.previews.hoverChanged(this);
+            dock.hoverMotion?.hoverChanged(this);
+        });
     }
 
     /** What the order on the dock and where it shows go by (shared/layout.js). */
@@ -99,13 +103,28 @@ class DockItem extends St.Button {
         return this._tile ?? null;
     }
 
+    /** What it does while its app starts, and under the pointer. */
+    get motion() {
+        this._motion ??= new IconMotion(this);
+        return this._motion;
+    }
+
+    /** Something drawn on all of the button, on its tile and under its picture; it goes by itself. */
+    setGround(ground) {
+        this._ground = ground;
+        ground.connect('destroy', () => {
+            if (this._ground === ground)
+                this._ground = null;
+        });
+        this.frame.insert_child_at_index(ground, this._tile ? 1 : 0);
+    }
+
     /** The tile is under all of the button, not only under what is in it. */
     vfunc_allocate(box) {
         super.vfunc_allocate(box);
-        if (!this._tile)
-            return;
         const {x1, y1} = this.frame.get_allocation_box();
-        this._tile.allocate(new Clutter.ActorBox({x1: -x1, y1: -y1, x2: box.get_width() - x1, y2: box.get_height() - y1}));
+        for (const under of [this._tile, this._ground])
+            under?.allocate(new Clutter.ActorBox({x1: -x1, y1: -y1, x2: box.get_width() - x1, y2: box.get_height() - y1}));
     }
 
     /** Its marks and progress. */
@@ -176,6 +195,7 @@ class DockItem extends St.Button {
     }
 
     destroy() {
+        this.dock.hoverMotion?.forget(this);
         this.disconnect(this._hoverId); // its menu closing can still move the hover
         this._menu?.destroy();
         this._menu = null;

@@ -10,7 +10,7 @@ The settings have seven pages: [Dock](#the-dock-page), [Look](#the-look-page), [
 high you can go.
 
 Dockster starts out as a taskbar. Turn it into a dock, and that has [a setup of its own](guide.md#a-taskbar-or-a-dock), which begins with no
-widgets, GNOME's top bar in view, *Auto-hide* on **Smart** and *Zoom icons* on.
+widgets, GNOME's top bar in view, *Auto-hide* on **Smart**, *Zoom icons* on, and icons that bounce while an app starts.
 
 ## The Dock page
 
@@ -239,12 +239,22 @@ Colours, corners, dividers, and icons that grow.
 | Separators | **On**, off | The dividers between your pinned apps, other open apps and folders |
 | Separator before other open apps | **On**, off | The divider between your pinned apps and the apps that are only there because they're open. Off: they stand next to each other |
 | Separator style | **Dots**, Thin line, Faded line, Double line, Short bar | What they look like |
-| Zoom icons | **Off**, on | Icons grow under the pointer and their neighbours make room |
-| Zoom size | **165%** (110–250%) | How big the icon right under the pointer gets |
 
 These appear when you choose a gradient:
 
 ![The settings for a gradient](images/settings-gradient-appearance.png)
+
+### Moving icons
+What an icon does while its app starts, and when you point at it. [What they all look like](guide.md#moving-icons)
+
+![The Moving icons section](images/settings-moving-icons.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| When an app starts | **Pulse**, None, Breathe, Ripple, Loading ring, Shimmer, Bounce, Hop, Swing, Flip, Spin, Rocket, Fill up, Assemble, Orbit, Spotlight, Jelly, Popcorn, Heartbeat, Dizzy, Confetti | What the icon does until the app's window is there |
+| When you point at an icon | **Sliding tile**, Plain highlight, Lift, Soft tile, Follow light, Border trace, Brighten, Small grow, Press in, Underline, Dim the others, Tilt, Glass shine, Aura, Reflection, Magnet, Wiggle, Jelly, Nod, Peek, Sparkles | What the icon does under the pointer. Not used while *Zoom icons* is on |
+| Zoom icons | **Off**, on | Icons grow under the pointer and their neighbours make room. It suits a dock better than a taskbar |
+| Zoom size | **165%** (110–250%) | How big the icon right under the pointer gets |
 
 ### Background near windows
 The background can turn solid when a window fills the screen or comes near the dock. [How it works](guide.md#a-background-that-turns-solid)
@@ -267,8 +277,8 @@ The [marks](guide.md#marks-under-the-icons) that show which apps are open.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Style | **Dots**, Squares, Diamonds, Rings, Dashes, Line, Segments, Outline, Highlight, Glow | What the marks look like |
-| Side of the icon | **Bottom**, Top, Left, Right | Where they are. Outline, Highlight and Glow go all the way round |
+| Style | **Pill**, Dots, Squares, Diamonds, Rings, Dashes, Line, Segments, Outline, Highlight, Glow, Light bar, Frosted tile, Corner dot, Fading line, Neon tube, Brackets, Underglow, Window count, Arc, Paw prints, Hearts, Stars, Little flames, Sprout, Equaliser, Sound wave, Hungry dots, Googly eyes, Caterpillar | What the marks look like. The moving picture beside it shows the one you've chosen |
+| Side of the icon | **Bottom**, Top, Left, Right | Where they are. Marks that go around the icon, or on it, don't use this |
 | Colour | **Icon's own**, Your colour, Your gradient, Off | Off: plain white, or dark grey on a light dock |
 | Your colour | **Blue**, any colour | Used when *Colour* is *Your colour* |
 | Marks' gradient | **Red to yellow**, two to six of your own | Used when *Colour* is *Your gradient*. The colours follow each other along the marks |

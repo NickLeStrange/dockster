@@ -16,7 +16,7 @@ function minimiseOrRestore(windows) {
 }
 
 const ACTIONS = {
-    'new-window': ({app, settings}) => openNewWindow(settings, app),
+    'new-window': ({app, dock}) => openNewWindow(dock, app),
     quit: ({app}) => app.request_quit(),
     kill: ({app}) => askToStop(app, KILL),
     minimize: ({windows}) => minimiseOrRestore(windows),

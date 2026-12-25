@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How a running app is marked on its icon, in the style, place and colour of the settings. Most styles put small marks
-// beside the icon, on any side of it, one per window (up to 4); the last three are drawn around it. The app in use has
-// longer and stronger marks. While an app is busy with a task (progress.js), a bar under the icon shows it, in place of
-// marks that are there. Over the icon are its badges (badges.js).
+// How a running app is marked on its icon, in the style, place and colour of the settings. Most styles put small marks beside
+// the icon, on any side of it, one per window (up to 4); some are drawn around it. The simple ones are here, the others in
+// shared/indicatorLooks.js. The app in use has longer and stronger marks. While an app is busy with a task (progress.js), a bar
+// under the icon shows it, in place of marks that are there. Over the icon are its badges (badges.js).
 
 import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
@@ -13,15 +13,19 @@ import St from 'gi://St';
 
 import {cssColour, cssFill} from '../shared/colours.js';
 import {average, colourAt, drawGradient} from '../shared/gradients.js';
+import {drawnLook} from '../shared/indicatorLooks.js';
 import {roundedBox} from '../shared/shapes.js';
 import {Badges} from './badges.js';
+import {DrawnMarks} from './drawnMarks.js';
 import {ProgressBar, THICKNESS} from './progressBar.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 
 const MAX_MARKS = 4;
 const UNFOCUSED_OPACITY = 170;
 const GAP = 3; // px between marks, as in the stylesheet
+const WHITE = [255, 255, 255];
 const OUTLINE = 2; // px
+const AROUND = 4; // px past the icon, for those that are drawn around it
 
 /** So long that all of them together are as long as the icon. */
 const share = (size, count) => (size - (count - 1) * GAP) / count;
@@ -31,7 +35,7 @@ const share = (size, count) => (size - (count - 1) * GAP) / count;
  * thick, and its look. `one`: a single mark however many windows. Around it: the look, and how far past the icon.
  * A look gets the colours along the mark, one or more, and which way they run.
  */
-export const STYLES = {
+const STYLES = {
     dots: {length: () => 5, focused: () => 12, thickness: 5, look: (c, way) => `${cssFill(c, 1, way)} border-radius: 3px;`},
     squares: {length: () => 5, focused: () => 12, thickness: 5, look: (c, way) => `${cssFill(c, 1, way)} border-radius: 1px;`},
     diamonds: {length: () => 4, focused: () => 5, thickness: 4, turned: true, look: (c, way) => cssFill(c, 1, way)},
@@ -46,6 +50,9 @@ export const STYLES = {
     glow: {around: 0, look: (c, focused) => `${cssFill(c, 0.35)} ` +
         `box-shadow: 0 0 ${focused ? 12 : 9}px ${focused ? 4 : 2}px ${cssColour(average(c), focused ? 0.95 : 0.75)};`},
 };
+
+/** Whether the marks of this style have no side. */
+export const isAround = style => 'around' in (STYLES[style] ?? drawnLook(style));
 
 /** An outline in several colours, which CSS has no border for. */
 const GradientOutline = GObject.registerClass(
@@ -85,8 +92,9 @@ class IconFrame extends St.BoxLayout {
             this._halo.add_constraint(constraint);
             return constraint;
         });
-        const middle = new St.Widget({layout_manager: new Clutter.BinLayout(),
+        const middle = this._middle = new St.Widget({layout_manager: new Clutter.BinLayout(),
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, y_expand: false});
+        this._picture = picture;
         middle.add_child(this._halo);
         middle.add_child(picture);
         this.progress = new ProgressBar();
@@ -101,6 +109,16 @@ class IconFrame extends St.BoxLayout {
         this.add_child(this.marks);
     }
 
+    /** Something as large as the picture, and `room` px more on each side, right over it or under it. */
+    addLayer(actor, {over, room = 0}) {
+        for (const [coordinate, offset] of [[Clutter.BindCoordinate.POSITION, -room], [Clutter.BindCoordinate.SIZE, 2 * room]])
+            actor.add_constraint(new Clutter.BindConstraint({source: this._picture, coordinate, offset}));
+        if (over)
+            this._middle.insert_child_above(actor, this._picture);
+        else
+            this._middle.insert_child_below(actor, this._picture);
+    }
+
     /** The key that uses it (dockKeys.js), or null; chosen: it is held down */
     showKey(key, chosen = false) {
         this._key.visible = key !== null;
@@ -112,15 +130,24 @@ class IconFrame extends St.BoxLayout {
     /** windows: [{app, window}], or none, for a folder: it has the same room for marks, so the icons line up. */
     show(windows) {
         const {settings} = this._dock;
-        const style = STYLES[settings.get_string('indicator-style')];
+        const name = settings.get_string('indicator-style'), style = STYLES[name] ?? drawnLook(name), isDrawn = !(name in STYLES);
         const side = this._side ?? settings.get_string('indicator-side');
         const upright = side === 'left' || side === 'right';
         this.orientation = upright ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL;
         this.marks.orientation = upright ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
-        this.set_child_at_index(this.marks, side === 'top' || side === 'left' ? 0 : 1);
+        if (side === 'top' || side === 'left')
+            this.set_child_below_sibling(this.marks, this._middle);
+        else
+            this.set_child_above_sibling(this.marks, this._middle);
+        this.marks.set_style(style.high ? `${upright ? 'width' : 'height'}: ${style.high}px;` : null); // (all have the same room)
         this.marks.visible = !('around' in style);
         this._under = side === 'bottom' && this.marks.visible;
-        this.marks.destroy_all_children();
+        if (this._drawn && !(isDrawn && this._drawn.look === style && this._drawnSide === side && windows.length)) {
+            this._drawn.destroy();
+            this._drawn = null;
+        }
+        if (!this._drawn)
+            this.marks.destroy_all_children();
         this._halo.hide();
 
         const focus = global.display.focus_window;
@@ -133,10 +160,34 @@ class IconFrame extends St.BoxLayout {
         }
         if (!windows.length)
             return;
-        if ('around' in style)
+        if (isDrawn)
+            this._showDrawn(style, side, windows, focused);
+        else if ('around' in style)
             this._showAround(style, focused ?? windows[0].app, Boolean(focused));
         else
             this._showBeside(style, windows, focused, upright);
+    }
+
+    _showDrawn(look, side, windows, focused) {
+        const {docks, ink} = this._dock, size = this._size();
+        if (!this._drawn) {
+            this._drawn = new DrawnMarks(look, docks.markClock, side);
+            this._drawnSide = side;
+            if (look.around)
+                this.addLayer(this._drawn, {over: look.over, room: AROUND * scaleFactor()});
+            else
+                this.marks.add_child(this._drawn);
+        }
+        if (!look.around)
+            this._drawn.setLength(size);
+        const onTile = this._inkOnTile(focused), colours = (onTile && look.glows ? [WHITE] : onTile) ?? this._dock.markColours(focused ?? windows[0].app);
+        this._drawn.setState({count: windows.length, on: windows.findIndex(({app}) => app === focused), colours, ink});
+    }
+
+    /** On its own glowing tile the icon's colour would be lost: what to use instead, or null. */
+    _inkOnTile(focused) {
+        const ink = focused && this._dock.settings.get_string('indicator-colour') === 'app' ? this.get_parent()?.tile?.ink : null;
+        return ink ? [ink] : null;
     }
 
     /** After show(). state: as in progress.js; colours: [r, g, b], several for a gradient */
@@ -167,11 +218,10 @@ class IconFrame extends St.BoxLayout {
         const fit = Math.min(1, (size - (marks.length - 1) * GAP) / lengths.reduce((a, b) => a + b));
         const long = marks.map((_mark, i) => Math.max(2, Math.round(lengths[i] * fit)));
         // A gradient runs along the icon: each mark has the part of it that it is on.
-        // On its own glowing tile the icon's colour would be lost.
-        const ink = this._dock.settings.get_string('indicator-colour') === 'app' ? this.get_parent()?.tile?.ink : null;
+        const onTile = this._inkOnTile(focused);
         let start = (size - long.reduce((a, b) => a + b) - (marks.length - 1) * GAP) / 2;
         marks.forEach(({app}, i) => {
-            const length = long[i], all = ink && app === focused ? [ink] : this._dock.markColours(app);
+            const length = long[i], all = app === focused && onTile || this._dock.markColours(app);
             const colours = all.length > 1 ? [start, start + length].map(at => colourAt(all, at / size)) : all;
             start += length + GAP;
             // (a border comes on top of the size in a style)

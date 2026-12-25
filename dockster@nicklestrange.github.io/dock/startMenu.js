@@ -371,7 +371,7 @@ class StartBubble extends DockBubble {
         this.close();
         this.newApps.opened(app.get_id());
         if (newWindow)
-            openNewWindow(this.dock.settings, app);
+            openNewWindow(this.dock, app);
         else if (this.dock.windowsFor(app).length)
             Main.activateWindow(this.dock.windowsFor(app)[0]);
         else

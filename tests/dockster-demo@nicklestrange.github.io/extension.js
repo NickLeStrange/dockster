@@ -593,6 +593,35 @@ export default class DocksterDemo extends Extension {
         }
     }
 
+    /** Icons that move while their app starts, and under the pointer. */
+    async _motions() {
+        await this._taskbarProps();
+        this.settings.set_int('icon-size', 72);
+        await sleep(1200);
+        this._start({width: 1280, height: 240});
+        this._captionY = 560;
+        const {launchMotion} = this.dock.docks, icon = this._icon(PIN.music);
+        await this._move([centre(icon)[0], 540], 300);
+        for (const [effect, name, ms] of [['pulse', 'Pulse', 1300], ['bounce', 'Bounce', 1500], ['ring', 'Loading ring', 1300], ['fill', 'Fill up', 1700],
+            ['rocket', 'Rocket', 2300], ['confetti', 'Confetti', 900]]) {
+            this.settings.set_string('launch-effect', effect);
+            this._caption([`While an app starts: ${name}`]);
+            launchMotion.begin(icon.app);
+            await sleep(ms);
+            launchMotion._end(icon.app, true);
+            await sleep(effect === 'confetti' ? 1300 : 300);
+        }
+        const between = [PIN.files, PIN.editor, PIN.calendar, PIN.music].map(id => this._icon(id));
+        for (const [effect, name] of [['slide', 'Sliding tile'], ['lift', 'Lift'], ['light', 'Follow light'], ['trace', 'Border trace'], ['sparkles', 'Sparkles']]) {
+            this.settings.set_string('hover-effect', effect);
+            this._caption([`Under the pointer: ${name}`]);
+            for (const one of between.reverse()) {
+                await this._move(centre(one), 200);
+                await sleep(330);
+            }
+        }
+    }
+
     /** Apps that run in the background; these are made up. */
     async _background() {
         const {App} = await import('file:///tmp/src/tests/dockster-test@nicklestrange.github.io/background.js');

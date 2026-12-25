@@ -17,7 +17,9 @@ import {chosenDisplays, displays} from './displays.js';
 import {Desktop} from './desktop.js';
 import {Dock} from './dock.js';
 import {DragOff} from './dragOff.js';
+import {MarkClock} from './drawnMarks.js';
 import {Hotkeys} from './hotkeys.js';
+import {LaunchMotion} from './launchMotion.js';
 import {MediaPlayers} from './mediaPlayers.js';
 import {MinimizeEffects} from './minimize.js';
 import {Notices} from './notices.js';
@@ -73,6 +75,8 @@ export class Docks {
         this.clearDesktop = new ClearDesktop();
         this.statusItems = new StatusItems();
         this.weather = new Weather(this.settings);
+        this.markClock = new MarkClock();
+        this.launchMotion = new LaunchMotion(this);
         this.dragOff = new DragOff(this);
         this.desktop = new Desktop(this);
         this.overviewDash = new OverviewDash(this);
@@ -306,6 +310,8 @@ export class Docks {
         this.browserTabs.stop();
         this.statusItems.stop();
         this.weather.stop();
+        this.markClock.stop();
+        this.launchMotion.stop();
         this.time.touched = null;
         this.notes.stop();
         this.passwords.stop();

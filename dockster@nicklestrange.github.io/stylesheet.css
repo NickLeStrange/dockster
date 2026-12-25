@@ -29,6 +29,8 @@
 .dockster-fly-out-item .dockster-stack-label { max-width: 140px; }
 /* With the icon zoom on, the size shows what the pointer is on; a highlight would grow out of the dock. */
 .dockster-zooms .dockster-item:hover, .dockster-zooms .dockster-item:active { background-color: transparent; }
+/* What the pointer is on is drawn (hoverMotion.js). */
+.dockster-own-hover .dockster-item:hover { background-color: transparent; }
 /* How thick it is depends on its style (separator.js). */
 .dockster-separator { margin: 6px 3px; }
 .dockster-vertical .dockster-separator { margin: 3px 6px; }

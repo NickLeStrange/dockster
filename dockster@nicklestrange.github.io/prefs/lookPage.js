@@ -6,14 +6,17 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
+import {drawnLook} from '../shared/indicatorLooks.js';
 import {badgesGroup, mediaGroup, soundGroup} from './badges.js';
 import {blurSubtitle} from './blur.js';
-import {FILLS, INDICATOR_COLOURS, INDICATORS, MINIMIZE_EFFECTS, SEPARATORS, SIDES} from './choices.js';
+import {FILLS, HOVER_EFFECTS, INDICATOR_COLOURS, INDICATORS, LAUNCH_EFFECTS, MINIMIZE_EFFECTS, SEPARATORS, SIDES} from './choices.js';
 import {colourRow, dockSample, gradientRow, presetsRow} from './colours.js';
+import {hoverPreview, indicatorPreview, launchPreview} from './motionPreview.js';
+import {withPreview} from './preview.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
 import {solidGroup} from './solid.js';
 
-const AROUND = ['outline', 'highlight', 'glow']; // these marks have no side
+const AROUND = ['outline', 'highlight', 'glow']; // these simple marks have no side
 const WITH_ANGLE = ['linear', 'reflected', 'sweep', 'bands'];
 const COLOUR_KEYS = ['dock-colour', 'dock-fill', 'gradient-colours', 'gradient-angle'];
 
@@ -64,10 +67,25 @@ function appearanceGroup(settings) {
         settings.bind('separators', row, 'sensitive', Gio.SettingsBindFlags.GET);
         group.add(row);
     }
-    group.add(switchRow(settings, 'icon-zoom', 'Zoom icons', 'Icons get bigger as you move the mouse pointer over them, like under a magnifying glass.'));
+    return group;
+}
+
+/** What icons do under the pointer, and while their app starts. */
+function movingGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Moving icons',
+        description: 'What an icon does when you point at it, and while its app is starting. ' +
+            'Icons stand still if animations are switched off in GNOME’s own settings.'});
+    group.add(withPreview(comboRow(settings, 'launch-effect', 'When an app starts',
+        'It goes on until the app’s window is there.', LAUNCH_EFFECTS), launchPreview(settings)));
+    const hover = withPreview(comboRow(settings, 'hover-effect', 'When you point at an icon',
+        'Not used while Zoom icons, below, is on.', HOVER_EFFECTS), hoverPreview(settings));
+    group.add(hover);
+    group.add(switchRow(settings, 'icon-zoom', 'Zoom icons',
+        'Icons get bigger as you move the mouse pointer over them, like under a magnifying glass. It suits a dock better than a taskbar.'));
     const zoom = sliderRow(settings, 'icon-zoom-size', 'Zoom size',
         'How big an icon gets when you point at it. 200% is twice its normal size.', {lower: 110, upper: 250, step: 10});
     settings.bind('icon-zoom', zoom, 'sensitive', Gio.SettingsBindFlags.GET);
+    settings.bind('icon-zoom', hover, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN);
     group.add(zoom);
     return group;
 }
@@ -89,9 +107,10 @@ function defaultColourRow(settings) {
 function indicatorGroup(settings) {
     const group = new Adw.PreferencesGroup({title: 'Running indicator',
         description: 'The marks on an icon that show the app is open, or busy with something.'});
-    group.add(comboRow(settings, 'indicator-style', 'Style', 'What the marks look like.', INDICATORS));
+    group.add(withPreview(comboRow(settings, 'indicator-style', 'Style',
+        'What the marks look like. The picture shows an app with two windows, in use and not in use.', INDICATORS), indicatorPreview(settings)));
     const side = comboRow(settings, 'indicator-side', 'Side of the icon',
-        'Where the marks go. Outline, Highlight and Glow go all the way round, so they don’t use this.', SIDES);
+        'Where the marks go. Those that go around the icon, or on it, don’t use this.', SIDES);
     group.add(side);
     group.add(comboRow(settings, 'indicator-colour', 'Colour', 'What colour the marks are.', INDICATOR_COLOURS));
     const own = colourRow(settings, 'indicator-custom-colour', 'Your colour',
@@ -106,7 +125,8 @@ function indicatorGroup(settings) {
         'A bar under the icon fills up while an app is copying, downloading and so on. If the app doesn’t say how far it is, ' +
         'a light glides back and forth. Not every app reports this. It uses the colour above.'));
     const sync = () => {
-        side.sensitive = !AROUND.includes(settings.get_string('indicator-style'));
+        const style = settings.get_string('indicator-style');
+        side.sensitive = !AROUND.includes(style) && !drawnLook(style)?.around;
         const colour = settings.get_string('indicator-colour');
         own.sensitive = colour === 'custom';
         gradient.forEach(row => (row.visible = colour === 'gradient'));
@@ -142,6 +162,7 @@ export function lookPage(settings) {
     const page = new Adw.PreferencesPage({title: 'Look', icon_name: 'applications-graphics-symbolic'});
     page.add(appearanceGroup(settings));
     page.add(solidGroup(settings));
+    page.add(movingGroup(settings));
     page.add(indicatorGroup(settings));
     page.add(badgesGroup(settings));
     page.add(soundGroup(settings));

@@ -33,7 +33,7 @@ export function launchProvider(ctx) {
     const {app} = ctx;
     const shown = new Set();
     if (app.can_open_new_window()) {
-        ctx.addAction('New Window', () => openNewWindow(ctx.dock.settings, app));
+        ctx.addAction('New Window', () => openNewWindow(ctx.dock, app));
         shown.add('new window');
     }
     const appInfo = app.get_app_info();

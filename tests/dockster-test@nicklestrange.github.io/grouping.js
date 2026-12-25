@@ -211,9 +211,30 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(500);
     await pick();
     await between();
+    // (slower than here, to see what is there meanwhile)
+    const {_appIsThere: appIsThere} = drops, there = [];
+    drops._appIsThere = async (...args) => {
+        await appIsThere.apply(drops, args);
+        await sleep(1500);
+    };
+    const order = () => dock.zoomItems.map(item => item.place ? 'pending' : item.placeKey).filter(Boolean);
+    const watchId = global.stage.connect('after-paint', () => there.push(order().slice(0, order().indexOf(OTHER) + 1).length));
     await mouse.button('RELEASED');
     const favourites = () => global.settings.get_strv('favorite-apps');
+    const pending = await waitFor(() => dock._pending[0], 1000);
+    await sleep(600);
+    await away();
+    await test._shot('grouping-appimage-pending');
+    const at = order();
+    check('until it is ready, something is in its place', pending?.labelText === 'Adding Some App…' && pending.mapped && at[at.indexOf('pending') + 1] === OTHER &&
+        at[at.indexOf('pending') - 1] === TEST && favourites().length === 2 && dock.busy, at);
+    await mouse.click(pending, Clutter.BUTTON_SECONDARY);
+    check('which does nothing when it is clicked', !dock.menuOpen && !pending.menu);
     await waitFor(() => favourites().length === 3, 12000);
+    await sleep(300);
+    global.stage.disconnect(watchId);
+    const from = there.findIndex(count => count > Math.min(...there));
+    check('then its icon comes at once, with no gap', !dock._pending.length && new Set(there.slice(from)).size === 1, there.slice(from).join(' '));
     await sleep(800);
     await away();
     const [, id] = favourites(), dropped = icon(id), info = dropped?.app.get_app_info();
@@ -224,6 +245,13 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     const path = `${GLib.get_home_dir()}/Some_App-1.0-x86_64.AppImage`;
     check('which can be started, and hasn’t been', info?.get_commandline() === `'${path}' '--its-own' %F` && GLib.file_test(path, GLib.FileTest.IS_EXECUTABLE) &&
         !GLib.file_test('/tmp/it-ran', GLib.FileTest.EXISTS), info?.get_commandline());
+    drops._appIsThere = () => Promise.reject(new Error('A made-up problem.'));
+    const failing = drops._pin([Gio.File.new_for_path(path)], {before: null, area: null});
+    const had = dock._pending.length;
+    await failing;
+    await sleep(300);
+    check('if it can’t be added, that goes away', had === 1 && !dock._pending.length && dock.icons.length === 3, `${had} ${dock._pending.length}`);
+    delete drops._appIsThere;
     await drops._pin(['Sly', 'broken-thing-2.1'].map(name => Gio.File.new_for_path(`${GLib.get_home_dir()}/${name}.AppImage`)), {before: null, area: null});
     await sleep(800);
     await test._shot('grouping-appimages');

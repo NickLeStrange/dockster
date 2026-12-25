@@ -390,6 +390,16 @@ See-through on your wallpaper, and solid as soon as a window comes near or fills
 
 ![A window coming near a see-through dock, which turns solid; then a maximised window, with the dock in another colour](docs/images/solid.gif)
 
+### Icons that come to life
+
+An icon can pulse, bounce, fill with colour or take off like a rocket while its app starts, and react when you point at it: twenty
+ways for each. Thirty kinds of marks show which apps are open, from a calm pill to googly eyes that follow your pointer.
+[More about it](docs/guide.md#moving-icons)
+
+![An icon that pulses, bounces, takes off like a rocket and bursts into confetti while its app starts; then icons that react to the pointer](docs/images/motions.gif)
+
+![Twenty of the marks, from a pill to a caterpillar](docs/images/dock-marks.png)
+
 ### Windows that leave in style
 
 When you put a window away, it goes into its icon on the dock. Choose from sixteen animations, from calm to wild: fire, water,

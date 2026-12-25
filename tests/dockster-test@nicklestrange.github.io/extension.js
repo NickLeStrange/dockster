@@ -24,6 +24,7 @@ import {desktopChecks} from './desktop.js';
 import {displayChecks} from './displays.js';
 import {hidingChecks} from './hiding.js';
 import {keyChecks} from './keys.js';
+import {markChecks, motionChecks} from './motion.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
@@ -1456,7 +1457,7 @@ export default class DocksterTest extends Extension {
         this._check('marks on any side of the icon, with the dock at the bottom and on a side', !sides.length, sides.join('; '));
         s.reset('position');
         s.reset('indicator-side');
-        s.reset('indicator-style');
+        s.set_string('indicator-style', 'dots');
         await sleep(400);
 
         const mark = () => {
@@ -1491,6 +1492,7 @@ export default class DocksterTest extends Extension {
             s.reset(key);
         await sleep(300);
         this._check('and back to the default', back().red === 30 && mark() === own, `${back().red}, ${mark()}`);
+        s.reset('indicator-style');
     }
 
     // Dragging with a real mouse: reordering, app folders, and what the dock shows meanwhile.
@@ -2363,6 +2365,10 @@ export default class DocksterTest extends Extension {
             await flyOutChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'trim') {
             await trimChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'marks') {
+            await markChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'motion') {
+            await motionChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'weather') {
             await weatherChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'background') {

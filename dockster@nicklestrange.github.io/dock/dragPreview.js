@@ -54,7 +54,8 @@ export function labelBeside(dock, text, middle) {
         left: [dock.x + dock.width + LABEL_GAP * 2, dock.y + middle - height / 2],
         right: [dock.x - width - LABEL_GAP * 2, dock.y + middle - height / 2],
     }[dock.position];
-    label.set_position(Math.round(Math.max(m.x, Math.min(x, m.x + m.width - width))), Math.round(y));
+    // Not its position: on GNOME 51 it would still be laid out if it goes before the next frame, as it does when the drag moves on.
+    label.set({translation_x: Math.round(Math.max(m.x, Math.min(x, m.x + m.width - width))), translation_y: Math.round(y)});
     return label;
 }
 

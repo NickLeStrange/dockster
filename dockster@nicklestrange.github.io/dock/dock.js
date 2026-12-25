@@ -31,9 +31,11 @@ import {FlyOut} from './flyOut.js';
 import {DockFolderIcon} from './folders.js';
 import {appColour, iconColour} from './iconColour.js';
 import {IconDrops} from './iconDrops.js';
-import {STYLES} from './indicators.js';
+import {HoverMotion} from './hoverMotion.js';
+import {isAround} from './indicators.js';
 import * as Pinned from './pinned.js';
 import {coloursOf, DockLook} from './look.js';
+import {PendingApp} from './pendingApp.js';
 import {Placement} from './placement.js';
 import {PreviewController} from './previews.js';
 import {DockSeparator} from './separator.js';
@@ -74,6 +76,7 @@ class Dockster extends St.BoxLayout {
         this._icons = new Map(); // app id -> DockAppIcon
         this._groupIcons = new Map(); // key (pinned.js) -> AppGroupIcon
         this._folderIcons = new Map(); // folder URI -> DockFolderIcon
+        this._pending = []; // PendingApps
         this._widgets = new Map(); // the setting that switches it on -> DockWidget
         this._running = []; // the icons of running apps that aren't pinned, in order
         this.arrangement = new Arrangement(this);
@@ -97,6 +100,7 @@ class Dockster extends St.BoxLayout {
         this.solid = new SolidBackground(this, () => this.look.sync());
         this.look.makeBackdrop();
         this.zoom = new IconZoom(this);
+        this.hoverMotion = new HoverMotion(this);
         this.fileDrops = new FileDrops(this);
         this.autohide = new AutoHide(this);
         this.dockMenu = new DockMenu(this);
@@ -393,6 +397,12 @@ class Dockster extends St.BoxLayout {
         }
     }
 
+    /** The main colour of an item's picture, for what is drawn around it. */
+    colourOf(item) {
+        const of = item.app ?? item.apps?.[0];
+        return of ? this._iconColour(of, this.isLight) : this.ink;
+    }
+
     _iconColour(of, light) {
         if (!(of instanceof Shell.App))
             return iconColour(of, light);
@@ -426,13 +436,14 @@ class Dockster extends St.BoxLayout {
 
     syncZoomSetting() {
         this.zoom.reset();
+        this.hoverMotion.sync();
         // The highlight behind the icon under the pointer would grow out of the dock with it; the zoom shows which it is.
         toggleStyleClass(this, 'dockster-zooms', this.settings.get_boolean('icon-zoom'));
     }
 
     /** What there always is a picture of, on the dock or not. */
     get _allItems() {
-        return [...this._markedIcons, ...this.widgets, this.showApps, this.flyOut, this.showDesktop];
+        return [...this._markedIcons, ...this._pending, ...this.widgets, this.showApps, this.flyOut, this.showDesktop];
     }
 
     _syncZoomPivots() {
@@ -480,7 +491,7 @@ class Dockster extends St.BoxLayout {
 
     syncMarks() {
         const style = this.settings.get_string('indicator-style');
-        const side = 'around' in STYLES[style] ? 'around' : this.settings.get_string('indicator-side');
+        const side = isAround(style) ? 'around' : this.settings.get_string('indicator-side');
         for (const other of MARK_SIDES)
             toggleStyleClass(this, `dockster-marks-${other}`, other === side);
         for (const icon of this._allItems)
@@ -532,9 +543,40 @@ class Dockster extends St.BoxLayout {
         this.widgetFor('show-tray')?.keepPlace();
     }
 
-    /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use. */
+    /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use, or an app is being added. */
     get busy() {
-        return this.menuOpen || this.previews.isOpen || this.dragging || this.keysShown;
+        return this.menuOpen || this.previews.isOpen || this.dragging || this.keysShown || this._pending.length > 0;
+    }
+
+    // ---- Apps that are being added ----
+
+    /** Something to see in an app's place until finishPending(). place: as in pendingApp.js */
+    addPending(name, place) {
+        const item = new PendingApp(this, name, place);
+        this._pending.push(item);
+        this.queueRedisplay();
+        return item;
+    }
+
+    /** The app's own icon is there from the next redisplay on, or it couldn't be added. */
+    finishPending(item) {
+        item.isDone = true;
+        this.queueRedisplay();
+    }
+
+    /** Puts them where arrangement.place() will put the apps. area: of the taskbar, or null */
+    _withPending(items, running, area) {
+        const result = [...items];
+        for (const item of this._pending.filter(({place}) => !area || place.area === area)) {
+            const before = result.find(other => other.placeKey && other.placeKey === item.place.before);
+            let at = before ? result.indexOf(before) : result.length;
+            if (before !== running[0] && running.includes(before)) // those stay together
+                at = result.findLastIndex(other => running.some(({app}) => app === other.app)) + 1;
+            else if (this._separators.includes(result[at - 1]))
+                at--;
+            result.splice(at, 0, item);
+        }
+        return result;
     }
 
     // ---- Putting the contents together ----
@@ -578,6 +620,8 @@ class Dockster extends St.BoxLayout {
     /** Makes the icons that are missing and removes those that have to go. Returns all that is on the dock, in order. */
     _syncContents() {
         const {pinned, running, beside} = this._syncPinnedAndRunning();
+        this._pending.filter(({isDone}) => isDone).forEach(item => this._remove(item));
+        this._pending = this._pending.filter(({isDone}) => !isDone);
         this.syncBadges(); // (their windows may be others now: windowGroups.js)
         const byKey = new Map([...pinned, ...this._syncFolders(), ...this._syncWidgets()].map(icon => [icon.placeKey, icon]));
         const replaced = this.settings.get_boolean('show-start-menu') && this.settings.get_boolean('start-menu-replaces');
@@ -590,14 +634,14 @@ class Dockster extends St.BoxLayout {
         if (inFlyOut.length)
             byKey.set(Layout.FLY_OUT, this.flyOut);
         byKey.set(Layout.SHOW_DESKTOP, this.showDesktop); // (in the order only on a taskbar)
-        const lay = keys => {
+        const lay = (keys, area = null) => {
             const items = keys.flatMap(key => key === Layout.RUNNING ? running : byKey.get(key) ?? []);
-            return this._withSeparators(items, running).flatMap(item => [item, ...beside.get(item.app) ?? []]);
+            return this._withPending(this._withSeparators(items, running).flatMap(item => [item, ...beside.get(item.app) ?? []]), running, area);
         };
         const [before, after] = this.placement.spacers;
         if (!this.isTaskbar)
             return [before, ...lay(this.arrangement.order), after];
-        const [left, centre, right] = Layout.AREAS.map(area => lay(this.arrangement.order.filter(key => this.arrangement.areaOf(key) === area)));
+        const [left, centre, right] = Layout.AREAS.map(area => lay(this.arrangement.order.filter(key => this.arrangement.areaOf(key) === area), area));
         const seen = new Set(); // a line can only be in one place
         const once = items => items.filter(item => !seen.has(item) && seen.add(item));
         return [...once(left), before, ...once(centre), after, ...once(right)];
@@ -692,6 +736,7 @@ class Dockster extends St.BoxLayout {
         this.windowIcons.stop();
         this.previews.destroy();
         this.zoom.destroy();
+        this.hoverMotion.destroy();
         this.iconDrops.stop();
         this.fileDrops.stop();
         this.placement.stop();

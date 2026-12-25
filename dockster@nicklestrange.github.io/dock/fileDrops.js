@@ -201,10 +201,14 @@ export class FileDrops {
         this._preview.motion(this._source, along);
     }
 
+    /** Reading a file takes a while: until then something else is in its place. */
     async _pin(files, {before, area}) {
         const cancellable = this._pinning ??= new Gio.Cancellable();
-        for (const file of files) {
+        const coming = files.map(file => {
             const name = nameFrom(file.get_basename());
+            return {file, name, pending: this._dock.addPending(name, {before, area})};
+        });
+        for (const {file, name, pending} of coming) {
             try {
                 const id = await addAppImage(file);
                 await this._appIsThere(id);
@@ -212,8 +216,11 @@ export class FileDrops {
                     return;
                 this._dock.arrangement.place(id, before, area);
             } catch (e) {
+                if (cancellable.is_cancelled())
+                    return;
                 Main.notifyError(`Couldn’t pin ${name}`, e.message);
             }
+            this._dock.finishPending(pending);
         }
     }
 

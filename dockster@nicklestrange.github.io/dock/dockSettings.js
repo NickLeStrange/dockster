@@ -27,6 +27,7 @@ const CHANGES = [
         dock.syncZoomSetting();
         dock.resizeIcons();
     }],
+    [['hover-effect'], dock => dock.hoverMotion.sync()],
     [['show-running', 'show-apps', 'show-apps-first', 'start-menu-replaces', 'isolate-displays', 'isolate-workspaces', 'item-places', 'hidden-icons',
         'dock-order', 'dock-fly-out', 'taskbar-order', 'taskbar-places', 'taskbar-apps', 'taskbar-start', 'taskbar-show-desktop', 'folders',
         'app-groups', 'separators', 'separator-running'], contents],
