@@ -507,14 +507,33 @@ everything, also of apps and games that fill the whole screen.
 1. Start playing the video, in your browser or a video app.
 2. Right-click that app on the dock and choose **Picture in Picture**. Or press **Shift + Super + P**.
 
-The picture opens just above the dock. At first you see the whole window. After a few seconds, Dockster has found where the video is, and
-shows only that.
+The picture opens just above the dock. **Move it** by dragging it anywhere. **Make it bigger or smaller** by dragging its edges or
+corners. It remembers both, and opens there next time.
 
-**Move it** by dragging it anywhere. **Make it bigger or smaller** by dragging its edges or corners. It remembers both, and opens
-there next time.
+To close it, right-click the app again and choose **Close Picture in Picture**, or press **Shift + Super + P** once more.
+
+### Videos in your browser
+Firefox, Chrome, Brave, Chromium and browsers like them can lift a video out of its page, into a small window of its own. Dockster
+asks your browser to do that. You see the real video, as sharp as it can be, and it plays on when you scroll the page, go to another
+tab or minimise the browser. The buttons on it are the browser's own.
+
+**It has to be turned on once:**
+1. Open Dockster's settings and go to the **Dock** page.
+2. Under **Picture in picture**, find *Let the dock open the browser's video window*, and click **Turn On**. Don't see it? Then it's on already.
+3. Close your browser and open it again.
+
+Did you open the small window with the browser's own button? Then Dockster looks after it just the same: it stays on top, on every
+workspace, and opens where you left it.
+
+Would you rather have Dockster's own picture, with the buttons below? Turn off *Use the browser's own video window*.
+
+### Videos in other apps
+Here Dockster shows a live picture of the app's window. At first you see all of it. After a few seconds, Dockster has found where the video
+is, and shows only that. It does the same for a web page whose video can't be lifted out; the browser then usually says where the video is, and
+the picture follows it as you scroll.
 
 ### The buttons
-Rest the pointer on the picture, and its buttons fade in. They fade out when the pointer leaves.
+These are on Dockster's own picture. Rest the pointer on it, and they fade in. They fade out when the pointer leaves.
 
 ![The picture with its buttons](images/dock-pip.png)
 
@@ -534,8 +553,9 @@ steps, and set *Skip back* and *Skip ahead*.
 ![The settings for picture in picture](images/settings-picture-in-picture.png)
 
 **Good to know**
-- The picture shows the video's own window, so keep that open. You can put other windows in front of it, or minimise it.
-- In a browser, the video has to be in the tab that's in front. If you go to another tab, you see that one instead.
+- Keep the app or the web page with the video open. You can put other windows in front of it, or minimise it.
+- To open a video from a browser, go to its tab first and start playing it.
+- With Dockster's own picture of a browser, stay in that tab. If you go to another tab, you see that one instead.
 - Some apps don't let others skip in their videos. The skip buttons are then greyed out.
 - Some games keep the pointer to themselves, so you can't point at the picture. **Shift + Super + P** still closes it.
 - Some browsers stop drawing a video when you minimise them. If the picture stands still, bring the window back and put
@@ -1540,6 +1560,9 @@ Is it only the colours? Use *Default colour* on the **Look** page instead.
 
 **The app's menu has no “Picture in Picture”.** It's there while the app plays a video or sound that your computer knows about, the same
 way it knows for its play and pause keys. Start the video first, then right-click again.
+
+**Picture in picture shows a piece of my browser, not the video itself.** Turn on what's under
+[Videos in your browser](#videos-in-your-browser), and open the browser again. A few websites don't allow their videos to be lifted out.
 
 **Picture in picture shows the wrong part.** Rest the pointer on it, click the dotted square, and drag a box round the video.
 

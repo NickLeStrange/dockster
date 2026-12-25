@@ -238,7 +238,7 @@
     </key>
     <key name="accessibility-was-off" type="b">
       <default>false</default>
-      <summary>toolkit-accessibility was switched on for browser-tabs, and goes off again with it</summary>
+      <summary>toolkit-accessibility was switched on for browser-tabs or pip-from-browser, and goes off again with them</summary>
     </key>
     <key name="show-progress" type="b">
       <default>true</default>
@@ -535,6 +535,11 @@
     <key name="pip-only-video" type="b">
       <default>true</default>
       <summary>Picture in picture shows only the part of the window that moves: the video</summary>
+    </key>
+    <key name="pip-from-browser" type="b">
+      <default>true</default>
+      <summary>Picture in picture of a browser is its own window with the video, kept on top</summary>
+      <description>Opening it from the dock needs GNOME's toolkit-accessibility (shared/accessibility.js).</description>
     </key>
     <key name="pip-skip-back" type="i">
       <range min="100" max="600000"/>

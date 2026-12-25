@@ -11,6 +11,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {flownOut, isStart, SHOW_APPS} from '../shared/layout.js';
 import {dataFile} from '../shared/storage.js';
 import {Backups} from './backups.js';
+import {Assistive} from './assistive.js';
 import {BrowserTabs} from './browserTabs.js';
 import {ClipboardHistory} from './clipboardHistory.js';
 import {chosenDisplays, displays} from './displays.js';
@@ -65,7 +66,8 @@ export class Docks {
             this.pip?.syncControls();
         });
         this.windowGroups = new WindowGroups(this.settings, () => this.all.forEach(dock => dock.queueRedisplay()));
-        this.browserTabs = new BrowserTabs();
+        this.assistive = new Assistive();
+        this.browserTabs = new BrowserTabs(this.assistive);
         this.backups = new Backups(this);
         this.time = extension.time; // it goes on without the docks
         this.time.touched = () => this.backups.changed();
@@ -311,7 +313,7 @@ export class Docks {
         this.players.stop();
         this.windowGroups.stop();
         this.progress.stop();
-        this.browserTabs.stop();
+        this.assistive.stop();
         this.statusItems.stop();
         this.weather.stop();
         this.markClock.stop();

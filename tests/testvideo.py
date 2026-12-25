@@ -58,6 +58,21 @@ def activate(_app):
         page.put(Gtk.Label(label=f"Some text beside it, line {i + 1}"), AT[0] + SIZE[0] + 20, AT[1] + i * 30)
     win.set_child(page)
 
+    def pop(*_args):  # as a browser takes its video out, and puts it back
+        if state.get("out"):
+            state.pop("out").destroy()
+            return
+        area = Gtk.DrawingArea()
+        area.set_draw_func(draw)
+        out = state["out"] = Gtk.Window(application=app, title="Picture-in-Picture", child=area, decorated=False,
+                                        default_width=SIZE[0], default_height=SIZE[1])
+        out.connect("close-request", lambda _window: bool(state.pop("out", None)) and False)
+        out.present()
+
+    action = Gio.SimpleAction(name="pop")
+    action.connect("activate", pop)
+    app.add_action(action)
+
     def tick(*_args):
         if state["playing"]:
             state["time"] += 1 / 30

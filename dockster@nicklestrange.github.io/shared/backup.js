@@ -10,7 +10,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {setBrowserTabs} from './accessibility.js';
+import {isBrowserAccess, restoreBrowserAccess} from './accessibility.js';
 import {decode, encode, join} from './openssl.js';
 import {dataFile, readFile, removeFile, writeFile} from './storage.js';
 import {Vault} from './vault.js';
@@ -154,15 +154,14 @@ export async function restore(settings, backup) {
             settings.set_string('backup-folder', folder.get_parent().get_uri());
     }
     settings.set_int('data-restored', settings.get_int('data-restored') % 1000000 + 1); // the dock reads them again
-    const {'browser-tabs': tabs, ...others} = backup.settings;
-    if (settings.get_boolean('browser-tabs') !== (tabs === 'true'))
-        setBrowserTabs(settings, tabs === 'true');
+    const kept = backup.settings;
+    restoreBrowserAccess(settings, kept);
     for (const key of settings.settings_schema.list_keys()) {
-        if (NOT_BACKED_UP.includes(key) || key === 'browser-tabs')
+        if (NOT_BACKED_UP.includes(key) || isBrowserAccess(key))
             continue;
         try {
-            if (key in others)
-                restoreSetting(settings, key, others[key]);
+            if (key in kept)
+                restoreSetting(settings, key, kept[key]);
             else
                 settings.reset(key);
         } catch (e) {

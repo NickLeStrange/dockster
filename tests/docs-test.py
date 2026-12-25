@@ -22,7 +22,7 @@ TITLES = {
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
     "show-labels": "Names on hover", "dock-colour": "Dock colour",
     "dock-fill": "Gradient", "gradient-colours": "Gradient colours", "gradient-angle": "Direction",
-    "indicator-gradient-colours": "Marks' gradient", "browser-tabs": "Browser tabs in the menu",
+    "indicator-gradient-colours": "Marks' gradient", "browser-tabs": "Browser tabs in the menu", "pip-from-browser": "Use the browser's own video window",
     "indicator-style": "Style",
     "indicator-side": "Side of the icon", "indicator-colour": "Colour", "indicator-custom-colour": "Your colour",
     "locked": "Lock the dock", "drag-off": "Dragging off the dock", "desktop-icon-size": "Size on the desktop",

@@ -8,7 +8,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {setBrowserTabs} from '../shared/accessibility.js';
+import {setBrowserAccess} from '../shared/accessibility.js';
 import {restoreDefaults} from '../shared/defaults.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
@@ -382,7 +382,7 @@ function tabsRow(settings) {
     settings.connect('changed::browser-tabs', sync);
     row.connect('notify::active', () => {
         if (row.active !== settings.get_boolean('browser-tabs'))
-            setBrowserTabs(settings, row.active);
+            setBrowserAccess(settings, 'browser-tabs', row.active);
     });
     return row;
 }

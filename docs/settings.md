@@ -95,6 +95,8 @@ A video in a small picture that stays on top of everything. [How to use it](guid
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Picture in picture | **Shift+Super+P**, any keys, none | The hotkey that opens it, and closes it again. It's on the Keys page too |
+| Use the browser's own video window | **On**, off | For videos in Firefox, Chrome, Brave and browsers like them. On: the browser lifts the video out of its page, and Dockster keeps that window on top. Off: Dockster shows its own picture. [More about it](guide.md#videos-in-your-browser) |
+| Let the dock open the browser's video window | **Turn On** | A button that's only there while it's needed. It turns on GNOME's accessibility support, which browsers need before they let Dockster ask them for the video. Open your browser again afterwards |
 | Show only the video | **On**, off | On: finds the video in the window and leaves out the rest. Off: you see the whole window |
 | Set skipping in | **Seconds**, Milliseconds | What the two times below are in. A thousand milliseconds are one second |
 | Skip back | **10** seconds (0.1–600) | How far the button on the left of play goes back |

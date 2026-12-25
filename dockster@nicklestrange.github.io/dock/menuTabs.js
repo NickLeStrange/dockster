@@ -7,7 +7,7 @@ import Pango from 'gi://Pango';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {setBrowserTabs} from '../shared/accessibility.js';
+import {setBrowserAccess} from '../shared/accessibility.js';
 import {isBrowser} from './browserTabs.js';
 import {confirm} from './confirm.js';
 
@@ -74,7 +74,7 @@ function offerTabs(app, settings) {
             `Close ${name} and open it again afterwards.`,
         label: 'Turn On',
         action: () => {
-            setBrowserTabs(settings, true);
+            setBrowserAccess(settings, 'browser-tabs', true);
             Main.notify('Open tabs are on', `Close ${name} and open it again to see its tabs in the dock’s menu.`);
         },
     });

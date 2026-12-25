@@ -80,7 +80,7 @@ case $DOCKSTER_TEST_PART in progress|motion|marks|sound|keys|apps|topbar|stacks|
 esac
 if [ "$DOCKSTER_TEST_PART" = pip ] || [ "$DOCKSTER_TEST_PART" = media ]; then
   mkdir -p ~/.local/share/applications
-  printf '[Desktop Entry]\nType=Application\nName=Test Video\nExec=true\nIcon=video-x-generic\n' > ~/.local/share/applications/io.github.dockster.Video.desktop
+  printf '[Desktop Entry]\nType=Application\nName=Test Video\nExec=true\nIcon=video-x-generic\n%s' "$([ "$DOCKSTER_TEST_PART" = pip ] && echo 'Categories=Network;WebBrowser;')" > ~/.local/share/applications/io.github.dockster.Video.desktop
   WAYLAND_DISPLAY=wayland-0 python3 /tmp/src/tests/testvideo.py sound > /tmp/out/video.log 2>&1 &
 fi
 WAYLAND_DISPLAY=wayland-0 python3 /tmp/src/tests/testapp.py io.github.dockster.Test "Dockster Test" > /dev/null 2>&1 &

@@ -3,6 +3,7 @@
 // The part "pip" (extension.js): picture in picture, of a test app with a video on a page (testvideo.py).
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -207,8 +208,86 @@ export async function pipChecks(test, dock, win, {sleep, waitFor}) {
     await mouse.click(controls === pip.actor.controls ? controls.play : pip.actor.controls.get_first_child().get_first_child());
     await sleep(700);
     check('its first button goes to the window, and it closes', !video.minimized && !pip.window && global.display.focus_window === video);
+    await browserChecks({check, test, dock, video, app, m, near, mouse}, {sleep, waitFor});
     pip.open(video);
     await sleep(200);
     video.delete(global.get_current_time());
     check('it goes with its window', await waitFor(() => !pip.window && app.get_windows().length === 0, 4000));
+}
+
+/** The test app as a browser: with a window of its own for its video, and telling where that is on its page. */
+async function browserChecks({check, test, dock, video, app, m, near, mouse}, {sleep, waitFor}) {
+    const s = dock.settings, {pip} = dock.docks, asks = pip._video, desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const {setBrowserAccess} = await import(`file://${GLib.get_user_data_dir()}/gnome-shell/extensions/dockster@nicklestrange.github.io/shared/accessibility.js`);
+    const actions = Gio.DBusActionGroup.get(Gio.DBus.session, app.get_id().replace('.desktop', ''), '/io/github/dockster/Video');
+    actions.list_actions();
+    const pop = () => actions.activate_action('pop', null), rect = () => {
+        const {x, y, width, height} = pip._own.window.get_frame_rect();
+        return [x, y, width, height];
+    };
+    const own = () => waitFor(() => pip._own?.window.is_above() && pip._own.window, 4000);
+    let asked = 0, could = true, scrolled = 0;
+    pip._video = {
+        toggle: () => {
+            asked++;
+            if (could)
+                pop();
+            return Promise.resolve(could);
+        },
+        find: () => Promise.resolve({place: () => Promise.resolve({x: 0.1, y: 0.2 - scrolled, width: 0.6, height: 0.5})}),
+    };
+    await sleep(500);
+    pip.open(video);
+    check('a browser isn’t asked while GNOME doesn’t let it answer', pip.actor && !asked);
+    pip.close();
+    s.reset('pip-place');
+    setBrowserAccess(s, 'pip-from-browser', true);
+    check('the settings turn that on', desktop.get_boolean('toolkit-accessibility') && s.get_boolean('accessibility-was-off'));
+
+    pip.toggle(video);
+    let window = await own();
+    await sleep(500);
+    await test._shot('pip-browser');
+    const shown = dock.placement.shownRect();
+    check('then the browser’s own window has the video, over others and on all workspaces', window && !pip.actor && window.on_all_workspaces && asked === 1);
+    check('and not among its windows on the dock', dock.windowsFor(app).length === 1 && pip.window === video, dock.windowsFor(app).length);
+    const [x, y, width, height] = rect();
+    check('it is where the picture would be', near(x + width / 2, m.x + m.width / 2, 3) && near(y + height, shown.y - 12, 3) && near(width, 440, 3), `${rect()} dock ${shown.y}`);
+    window.move_resize_frame(true, m.x + 90, m.y + 70, 600, 338);
+    await sleep(400);
+    global.display.emit('grab-op-end', window, 0);
+    pip.toggle(video);
+    check('closing it has the browser put the video back', await waitFor(() => !pip._own && app.get_windows().length === 1, 3000) && asked === 2);
+    pip.toggle(video);
+    window = await own();
+    await sleep(400);
+    check('it comes back where it was left, as large', near(rect()[0], m.x + 90, 3) && near(rect()[1], m.y + 70, 3) && near(rect()[2], 600, 3), rect());
+    window.delete(global.get_current_time());
+    check('closed by itself, it is gone here too', await waitFor(() => !pip._own && !pip.window, 3000));
+
+    could = false;
+    pip.toggle(video);
+    const crop = await waitFor(() => pip.actor?.picture.crop, 4000), box = crop && {...crop};
+    check('a browser that has no such window says where the video is', box && near(box.x, 0.1, 0.001) && near(box.height, 0.5, 0.001) && !pip._finder, JSON.stringify(box));
+    scrolled = 0.1;
+    check('also after the page is scrolled', await waitFor(() => near(pip.actor.picture.crop.y, 0.1, 0.001), 2000));
+    pop();
+    check('the user can take it out in the browser: then the picture makes room', await own() && !pip.actor && pip.window === video);
+    ({window} = pip._own);
+    s.set_boolean('pip-from-browser', false);
+    check('switched off, that is a window as any other', !pip._own && !window.is_above() && !window.on_all_workspaces && !window.skip_taskbar);
+    s.set_boolean('pip-from-browser', true);
+    check('and on again, it is looked after', await own() === window);
+    pip.stop();
+    check('it stays when Dockster goes', !window.is_above() && !window.skip_taskbar);
+    dock.docks.pip = new pip.constructor(dock.docks);
+    await mouse.move(m.x + 1500, m.y + 80);
+    check('and is known when it comes back', dock.docks.pip._own?.window === window);
+    pop();
+    await waitFor(() => app.get_windows().length === 1, 3000);
+    dock.docks.pip.stop();
+    dock.docks.pip = pip;
+    pip._video = asks;
+    setBrowserAccess(s, 'pip-from-browser', false);
+    check('GNOME’s setting goes off again with it', !desktop.get_boolean('toolkit-accessibility') && !s.get_boolean('accessibility-was-off'));
 }

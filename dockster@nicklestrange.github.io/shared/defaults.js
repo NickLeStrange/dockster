@@ -2,7 +2,7 @@
 //
 // Everything back to how the dock came.
 
-import {setBrowserTabs} from './accessibility.js';
+import {endBrowserAccess} from './accessibility.js';
 
 const KEPT = ['start-known-apps', 'backup-folder', 'backup-when', 'backup-offered', 'data-restored'];
 const FOLDER_KEYS = ['folders', 'app-groups', 'dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out', 'item-places', 'desktop-items',
@@ -10,8 +10,7 @@ const FOLDER_KEYS = ['folders', 'app-groups', 'dock-order', 'taskbar-order', 'ta
 
 /** Pinned apps are GNOME's own, so they stay. */
 export function restoreDefaults(settings, {keepFolders}) {
-    if (settings.get_boolean('browser-tabs'))
-        setBrowserTabs(settings, false);
+    endBrowserAccess(settings);
     for (const key of settings.settings_schema.list_keys()) {
         if (!KEPT.includes(key) && (!keepFolders || !FOLDER_KEYS.includes(key)))
             settings.reset(key);

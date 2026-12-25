@@ -20,6 +20,7 @@ lint:
     gjs -m tests/layout-test.js
     gjs -m tests/vault-test.js
     gjs -m tests/motion-test.js
+    gjs -m tests/browser-video-test.js
     tests/backup-test.sh
     gjs -m tests/widgets-test.js
     gjs -m tests/window-groups-test.js

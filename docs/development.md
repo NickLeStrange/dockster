@@ -26,6 +26,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `stack.js`, `flyOut.js` | What fans out above a folder of either kind; the arrow of a dock or taskbar and the widgets behind it |
 | `radialDock.js`, `radial.js`, `radialContents.js`, `radialHost.js` | The radial dock: when it comes; the circle and its pages; what is on it; what its icons take for their dock |
 | `pip.js`, `pipWindow.js`, `pipControls.js`, `pipPicture.js` | Picture in picture: when it opens and what it remembers; the picture; its buttons; its icon |
+| `browserVideo.js`, `videoWindow.js`, `videoFollower.js` | Having a browser take its video out into a window of its own; looking after that window; where the video is on its page |
+| `assistive.js` | What browsers tell assistive tools about their windows (AT-SPI), for tabs and videos |
 | `videoFinder.js`, `mediaPlayers.js` | Where the video is in a window; playing, pausing and skipping (MPRIS) |
 | `popupPlaces.js` | Where notifications, GNOME's volume bar and apps' own messages appear |
 | `iconDrops.js`, `dragPreview.js`, `pinned.js` | Dragging icons; showing where they will go; what is pinned, as lists |
@@ -69,7 +71,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `stackLooks.js`, `smallLooks.js`, `widgetNames.js` | The looks of a stack of windows; of the fly-out's arrow and the bell; what each widget is called |
 | `windowGroups.js`, `appImage.js` | Which windows go with which app; how an AppImage is made up |
 | `radial.js`, `motion.js` | Pages, places and animations of the radial dock; which part of a picture moves |
-| `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
+| `videoTitles.js` | What browsers call the window with a video, in their languages |
+| `accessibility.js`, `defaults.js`, `limits.js` | Switching on and off what browsers tell others; restoring the defaults; limits |
 | `layout.js`, `categories.js` | Order and places of what is on the dock; kinds of apps |
 | `noteColours.js`, `noteText.js` | Sticky notes: their colours; what is written in them, with its formatting |
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
