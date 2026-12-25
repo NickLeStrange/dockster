@@ -69,10 +69,10 @@ export async function alarmChecks(test, dock, _win, {sleep, waitFor}) {
     await mouse.click(chip(bubble.repeats, 'days'));
     await sleep(200);
     await mouse.click(chip(bubble.sound.chips, 'marimba'));
-    await mouse.click(bubble.sound.listenButton);
+    await mouse.click(bubble.sound._listen);
     const heard = await waitFor(() => streams() > 0, 6000);
     await test._shot('alarms-editor');
-    await mouse.click(bubble.sound.listenButton);
+    await mouse.click(bubble.sound._listen);
     check('a sound can be listened to first', heard && await waitFor(() => streams() === 0, 4000), `${heard}`);
     const editor = bubble.box, wide = editor.get_transformed_position()[0] + editor.get_transformed_size()[0];
     check('nothing sticks out of the editor', bubble.repeats.get_parent().get_children().every(c => !c.visible || c.get_transformed_position()[0] + c.get_transformed_size()[0] <= wide + 1) &&
@@ -177,7 +177,7 @@ export async function alarmChecks(test, dock, _win, {sleep, waitFor}) {
     await mouse.click(bubble.start);
     await sleep(1000);
     await test._shot('alarms-stopwatch');
-    const ran = stopwatch.elapsed, shown = bubble.elapsedText;
+    const ran = stopwatch.elapsed, shown = bubble._elapsed.text;
     await mouse.click(bubble.start);
     const paused = stopwatch.elapsed;
     await sleep(500);

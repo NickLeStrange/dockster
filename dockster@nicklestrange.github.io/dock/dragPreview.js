@@ -268,7 +268,7 @@ export class DragPreview {
         const along = dock.vertical ? 'translation_y' : 'translation_x';
         boxes.forEach(({item}, i) => item.ease({[along]: shifts[i], duration: MOVE_MS,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD}));
-        dock.setSpread(grown, grown);
+        dock.look.setSpread(grown, grown);
         this._shown = true;
 
         // The frame in the gap; not while it goes onto an icon.
@@ -282,7 +282,7 @@ export class DragPreview {
                 const picture = this._source.makePicture?.(dock.iconSize) ?? this._source.getDragActor();
                 picture.opacity = 110;
                 this._frame.set_child(picture);
-                dock.backdrop.boxActor.add_child(this._frame);
+                dock.look.backdrop.boxActor.add_child(this._frame);
                 this._frame.set_position(place.x, place.y);
             }
             this._frame.set_size(...dock.vertical ? [like.x2 - like.x1, step - spacing] : [step - spacing, like.y2 - like.y1]);
@@ -331,6 +331,6 @@ export class DragPreview {
         if (this._hidden && dock.contains(this._hidden))
             this._hidden.child.opacity = 255;
         this._hidden = null;
-        dock.setSpread(0, 0);
+        dock.look.setSpread(0, 0);
     }
 }

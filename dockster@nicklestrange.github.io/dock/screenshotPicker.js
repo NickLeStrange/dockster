@@ -27,10 +27,10 @@ export const ScreenshotPicker = GObject.registerClass(
 class ScreenshotPicker extends St.Widget {
     /** content: the picture of the whole stage; picked(what), as in screenshot.js; closed() */
     constructor(content, settings, {picked, closed}) {
-        super({reactive: true, can_focus: true, x: 0, y: 0, width: global.stage.width, height: global.stage.height,
-            accessible_name: 'Screenshot'});
+        const {width, height} = global.stage;
+        super({reactive: true, can_focus: true, x: 0, y: 0, width, height, accessible_name: 'Screenshot'});
         Object.assign(this, {_settings: settings, _picked: picked, _closed: closed});
-        this.add_child(new Clutter.Actor({content, width: this.width, height: this.height}));
+        this.add_child(new Clutter.Actor({content, width, height}));
         // Dark on the four sides of what is chosen
         this._shades = Array.from({length: 4}, () => new St.Widget({style: 'background-color: rgba(0, 0, 0, 0.45);'}));
         this._shades.forEach(shade => this.add_child(shade));
@@ -75,14 +75,15 @@ class ScreenshotPicker extends St.Widget {
             this._buttons.set(mode, add(icon, name, () => mode === 'screen' ? this._pick({rect: this._home}) : this._setMode(mode)));
         this._buttons.set('close', add('window-close', 'Close', () => this.close()));
         this._hint = new St.Label({style_class: 'dockster-label', x_align: Clutter.ActorAlign.CENTER});
-        this._top = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style: 'spacing: 8px;'});
+        this._top = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style: 'spacing: 8px;', x_expand: true, y_expand: true,
+            x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.START, margin_top: 24 * scaleFactor()});
         this._top.add_child(bar);
         this._top.add_child(this._hint);
-        this.add_child(this._top);
         this._home = this._monitor;
-        const {x, y, width} = this._home;
-        this._top.connect('notify::width', () => (this._top.x = Math.round(x + (width - this._top.width) / 2)));
-        this._top.y = y + 24 * scaleFactor();
+        const {x, y, width, height} = this._home;
+        const home = new Clutter.Actor({layout_manager: new Clutter.BinLayout(), x, y, width, height});
+        home.add_child(this._top);
+        this.add_child(home);
     }
 
     _setMode(mode) {

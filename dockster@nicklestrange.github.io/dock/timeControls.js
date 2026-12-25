@@ -83,6 +83,8 @@ class NumberBox extends St.BoxLayout {
 /** Buttons of which some are chosen. choices: [[value, name]]; isOn(value); clicked(value). They follow isOn() after a click. */
 export function chips(choices, isOn, clicked, styleClass = '') {
     const box = new St.BoxLayout({style: 'spacing: 6px;'});
+    let there = true; // a click may have made what they are in anew
+    box.connect('destroy', () => (there = false));
     box.sync = () => box.get_children().forEach(chip => {
         const on = isOn(chip.value);
         toggleStyleClass(chip, 'dockster-suggested', on);
@@ -93,7 +95,8 @@ export function chips(choices, isOn, clicked, styleClass = '') {
         chip.value = value;
         chip.connect('clicked', () => {
             clicked(value);
-            box.sync();
+            if (there)
+                box.sync();
         });
         box.add_child(chip);
     }
@@ -153,14 +156,6 @@ class SoundChoice extends St.BoxLayout {
         });
         this.add_child(this._file);
         this.connect('destroy', () => this._player.stop());
-    }
-
-    get fileButton() {
-        return this._file;
-    }
-
-    get listenButton() {
-        return this._listen;
     }
 
     get isPlaying() {

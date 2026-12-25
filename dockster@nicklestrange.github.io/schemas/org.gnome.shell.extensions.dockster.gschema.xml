@@ -110,6 +110,10 @@
       <default>true</default>
       <summary>Stretch the dock from edge to edge while a window is maximised</summary>
     </key>
+    <key name="other-mode" type="a{sv}">
+      <default>{}</default>
+      <summary>The setup of the mode that isn't in use, dock or taskbar (shared/modes.js)</summary>
+    </key>
     <key name="taskbar" type="b">
       <default>true</default>
       <summary>Have the dock from edge to edge, as a taskbar</summary>
@@ -557,7 +561,7 @@
       <summary>Have the Show Apps button on the dock</summary>
     </key>
     <key name="show-apps-first" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Show Apps at the start of the dock (left, or top on a side) instead of its end</summary>
     </key>
     <key name="show-apps-image" type="s">

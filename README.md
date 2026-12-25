@@ -264,8 +264,8 @@ beside the picture, and paste it wherever you like. [More about screenshots](doc
 
 ### A taskbar or a dock
 
-Have a bar along the whole edge, with the start menu in the corner and the clock at the other end, or a dock in the middle. One click
-turns one into the other. Put your apps on the left or in the middle, and everything else where you like it.
+Have a bar along the whole edge, with the start menu in the corner and the clock at the other end, or a plain dock in the middle with
+GNOME's own bar at the top. One click turns one into the other, and each keeps its own setup. Put your apps on the left or in the middle, and everything else where you like it.
 [More about the taskbar](docs/guide.md#a-taskbar-or-a-dock)
 
 ![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](docs/images/taskbar.gif)

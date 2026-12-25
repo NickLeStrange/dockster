@@ -14,6 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {button, column, paragraph, PasswordPane, scrolling, symbolic, tool} from './controls.js';
 import {makePassword} from './passwordStore.js';
+import {launcher} from './launcher.js';
 import {DockBubble} from './popup.js';
 import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
@@ -229,7 +230,7 @@ class PasswordsBubble extends DockBubble {
                 if (!text)
                     return;
                 this.close();
-                Gio.AppInfo.launch_default_for_uri(address(text), global.create_app_launch_context(0, -1));
+                launcher.open(Gio.File.new_for_uri(address(text)));
             }));
             this.status = paragraph('', {style_class: 'dockster-copy-note'});
             frame.add_child(this.status);

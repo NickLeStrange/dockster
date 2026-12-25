@@ -4,8 +4,8 @@
 // kinds of files, and nothing as long as a song. Run by dock/soundPlayer.js; it ends with the shell.
 //   gjs -m play.js URI [gradual]     gradual: from soft to full in a minute
 
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import GioUnix from 'gi://GioUnix?version=2.0';
 import Gst from 'gi://Gst?version=1.0';
 import System from 'system';
 
@@ -38,7 +38,7 @@ if (how === 'gradual') {
     });
 }
 // The other end of this closes when the shell stops, whatever the reason.
-new Gio.UnixInputStream({fd: 0}).read_bytes_async(1, GLib.PRIORITY_DEFAULT, null, () => loop.quit());
+new GioUnix.InputStream({fd: 0}).read_bytes_async(1, GLib.PRIORITY_DEFAULT, null, () => loop.quit());
 player.set_state(Gst.State.PLAYING);
 loop.run();
 player.set_state(Gst.State.NULL);

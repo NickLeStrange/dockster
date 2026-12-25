@@ -35,6 +35,7 @@ import {Store} from './store.js';
 import {TopBar} from './topBar.js';
 import {WindowGroups} from './windowGroups.js';
 
+const PREFS_CLASS = 'org.gnome.Shell.Extensions';
 const BADGE_SETTINGS = /^(show-)?(badges?|sound|media)\b/;
 
 export class Docks {
@@ -59,7 +60,7 @@ export class Docks {
             this.all.forEach(dock => dock.previews.syncMedia());
             this.pip?.syncControls();
         });
-        this.windowGroups = new WindowGroups(this.settings, () => this.all.forEach(dock => dock.redisplay()));
+        this.windowGroups = new WindowGroups(this.settings, () => this.all.forEach(dock => dock.queueRedisplay()));
         this.browserTabs = new BrowserTabs();
         this.backups = new Backups(this);
         this.time = extension.time; // it goes on without the docks
@@ -78,8 +79,8 @@ export class Docks {
         Main.layoutManager.connectObject('monitors-changed', () => this._sync(), this);
         this.settings.connectObject(
             'changed::data-restored', () => this._reload(),
-            'changed::displays', () => this._sync(),
-            'changed::chosen-displays', () => this._sync(),
+            'changed::displays', () => this._queueSync(),
+            'changed::chosen-displays', () => this._queueSync(),
             'changed::show-apps-first', () => this._forgetShowApps(),
             'changed::taskbar-start', () => this._forgetStart(), this);
         this.settings.connectObject('changed', (_settings, key) => {
@@ -136,13 +137,26 @@ export class Docks {
         return this._topBar;
     }
 
+    /** GNOME has room for one settings window at a time, and refuses another. */
     openSettings() {
-        Promise.resolve(this._extension.openPreferences()).catch(e =>
-            Main.notifyError('Couldn’t open the dock’s settings', e.message));
+        const open = global.display.list_all_windows().find(window => window.get_wm_class() === PREFS_CLASS && !window.get_transient_for());
+        if (open?.get_frame_rect().width)
+            Main.activateWindow(open);
+        else if (!open) // (without a size yet it is on its way, and comes to the front by itself)
+            this._extension.openPreferences();
     }
 
     menuProviders() {
         return this._extension.menuProviders();
+    }
+
+    /** Not at once: a dock may go with the menu item that was just clicked. */
+    _queueSync() {
+        this._syncId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._syncId = 0;
+            this._sync();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     /** A dock on each display there should be one on. */
@@ -203,7 +217,7 @@ export class Docks {
             this._flyOutId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { // (what changed it isn't done yet)
                 this._flyOutId = 0;
                 if (flownOut(settings, bar).length === 1 && settings.get_boolean('taskbar') === bar)
-                    this.main?.emptyFlyOut();
+                    this.main?.arrangement.emptyFlyOut();
                 return GLib.SOURCE_REMOVE;
             });
         }
@@ -238,8 +252,8 @@ export class Docks {
     }
 
     _queueBadges() {
-        this._badgesId ??= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-            this._badgesId = null;
+        this._badgesId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._badgesId = 0;
             this.all.forEach(dock => {
                 dock.syncBadges();
                 dock.previews.syncNotices();
@@ -276,18 +290,11 @@ export class Docks {
         for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager, ...this._windows])
             source.disconnectObject(this);
         this._windows.clear();
-        if (this._movedId) {
-            GLib.Source.remove(this._movedId);
-            this._movedId = 0;
+        for (const id of [this._syncId, this._movedId, this._flyOutId, this._badgesId]) {
+            if (id)
+                GLib.Source.remove(id);
         }
-        if (this._flyOutId) {
-            GLib.Source.remove(this._flyOutId);
-            this._flyOutId = 0;
-        }
-        if (this._badgesId) {
-            GLib.Source.remove(this._badgesId);
-            this._badgesId = null;
-        }
+        this._syncId = this._movedId = this._flyOutId = this._badgesId = 0;
         this.overviewDash.stop();
         this.notices.stop();
         this.sounds.stop();

@@ -8,6 +8,7 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {areaOf, AREAS, FLY_OUT, IN_FLY_OUT, setArea, SHOW_APPS, SHOW_DESKTOP, taskbarKeys, widgetKey} from '../shared/layout.js';
+import {setTaskbar} from '../shared/modes.js';
 import {roundedBox} from '../shared/shapes.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {TASKBAR_APPS, TASKBAR_START, TILE_LOOKS} from './choices.js';
@@ -105,12 +106,19 @@ function usualRow(settings) {
     return row;
 }
 
+function modeRow(settings) {
+    const row = new Adw.SwitchRow({title: 'Turn the dock into a taskbar',
+        subtitle: 'The dock and the taskbar each have their own widgets, look and top bar. Each comes back the way you left it.'});
+    settings.bind('taskbar', row, 'active', Gio.SettingsBindFlags.GET);
+    row.connect('notify::active', () => setTaskbar(settings, row.active));
+    return row;
+}
+
 export function taskbarGroup(settings) {
     const group = new Adw.PreferencesGroup({title: 'Taskbar',
         description: 'A bar along the whole edge of the screen, with your apps on the left and the clock on the right. ' +
             'Everything on it works just as it does on the dock.'});
-    group.add(unlessLocked(settings, switchRow(settings, 'taskbar', 'Turn the dock into a taskbar',
-        'To keep it in view all the time, set Auto-hide above to Never.')));
+    group.add(unlessLocked(settings, modeRow(settings)));
     const tiles = switchRow(settings, 'taskbar-tiles', 'Highlight open apps', 'Puts a tile behind the icon of each app that’s open. ' +
         'The one you’re using has the brightest. Off: no tiles, only the small marks.');
     const tileLook = comboRow(settings, 'taskbar-tile-look', 'Highlight look', 'What those tiles look like.', TILE_LOOKS);

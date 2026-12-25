@@ -198,13 +198,13 @@ export class ClipboardHistory {
         }
     }
 
-    /** On or off, secure or public. */
     /** From the dock to the desktop or back, it goes on as it was. */
     _syncUse() {
         if (widgetInUse(this._settings, 'show-clipboard') !== this._inUse)
             this._sync();
     }
 
+    /** On or off, secure or public. */
     _sync() {
         const on = this._inUse = widgetInUse(this._settings, 'show-clipboard');
         if (on && !this._watcher) {
@@ -320,6 +320,7 @@ export class ClipboardHistory {
     }
 
     async _keep(item) {
+        const folder = this._folder; // (the user may choose another meanwhile)
         if (this._store) {
             const same = this._insert(item);
             if (same)
@@ -329,8 +330,9 @@ export class ClipboardHistory {
             this._prune();
             this._store?.changed();
         } else if (this._vault) {
+            const vault = this._vault;
             await this._storeImage(item);
-            await writeFile(this._folder.resolve_relative_path(`new/${item.id}`), await this._vault.seal(encode(JSON.stringify(item))));
+            await writeFile(folder.resolve_relative_path(`new/${item.id}`), await vault.seal(encode(JSON.stringify(item))));
         } else if (this._state === 'new' && !this._waiting.some(({id}) => id === item.id)) {
             this._waiting.unshift(item); // until there is a password to protect it with
             this._waiting.splice(100);

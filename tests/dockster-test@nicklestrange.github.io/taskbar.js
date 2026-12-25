@@ -39,7 +39,7 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
     await away();
     await waitFor(() => dock.icons.length === 2 && dock.widgets.length === WIDGETS.length, 3000);
     await sleep(600);
-    const before = [dock.order.join(), dock.width];
+    const before = [dock.arrangement.order.join(), dock.width];
 
     // ---- What it is like ----
     await quietly(() => s.set_boolean('taskbar', true));
@@ -113,7 +113,7 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
     await test._shot('taskbar-rearranged');
     const own = JSON.stringify(areas());
     await quietly(() => s.set_boolean('taskbar', false));
-    check('as a dock again it has its own order and size', dock.order.join() === before[0] && Math.abs(dock.width - before[1]) <= 2 && !placement.isTaskbar, `${dock.order} ${dock.width} ${before}`);
+    check('as a dock again it has its own order and size', dock.arrangement.order.join() === before[0] && Math.abs(dock.width - before[1]) <= 2 && !placement.isTaskbar, `${dock.arrangement.order} ${dock.width} ${before}`);
     await quietly(() => s.set_boolean('taskbar', true));
     check('and the taskbar keeps its', JSON.stringify(areas()) === own, JSON.stringify(areas()));
     s.reset('taskbar-order');
@@ -148,8 +148,8 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
     }
     check('with others', flyOut.widgets.map(i => i.key).join() === 'show-cpu,show-notifications,show-digital-clock', flyOut.widgets.map(i => i.key));
     s.set_boolean('show-workspaces', true);
-    dock.setArea(w('workspaces'), 'fly-out');
-    dock.setArea(w('tray'), 'fly-out');
+    dock.arrangement.setArea(w('workspaces'), 'fly-out');
+    dock.arrangement.setArea(w('tray'), 'fly-out');
     await sleep(600);
     await mouse.click(flyOut);
     await sleep(500);
@@ -201,7 +201,7 @@ export async function taskbarChecks(test, dock, win, {sleep, waitFor}) {
     find(flyOut.menu, 'Put All Back on the Taskbar').activate(Clutter.get_current_event());
     await sleep(700);
     check('all can be put back at once', !dock.contains(flyOut) && !flyOut.widgets.length && dock.widgets.every(i => i.dock === dock));
-    dock.setArea(w('cpu'), 'fly-out');
+    dock.arrangement.setArea(w('cpu'), 'fly-out');
     await sleep(500);
     await quietly(() => s.set_boolean('taskbar', false));
     check('a dock has a fly-out of its own: they are on it', !dock.contains(flyOut) && dock.contains(dock.widgetFor('show-cpu')) && dock.widgetFor('show-cpu').dock === dock);

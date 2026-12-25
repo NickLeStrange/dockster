@@ -91,7 +91,7 @@ export async function flyOutChecks(test, dock, win, {sleep, waitFor}) {
 
         // By menu, and switched off.
         const put = async key => {
-            const menu = dock.widgetFor(key).openMenu();
+            const menu = (await waitFor(() => dock.widgetFor(key), 2000)).openMenu();
             await sleep(300);
             const list = bar ? find(menu, 'Place on the Taskbar').menu : menu;
             const item = find(list, bar ? 'In the Fly-Out' : 'Keep in the Fly-Out');

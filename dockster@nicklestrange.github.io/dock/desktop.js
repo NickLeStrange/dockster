@@ -396,8 +396,8 @@ export class Desktop {
     putBack(key) {
         const {main} = this.docks;
         putOn(this._settings, key, this.groupFor(key));
-        if (!main.pinned.some(entry => entry.key === key) && installed([key]).length)
-            main.pinned = [...main.pinned, {key, app: key}];
+        if (!main.arrangement.pinned.some(entry => entry.key === key) && installed([key]).length)
+            main.arrangement.pinned = [...main.arrangement.pinned, {key, app: key}];
         this.remove(key);
     }
 

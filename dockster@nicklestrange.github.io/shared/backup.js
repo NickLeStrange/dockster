@@ -140,10 +140,13 @@ function restoreSetting(settings, key, text) {
 
 /** Puts everything back as it was in it, in place of what there is. */
 export async function restore(settings, backup) {
-    for (const {file} of dataFiles())
-        await removeFile(file);
-    for (const {path, bytes} of backup.files.filter(f => isOurs(f.path)))
+    const files = backup.files.filter(({path}) => isOurs(path)), paths = new Set(files.map(({path}) => path));
+    for (const {path, bytes} of files)
         await writeFile(dataFile(...path.split('/')), bytes);
+    for (const {path, file} of dataFiles()) { // only now: nothing is lost if the disk is full
+        if (!paths.has(path))
+            await removeFile(file);
+    }
     if (!hasPassword()) { // a new PC: backups go on as before
         await writeFile(vaultFile(), encode(JSON.stringify(backup.vault)));
         const folder = backup.file.get_parent();

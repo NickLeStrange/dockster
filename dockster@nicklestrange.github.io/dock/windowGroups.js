@@ -19,8 +19,12 @@ import {launches} from './launching.js';
 const SETTLE_MS = 500; // a new window doesn't say at once which app it is of
 const STARTING_US = 15e6; // so long after the user started something, what appears may be that
 
-export function whoIsApp(app) {
-    return whoIs(app.get_id(), app.is_window_backed() ? app.get_windows()[0]?.get_wm_class() || app.get_name() : null);
+/** null: a window without an app that hasn't said yet what it is. GNOME calls all of those "Unknown". */
+export function whoIsApp(app, window = app.get_windows()[0]) {
+    if (!app.is_window_backed())
+        return whoIs(app.get_id());
+    const windowClass = window?.get_wm_class();
+    return windowClass ? whoIs(app.get_id(), windowClass) : null;
 }
 
 export class WindowGroups {
@@ -98,8 +102,9 @@ export class WindowGroups {
 
     _appeared(app, opener) {
         // (GNOME may have found out by now that it is another app after all, which then appears itself)
-        if (app.get_windows().length && !this._favourites.isFavorite(app.get_id()) && !this._rules[whoIsApp(app)])
-            group(this._settings, whoIsApp(app), opener);
+        const who = whoIsApp(app);
+        if (who && app.get_windows().length && !this._favourites.isFavorite(app.get_id()) && !this._rules[who])
+            group(this._settings, who, opener);
     }
 
     _startedByUser(app) {

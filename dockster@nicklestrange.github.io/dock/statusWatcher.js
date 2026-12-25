@@ -120,7 +120,7 @@ export class StatusWatcher {
 
     /** service: some give their name on the bus, others the path of their icon's object */
     RegisterStatusNotifierItemAsync([service], invocation) {
-        const isPath = service.startsWith('/');
+        const isPath = GLib.Variant.is_object_path(service);
         if (!isPath && !Gio.dbus_is_name(service)) {
             invocation.return_dbus_error('org.freedesktop.DBus.Error.InvalidArgs', 'Neither a name nor a path');
             return;

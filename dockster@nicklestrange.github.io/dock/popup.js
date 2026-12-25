@@ -172,6 +172,9 @@ export class DockBubble extends DockPopup {
         const focus = global.stage.key_focus;
         if (focus && this.box.contains(focus))
             this.actor.grab_key_focus();
+        // Out of sight first: with each that goes, GNOME looks what the pointer is on now, and may find one half gone.
+        this.box.hide();
         this.box.destroy_all_children();
+        this.box.show();
     }
 }

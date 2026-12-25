@@ -213,7 +213,7 @@ class FlyOut extends DockItem {
     makeMenu() {
         const {dock} = this, menu = new DockPopup(dock, this.menuSource);
         if (!dock.settings.get_boolean('locked'))
-            menu.addAction(dock.isTaskbar ? 'Put All Back on the Taskbar' : 'Put All Back on the Dock', () => dock.emptyFlyOut());
+            menu.addAction(dock.isTaskbar ? 'Put All Back on the Taskbar' : 'Put All Back on the Dock', () => dock.arrangement.emptyFlyOut());
         addPlaces(menu, dock, FLY_OUT);
         if (!menu.isEmpty())
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -228,7 +228,7 @@ class FlyOut extends DockItem {
     }
 
     takeDrop({key}) {
-        this.dock.setArea(key, IN_FLY_OUT);
+        this.dock.arrangement.setArea(key, IN_FLY_OUT);
     }
 
     destroy() {

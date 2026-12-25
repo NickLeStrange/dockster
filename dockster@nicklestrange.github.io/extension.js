@@ -23,7 +23,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Docks} from './dock/docks.js';
 import {stopChoosing} from './dock/chooseImage.js';
 import {clearColours} from './dock/iconColour.js';
-import {BUILTIN_PROVIDERS, cancelPending} from './dock/menu.js';
+import {BUILTIN_PROVIDERS} from './dock/menu.js';
+import {cancelPending} from './dock/menuProperties.js';
 import {Timekeeper} from './dock/timekeeper.js';
 import {stopSettling} from './dock/windows.js';
 

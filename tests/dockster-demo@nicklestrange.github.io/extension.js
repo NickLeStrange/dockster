@@ -209,7 +209,7 @@ export default class DocksterDemo extends Extension {
     async _pinFolder(name) {
         const uri = Gio.File.new_for_path(`${HOME}/${name}`).get_uri();
         this.dock.pinFolder(uri);
-        return waitFor(() => this.dock.folderIconFor(uri));
+        return waitFor(() => this.dock._folderIcons.get(uri));
     }
 
     _menuItem(menu, label) {
@@ -878,7 +878,7 @@ export default class DocksterDemo extends Extension {
         this.settings.set_boolean('show-start-menu', true);
         this.settings.set_int('icon-size', 64);
         global.settings.set_strv('favorite-apps', APPS.slice(0, 5));
-        this.dock.place('widget:show-start-menu', this.dock.placedItems[0].placeKey);
+        this.dock.arrangement.place('widget:show-start-menu', this.dock.placedItems[0].placeKey);
         await sleep(600);
         this._start({...VIEW, height: 150});
         await sleep(900);
@@ -1218,9 +1218,9 @@ export default class DocksterDemo extends Extension {
         await this._click(badge());
         await to(true);
         await sleep(500);
-        await waitFor(() => this.dock.previews._mediaButtons.length);
+        await waitFor(() => this.dock.previews._cards.size);
         await sleep(600);
-        const {button} = this.dock.previews._mediaButtons[0];
+        const [{mediaButton: button}] = this.dock.previews._cards.values();
         await this._click(button);
         await sleep(1100);
         await this._click(button);

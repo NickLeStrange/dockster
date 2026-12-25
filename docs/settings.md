@@ -9,6 +9,9 @@ The settings have seven pages: [Dock](#the-dock-page), [Look](#the-look-page), [
 [Keys](#the-keys-page), [Apps](#the-apps-page), [Backup](#the-backup-page) and [About](#the-about-page). In the lists below, the choice in **bold** is the one you start with. In brackets is how low and how
 high you can go.
 
+Dockster starts out as a taskbar. Turn it into a dock, and that has [a setup of its own](guide.md#a-taskbar-or-a-dock), which begins with no
+widgets, GNOME's top bar in view, *Auto-hide* on **Smart** and *Zoom icons* on.
+
 ## The Dock page
 
 ### Dock
@@ -54,7 +57,7 @@ A bar along the whole edge of the screen instead of a dock. [More about it](guid
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Turn the dock into a taskbar | **On**, off | On: the dock becomes a taskbar. The settings below appear once it is one |
+| Turn the dock into a taskbar | **On**, off | On: the dock becomes a taskbar. The settings below appear once it is one. The dock and the taskbar each keep [a setup of their own](guide.md#a-taskbar-or-a-dock) |
 | Apps on the taskbar | **On the left**, In the middle | Where your apps are |
 | Start menu on the taskbar | **At the far left**, In the middle | Where the start menu and Show Apps are |
 | Skinny taskbar | **Off**, on | On: the taskbar is as thin as it can be, hardly thicker than its icons |
@@ -175,7 +178,7 @@ The button that opens all your apps.
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the button | **On**, off | Off: the dock has no Show Apps button. The Super key still opens your apps |
-| On the left | **On**, off | On: Show Apps is the first thing on the dock instead of the last (at the top, if the dock is on a side of the screen). A [taskbar](#taskbar) has a setting of its own for this |
+| On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, if the dock is on a side of the screen). A [taskbar](#taskbar) has a setting of its own for this |
 | Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
 
 ### App folders

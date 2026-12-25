@@ -109,7 +109,7 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
     check('Escape first closes just the menu', radial.ring === ring && !ring.menuManager.activeMenu);
     s.set_boolean('show-notes', false);
     await sleep(500);
-    check('what is taken off the dock goes from the ring too', radial.ring === ring && !dock.order.includes('widget:show-notes'));
+    check('what is taken off the dock goes from the ring too', radial.ring === ring && !dock.arrangement.order.includes('widget:show-notes'));
     await press(K.KEY_Down);
     check('the keyboard goes round it', global.stage.key_focus === ring.items[0]);
     await press(K.KEY_Page_Down);
@@ -187,7 +187,7 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
     s.set_boolean('show-apps', false);
     ['radial-start-menu', 'radial-show-apps'].forEach(key => s.reset(key));
     await sleep(500);
-    check('or with them, even if they aren’t on the dock', ring.items.slice(0, 2).map(i => i.placeKey).join() === 'widget:show-start-menu,show-apps' && dock.order.join().includes('calendar') && !dock.contains(dock.showApps),
+    check('or with them, even if they aren’t on the dock', ring.items.slice(0, 2).map(i => i.placeKey).join() === 'widget:show-start-menu,show-apps' && dock.arrangement.order.join().includes('calendar') && !dock.contains(dock.showApps),
         ring.items.map(i => i.placeKey));
     await press(K.KEY_Escape);
     await gone();
@@ -221,7 +221,7 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
         s.reset('radial-blur');
         await Main.extensionManager.disableExtension(blur);
     }
-    check('its background goes with it', !Main.uiGroup.get_children().some(c => c.name === 'DhruvaContainer' && c !== dock.backdrop));
+    check('its background goes with it', !Main.uiGroup.get_children().some(c => c.name === 'DhruvaContainer' && c !== dock.look.backdrop));
 
     // ---- Held down ----
     s.set_boolean('radial-hold', true);

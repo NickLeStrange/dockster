@@ -58,7 +58,7 @@ gsettings set org.gnome.desktop.background color-shading-type solid
 gsettings set org.gnome.shell enabled-extensions "['dockster-test@nicklestrange.github.io']"
 /tmp/src/install.sh && /tmp/src/install.sh || exit 1  # twice: installing over itself is how it updates
 # All but "fresh" start from a plain dock.
-[ "$DOCKSTER_TEST_PART" = fresh ] || { cp /tmp/src/tests/plain.gschema.override "$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/schemas/" &&
+[ "$DOCKSTER_TEST_PART" = fresh ] || { gjs -m /tmp/src/tests/plain.js > "$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/schemas/plain.gschema.override" &&
   glib-compile-schemas --strict "$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/schemas"; } || exit 1
 echo "enabled: $(gsettings get org.gnome.shell enabled-extensions)"
 gnome-shell --version
@@ -68,7 +68,8 @@ if [ "$DOCKSTER_TEST_PART" = apps ]; then . /tmp/src/tests/stand-ins.sh; fi
 # Old apps' own pop-ups need X11, where it is there; all else does without.
 x11=(--no-x11); if [ "$DOCKSTER_TEST_PART" = popups ] && command -v Xwayland > /dev/null; then x11=(); export DOCKSTER_TEST_X11=1; fi
 if [ "$DOCKSTER_TEST_PART" = grouping ]; then python3 /tmp/src/tests/testappimage.py; export DOCKSTER_DRAG="$HOME/Some_App-1.0-x86_64.AppImage"; fi
-gnome-shell --headless --wayland "${x11[@]}" --virtual-monitor 1600x1000 "${second[@]}" > /tmp/out/shell.log 2>&1 & S=$!
+# (with where each warning comes from)
+SHELL_DEBUG=backtrace-warnings gnome-shell --headless --wayland "${x11[@]}" --virtual-monitor 1600x1000 "${second[@]}" > /tmp/out/shell.log 2>&1 & S=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.5; done
 dbus-update-activation-environment WAYLAND_DISPLAY=wayland-0  # for Files, started when it is asked to copy
 case $DOCKSTER_TEST_PART in progress|sound|keys|apps|topbar|stacks|taskbar|top|radial|solid|flyout|grouping|trim)  # with launchers, so that they can be pinned; and a second one

@@ -125,14 +125,16 @@ add("the installer turns the dock on, once, and keeps the other extensions",
     line("enabled:").count(uuid) == 1 and "dockster-test" in line("enabled:"), line("enabled:"))
 add("the installer removes it again, and only it",
     uuid not in line("after removing:") and line("after removing:").count("dockster-test") == 2, line("after removing:"))
-# Each error with its trace; not those Blur my Shell raises in its own code (the innermost frame).
+# Each error with its trace; not those Blur my Shell raises in its own code (the innermost frame), nor GNOME's: about the
+# sandbox, test windows made without a click, and any text entry that is first shown with something in it.
+GNOME = re.compile(r"colord|experimental feature|Tried to ping window|accountsservice|Set global engine|clutter_input_focus_set_\w+: assertion")
 lines, errors = log.splitlines(), []
 for i, s in enumerate(lines):
-    if re.search(r"JS ERROR|Gjs-CRITICAL|uncatchable|dockster.*[Ee]rror", s):
+    if not GNOME.search(s) and re.search(r"JS ERROR|-CRITICAL|(Clutter|St|Gjs|mutter|GLib(-GObject)?)-WARNING|uncatchable|Unhandled promise|not in the stage|dockster.*[Ee]rror", s):
         inner = next((t for t in lines[i + 1:i + 4] if t.startswith("#0") or "@file:" in t), "")
         if "blur-my-shell@aunetx" not in inner:
             errors.append(f"{s[:200]} {inner[-90:]}")
-add("no JavaScript errors", log and not errors, " | ".join(errors[:4]))
+add("no errors or warnings", log and not errors, " | ".join(errors[:4]))
 add("the test finished", data.get("done"))
 for c in checks:
     print("PASS" if c["ok"] else "FAIL", c["name"], "" if c["ok"] else f"-- {c.get('detail', '')}")

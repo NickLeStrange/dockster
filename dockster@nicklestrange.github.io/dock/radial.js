@@ -18,19 +18,12 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {RUNNING, SHOW_APPS, widgetKey} from '../shared/layout.js';
 import {angleOf, nearness, pagesOf, RADIAL_ANIMATIONS, ringRadius, towards} from '../shared/radial.js';
-import {AppGroupIcon} from './appGroups.js';
-import {DockAppIcon} from './appIcon.js';
-import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {Backdrop} from './backdrop.js';
-import {folderUri, widgetSetting} from './contents.js';
-import {DockFolderIcon} from './folders.js';
+import {RadialContents} from './radialContents.js';
 import {RadialHost} from './radialHost.js';
 import {notches} from './scrollVolume.js';
-import {ShowAppsButton} from './showApps.js';
 import {reducedMotion, scaleFactor, toggleStyleClass} from './util.js';
-import {WIDGETS} from './widgets.js';
 
 const PAGE_S = 0.26; // from one page to the next
 const PAGE_TURN = 0.8; // radians it turns meanwhile
@@ -40,7 +33,6 @@ const WHEEL_MS = 180; // apart, at least, for one more page
 const FAINTEST = 0.4; // its background, however clear the dock's is
 const MARGIN = 24; // px between the ring and the edge of the screen
 const ARROW = 44, ARROW_GAP = 14; // px
-const START = widgetKey('show-start-menu');
 const plain = text => text.toLocaleLowerCase();
 
 export const Radial = GObject.registerClass({
@@ -61,8 +53,8 @@ export const Radial = GObject.registerClass({
         this._middle = [m.width / 2, m.height / 2];
         this._items = []; // [{item, angle, zoom}]
         this._leaving = []; // those of the page before
-        this._sections = this._readSections();
-        this._pages = pagesOf(this._sections, this._settings.get_int('radial-items'));
+        this._contents = new RadialContents(dock);
+        this._pages = pagesOf(this._contents.sections, this._settings.get_int('radial-items'));
         this._page = 0;
         this._measure();
         this._host = new RadialHost(this, dock, this._iconSize, {
@@ -74,52 +66,6 @@ export const Radial = GObject.registerClass({
         this._timeline = new Clutter.Timeline({actor: this, duration: 1000, repeat_count: -1});
         this._timeline.connect('new-frame', () => this._frame());
         this.connect('destroy', () => this._stop());
-    }
-
-    // ---- What is on it ----
-
-    /** The dock's things in the dock's own order: pinned with folders, open apps, and what else there is. */
-    _readSections() {
-        const {_dock: dock, _settings: settings} = this, keys = dock.order.filter(key => key !== RUNNING && dock.showsHere(key));
-        // These two are there or not whatever the dock has.
-        const ways = [[START, 'radial-start-menu'], [SHOW_APPS, 'radial-show-apps']].filter(([, on]) => settings.get_boolean(on)).map(([key]) => key);
-        const pinned = new Set(dock.pinned.map(({key}) => key));
-        return [
-            {title: 'Pinned', keys: keys.filter(key => folderUri(key) || pinned.has(key) && this._appsOf(key).length)},
-            {title: 'Open', keys: dock.runningIcons.map(icon => icon.key)},
-            {title: 'Widgets', keys: [...ways, ...keys.filter(key => widgetSetting(key) && key !== START)]},
-        ];
-    }
-
-    /** An app's, or those of an app folder. */
-    _appsOf(key) {
-        const group = this._dock.pinned.find(entry => entry.key === key)?.group;
-        return (group?.apps ?? [key]).map(id => Shell.AppSystem.get_default().lookup_app(id)).filter(Boolean);
-    }
-
-    /** What it is called, there or on another page. */
-    _nameOf(key) {
-        if (key === SHOW_APPS)
-            return 'Show Apps';
-        if (folderUri(key))
-            return decodeURIComponent(folderUri(key).split('/').findLast(Boolean));
-        return WIDGET_NAMES[widgetSetting(key)] ?? this._dock.pinned.find(entry => entry.key === key)?.group?.name ??
-            this._appsOf(key)[0]?.get_name() ?? this._dock.runningIcons.find(icon => icon.key === key)?.app.get_name() ?? '';
-    }
-
-    _make(key) {
-        const {_host: host} = this;
-        if (key === SHOW_APPS)
-            return new ShowAppsButton(host);
-        if (folderUri(key))
-            return new DockFolderIcon(host, folderUri(key));
-        if (widgetSetting(key)) {
-            const Widget = WIDGETS.find(([name]) => name === widgetSetting(key))[1];
-            return new Widget(host, widgetSetting(key));
-        }
-        const entry = this._dock.pinned.find(({key: k}) => k === key), apps = this._appsOf(key);
-        return entry?.group ? new AppGroupIcon(host, entry, apps)
-            : new DockAppIcon(host, apps[0] ?? this._dock.runningIcons.find(icon => icon.key === key).app);
     }
 
     // ---- What it looks like ----
@@ -179,9 +125,9 @@ export const Radial = GObject.registerClass({
         this._syncDisc();
     }
 
-    /** As the dock's: blurred, only a colour the user has chosen goes over it (Dock.syncLook). */
+    /** As the dock's: blurred, only a colour the user has chosen goes over it (DockLook.sync). */
     _syncDisc() {
-        const {colour, gradient, opacity, chosen} = this._dock.background, {blurred} = this._disc;
+        const {colour, gradient, opacity, chosen} = this._dock.look.background, {blurred} = this._disc;
         this._disc.setLook({colour, gradient: blurred && !chosen ? null : gradient, opacity: blurred ? 0 : Math.max(FAINTEST, opacity),
             tint: blurred && chosen ? opacity : 0, radius: this._outer / scaleFactor(), edge: null});
     }
@@ -194,7 +140,7 @@ export const Radial = GObject.registerClass({
     _fill() {
         const page = this._pages[this._page], keys = page?.keys ?? [];
         this._items = keys.map((key, i) => {
-            const item = this._make(key);
+            const item = this._contents.make(key, this._host);
             this._ring.add_child(item);
             item.setIconSize(this._iconSize);
             item.setZoomPivot(0.5, 0.5);
@@ -386,8 +332,7 @@ export const Radial = GObject.registerClass({
     _refresh() {
         this._stale = false;
         const old = this._items;
-        this._sections = this._readSections();
-        this._pages = pagesOf(this._sections, this._settings.get_int('radial-items'));
+        this._pages = pagesOf(this._contents.sections, this._settings.get_int('radial-items'));
         this._page = Math.max(0, Math.min(this._page, this._pages.length - 1));
         this.arrows.forEach(arrow => (arrow.visible = this._pages.length > 1));
         this.grab_key_focus(); // before the item that has it goes
@@ -620,7 +565,7 @@ export const Radial = GObject.registerClass({
         const letter = plain(event.get_key_unicode() ?? '');
         if (!/[\p{L}\p{N}]/u.test(letter))
             return false;
-        const all = this._pages.flatMap(({keys}, page) => keys.map((key, n) => ({page, n, name: plain(this._nameOf(key))})));
+        const all = this._pages.flatMap(({keys}, page) => keys.map((key, n) => ({page, n, name: plain(this._contents.nameOf(key))})));
         const from = all.findIndex(({page, n}) => page === this._page && n === (this._at ?? 0)) + (this._at === null ? 0 : 1);
         const found = [...all.slice(from), ...all.slice(0, from)].find(({name}) => name.startsWith(letter));
         if (!found)

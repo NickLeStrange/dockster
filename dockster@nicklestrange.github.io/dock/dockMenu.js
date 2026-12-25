@@ -9,6 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {MAX_MENU_APPS} from '../shared/limits.js';
+import {setTaskbar} from '../shared/modes.js';
 import {commonFolders} from './folders.js';
 import {DockPopup} from './popup.js';
 
@@ -41,7 +42,7 @@ export class DockMenu extends DockPopup {
             this._addFolders();
         this.addAction(locked ? 'Unlock the Dock' : 'Lock the Dock', () => settings.set_boolean('locked', !locked));
         if (!locked)
-            this.addAction(this.dock.isTaskbar ? 'Turn into a Dock' : 'Turn into a Taskbar', () => settings.set_boolean('taskbar', !this.dock.isTaskbar));
+            this.addAction(this.dock.isTaskbar ? 'Turn into a Dock' : 'Turn into a Taskbar', () => setTaskbar(settings, !this.dock.isTaskbar));
         this.addAction('Show Apps', () => Main.overview.showApps());
         this.addAction('Dockster Settings…', () => this.dock.openSettings());
     }

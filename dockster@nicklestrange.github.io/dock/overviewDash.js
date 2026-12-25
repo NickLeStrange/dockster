@@ -45,9 +45,13 @@ export class OverviewDash {
             // Hidden, its icons are never drawn, and GNOME 50 throws measuring them: nothing to size until it's back.
             this._dash._adjustIconSize = () => {};
         } else {
-            delete this._dash._adjustIconSize;
             this._dash.set_height(-1);
             this._dash.show();
+            // What came while it was hidden has no picture yet, which GNOME needs for measuring: first all that is new, then those.
+            this._dash._redisplay();
+            for (const child of this._dash._box.get_children())
+                child.child?._delegate?.icon?.ensure_style();
+            delete this._dash._adjustIconSize;
             this._dash._queueRedisplay();
         }
     }

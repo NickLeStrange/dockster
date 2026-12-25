@@ -18,7 +18,7 @@ export async function topChecks(test, dock, win, {sleep, waitFor}) {
     const mouse = hand(sleep), bar = () => Main.layoutManager.panelBox.height;
     const boxOf = actor => [...actor.get_transformed_position(), ...actor.get_transformed_size()].map(Math.round);
     const away = () => mouse.move(m.x + 1400, m.y + 700);
-    const radii = () => [0, 1, 2, 3].map(c => dock.backdrop.bgActor.get_theme_node().get_border_radius(c));
+    const radii = () => [0, 1, 2, 3].map(c => dock.look.backdrop.bgActor.get_theme_node().get_border_radius(c));
     const workTop = () => Main.layoutManager.getWorkAreaForMonitor(dock.monitorIndex).y - m.y;
     new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
     St.Settings.get().uninhibit_animations();

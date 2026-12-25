@@ -4,12 +4,9 @@
 //
 // Names can be turned off (setting show-labels), and previews made larger or smaller (preview-size).
 //
-// Previews appear on hover (no click) when the app is running and not the focused app (setting
+// Previews (previewCard.js) appear on hover (no click) when the app is running and not the focused app (setting
 // preview-focused-app also shows them for the focused one). An app folder shows those of all its apps, each with its
-// app's icon. A bar on a preview shows what its app is busy with (progress.js). Each preview is a live clone of the window: click it to
-// switch to that window, middle-click or the × to close it. Music or a video in it has a button to pause it.
-// The popup stays while the pointer is on the icon or on
-// the popup, and goes away shortly after it leaves both.
+// app's icon. The popup stays while the pointer is on the icon or on the popup, and goes away shortly after it leaves both.
 //
 // A stack of windows (stackPicture.js) shows all of them, also for the app in use. When the pointer rests on it for some
 // time more (stack-spread-delay), it spreads out into an icon for each window (windowIcons.js), in the order of the
@@ -21,17 +18,12 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
-import Pango from 'gi://Pango';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {appPicture} from './appPictures.js';
-import {PRIMARY_AND_MIDDLE} from './buttons.js';
 import {NoticeList} from './noticeList.js';
-import {pipPicture} from './pipPicture.js';
-import {ProgressBar} from './progressBar.js';
+import {PreviewCard} from './previewCard.js';
 import {toggleStyleClass} from './util.js';
 import {VolumePanel} from './volumePanel.js';
 
@@ -40,7 +32,6 @@ const PREVIEW_H = 140;
 // What there is around a window's picture, px (stylesheet.css): its card's padding and the space to the next, then its title.
 const CARD = 20;
 const TITLE = 36;
-const APP_ICON = 16;
 const MAX_PREVIEWS = 24;
 const SMALLEST = 0.6; // of the size set: smaller than this in one row, they go in several
 const GAP = 8;
@@ -53,9 +44,7 @@ export class PreviewController {
         this._dock = dock;
         this._popup = null;
         this._icon = null;
-        this._bars = []; // [bar, app] of each preview shown
-        this._mediaButtons = []; // likewise, {button, app, window}
-        this._cards = new Map(); // window -> its preview
+        this._cards = new Map(); // window -> its PreviewCard
         this._label = null;
         this._volume = null; // the VolumePanel, if there is one
         this._notices = null; // the NoticeList, likewise
@@ -139,22 +128,12 @@ export class PreviewController {
 
     /** An app may have paused what it plays, or begun. */
     syncMedia() {
-        for (const {button, app, window} of this._mediaButtons) {
-            const player = this._dock.docks.players.inWindow(app, window);
-            button.visible = Boolean(player);
-            if (player) {
-                button.child.icon_name = `media-playback-${player.playing ? 'pause' : 'start'}-symbolic`;
-                button.accessible_name = player.playing ? 'Pause' : 'Play';
-            }
-        }
+        this._cards.forEach(card => card.syncMedia());
     }
 
     /** What an app is busy with may have changed. */
     syncProgress() {
-        for (const [bar, app, width] of this._bars) {
-            bar.setState(this._dock.progressOf(app), {width, colours: this._dock.markColours(app, false),
-                track: 'rgba(0, 0, 0, 0.6)'});
-        }
+        this._cards.forEach(card => card.syncProgress());
     }
 
     /** The label it has up may have changed. */
@@ -352,8 +331,6 @@ export class PreviewController {
         if (this._popup) {
             this._popup.destroy();
             this._popup = null;
-            this._bars = [];
-            this._mediaButtons = [];
             this._cards.clear();
             this._label = this._volume = this._notices = null;
         }
@@ -379,7 +356,16 @@ export class PreviewController {
         const rows = this._rowsFor(windows.length), across = Math.ceil(windows.length / rows);
         const size = this._previewSize(across, rows);
         const cards = windows.map(({app, window}) => {
-            const card = this._buildPreview(app, window, size, Boolean(icon.apps));
+            const card = new PreviewCard(this._dock, app, window, size, {
+                withIcon: Boolean(icon.apps),
+                pointedAt: over => this._mark(over ? window : null),
+                used: () => this.close(),
+                closed: () => {
+                    this._cards.delete(window);
+                    if (!this._cards.size)
+                        this.close();
+                },
+            });
             this._cards.set(window, card);
             return card;
         });
@@ -394,8 +380,6 @@ export class PreviewController {
                 box.add_child(row);
             }
         }
-        this.syncProgress();
-        this.syncMedia();
         return box;
     }
 
@@ -429,102 +413,6 @@ export class PreviewController {
     _previewSize(count, rows = 1) {
         const scale = this._previewScale(count, rows);
         return [PREVIEW_W, PREVIEW_H].map(v => Math.floor(v * scale));
-    }
-
-    /** withIcon: its app's, as there are other apps' too */
-    _buildPreview(app, window, [width, height], withIcon) {
-        const card = new St.Button({
-            style_class: 'dockster-preview',
-            reactive: true,
-            can_focus: true,
-            track_hover: true,
-            button_mask: PRIMARY_AND_MIDDLE,
-            accessible_name: window.get_title() ?? '',
-        });
-        const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style: 'spacing: 6px;'});
-
-        const header = new St.BoxLayout({style_class: 'dockster-preview-header', x_expand: true});
-        const title = new St.Label({
-            style_class: 'dockster-preview-title',
-            text: window.get_title() ?? '',
-            x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-        title.set_width(width - 30 - (withIcon ? APP_ICON + 6 : 0));
-        const closeButton = new St.Button({
-            style_class: 'dockster-preview-close',
-            child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}),
-            accessible_name: 'Close window',
-        });
-        closeButton.connect('clicked', () => {
-            window.delete(global.get_current_time());
-            this._bars = this._bars.filter(([b]) => b !== bar);
-            this._mediaButtons = this._mediaButtons.filter(({button}) => button !== mediaButton);
-            this._cards.delete(window);
-            card.destroy();
-            if (!this._cards.size)
-                this.close();
-        });
-        if (withIcon)
-            header.add_child(appPicture(this.settings, app, APP_ICON));
-        header.add_child(title);
-        if (this._dock.docks.pip.plays(app)) {
-            const pipButton = new St.Button({style_class: 'dockster-preview-close', child: pipPicture(14), accessible_name: 'Picture in picture'});
-            pipButton.connect('clicked', () => {
-                this.close();
-                this._dock.docks.pip.toggle(window);
-            });
-            title.width -= 24;
-            header.add_child(pipButton);
-        }
-        header.add_child(closeButton);
-
-        const frame = new St.Widget({
-            width,
-            height,
-            layout_manager: new Clutter.BinLayout(),
-            y_expand: false,
-        });
-        const actor = window.get_compositor_private();
-        if (actor) {
-            const [w, h] = [Math.max(actor.width, 1), Math.max(actor.height, 1)];
-            const scale = Math.min(width / w, height / h, 1);
-            const clone = new Clutter.Clone({
-                source: actor,
-                width: Math.round(w * scale),
-                height: Math.round(h * scale),
-                x_align: Clutter.ActorAlign.CENTER,
-                y_align: Clutter.ActorAlign.CENTER,
-            });
-            frame.add_child(clone);
-        }
-        const bar = new ProgressBar();
-        frame.add_child(bar);
-        this._bars.push([bar, app, width]);
-        const mediaButton = new St.Button({style_class: 'dockster-preview-media', child: new St.Icon({icon_size: 18}), can_focus: true,
-            x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END});
-        // (it may be another app's, with this one's windows: windowGroups.js)
-        const plays = Shell.WindowTracker.get_default().get_window_app(window) ?? app;
-        mediaButton.connect('clicked', () => this._dock.docks.players.inWindow(plays, window)?.playPause());
-        frame.add_child(mediaButton);
-        this._mediaButtons.push({button: mediaButton, app: plays, window});
-        if (window.minimized)
-            frame.add_style_class_name('dockster-preview-minimized');
-
-        column.add_child(header);
-        column.add_child(frame);
-        card.set_child(column);
-        card.connect('notify::hover', () => this._mark(card.hover ? window : null));
-        card.connect('clicked', (_b, button) => {
-            if (button === Clutter.BUTTON_MIDDLE) {
-                window.delete(global.get_current_time());
-                return;
-            }
-            Main.activateWindow(window);
-            this.close();
-        });
-        return card;
     }
 
     /** The icon moved (zoom.js): stay with it, unless the pointer has left the dock (perhaps for the preview). */

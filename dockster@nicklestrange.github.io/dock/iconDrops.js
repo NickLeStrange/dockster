@@ -104,7 +104,7 @@ export class IconDrops {
             this.dragging = true;
             this._dock.autohide.queueCheck();
         }
-        if (!this._dock.contains(targetActor) && !this._dock.backdrop.contains(targetActor))
+        if (!this._dock.contains(targetActor) && !this._dock.look.backdrop.contains(targetActor))
             this.preview.leave();
         return DND.DragMotionResult.CONTINUE;
     }
@@ -154,11 +154,11 @@ export class IconDrops {
     _put(key, app, {onto, before, area}) {
         const dock = this._dock;
         if (!onto) {
-            dock.place(key, before, area);
+            dock.arrangement.place(key, before, area);
             return null;
         }
         if (!app) {
-            dock.makeFlyOut(onto, key);
+            dock.arrangement.makeFlyOut(onto, key);
             return null;
         }
         const other = dock.icons.find(icon => icon.key === onto)?.app;
@@ -166,13 +166,13 @@ export class IconDrops {
             id: GLib.uuid_string_random(),
             name: Pinned.nameFor(...[app, other].map(a => a?.get_app_info()?.get_categories())),
         };
-        dock.pinned = Pinned.combine(dock.pinned, app.get_id(), onto, made);
+        dock.arrangement.pinned = Pinned.combine(dock.arrangement.pinned, app.get_id(), onto, made);
         if (!other)
             return null;
-        const folder = Pinned.groupKey(made.id), order = dock.settings.get_strv(dock.orderKey);
-        dock.settings.set_strv(dock.orderKey, order.map(k => k === onto ? folder : k)); // it is where that app was
+        const folder = Pinned.groupKey(made.id), order = dock.settings.get_strv(dock.arrangement.orderKey);
+        dock.settings.set_strv(dock.arrangement.orderKey, order.map(k => k === onto ? folder : k)); // it is where that app was
         if (dock.isTaskbar)
-            dock.setArea(folder, dock.areaOf(onto));
+            dock.arrangement.setArea(folder, dock.arrangement.areaOf(onto));
         return folder;
     }
 

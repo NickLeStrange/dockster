@@ -61,6 +61,12 @@ export const Backdrop = GObject.registerClass({
         return this.get_children().some(c => c !== this.bgActor && c !== this.boxActor);
     }
 
+    /** A blur goes first: cleaning up, Blur my Shell still wants the others. */
+    destroy() {
+        this.get_children().filter(child => child !== this.bgActor && child !== this.boxActor).forEach(blur => blur.destroy());
+        super.destroy();
+    }
+
     /** Its place and size. */
     setRect({x, y, width, height}) {
         this.set_position(x, y);

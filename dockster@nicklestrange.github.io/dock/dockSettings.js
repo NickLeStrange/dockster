@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// What a dock does when a setting changes. Several may change at once (restoring the defaults), so nothing here measures the
+// dock or remakes its icons there and then: that is queued, and done once.
+
+import {WIDGET_LOOKS, WIDGETS} from './widgets.js';
+
+const place = dock => dock.placement.queueUpdate();
+const contents = dock => dock.queueRedisplay();
+const check = dock => dock.autohide.queueCheck();
+const look = dock => dock.look.sync();
+const marks = dock => dock.syncMarks();
+const startMenu = dock => dock.widgetFor('show-start-menu')?.refresh();
+
+const spacing = dock => {
+    dock.syncSpacing();
+    place(dock);
+};
+
+/** Settings that ask for the same, and what that is. */
+const CHANGES = [
+    [['position'], dock => dock.applyPosition()],
+    [['hide-mode', 'dodge-distance', 'hide-animation', 'corner-roundness'], place],
+    [['radial-dock'], dock => dock.autohide.syncRadial()],
+    [['icon-size'], dock => dock.resizeIcons()],
+    [['icon-zoom', 'icon-zoom-size'], dock => {
+        dock.syncZoomSetting();
+        dock.resizeIcons();
+    }],
+    [['show-running', 'show-apps', 'show-apps-first', 'start-menu-replaces', 'isolate-displays', 'isolate-workspaces', 'item-places', 'hidden-icons',
+        'dock-order', 'dock-fly-out', 'taskbar-order', 'taskbar-places', 'taskbar-apps', 'taskbar-start', 'taskbar-show-desktop', 'folders',
+        'app-groups', 'separators', 'separator-running'], contents],
+    [['show-apps-image'], dock => {
+        dock.showApps.setIconSize(dock.iconSize);
+        startMenu(dock);
+    }],
+    [['start-menu-icon'], startMenu],
+    [['app-icons'], dock => {
+        dock.appIcons.forEach(icon => icon.setIconSize(dock.iconSize));
+        marks(dock); // their colours
+    }],
+    [['stack-windows'], dock => {
+        contents(dock);
+        marks(dock);
+    }],
+    [['stack-look'], marks],
+    [['separator-style'], dock => dock.syncSeparators()],
+    [['floating'], dock => {
+        look(dock);
+        place(dock);
+    }],
+    [['padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'item-spacing', 'skinny-dock', 'skinny-taskbar'], spacing],
+    [['fly-out-look'], dock => dock.flyOut.refresh()],
+    [['taskbar'], dock => {
+        dock.syncTiles();
+        dock.syncSpacing();
+        contents(dock);
+        check(dock);
+    }],
+    [['taskbar-tiles', 'taskbar-tile-look'], dock => {
+        dock.syncTiles();
+        marks(dock);
+    }],
+    [['stretch', 'solid-when', 'solid-distance'], check],
+    [['transparent', 'transparency', 'dock-colour', 'dock-fill', 'gradient-colours', 'gradient-angle', 'solid-fill', 'solid-colour', 'solid-opacity'], look],
+    [['show-progress'], dock => dock.syncProgress()],
+    [['blur-my-shell'], dock => {
+        dock.look.makeBackdrop();
+        place(dock);
+    }],
+    [WIDGETS.map(([key]) => key), contents],
+];
+const ON_CHANGE = new Map(CHANGES.flatMap(([keys, change]) => keys.map(key => [key, change])));
+
+export function settingChanged(dock, key) {
+    if (ON_CHANGE.has(key))
+        ON_CHANGE.get(key)(dock);
+    else if (WIDGET_LOOKS.test(key))
+        dock.refreshWidgets();
+    else if (key.startsWith('indicator-'))
+        marks(dock);
+}

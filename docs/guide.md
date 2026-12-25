@@ -548,19 +548,17 @@ little above the edge.
 ![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](images/taskbar.gif)
 
 **To have a dock:** right-click an empty part of the taskbar and choose **Turn into a Dock**. To go back, right-click an empty part of the
-dock and choose **Turn into a Taskbar**. Each comes back the way you left it.
+dock and choose **Turn into a Taskbar**.
+
+**Each has a setup of its own.** The first time, a dock is just a dock: your pinned apps, the apps you have open and **Show Apps**, with
+GNOME's own bar at the top where it always was. It makes room when a window needs it, and icons grow under the pointer. Add what you like
+from the settings' **Widgets** page. Your taskbar keeps its widgets, its look and its top bar, and is as you left it when you go back; so is
+your dock.
+
+**What they share:** your pinned apps, app folders, folders, icon size, colours and hotkeys, and what's in your notes, alarms and passwords.
 
 **Everything works as it did.** Left, middle and right clicks, the mouse wheel, hotkeys, app folders and dropping files are the same
 on both. Only the look and the places are different.
-
-### Making a dock feel like one
-These suit a dock better than a taskbar. They're all in the settings: right-click an empty part of the dock and choose **Dockster
-Settings…**
-
-1. On the **Dock** page, set *Auto-hide* to **Smart**, so that the dock makes room when a window needs it.
-2. On the **Look** page, turn on *Zoom icons*, and icons grow under the pointer.
-3. On the **Widgets** page, switch off what you don't need.
-4. If you'd like GNOME's own bar back, set *Show the top bar* to **Always shown**, on the **Dock** page.
 
 ![A taskbar with the start menu and apps on the left, and the widgets and clock on the right](images/dock-taskbar.png)
 
@@ -916,12 +914,13 @@ Under **More Ways to Open** you'll find these. Most people never need them, but 
 | Choose | What it does |
 |---|---|
 | **In a Terminal** | Opens the app from a window with text, where you can read what it says, such as why it won't start. The window stays open until you press Enter |
-| **In a Terminal, as Administrator (sudo)** | The same, with full rights. The terminal asks for your password, and shows nothing while you type it |
+| **In a Terminal, as Administrator…** | The same, with full rights. Your system asks for your password in its usual window |
 | **As Administrator…** | Opens the app with full rights. Your system asks for your password in its usual window |
 | **Start Options…** | Extra words the app is given each time you open it from the dock |
 
 **Be careful with full rights.** An app that runs as administrator can change or delete anything on your computer. Only do it if you
-know why you need to. Dockster never sees your password: your system or the terminal asks for it.
+know why you need to. Dockster never sees your password: your system asks for it. The two ways with full rights aren't offered for an app that other
+programs could have changed, such as one in your home folder, or one that runs in a sandbox (Flatpak and Snap).
 
 **Is one of them missing?** Flatpak and Snap apps can't be opened as administrator, and neither can apps kept in a place where other
 programs could have tampered with them. Many ordinary apps also refuse to start with full rights, or look different.
@@ -1444,7 +1443,7 @@ extension could be using them too. Choose different keys and try again.
 **The whole dock has disappeared.** Press **Super + B**. You may have put it away with that key.
 
 **Nothing happens when I open an app as administrator.** Many apps refuse to run that way. Open it with **In a Terminal, as
-Administrator (sudo)** to read why.
+Administrator…** to read why.
 
 **Something else?** [Tell us about it](https://github.com/NickLeStrange/dockster/issues), and say which version of GNOME you
 have.

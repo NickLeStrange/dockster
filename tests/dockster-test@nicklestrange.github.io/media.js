@@ -73,9 +73,9 @@ export async function mediaChecks(test, dock, win, {sleep, waitFor}) {
         used.activate(global.get_current_time());
         await sleep(500);
         await mouse.over(icon());
-        await waitFor(() => dock.previews._mediaButtons.length, 3000);
+        await waitFor(() => dock.previews._cards.size, 3000);
         await sleep(600);
-        const [{button: inside}] = dock.previews._mediaButtons, before = asked();
+        const [{mediaButton: inside}] = dock.previews._cards.values(), before = asked();
         await test._shot(`media-preview-${used === video}`);
         check(`its preview has one: ${used === video ? 'in use' : 'another app in use'}`, inside.visible && inside.accessible_name === 'Pause' && inside.child.icon_name.includes('pause'));
         await mouse.click(inside);
@@ -91,8 +91,8 @@ export async function mediaChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(400);
     await mouse.over(dock.icons.find(i => i.windows[0] === win));
     await sleep(700);
-    check('a window that plays nothing has none', dock.previews._mediaButtons.length === 1 && !dock.previews._mediaButtons[0].button.visible,
-        `${dock.icons.map(i => i.app.get_id())} ${dock.previews._mediaButtons.length}`);
+    check('a window that plays nothing has none', dock.previews._cards.size === 1 && ![...dock.previews._cards.values()][0].mediaButton.visible,
+        `${dock.icons.map(i => i.app.get_id())} ${dock.previews._cards.size}`);
     await away();
     video.delete(global.get_current_time());
     check('it goes with the app', await waitFor(() => !players.stateOf([app]), 6000));

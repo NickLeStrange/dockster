@@ -4,16 +4,14 @@
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {openNewWindow} from './apps.js';
+import {minimise, openNewWindow} from './apps.js';
 import {toggleHidden} from './hiddenIcons.js';
 import {openAsAdmin, openInTerminal} from './launching.js';
-import {askToStop} from './menu.js';
+import {askToStop} from './menuWindows.js';
 import {KILL} from './processes.js';
 
-function minimise(windows) {
-    if (windows.some(window => !window.minimized))
-        windows.forEach(window => window.minimize());
-    else if (windows.length)
+function minimiseOrRestore(windows) {
+    if (!minimise(windows) && windows.length)
         Main.activateWindow(windows[0]);
 }
 
@@ -21,7 +19,7 @@ const ACTIONS = {
     'new-window': ({app, settings}) => openNewWindow(settings, app),
     quit: ({app}) => app.request_quit(),
     kill: ({app}) => askToStop(app, KILL),
-    minimize: ({windows}) => minimise(windows),
+    minimize: ({windows}) => minimiseOrRestore(windows),
     mute: ({app, dock}) => dock.docks.sounds.toggle([app]),
     hide: ({app, settings, dock}) => !dock.isDesktop && toggleHidden(settings, app.get_id(), app.get_name()),
     terminal: ({app, settings}) => openInTerminal(settings, app),

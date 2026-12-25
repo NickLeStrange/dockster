@@ -17,7 +17,7 @@ const TEST = 'io.github.dockster.Test.desktop', OTHER = 'io.github.dockster.Othe
 
 export async function solidChecks(test, dock, win, {sleep, waitFor}) {
     const check = (...args) => test._check(...args), s = dock.settings, m = dock.monitor, mouse = hand(sleep);
-    const back = () => dock.backdrop.bgActor.get_theme_node().get_background_color();
+    const back = () => dock.look.backdrop.bgActor.get_theme_node().get_background_color();
     const looks = () => {
         const {red, green, blue, alpha} = back();
         return [red, green, blue, Math.round(alpha / 2.55)].join();
@@ -55,10 +55,10 @@ export async function solidChecks(test, dock, win, {sleep, waitFor}) {
     s.set_strv('gradient-colours', ['#ff5f6d', '#ffc371']);
     s.set_string('dock-fill', 'linear');
     await sleep(100);
-    check('also over a gradient', looks() === '26,95,180,80' && !dock.backdrop.bgActor.get_n_children(), looks());
+    check('also over a gradient', looks() === '26,95,180,80' && !dock.look.backdrop.bgActor.get_n_children(), looks());
     s.set_string('solid-fill', 'same');
     await sleep(100);
-    const {gradient, alpha} = dock.backdrop.bgActor.get_first_child()?._look ?? {};
+    const {gradient, alpha} = dock.look.backdrop.bgActor.get_first_child()?._look ?? {};
     check('or the gradient itself, less see-through', gradient?.colours[0].join() === '255,95,109' && alpha === 0.8, `${gradient?.colours[0]} ${alpha}`);
     await test._shot('solid-gradient');
     s.set_string('dock-fill', 'solid');
@@ -115,14 +115,14 @@ export async function solidChecks(test, dock, win, {sleep, waitFor}) {
     if (Main.extensionManager.lookup(BLUR)) {
         place(dock.y - 300);
         Main.extensionManager.enableExtension(BLUR);
-        await waitFor(() => dock.blurred, 8000);
+        await waitFor(() => dock.look.blurred, 8000);
         await turned(0);
-        const tint = () => dock.backdrop.boxActor.get_children().find(a => a.name === 'docksterTint')?.get_theme_node().get_background_color().alpha ?? 0;
+        const tint = () => dock.look.backdrop.boxActor.get_children().find(a => a.name === 'docksterTint')?.get_theme_node().get_background_color().alpha ?? 0;
         const before = tint();
         place(dock.y - 10);
         await turned(1);
         await test._shot('solid-blurred');
-        check('over a blur too', dock.blurred && before === 0 && tint() === 255, `${dock.blurred} ${before} ${tint()}`);
+        check('over a blur too', dock.look.blurred && before === 0 && tint() === 255, `${dock.look.blurred} ${before} ${tint()}`);
         place(dock.y - 300);
         check('which is all there is again after', await turned(0) && tint() === 0, tint());
         Main.extensionManager.disableExtension(BLUR);

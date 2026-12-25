@@ -210,7 +210,7 @@ export class FileDrops {
                 await this._appIsThere(id);
                 if (cancellable.is_cancelled())
                     return;
-                this._dock.place(id, before, area);
+                this._dock.arrangement.place(id, before, area);
             } catch (e) {
                 Main.notifyError(`Couldn’t pin ${name}`, e.message);
             }

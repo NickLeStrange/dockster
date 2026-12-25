@@ -169,7 +169,7 @@ export class IconZoom {
             });
         });
         const length = vertical ? dock.height : dock.width;
-        dock.setSpread(-magnify(-this._pointer, amount, reach).shift,
+        dock.look.setSpread(-magnify(-this._pointer, amount, reach).shift,
             magnify(length - this._pointer, amount, reach).shift);
         dock.previews.follow();
     }
@@ -182,7 +182,7 @@ export class IconZoom {
             item.set({translation_x: 0, translation_y: 0});
             item.setZoom?.(1);
         }
-        this._dock.setSpread(0, 0);
+        this._dock.look.setSpread(0, 0);
     }
 
     destroy() {

@@ -51,7 +51,7 @@ export function takeOff(settings, key) {
         settings.set_boolean(switchFor(key), false);
 }
 
-/** group: for an app folder, what is in it. An app is pinned by giving it a place (Dock.place). */
+/** group: for an app folder, what is in it. An app is pinned by giving it a place (Arrangement.place). */
 export function putOn(settings, key, group = null) {
     const folders = settings.get_strv('folders');
     if (group)

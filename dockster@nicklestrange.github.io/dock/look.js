@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// How a dock's background looks, from the settings, the windows near it (solid.js) and Blur my Shell; backdrop.js draws it.
+
+import {isLight, parseColour} from '../shared/colours.js';
+import {average} from '../shared/gradients.js';
+import {DockBackdrop} from './backdrop.js';
+
+/** A setting's list of colours: at least two, whatever it says. */
+export function coloursOf(settings, key) {
+    const colours = settings.get_strv(key).map(parseColour).filter(Boolean);
+    return colours.length > 1 ? colours : settings.get_default_value(key).deepUnpack().map(parseColour);
+}
+
+export class DockLook {
+    /** lightChanged(): the background has turned light or dark, and what is on it has to show on it */
+    constructor(dock, lightChanged) {
+        this._dock = dock;
+        this._settings = dock.settings;
+        this._lightChanged = lightChanged;
+        this.isLight = false;
+    }
+
+    /** The background's gradient, as gradients.js has them, or null: it is one colour. */
+    get _gradient() {
+        const style = this._settings.get_string('dock-fill');
+        if (style === 'solid')
+            return null;
+        return {style, angle: this._settings.get_int('gradient-angle'), colours: coloursOf(this._settings, 'gradient-colours')};
+    }
+
+    /** The background's opacity, 0..1, as set. */
+    get _opacity() {
+        return this._settings.get_boolean('transparent') ? 1 - this._settings.get_int('transparency') / 100 : 1;
+    }
+
+    /** How it looks as set, away from windows (solid.js); the radial dock looks like it too. chosen: the user picked that */
+    get background() {
+        const colour = parseColour(this._settings.get_string('dock-colour')) ?? parseColour(this._settings.get_default_value('dock-colour').unpack());
+        const gradient = this._gradient, chosen = Boolean(gradient) || this._settings.get_user_value('dock-colour') !== null;
+        return {colour, gradient, opacity: this._opacity, chosen};
+    }
+
+    makeBackdrop() {
+        this.backdrop?.destroy();
+        this.backdrop = new DockBackdrop(this._dock, {blurrable: this._settings.get_boolean('blur-my-shell')});
+        this.backdrop.connectObject('blurred-changed', () => this.sync(), this);
+        this.sync();
+    }
+
+    /** Blur my Shell is blurring behind the dock. */
+    get blurred() {
+        return this.backdrop.blurred;
+    }
+
+    sync() {
+        // Nothing of ours over a blur that is the background itself, unless the user has chosen it.
+        const {blurred, _dock: {placement, solid: {progress}}} = this, {colour, gradient, opacity, chosen} = this._dock.solid.blend(this.background);
+        this.backdrop.setLook({
+            colour,
+            gradient: blurred && !chosen && !progress ? null : gradient,
+            opacity: blurred ? 0 : opacity,
+            // (without a colour of its own, only as far as it turns solid)
+            tint: !blurred ? 0 : chosen ? opacity : this._settings.get_int('solid-opacity') / 100 * progress,
+            radius: placement.cornerRadius,
+            edge: placement.stuckEdge,
+        });
+        const light = isLight(gradient ? average(gradient.colours) : colour) && (chosen || !blurred || progress > 0.5);
+        if (light === this.isLight)
+            return;
+        this.isLight = light;
+        this._lightChanged();
+    }
+
+    /** How far the background reaches past the dock at its start and end, px. */
+    setSpread(start, end) {
+        // Edge to edge as a taskbar: nowhere to go.
+        const room = 1 - this._dock.placement.taskbarProgress;
+        this.backdrop.setSpread(Math.max(0, start) * room, Math.max(0, end) * room);
+    }
+
+    destroy() {
+        this.backdrop.disconnectObject(this);
+        this.backdrop.destroy();
+    }
+}

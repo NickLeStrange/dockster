@@ -13,6 +13,7 @@ import {ITEM_PATH, StatusWatcher, WATCHER, WATCHER_PATH} from './statusWatcher.j
 const ITEM = 'org.kde.StatusNotifierItem';
 const PROPERTIES = 'org.freedesktop.DBus.Properties';
 const SETTLE_MS = 60; // an app often says several things are new
+const MOST_PX = 512; // of a picture's side: a larger one would hold up the desktop
 const FALLBACK = 'application-x-executable-symbolic';
 
 /** Asks an app something: resolves to what it says, unpacked one level, or rejects. */
@@ -40,17 +41,22 @@ function iconOf([width, height, bytes]) {
 
 /** The smallest picture that is large enough, else the largest. */
 function pictureFor(pictures, size) {
-    const usable = (pictures ?? []).filter(([w, h, bytes]) => w > 0 && h > 0 && w <= 1024 && h <= 1024 && bytes.length >= w * h * 4)
+    const usable = (pictures ?? []).filter(([w, h, bytes]) => w > 0 && h > 0 && w <= MOST_PX && h <= MOST_PX && bytes.length >= w * h * 4)
         .sort((a, b) => a[0] - b[0]);
     const best = usable.find(([w]) => w >= size) ?? usable.at(-1);
     return best ? iconOf(best) : null;
 }
 
+/** Where it is on the bus, {name, path}, or null: that can't be. */
+function placeOf(id) {
+    const at = id.search(/[@/]/);
+    const [name, path] = at < 0 ? [id, ITEM_PATH] : [id.slice(0, at), id.slice(id.indexOf('/'))];
+    return Gio.dbus_is_name(name) && GLib.Variant.is_object_path(path) ? {name, path} : null;
+}
+
 class StatusItem {
-    constructor(id, changed) {
-        const at = id.search(/[@/]/);
-        this.id = id;
-        [this.name, this.path] = at < 0 ? [id, ITEM_PATH] : [id.slice(0, at), id.slice(id.indexOf('/'))];
+    constructor(id, {name, path}, changed) {
+        Object.assign(this, {id, name, path});
         this._changed = changed;
         this._now = {};
         this._cancellable = new Gio.Cancellable();
@@ -103,7 +109,7 @@ class StatusItem {
 
     get menuPath() {
         const path = this._now.Menu;
-        return path && path !== '/' && path !== '/NO_DBUSMENU' ? path : null;
+        return path && path !== '/' && path !== '/NO_DBUSMENU' && GLib.Variant.is_object_path(path) ? path : null;
     }
 
     /** Its icon, for so many px of the screen. */
@@ -226,7 +232,9 @@ export class StatusItems {
 
     _add(id) {
         this._remove(id);
-        this._items.set(id, new StatusItem(id, () => this._tell()));
+        const place = placeOf(id);
+        if (place)
+            this._items.set(id, new StatusItem(id, place, () => this._tell()));
     }
 
     _remove(id) {

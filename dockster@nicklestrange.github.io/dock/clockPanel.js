@@ -272,10 +272,6 @@ export class ClockBubble extends DockBubble {
         return made;
     }
 
-    get elapsedText() {
-        return this._elapsed?.text ?? '';
-    }
-
     _syncStopwatch() {
         const {stopwatch} = this._time, {elapsed, goal, running, done} = stopwatch;
         this._elapsed.text = `${spanText(elapsed)}.${Math.floor(elapsed / 100) % 10}`;

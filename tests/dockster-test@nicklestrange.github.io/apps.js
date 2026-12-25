@@ -62,16 +62,16 @@ export async function appChecks(test, dock, win, {sleep, waitFor}) {
     await choose(ECHO, 'More Ways', 'In a Terminal');
     const plain = await ran('terminal');
     check('it opens in the terminal, which stays for reading', plain[0] === 'sh' && plain.at(-1) === '/tmp/bin/echo-args' && plain.join(' ').includes('read'), plain);
-    await choose(ECHO, 'More Ways', 'In a Terminal, as');
-    const sudo = await ran('terminal');
-    check('with sudo it does so as administrator, with the way to the screen but not the user’s own folder', sudo.includes('sudo') &&
-        sudo.at(-1) === '/tmp/bin/echo-args' && sudo.some(w => w.startsWith('WAYLAND_DISPLAY=/')) && !sudo.some(w => w.startsWith('XDG_RUNTIME')), sudo.slice(3));
+    await choose(SYSTEM, 'More Ways', 'In a Terminal, as');
+    const full = await ran('terminal');
+    check('or there as administrator, with the way to the screen but not the user’s own folder', full.includes('pkexec') &&
+        full.at(-2).endsWith('/true') && full.some(w => w.startsWith('WAYLAND_DISPLAY=/')) && !full.some(w => w.startsWith('XDG_RUNTIME')), full.slice(3));
     await choose(SYSTEM, 'More Ways', 'As Administrator');
     const admin = await ran('pkexec');
     check('as administrator, the system is asked, which asks for the password', admin[0] === 'env' && admin.at(-1) === '--%f 100%' && admin.at(-2).endsWith('/true'), admin);
     const unsafe = await inMenu(ECHO, 'More Ways', 'As Administrator');
     unsafe.menu.close(false);
-    check('not a program that others could have changed', !unsafe.entry && unsafe.inside.length === 3, unsafe.inside);
+    check('not a program that others could have changed', !unsafe.entry && unsafe.inside.length === 2, unsafe.inside);
 
     // ---- Start options ----
     icon(ECHO).activate();

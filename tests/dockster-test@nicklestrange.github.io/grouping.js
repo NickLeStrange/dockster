@@ -48,8 +48,12 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     const icon = id => dock.iconFor(id);
 
     // ---- By menu ----
+    const {whoIsApp} = await import(`${Main.extensionManager.lookup(DOCK).dir.get_uri()}/dock/windowGroups.js`);
+    const nameless = {get_id: () => 'window:9', is_window_backed: () => true, get_name: () => 'Unknown', get_windows: () => [{get_wm_class: () => null}]};
+    check('a window that hasn’t said what it is can’t be put anywhere', whoIsApp(nameless) === null && whoIsApp(nameless, {get_wm_class: () => 'A'}) === 'class:A');
     let stray = start(STRAY, 'Settings of it');
     await waitFor(() => dock.icons.length === 3, 9000);
+    await waitFor(() => apps().includes(STRAY), 5000);
     await sleep(500);
     check('a window that counts as another app has its own icon', apps().split(',').length === 3 && !Object.keys(rules()).length, apps());
     const strange = () => dock.icons.find(i => i.app.is_window_backed());
@@ -186,11 +190,11 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     await between();
     await test._shot('grouping-appimage-over');
     check('an AppImage dragged over the dock has a place there', preview.text === 'Pin “Some App” to the dock' && preview.target?.before === OTHER, `${preview.text} ${preview.target?.before}`);
-    await mouse.move(...mouse.middle(dock.folderIconFor(folder.get_uri())), 12);
+    await mouse.move(...mouse.middle(dock._folderIcons.get(folder.get_uri())), 12);
     await sleep(300);
     check('a folder takes it as any file', drops.icon?.file.equal(folder) && !preview.target, `${drops.label?.text} ${JSON.stringify(preview.target)}`);
     for (let i = 0; i < 4; i++)
-        await mouse.move(...mouse.middle(dock.folderIconFor(folder.get_uri())), 2);
+        await mouse.move(...mouse.middle(dock._folderIcons.get(folder.get_uri())), 2);
     check('and stays marked', drops.icon?.file.equal(folder) && !preview.target);
     await mouse.move(m.x + 800, m.y + 600, 12);
     await sleep(300);
@@ -238,7 +242,8 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(400);
     await test._shot('grouping-small');
     const [bottom, edge] = [long.actor, menu._scroll].map(actor => Math.round(actor.get_transformed_position()[1] + actor.height));
-    check('on a small screen, what is unfolded in a menu scrolls', menu.actor.height <= 330 && bottom <= edge + 1 && long.actor.height > 100,
+    check('on a small screen, what is unfolded in a menu scrolls', menu.actor.height <= 330 && bottom <= edge + 1 && long.actor.height > 50 &&
+        menu._scroll.vadjustment.upper > menu._scroll.vadjustment.page_size,
         `${menu.actor.height} high, ${long.actor.height} of it unfolded, down to ${bottom} of ${edge}`);
     delete menu.room;
     menu.close(false);

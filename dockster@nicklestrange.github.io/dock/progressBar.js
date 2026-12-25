@@ -24,6 +24,10 @@ class ProgressBar extends St.Widget {
         this._fill = new St.Widget();
         this.add_child(this._fill);
         this._state = null;
+        this.connect('notify::mapped', () => {
+            if (this.mapped && this._state === 'busy')
+                this._throb(); // what isn't on the screen can't move
+        });
     }
 
     get state() {
@@ -49,7 +53,7 @@ class ProgressBar extends St.Widget {
         this._fill.set_style(`border-radius: 2px; ${cssFill(colours)}`);
         this._fill.height = height;
         if (state === 'busy') {
-            this._throb(width);
+            this._throb();
             return;
         }
         const filled = Math.max(height, Math.round(width * state));
@@ -61,12 +65,13 @@ class ProgressBar extends St.Widget {
         }
     }
 
-    _throb(width) {
+    _throb() {
+        const {width} = this;
         this._fill.remove_all_transitions();
         this._fill.width = Math.round(width * GLIDE);
         const way = width - this._fill.width;
         this._fill.translation_x = way / 2; // where it stays with animations off
-        if (!St.Settings.get().enable_animations)
+        if (!this.mapped || !St.Settings.get().enable_animations)
             return;
         const glide = new Clutter.PropertyTransition({
             property_name: 'translation-x',

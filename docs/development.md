@@ -11,7 +11,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `solid.js` | The background that turns solid near windows |
 | `docks.js`, `displays.js` | A dock for each display, and what they share; which displays there are |
 | `places.js`, `windows.js` | The “Show On” menu; centring windows and sending them to workspaces |
-| `dock.js` | Puts the contents together and passes on what the settings say |
+| `dock.js`, `arrangement.js` | Puts the contents together; their order, and the area or fly-out each is in |
+| `dockSettings.js`, `look.js` | What to do when a setting changes; how the background looks |
 | `placement.js`, `backdrop.js` | Where the dock is, its size and stretching, and the three areas of a taskbar; its background, in a shape Blur my Shell recognises |
 | `autohide.js`, `overviewDash.js` | When the dock hides; standing in for GNOME's dash in the overview |
 | `topBar.js`, `windowWatch.js` | When GNOME's top bar shows; which windows are where, for it and for the dock |
@@ -22,16 +23,16 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `windowGroups.js` | Windows of other apps under one app's icon |
 | `resizeGrips.js` | Dragging the start menu larger |
 | `stack.js`, `flyOut.js` | What fans out above a folder of either kind; the arrow of a dock or taskbar and the widgets behind it |
-| `radialDock.js`, `radial.js`, `radialHost.js` | The radial dock: when it comes; the circle and its pages; what its icons take for their dock |
+| `radialDock.js`, `radial.js`, `radialContents.js`, `radialHost.js` | The radial dock: when it comes; the circle and its pages; what is on it; what its icons take for their dock |
 | `pip.js`, `pipWindow.js`, `pipControls.js`, `pipPicture.js` | Picture in picture: when it opens and what it remembers; the picture; its buttons; its icon |
 | `videoFinder.js`, `mediaPlayers.js` | Where the video is in a window; playing, pausing and skipping (MPRIS) |
 | `popupPlaces.js` | Where notifications, GNOME's volume bar and apps' own messages appear |
 | `iconDrops.js`, `dragPreview.js`, `pinned.js` | Dragging icons; showing where they will go; what is pinned, as lists |
 | `fileDrops.js`, `files.js`, `launcher.js` | Files dragged from other apps; reading folders without holding up the desktop; opening files |
 | `appImages.js` | Launchers for AppImages dropped on the dock, with what is in the file |
-| `menu.js`, `dockMenu.js`, `browserTabs.js`, `uninstall.js` | An app's menu; the dock's own; a browser's tabs; uninstalling apps |
+| `menu.js`, `menuApp.js`, `menuWindows.js`, `menuTabs.js`, `menuProperties.js`, `dockMenu.js`, `browserTabs.js`, `uninstall.js` | An app's menu, and its parts; the dock's own; a browser's tabs; uninstalling apps |
 | `indicators.js`, `progress.js`, `progressBar.js` | The marks of running apps; what apps are busy with; the bar that shows it |
-| `previews.js`, `zoom.js`, `separator.js` | Window previews and names; icons growing; the dividers |
+| `previews.js`, `previewCard.js`, `zoom.js`, `separator.js` | Window previews and names, and one window's preview; icons growing; the dividers |
 | `hotkeys.js`, `dockKeys.js`, `startMenuKeys.js` | The hotkeys; numbers on the dock and what they do; the start menu by keyboard |
 | `launching.js`, `processes.js`, `confirm.js` | Opening an app with options, in a terminal or as administrator; ending its process; asking first |
 | `appPictures.js`, `chooseImage.js`, `hiddenIcons.js` | An app's own or chosen icon; the window to choose a file; what is hidden |
@@ -54,6 +55,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js` | The widgets, and where the meters' numbers come from |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
+| `modes.js` | A dock's own setup beside the taskbar's, and changing from one to the other |
 | `stackLooks.js`, `smallLooks.js`, `widgetNames.js` | The looks of a stack of windows; of the fly-out's arrow and the bell; what each widget is called |
 | `windowGroups.js`, `appImage.js` | Which windows go with which app; how an AppImage is made up |
 | `radial.js`, `motion.js` | Pages, places and animations of the radial dock; which part of a picture moves |
@@ -88,7 +90,7 @@ password is checked by GNOME's login service, as on the lock screen (`dock/syste
 
 ## Pictures and recordings
 - `just pictures` takes the pictures of the settings window.
-- `just gifs` records the GIFs. They start from a plain dock (`tests/plain.gschema.override`), as the tests do; the scene `fresh` and the
+- `just gifs` records the GIFs. They start from a plain dock (`tests/plain.js`), as the tests do; the scene `fresh` and the
   test part `fresh` start from the real defaults. `tests/dockster-demo@…/extension.js` plays each scene in a headless GNOME Shell, with this
   PC's apps and without its files. The scene with tabs needs Firefox.
 

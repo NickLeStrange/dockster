@@ -215,7 +215,8 @@ export class DockKeys {
             return;
         const dock = this._dock;
         this._dock = null;
-        GLib.Source.remove(this._idleId);
+        if (this._idleId)
+            GLib.Source.remove(this._idleId);
         this._idleId = 0;
         this._release();
         this._hint.destroy();

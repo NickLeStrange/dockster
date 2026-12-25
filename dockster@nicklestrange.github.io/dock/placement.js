@@ -33,6 +33,9 @@ export class Placement {
         this.cornerRadius = 0; // px, at the moment: a taskbar has none
         this._ownRadius = 0; // of the dock
         this._weight = 0; // px the spacers have of their own (_balance)
+        this._strut = new St.Widget({name: 'docksterStrut', reactive: false});
+        this._reserving = false; // the strut keeps room (syncStrut)
+        Main.uiGroup.insert_child_at_index(this._strut, 0);
         this._taskbarWanted = false;
         this._taskbar = new St.Adjustment({actor: dock, lower: 0, upper: 1, value: 0});
         this._taskbar.connect('notify::value', () => this.update());
@@ -228,11 +231,11 @@ export class Placement {
             dock.set_size(rect.width, rect.height);
         else
             dock.set_size(-1, -1); // its own size
-        dock.backdrop.setRect(rect);
+        dock.look.backdrop.setRect(rect);
         const radius = this._ownRadius * (1 - p);
         if (radius !== this.cornerRadius) {
             this.cornerRadius = radius;
-            dock.syncLook();
+            dock.look.sync();
         }
         dock.keepMenuPlace();
         dock.zoom.wake(); // the icons may have moved under the pointer
@@ -249,16 +252,16 @@ export class Placement {
     // the edge and reserves the space instead.
     syncStrut() {
         const dock = this._dock, m = dock.monitor;
-        if (!m || dock.settings.get_string('hide-mode') !== 'fixed' || dock.autohide.away || !dock.width || !dock.height) {
-            this._strut?.destroy(); // the layout manager stops tracking it with it
-            this._strut = null;
+        const wanted = Boolean(m && dock.width && dock.height) && dock.settings.get_string('hide-mode') === 'fixed' && !dock.autohide.away;
+        if (wanted !== this._reserving) {
+            this._reserving = wanted;
+            if (wanted)
+                Main.layoutManager.trackChrome(this._strut, {affectsStruts: true, trackFullscreen: true});
+            else
+                Main.layoutManager.untrackChrome(this._strut);
+        }
+        if (!wanted)
             return;
-        }
-        if (!this._strut) {
-            this._strut = new St.Widget({name: 'docksterStrut', reactive: false});
-            Main.layoutManager.addChrome(this._strut, {affectsStruts: true, trackFullscreen: true});
-            Main.uiGroup.set_child_below_sibling(this._strut, null);
-        }
         // Where the dock sits when shown (its allocation, without auto-hide's slide), out to the screen edge.
         const [x, y, width, height] = [dock.x, dock.y, dock.width, dock.height].map(Math.round);
         this._strut.set({
@@ -283,7 +286,6 @@ export class Placement {
     destroy() {
         this.stop();
         this._dock.disconnectObject(this);
-        this._strut?.destroy();
-        this._strut = null;
+        this._strut.destroy(); // the layout manager stops tracking it with it
     }
 }

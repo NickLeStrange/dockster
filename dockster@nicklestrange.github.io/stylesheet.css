@@ -290,7 +290,7 @@
 .dockster-light .dockster-background-cell.dockster-background-over { background-color: rgba(0, 0, 0, 0.12); }
 .dockster-background-cell.dockster-background-urgent { background-color: -st-accent-color; }
 .dockster-background-list { spacing: 2px; min-width: 260px; }
-/* A browser's open tabs, in its menu: they scroll when there are many (menu.js) */
+/* A browser's open tabs, in its menu: they scroll when there are many (menuTabs.js) */
 .dockster-tabs {
   max-height: 300px;
 }

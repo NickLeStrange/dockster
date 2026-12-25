@@ -13,6 +13,13 @@ export function openNewWindow(settings, app) {
     Main.overview.hide();
 }
 
+/** Those that can be; says whether there were any. A dialog that belongs to another window can't. */
+export function minimise(windows) {
+    const open = windows.filter(window => !window.minimized && window.can_minimize());
+    open.forEach(window => window.minimize());
+    return open.length > 0;
+}
+
 /** What a click on an app does: launch, minimise or restore it, or only these of its windows. Says which. */
 export function activateApp(dock, app, windows = dock.windowsFor(app)) {
     if (!windows.length) {
@@ -29,9 +36,7 @@ export function activateApp(dock, app, windows = dock.windowsFor(app)) {
         return 'focus';
     }
     if (dock.settings.get_boolean('click-minimizes') && windows.includes(global.display.focus_window) &&
-        windows.some(w => !w.minimized)) {
-        for (const window of windows)
-            window.minimize();
+        minimise(windows)) {
         return 'minimize';
     }
     // Oldest first, so that the stacking order is kept; then focus the most recent.

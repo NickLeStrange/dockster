@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Starting apps: with the user's options, in a terminal, or as administrator. Nothing here sees a password: the system
-// asks for it in its own window (pkexec), or sudo does in the terminal.
+// asks for it in its own window (pkexec).
 //
 // An administrator's program doesn't get the user's runtime folder, where it would leave files the user can't change;
 // only the way to the screen.
@@ -91,10 +91,10 @@ function run(words) {
 /** The words that open the app in a terminal, or null: that can't be done. */
 export function terminalCommand(settings, app, {admin = false} = {}) {
     const terminal = terminalFor(settings), command = commandOf(app);
-    if (!terminal || !command || admin && !GLib.find_program_in_path('sudo'))
+    if (!terminal || !command || admin && whyNotAsAdmin(app))
         return null;
-    const words = [...command, ...optionsFor(settings, app)];
-    return [terminal.program, ...terminal.before, 'sh', '-c', AND_WAIT, 'sh', ...admin ? ['sudo', 'env', ...screen()] : [], ...words];
+    const words = admin ? adminCommand(settings, app) : [...command, ...optionsFor(settings, app)];
+    return [terminal.program, ...terminal.before, 'sh', '-c', AND_WAIT, 'sh', ...words];
 }
 
 export function openInTerminal(settings, app, options) {
@@ -111,11 +111,16 @@ export function openInTerminal(settings, app, options) {
     Main.overview.hide();
 }
 
-/** Whether the user, or a program of theirs, could change this file. */
+const canWrite = file => file.query_exists(null) &&
+    file.query_info('access::can-write', Gio.FileQueryInfoFlags.NONE, null).get_attribute_boolean('access::can-write');
+
+/** Whether the user, or a program of theirs, could change this file, or put another in its place by way of a folder above it. */
 function changeable(path) {
-    const file = Gio.File.new_for_path(realPath(path));
-    return [file, file.get_parent()].filter(Boolean).some(f =>
-        f.query_exists(null) && f.query_info('access::can-write', Gio.FileQueryInfoFlags.NONE, null).get_attribute_boolean('access::can-write'));
+    for (let file = Gio.File.new_for_path(realPath(path)); file; file = file.get_parent()) {
+        if (canWrite(file))
+            return true;
+    }
+    return false;
 }
 
 /** Why the app can't be opened as administrator, or null: it can. */

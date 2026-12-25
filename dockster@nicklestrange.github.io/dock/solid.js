@@ -2,7 +2,7 @@
 //
 // The dock's background near windows: as one is maximised or comes near (setting solid-when), it fades to a more solid
 // look, in the dock's own colours or another, and back. It works whatever the dock's way of hiding, and in the overview
-// the dock looks as it always does. AutoHide.update() asks sync() whenever a window moved; the dock draws it (Dock.syncLook).
+// the dock looks as it always does. AutoHide.update() asks sync() whenever a window moved; the dock draws it (DockLook.sync).
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -46,7 +46,7 @@ export class SolidBackground {
             when === 'near' && Boolean(rect) && watch.overlaps(monitorIndex, rect, settings.get_int('solid-distance'));
     }
 
-    /** What the background is now. look: as always (Dock.background) */
+    /** What the background is now. look: as always (DockLook.background) */
     blend(look) {
         const {settings} = this._dock, p = this.progress;
         if (!p)

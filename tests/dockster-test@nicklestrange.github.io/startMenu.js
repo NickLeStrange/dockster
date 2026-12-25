@@ -203,7 +203,7 @@ export async function startChecks(test, dock, {sleep, waitFor}) {
 
     // Anywhere on the dock.
     s.set_string('position', 'bottom');
-    dock.place('widget:show-start-menu', dock.placedItems[0].placeKey);
+    dock.arrangement.place('widget:show-start-menu', dock.placedItems[0].placeKey);
     await sleep(500);
     test._check('it can be first on the dock', dock.placedItems[0] === start());
     const menu = start().openMenu();
