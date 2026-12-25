@@ -2453,5 +2453,13 @@ export default class DocksterTest extends Extension {
             dock.settings.reset('floating');
             dock.settings.reset('position');
         }
+        // Back to a scale there was: GNOME has the sharper pictures at hand, and changes them while it lays out the screen.
+        for (const [style, wanted] of [['dots', 1], ['brackets', 2], ['glow', 1]]) {
+            dock.settings.set_string('indicator-style', style);
+            await this._setScale(wanted);
+            const off = dock.icons.filter(({image, frame: {badges}}) => image.width !== badges.width || image.x !== badges.x);
+            this._check(`${style}, back at ${wanted * 100}%: badges are right over their icons`, dock.icons.length && !off.length, off.length);
+        }
+        dock.settings.reset('indicator-style');
     }
 }

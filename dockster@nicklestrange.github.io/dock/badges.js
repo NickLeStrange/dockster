@@ -11,6 +11,7 @@ import {badgeAspect, badgeHeight, badgesFor, badgeSpot, drawBadge} from '../shar
 import {ALL_BUTTONS} from './buttons.js';
 import {Face} from './face.js';
 import {IconImage} from './iconImage.js';
+import {Overlay} from './overlay.js';
 import {scaleFactor} from './util.js';
 
 export const Badges = GObject.registerClass(
@@ -20,8 +21,7 @@ class Badges extends St.Widget {
         super({layout_manager: new Clutter.FixedLayout()});
         this._settings = settings;
         this._images = [];
-        for (const coordinate of [Clutter.BindCoordinate.POSITION, Clutter.BindCoordinate.SIZE])
-            this.add_constraint(new Clutter.BindConstraint({source: picture, coordinate}));
+        this.add_constraint(new Overlay(picture));
     }
 
     /** state: {count, sound, media, name, toggles: {sound(), media()}}, the last for clicks on those; size of the icon, and how large it gets */

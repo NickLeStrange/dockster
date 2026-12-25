@@ -17,6 +17,7 @@ import {drawnLook} from '../shared/indicatorLooks.js';
 import {roundedBox} from '../shared/shapes.js';
 import {Badges} from './badges.js';
 import {DrawnMarks} from './drawnMarks.js';
+import {Overlay} from './overlay.js';
 import {ProgressBar, THICKNESS} from './progressBar.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 
@@ -87,11 +88,8 @@ class IconFrame extends St.BoxLayout {
         this._zoom = zoom;
         this._side = side;
         this._halo = new St.Widget({visible: false, layout_manager: new Clutter.BinLayout()});
-        this._bind = [Clutter.BindCoordinate.POSITION, Clutter.BindCoordinate.SIZE].map(coordinate => {
-            const constraint = new Clutter.BindConstraint({source: picture, coordinate});
-            this._halo.add_constraint(constraint);
-            return constraint;
-        });
+        this._haloPlace = new Overlay(picture);
+        this._halo.add_constraint(this._haloPlace);
         const middle = this._middle = new St.Widget({layout_manager: new Clutter.BinLayout(),
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, y_expand: false});
         this._picture = picture;
@@ -111,8 +109,7 @@ class IconFrame extends St.BoxLayout {
 
     /** Something as large as the picture, and `room` px more on each side, right over it or under it. */
     addLayer(actor, {over, room = 0}) {
-        for (const [coordinate, offset] of [[Clutter.BindCoordinate.POSITION, -room], [Clutter.BindCoordinate.SIZE, 2 * room]])
-            actor.add_constraint(new Clutter.BindConstraint({source: this._picture, coordinate, offset}));
+        actor.add_constraint(new Overlay(this._picture, room));
         if (over)
             this._middle.insert_child_above(actor, this._picture);
         else
@@ -239,9 +236,8 @@ class IconFrame extends St.BoxLayout {
     }
 
     _showAround(style, app, focused) {
-        const scale = scaleFactor();
-        this._bind[0].offset = -style.around * scale;
-        this._bind[1].offset = 2 * style.around * scale;
+        this._haloPlace.room = style.around * scaleFactor();
+        this._halo.queue_relayout();
         const radius = Math.round(this._size() * 0.22) + style.around;
         const colours = this._dock.markColours(app);
         this._halo.set_style(`border-radius: ${radius}px; ${style.look(colours, focused)}`);

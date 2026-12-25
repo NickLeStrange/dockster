@@ -118,7 +118,7 @@ export async function alarmChecks(test, dock, _win, {sleep, waitFor}) {
     alarms.ringing[0].notification.actions.find(a => a.label.startsWith('Snooze')).activate();
     await sleep(500);
     const [snoozed] = alarms.items, minutes = (snoozed?.at - Date.now()) / 60000;
-    check('snoozed it is quiet, and rings again later', !alarms.ringing.length && snoozed.snoozed && minutes > 9 && minutes <= 10 &&
+    check('snoozed it is quiet, and rings again later', !alarms.ringing.length && snoozed.snoozed && minutes > 8.9 && minutes <= 10 && // (at a whole minute)
         await waitFor(() => streams() === 0, 4000), `${minutes}`);
     snoozed.at = Date.now() - 1000;
     alarms.check();

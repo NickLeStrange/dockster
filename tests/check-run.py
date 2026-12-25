@@ -126,8 +126,10 @@ add("the installer turns the dock on, once, and keeps the other extensions",
 add("the installer removes it again, and only it",
     uuid not in line("after removing:") and line("after removing:").count("dockster-test") == 2, line("after removing:"))
 # Each error with its trace; not those Blur my Shell raises in its own code (the innermost frame), nor GNOME's: about the
-# sandbox, test windows made without a click, and any text entry that is first shown with something in it.
-GNOME = re.compile(r"colord|experimental feature|Tried to ping window|accountsservice|Set global engine|clutter_input_focus_set_\w+: assertion")
+# sandbox, test windows made without a click, any text entry that is first shown with something in it, and the pictures of
+# its icons (without a name) as the display's scale changes.
+GNOME = re.compile(r"colord|experimental feature|Tried to ping window|accountsservice|Set global engine|clutter_input_focus_set_\w+: assertion|"
+                   r"update stage views actor unnamed \[ClutterActor\]")
 lines, errors = log.splitlines(), []
 for i, s in enumerate(lines):
     if not GNOME.search(s) and re.search(r"JS ERROR|-CRITICAL|(Clutter|St|Gjs|mutter|GLib(-GObject)?)-WARNING|uncatchable|Unhandled promise|not in the stage|dockster.*[Ee]rror", s):

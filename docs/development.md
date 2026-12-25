@@ -17,6 +17,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `autohide.js`, `overviewDash.js` | When the dock hides; standing in for GNOME's dash in the overview |
 | `topBar.js`, `windowWatch.js` | When GNOME's top bar shows; which windows are where, for it and for the dock |
 | `item.js`, `popup.js` | What everything clickable on the dock has in common, and all its menus |
+| `overlay.js` | Keeping badges and marks right over an icon |
 | `appIcon.js`, `showApps.js`, `appGroups.js`, `folders.js` | Apps; Show Apps and the power menu; app folders; pinned folders |
 | `apps.js`, `buttons.js`, `iconImage.js`, `iconColour.js` | What a click on an app does; mouse buttons; an icon's picture at two sizes, and its colour |
 | `stackPicture.js`, `windowIcons.js` | An app with several windows as a stack; an icon for each window, always or while the stack is spread out |
