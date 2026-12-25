@@ -87,6 +87,17 @@ export async function noticeChecks(test, dock, win, {sleep, waitFor}) {
     const {bubble} = bell;
     check('it counts and lists those of all', badge() === 1 && bubble.isOpen && bubble.list.rows.length === 2 && bell.labelText === '2 notifications',
         `${badge()} ${bubble.list?.rows.length} ${bell.labelText}`);
+    // Pointed at, one lights up once, and nothing in the list moves.
+    const row = bubble.list.rows[1].open, looks = new Set(), lights = [], everything = a => [a, ...a.get_children().flatMap(everything)];
+    const id = global.stage.connect('after-paint', () => {
+        looks.add(everything(bubble.box).map(a => [...a.get_transformed_position(), a.width, a.height, a.opacity].join()).join(';'));
+        if (lights.at(-1) !== row.hover)
+            lights.push(row.hover);
+    });
+    await mouse.over(row);
+    await sleep(800);
+    global.stage.disconnect(id);
+    check('one pointed at lights up, and nothing flickers', looks.size === 1 && lights.length <= 2 && lights.at(-1) === true, `${looks.size} ${lights}`);
     await mouse.click(bubble.quiet);
     const quiet = !new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'}).get_boolean('show-banners');
     await mouse.click(bubble.quiet);

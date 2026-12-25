@@ -2256,7 +2256,7 @@ export default class DocksterTest extends Extension {
         const dash = Main.overview.dash;
         const hidden = !dash.visible, {settings} = Main.extensionManager.lookup(DOCK).stateObj._docks, banners = Main.messageTray._bannerBin;
         settings.set_string('notifications-at', 'bottom-left');
-        const moved = banners.y_align === Clutter.ActorAlign.END && banners.margin_bottom > 0;
+        const moved = banners.y_align === Clutter.ActorAlign.END && /margin: 0px 0px [1-9]/.test(banners.style);
         Main.extensionManager.disableExtension(DOCK);
         await waitFor(() => !Main.extensionManager.lookup(DOCK).stateObj?._docks?.main, 4000);
         Main.overview.show();
@@ -2267,7 +2267,7 @@ export default class DocksterTest extends Extension {
             `hidden before ${hidden}, visible ${dash.visible}, ${dash.height} high, ${icons.length} icons`);
         settings.reset('notifications-at');
         this._check('and notifications are where GNOME has them', moved && banners.y_align === Clutter.ActorAlign.START && banners.x_align === Clutter.ActorAlign.CENTER &&
-            !banners.margin_bottom, `${moved} ${banners.y_align} ${banners.margin_bottom}`);
+            !banners.margin_bottom && !banners.style, `${moved} ${banners.y_align} ${banners.margin_bottom}`);
         const left = Main.uiGroup.get_children().map(c => c.name ?? '').filter(n => /dockster|Dhruva/.test(n));
         const menus = Main.uiGroup.get_children().filter(c => c.has_style_class_name?.('app-menu')).length;
         if (menus)

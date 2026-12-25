@@ -20,6 +20,7 @@ const {START, CENTER, END} = Clutter.ActorAlign;
 const GAP = 8; // px from the dock
 const EDGE = 16; // px from the edges of the screen, for GNOME's pop-ups and apps' own
 const USUAL = 'top';
+const [SLIDE, SLIDE_MS] = [24, 200]; // px and time a notification at the bottom takes to come and go
 const SETTLE_MS = 120; // an app may put its own somewhere right after opening it
 
 /** 'bottom-left' -> [START, END] */
@@ -37,14 +38,16 @@ export class PopupPlaces {
         this._bin.connectObject('destroy', () => (this._bin = null), this);
         this._toasts = new Set(); // windows that say they are notifications
         this._injections = new InjectionManager();
-        const before = () => this._placeBanner(), after = () => this._leaveDownwards();
+        const place = () => this._placeBanner(), come = isNew => this._comeUpwards(isNew), leave = () => this._leave();
         this._injections.overrideMethod(MessageTray.prototype, '_updateShowingNotification', original => function (...args) {
-            before();
+            const isNew = !this._bannerBin.opacity;
+            place();
             original.call(this, ...args);
+            come(isNew);
         });
         this._injections.overrideMethod(MessageTray.prototype, '_hideNotification', original => function (...args) {
             original.call(this, ...args);
-            after();
+            leave();
         });
         this._settings.connectObject('changed::notifications-at', () => {
             this._placeBanner();
@@ -85,26 +88,40 @@ export class PopupPlaces {
             return;
         [bin.x_align, bin.y_align] = alignsOf(place);
         if (!m) {
-            bin.set({margin_left: 0, margin_right: 0, margin_top: 0, margin_bottom: 0});
+            bin.style = null;
             return;
         }
         // GNOME keeps them within the work area, if the top bar is there, and that may be without the dock's part already.
         const area = panelBox.visible ? Main.layoutManager.getWorkAreaForMonitor(primaryIndex) : m;
         const taken = this._taken(primaryIndex, {evenHidden: true}); // (a hidden dock may come out under the pointer)
-        bin.set({
-            margin_left: place === USUAL ? 0 : Math.max(0, taken.left - (area.x - m.x)),
-            margin_right: place === USUAL ? 0 : Math.max(0, taken.right - (m.x + m.width - area.x - area.width)),
-            margin_top: Math.max(0, taken.top - (area.y - m.y)),
-            margin_bottom: Math.max(0, taken.bottom - (m.y + m.height - area.y - area.height)),
-        });
-        if (bin.y_align === END && bin.y < 0)
-            bin.y = -bin.y; // it comes from below
+        // In its style: GNOME reads the margins from there again when it is pointed at, and it would jump.
+        const margins = [
+            taken.top - (area.y - m.y),
+            place === USUAL ? 0 : taken.right - (m.x + m.width - area.x - area.width),
+            taken.bottom - (m.y + m.height - area.y - area.height),
+            place === USUAL ? 0 : taken.left - (area.x - m.x),
+        ];
+        bin.style = `margin: ${margins.map(px => `${Math.max(0, px) / scaleFactor()}px`).join(' ')};`;
     }
 
-    /** And goes back there, where GNOME has it go up. */
-    _leaveDownwards() {
-        if (this._bin?.y_align === END)
-            this._bin.get_transition('y')?.set_to(this._bin.height);
+    /** At the bottom it comes from below, where GNOME has it come from above; isNew: it isn't there yet, not even in part. */
+    _comeUpwards(isNew) {
+        const bin = this._bin, atBottom = bin?.y_align === END;
+        if (!bin)
+            return;
+        if (isNew || !atBottom)
+            bin.translation_y = atBottom ? SLIDE * scaleFactor() : 0;
+        bin.ease({translation_y: 0, duration: SLIDE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+    }
+
+    /** And goes back there. */
+    _leave() {
+        const fade = this._bin?.get_transition('opacity');
+        if (!fade)
+            return; // gone at once
+        fade.set_progress_mode(Clutter.AnimationMode.EASE_OUT_QUAD); // GNOME's goes past 0, which is nearly 255 again: a flash
+        if (this._bin.y_align === END)
+            this._bin.ease({translation_y: SLIDE * scaleFactor(), duration: SLIDE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
 
     // ---- GNOME's pop-ups ----
@@ -193,7 +210,7 @@ export class PopupPlaces {
         }
         this._osds = [];
         this._bin?.disconnectObject(this);
-        this._bin?.set({...usual, y_align: START});
+        this._bin?.set({style: null, ...usual, y_align: START, translation_y: 0});
         this._bin = null;
     }
 }

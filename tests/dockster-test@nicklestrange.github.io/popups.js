@@ -10,6 +10,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
+import {hand} from './desktop.js';
+
 const PLACES = ['top', 'top-left', 'top-right', 'bottom', 'bottom-left', 'bottom-right'];
 
 export async function popupChecks(test, dock, _win, {sleep, waitFor}) {
@@ -34,7 +36,7 @@ export async function popupChecks(test, dock, _win, {sleep, waitFor}) {
         const ys = [];
         for (let i = 0; i < 60 && !(tray._banner && tray._notificationState === MessageTray.State.SHOWN); i++) {
             if (tray._banner)
-                ys.push(tray._bannerBin.y);
+                ys.push(tray._bannerBin.translation_y || tray._bannerBin.y);
             await sleep(30);
         }
         await sleep(200);
@@ -44,7 +46,7 @@ export async function popupChecks(test, dock, _win, {sleep, waitFor}) {
         const ys = [];
         tray._expireNotification();
         for (let i = 0; i < 60 && tray._banner; i++) {
-            ys.push(tray._bannerBin.y);
+            ys.push(tray._bannerBin.translation_y || tray._bannerBin.y);
             await sleep(30);
         }
         await sleep(200);
@@ -79,6 +81,43 @@ export async function popupChecks(test, dock, _win, {sleep, waitFor}) {
     s.reset('position');
     s.set_string('hide-mode', 'fixed');
     await sleep(900);
+
+    // ---- Pointed at: it unfolds, and nothing jumps or flashes in any frame ----
+    const bin = tray._bannerBin, mouse = hand(sleep), aside = () => mouse.move(m.x + 500, m.y + 400);
+    for (const taskbar of [true, false]) {
+        s.set_boolean('taskbar', taskbar);
+        await sleep(700);
+        const wrong = [];
+        for (const place of ['bottom-right', 'bottom', 'top-left', 'top']) {
+            s.set_string('notifications-at', place);
+            await aside();
+            const source = new MessageTray.Source({title: 'Mail', iconName: 'mail-unread-symbolic'}), low = place.startsWith('bottom');
+            tray.add(source);
+            source.addNotification(new MessageTray.Notification({source, title: 'Next week', isTransient: true,
+                body: 'A message with quite some text in it, so that it takes more than two lines wherever it is shown, and then some more. '.repeat(2)}));
+            await waitFor(() => tray._notificationState === MessageTray.State.SHOWN, 4000);
+            const edges = new Set(), overs = [], fades = [], before = boxOf(tray._banner);
+            const id = global.stage.connect('after-paint', () => {
+                if (tray._notificationState === MessageTray.State.SHOWN) {
+                    edges.add(Math.round(boxOf(bin)[low ? 'bottom' : 'y']));
+                    if (overs.at(-1) !== bin.hover)
+                        overs.push(bin.hover);
+                } else if (tray._banner) {
+                    fades.push(bin.opacity);
+                }
+            });
+            await mouse.move((before.x + before.right) / 2, low ? before.bottom - 3 : before.y + 3, 6);
+            await sleep(600);
+            const after = boxOf(tray._banner);
+            await test._shot(`popup-pointed-${taskbar ? 'taskbar' : 'dock'}-${place}`);
+            await aside();
+            await waitFor(() => !tray._banner, 6000);
+            global.stage.disconnect(id);
+            if (after.height < before.height + 20 || edges.size > 1 || overs.join() !== 'false,true,false' && overs.join() !== 'true,false' || fades.length < 3 || fades.some((v, i) => i && v > fades[i - 1]))
+                wrong.push(`${place}: ${before.height} ${after.height} edge ${[...edges]} over ${overs} fade ${fades}`);
+        }
+        check(`pointed at above a ${taskbar ? 'taskbar' : 'dock'}, a notification unfolds without a jump, and fades without a flash`, !wrong.length, wrong.join('; '));
+    }
 
     // ---- GNOME's own ----
     const osd = Main.osdWindowManager._osdWindows[dock.monitorIndex], icon = Gio.ThemedIcon.new('audio-volume-high-symbolic');
