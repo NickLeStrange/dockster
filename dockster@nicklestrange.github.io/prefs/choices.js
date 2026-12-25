@@ -134,6 +134,28 @@ export const ANALOG_LOOKS = [
     ['night', 'Night', 'a dark face with light blue hands.'],
     ['station', 'Station', 'bold black marks, like a railway station’s clock.'],
 ];
+export const WEATHER_LOOKS = [
+    ['plain', 'Plain', 'a sun, a cloud or whatever fits, and the temperature, straight on the dock.'],
+    ['card', 'Card', 'the same on a white card, to go with the calendar.'],
+    ['ring', 'Ring', 'a ring that shows if it’s cold or warm for today, to go with the system meters.'],
+    ['sky', 'Living sky', 'a small picture of the sky as it is now, with stars at night and a glow when the sun sets.'],
+    ['glass', 'Glass', 'a pane of glass, tinted blue when it’s cold and orange when it’s warm.'],
+    ['sunpath', 'Path of the sun', 'the sun moves along an arc from sunrise to sunset. At night, the moon does.'],
+    ['curve', 'Next twelve hours', 'a coloured line that shows if it’s getting warmer or colder.'],
+    ['gnome', 'GNOME', 'a one-colour symbol, like those in the top bar.'],
+    ['pill', 'GNOME button', 'the same on a rounded button, like those in the top bar.'],
+    ['days', 'Three days', 'today and the next two days on a blue card, like GNOME’s Weather app.'],
+];
+export const WEATHER_FROM = [
+    ['ask', 'Not chosen yet', 'the widget asks you when you click it.'],
+    ['here', 'Where you are', 'uses GNOME’s location service, and follows you when you travel.'],
+    ['city', 'A city', 'the one you choose below.'],
+];
+export const WEATHER_UNITS = [
+    ['system', 'Same as this PC', 'what is usual in your country.'],
+    ['celsius', 'Celsius', 'water freezes at 0° and boils at 100°.'],
+    ['fahrenheit', 'Fahrenheit', 'water freezes at 32° and boils at 212°.'],
+];
 export const TRAY_LOOKS = [
     ['tile', 'Tile', 'network, volume and battery together on a small tile.'],
     ['row', 'Row', 'the same three side by side.'],

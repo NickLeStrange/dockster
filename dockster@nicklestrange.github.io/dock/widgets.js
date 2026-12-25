@@ -13,10 +13,11 @@ import {ScreenshotWidget} from './screenshotWidget.js';
 import {StartMenu} from './startMenu.js';
 import {Trash} from './trash.js';
 import {TrayWidget} from './tray.js';
+import {WeatherWidget} from './weatherWidget.js';
 import {WorkspacesWidget} from './workspaces.js';
 
 /** The settings of what they look like. */
-export const WIDGET_LOOKS = /^(background-apps|notifications-look|trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)\b/;
+export const WIDGET_LOOKS = /^(background-apps|notifications-look|trash|calendar|digital-clock|analog-clock|tray|meter|weather-look|workspaces)\b/;
 
 /** [the setting that switches it on, what it is] */
 export const WIDGETS = [
@@ -30,6 +31,7 @@ export const WIDGETS = [
     ['show-background-apps', BackgroundAppsWidget],
     ['show-notifications', NotificationsWidget],
     ['show-tray', TrayWidget],
+    ['show-weather', WeatherWidget],
     ['show-digital-clock', DigitalClock],
     ['show-analog-clock', AnalogClock],
     ['show-calendar', Calendar],

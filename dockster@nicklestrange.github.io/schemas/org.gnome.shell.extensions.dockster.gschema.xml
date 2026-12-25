@@ -804,11 +804,53 @@
     </key>
     <key name="calendar-region" type="s">
       <default>''</default>
-      <summary>Whose way of writing dates to use, as en-GB; empty: the one set in GNOME</summary>
+      <summary>Whose way of writing dates to use, as en-GB; empty: this PC's own</summary>
     </key>
     <key name="calendar-app" type="s">
       <default>''</default>
       <summary>The app the calendar opens (its desktop file); empty: the default one</summary>
+    </key>
+    <key name="show-weather" type="b">
+      <default>false</default>
+      <summary>Have the weather on the dock</summary>
+    </key>
+    <key name="weather-look" type="s">
+      <choices>
+        <choice value="plain"/>
+        <choice value="card"/>
+        <choice value="ring"/>
+        <choice value="sky"/>
+        <choice value="glass"/>
+        <choice value="sunpath"/>
+        <choice value="curve"/>
+        <choice value="gnome"/>
+        <choice value="pill"/>
+        <choice value="days"/>
+      </choices>
+      <default>'plain'</default>
+      <summary>What the weather looks like</summary>
+    </key>
+    <key name="weather-from" type="s">
+      <choices>
+        <choice value="ask"/>
+        <choice value="here"/>
+        <choice value="city"/>
+      </choices>
+      <default>'ask'</default>
+      <summary>Where the weather is for; "ask": not chosen yet, and nothing is looked up</summary>
+    </key>
+    <key name="weather-city" type="(sdd)">
+      <default>('', 0.0, 0.0)</default>
+      <summary>The city it is for: its name, latitude and longitude</summary>
+    </key>
+    <key name="weather-unit" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="celsius"/>
+        <choice value="fahrenheit"/>
+      </choices>
+      <default>'system'</default>
+      <summary>What temperatures are in</summary>
     </key>
     <key name="show-digital-clock" type="b">
       <default>true</default>

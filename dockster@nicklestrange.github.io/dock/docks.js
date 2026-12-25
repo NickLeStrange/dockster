@@ -33,6 +33,7 @@ import {Screenshots} from './screenshot.js';
 import {ClearDesktop} from './showDesktop.js';
 import {Store} from './store.js';
 import {TopBar} from './topBar.js';
+import {Weather} from './weather.js';
 import {WindowGroups} from './windowGroups.js';
 
 const PREFS_CLASS = 'org.gnome.Shell.Extensions';
@@ -71,6 +72,7 @@ export class Docks {
         this.passwords = new PasswordStore(this.settings, this.clipboard, () => this.backups.changed());
         this.clearDesktop = new ClearDesktop();
         this.statusItems = new StatusItems();
+        this.weather = new Weather(this.settings);
         this.dragOff = new DragOff(this);
         this.desktop = new Desktop(this);
         this.overviewDash = new OverviewDash(this);
@@ -303,6 +305,7 @@ export class Docks {
         this.progress.stop();
         this.browserTabs.stop();
         this.statusItems.stop();
+        this.weather.stop();
         this.time.touched = null;
         this.notes.stop();
         this.passwords.stop();

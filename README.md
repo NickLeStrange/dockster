@@ -243,10 +243,17 @@ Does it hang? Stop it from the same menu. [More about it](docs/guide.md#doing-mo
 
 ### Add clocks, a calendar and more
 
-*Widgets* are small extras for the dock: a calendar, clocks in ten looks, a bin you can drop files on, your sound and Wi-Fi
+*Widgets* are small extras for the dock: a calendar, clocks in eleven looks, the weather, a bin you can drop files on, your sound and Wi-Fi
 menu, and meters that show how hard your computer is working. Some are there from the start. Keep only the ones you want.
 
 ![Widgets appearing on the dock one after another, then changing looks](docs/images/widgets.gif)
+
+### See the weather
+
+The weather now, in ten looks. Click it for the next hours and days. It can follow you when you travel, or stay with a city you choose.
+It's off until you switch it on. [More about the weather](docs/guide.md#weather)
+
+![The weather widget's ten looks](docs/images/dock-weather.png)
 
 ### Alarms and a stopwatch
 

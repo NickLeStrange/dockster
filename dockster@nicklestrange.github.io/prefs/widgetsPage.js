@@ -19,6 +19,7 @@ import {flyOutGroup} from './flyOut.js';
 import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked} from './rows.js';
 import {preview, withPreview} from './preview.js';
 import {startIconRow} from './startIcon.js';
+import {weatherRows} from './weather.js';
 
 const LIGHT = [255, 255, 255];
 
@@ -37,7 +38,7 @@ function widgetGroup(settings, {title, description, key, on, help}, rows = []) {
 /** Whose way of writing dates to use: every country's. */
 function regionRow(settings) {
     const key = 'calendar-region', now = new Date();
-    const choices = [{tag: '', name: 'Same as GNOME'}, ...regions()];
+    const choices = [{tag: '', name: 'Same as this PC'}, ...regions()];
     const row = new Adw.ActionRow({title: 'Regional format'});
     const menu = new Gtk.DropDown({
         model: Gtk.StringList.new(choices.map(({tag, name}) => `${name}: ${numericDate(now, tag)}`)),
@@ -52,7 +53,8 @@ function regionRow(settings) {
     const sync = () => {
         const tag = settings.get_string(key);
         menu.selected = Math.max(0, choices.findIndex(c => c.tag === tag));
-        row.subtitle = 'The language, numerals and order of the date, as people write it in the country you choose.' +
+        row.subtitle = 'The language, numerals and order of the date, as people write it in the country you choose. ' +
+            'This PC’s own is the region set in GNOME or, if none is set, the country of your time zone.' +
             `\nNow: ${GLib.markup_escape_text(fullDate(now, tag), -1)}`;
     };
     sync();
@@ -189,6 +191,12 @@ export function widgetsPage(settings, window) {
         regionRow(settings),
         calendarApp,
     ]));
+
+    page.add(widgetGroup(settings, {
+        title: 'Weather', description: 'The weather now, and in the days to come.',
+        key: 'show-weather', on: 'Show the weather',
+        help: 'Point at it for the weather in words. Click it for the next hours and days.',
+    }, weatherRows(settings, window)));
 
     const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
     const digital = () => DIGITAL[text('digital-clock-look')] ?? DIGITAL.plain;

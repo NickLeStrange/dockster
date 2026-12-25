@@ -17,6 +17,7 @@ export const WIDGET_NAMES = {
     'show-background-apps': 'Background Apps',
     'show-notifications': 'Notifications',
     'show-tray': 'System Tray',
+    'show-weather': 'Weather',
     'show-digital-clock': 'Digital Clock',
     'show-analog-clock': 'Analogue Clock',
     'show-calendar': 'Calendar',

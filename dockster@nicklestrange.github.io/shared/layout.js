@@ -65,7 +65,7 @@ export const IN_FLY_OUT = 'fly-out'; // instead of an area
 const START = widgetKey('show-start-menu');
 /** By the clock, in this order; other widgets come before them. */
 const BY_THE_CLOCK = [...['show-workspaces'].map(widgetKey), FLY_OUT,
-    ...['show-background-apps', 'show-notifications', 'show-tray', 'show-digital-clock', 'show-analog-clock', 'show-calendar'].map(widgetKey),
+    ...['show-background-apps', 'show-notifications', 'show-tray', 'show-weather', 'show-digital-clock', 'show-analog-clock', 'show-calendar'].map(widgetKey),
     SHOW_DESKTOP];
 
 /** What opens the list of apps, which has a setting for its area. */

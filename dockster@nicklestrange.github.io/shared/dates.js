@@ -4,7 +4,7 @@
 // part of the world writes a date comes from JavaScript's own Intl, which has the languages, orders, numerals and
 // calendars of nearly every country.
 
-import GLib from 'gi://GLib';
+import {ownLocales} from './region.js';
 
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 // Countries where more than one language is written: these besides the most common one.
@@ -26,10 +26,9 @@ export function regions() {
         .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The region to use for a setting: '' is the one chosen in GNOME's settings. */
+/** The region to use for a setting: '' is this PC's own. */
 function localeFor(tag) {
-    const own = GLib.get_language_names_with_category('LC_TIME')[0].replace(/[.@].*/, '').replace('_', '-');
-    for (const wanted of [tag, own]) {
+    for (const wanted of tag ? [tag] : ownLocales()) {
         try {
             if (wanted && Intl.DateTimeFormat.supportedLocalesOf([wanted]).length)
                 return wanted;

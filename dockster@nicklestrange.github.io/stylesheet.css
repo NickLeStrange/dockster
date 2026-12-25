@@ -274,6 +274,17 @@
 .dockster-unlock-title { font-size: 1.3em; font-weight: bold; }
 .dockster-unlock-text { text-align: center; }
 .dockster-unlock-error { text-align: center; color: #ff938c; font-weight: bold; }
+/* The weather (weatherPanel.js); what is on the picture of the sky is white, whatever the theme */
+.dockster-weather-scene { padding: 12px 14px; color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+.dockster-weather-place { font-weight: bold; font-size: 1.1em; }
+.dockster-weather-now { font-size: 2.9em; font-weight: 300; }
+.dockster-weather-part { border-radius: 12px; padding: 10px 12px; spacing: 6px; background-color: rgba(128, 128, 128, 0.12); }
+.dockster-weather-hour { spacing: 4px; }
+.dockster-weather-low, .dockster-weather-high { width: 34px; text-align: right; }
+.dockster-weather-low { opacity: 180; }
+.dockster-weather-fact { border-radius: 12px; padding: 8px 10px; background-color: rgba(128, 128, 128, 0.12); }
+.dockster-weather-note { opacity: 200; }
+.dockster-weather-credit { font-size: 0.8em; opacity: 170; }
 /* The trash is full (widgets.js); its size is set there. */
 .dockster-trash-full { background-color: #e01b24; color: #ffffff; font-weight: bold; text-align: center; }
 /* The workspace switcher (workspaces.js) */

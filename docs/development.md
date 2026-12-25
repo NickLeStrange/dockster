@@ -53,8 +53,11 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `backgroundApps.js`, `statusItems.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; their menus; where they report to (StatusNotifierItem) |
 | `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js` | The widgets, and where the meters' numbers come from |
+| `weather.js`, `weatherWidget.js`, `weatherPanel.js` | Keeping the forecast up to date (GWeather, and GeoClue for the location); the weather on the dock; what opens above it |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `faces.js`, `dates.js` | Drawing gradients; colours; rounded boxes; the calendar, clocks and meters; dates as text |
+| `weather.js`, `weatherLooks.js`, `weatherSigns.js`, `cities.js` | A forecast as plain data; the ten looks; the suns and clouds in them; finding a city by its name |
+| `region.js` | Which country's dates and measures are this PC's own |
 | `modes.js` | A dock's own setup beside the taskbar's, and changing from one to the other |
 | `stackLooks.js`, `smallLooks.js`, `widgetNames.js` | The looks of a stack of windows; of the fly-out's arrow and the bell; what each widget is called |
 | `windowGroups.js`, `appImage.js` | Which windows go with which app; how an AppImage is made up |
@@ -67,7 +70,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js`, `aboutPage.js` | The seven pages |
 | `taskbar.js`, `popups.js`, `stacks.js`, `badges.js` | The sections for the taskbar, for where messages appear, for stacks of windows, and for badges, sound and media |
 | `solid.js`, `flyOut.js`, `windowGroups.js`, `blur.js` | The sections for the solid background, the widget fly-out and windows that belong together; what the switches for Blur my Shell say |
-| `radial.js`, `pip.js`, `hidden.js` | The sections for the radial dock and picture in picture; the lists of what is hidden, and where |
+| `radial.js`, `pip.js`, `weather.js`, `hidden.js` | The sections for the radial dock, picture in picture and the weather; the lists of what is hidden, and where |
 | `rows.js`, `preview.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; a picture of a look beside its setting; colours and gradients; choosing an app; the names of all choices |
 | **`tools/`** | |
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |

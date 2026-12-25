@@ -399,8 +399,19 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 |---|---|---|
 | Show a calendar | **Off**, on | Today's date on a calendar's page |
 | What it shows | **Day and month**, Day, Weekday and day, Weekday, day and month, Day, month and year, Numbers: day and month, Numbers: day, month and year | How much of the date is on the page |
-| Regional format | **Same as GNOME**, or any of almost 300 countries and languages | The language, numerals and order of the date. Type in the list to search it |
+| Regional format | **Same as this PC**, or any of almost 300 countries and languages | The language, numerals and order of the date, on the calendar and the clocks. Same as this PC is the region set in GNOME or, if none is set, the country of your time zone. Type in the list to search it |
 | Calendar app | **your PC's calendar app**, any app | What a click opens. Without a calendar app, that's GNOME's calendar in the top bar |
+
+### Weather
+![The Weather section](images/settings-weather.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the weather | **Off**, on | The [weather now](guide.md#weather), and in the days to come |
+| Weather look | **Plain**, Card, Ring, Living sky, Glass, Path of the sun, Next twelve hours, GNOME, GNOME button, Three days | What it looks like |
+| Weather for | **Not chosen yet**, Where you are, A city | Nothing is looked up until you choose |
+| City | **none**, any of over 4,000 cities | The city the weather is for. If yours isn't in the list, choose a larger one nearby |
+| Temperature in | **Same as this PC**, Celsius, Fahrenheit | How temperatures are shown. Same as this PC is what's usual in your country |
 
 ### Digital clock
 ![The Digital clock section](images/settings-digital-clock.png)

@@ -43,6 +43,7 @@ TITLES = {
     "show-passwords": "Show the password manager", "passwords-clear-seconds": "Clear the clipboard after copying one",
     "backup-folder": "Where to keep it", "backup-when": "When your dock changes",
     "show-trash": "Show the trash", "trash-full-size": "Counts as full from", "show-calendar": "Show a calendar",
+    "show-weather": "Show the weather", "weather-look": "Weather look", "weather-from": "Weather for", "weather-city": "City", "weather-unit": "Temperature in",
     "calendar-shows": "What it shows", "calendar-region": "Regional format", "calendar-app": "Calendar app",
     "show-digital-clock": "Show a digital clock", "digital-clock-format": "Time format", "digital-clock-look": "Digital clock look",
     "show-analog-clock": "Show an analogue clock", "analog-clock-look": "Analogue clock look", "analog-clock-seconds": "Second hand",
@@ -89,7 +90,7 @@ SHOWN_FOR = {"taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow
              "start-menu-icon": "GNOME's own", "dock-keys-style": "Numbers, then letters", "middle-click": "New window",
              "displays": "All displays", "dodge-distance": "10", "hide-animation": "Slide and fade", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
-             "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as GNOME", "calendar-app": "your PC's calendar app"}
+             "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
 INTERNAL = {"other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
@@ -140,6 +141,8 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("notifications-at", "NOTIFICATION_PLACES", None), ("system-popups-at", "SYSTEM_POPUP_PLACES", None), ("clock-opens", "CLOCK_CLICKS", None),
                         ("radial-animation", "RADIAL_ANIMATIONS", (EXTENSION / "shared/radial.js").read_text().partition("RADIAL_ANIMATIONS = ")[2]),
                         ("pip-skip-unit", "SKIP_UNITS", None), ("position", "POSITIONS", None),
+                        ("weather-look", "WEATHER_LOOKS", (EXTENSION / "shared/weatherLooks.js").read_text().partition("const LOOKS")[2]),
+                        ("weather-from", "WEATHER_FROM", None), ("weather-unit", "WEATHER_UNITS", None),
                         ("meter-look", "METER_LOOKS", faces.partition("const METERS")[2]),
                         ("tray-look", "TRAY_LOOKS", tray.partition("const LOOKS")[2])]:
     offered = {c.get("value") for c in keys[key].iter("choice")}

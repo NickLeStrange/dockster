@@ -2,6 +2,8 @@
 //
 // Dates of all the world (dates.js) and the numbers behind the meters (usage.js): gjs -m tests/widgets-test.js
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import GWeather from 'gi://GWeather?version=4.0';
 import System from 'system';
 
 const dir = `file://${Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path()}/dockster@nicklestrange.github.io`;
@@ -50,4 +52,56 @@ test('and from the top', [LEFT, RIGHT, UP, DOWN].map(way => towards(0, 4, way)),
 test('down and down reaches the bottom', [1, 5].map(n => [towards(n, 6, DOWN), towards(3, 6, DOWN)]), [[2, null], [4, null]]);
 test('one alone, and none', [towards(null, 1, LEFT), towards(0, 1, LEFT), towards(null, 0, LEFT)], [0, null, null]);
 test('mixing colours', [0, 0.5, 1].map(t => mix([0, 100, 200], [100, 0, 200], t)), [[0, 100, 200], [50, 50, 200], [100, 0, 200]]);
+
+// The weather: what is read from GNOME's library, and what there is to see of it.
+const W = await import(`${dir}/shared/weather.js`), {findCities} = await import(`${dir}/shared/cities.js`);
+const noon = 1782216000; // 12:00 UTC on Tuesday 23 June 2026
+const entry = (hours, celsius, icon, more = {}) => ({
+    get_value_update: () => [true, noon + hours * 3600], get_icon_name: () => icon, is_daytime: () => !icon.includes('night'),
+    get_value_temp: unit => [true, unit === GWeather.TemperatureUnit.FAHRENHEIT ? celsius * 1.8 + 32 : celsius], get_value_apparent: () => [false, 0],
+    get_conditions: () => '-', get_sky: () => 'Clear sky', get_humidity: () => '50%', get_wind: () => '-', get_value_wind: unit => [true, unit === GWeather.SpeedUnit.MPH ? 5 : 8, GWeather.WindDirection.N], ...more});
+const info = (entries, name = 'Town') => ({get_forecast_list: () => entries, get_value_sunrise: () => [true, noon - 6 * 3600], get_value_sunset: () => [true, noon + 6 * 3600],
+    get_location_name: () => name, get_attribution: () => 'From <a href="x">them</a>.', location: {get_timezone: () => GLib.TimeZone.new_utc()}});
+const report = W.readReport(info([entry(0, 20, 'weather-clear'), entry(1, 23.4, 'weather-few-clouds'), entry(8, -0.3, 'weather-clear-night'), entry(24, 9, 'weather-showers'),
+    entry(30, 12, 'weather-storm-night'), entry(48, NaN, 'weather-snow')]), 'celsius', noon);
+test('a forecast', [report.entries.length, report.credit, report.entries.map(e => e.kind).join(), report.entries[0].text], [5, 'From them.', 'clear,partly,clear,rain,storm', 'Clear sky']);
+const seen = at => {
+    const {temp, high, low, sun, days, hours} = W.viewOf(report, noon + at * 3600);
+    return [temp, high, low, sun.up, Math.round(sun.way * 100), days.map(d => `${d.short} ${d.kind}`).join(), hours.map(h => h.name).join()];
+};
+test('at noon', seen(0), ['20°', 23.4, -0.3, true, 50, 'Tue partly,Wed rain', 'Now,13:00,20:00,12:00,18:00']);
+test('it goes on by itself', seen(9), ['0°', 23.4, -0.3, false, 25, 'Tue partly,Wed rain', 'Now,12:00,18:00']);
+test('long after the last of it', seen(500)[0], '12°');
+const later = W.readReport(info([entry(6, 15, 'weather-clear')]), 'celsius', noon + 6 * 3600);
+test('earlier today still counts', [W.viewOf(W.carryOver(later, report), noon + 6 * 3600).high, W.viewOf(W.carryOver(later, {...report, place: 'Elsewhere'}), noon + 6 * 3600).high], [23.4, 15]);
+test('no forecast is none', [W.readReport(info([]), 'system', 0), W.degrees(NaN), W.degrees(-0.2)], [null, '–', '0°']);
+test('in Fahrenheit', W.viewOf(W.readReport(info([entry(0, 20, 'weather-clear')]), 'fahrenheit', noon), noon).temp, '68°');
+const firsts = ['johannesb', 'CAPE TOWN', 'sao paulo', 'london canada', 'new york', 'paris'].map(typed => findCities(typed)[0]);
+test('cities by what is typed', firsts.map(c => `${c?.name}, ${c?.where}`), ['Johannesburg, South Africa', 'Cape Town, South Africa', 'São Paulo, São Paulo, Brazil', 'London, Ontario, Canada',
+    'New York, New York, United States', 'Paris, France']);
+test('or none', [findCities('  '), findCities('zzqq'), findCities('a').length], [[], [], 6]);
+
+// With no region chosen, dates are as in the country of the time zone.
+const as = (language, zone, chosen = '') => {
+    ['LC_ALL', 'LC_TIME'].forEach(name => GLib.unsetenv(name));
+    GLib.setenv('LANG', language, true);
+    GLib.setenv('TZ', zone, true);
+    if (chosen)
+        GLib.setenv('LC_TIME', chosen, true);
+    return T.numericDate(date, '');
+};
+const env = ['LC_ALL', 'LC_TIME', 'LANG', 'TZ'].map(name => [name, GLib.getenv(name)]);
+test('dates of the country the PC is in', [as('en_US.UTF-8', 'Africa/Johannesburg'), as('en_US.UTF-8', 'Europe/London'), as('en_US.UTF-8', 'America/New_York'), as('de_DE.UTF-8', 'Europe/Vienna')],
+    ['2026/12/24', '24/12/2026', '12/24/2026', '24.12.2026']);
+test('unless a region was chosen', [as('en_US.UTF-8', 'Africa/Johannesburg', 'en_GB.UTF-8'), as('en_GB.UTF-8', 'Africa/Johannesburg', 'en_US.UTF-8')], ['24/12/2026', '12/24/2026']);
+test('or the zone has no country', as('en_US.UTF-8', 'UTC'), '12/24/2026');
+const measures = (...where) => {
+    as(...where);
+    const [first] = W.readReport(info([entry(0, 20, 'weather-clear')]), 'system', noon).entries;
+    return `${first.value} ${first.wind}`;
+};
+test('and its measures', [measures('en_US.UTF-8', 'Africa/Johannesburg'), measures('en_US.UTF-8', 'Europe/London'), measures('en_US.UTF-8', 'America/New_York')],
+    ['20 North / 8 km/h', '20 North / 5 mph', '68 North / 5 mph']);
+test('its settings window shows them too', [as('en_US.UTF-8', 'Africa/Johannesburg') && W.sampleView('system').temp, W.sampleView('fahrenheit').temp], ['21°', '69°']);
+env.forEach(([name, value]) => value === null ? GLib.unsetenv(name) : GLib.setenv(name, value, true));
 System.exit(failed ? 1 : 0);

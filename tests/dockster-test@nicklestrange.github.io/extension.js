@@ -43,6 +43,7 @@ import {taskbarChecks} from './taskbar.js';
 import {topChecks} from './top.js';
 import {topBarChecks} from './topBar.js';
 import {trimChecks} from './trim.js';
+import {weatherChecks} from './weather.js';
 import {backgroundChecks} from './background.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
@@ -2362,6 +2363,8 @@ export default class DocksterTest extends Extension {
             await flyOutChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'trim') {
             await trimChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'weather') {
+            await weatherChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'background') {
             await backgroundChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'top') {

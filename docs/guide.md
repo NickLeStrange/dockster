@@ -29,6 +29,7 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Change how it looks | [Colours](#colours-and-gradients) · [Marks under icons](#marks-under-the-icons) · [Window animations](#window-animations) |
 | See which app has news for me | [Notification badges](#notification-badges) |
 | Read or clear my notifications | [Notifications on the dock](#notifications-on-the-dock) |
+| See the weather | [Weather](#weather) |
 | Set an alarm, or time something | [Alarms](#alarms) · [Stopwatch](#stopwatch) |
 | Take a screenshot and draw on it | [Screenshots](#screenshots) |
 | Mute one app, or turn it down | [Sound from your apps](#sound-from-your-apps) |
@@ -1174,6 +1175,40 @@ what size.
 ### Calendar
 Shows today's date, in your own language and order. Click it to open your calendar app. You choose how much of the date to
 see.
+
+**Is the date in the wrong order?** Dockster writes it as your PC's region does. That's the one set in GNOME or, if none was ever
+set, the country of your time zone. To have it another way, choose a country under *Regional format*, on the settings' **Widgets**
+page. It counts for the date on the clocks too.
+
+### Weather
+The weather where you are, or in a city you choose. It's off at first: switch on *Show the weather*, on the settings' **Widgets**
+page.
+
+![The weather widget's ten looks](images/dock-weather.png)
+
+**Choose a place.** Click the widget, then do one of these:
+
+- **Use My Location:** Dockster asks GNOME where you are, to the nearest city. When you travel, the weather comes along.
+- **Type the name of a city,** and click it in the list. Is yours missing? Take a larger one nearby.
+
+**See more.** Click the widget for the next hours and the days after that.
+
+![The forecast that opens above the dock, with the next hours, the next six days, the humidity, the wind and the sun](images/dock-weather-forecast.png)
+
+**Change the place, or refresh it.** Use the two small buttons at the bottom of the forecast, or right-click the widget. It also
+refreshes by itself, every half hour.
+
+**Give it another look.** Choose one of the ten next to *Weather look*, on the same settings page. **Plain**, **Card** and **Ring** go
+with Dockster's other widgets. **GNOME**, **GNOME button** and **Three days** go with GNOME. The other four are small pictures of
+their own: **Living sky** gets dark at night, for example.
+
+**“Location services are off”?** Then GNOME tells no app where you are. Click **Open Settings** to change that, or choose a city.
+
+> **Who gets to know what?** Nothing is looked up until you've chosen a place. The forecast comes from the Norwegian Meteorological
+> Institute, the same as GNOME's own. It's told the place and that Dockster is asking. As with any website, it also sees your internet
+> address. With **Use My Location**, GNOME's location service finds out where you are, and may ask an online service to do so.
+
+![The Weather section of the settings](images/settings-weather.png)
 
 ### Clocks
 There's a digital one in six looks, and one with hands in five.
