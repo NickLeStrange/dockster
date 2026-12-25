@@ -23,3 +23,9 @@ export function toggleStyleClass(actor, name, on) {
     else
         actor.remove_style_class_name(name);
 }
+
+/** The keyboard is in it. */
+export function holdsFocus(actor) {
+    const focus = global.stage.key_focus;
+    return Boolean(focus && actor.contains(focus));
+}

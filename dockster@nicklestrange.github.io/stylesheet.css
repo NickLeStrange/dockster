@@ -234,33 +234,48 @@
 .dockster-keys-hint { padding: 7px 16px; font-weight: normal; }
 .dockster-options-entry { margin-top: 12px; }
 .dockster-options-preview { margin-top: 8px; font-size: 0.9em; }
-/* A panel over most of a display (overlay.js) */
-.dockster-overlay { background-color: rgba(0, 0, 0, 0.45); }
-.dockster-overlay-panel { border-radius: 24px; padding: 20px; spacing: 16px; }
 .dockster-button { border-radius: 10px; padding: 7px 14px; }
 .dockster-round-button { border-radius: 99px; padding: 9px; }
 .dockster-round-button:hover, .dockster-round-button:focus { background-color: rgba(128, 128, 128, 0.3); }
 .dockster-suggested, .dockster-suggested:hover, .dockster-suggested:focus { background-color: -st-accent-color; color: -st-accent-fg-color; }
 .dockster-destructive, .dockster-destructive:hover, .dockster-destructive:focus { background-color: #c01c28; color: #ffffff; }
-/* Sticky notes (notes.js); their colours are set there. */
+/* Sticky notes (noteBoard.js, noteCard.js); their colours are set there. */
+.dockster-notes { border-radius: 20px; padding: 16px 18px 18px; spacing: 14px; margin: 0; box-shadow: 0 6px 24px 2px rgba(0, 0, 0, 0.45); }
 .dockster-notes-header { spacing: 10px; }
 .dockster-notes-title { font-size: 1.4em; font-weight: bold; }
 .dockster-notes-empty { spacing: 12px; }
 .dockster-notes-undo { spacing: 14px; border-radius: 99px; padding: 6px 8px 6px 18px; background-color: rgba(128, 128, 128, 0.25); }
-.dockster-note { border-radius: 14px; padding: 12px; spacing: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
-.dockster-note-selected { border: 3px solid -st-accent-color; padding: 9px; }
+.dockster-notes-undo-desktop { background-color: rgba(40, 40, 40, 0.94); color: #ffffff; }
+.dockster-note { border-radius: 14px; padding: 10px 12px 12px; spacing: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.dockster-note-selected { border: 3px solid -st-accent-color; padding: 7px 9px 9px; }
 .dockster-note-header { spacing: 4px; }
-.dockster-note-title, .dockster-note-title:focus, .dockster-note-title:hover,
-.dockster-note-text, .dockster-note-text:focus, .dockster-note-text:hover {
-  background-color: transparent; border: none; box-shadow: none; padding: 4px;
+.dockster-note-grip { opacity: 110; }
+.dockster-note-title, .dockster-note-title:focus, .dockster-note-title:hover {
+  background-color: transparent; border: none; box-shadow: none; padding: 4px; font-weight: bold; font-size: 1.1em;
 }
-.dockster-note-title { font-weight: bold; font-size: 1.1em; }
-.dockster-note-tool { border-radius: 99px; padding: 6px; }
-.dockster-note-tool:hover, .dockster-note-tool:focus { background-color: rgba(0, 0, 0, 0.14); }
-.dockster-note-colours { spacing: 7px; }
-.dockster-note-swatch { width: 18px; height: 18px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, 0.3); }
+.dockster-note-editor { spacing: 2px; padding: 2px 4px; }
+.dockster-note-hint { padding: 2px 5px; opacity: 130; }
+.dockster-note-line { spacing: 7px; }
+.dockster-note-sign { font-weight: bold; min-width: 14px; text-align: right; }
+.dockster-note-tick { border-radius: 8px; }
+.dockster-note-tick:focus { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35); }
+.dockster-note-table { margin: 4px 0; border: 1px solid rgba(0, 0, 0, 0.3); border-radius: 6px; }
+.dockster-note-cell { border: 1px solid rgba(0, 0, 0, 0.16); padding: 3px 6px; }
+.dockster-note-tools { spacing: 6px; border-top: 1px solid rgba(0, 0, 0, 0.15); padding-top: 6px; }
+.dockster-note-bar, .dockster-note-choices { spacing: 2px; }
+.dockster-note-row { spacing: 4px; }
+.dockster-note-choices { padding: 4px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.45); }
+.dockster-note-tool { border-radius: 8px; padding: 6px; min-width: 16px; min-height: 16px; }
+.dockster-note-tool:hover, .dockster-note-tool:focus { background-color: rgba(0, 0, 0, 0.12); }
+.dockster-note-tool-on, .dockster-note-tool-on:hover, .dockster-note-tool-on:focus { background-color: rgba(0, 0, 0, 0.24); }
+.dockster-note-letter { font-weight: bold; }
+.dockster-note-choice { padding: 4px 8px; background-color: transparent; color: inherit; font-size: 0.9em; }
+.dockster-note-swatch { width: 18px; height: 18px; margin: 3px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, 0.3); }
 .dockster-note-swatch:hover, .dockster-note-swatch:focus { border: 2px solid rgba(0, 0, 0, 0.45); width: 16px; height: 16px; }
 .dockster-note-swatch-chosen { border: 2px solid rgba(0, 0, 0, 0.75); width: 16px; height: 16px; }
+.dockster-note-font-search { margin: 4px 8px 8px; }
+.dockster-note-font-list { height: 300px; width: 260px; }
+.dockster-note-fonts { padding: 0 6px; }
 /* The clipboard and the passwords (clipboardWidget.js, passwordsWidget.js, controls.js) */
 .dockster-widget-tile { color: #ffffff; }
 .dockster-clipboard-tile { background-gradient-direction: vertical; background-gradient-start: #62a0ea; background-gradient-end: #1a5fb4; }

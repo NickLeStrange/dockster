@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The docks: one on each display the settings choose. What there is only one of, however many docks: following what apps
-// are busy with, their notifications and sounds, browsers' tabs, what is on the desktop, the effects of minimising, and
+// are busy with, their notifications and sounds, browsers' tabs, what is on the desktop, the sticky notes, the effects of minimising, and
 // standing in for GNOME's dash. Each dock has its own menus, previews and hiding, so what is opened on a display stays there.
 
 import GLib from 'gi://GLib';
@@ -31,6 +31,7 @@ import {ProgressWatcher} from './progress.js';
 import {RadialDock} from './radialDock.js';
 import {Sounds} from './sounds.js';
 import {StatusItems} from './statusItems.js';
+import {StickyNotes} from './stickyNotes.js';
 import {Screenshots} from './screenshot.js';
 import {ClearDesktop} from './showDesktop.js';
 import {Store} from './store.js';
@@ -79,6 +80,7 @@ export class Docks {
         this.launchMotion = new LaunchMotion(this);
         this.dragOff = new DragOff(this);
         this.desktop = new Desktop(this);
+        this.stickyNotes = new StickyNotes(this);
         this.overviewDash = new OverviewDash(this);
         this.minimizeEffect = new MinimizeEffects(this);
 
@@ -183,6 +185,7 @@ export class Docks {
                 this._add(index);
         }
         this.desktop.syncDisplays();
+        this.stickyNotes.place();
         this.overviewDash.sync();
     }
 
@@ -291,6 +294,7 @@ export class Docks {
         this.radial.stop();
         this.dragOff.destroy();
         this.clearDesktop.stop();
+        this.stickyNotes.destroy();
         this.desktop.destroy();
         this.minimizeEffect.destroy(); // finishes any window still on its way in
         for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager, ...this._windows])

@@ -317,6 +317,11 @@ export class Desktop {
         return this._areas;
     }
 
+    /** Behind all windows, with everything here in it; null at logout. */
+    get layer() {
+        return this._layer;
+    }
+
     /** The item with this key, on whichever display. */
     itemFor(key) {
         return this._areas.map(area => area.itemFor(key)).find(Boolean) ?? null;

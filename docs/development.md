@@ -45,7 +45,10 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `glassTile.js`, `showDesktop.js` | What open apps stand on, on a taskbar; the button that puts all windows away |
 | `widgets.js`, `widget.js` | The list of widgets, and what they have in common |
 | `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
-| `notes.js`, `overlay.js`, `store.js` | Sticky notes; the large panel they are on; saving what widgets hold |
+| `notes.js`, `stickyNotes.js`, `store.js` | Sticky notes: their widget; all of them, on the board and on the desktop; saving what widgets hold |
+| `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
+| `noteEditor.js`, `noteRows.js`, `noteField.js`, `noteTick.js` | Writing in a note: all of it; its lines and tables; the text of one; its checkboxes |
+| `floating.js`, `pointerDrag.js` | A panel that can be moved and made larger; dragging with the pointer |
 | `clipboardWidget.js`, `clipboardHistory.js`, `copyWatcher.js`, `copyTargets.js` | The clipboard; what it keeps; reading what is copied; where copied files go |
 | `passwordsWidget.js`, `passwordStore.js`, `systemPassword.js`, `controls.js` | The password manager; what it keeps; checking the login password; asking for one |
 | `timekeeper.js`, `alarms.js`, `stopwatch.js` | The alarms and stopwatch, which run without a dock too, such as while the screen is locked |
@@ -66,7 +69,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `windowGroups.js`, `appImage.js` | Which windows go with which app; how an AppImage is made up |
 | `radial.js`, `motion.js` | Pages, places and animations of the radial dock; which part of a picture moves |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching browser tabs on and off; restoring the defaults; limits |
-| `layout.js`, `categories.js`, `noteColours.js` | Order and places of what is on the dock; kinds of apps; colours of notes |
+| `layout.js`, `categories.js` | Order and places of what is on the dock; kinds of apps |
+| `noteColours.js`, `noteText.js` | Sticky notes: their colours; what is written in them, with its formatting |
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
 | `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
 | **`prefs/`** | |

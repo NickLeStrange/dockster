@@ -147,8 +147,8 @@ export function widgetsPage(settings, window) {
     page.add(widgetGroup(settings, {
         title: 'Sticky notes', description: 'Little notes to yourself, all under one button on the dock.',
         key: 'show-notes', on: 'Show sticky notes',
-        help: 'Click the button to see all your notes at once. There you can write, give a note a title and a colour, add notes, ' +
-            'or select several to delete. They’re saved by themselves.',
+        help: 'Click the button to see your notes. Click in one to write, and its buttons show: bold, colours, fonts, checkboxes, lists and tables. ' +
+            'Drag a note by its top onto your desktop to keep it there. They’re saved by themselves.',
     }));
 
     page.add(clipboardGroup(settings));

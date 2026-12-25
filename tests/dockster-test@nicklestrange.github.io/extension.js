@@ -2334,7 +2334,7 @@ export default class DocksterTest extends Extension {
         } else if (PART.startsWith('hiding')) {
             await hidingChecks(this, Main.extensionManager.lookup(DOCK).stateObj._docks, win, PART, {sleep, waitFor});
         } else if (PART === 'notes') {
-            await noteChecks(this, dock, {sleep, waitFor});
+            await noteChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'clipboard') {
             await clipboardChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'passwords') {

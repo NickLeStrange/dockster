@@ -343,7 +343,7 @@ the Wi-Fi menu can all be on the dock instead. [More about the top bar](docs/gui
 ### A start menu, notes, clipboard and passwords
 
 - **[Start menu](docs/guide.md#start-menu):** all your apps from A to Z, and the buttons to log out or switch off.
-- **[Sticky notes](docs/guide.md#sticky-notes):** colourful notes that spread out over your screen.
+- **[Sticky notes](docs/guide.md#sticky-notes):** colourful notes with checkboxes, lists, tables and any font. Keep them in their window, or stick them to your desktop.
 - **[Clipboard](docs/guide.md#clipboard):** a list of everything you copied, so that you can use it again.
 - **[Passwords](docs/guide.md#passwords):** a safe for your passwords, that also makes up strong new ones.
 
@@ -362,7 +362,7 @@ Drag its edges to make it as large as you like. It remembers.
 
 | Start menu | Sticky notes |
 |---|---|
-| ![The start menu](docs/images/dock-start-menu.png) | ![Sticky notes over the screen](docs/images/dock-notes.png) |
+| ![The start menu](docs/images/dock-start-menu.png) | ![The board with sticky notes](docs/images/dock-notes.png) |
 
 | Clipboard | Passwords |
 |---|---|

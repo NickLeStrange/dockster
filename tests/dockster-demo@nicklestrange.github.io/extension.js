@@ -622,6 +622,58 @@ export default class DocksterDemo extends Extension {
         }
     }
 
+    /** A note from the board to the desktop. */
+    async _notes() {
+        const {notes, stickyNotes} = this.dock.docks, line = (kind, text, marks = [], more = {}) => ({kind, text, marks, ...more});
+        this.settings.set_boolean('show-notes', true);
+        notes.items = [
+            {id: 'a', title: 'Weekend', colour: 'yellow', lines: [line('check', 'Water the plants', [], {look: 'flower', done: true}),
+                line('check', 'Bake bread', [], {look: 'heart', done: false}), line('check', 'Call Mum', [], {look: 'heart', done: false})]},
+            {id: 'b', title: 'Book club', colour: 'blue', lines: [line('plain', 'Thursday, seven o’clock', [[0, 8, {b: true, c: '#c01c28'}]]),
+                line('bullet', 'Bring biscuits'), line('bullet', 'Finish chapter nine')]},
+            {id: 'c', title: 'Holiday', colour: 'green', lines: [line('plain', 'Ideas', [[0, 5, {z: 1.35, i: true}]]), line('number', 'The coast'), line('number', 'The mountains')]},
+        ];
+        notes.changed();
+        this.settings.set_value('notes-window', new GLib.Variant('(iiii)', [40, 30, 640, 460]));
+        await sleep(600);
+        this._start({width: 1200, height: 800});
+        await this._click(this.dock.widgetFor('show-notes'));
+        await sleep(900);
+        const {board} = stickyNotes, [note] = notes.items, header = () => (stickyNotes.onDesktop(note)?.card ?? board.cardOf(note)).header;
+        const grip = () => {
+            const [x, y] = header().get_transformed_position();
+            return [x + 10, y + 14];
+        };
+        const drag = async (from, to, ms) => {
+            await this._move(from, 700);
+            await this._button('PRESSED');
+            await this._move(to, ms);
+            await this._button('RELEASED');
+            await sleep(500);
+        };
+        const {monitor: m} = this.dock;
+        await drag(grip(), [m.x + m.width - 330, m.y + 130], 1300);
+        await this._click(board.panel.get_first_child().get_last_child());
+        await sleep(500);
+        const {x, y, width, height} = stickyNotes.onDesktop(note).box;
+        await drag([x + 3, y + height - 3], [x - 60, y + height + 40], 900);
+        const {card} = stickyNotes.onDesktop(note), row = card.editor.get_child_at_index(1);
+        await this._click(row._sign);
+        await sleep(700);
+        await this._click(card.editor.fields[2]);
+        await this._press(Clutter.KEY_End);
+        await this._press(Clutter.KEY_Return);
+        await this._type('Read a book');
+        await this._click(card.tools.buttons.paper);
+        await sleep(300);
+        await this._click(card.tools.choices[2]);
+        await sleep(600);
+        await this._move([m.x + 500, m.y + 400], 700);
+        await this._button('PRESSED');
+        await this._button('RELEASED');
+        await sleep(1200);
+    }
+
     /** Apps that run in the background; these are made up. */
     async _background() {
         const {App} = await import('file:///tmp/src/tests/dockster-test@nicklestrange.github.io/background.js');

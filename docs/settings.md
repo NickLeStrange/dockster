@@ -370,7 +370,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show sticky notes | **On**, off | All your notes under one button, which shows the colours of the first four |
+| Show sticky notes | **On**, off | All your notes under one button, which shows the colours of the first four. Off: those on the desktop are hidden too |
 
 ### Clipboard
 ![The Clipboard section](images/settings-clipboard.png)

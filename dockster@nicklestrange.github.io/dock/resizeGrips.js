@@ -10,11 +10,13 @@ import {cssColour} from '../shared/colours.js';
 import {scaleFactor} from './util.js';
 
 const {START, END, FILL} = Clutter.ActorAlign, {CursorType} = Clutter;
-const THICK = 12, CORNER = 24, OUT = 8; // px: how thick an edge is to the pointer, and how far that is outside of what is in the bubble
+export const THICK = 12; // px: how thick an edge is to the pointer
+export const CORNER = 24;
+const OUT = 8; // px: how far that is outside of what is in the bubble
 const DOUBLE_MS = 400;
 
 /** name: [which way it goes, across and down: -1, 0 or 1; the pointer] */
-const GRIPS = {
+export const GRIPS = {
     left: [-1, 0, CursorType.EW_RESIZE], right: [1, 0, CursorType.EW_RESIZE], top: [0, -1, CursorType.NS_RESIZE], bottom: [0, 1, CursorType.NS_RESIZE],
     'top-left': [-1, -1, CursorType.NWSE_RESIZE], 'top-right': [1, -1, CursorType.NESW_RESIZE],
     'bottom-left': [-1, 1, CursorType.NESW_RESIZE], 'bottom-right': [1, 1, CursorType.NWSE_RESIZE],
@@ -22,7 +24,7 @@ const GRIPS = {
 const AT_DOCK = {bottom: 1, top: -1, left: -1, right: 1}; // the way to the dock
 const LINES = {bottom: 'top-right', top: 'bottom-right', left: 'bottom-right', right: 'bottom-left'}; // which corner has them
 
-const align = way => ({'-1': START, 0: FILL, 1: END})[way];
+export const align = way => ({'-1': START, 0: FILL, 1: END})[way];
 
 export class ResizeGrips {
     /** over: what is in the bubble, in layers; resize(width, height): in px of the screen; done(); reset() */

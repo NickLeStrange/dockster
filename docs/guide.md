@@ -1172,17 +1172,53 @@ The logos belong to the projects they stand for. If you installed Dockster from 
 there, and any picture you choose yourself.
 
 ### Sticky notes
-Click the button, and all your notes spread out over the screen.
+Click the button, and your notes open in a window of their own. Your dock, your apps and your desktop all go on working beside it.
 
-![Sticky notes over the screen](images/dock-notes.png)
+![The board with sticky notes](images/dock-notes.png)
 
-- **Add one:** click **New Note**. Each gets a colour by chance; the dots at the bottom change it.
+- **Add one:** click **New Note**. Each gets a colour by chance.
 - **Write:** click the title or the text and type. It's saved by itself.
+- **Move the window:** drag it by its top. Drag an edge or a corner to make it larger or smaller. It opens the same way next time.
+- **Get it out of the way:** click another window, and the notes go behind it. Click the button to have them in front again.
 - **Delete one:** click its bin. **Delete several:** click **Select**, tick them, then **Delete**. **Undo** stays for a few seconds.
-- **Close them:** press **Escape**, or click beside the notes.
+- **Close them:** press **Escape**, click the cross, or click the button once more.
 
 Other programs on your computer can read your notes, so don't put passwords in them. Use the [password
 manager](#passwords) for those.
+
+#### Notes on the desktop
+Drag a note by its top, out of the window and onto your desktop. It stays there, behind your windows.
+
+![Dragging a sticky note onto the desktop, making it larger and giving it another colour](images/notes.gif)
+
+- **Move it:** drag it by its top. **Make it larger:** drag an edge or a corner.
+- **Write in it:** click it and type, as in the window.
+- **Without dragging:** click the pin on a note. Or right-click the button and choose **New Note on the Desktop**.
+- **Put it back:** click the arrow on the note, or drag it onto the window with your notes. **Bring Back** at the top of that window
+  puts them all back.
+
+If the dock is [locked](#locking-the-dock), the notes on your desktop stay where they are too. You can still write in them.
+
+#### Making notes look nice
+Click in a note, and its buttons show at the bottom. Point at a button to see what it's called.
+
+![A sticky note with coloured text, checkboxes and a table](images/dock-note-formatting.png)
+
+| To get this | Do this |
+|---|---|
+| **Bold**, *italic*, underlined or struck through text | Drag over the words, then click the **B**, *I*, U or S button |
+| Coloured text | Drag over the words, click the **A**, and pick a colour |
+| Larger or smaller text | Drag over the words, click **aA**, and pick a size |
+| Another font | Drag over the words and click the font button. All the fonts on your computer are there. Type to search them |
+| A checkbox | Click the tick button. Then pick what a tick looks like: a tick, heart, star, flower, paw or smile |
+| A list | Click the button with dots, or the one with numbers |
+| A table | Click the grid. Buttons to add or remove rows and columns show while you're in it. **Tab** goes to the next cell |
+| Another colour for the note | Click the dropper, the last button |
+| Your last change undone | Click the curved arrow, as often as you need |
+
+- **Lists go on by themselves:** press **Enter** for the next checkbox, dot or number. Press it twice to stop.
+- **No words selected?** What you choose is for what you type next.
+- **All of the note at once:** press **Ctrl+A** first, or right-click and choose **Select All**.
 
 ### Clipboard
 Normally your computer remembers only the last thing you copied. This keeps a list of it all: texts, images, and which files

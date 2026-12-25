@@ -717,6 +717,10 @@
       <default>true</default>
       <summary>Have sticky notes on the dock</summary>
     </key>
+    <key name="notes-window" type="(iiii)">
+      <default>(0, 0, 0, 0)</default>
+      <summary>Where the sticky notes were last, from the corner of the room there is, and how large; a width of 0: as usual</summary>
+    </key>
     <key name="show-clipboard" type="b">
       <default>false</default>
       <summary>Have a clipboard history on the dock</summary>
