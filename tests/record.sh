@@ -48,6 +48,8 @@ gsettings set org.gnome.desktop.interface enable-hot-corners false
 gsettings set org.gnome.shell welcome-dialog-last-shown-version 99
 gsettings set org.gnome.shell enabled-extensions "[$UUIDS]"
 /tmp/src/install.sh
+E="\$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/schemas"
+[ $DOCKSTER_SCENE = fresh ] || { cp /tmp/src/tests/plain.gschema.override "\$E" && glib-compile-schemas "\$E"; } # from a plain dock
 dbus-update-activation-environment --all
 export WAYLAND_DISPLAY=wayland-0; dbus-update-activation-environment WAYLAND_DISPLAY; unset WAYLAND_DISPLAY
 case $DOCKSTER_SCENE in mute|volume|wheel|alarm|stopwatch|pip|playpause) . /tmp/src/tests/sound.sh ;; esac

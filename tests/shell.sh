@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, fresh, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}
@@ -57,9 +57,12 @@ gsettings set org.gnome.desktop.background primary-color '#ffffff'
 gsettings set org.gnome.desktop.background color-shading-type solid
 gsettings set org.gnome.shell enabled-extensions "['dockster-test@nicklestrange.github.io']"
 /tmp/src/install.sh && /tmp/src/install.sh || exit 1  # twice: installing over itself is how it updates
+# All but "fresh" start from a plain dock.
+[ "$DOCKSTER_TEST_PART" = fresh ] || { cp /tmp/src/tests/plain.gschema.override "$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/schemas/" &&
+  glib-compile-schemas --strict "$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/schemas"; } || exit 1
 echo "enabled: $(gsettings get org.gnome.shell enabled-extensions)"
 gnome-shell --version
-second=(); case $DOCKSTER_TEST_PART in displays|hiding-two|hiding-more) second=(--virtual-monitor 1280x1000) ;; esac
+second=(); case $DOCKSTER_TEST_PART in displays|hiding-two|hiding-more|fresh) second=(--virtual-monitor 1280x1000) ;; esac
 case $DOCKSTER_TEST_PART in sound|alarms|pip|media) . /tmp/src/tests/sound.sh ;; esac
 if [ "$DOCKSTER_TEST_PART" = apps ]; then . /tmp/src/tests/stand-ins.sh; fi
 # Old apps' own pop-ups need X11, where it is there; all else does without.

@@ -1,7 +1,8 @@
 # How to use Dockster
 
-Dockster is the bar of icons at the edge of your screen, called a *dock*. You use it to open apps, switch between
-windows, and keep the things you use most within reach.
+Dockster is the bar at the edge of your screen. You use it to open apps, switch between windows, and keep the things you use most within
+reach. It starts out as a *taskbar*, along the whole lower edge. It can also be a *dock*: a shorter bar that floats in the middle. This
+guide says “dock” for both, as they work the same.
 
 ![Icons growing under the pointer, windows going into the dock and back out, and a live preview](images/tour.gif)
 
@@ -11,6 +12,7 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | I want to… | Go to |
 |---|---|
 | Learn the basics | [First steps](#first-steps) |
+| Know what I'm looking at | [How it starts out](#how-it-starts-out) |
 | Move things, or put apps together | [Arranging your dock](#arranging-your-dock) · [App folders](#app-folders) |
 | Reach my files from the dock | [Folders on the dock](#folders-on-the-dock) |
 | Get the dock out of the way | [Hiding the dock](#hiding-the-dock) |
@@ -19,7 +21,7 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Make the dock solid when a window is near | [A background that turns solid](#a-background-that-turns-solid) |
 | Have a dock in the middle of the screen | [The radial dock](#the-radial-dock) |
 | Keep watching a video while I do something else | [Picture in picture](#picture-in-picture) |
-| Have a taskbar instead of a dock | [Turning the dock into a taskbar](#turning-the-dock-into-a-taskbar) |
+| Have a dock instead of a taskbar, or the other way round | [A taskbar or a dock](#a-taskbar-or-a-dock) |
 | Choose where messages pop up | [Choosing where messages pop up](#choosing-where-messages-pop-up) |
 | See my windows out of the way at once | [The show desktop button](#the-show-desktop-button) |
 | See chat and cloud apps that keep running | [Background apps](#background-apps) |
@@ -58,10 +60,32 @@ go there, or its × to close it.
 **4. Keep an app on the dock.** Right-click its icon and choose **Pin to Dock**. It now stays there, even when it's closed.
 **Unpin from Dock** takes it off again.
 
-**5. Find all your other apps.** Click **Show Apps**, the grid of dots. To pin an app from there, drag it onto the dock.
+**5. Find all your other apps.** Open the **start menu**, in the corner of your screen, and start typing. To pin an app from there, drag
+it onto the dock.
 
 **6. Make it yours.** Right-click an *empty* part of the dock, such as the space between two icons, and choose
 **Dockster Settings…**. Changes show straight away, and you can always [go back to how it was](#starting-again).
+
+### How it starts out
+![Dockster as it starts out: a taskbar with the start menu and apps on the left, and the widgets and the clock on the right](images/dock-fresh.png)
+
+From left to right:
+
+| What you see | What it's for |
+|---|---|
+| The [start menu](#start-menu) | All your apps, your folders and the power buttons |
+| Your pinned apps, then other open apps | A mark under an icon means it's open |
+| The [workspace switcher](#workspace-switcher) | The number of the workspace you're on is lit |
+| The [small arrow](#widgets-behind-the-arrow) | Click it for your [sticky notes](#sticky-notes) and a [camera](#screenshots) |
+| [Background apps](#background-apps) | Apps that keep running without a window |
+| The [bell](#the-bell-all-your-notifications-in-one-place), here a speech bubble | Your notifications |
+| The [system tray](#system-tray) | Sound, Wi-Fi, Bluetooth and the power button |
+| The [clock](#clocks) | The time and the date. Click it for [alarms](#alarms) |
+| The [thin button](#the-show-desktop-button) in the corner | Puts all windows away, and brings them back |
+
+GNOME's own bar at the top is hidden, as everything on it is down here. [Bring it back](#hiding-the-top-bar) if you miss it.
+
+**Rather have a dock?** Right-click an empty part of the taskbar and choose **Turn into a Dock**.
 
 ### Everything you can click
 
@@ -106,7 +130,7 @@ Remove other apps where you got them, such as your software centre.
 
 ### The dock's own menu
 Right-click an empty part of the dock for its settings, Extension Manager, **Add Folder to Dock**,
-[**Turn into a Taskbar**](#turning-the-dock-into-a-taskbar), [**Lock the Dock**](#locking-the-dock), and an app that shows how
+[**Turn into a Dock**](#a-taskbar-or-a-dock), [**Lock the Dock**](#locking-the-dock), and an app that shows how
 busy your computer is. You can [add up to five apps of your own](settings.md#dock-menu).
 
 ## Arranging your dock
@@ -319,10 +343,10 @@ Choose how the dock behaves with *Auto-hide*, on the settings' **Dock** page:
 
 | Choose | If you want the dock to… |
 |---|---|
-| **Smart** | Hide only when a window needs its space. This is how it starts out |
+| **Smart** | Hide only when a window needs its space |
 | **Dodge** | Hide as soon as a window comes near. You choose how near |
 | **Always** | Stay hidden until you ask for it |
-| **Never** | Always be there. Windows then stop where the dock begins |
+| **Never** | Always be there. Windows then stop where the dock begins. This is how it starts out |
 
 **To bring a hidden dock back,** push the pointer against its edge of the screen. It stays for as long as the pointer is there.
 
@@ -335,8 +359,8 @@ Choose how the dock moves with *Hide animation*, just below *Auto-hide*. *Time t
 
 | Name | What the dock does |
 |---|---|
-| **Slide** | It slides off the edge of the screen. This is how it starts out |
-| **Slide and fade** | It slides away while it fades |
+| **Slide** | It slides off the edge of the screen |
+| **Slide and fade** | It slides away while it fades. This is how it starts out |
 | **Fade** | It fades away where it is |
 | **Shrink** | It gets smaller and fades into the edge |
 | **Bounce** | It slides with a little swing |
@@ -408,8 +432,8 @@ top of whatever you're doing.
 It starts with your **pinned** apps. The arrows on its left and right take you to apps that are **open** but not pinned, and to your
 **widgets**, with the start menu and Show Apps. After the last page comes the first again. The dots in the middle show which page you're on.
 
-Everything works as it does on the dock: right-click for an app's menu, notification badges and speakers show, and icons grow under the
-pointer. If you've turned that off with *Zoom icons*, the icon you point at lights up instead.
+Everything works as it does on the dock: right-click for an app's menu, notification badges and speakers show, and the icon you
+point at lights up. If you've turned on *Zoom icons*, icons grow under the pointer instead.
 
 | To | Do this |
 |---|---|
@@ -516,27 +540,27 @@ steps, and set *Skip back* and *Skip ahead*.
 - Some browsers stop drawing a video when you minimise them. If the picture stands still, bring the window back and put
   another one in front of it instead.
 
-## Turning the dock into a taskbar
+## A taskbar or a dock
 A *taskbar* is a bar along the whole edge of the screen: the start menu in the corner, your apps next to it, and the clock at the
-other end. If you've used Windows, you know it. Dockster's dock can be one too.
+other end. If you've used Windows, you know it. This is how Dockster starts out. A *dock* is only as long as what's on it, and floats a
+little above the edge.
 
 ![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](images/taskbar.gif)
 
-**To switch it on:** right-click an empty part of the dock and choose **Turn into a Taskbar**. To go back, right-click an empty part
-of the taskbar and choose **Turn into a Dock**. The dock comes back the way you left it.
+**To have a dock:** right-click an empty part of the taskbar and choose **Turn into a Dock**. To go back, right-click an empty part of the
+dock and choose **Turn into a Taskbar**. Each comes back the way you left it.
 
 **Everything works as it did.** Left, middle and right clicks, the mouse wheel, hotkeys, app folders and dropping files are the same
 on both. Only the look and the places are different.
 
-### Setting it up the way you know it
-A few extras make it complete. They're all in the settings: right-click an empty part of the taskbar and choose **Dockster
+### Making a dock feel like one
+These suit a dock better than a taskbar. They're all in the settings: right-click an empty part of the dock and choose **Dockster
 Settings…**
 
-1. On the **Dock** page, set *Auto-hide* to **Never**, so that the taskbar is always there.
-2. On the **Widgets** page, switch on what you'd like: *Show a start menu*, *Show the notification bell*, *Show the system tray*,
-   *Show a digital clock* and *Show the workspace switcher*.
-3. Still there, set *Digital clock look* to **With the date**, for the time with the date under it.
-4. If you like, hide the bar at the top: set *Show the top bar* to **Never shown**, on the **Dock** page.
+1. On the **Dock** page, set *Auto-hide* to **Smart**, so that the dock makes room when a window needs it.
+2. On the **Look** page, turn on *Zoom icons*, and icons grow under the pointer.
+3. On the **Widgets** page, switch off what you don't need.
+4. If you'd like GNOME's own bar back, set *Show the top bar* to **Always shown**, on the **Dock** page.
 
 ![A taskbar with the start menu and apps on the left, and the widgets and clock on the right](images/dock-taskbar.png)
 
@@ -552,13 +576,12 @@ On the settings' **Dock** page, under **Taskbar**, a small drawing shows how you
 ![The Taskbar section of the settings](images/settings-taskbar.png)
 
 ### Open apps light up
-Each app that's open stands on a small tile of glass, in the colour of its icon. The top is clear, and the colour gets stronger towards
+On the settings' **Dock** page, under **Taskbar**, turn on *Highlight open apps*. Each app that's open then stands on a small tile of glass, in the colour of its icon. The top is clear, and the colour gets stronger towards
 the bottom. Apps that are open have a faint one. The app you're using glows, like glass with a light on.
 
 ![Clicking three open apps on the taskbar, each glowing in turn; then the button in the corner puts all windows away and brings them back](images/tiles.gif)
 
-- **Don't like it?** On the settings' **Dock** page, under **Taskbar**, turn off *Highlight open apps*. The small marks under the icons stay.
-- **Something quieter?** Set *Highlight look* to **Plain**, for a tile that's only a little lighter than the taskbar.
+**Something quieter?** Set *Highlight look* to **Plain**, for a tile that's only a little lighter than the taskbar.
 
 ### The show desktop button
 At the far end of the taskbar, in the corner of the screen, is a thin button.
@@ -573,7 +596,7 @@ turn off *Show desktop button* in the settings. It's only there on a taskbar, no
 
 ### Putting things where you want them
 The taskbar has three parts: left, middle and right. At first, widgets are on the right in this order: your other widgets, the
-workspace switcher, the background apps, the bell, the system tray, the clock, the calendar, and the show desktop button.
+workspace switcher, the small arrow with the notes and the camera behind it, the background apps, the bell, the system tray, the clock, the calendar, and the show desktop button.
 
 - **Drag** anything to another place, also from one part to another. Dropped on an empty stretch, it goes to the nearest part.
 - **Or right-click it,** choose **Place on the Taskbar**, and pick **Left**, **Middle** or **Right**. Apps don't have this; drag those.
@@ -647,18 +670,19 @@ Dockster can put it away for you.
 
 | Choose | What the top bar does |
 |---|---|
-| **Always shown** | It stays where it is. This is how it starts out |
+| **Always shown** | It stays where it is |
 | **Only with a maximised window** | It's hidden, and appears when a window fills the screen. It stays away for games |
 | **Hide when covered** | It goes when a window is in its place, and comes back when the window leaves |
 | **Dodge windows** | It goes as soon as a window comes near. You choose how near |
-| **Never shown** | It's always hidden, from the moment you log in |
+| **Never shown** | It's always hidden, from the moment you log in. This is how it starts out |
 
 ![The settings for the top bar](images/settings-top-bar.png)
 
 **Need it for a moment?** Push the pointer against the top of the screen, and it comes out. It stays for as long as the pointer
 is on it. With **Never shown** it doesn't come out, not even that way.
 
-**What about everything that's on it?** You can have it all on the dock. Switch these on, on the settings' **Widgets** page:
+**What about everything that's on it?** It's all on the dock from the start. If you took something off, switch it on again on the settings' **Widgets**
+page:
 
 | From the top bar | On the dock |
 |---|---|
@@ -703,8 +727,8 @@ On the settings' **Look** page, find **Background near windows**, and choose *Tu
 
 | Choose | When it turns solid |
 |---|---|
-| **Never** | It always looks the same. This is how it starts out |
-| **A window is maximised** | While a window fills the screen |
+| **Never** | It always looks the same |
+| **A window is maximised** | While a window fills the screen. This is how it starts out |
 | **A window comes near** | Also when a window comes close to the dock. You choose how close |
 
 ![The settings for a background that turns solid](images/settings-background-near-windows.png)
@@ -774,7 +798,7 @@ aren't on your dock.
 
 ![The bell's list, with notifications from three apps](images/dock-bell.png)
 
-**To switch it on,** open the settings, go to the **Widgets** page, and turn on *Show the notification bell*, under
+It's there from the start, as a speech bubble. The switch for it is *Show the notification bell*, on the settings' **Widgets** page, under
 **Notifications**.
 
 **Another look?** *Notification bell look*, in the same place, has a **Slim bell**, a **Solid bell**, a **Bell on a tile**, a **Speech bubble**,
@@ -939,7 +963,7 @@ settings' **Look** page.
 | Name | What the window does |
 |---|---|
 | **Black hole** | It's pulled in, stretching into a thin thread that curls round |
-| **Magic lamp** | It flows into the icon, like a genie into its lamp |
+| **Magic lamp** | It flows into the icon, like a genie into its lamp. This is how it starts out |
 | **Scale** | It simply shrinks into the icon. The calmest one |
 | **Spin** | It turns round as it shrinks |
 | **Fold** | It folds up like a letter |
@@ -985,9 +1009,9 @@ It's tested with Firefox, Chromium and Brave. It can't work with GNOME Web, whic
 A *workspace* is like a second desk: a separate desktop with its own windows, that you can switch to. You find the settings
 for this under **Displays and workspaces**, on the **Dock** page.
 
-- **A dock on every screen:** set *Show the dock on* to **All displays**, or choose the screens yourself.
-- **Only the windows in front of you:** turn on *Only windows of the same display*, *Only windows of the same workspace*, or
-  both.
+- **Every screen has a dock.** For fewer, set *Show the dock on* to **Main display**, or choose the screens yourself.
+- **Each dock shows only the windows in front of you:** those on its own screen, and on the workspace you're on. To see all of them
+  everywhere, turn off *Only windows of the same display*, *Only windows of the same workspace*, or both.
 - **Move an app to another workspace:** right-click it and choose **Move to Workspace**. Or drag it onto a workspace in the
   [workspace switcher](#workspace-switcher).
 
@@ -1007,8 +1031,8 @@ Right-click an app, folder or widget and choose **Show On**. Untick the screens 
 ![The list of what only shows in some places, one opened](images/settings-hidden-places.png)
 
 ## Widgets
-Widgets are small extras on the dock, such as a clock. **They're all off until you switch them on**, on the settings'
-**Widgets** page.
+Widgets are small extras on the dock, such as a clock. [Some are there from the start](#how-it-starts-out). You switch each one on or off on
+the settings' **Widgets** page.
 
 ![Widgets on the dock](images/dock-widgets.png)
 
@@ -1226,8 +1250,8 @@ A screenshot is a picture of what's on your screen. Take one, draw on it, and pa
 
 ![Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it](images/screenshot.gif)
 
-**To start,** press **Shift + Super + S**. Or put a camera on the dock: turn on *Show the camera*, under **Screenshots** on the
-settings' **Widgets** page, and click it.
+**To start,** press **Shift + Super + S**. Or click the camera, [behind the small arrow](#widgets-behind-the-arrow) on the dock. Its switch is
+*Show the camera*, under **Screenshots** on the settings' **Widgets** page.
 
 The screen goes darker, and at the top you choose what to take:
 
@@ -1277,8 +1301,8 @@ icon to show that they're there. This widget puts those icons on your dock. Some
 
 ![Three apps' icons appearing on the taskbar by themselves, a click opening the menu of one, and then all of them behind one icon](images/background.gif)
 
-**To switch it on,** open the settings, go to the **Widgets** page, and turn on *Show background apps*. You don't have to add any
-apps: they show up by themselves, and go when you quit them.
+It's on from the start, with all of them behind one icon: a piece of a puzzle. You don't have to add any apps: they show up by themselves,
+and go when you quit them. Its switch is *Show background apps*, on the settings' **Widgets** page.
 
 | Do this | What happens |
 |---|---|
@@ -1398,7 +1422,7 @@ check that the computer's sound is on, and that the alarm's switch is on.
 **My own music doesn't play.** Some systems leave out what's needed for certain kinds of music, MP3 most of all. Try a WAV, Ogg or
 FLAC file, or one of the built-in sounds.
 
-**Icons don't grow under the pointer.** That follows the same animation setting. Also check *Zoom icons* on the **Look** page.
+**Icons don't grow under the pointer.** Turn on *Zoom icons* on the **Look** page. It also follows the same animation setting.
 
 **The clipboard or the passwords ask for OpenSSL.** That's the program that does the encrypting. Install the package
 “openssl” from your software centre or with your system's package manager.

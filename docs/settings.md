@@ -20,9 +20,9 @@ Where the dock is, how big it is, and when it hides.
 |---|---|---|
 | Lock the dock | **Off**, on | On: nothing on the dock or the desktop can be moved, added or removed. [More about locking](guide.md#locking-the-dock) |
 | Position | **Bottom**, Left, Right, Top | Which edge of the screen the dock is on. At the top it goes just below GNOME's own bar |
-| Auto-hide | **Smart**, Dodge, Always, Never | When it gets out of the way. [What each one does](guide.md#hiding-the-dock) |
+| Auto-hide | **Never**, Smart, Dodge, Always | When it gets out of the way. [What each one does](guide.md#hiding-the-dock) |
 | Dodge distance | **10** pixels (0–300) | For *Dodge*: how near a window may come before the dock hides. A pixel is one of the tiny dots your screen is made of. 0: only when they touch |
-| Hide animation | **Slide**, Slide and fade, Fade, Shrink, Bounce, Glide, Sink, Step back, Curtain, Tilt | How the dock goes out of sight and comes back. [What each one looks like](guide.md#ten-ways-to-go-and-come-back) |
+| Hide animation | **Slide and fade**, Slide, Fade, Shrink, Bounce, Glide, Sink, Step back, Curtain, Tilt | How the dock goes out of sight and comes back. [What each one looks like](guide.md#ten-ways-to-go-and-come-back) |
 | Time to hide | **0.20** seconds (0–2) | How long it takes to go out of sight |
 | Time to come back | **0.20** seconds (0–2) | How long it takes to appear again |
 | Icon size | **48** (24–96) | How big the icons are, in pixels. The dock grows and shrinks with them |
@@ -48,23 +48,23 @@ How much [room there is around your icons](guide.md#room-around-your-icons), on 
 | Usual spacing | **Usual Spacing** | A button that puts these five back |
 
 ### Taskbar
-A bar along the whole edge of the screen instead of a dock. [How to set one up](guide.md#turning-the-dock-into-a-taskbar)
+A bar along the whole edge of the screen instead of a dock. [More about it](guide.md#a-taskbar-or-a-dock)
 
 ![The Taskbar section, with a small drawing of the taskbar](images/settings-taskbar.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Turn the dock into a taskbar | **Off**, on | On: the dock becomes a taskbar. The settings below appear once it is one |
+| Turn the dock into a taskbar | **On**, off | On: the dock becomes a taskbar. The settings below appear once it is one |
 | Apps on the taskbar | **On the left**, In the middle | Where your apps are |
 | Start menu on the taskbar | **At the far left**, In the middle | Where the start menu and Show Apps are |
 | Skinny taskbar | **Off**, on | On: the taskbar is as thin as it can be, hardly thicker than its icons |
-| Highlight open apps | **On**, off | On: apps that are open [stand on a tile](guide.md#open-apps-light-up). Off: only the small marks show it |
+| Highlight open apps | **Off**, on | On: apps that are open [stand on a tile](guide.md#open-apps-light-up). Off: only the small marks show it |
 | Highlight look | **Coloured glass**, Plain | *Coloured glass* takes on the colour of the app's icon, and glows for the app you're using. *Plain* is a little lighter than the taskbar |
 | Show desktop button | **On**, off | A [thin button](guide.md#the-show-desktop-button) at the far end that puts all windows away, and brings them back |
 | Where your widgets go | **Right**, Left, Middle, In the fly-out | A choice for each widget on your dock. The [fly-out](guide.md#widgets-behind-the-arrow) keeps them behind a small arrow. Dragging a widget there changes this too |
 | Arrangement | **Usual Places** | A button that puts everything back where a taskbar usually has it |
 
-While the dock is a taskbar, *Float above the edge* and *Stretch when a window is maximised* do nothing, so you can't change them.
+It starts out as a taskbar. While it is one, *Float above the edge* and *Stretch when a window is maximised* do nothing, so you can't change them.
 
 ### Radial dock
 A second dock, in a circle in the middle of the screen, that comes when you press its hotkey. [How to use it](guide.md#the-radial-dock)
@@ -105,7 +105,7 @@ The bar at the top of the screen, with the clock. [What each choice does](guide.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the top bar | **Always shown**, Only with a maximised window, Hide when covered, Dodge windows, Never shown | When it's there. While it's hidden, push the pointer against the top of the screen to see it, except with *Never shown* |
+| Show the top bar | **Never shown**, Always shown, Only with a maximised window, Hide when covered, Dodge windows | When it's there. While it's hidden, push the pointer against the top of the screen to see it, except with *Never shown* |
 | Top bar dodge distance | **10** pixels (0–300) | For *Dodge windows*: how near a window may come before the bar goes. 0: only when it touches the bar |
 
 ### Notifications and pop-ups
@@ -115,9 +115,9 @@ The bar at the top of the screen, with the clock. [What each choice does](guide.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Notifications appear | **Top middle**, Top left, Top right, Bottom middle, Bottom left, Bottom right | Where messages from your apps pop up |
+| Notifications appear | **Bottom right**, Top middle, Top left, Top right, Bottom middle, Bottom left | Where messages from your apps pop up |
 | Try it | **Show One** | A button that shows you a notification, so you can see where it comes |
-| Volume and brightness appear | **Bottom middle**, Bottom left, Bottom right, Middle of the screen, Top middle, Top left, Top right | Where the small bar appears when you change the volume or the brightness |
+| Volume and brightness appear | **Bottom right**, Bottom middle, Bottom left, Middle of the screen, Top middle, Top left, Top right | Where the small bar appears when you change the volume or the brightness |
 
 ### Desktop
 What happens when you [drag something off the dock](guide.md#taking-things-off-the-dock), and how big things on your desktop are.
@@ -136,9 +136,9 @@ For more than one screen, or more than one [workspace](guide.md#words-explained)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the dock on | **Main display**, All displays, Displays you choose | Which screens have a dock. With the last one, each screen gets a switch |
-| Only windows of the same display | **Off**, on | On: each dock shows only the windows on its own screen |
-| Only windows of the same workspace | **Off**, on | On: the dock shows only the windows of the workspace you're on |
+| Show the dock on | **All displays**, Main display, Displays you choose | Which screens have a dock. With the last one, each screen gets a switch |
+| Only windows of the same display | **On**, off | On: each dock shows only the windows on its own screen |
+| Only windows of the same workspace | **On**, off | On: the dock shows only the windows of the workspace you're on |
 
 ### Behaviour
 What happens when you click, or rest the pointer on something.
@@ -149,10 +149,10 @@ What happens when you click, or rest the pointer on something.
 |---|---|---|
 | Click to minimise | **On**, off | On: clicking the app you're using puts its windows away. Off: that does nothing |
 | Window previews on hover | **On**, off | On: resting the pointer on an app shows its windows. Off: only its name |
-| Preview size | **100%** (50–250%) | How big the previews are. If there are many, they shrink so that they all fit |
-| Previews for the focused app too | **Off**, on | On: you also get previews for the app you're using right now. A stack of windows always has them |
+| Preview size | **150%** (50–250%) | How big the previews are. If there are many, they shrink so that they all fit |
+| Previews for the focused app too | **On**, off | On: you also get previews for the app you're using right now. A stack of windows always has them |
 | Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
-| Hover delay | **0.35 seconds** (0–2) | How long the pointer rests on an icon before anything appears |
+| Hover delay | **0.90 seconds** (0–2) | How long the pointer rests on an icon before anything appears |
 | Browser tabs in the menu | **Off**, on | Lists a browser's open tabs in its right-click menu. See [Browser tabs](guide.md#browser-tabs) |
 
 ### Apps with several windows
@@ -175,7 +175,7 @@ The button that opens all your apps.
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the button | **On**, off | Off: the dock has no Show Apps button. The Super key still opens your apps |
-| On the left | **Off**, on | On: Show Apps is the first thing on the dock instead of the last (at the top, if the dock is on a side of the screen). A [taskbar](#taskbar) has a setting of its own for this |
+| On the left | **On**, off | On: Show Apps is the first thing on the dock instead of the last (at the top, if the dock is on a side of the screen). A [taskbar](#taskbar) has a setting of its own for this |
 | Image | **GNOME's icon**, any image file | **Choose…** picks a picture for the button; the arrow beside it goes back to GNOME's. If you delete the file, GNOME's icon returns |
 
 ### App folders
@@ -230,14 +230,14 @@ Colours, corners, dividers, and icons that grow.
 | Direction | **0**° (0–360) | Which way the colours run: 0° to the right, 90° down. Not for *Round* and *Diamond* |
 | Default colour | | **Restore** puts the dock back to its dark grey, without a gradient. Nothing else changes |
 | Transparent background | **On**, off | Off: a solid background |
-| Transparency | **18%** (0–100%) | 0% is solid, 100% has no background at all. Only while *Transparent background* is on |
+| Transparency | **12%** (0–100%) | 0% is solid, 100% has no background at all. Only while *Transparent background* is on |
 | Blur my Shell | **On**, off | Works with the separate *Blur my Shell* extension, if you have it, for a [frosted-glass look](guide.md#colours-and-gradients). With the dock on a side and against the edge, it can only round all four corners |
 | Rounded corners | **50%** (0–100%) | 0% is square, and at 100% the ends of the dock are half circles. Where the dock touches the edge of the screen, its corners stay square |
 | Separators | **On**, off | The dividers between your pinned apps, other open apps and folders |
 | Separator before other open apps | **On**, off | The divider between your pinned apps and the apps that are only there because they're open. Off: they stand next to each other |
-| Separator style | **Thin line**, Faded line, Double line, Short bar, Dots | What they look like |
-| Zoom icons | **On**, off | Icons grow under the pointer and their neighbours make room |
-| Zoom size | **160%** (110–250%) | How big the icon right under the pointer gets |
+| Separator style | **Dots**, Thin line, Faded line, Double line, Short bar | What they look like |
+| Zoom icons | **Off**, on | Icons grow under the pointer and their neighbours make room |
+| Zoom size | **165%** (110–250%) | How big the icon right under the pointer gets |
 
 These appear when you choose a gradient:
 
@@ -250,8 +250,8 @@ The background can turn solid when a window fills the screen or comes near the d
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Turn solid when | **Never**, A window is maximised, A window comes near | When the background changes. It works in every *Auto-hide* choice, also when the dock never hides |
-| Distance that counts as near | **10** pixels (0–300) | How close a window has to come. 0: only when it touches the dock |
+| Turn solid when | **A window is maximised**, Never, A window comes near | When the background changes. It works in every *Auto-hide* choice, also when the dock never hides |
+| Distance that counts as near | **1** pixel (0–300) | How close a window has to come. 0: only when it touches the dock |
 | What it turns into | **The dock's own colours**, The default colour, Another colour | *The dock's own colours*: the same colour or gradient you have now, only less see-through. *The default colour*: dark grey |
 | Solid colour | **Dark grey**, any colour | Used when *What it turns into* is *Another colour* |
 | How solid | **100%** (0–100%) | 100% hides everything behind the dock. Lower lets some of it through |
@@ -319,12 +319,13 @@ How [windows go into the dock](guide.md#window-animations) and come back out.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Effect | **Black hole**, Magic lamp, Scale, Spin, Fold, Shatter, Flames, Water, Pixels, Confetti, Fairy dust, Hop, Jelly, Stunt plane, Old television, Slices, GNOME | How windows leave and come back. [What they look like](guide.md#window-animations) |
+| Effect | **Magic lamp**, Black hole, Scale, Spin, Fold, Shatter, Flames, Water, Pixels, Confetti, Fairy dust, Hop, Jelly, Stunt plane, Old television, Slices, GNOME | How windows leave and come back. [What they look like](guide.md#window-animations) |
 | Animation speed | **100%** (25–300%) | How fast the effect plays. 200% is twice as fast, 50% half as fast |
 | Animation scale | **100%** (50–200%) | How big its movements are. Lower is calmer, higher is wilder. [What they look like](guide.md#window-animations) |
 
 ## The Widgets page
-All [widgets](guide.md#widgets) are off until you switch them on here.
+The start menu, the workspace switcher, background apps, the bell, the system tray and a digital clock are on from the start, with sticky
+notes and the camera behind the small arrow. Switch any of the [widgets](guide.md#widgets) on or off here.
 
 ### Widget fly-out
 ![The Widget fly-out section, opened](images/settings-widget-fly-out.png)
@@ -334,14 +335,14 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Fly-out look | **Slim arrow**, Solid arrow, Round button, Dot, Three dots, Four squares, Line, GNOME | What the arrow looks like |
+| Fly-out look | **Solid arrow**, Slim arrow, Round button, Dot, Three dots, Four squares, Line, GNOME | What the arrow looks like |
 
 ### Start menu
 ![The Start menu section](images/settings-start-menu.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show a start menu | **Off**, on | One menu with all your apps, your folders and the power buttons |
+| Show a start menu | **On**, off | One menu with all your apps, your folders and the power buttons |
 | Use it instead of Show Apps | **On**, off | Off: both are on the dock |
 | Icon | **GNOME's own**, your system's logo, one of 36 logos, or your own image | The picture on the button. [How to change it](guide.md#start-menu) |
 | Your picture | **On**, off | The picture you log in with, at the top |
@@ -349,14 +350,14 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Point out new apps | **On**, off | Marks apps you've just installed as “New” until you open them |
 | Categories | **On**, off | A list of kinds of apps, such as Games. Off: only the full list |
 | Choose categories | **all of them**, any | Turn off kinds you don't want listed. Searching still finds those apps |
-| Size | **The usual**, any | Drag the open menu's edges or corners to change it. **Usual Size** goes back |
+| Size | **1028 × 620**, any | Drag the open menu's edges or corners to change it. **Usual Size** goes back |
 
 ### Sticky notes
 ![The Sticky notes section](images/settings-sticky-notes.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show sticky notes | **Off**, on | All your notes under one button, which shows the colours of the first four |
+| Show sticky notes | **On**, off | All your notes under one button, which shows the colours of the first four |
 
 ### Clipboard
 ![The Clipboard section](images/settings-clipboard.png)
@@ -403,9 +404,9 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show a digital clock | **Off**, on | The time in figures |
+| Show a digital clock | **On**, off | The time in figures |
 | Time format | **Same as the top bar**, 24 hours, 12 hours, 12 hours with AM or PM | How the hours are counted |
-| Digital clock look | **Plain**, Card, Stacked, Flip clock, Digital watch, With the date | What it looks like |
+| Digital clock look | **With the date**, Plain, Card, Stacked, Flip clock, Digital watch | What it looks like |
 
 ### Analogue clock
 ![The Analogue clock section](images/settings-analogue-clock.png)
@@ -413,8 +414,8 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show an analogue clock | **Off**, on | The time with hands |
-| Analogue clock look | **Classic**, Numbers, Minimal, Night, Station | What it looks like |
-| Second hand | **Off**, on | A red hand that moves every second |
+| Analogue clock look | **Night**, Classic, Numbers, Minimal, Station | What it looks like |
+| Second hand | **On**, off | A red hand that moves every second |
 
 ### Alarms and stopwatch
 You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and choose their sounds, by clicking a clock on the dock.
@@ -431,23 +432,23 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the notification bell | **Off**, on | A bell with [all your notifications](guide.md#the-bell-all-your-notifications-in-one-place) |
-| Notification bell look | **Slim bell**, Solid bell, Bell on a tile, Speech bubble, Dot, GNOME | What it looks like |
+| Show the notification bell | **On**, off | A bell with [all your notifications](guide.md#the-bell-all-your-notifications-in-one-place) |
+| Notification bell look | **Speech bubble**, Slim bell, Solid bell, Bell on a tile, Dot, GNOME | What it looks like |
 
 ### Background apps
 ![The Background apps section](images/settings-background-apps.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show background apps | **Off**, on | The little icons of [apps that keep running](guide.md#background-apps) after you close their window |
-| Background apps look | **Side by side**, All in one | An icon for each, or one that opens a list of them |
+| Show background apps | **On**, off | The little icons of [apps that keep running](guide.md#background-apps) after you close their window |
+| Background apps look | **All in one**, Side by side | An icon for each, or one that opens a list of them |
 
 ### Screenshots
 ![The Screenshots section](images/settings-screenshots.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the camera | **Off**, on | A button for [taking screenshots](guide.md#screenshots). The hotkey works without it |
+| Show the camera | **On**, off | A button for [taking screenshots](guide.md#screenshots). The hotkey works without it |
 | Draw on it afterwards | **On**, off | On: each screenshot opens in a window where you can draw and write on it. Off: you get a message, and can still do so from there |
 
 ### System tray
@@ -455,16 +456,16 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the system tray | **Off**, on | Your quick settings on the dock |
-| System tray look | **Tile**, Row, Pill, Volume, Gear | What it looks like |
+| Show the system tray | **On**, off | Your quick settings on the dock |
+| System tray look | **Row**, Tile, Pill, Volume, Gear | What it looks like |
 
 ### Workspace switcher
 ![The Workspace switcher section](images/settings-workspace-switcher.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the workspace switcher | **Off**, on | Your workspaces on the dock |
-| Workspace switcher look | **Dots**, Bars, Numbers, Names, Little screens, One tile | What it looks like. *Little screens* shows your windows on them |
+| Show the workspace switcher | **On**, off | Your workspaces on the dock |
+| Workspace switcher look | **Numbers**, Dots, Bars, Names, Little screens, One tile | What it looks like. *Little screens* shows your windows on them |
 
 ### System performance
 ![The System performance section](images/settings-system-performance.png)

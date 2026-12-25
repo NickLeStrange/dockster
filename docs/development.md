@@ -88,7 +88,8 @@ password is checked by GNOME's login service, as on the lock screen (`dock/syste
 
 ## Pictures and recordings
 - `just pictures` takes the pictures of the settings window.
-- `just gifs` records the GIFs. `tests/dockster-demo@…/extension.js` plays each scene in a headless GNOME Shell, with this
+- `just gifs` records the GIFs. They start from a plain dock (`tests/plain.gschema.override`), as the tests do; the scene `fresh` and the
+  test part `fresh` start from the real defaults. `tests/dockster-demo@…/extension.js` plays each scene in a headless GNOME Shell, with this
   PC's apps and without its files. The scene with tabs needs Firefox.
 
 ## Adding a minimise effect

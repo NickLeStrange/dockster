@@ -82,9 +82,10 @@ export class TopBar {
             this._queue(LATE_MS);
         });
         Main.overview.connectObject('showing', () => this._update(), 'hidden', () => this._queue(), this);
-        for (const {menu} of [Main.panel.statusArea.dateMenu, Main.panel.statusArea.quickSettings])
+        this._menus = [Main.panel.statusArea.dateMenu, Main.panel.statusArea.quickSettings].map(({menu}) => menu);
+        for (const menu of this._menus)
             menu.connectObject('open-state-changed', (_m, open) => this._update({now: open}), this);
-        this._box.connectObject('notify::height', () => this._queue(), this);
+        this._box.connectObject('notify::height', () => this._queue(), 'destroy', () => this._letGo(), this); // (at logout)
     }
 
     _track(affectsStruts) {
@@ -96,6 +97,14 @@ export class TopBar {
     _release() {
         if (!this._watch)
             return;
+        this._letGo();
+        this._box.remove_all_transitions();
+        this._box.set({translation_y: 0, scale_y: 1, opacity: 255});
+        this._track(true);
+    }
+
+    /** Nothing watches or moves it any more. */
+    _letGo() {
         this._watch.stop();
         this._watch = null;
         for (const id of [this._checkId, this._lateId, this._pollId]) {
@@ -106,14 +115,10 @@ export class TopBar {
         this._revealed = false;
         this._removeBarrier();
         Main.overview.disconnectObject(this);
-        for (const {menu} of [Main.panel.statusArea.dateMenu, Main.panel.statusArea.quickSettings])
-            menu?.disconnectObject(this);
+        this._menus.forEach(menu => menu.disconnectObject(this)); // (at logout they have left the bar already)
         this._box.disconnectObject(this);
         this._room?.destroy();
         this._room = null;
-        this._box.remove_all_transitions();
-        this._box.set({translation_y: 0, scale_y: 1, opacity: 255});
-        this._track(true);
     }
 
     // ---- Whether it shows ----
@@ -177,6 +182,7 @@ export class TopBar {
         }
         if (!this._room) {
             this._room = new St.Widget({name: 'docksterTopRoom', reactive: false});
+            this._room.connect('destroy', () => (this._room = null)); // (GNOME does so at logout)
             Main.layoutManager.addChrome(this._room, {affectsStruts: true, trackFullscreen: true});
             Main.uiGroup.set_child_below_sibling(this._room, null);
         }

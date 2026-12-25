@@ -8,7 +8,7 @@
     </key>
     <key name="hide-mode" type="s">
       <choices><choice value="intellihide"/><choice value="dodge"/><choice value="autohide"/><choice value="fixed"/></choices>
-      <default>'intellihide'</default>
+      <default>'fixed'</default>
       <summary>When the dock hides</summary>
       <description>intellihide: hide only when a window would cover the dock. dodge: already when one comes nearer than dodge-distance. autohide: always hide until the pointer reaches the screen edge. fixed: always shown, and windows are kept clear of it.</description>
     </key>
@@ -19,18 +19,18 @@
     </key>
     <key name="hide-animation" type="s">
       <choices><choice value="slide"/><choice value="slide-fade"/><choice value="fade"/><choice value="shrink"/><choice value="bounce"/><choice value="glide"/><choice value="sink"/><choice value="recede"/><choice value="curtain"/><choice value="tilt"/></choices>
-      <default>'slide'</default>
+      <default>'slide-fade'</default>
       <summary>How the dock goes out of sight and comes back</summary>
     </key>
     <key name="solid-when" type="s">
       <choices><choice value="never"/><choice value="maximised"/><choice value="near"/></choices>
-      <default>'never'</default>
+      <default>'maximised'</default>
       <summary>When the dock's background turns more solid</summary>
       <description>maximised: while a window is. near: also while one is over the dock, or nearer than solid-distance.</description>
     </key>
     <key name="solid-distance" type="i">
       <range min="0" max="300"/>
-      <default>10</default>
+      <default>1</default>
       <summary>How near a window may come before the background turns solid, in pixels</summary>
     </key>
     <key name="solid-fill" type="s">
@@ -111,7 +111,7 @@
       <summary>Stretch the dock from edge to edge while a window is maximised</summary>
     </key>
     <key name="taskbar" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Have the dock from edge to edge, as a taskbar</summary>
     </key>
     <key name="taskbar-apps" type="s">
@@ -125,7 +125,7 @@
       <summary>Where the start menu and Show Apps are on the taskbar</summary>
     </key>
     <key name="taskbar-tiles" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>On the taskbar, a lit tile behind the icons of open apps</summary>
     </key>
     <key name="taskbar-tile-look" type="s">
@@ -140,11 +140,11 @@
     </key>
     <key name="fly-out-look" type="s">
       <choices><choice value="chevron"/><choice value="arrow"/><choice value="triangle"/><choice value="disc"/><choice value="dot"/><choice value="dots"/><choice value="squares"/><choice value="bar"/></choices>
-      <default>'chevron'</default>
+      <default>'triangle'</default>
       <summary>What the button of the widget fly-out looks like</summary>
     </key>
     <key name="taskbar-places" type="a(ss)">
-      <default>[]</default>
+      <default>[('widget:show-notes', 'fly-out'), ('widget:show-clipboard', 'fly-out'), ('widget:show-screenshot', 'fly-out')]</default>
       <summary>What is in another area of the taskbar than usual, or in its fly-out</summary>
       <description>(key, left, centre, right or fly-out). The keys are those of shared/layout.js.</description>
     </key>
@@ -163,7 +163,7 @@
         <choice value="top"/><choice value="top-left"/><choice value="top-right"/>
         <choice value="bottom"/><choice value="bottom-left"/><choice value="bottom-right"/>
       </choices>
-      <default>'top'</default>
+      <default>'bottom-right'</default>
       <summary>Where notifications pop up</summary>
     </key>
     <key name="system-popups-at" type="s">
@@ -171,7 +171,7 @@
         <choice value="bottom"/><choice value="bottom-left"/><choice value="bottom-right"/><choice value="centre"/>
         <choice value="top"/><choice value="top-left"/><choice value="top-right"/>
       </choices>
-      <default>'bottom'</default>
+      <default>'bottom-right'</default>
       <summary>Where the pop-ups for volume, brightness and the like appear</summary>
     </key>
     <key name="transparent" type="b">
@@ -180,7 +180,7 @@
     </key>
     <key name="transparency" type="i">
       <range min="0" max="100"/>
-      <default>18</default>
+      <default>12</default>
       <summary>How see-through the background is, in percent (0 = solid, 100 = no background)</summary>
     </key>
     <key name="dock-colour" type="s">
@@ -489,21 +489,21 @@
     </key>
     <key name="separator-style" type="s">
       <choices><choice value="line"/><choice value="faded"/><choice value="double"/><choice value="bar"/><choice value="dots"/></choices>
-      <default>'line'</default>
+      <default>'dots'</default>
       <summary>What the separators look like (separator.js)</summary>
     </key>
     <key name="icon-zoom" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Icons grow under the pointer</summary>
     </key>
     <key name="icon-zoom-size" type="i">
       <range min="110" max="250"/>
-      <default>160</default>
+      <default>165</default>
       <summary>Size of the icon under the pointer, in percent of its own</summary>
     </key>
     <key name="displays" type="s">
       <choices><choice value="primary"/><choice value="all"/><choice value="chosen"/></choices>
-      <default>'primary'</default>
+      <default>'all'</default>
       <summary>Which displays have a dock</summary>
     </key>
     <key name="chosen-displays" type="as">
@@ -511,11 +511,11 @@
       <summary>The displays with a dock, by connector, for "chosen"</summary>
     </key>
     <key name="isolate-displays" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Only show the windows of its own display on a dock</summary>
     </key>
     <key name="isolate-workspaces" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Only show the windows of the current workspace</summary>
     </key>
     <key name="pip-only-video" type="b">
@@ -557,7 +557,7 @@
       <summary>Have the Show Apps button on the dock</summary>
     </key>
     <key name="show-apps-first" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Show Apps at the start of the dock (left, or top on a side) instead of its end</summary>
     </key>
     <key name="show-apps-image" type="s">
@@ -571,7 +571,7 @@
     </key>
     <key name="preview-size" type="i">
       <range min="50" max="250"/>
-      <default>100</default>
+      <default>150</default>
       <summary>Size of the window previews, in percent</summary>
       <description>They are made smaller when they wouldn't all fit on the screen.</description>
     </key>
@@ -604,12 +604,12 @@
       <summary>Milliseconds between the previews and the spreading</summary>
     </key>
     <key name="preview-focused-app" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Also show previews for the app that already has focus</summary>
     </key>
     <key name="hover-delay" type="i">
       <range min="0" max="2000"/>
-      <default>350</default>
+      <default>900</default>
       <summary>Milliseconds to hover before previews appear</summary>
     </key>
     <key name="show-running" type="b">
@@ -644,7 +644,7 @@
     </key>
     <key name="minimize-effect" type="s">
       <choices><choice value="black-hole"/><choice value="magic-lamp"/><choice value="scale"/><choice value="spin"/><choice value="fold"/><choice value="shatter"/><choice value="flames"/><choice value="water"/><choice value="pixels"/><choice value="confetti"/><choice value="fairy-dust"/><choice value="hop"/><choice value="jelly"/><choice value="stunt"/><choice value="television"/><choice value="slices"/><choice value="gnome"/></choices>
-      <default>'black-hole'</default>
+      <default>'magic-lamp'</default>
       <summary>How windows minimise</summary>
       <description>All but gnome take the window into its icon on the dock, and back out of it when restored (effects.js). gnome: GNOME's own animation.</description>
     </key>
@@ -664,11 +664,11 @@
     </key>
     <!-- Widgets (widgets.js) -->
     <key name="start-menu-size" type="(ii)">
-      <default>(0, 0)</default>
+      <default>(1028, 620)</default>
       <summary>Width and height of the start menu as the user made it; 0: the usual</summary>
     </key>
     <key name="show-start-menu" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Have a start menu on the dock</summary>
     </key>
     <key name="start-menu-replaces" type="b">
@@ -700,7 +700,7 @@
       <summary>Apps that aren't new</summary>
     </key>
     <key name="show-notes" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Have sticky notes on the dock</summary>
     </key>
     <key name="show-clipboard" type="b">
@@ -807,7 +807,7 @@
       <summary>The app the calendar opens (its desktop file); empty: the default one</summary>
     </key>
     <key name="show-digital-clock" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Have a digital clock on the dock</summary>
     </key>
     <key name="digital-clock-format" type="s">
@@ -829,7 +829,7 @@
         <choice value="lcd"/>
         <choice value="date"/>
       </choices>
-      <default>'plain'</default>
+      <default>'date'</default>
       <summary>What the digital clock looks like</summary>
     </key>
     <key name="show-analog-clock" type="b">
@@ -844,15 +844,15 @@
         <choice value="night"/>
         <choice value="station"/>
       </choices>
-      <default>'classic'</default>
+      <default>'night'</default>
       <summary>What the analogue clock looks like</summary>
     </key>
     <key name="analog-clock-seconds" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Give the analogue clock a second hand</summary>
     </key>
     <key name="show-tray" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Have the system tray on the dock</summary>
     </key>
     <key name="tray-look" type="s">
@@ -863,11 +863,11 @@
         <choice value="volume"/>
         <choice value="gear"/>
       </choices>
-      <default>'tile'</default>
+      <default>'row'</default>
       <summary>What the system tray looks like</summary>
     </key>
     <key name="show-workspaces" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Have the workspace switcher on the dock</summary>
     </key>
     <key name="workspaces-look" type="s">
@@ -879,7 +879,7 @@
         <choice value="screens"/>
         <choice value="single"/>
       </choices>
-      <default>'dots'</default>
+      <default>'numbers'</default>
       <summary>What the workspace switcher looks like</summary>
     </key>
     <key name="show-cpu" type="b">
@@ -913,7 +913,7 @@
     </key>
     <key name="top-bar" type="s">
       <choices><choice value="shown"/><choice value="maximised"/><choice value="smart"/><choice value="dodge"/><choice value="never"/></choices>
-      <default>'shown'</default>
+      <default>'never'</default>
       <summary>When GNOME's top bar shows</summary>
     </key>
     <key name="top-bar-distance" type="i">
@@ -927,20 +927,20 @@
     </key>
     <key name="notifications-look" type="s">
       <choices><choice value="line"/><choice value="solid"/><choice value="tile"/><choice value="bubble"/><choice value="dot"/><choice value="gnome"/></choices>
-      <default>'line'</default>
+      <default>'bubble'</default>
       <summary>What the notifications widget looks like</summary>
     </key>
     <key name="show-background-apps" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Show the icons of apps that run in the background on the dock</summary>
     </key>
     <key name="background-apps-look" type="s">
       <choices><choice value="icons"/><choice value="single"/></choices>
-      <default>'icons'</default>
+      <default>'single'</default>
       <summary>Whether each has its icon there, or all are behind one</summary>
     </key>
     <key name="show-notifications" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Have a bell with all notifications on the dock</summary>
     </key>
     <key name="clock-opens" type="s">
@@ -967,7 +967,7 @@
       <summary>Whether that begins softly</summary>
     </key>
     <key name="show-screenshot" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Have a camera on the dock, for screenshots</summary>
     </key>
     <key name="screenshot-edit" type="b">

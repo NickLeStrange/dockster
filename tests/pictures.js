@@ -126,7 +126,8 @@ const expander = find(startMenu, Adw.ExpanderRow);
 expander.expanded = true;
 await settle();
 picture(expander, 'start icon');
-// Widgets in the fly-out.
+// Widgets in the fly-out of a dock.
+settings.set_boolean('taskbar', false);
 for (const key of ['notes', 'calendar', 'trash', 'cpu', 'memory'])
     settings.set_boolean(`show-${key}`, true);
 settings.set_strv('dock-fly-out', ['widget:show-cpu', 'widget:show-memory']);

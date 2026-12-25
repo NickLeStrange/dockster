@@ -94,12 +94,12 @@ function widgetsRow(settings) {
 
 function usualRow(settings) {
     const row = new Adw.ActionRow({title: 'Arrangement',
-        subtitle: 'Drag anything along the taskbar to where you want it. This button puts everything back in its usual place, ' +
-            'and takes it out of the fly-out.'});
+        subtitle: 'Drag anything along the taskbar to where you want it. This button puts everything back where it was ' +
+            'at first, with the notes, clipboard and camera in the fly-out.'});
     const button = new Gtk.Button({label: 'Usual Places', valign: Gtk.Align.CENTER});
     button.connect('clicked', () => [PLACES, ORDER].forEach(key => settings.reset(key)));
     row.add_suffix(button);
-    const sync = () => (button.sensitive = read(settings).length > 0 || settings.get_strv(ORDER).length > 0);
+    const sync = () => (button.sensitive = [PLACES, ORDER].some(key => settings.get_user_value(key)));
     sync();
     [PLACES, ORDER].forEach(key => settings.connect(`changed::${key}`, sync));
     return row;

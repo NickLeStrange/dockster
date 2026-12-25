@@ -540,6 +540,16 @@ export default class DocksterDemo extends Extension {
     }
 
     /** Open apps on glass, and the button at the end. */
+    /** As it is just after installing it: only the pinned apps are ours. For a picture, not a GIF. */
+    async _fresh() {
+        global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, PIN.calendar, PIN.music]);
+        this.dock.docks.notices.list().forEach(notification => notification.destroy());
+        await this._open(PIN.files, {x: 250, y: 140, width: 780, height: 440});
+        await sleep(900);
+        this._start({width: 1280, height: 800});
+        await sleep(1000);
+    }
+
     async _tiles() {
         await this._taskbarProps();
         await this._open(PIN.editor, {x: 180, y: 180, width: 560, height: 330}, [`file://${HOME}/Documents/Ideas.txt`]);

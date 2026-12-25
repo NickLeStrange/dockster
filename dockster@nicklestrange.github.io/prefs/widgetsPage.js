@@ -70,9 +70,9 @@ function startSizeRow(settings) {
     row.add_suffix(button);
     const sync = () => {
         const [width, height] = settings.get_value(key).deepUnpack();
-        button.sensitive = width > 0 || height > 0;
+        button.sensitive = settings.get_user_value(key) !== null;
         row.subtitle = 'Open the start menu and drag its edges or corners to make it larger or smaller. It stays that way.' +
-            (button.sensitive ? `\nNow: ${width} × ${height}` : '');
+            (width && height ? `\nNow: ${width} × ${height}` : '');
     };
     sync();
     settings.connect(`changed::${key}`, sync);

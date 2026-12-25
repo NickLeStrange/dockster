@@ -2,7 +2,7 @@
 
 # Dockster
 
-**A dock for GNOME that does more than look good.**
+**A taskbar and dock for GNOME that does more than look good.**
 
 Your apps, folders, browser tabs, notes and more, all in one bar at the edge of your screen.
 
@@ -19,15 +19,19 @@ Your apps, folders, browser tabs, notes and more, all in one bar at the edge of 
 
 ## What is it?
 
-A *dock* is the bar of icons at the edge of your screen, where you open apps and switch between them. Dockster replaces
-the one you have with one that does more:
+Dockster is the bar at the edge of your screen, where you open apps and switch between them. It starts out as a *taskbar*, along the
+whole lower edge. Prefer a *dock*, a shorter bar that floats in the middle? That's one click away.
+
+![Dockster as it starts out: a taskbar with the start menu and apps on the left, and the widgets and the clock on the right](docs/images/dock-fresh.png)
+
+It does more than the one you have:
 
 - **It saves you clicks.** Go straight to the browser tab you want. Drop a file into a folder without opening it. See
   which window is which before you switch.
 - **It keeps things tidy.** Put apps together in folders, and let the dock slide away when a window needs the room.
 - **It shows you more.** The date, the time, how far a download has got, how busy your computer is.
 - **It looks how you like.** Any colour, any size, on any side of the screen. One button puts everything back.
-- **It stays out of your computer's way.** The extras are off until you switch them on. With all of
+- **It stays out of your computer's way.** Switch off any extra you don't use. With all of
   them on, it used about 1% of one processor core in our tests.
 
 You change everything in a normal settings window, with an explanation beside each setting.
@@ -79,7 +83,9 @@ It's also on [Flathub](https://flathub.org/apps/com.mattjakeman.ExtensionManager
 
 ### 3. Switch it on
 
-Open **Extension Manager**, find **Dockster** under *Installed*, and turn on its switch. The dock appears.
+Open **Extension Manager**, find **Dockster** under *Installed*, and turn on its switch. A taskbar appears at the
+bottom of your screen, and GNOME's own bar at the top goes away, as everything on it is now on the taskbar. You can
+[have it back](docs/guide.md#hiding-the-top-bar).
 
 **What now?** The guide's [First steps](docs/guide.md#first-steps) show you round in five minutes.
 
@@ -238,7 +244,7 @@ Does it hang? Stop it from the same menu. [More about it](docs/guide.md#doing-mo
 ### Add clocks, a calendar and more
 
 *Widgets* are small extras for the dock: a calendar, clocks in ten looks, a bin you can drop files on, your sound and Wi-Fi
-menu, and meters that show how hard your computer is working. Switch on only the ones you want.
+menu, and meters that show how hard your computer is working. Some are there from the start. Keep only the ones you want.
 
 ![Widgets appearing on the dock one after another, then changing looks](docs/images/widgets.gif)
 
@@ -256,11 +262,11 @@ beside the picture, and paste it wherever you like. [More about screenshots](doc
 
 ![Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it](docs/images/screenshot.gif)
 
-### Make it a taskbar
+### A taskbar or a dock
 
-Prefer a bar along the whole edge, with the start menu in the corner and the clock at the other end? One click turns the dock into
-one. Put your apps on the left or in the middle, and everything else where you like it.
-[More about the taskbar](docs/guide.md#turning-the-dock-into-a-taskbar)
+Have a bar along the whole edge, with the start menu in the corner and the clock at the other end, or a dock in the middle. One click
+turns one into the other. Put your apps on the left or in the middle, and everything else where you like it.
+[More about the taskbar](docs/guide.md#a-taskbar-or-a-dock)
 
 ![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](docs/images/taskbar.gif)
 

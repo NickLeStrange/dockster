@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -30,6 +30,7 @@ import {pipChecks} from './pip.js';
 import {radialChecks} from './radial.js';
 import {solidChecks} from './solid.js';
 import {flyOutChecks} from './flyOut.js';
+import {freshChecks} from './fresh.js';
 import {groupingChecks} from './grouping.js';
 import {mediaChecks} from './media.js';
 import {popupChecks} from './popups.js';
@@ -2365,6 +2366,8 @@ export default class DocksterTest extends Extension {
             await topChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'taskbar') {
             await taskbarChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'fresh') {
+            await freshChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'popups') {
             await popupChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'extras') {
