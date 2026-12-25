@@ -9,6 +9,7 @@ Your apps, folders, browser tabs, notes and more, all in one bar at the edge of 
 ![GNOME 50 and 51](https://img.shields.io/badge/GNOME-50%20%7C%2051-4a86cf?logo=gnome&logoColor=white)
 ![Licence: GPL-2.0-or-later](https://img.shields.io/badge/licence-GPL--2.0--or--later-blue)
 ![Wayland](https://img.shields.io/badge/Wayland-ready-3ddc84)
+![Created with Claude](https://img.shields.io/badge/Created%20with-Claude-d97757?logo=claude&logoColor=white)
 
 [**Download**](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip) ·
 [Install](#install) · [Update](#update) · [What it does](#what-it-does) · [How to use it](docs/guide.md)
