@@ -19,7 +19,31 @@ export const MINIMIZE_EFFECTS = [
     ['stunt', 'Stunt plane', 'the window loops the loop, trailing smoke, and dives into its icon.'],
     ['television', 'Old television', 'the picture shrinks to a bright line, then to a dot, like an old television being switched off.'],
     ['slices', 'Slices', 'the window is sliced like bread, and the slices drop into the icon one by one.'],
-    ['gnome', 'GNOME', 'the plain animation your computer comes with. The two settings below don’t change it.'],
+    ['gnome', 'GNOME', 'the plain animation your computer comes with.'],
+];
+/** For opening and for closing: opening does the same in reverse. */
+export const WINDOW_EFFECTS = [
+    ['gnome', 'GNOME', 'the plain animation your computer comes with.'],
+    ['scale', 'Scale', 'the window shrinks away into its middle. The calmest one.'],
+    ['spin', 'Spin', 'the window turns round while it shrinks.'],
+    ['fold', 'Fold', 'the window folds up like a letter.'],
+    ['shatter', 'Shatter', 'the window breaks into pieces.'],
+    ['flames', 'Flames', 'the window catches fire and burns away.'],
+    ['water', 'Water', 'the window ripples and runs away like water.'],
+    ['pixels', 'Pixels', 'the window falls apart into big pixels, as in an old computer game.'],
+    ['confetti', 'Confetti', 'the window goes pop, and coloured paper flutters about.'],
+    ['fairy-dust', 'Fairy dust', 'a magic wand turns the window into glitter.'],
+    ['jelly', 'Jelly', 'the window wobbles away like jelly.'],
+    ['television', 'Old television', 'the picture shrinks to a bright line, then to a dot.'],
+    ['slices', 'Slices', 'the window is sliced like bread, and the slices drop away.'],
+    ['iris', 'Iris', 'a circle closes round the middle of the window, as at the end of an old cartoon.'],
+    ['portal', 'Portal', 'a glowing ring opens under the window, and the window drops through it.'],
+    ['blinds', 'Window blinds', 'the window is made of slats, which turn away one after the other.'],
+    ['zipper', 'Zip', 'the window is unzipped from top to bottom, and falls open.'],
+    ['balloon', 'Balloons', 'balloons carry the window up and away.'],
+    ['beam', 'Flying saucer', 'a little flying saucer beams the window up.'],
+    ['ghost', 'Ghost', 'the window turns into a friendly ghost and floats off.'],
+    ['glitch', 'Glitch', 'the picture jumps and breaks up, like a bad television signal.'],
 ];
 export const RADIAL_ANIMATIONS = [
     ['vacuum', 'Vacuum', 'icons spiral out of the middle of the screen, and are sucked back into it one after the other.'],
@@ -185,33 +209,6 @@ export const TIME_FORMATS = [
     ['12', '12 hours', 'such as 2:05.'],
     ['12-ampm', '12 hours with AM or PM', 'such as 2:05 PM.'],
 ];
-export const DIGITAL_LOOKS = [
-    ['plain', 'Plain', 'just the time, straight on the dock.'],
-    ['card', 'Card', 'dark figures on a white card.'],
-    ['stacked', 'Stacked', 'the hours above the minutes. The narrowest one.'],
-    ['flip', 'Flip clock', 'two dark cards, like an old station clock.'],
-    ['lcd', 'Digital watch', 'the green screen of an old digital watch.'],
-    ['date', 'With the date', 'the time, with today’s date under it. It suits a taskbar.'],
-];
-export const ANALOG_LOOKS = [
-    ['classic', 'Classic', 'a white face with a mark for each hour.'],
-    ['numbers', 'Numbers', 'a cream face with all twelve numbers.'],
-    ['minimal', 'Minimal', 'a thin ring and two hands, straight on the dock.'],
-    ['night', 'Night', 'a dark face with light blue hands.'],
-    ['station', 'Station', 'bold black marks, like a railway station’s clock.'],
-];
-export const WEATHER_LOOKS = [
-    ['plain', 'Plain', 'a sun, a cloud or whatever fits, and the temperature, straight on the dock.'],
-    ['card', 'Card', 'the same on a white card, to go with the calendar.'],
-    ['ring', 'Ring', 'a ring that shows if it’s cold or warm for today, to go with the system meters.'],
-    ['sky', 'Living sky', 'a small picture of the sky as it is now, with stars at night and a glow when the sun sets.'],
-    ['glass', 'Glass', 'a pane of glass, tinted blue when it’s cold and orange when it’s warm.'],
-    ['sunpath', 'Path of the sun', 'the sun moves along an arc from sunrise to sunset. At night, the moon does.'],
-    ['curve', 'Next twelve hours', 'a coloured line that shows if it’s getting warmer or colder.'],
-    ['gnome', 'GNOME', 'a one-colour symbol, like those in the top bar.'],
-    ['pill', 'GNOME button', 'the same on a rounded button, like those in the top bar.'],
-    ['days', 'Three days', 'today and the next two days on a blue card, like GNOME’s Weather app.'],
-];
 export const WEATHER_FROM = [
     ['ask', 'Not chosen yet', 'the widget asks you when you click it.'],
     ['here', 'Where you are', 'uses GNOME’s location service, and follows you when you travel.'],
@@ -221,18 +218,6 @@ export const WEATHER_UNITS = [
     ['system', 'Same as this PC', 'what is usual in your country.'],
     ['celsius', 'Celsius', 'water freezes at 0° and boils at 100°.'],
     ['fahrenheit', 'Fahrenheit', 'water freezes at 32° and boils at 212°.'],
-];
-export const TRAY_LOOKS = [
-    ['tile', 'Tile', 'network, volume and battery together on a small tile.'],
-    ['row', 'Row', 'the same three side by side.'],
-    ['pill', 'Pill', 'the three side by side on a rounded bar.'],
-    ['volume', 'Volume', 'only a loudspeaker that shows how loud it is.'],
-    ['gear', 'Gear', 'only a gear wheel.'],
-];
-export const METER_LOOKS = [
-    ['ring', 'Rings', 'a ring that fills up.'],
-    ['bar', 'Bars', 'a number with a bar under it.'],
-    ['graph', 'Graphs', 'a small graph of the last minute.'],
 ];
 export const POSITIONS = [
     ['bottom', 'Bottom', 'along the bottom of the screen.'],
@@ -327,26 +312,6 @@ export const FLY_OUT_LOOKS = [
     ['squares', 'Four squares', 'four small squares, like a tiny set of widgets.'],
     ['bar', 'Line', 'a short, solid line.'],
     ['arrow', 'GNOME', 'the arrow GNOME itself uses.'],
-];
-export const NOTIFICATION_LOOKS = [
-    ['line', 'Slim bell', 'the outline of a bell.'],
-    ['solid', 'Solid bell', 'a filled bell.'],
-    ['tile', 'Bell on a tile', 'a bell cut out of a solid tile.'],
-    ['bubble', 'Speech bubble', 'a solid bubble with three dots.'],
-    ['dot', 'Dot', 'a ring that fills up when there’s something to read.'],
-    ['gnome', 'GNOME', 'the bell GNOME itself uses.'],
-];
-export const BACKGROUND_LOOKS = [
-    ['icons', 'Side by side', 'each app has its own icon.'],
-    ['single', 'All in one', 'one icon, which opens a list of them.'],
-];
-export const WORKSPACE_LOOKS = [
-    ['dots', 'Dots', 'a dot for each workspace, and a long one for the one you’re on.'],
-    ['bars', 'Bars', 'an upright bar for each, and a thicker one for the one you’re on.'],
-    ['numbers', 'Numbers', 'a numbered tile for each.'],
-    ['names', 'Names', 'the name of each. If the dock is on a side of the screen, you see numbers.'],
-    ['screens', 'Little screens', 'a small picture of each, with your windows on it.'],
-    ['single', 'One tile', 'only the number of the one you’re on. Click it for a list.'],
 ];
 
 export const BACKUP_TIMES = [

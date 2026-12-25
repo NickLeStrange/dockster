@@ -13,6 +13,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Ornament} from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {WORKSPACES} from '../shared/workspaceLooks.js';
+import {Face} from './face.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
 import {sendTo} from './windows.js';
@@ -20,7 +22,10 @@ import {sendTo} from './windows.js';
 const CHANGE_MS = 200;
 const FADED = 115; // opacity of those that aren't the current one
 
-/** Sizes are parts of an icon's: [thickness, length, length of the current one], length along the dock; gap: between them. */
+const DRAWN_ON_SIDE = 0.8; // of an icon's height: a drawn one, on a dock at the side
+const POP = 0.7; // what a drawn one grows from as it becomes the current one
+
+/** The plain ones. Sizes are parts of an icon's: [thickness, length, length of the current one], length along the dock; gap: between them. */
 const LOOKS = {
     dots: {size: [1 / 6, 1 / 6, 1 / 2], gap: 1 / 6, round: true},
     bars: {size: [0.6, 0.1, 0.2], gap: 0.12, round: true},
@@ -50,7 +55,9 @@ class WorkspacesWidget extends DockWidget {
 
     get _look() {
         const name = this.settings.get_string('workspaces-look');
-        return this.dock.vertical && name === 'names' ? LOOKS.numbers : LOOKS[name]; // no room for words on a side
+        if (this.dock.vertical && name === 'names')
+            return LOOKS.numbers; // no room for words on a side
+        return LOOKS[name] ?? {drawn: name};
     }
 
     get _active() {
@@ -66,9 +73,14 @@ class WorkspacesWidget extends DockWidget {
         const {vertical, iconSize} = this.dock, look = this._look, scale = scaleFactor();
         const px = part => Math.max(2, Math.round(iconSize * part)) * scale;
         this._marks.orientation = vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
-        this._marks.set_style(`spacing: ${Math.round(iconSize * look.gap)}px;`);
+        this._marks.set_style(`spacing: ${Math.round(iconSize * (look.gap ?? 0))}px;`);
         this._marks.set_size(vertical ? iconSize * scale : -1, vertical ? -1 : iconSize * scale);
         this._marks.destroy_all_children();
+        this._shown = this._active;
+        if (look.drawn) {
+            this._addDrawn(look.drawn);
+            return;
+        }
         const [thick, ...lengths] = look.size;
         this._lengths = lengths.map(length => length && px(length));
         this._thickness = px(thick);
@@ -84,6 +96,31 @@ class WorkspacesWidget extends DockWidget {
         this._sync(false);
     }
 
+    /** One of the drawn looks (shared/workspaceLooks.js). */
+    _addDrawn(name) {
+        const {vertical, iconSize} = this.dock, size = vertical ? iconSize * DRAWN_ON_SIDE : iconSize;
+        const {workspace_manager: manager} = global;
+        for (let index = 0; index < manager.n_workspaces; index++) {
+            const mark = new Face(size * WORKSPACES.get(name).aspect, size, (cr, w, h) =>
+                WORKSPACES.draw(cr, w, h, name, {index, count: manager.n_workspaces, current: index === this._active}, this.dock.ink));
+            mark.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: vertical, y_expand: !vertical});
+            mark.set_pivot_point(0.5, 0.5);
+            this._marks.add_child(mark);
+        }
+        this.syncLabel();
+    }
+
+    _syncDrawn() {
+        const active = this._active, marks = this._marks.get_children();
+        marks.forEach(mark => mark.queue_repaint());
+        if (this._shown !== active && marks[active]) {
+            marks[active].set_scale(POP, POP);
+            marks[active].ease({scale_x: 1, scale_y: 1, duration: CHANGE_MS, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+        }
+        this._shown = active;
+        this.syncLabel();
+    }
+
     _makeLabel(look, iconSize) {
         const label = new St.Label({x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER, style: `font-size: ${Math.round(iconSize * (look.one ? 0.46 : 0.28))}px; ` +
@@ -94,6 +131,10 @@ class WorkspacesWidget extends DockWidget {
 
     _sync(animate = true) {
         const active = this._active, {vertical} = this.dock, look = this._look;
+        if (look.drawn) {
+            this._syncDrawn();
+            return;
+        }
         this._marks.get_children().forEach((mark, i) => {
             const current = look.one || i === active;
             if (look.text)

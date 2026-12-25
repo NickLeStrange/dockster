@@ -7,13 +7,9 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {findCities} from '../shared/cities.js';
-import {sampleView} from '../shared/weather.js';
-import {weatherLook} from '../shared/weatherLooks.js';
-import {WEATHER_FROM, WEATHER_LOOKS, WEATHER_UNITS} from './choices.js';
-import {preview, withPreview} from './preview.js';
+import {WEATHER_FROM, WEATHER_UNITS} from './choices.js';
+import {lookRow} from './lookRow.js';
 import {comboRow} from './rows.js';
-
-const LIGHT = [255, 255, 255];
 
 /** A list of cities that gets shorter while a name is typed; calls back with the one picked. */
 function chooseCity(window, picked) {
@@ -68,11 +64,8 @@ function cityRow(settings, window) {
 }
 
 export function weatherRows(settings, window) {
-    const look = () => weatherLook(settings.get_string('weather-look'));
     return [
-        withPreview(comboRow(settings, 'weather-look', 'Weather look', 'What the weather looks like on the dock.', WEATHER_LOOKS),
-            preview(settings, ['weather-look', 'weather-unit'],
-                (cr, w, h) => look().draw(cr, w, h, sampleView(settings.get_string('weather-unit')), LIGHT), () => look().aspect)),
+        lookRow(settings, 'weather-look', 'Weather look', 'What the weather looks like on the dock.', ['weather-unit']),
         comboRow(settings, 'weather-from', 'Weather for',
             'Nothing is looked up until you choose. The forecast comes from the Norwegian Meteorological Institute, which is told the place.', WEATHER_FROM),
         cityRow(settings, window),

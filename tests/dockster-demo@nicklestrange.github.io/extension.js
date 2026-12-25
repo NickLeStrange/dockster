@@ -424,13 +424,17 @@ export default class DocksterDemo extends Extension {
         };
         for (const key of ['show-trash', 'show-calendar', 'show-digital-clock', 'show-analog-clock', 'show-workspaces', 'show-cpu', 'show-memory', 'show-tray'])
             await show(key);
-        for (const look of ['flip', 'lcd', 'card']) {
+        for (const look of ['flip', 'neon', 'cat', 'toaster']) {
             this.settings.set_string('digital-clock-look', look);
             await sleep(700);
         }
-        for (const look of ['graph', 'bar', 'ring']) {
+        for (const look of ['graph', 'potion', 'longcat', 'ring']) {
             this.settings.set_string('meter-look', look);
             await sleep(700);
+        }
+        for (const [key, look] of [['analog-clock-look', 'pizza'], ['calendar-look', 'bear'], ['trash-look', 'monster']]) {
+            this.settings.set_string(key, look);
+            await sleep(800);
         }
         await this._click(this.dock.widgetFor('show-tray'));
         await sleep(1700);
@@ -481,6 +485,27 @@ export default class DocksterDemo extends Extension {
 
     _antics() {
         return this._playful([['hop', 'Hop'], ['jelly', 'Jelly'], ['stunt', 'Stunt plane'], ['television', 'Old television'], ['slices', 'Slices']]);
+    }
+
+    /** A window closing and opening again, by some of the effects. */
+    async _windows() {
+        this.settings.set_int('effect-speed', 75);
+        const place = {x: 330, y: 325, width: 620, height: 340}, uris = [`file://${HOME}/Documents/Ideas.txt`];
+        let window = await this._open(PIN.editor, place, uris);
+        this._mouse.notify_absolute_motion(GLib.get_monotonic_time(), 1100, 700);
+        this._captionY = 152;
+        await sleep(1200);
+        this._start({width: 880, height: 660});
+        for (const [effect, name] of [['balloon', 'Balloons'], ['beam', 'Flying saucer'], ['portal', 'Portal'], ['zipper', 'Zip'], ['ghost', 'Ghost']]) {
+            this._caption([name]);
+            for (const key of ['open-effect', 'close-effect'])
+                this.settings.set_string(key, effect);
+            await sleep(500);
+            window.delete(global.get_current_time());
+            await sleep(1500);
+            window = await this._open(PIN.editor, place, uris);
+            await sleep(900);
+        }
     }
 
     /** The dock going and coming back. */
@@ -582,7 +607,7 @@ export default class DocksterDemo extends Extension {
         this._captionY = 610;
         for (const [key, looks] of [
             ['fly-out-look', [['chevron', 'Slim arrow'], ['triangle', 'Solid arrow'], ['disc', 'Round button'], ['dot', 'Dot'], ['dots', 'Three dots'], ['squares', 'Four squares'], ['bar', 'Line']]],
-            ['notifications-look', [['line', 'Slim bell'], ['solid', 'Solid bell'], ['tile', 'Bell on a tile'], ['bubble', 'Speech bubble'], ['dot', 'Dot']]],
+            ['notifications-look', [['line', 'Slim bell'], ['bubble', 'Speech bubble'], ['golden', 'Golden bell'], ['mailbox', 'Mailbox'], ['owl', 'Owl'], ['duck', 'Rubber duck'], ['bee', 'Bee'], ['saucer', 'Flying saucer']]],
         ]) {
             await this._move([centre(key === 'fly-out-look' ? this.dock.flyOut : this.dock.widgetFor('show-notifications'))[0], 690], 400);
             for (const [look, name] of looks) {

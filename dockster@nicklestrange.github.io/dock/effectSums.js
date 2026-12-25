@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Sums the window effects share (effects.js, playfulEffects.js).
+// Sums the window effects share (effects.js, playfulEffects.js, windowEffects.js).
 
 export const smooth = t => t * t * (3 - 2 * t);
 export const clamp01 = t => Math.min(1, Math.max(0, t));
 export const mix = (a, b, t) => a + (b - a) * t;
+/** There and back. */
+export const swing = t => Math.sin(Math.PI * clamp01(t));
 /** How far through its own part of the way, from..to, p is (0..1). */
 export const part = (p, from, to) => clamp01((p - from) / (to - from));
 
@@ -50,3 +52,15 @@ export const chance = (i, salt) => {
     const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
     return v - Math.floor(v);
 };
+
+export const PLAIN = [1, 1, 1];
+
+/** A speck of a colour, its middle at (x, y). */
+export const speck = (shape, x, y, width, height, colour, alpha, angle = 0) => ({
+    shape, colour, alpha, angle, brightness: 1, x1: x - width / 2, y1: y - height / 2, x2: x + width / 2, y2: y + height / 2,
+    s1: 0, t1: 0, s2: 1, t2: 1,
+});
+
+/** A straight line of a colour, `thick` px. */
+export const bar = (x1, y1, x2, y2, thick, colour, alpha) => speck('box', (x1 + x2) / 2, (y1 + y2) / 2, Math.hypot(x2 - x1, y2 - y1), thick,
+    colour, alpha, Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI);

@@ -10,7 +10,6 @@ import {hand} from './desktop.js';
 import {items} from './displays.js';
 import {typist} from './keys.js';
 
-const LOOKS = ['plain', 'card', 'ring', 'sky', 'glass', 'sunpath', 'curve', 'gnome', 'pill', 'days'];
 const KINDS = ['partly', 'clear', 'rain', 'storm', 'snow', 'fog'];
 
 /** A forecast for a week from now on, as readReport() makes them. */
@@ -90,7 +89,8 @@ export async function weatherChecks(test, dock, win, {sleep, waitFor}) {
 
     // ---- The looks ----
     const wrong = [];
-    for (const look of LOOKS) {
+    const looks = s.settings_schema.get_key('weather-look').get_range().recursiveUnpack()[1];
+    for (const look of looks) {
         s.set_string('weather-look', look);
         await sleep(450);
         await away();
@@ -99,7 +99,7 @@ export async function weatherChecks(test, dock, win, {sleep, waitFor}) {
         if (!(w > 20 && tall > 20))
             wrong.push(`${look} ${w}x${tall}`);
     }
-    check('ten looks', !wrong.length, wrong);
+    check('twenty looks', looks.length === 20 && !wrong.length, wrong);
     s.set_string('position', 'left');
     for (const look of ['plain', 'sky', 'days']) {
         s.set_string('weather-look', look);

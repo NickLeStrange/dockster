@@ -23,6 +23,7 @@ import {Hotkeys} from './hotkeys.js';
 import {LaunchMotion} from './launchMotion.js';
 import {MediaPlayers} from './mediaPlayers.js';
 import {MinimizeEffects} from './minimize.js';
+import {OpenCloseEffects} from './openClose.js';
 import {Notices} from './notices.js';
 import {OverviewDash} from './overviewDash.js';
 import {PasswordStore} from './passwordStore.js';
@@ -85,6 +86,7 @@ export class Docks {
         this.stickyNotes = new StickyNotes(this);
         this.overviewDash = new OverviewDash(this);
         this.minimizeEffect = new MinimizeEffects(this);
+        this.openClose = new OpenCloseEffects(this.settings);
 
         Main.layoutManager.connectObject('monitors-changed', () => this._sync(), this);
         this.settings.connectObject(
@@ -298,6 +300,7 @@ export class Docks {
         this.clearDesktop.stop();
         this.stickyNotes.destroy();
         this.desktop.destroy();
+        this.openClose.destroy();
         this.minimizeEffect.destroy(); // finishes any window still on its way in
         for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager, ...this._windows])
             source.disconnectObject(this);

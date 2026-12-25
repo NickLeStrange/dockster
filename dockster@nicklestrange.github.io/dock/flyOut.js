@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The fly-out: an arrow (or another small mark, shared/smallLooks.js), with the widgets that aren't needed all the time
+// The fly-out: an arrow (or another small mark, shared/arrowLooks.js), with the widgets that aren't needed all the time
 // kept behind it. A click fans them out, as an app folder does its apps (stack.js). They are the very same widgets, so
 // every click and turn of the wheel does what it does on the dock; what they open points at the arrow, in place of the fly-
 // out. The arrow is there while a widget is (`taskbar-places`, or `dock-fly-out` on a dock): dropped on another widget, on
@@ -20,7 +20,7 @@ import {addPlaces} from './places.js';
 import {DockPopup} from './popup.js';
 import {ITEM_ICON, itemLabel, Stack} from './stack.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
-import {drawArrow} from '../shared/smallLooks.js';
+import {drawArrow} from '../shared/arrowLooks.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const ASPECT = 0.6; // of the arrow: how wide for its height

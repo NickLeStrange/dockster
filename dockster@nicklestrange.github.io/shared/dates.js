@@ -43,6 +43,12 @@ function localeFor(tag) {
 export const fullDate = (date, tag) => new Intl.DateTimeFormat(localeFor(tag), {dateStyle: 'full'}).format(date);
 export const numericDate = (date, tag) => new Intl.DateTimeFormat(localeFor(tag)).format(date);
 
+/** The day in words: {weekday, day: such as '25 December'}. */
+export function dayText(date, tag) {
+    const locale = localeFor(tag), part = options => new Intl.DateTimeFormat(locale, options).format(date);
+    return {weekday: part({weekday: 'long'}), day: part({day: 'numeric', month: 'long'})};
+}
+
 /**
  * What a calendar's page says: {head, body, foot}, some of them empty, or {lines} for a date in figures.
  * shows: as the setting `calendar-shows`.
@@ -82,4 +88,30 @@ export function timeText(date, format) {
     if (format === '24')
         return {hours: `${hours}`.padStart(2, '0'), minutes, half: ''};
     return {hours: `${hours % 12 || 12}`, minutes, half: format === '12-ampm' ? hours < 12 ? 'AM' : 'PM' : ''};
+}
+
+// Where a week starts on a Sunday, and where on a Saturday; everywhere else it is Monday.
+const SUNDAY = 'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV ' +
+    'TH TT TW UM US VE VI WS YE ZA ZW';
+const SATURDAY = 'AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY';
+
+function weekStart(locale) {
+    const {region} = new Intl.Locale(locale).maximize();
+    return SUNDAY.split(' ').includes(region) ? 0 : SATURDAY.split(' ').includes(region) ? 6 : 1;
+}
+
+/**
+ * The month a date is in: {day, weekday, month, year, monthIndex, names: of the days of the week, weeks: each with seven
+ * days, null for those of another month}.
+ */
+export function monthPage(date, tag) {
+    const locale = localeFor(tag), part = (options, of = date) => new Intl.DateTimeFormat(locale, {calendar: 'gregory', ...options}).format(of);
+    const [year, month] = [date.getFullYear(), date.getMonth()], start = weekStart(locale);
+    const before = (new Date(year, month, 1).getDay() - start + 7) % 7, count = new Date(year, month + 1, 0).getDate();
+    const cells = Array.from({length: Math.ceil((before + count) / 7) * 7}, (_v, i) => i >= before && i < before + count ? i - before + 1 : null);
+    return {
+        day: date.getDate(), weekday: part({weekday: 'long'}), month: part({month: 'long'}), year, monthIndex: month,
+        names: Array.from({length: 7}, (_v, i) => part({weekday: 'short'}, new Date(2023, 0, 1 + start + i)).replace(/\.$/, '')), // (a Sunday)
+        weeks: Array.from({length: cells.length / 7}, (_v, i) => cells.slice(i * 7, i * 7 + 7)),
+    };
 }

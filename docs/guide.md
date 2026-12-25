@@ -168,6 +168,21 @@ your windows.
 - **Take it away:** right-click it and choose **Remove from Desktop**.
 - **Make them all bigger or smaller:** use [Size on the desktop](settings.md#desktop) in the settings.
 
+### Larger widgets on your desktop
+On the desktop there's more room than on the dock, so widgets can be wider, taller and show more: a whole month, the week's weather,
+a cuckoo clock, or an aquarium with the time in it. Each kind has ten of these larger looks.
+
+![Widgets with larger looks on the desktop](images/dock-desktop-looks.png)
+
+1. Drag a widget from the dock onto your desktop.
+2. Open the settings, and go to the **Widgets** page.
+3. Scroll down to **Widgets on your desktop**, and click the kind of widget.
+4. Click the look you like. Your desktop changes right away.
+
+![Choosing a look for the weather on the desktop](images/settings-choose-weather-on-the-desktop.png)
+
+Until you choose one, a widget looks the same on the desktop as on the dock.
+
 You can't drop files on a folder or the trash on the desktop. That only works on the dock.
 
 ### Locking the dock
@@ -902,8 +917,8 @@ aren't on your dock.
 It's there from the start, as a speech bubble. The switch for it is *Show the notification bell*, on the settings' **Widgets** page, under
 **Notifications**.
 
-**Another look?** *Notification bell look*, in the same place, has a **Slim bell**, a **Solid bell**, a **Bell on a tile**, a **Speech bubble**,
-a **Dot** that fills up when there's something to read, and the bell of **GNOME** itself.
+**Another look?** Click *Notification bell look*, in the same place. There are twenty: plain bells, a **Dot** that fills up when there's
+something to read, and little pictures such as a **Mailbox**, an **Owl** or a **Rubber duck**.
 
 - **See them:** click the bell. Its badge says how many there are.
 - **Open or clear them:** just as on an app.
@@ -1060,8 +1075,46 @@ the app, kill it, minimise it, mute it, hide its icon, open it in a terminal or 
 ![The settings for the mouse](images/settings-mouse.png)
 
 ## Window animations
-A window you put away goes into its icon on the dock, and comes back out of it. Choose how under **Minimise effect** on the
-settings' **Look** page.
+Windows can put on a little show: when they open, when you close them, and when you put them away in the dock. Choose each under
+**Window animations** on the settings' **Look** page.
+
+![The Window animations section of the settings](images/settings-window-animations.png)
+
+### Opening and closing
+A new window simply appears, as GNOME has it, until you choose something else. *Opening a window* and *Closing a window* have the
+same twenty animations. Closing plays them as described here, and opening plays them backwards: with **Balloons**, a new window
+floats down to you.
+
+![A window opening and closing: balloons, flying saucer, portal, zip and ghost](images/windows.gif)
+
+| Name | What a window you close does |
+|---|---|
+| **Scale** | The window shrinks away into its middle. The calmest one |
+| **Spin** | The window turns round while it shrinks |
+| **Fold** | The window folds up like a letter |
+| **Shatter** | The window breaks into pieces |
+| **Flames** | The window catches fire and burns away |
+| **Water** | The window ripples and runs away like water |
+| **Pixels** | The window falls apart into big pixels, as in an old computer game |
+| **Confetti** | The window goes pop, and coloured paper flutters about |
+| **Fairy dust** | A magic wand turns the window into glitter |
+| **Jelly** | The window wobbles away like jelly |
+| **Old television** | The picture shrinks to a bright line, then to a dot |
+| **Slices** | The window is sliced like bread, and the slices drop away |
+| **Iris** | A circle closes round the middle of the window, as at the end of an old cartoon |
+| **Portal** | A glowing ring opens under the window, and the window drops through it |
+| **Window blinds** | The window is made of slats, which turn away one after the other |
+| **Zip** | The window is unzipped from top to bottom, and falls open |
+| **Balloons** | Balloons carry the window up and away |
+| **Flying saucer** | A little flying saucer beams the window up |
+| **Ghost** | The window turns into a friendly ghost and floats off |
+| **Glitch** | The picture jumps and breaks up, like a bad television signal |
+| **GNOME** | Your system's own plain animation. This is how it starts out |
+
+Dialogues, menus and videos that fill the screen don't take part.
+
+### Putting windows away
+A window you put away goes into its icon on the dock, and comes back out of it. Choose how next to *Minimising a window*.
 
 ![Black hole, magic lamp, spin, fold and shatter](images/effects.gif)
 
@@ -1089,7 +1142,7 @@ settings' **Look** page.
 
 ![Hop, jelly, stunt plane, old television and slices](images/antics.gif)
 
-*Animation speed* makes it faster or slower. *Animation scale* makes it calmer or wilder.
+*Animation speed* makes all of them faster or slower. *Animation scale* makes them calmer or wilder.
 
 ## Browser tabs
 Right-click your browser on the dock and pick the tab you want. It works even when the browser is put away.
@@ -1145,6 +1198,20 @@ the settings' **Widgets** page.
 - **See more:** rest the pointer on it.
 - **Change it, or take it off the dock:** right-click it.
 - **Is the dock too long now?** Make the icons smaller, or choose a narrower look for the widget.
+
+### Twenty looks for every widget
+Plain, pretty or silly: every widget has twenty looks to choose from.
+
+![Widgets in some of their looks](images/dock-looks.png)
+
+1. Open the settings, and go to the **Widgets** page.
+2. Find the widget, and click the row with its look, such as *Analogue clock look*.
+3. Click the one you like. The dock changes right away, so you can try a few.
+4. Press **Esc**, or click the cross, when you're happy.
+
+![Choosing a look for the clock with hands](images/settings-choose-analogue-clock-look.png)
+
+On your desktop, widgets can have [larger looks](#larger-widgets-on-your-desktop) of their own.
 
 ### Start menu
 All your apps in one menu, with your picture, your folders and the power buttons.
@@ -1325,7 +1392,7 @@ page. It counts for the date on the clocks too.
 The weather where you are, or in a city you choose. It's off at first: switch on *Show the weather*, on the settings' **Widgets**
 page.
 
-![The weather widget's ten looks](images/dock-weather.png)
+![The weather widget's twenty looks](images/dock-weather.png)
 
 **Choose a place.** Click the widget, then do one of these:
 
@@ -1339,9 +1406,9 @@ page.
 **Change the place, or refresh it.** Use the two small buttons at the bottom of the forecast, or right-click the widget. It also
 refreshes by itself, every half hour.
 
-**Give it another look.** Choose one of the ten next to *Weather look*, on the same settings page. **Plain**, **Card** and **Ring** go
-with Dockster's other widgets. **GNOME**, **GNOME button** and **Three days** go with GNOME. The other four are small pictures of
-their own: **Living sky** gets dark at night, for example.
+**Give it another look.** Click *Weather look*, on the same settings page, and choose one of the twenty. **Plain**, **Card** and **Ring** go
+with Dockster's other widgets. **GNOME**, **GNOME button** and **Three days** go with GNOME. The others are small pictures of
+their own: **Living sky** gets dark at night, for example, and it snows in the **Snow globe** when it snows outside.
 
 **“Location services are off”?** Then GNOME tells no app where you are. Click **Open Settings** to change that, or choose a city.
 
@@ -1352,11 +1419,11 @@ their own: **Living sky** gets dark at night, for example.
 ![The Weather section of the settings](images/settings-weather.png)
 
 ### Clocks
-There's a digital one in six looks, and one with hands in five.
+There's a digital one and one with hands, each in twenty looks. [Choose one](#twenty-looks-for-every-widget) in the settings.
 
-![The six digital clocks](images/dock-digital-clocks.png)
+![The twenty digital clocks](images/dock-digital-clocks.png)
 
-![The five analogue clocks](images/dock-analog-clocks.png)
+![The twenty clocks with hands](images/dock-analog-clocks.png)
 
 Click a clock to set an [alarm](#alarms) or use the [stopwatch](#stopwatch). Would you rather have a click open your clocks app?
 Change *Clicking a clock opens*, under **Alarms and stopwatch** on the settings' **Widgets** page. Whichever you choose, the other
@@ -1488,8 +1555,12 @@ and go when you quit them. Its switch is *Show background apps*, on the settings
 
 An icon on a coloured tile wants your attention.
 
-**A lot of them?** Set *Background apps look* to **All in one**. You then have one icon, and a click lists the apps. In the
-[radial dock](#the-radial-dock) it's always like that.
+**Choose how they look.** *Background apps look* has twenty ways to show them. In ten, each app has its own icon, side by side: plain,
+in **Soap bubbles**, or on the wagons of a **Train**. In the other ten they're all together in one: a tile, a **Fishbowl**, a
+**Picnic basket**. A click on those lists the apps. That's handy when you have a lot of them, and the
+[radial dock](#the-radial-dock) always has them together.
+
+![The twenty ways to show background apps](images/dock-background-looks.png)
 
 **Where it goes.** On a taskbar it's to the left of the bell and the system tray. Drag it wherever you like, put it in the
 [fly-out](#widgets-behind-the-arrow), or on your desktop.

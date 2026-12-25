@@ -100,6 +100,14 @@ class DesktopArea extends St.Widget {
         return this._items.get(key) ?? null;
     }
 
+    /** How large its picture is, in px: [width, height]. Some of the widgets' are larger than an icon. */
+    pictureSize(key) {
+        const {icon} = this._items.get(key), {iconSize} = this;
+        if (!(icon instanceof DockWidget))
+            return [iconSize, iconSize];
+        return [icon.get_preferred_width(-1)[1] / scaleFactor() - 2 * PADDING, icon.shownSize];
+    }
+
     // ---- As a dock ----
 
     /** The dock of this display, or the main one. */
@@ -238,7 +246,6 @@ class DesktopArea extends St.Widget {
     place() {
         const {monitor: m} = this, scale = scaleFactor();
         const area = Main.layoutManager.getWorkAreaForMonitor(this.monitorIndex);
-        const above = (this.iconSize / 2 + PADDING) * scale;
         this.set_position(m.x, m.y);
         this.set_size(m.width, m.height);
         for (const {key, x, y} of this._wanted ?? []) {
@@ -246,6 +253,7 @@ class DesktopArea extends St.Widget {
             if (!item)
                 continue;
             item.opacity = 255;
+            const above = (this.pictureSize(key)[1] / 2 + PADDING) * scale;
             const [, , width, height] = item.get_preferred_size();
             const within = (at, size, start, length) => Math.round(Math.max(start, Math.min(at, start + length - size)));
             item.set_position(within(x - width / 2, width, area.x - m.x, area.width), within(y - above, height, area.y - m.y, area.height));
@@ -268,6 +276,7 @@ class DesktopArea extends St.Widget {
             this.sync();
         } else if (WIDGET_LOOKS.test(key)) {
             icons.filter(icon => icon instanceof DockWidget).forEach(icon => icon.refresh());
+            this._desktop.queuePlace();
         } else if (key.startsWith('indicator-') || key.startsWith('stack-') || key === 'show-progress') {
             this.sync();
         }
@@ -350,31 +359,42 @@ export class Desktop {
         writeGroups(this._settings, 'desktop-groups', [...others, group]);
     }
 
-    /** Where something let go at this place (its middle, on the stage) goes: on the grid, and not onto another. */
-    _spot({x, y}, key) {
+    /** Where something let go at this place (its middle, on the stage) goes: on the grid, and not onto another. shape: as DockWidget.desktopShape */
+    _spot({x, y}, key, shape) {
         const {monitors, primaryIndex} = Main.layoutManager;
         const found = monitors.findIndex(m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height);
         const index = found < 0 ? primaryIndex : found, m = monitors[index];
         const {connector} = this.docks.connected.find(display => display.index === index);
-        const cell = (this._settings.get_int('desktop-icon-size') + NAME_ROOM) * scaleFactor();
-        const others = this._items.filter(i => i.connector === connector && i.key !== key);
-        const taken = (sx, sy) => others.some(o => Math.abs(o.x - sx) < cell / 2 && Math.abs(o.y - sy) < cell / 2);
+        const scale = scaleFactor(), room = (NAME_ROOM - GRID) * scale;
+        const [width, height] = this._sizeOf(key, shape).map(px => px * scale);
+        const others = this._items.filter(i => i.connector === connector && i.key !== key)
+            .map(item => ({...item, size: this._sizeOf(item.key).map(px => px * scale)}));
+        const taken = (sx, sy) => others.some(({x: ox, y: oy, size}) =>
+            Math.abs(ox - sx) < (width + size[0]) / 2 && Math.abs(oy - sy) < (height + size[1]) / 2);
         const snap = v => Math.round(v / GRID) * GRID;
         let [sx, sy] = [snap(x - m.x), snap(y - m.y)];
         for (let tries = 0; taken(sx, sy) && tries < 500; tries++) {
             sx += GRID;
-            if (sx > m.width - cell / 2)
-                [sx, sy] = [snap(cell / 2), (sy + snap(cell)) % m.height];
+            if (sx > m.width - width / 2)
+                [sx, sy] = [snap((width + room) / 2), (sy + snap(this._settings.get_int('desktop-icon-size') * scale + room)) % m.height];
         }
         return {connector, x: sx, y: sy};
     }
 
+    /** px of its picture: of one that is here, or of what comes from the dock. */
+    _sizeOf(key, {size, aspect} = {size: 1, aspect: 1}) {
+        const area = this._areas.find(a => a.itemFor(key)), side = this._settings.get_int('desktop-icon-size');
+        if (area)
+            return area.pictureSize(key);
+        return [side * size * aspect, side * size];
+    }
+
     /** From the dock (or one of its app folders) to the desktop. */
-    bring(key, at) {
+    bring(key, at, shape) {
         const group = readPinned(this._settings).find(entry => entry.key === key)?.group;
         if (group)
             this._setGroup(group);
-        this._set(key, at);
+        this._set(key, at, shape);
         takeOff(this._settings, key);
     }
 
@@ -385,8 +405,8 @@ export class Desktop {
         this._set(key, at);
     }
 
-    _set(key, at) {
-        this._items = [...this._items.filter(item => item.key !== key), {key, ...this._spot(at, key)}];
+    _set(key, at, shape) {
+        this._items = [...this._items.filter(item => item.key !== key), {key, ...this._spot(at, key, shape)}];
     }
 
     /** Off the desktop, also out of an app folder on it. */

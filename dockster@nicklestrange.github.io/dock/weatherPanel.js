@@ -9,7 +9,7 @@ import {findCities, forgetCities} from '../shared/cities.js';
 import {isLight} from '../shared/colours.js';
 import {roundedBox} from '../shared/shapes.js';
 import {clockText, degrees} from '../shared/weather.js';
-import {drawScene, warmth} from '../shared/weatherLooks.js';
+import {drawScene, warmth} from '../shared/weatherSky.js';
 import {drawSign, palette} from '../shared/weatherSigns.js';
 import {button, column, paragraph, symbolic, tool} from './controls.js';
 import {Face} from './face.js';

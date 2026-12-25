@@ -75,7 +75,8 @@ export class DragOff {
         const {app, dock} = source, key = source.placeKey ?? (source.inFolder ? app.get_id() : null);
         if (!key || app?.is_window_backed())
             return null;
-        return {key, dock, name: app?.get_name() ?? WIDGET_NAMES[source.key] ?? source.labelText, removable: canTakeOff(this._docks.settings, key)};
+        return {key, dock, name: app?.get_name() ?? WIDGET_NAMES[source.key] ?? source.labelText, shape: source.desktopShape,
+            removable: canTakeOff(this._docks.settings, key)};
     }
 
     /** What letting go there does: [in words, unless that is plain to see; what], or nothing. */
@@ -136,12 +137,12 @@ export class DragOff {
         return true;
     }
 
-    _do(what, {key, name}, spot) {
+    _do(what, {key, name, shape}, spot) {
         const {settings, desktop} = this._docks;
         if (what === 'remove')
             undoable(settings, key, `${name} is off the dock`, () => takeOff(settings, key));
         else if (what === 'desktop')
-            desktop.bring(key, spot);
+            desktop.bring(key, spot, shape);
         else
             desktop.moveTo(key, spot);
     }

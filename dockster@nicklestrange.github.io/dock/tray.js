@@ -13,21 +13,13 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
+import {LookPicture} from './lookPicture.js';
 import {StandOff} from './standOff.js';
 import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
 
 const STEP = 0.05; // of full volume, for a notch of the wheel
 const VOLUME_ICONS = ['muted', 'low', 'medium', 'high'].map(level => `audio-volume-${level}-symbolic`);
-
-/** Each: how wide it is for its height, and the places of the icons in it, [x, y, size] of its height; or one icon. */
-const LOOKS = {
-    tile: {aspect: 1, tile: true, places: [[0.17, 0.17, 0.3], [0.53, 0.17, 0.3], [0.35, 0.54, 0.3]]},
-    row: {aspect: 1.75, places: [[0.08, 0.27, 0.46], [0.645, 0.27, 0.46], [1.21, 0.27, 0.46]]},
-    pill: {aspect: 1.75, tile: true, places: [[0.2, 0.31, 0.38], [0.685, 0.31, 0.38], [1.17, 0.31, 0.38]]},
-    volume: {aspect: 1, only: 'volume'},
-    gear: {aspect: 1, only: 'gear'},
-};
 
 export const TrayWidget = GObject.registerClass(
 class TrayWidget extends DockWidget {
@@ -46,12 +38,13 @@ class TrayWidget extends DockWidget {
         this._followIcons();
     }
 
-    get _look() {
-        return LOOKS[this.settings.get_string('tray-look')];
+    get lookKeys() {
+        return {dock: 'tray-look', desktop: 'desktop-card-look'};
     }
 
-    get aspect() {
-        return this._look.aspect;
+    get cardText() {
+        const [name, ...rest] = this.labelText.split('. ');
+        return {name, detail: rest.join('. ')};
     }
 
     get labelText() {
@@ -90,8 +83,8 @@ class TrayWidget extends DockWidget {
         return new Gio.ThemedIcon({name: VOLUME_ICONS[level]});
     }
 
-    makePicture(size) {
-        const look = this._look;
+    makeFace(size, width) {
+        const {look: {looks, name}, ink} = this, look = looks.get(name);
         if (look.only) {
             const gicon = look.only === 'volume' ? this._volumeIcon : new Gio.ThemedIcon({name: 'emblem-system-symbolic'});
             const px = size * scaleFactor();
@@ -102,18 +95,10 @@ class TrayWidget extends DockWidget {
         const shown = icons => icons.find(icon => icon.visible && icon.gicon)?.gicon;
         const icons = [shown(this._networkIcons) ?? new Gio.ThemedIcon({name: 'network-offline-symbolic'}), this._volumeIcon,
             shown(this._powerIcons) ?? new Gio.ThemedIcon({name: 'system-shutdown-symbolic'})];
-        const scale = scaleFactor();
-        // On the side of the screen there is only room for a square.
-        const width = this.shownAspect, fit = width / look.aspect;
-        const picture = new St.Widget({width: size * width * scale, height: size * scale, layout_manager: new Clutter.FixedLayout()});
-        const [from, high] = look === LOOKS.tile ? [0.06, 0.88] : [0.5 - 0.35 * fit, 0.7 * fit];
-        if (look.tile) {
-            picture.add_child(new St.Widget({style_class: 'dockster-group-tile',
-                style: `border-radius: ${Math.round(size * (look === LOOKS.tile ? 0.24 : high / 2))}px;`,
-                x: size * 0.04 * scale, y: size * from * scale, width: size * (width - 0.08) * scale, height: size * high * scale}));
-        }
-        look.places.forEach(([x, y, s], i) => picture.add_child(new St.Icon({gicon: icons[i], icon_size: Math.round(size * s * fit),
-            x: size * x * fit * scale, y: size * (0.5 + (y - 0.5) * fit) * scale})));
+        const picture = new LookPicture(size, look, {ink, width,
+            icons: look.places.map((place, i) => ({place, make: px => new St.Icon({gicon: icons[i], icon_size: px})}))});
+        if (look.colour)
+            picture.style = `color: ${look.colour};`;
         return picture;
     }
 

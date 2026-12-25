@@ -7,7 +7,7 @@ import GLib from 'gi://GLib';
 
 import {areaOf, canFlyOut, IN_FLY_OUT, setArea, widgetKey} from '../shared/layout.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
-import {drawArrow} from '../shared/smallLooks.js';
+import {drawArrow} from '../shared/arrowLooks.js';
 import {FLY_OUT_LOOKS} from './choices.js';
 import {preview, withPreview} from './preview.js';
 import {comboRow, unlessLocked} from './rows.js';

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The looks of the fly-out's button and of the bell, drawn with Cairo: on the dock, and in the settings window. Each is
-// drawn round (0, 0) in a box one unit high, in one colour.
+// The looks of the fly-out's button, drawn with Cairo: on the dock, and in the settings window. Each is drawn round (0, 0)
+// in a box one unit high, in one colour.
 
 import Cairo from 'cairo';
 
@@ -75,62 +75,6 @@ const ARROWS = {
     },
 };
 
-function bellPath(cr, k = 1) {
-    cr.moveTo(-0.23 * k, 0.15 * k);
-    cr.curveTo(-0.17 * k, 0.09 * k, -0.165 * k, 0.03 * k, -0.165 * k, -0.05 * k);
-    cr.curveTo(-0.165 * k, -0.17 * k, -0.09 * k, -0.235 * k, 0, -0.235 * k);
-    cr.curveTo(0.09 * k, -0.235 * k, 0.165 * k, -0.17 * k, 0.165 * k, -0.05 * k);
-    cr.curveTo(0.165 * k, 0.03 * k, 0.17 * k, 0.09 * k, 0.23 * k, 0.15 * k);
-    cr.closePath();
-}
-
-function solidBell(cr, k = 1) {
-    bellPath(cr, k);
-    cr.fillPreserve();
-    stroke(cr, 0.035 * k);
-    cr.newSubPath();
-    cr.arc(0, 0.215 * k, 0.065 * k, 0, PI);
-    cr.closePath();
-    cr.fill();
-}
-
-const BELLS = {
-    line(cr) {
-        bellPath(cr);
-        stroke(cr, 0.042);
-        cr.newSubPath();
-        cr.arc(0, 0.205, 0.06, 0.15 * PI, 0.85 * PI);
-        stroke(cr, 0.042);
-    },
-    solid: cr => solidBell(cr),
-    tile(cr) {
-        roundedBox(cr, -0.36, -0.36, 0.72, 0.72, 0.18);
-        cr.fill();
-        cut(cr, () => solidBell(cr, 0.88));
-    },
-    bubble(cr) {
-        roundedBox(cr, -0.27, -0.24, 0.54, 0.38, 0.11);
-        cr.fill();
-        cr.moveTo(-0.13, 0.1);
-        cr.lineTo(-0.13, 0.27);
-        cr.lineTo(0.05, 0.12);
-        cr.closePath();
-        cr.fill();
-        cut(cr, () => {
-            for (const x of [-0.12, 0, 0.12])
-                dot(cr, x, -0.05, 0.034);
-            cr.fill();
-        });
-    },
-    dot(cr, {waiting}) {
-        dot(cr, 0, 0, 0.12);
-        if (waiting)
-            cr.fill();
-        else
-            stroke(cr, 0.042);
-    },
-};
-
 function draw(cr, width, height, ink, turn, paint) {
     cr.save();
     cr.pushGroup();
@@ -149,21 +93,4 @@ const TURNS = {bottom: 0, left: PI / 2, top: PI, right: -PI / 2};
 /** edge: the screen's edge it is at, which it points away from; ink: [r, g, b] */
 export function drawArrow(cr, width, height, look, ink, edge = 'bottom') {
     draw(cr, width, height, ink, TURNS[edge], () => (ARROWS[look] ?? ARROWS.chevron)(cr));
-}
-
-/** state: {waiting, quiet}: there are some; they don't pop up */
-export function drawBell(cr, width, height, look, ink, {waiting = false, quiet = false} = {}) {
-    draw(cr, width, height, ink, 0, () => {
-        (BELLS[look] ?? BELLS.line)(cr, {waiting});
-        if (!quiet)
-            return;
-        const slash = thick => {
-            cr.moveTo(-0.24, -0.24);
-            cr.lineTo(0.24, 0.24);
-            stroke(cr, thick);
-        };
-        cut(cr, () => slash(0.15));
-        if (look !== 'tile')
-            slash(0.045);
-    });
 }

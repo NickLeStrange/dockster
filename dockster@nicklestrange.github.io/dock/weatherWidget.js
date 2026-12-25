@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The weather on the dock (weather.js), in one of the looks of shared/weatherLooks.js. A click opens the forecast.
+// The weather on the dock (weather.js), in one of its looks (shared/). A click opens the forecast.
 
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 
 import {BLANK, degrees} from '../shared/weather.js';
-import {weatherLook} from '../shared/weatherLooks.js';
 import {WeatherBubble} from './weatherPanel.js';
 import {DockWidget, openApp} from './widget.js';
 
@@ -35,12 +34,12 @@ class WeatherWidget extends DockWidget {
         return this.weather?.view(this.dock.docks.time.halves) ?? null;
     }
 
-    get _look() {
-        return weatherLook(this.settings.get_string('weather-look'));
+    get lookKeys() {
+        return {dock: 'weather-look', desktop: 'desktop-weather-look'};
     }
 
-    get aspect() {
-        return this._look.aspect;
+    lookData() {
+        return this.view ?? BLANK;
     }
 
     get labelText() {
@@ -48,10 +47,6 @@ class WeatherWidget extends DockWidget {
         if (!view)
             return NOTHING[this.weather?.state] ?? '';
         return `${view.place}: ${view.temp}${view.text ? `, ${view.text.toLowerCase()}` : ''}\nHighest ${degrees(view.high)}, lowest ${degrees(view.low)}`;
-    }
-
-    draw(cr, w, h) {
-        this._look.draw(cr, w, h, this.view ?? BLANK, this.dock.ink);
     }
 
     get bubble() {

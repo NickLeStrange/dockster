@@ -23,8 +23,19 @@ class NotesWidget extends DockWidget {
         return `Sticky Notes${count ? ` (${count})` : ''}`;
     }
 
-    /** A tile with the first four, as an app folder's; one yellow note while there are none. */
-    makePicture(size) {
+    get lookKeys() {
+        return {dock: 'notes-look', desktop: 'desktop-card-look'};
+    }
+
+    get cardText() {
+        const count = this.dock.docks.notes.items.length;
+        return {name: 'Sticky Notes', detail: `${count || 'No'} note${count === 1 ? '' : 's'}`};
+    }
+
+    /** The classic look: a tile with the first four, as an app folder's; one yellow note while there are none. */
+    makeFace(size, width) {
+        if (this.look.name !== 'classic')
+            return super.makeFace(size, width);
         const scale = scaleFactor(), notes = this.dock.docks.notes.items.slice(0, 4);
         const picture = new St.Widget({width: size * scale, height: size * scale});
         const paper = (colour, x, y, side) => {

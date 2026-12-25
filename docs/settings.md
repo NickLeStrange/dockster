@@ -327,15 +327,17 @@ See [which app is making sound](guide.md#sound-from-your-apps), and turn it down
 | Play button's shape | **Round**, Rounded square, Square, Diamond, Triangle, Hexagon, Star | What's behind the play or pause sign |
 | Play button's colour | **Blue**, any colour | The colour behind the sign |
 
-### Minimise effect
-How [windows go into the dock](guide.md#window-animations) and come back out.
+### Window animations
+What [windows do](guide.md#window-animations) when they open, close, go into the dock and come back out.
 
-![The Minimise effect section](images/settings-minimise-effect.png)
+![The Window animations section](images/settings-window-animations.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Effect | **Magic lamp**, Black hole, Scale, Spin, Fold, Shatter, Flames, Water, Pixels, Confetti, Fairy dust, Hop, Jelly, Stunt plane, Old television, Slices, GNOME | How windows leave and come back. [What they look like](guide.md#window-animations) |
-| Animation speed | **100%** (25–300%) | How fast the effect plays. 200% is twice as fast, 50% half as fast |
+| Opening a window | **GNOME**, Scale, Spin, Fold, Shatter, Flames, Water, Pixels, Confetti, Fairy dust, Jelly, Old television, Slices, Iris, Portal, Window blinds, Zip, Balloons, Flying saucer, Ghost, Glitch | How a new window appears. *GNOME* is the plain animation your computer comes with |
+| Closing a window | **GNOME**, Scale, Spin, Fold, Shatter, Flames, Water, Pixels, Confetti, Fairy dust, Jelly, Old television, Slices, Iris, Portal, Window blinds, Zip, Balloons, Flying saucer, Ghost, Glitch | How a window goes when you close it |
+| Minimising a window | **Magic lamp**, Black hole, Scale, Spin, Fold, Shatter, Flames, Water, Pixels, Confetti, Fairy dust, Hop, Jelly, Stunt plane, Old television, Slices, GNOME | How windows go into the dock and come back. [What they look like](guide.md#window-animations) |
+| Animation speed | **100%** (25–300%) | How fast all of these play. 200% is twice as fast, 50% half as fast |
 | Animation scale | **100%** (50–200%) | How big its movements are. Lower is calmer, higher is wilder. [What they look like](guide.md#window-animations) |
 
 ## The Widgets page
@@ -360,6 +362,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Show a start menu | **On**, off | One menu with all your apps, your folders and the power buttons |
 | Use it instead of Show Apps | **On**, off | Off: both are on the dock |
 | Icon | **GNOME's own**, your system's logo, one of 36 logos, or your own image | The picture on the button. [How to change it](guide.md#start-menu) |
+| Start menu look | **Plain**, Tile, Round button, Neon sign, Cookie, Planet, Paw, Shield, Gem, Flower, Cloud, Television, Balloon, Sun, Flying saucer, Heart, Jelly, Medal, Lily pad, Fried egg | What the icon stands on |
 | Your picture | **On**, off | The picture you log in with, at the top |
 | Your name | **On**, off | Your name, at the top |
 | Point out new apps | **On**, off | Marks apps you've just installed as “New” until you open them |
@@ -373,6 +376,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show sticky notes | **On**, off | All your notes under one button, which shows the colours of the first four. Off: those on the desktop are hidden too |
+| Sticky notes look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Happy note, Notebook, Pencil, Cork board, Scroll, Paper plane, Typewriter, Cat, Bright idea, Octopus, Toast | What the button looks like. *Classic* shows the colours of your notes |
 
 ### Clipboard
 ![The Clipboard section](images/settings-clipboard.png)
@@ -380,6 +384,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the clipboard | **Off**, on | A list of what you copied since you switched it on |
+| Clipboard look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Happy clipboard, Scissors, Pot of glue, Paper clip, Clothes peg, Stapler, Crab, Sandwich, Squirrel, Copier, Magnet | What the button looks like |
 | Protect it | **On**, off | On: only your login password opens it. Off: no password, but any program on your computer could read it |
 | Ask for the password again | **After 5 minutes**, Every time, After a minute, After 15 minutes, After an hour | How soon it locks after you close it. It also locks with your screen |
 | Keep texts | **On**, off | Whether copied text goes on the list |
@@ -394,6 +399,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the password manager | **Off**, on | A safe for your passwords |
+| Passwords look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Sleepy padlock, Golden key, Safe, Treasure chest, Shield, Castle, Fingerprint, Spy, Dragon, Guard dog, Bank vault | What the button looks like |
 | Clear the clipboard after copying one | **After 30 seconds**, After 10 seconds, After a minute, After 5 minutes, Never | Takes only the copy off the clipboard. The password itself stays in your list for good |
 
 ### Trash
@@ -401,7 +407,8 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Show the trash | **Off**, on | A bin on the dock, in the style of your system's icons |
+| Show the trash | **Off**, on | A bin on the dock |
+| Trash look | **Same as your icons**, Line, Steel bin, Pedal bin, Wheelie bin, Waste paper basket, Recycling bin, Hungry monster, Cat in a box, Black hole, Toilet, Shark, Shredder, Volcano, Robot, Frog, Raccoon, Cauldron, Pelican, Neon sign | What the bin looks like. Each looks different when it's empty, in use or full |
 | Counts as full from | **5** GB, 1 to 100 | How big the trash gets before it counts as full |
 
 ### Calendar
@@ -410,6 +417,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show a calendar | **Off**, on | Today's date on a calendar's page |
+| Calendar look | **Classic**, Dark, Minimal, Bold colour, Notebook, Tear-off pad, Wooden blocks, Chalkboard, Neon sign, Cat, Bear, Instant photo, Postage stamp, Cake, Ghost, Ticket, Pixels, Leaf, Moon, Present | What the page looks like |
 | What it shows | **Day and month**, Day, Weekday and day, Weekday, day and month, Day, month and year, Numbers: day and month, Numbers: day, month and year | How much of the date is on the page |
 | Regional format | **Same as this PC**, or any of almost 300 countries and languages | The language, numerals and order of the date, on the calendar and the clocks. Same as this PC is the region set in GNOME or, if none is set, the country of your time zone. Type in the list to search it |
 | Calendar app | **your PC's calendar app**, any app | What a click opens. Without a calendar app, that's GNOME's calendar in the top bar |
@@ -420,7 +428,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the weather | **Off**, on | The [weather now](guide.md#weather), and in the days to come |
-| Weather look | **Plain**, Card, Ring, Living sky, Glass, Path of the sun, Next twelve hours, GNOME, GNOME button, Three days | What it looks like |
+| Weather look | **Plain**, Card, Ring, Living sky, Glass, Path of the sun, Next twelve hours, GNOME, GNOME button, Three days, Weather friend, Window, Snow globe, Thermometer, Television, Neon sign, Porthole, Hot-air balloon, Chalkboard, Postcard | What it looks like. Click the row to see them all |
 | Weather for | **Not chosen yet**, Where you are, A city | Nothing is looked up until you choose |
 | City | **none**, any of over 4,000 cities | The city the weather is for. If yours isn't in the list, choose a larger one nearby |
 | Temperature in | **Same as this PC**, Celsius, Fahrenheit | How temperatures are shown. Same as this PC is what's usual in your country |
@@ -432,7 +440,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 |---|---|---|
 | Show a digital clock | **On**, off | The time in figures |
 | Time format | **Same as the top bar**, 24 hours, 12 hours, 12 hours with AM or PM | How the hours are counted |
-| Digital clock look | **With the date**, Plain, Card, Stacked, Flip clock, Digital watch | What it looks like |
+| Digital clock look | **With the date**, Plain, Card, Stacked, Flip clock, Digital watch, Neon sign, Computer terminal, Departures board, Sweets, Chalkboard, Keyboard keys, Toy blocks, Cat, Robot, Cloud, Toaster, Handheld game, Sunset, Binary lights | What it looks like. Click the row to see them all |
 
 ### Analogue clock
 ![The Analogue clock section](images/settings-analogue-clock.png)
@@ -440,7 +448,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show an analogue clock | **Off**, on | The time with hands |
-| Analogue clock look | **Night**, Classic, Numbers, Minimal, Station | What it looks like |
+| Analogue clock look | **Night**, Classic, Numbers, Minimal, Station, Cat, Owl, Pizza, Watermelon, Sunflower, Vinyl record, Doughnut, Fried egg, Neon sign, Radar, Clockwork, Outer space, Lemon, Ladybird, Panda | What it looks like. Click the row to see them all |
 | Second hand | **On**, off | A red hand that moves every second |
 
 ### Alarms and stopwatch
@@ -459,7 +467,7 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the notification bell | **On**, off | A bell with [all your notifications](guide.md#the-bell-all-your-notifications-in-one-place) |
-| Notification bell look | **Speech bubble**, Slim bell, Solid bell, Bell on a tile, Dot, GNOME | What it looks like |
+| Notification bell look | **Speech bubble**, Slim bell, Solid bell, Bell on a tile, Dot, GNOME, Golden bell, Neon sign, Reception bell, Mailbox, Letter, Cat with a bell, Owl, Ghost, Rubber duck, Robot, Bee, Lantern, Present, Flying saucer | What it looks like. Click the row to see them all |
 
 ### Background apps
 ![The Background apps section](images/settings-background-apps.png)
@@ -467,7 +475,7 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show background apps | **On**, off | The little icons of [apps that keep running](guide.md#background-apps) after you close their window |
-| Background apps look | **All in one**, Side by side | An icon for each, or one that opens a list of them |
+| Background apps look | **All in one**, Side by side, Soap bubbles, Gold coins, Instant photos, Balloons, Lily pads, Paper lanterns, Train, Cookies, Neon signs, Jam jar, Fishbowl, Picnic basket, Flying saucer, Backpack, Nest, Treasure chest, Snow globe, Teacup | The first ten show every app's icon side by side. The other ten hold them all together, and a click lists them |
 
 ### Screenshots
 ![The Screenshots section](images/settings-screenshots.png)
@@ -475,6 +483,7 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the camera | **On**, off | A button for [taking screenshots](guide.md#screenshots). The hotkey works without it |
+| Camera look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Happy camera, Instant camera, Big lens, Roll of film, Photo, Eye, Film camera, Binoculars, Periscope, Chameleon, Watch the birdie | What the button looks like |
 | Draw on it afterwards | **On**, off | On: each screenshot opens in a window where you can draw and write on it. Off: you get a message, and can still do so from there |
 
 ### System tray
@@ -483,7 +492,7 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the system tray | **On**, off | Your quick settings on the dock |
-| System tray look | **Row**, Tile, Pill, Volume, Gear | What it looks like |
+| System tray look | **Row**, Tile, Pill, Volume, Gear, Traffic light, Robot, Balloons, Lucky clover, Paw, Dice, Cassette tape, Game controller, Ladybird, Train, Planets, Washing line, Ice cream, Film strip, Neon sign | What it looks like. *Volume* and *Gear* show only that one sign |
 
 ### Workspace switcher
 ![The Workspace switcher section](images/settings-workspace-switcher.png)
@@ -491,7 +500,7 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Show the workspace switcher | **On**, off | Your workspaces on the dock |
-| Workspace switcher look | **Numbers**, Dots, Bars, Names, Little screens, One tile | What it looks like. *Little screens* shows your windows on them |
+| Workspace switcher look | **Numbers**, Dots, Bars, Names, Little screens, One tile, Paw prints, Planets, Dice, Dot muncher, Caterpillar, Frog on lily pads, Train, Light bulbs, Eggs and chicks, Sweets, Ghosts, Little houses, Flowers, Neon signs | What it looks like. *Little screens* shows your windows on them |
 
 ### System performance
 ![The System performance section](images/settings-system-performance.png)
@@ -503,7 +512,21 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Disk (SSD or HDD) | **Off**, on | How busy your drive is. Point at it for its speed and the space left |
 | Graphics card (GPU) | **Off**, on | How hard the graphics card is working |
 | Network | **Off**, on | How much comes in and goes out: 1.2M is 1.2 megabytes a second |
-| Meter look | **Rings**, Bars, Graphs | What the meters look like |
+| Meter look | **Rings**, Bars, Graphs, Speedometer, Thermometer, Battery, Magic potion, Row of lights, Stack of blocks, Coffee cup, Heart, Long cat, Rocket, Growing plant, Fishbowl, Moon, Pizza, Neon sign, Mood, Computer chip | What the meters look like. Click the row to see them all |
+
+### Widgets on your desktop
+A widget you [drag onto the desktop](guide.md#larger-widgets-on-your-desktop) has more room there, and can have a larger look.
+
+![The Widgets on your desktop section](images/settings-widgets-on-your-desktop.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Digital clock on the desktop | **Same as on the dock**, Headline, Poster, Flip board, City at night, Neon sign, Cinema, Aquarium, Airport board, The time in words, Old radio | What a digital clock looks like once you've dragged it onto the desktop |
+| Analogue clock on the desktop | **Same as on the dock**, Sunburst, Cuckoo clock, Grandfather clock, Clock tower, Tomcat, Pocket watch, Alarm clock, Ferris wheel, Planets, Day and night | The same for a clock with hands |
+| Calendar on the desktop | **Same as on the dock**, The month, Glass, With a picture, This week, Today, large, Neon sign, Chalkboard, Box of chocolates, Cork board, The whole year | The same for the calendar |
+| Weather on the desktop | **Same as on the dock**, Panorama, The days ahead, The hours ahead, Floating island, Cat at the window, Newspaper, Barometer, Television studio, Curve, Dressed for the weather | The same for the weather |
+| Meters on the desktop | **Same as on the dock**, Car dashboard, Chart, Equaliser, Tower block, Lava lamp, Oscilloscope, Factory, Dragon, Car race, Hot-air balloon | The same for the meters |
+| Buttons on the desktop | **Same as on the dock**, Glass, White, Sunrise, Neon sign, Paper, Wood, Ticket, Speech bubble, Cassette tape, Cloud | The same for the start menu, sticky notes, clipboard, passwords, camera, trash, bell and system tray: a card with its name |
 
 ## The Keys page
 Hotkeys, and what the mouse does. [How to use the keyboard](guide.md#using-the-keyboard)

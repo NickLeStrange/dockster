@@ -440,6 +440,32 @@
       <summary>The icon of the start menu</summary>
       <description>Empty: that of Show Apps if it has an image, or that of GNOME. system: the logo of this system. logo:…: one of logos/. Else the address of an image.</description>
     </key>
+    <key name="start-menu-look" type="s">
+      <choices>
+        <choice value="plain"/>
+        <choice value="tile"/>
+        <choice value="disc"/>
+        <choice value="neon"/>
+        <choice value="cookie"/>
+        <choice value="planet"/>
+        <choice value="paw"/>
+        <choice value="shield"/>
+        <choice value="gem"/>
+        <choice value="flower"/>
+        <choice value="cloud"/>
+        <choice value="television"/>
+        <choice value="balloon"/>
+        <choice value="sun"/>
+        <choice value="saucer"/>
+        <choice value="heart"/>
+        <choice value="jelly"/>
+        <choice value="medal"/>
+        <choice value="lilypad"/>
+        <choice value="egg"/>
+      </choices>
+      <default>'plain'</default>
+      <summary>What is behind the icon of the start menu</summary>
+    </key>
     <key name="locked" type="b">
       <default>false</default>
       <summary>Nothing on the dock or the desktop can be moved, added or removed</summary>
@@ -458,6 +484,108 @@
       <range min="32" max="256"/>
       <default>64</default>
       <summary>How large what is on the desktop is</summary>
+    </key>
+    <key name="desktop-digital-look" type="s">
+      <choices>
+        <choice value="same"/>
+        <choice value="headline"/>
+        <choice value="poster"/>
+        <choice value="flipboard"/>
+        <choice value="city"/>
+        <choice value="neonsign"/>
+        <choice value="cinema"/>
+        <choice value="aquarium"/>
+        <choice value="airport"/>
+        <choice value="words"/>
+        <choice value="radio"/>
+      </choices>
+      <default>'same'</default>
+      <summary>What a digital clock looks like on the desktop; same: as on the dock</summary>
+    </key>
+    <key name="desktop-analog-look" type="s">
+      <choices>
+        <choice value="same"/>
+        <choice value="sunburst"/>
+        <choice value="cuckoo"/>
+        <choice value="grandfather"/>
+        <choice value="tower"/>
+        <choice value="tomcat"/>
+        <choice value="pocketwatch"/>
+        <choice value="alarm"/>
+        <choice value="ferriswheel"/>
+        <choice value="orrery"/>
+        <choice value="daydial"/>
+      </choices>
+      <default>'same'</default>
+      <summary>What an analogue clock looks like on the desktop</summary>
+    </key>
+    <key name="desktop-calendar-look" type="s">
+      <choices>
+        <choice value="same"/>
+        <choice value="month"/>
+        <choice value="glass"/>
+        <choice value="picture"/>
+        <choice value="week"/>
+        <choice value="today"/>
+        <choice value="neon"/>
+        <choice value="chalkboard"/>
+        <choice value="chocolates"/>
+        <choice value="corkboard"/>
+        <choice value="year"/>
+      </choices>
+      <default>'same'</default>
+      <summary>What the calendar looks like on the desktop</summary>
+    </key>
+    <key name="desktop-weather-look" type="s">
+      <choices>
+        <choice value="same"/>
+        <choice value="panorama"/>
+        <choice value="week"/>
+        <choice value="hours"/>
+        <choice value="island"/>
+        <choice value="catwindow"/>
+        <choice value="newspaper"/>
+        <choice value="barometer"/>
+        <choice value="studio"/>
+        <choice value="curve"/>
+        <choice value="outfit"/>
+      </choices>
+      <default>'same'</default>
+      <summary>What the weather looks like on the desktop</summary>
+    </key>
+    <key name="desktop-meter-look" type="s">
+      <choices>
+        <choice value="same"/>
+        <choice value="dashboard"/>
+        <choice value="chart"/>
+        <choice value="equaliser"/>
+        <choice value="tower"/>
+        <choice value="lavalamp"/>
+        <choice value="oscilloscope"/>
+        <choice value="factory"/>
+        <choice value="dragon"/>
+        <choice value="race"/>
+        <choice value="balloon"/>
+      </choices>
+      <default>'same'</default>
+      <summary>What the meters look like on the desktop</summary>
+    </key>
+    <key name="desktop-card-look" type="s">
+      <choices>
+        <choice value="same"/>
+        <choice value="glass"/>
+        <choice value="light"/>
+        <choice value="sunrise"/>
+        <choice value="neon"/>
+        <choice value="paper"/>
+        <choice value="wood"/>
+        <choice value="ticket"/>
+        <choice value="speech"/>
+        <choice value="cassette"/>
+        <choice value="cloud"/>
+      </choices>
+      <default>'same'</default>
+      <summary>What the widgets that are buttons look like on the desktop</summary>
     </key>
     <key name="desktop-items" type="a(ssii)">
       <default>[]</default>
@@ -667,15 +795,69 @@
       <summary>How windows minimise</summary>
       <description>All but gnome take the window into its icon on the dock, and back out of it when restored (effects.js). gnome: GNOME's own animation.</description>
     </key>
+    <key name="open-effect" type="s">
+      <choices>
+        <choice value="scale"/>
+        <choice value="spin"/>
+        <choice value="fold"/>
+        <choice value="shatter"/>
+        <choice value="flames"/>
+        <choice value="water"/>
+        <choice value="pixels"/>
+        <choice value="confetti"/>
+        <choice value="fairy-dust"/>
+        <choice value="jelly"/>
+        <choice value="television"/>
+        <choice value="slices"/>
+        <choice value="iris"/>
+        <choice value="portal"/>
+        <choice value="blinds"/>
+        <choice value="zipper"/>
+        <choice value="balloon"/>
+        <choice value="beam"/>
+        <choice value="ghost"/>
+        <choice value="glitch"/>
+        <choice value="gnome"/>
+      </choices>
+      <default>'gnome'</default>
+      <summary>How windows open (windowEffects.js); gnome: GNOME's own animation</summary>
+    </key>
+    <key name="close-effect" type="s">
+      <choices>
+        <choice value="scale"/>
+        <choice value="spin"/>
+        <choice value="fold"/>
+        <choice value="shatter"/>
+        <choice value="flames"/>
+        <choice value="water"/>
+        <choice value="pixels"/>
+        <choice value="confetti"/>
+        <choice value="fairy-dust"/>
+        <choice value="jelly"/>
+        <choice value="television"/>
+        <choice value="slices"/>
+        <choice value="iris"/>
+        <choice value="portal"/>
+        <choice value="blinds"/>
+        <choice value="zipper"/>
+        <choice value="balloon"/>
+        <choice value="beam"/>
+        <choice value="ghost"/>
+        <choice value="glitch"/>
+        <choice value="gnome"/>
+      </choices>
+      <default>'gnome'</default>
+      <summary>How windows close (windowEffects.js); gnome: GNOME's own animation</summary>
+    </key>
     <key name="effect-speed" type="i">
       <range min="25" max="300"/>
       <default>100</default>
-      <summary>Speed of the minimise effect, in percent (200 = twice as fast)</summary>
+      <summary>Speed of the window effects, in percent (200 = twice as fast)</summary>
     </key>
     <key name="effect-scale" type="i">
       <range min="50" max="200"/>
       <default>100</default>
-      <summary>How big the movements of the minimise effect are, in percent</summary>
+      <summary>How big the movements of the window effects are, in percent</summary>
     </key>
     <key name="click-minimizes" type="b">
       <default>true</default>
@@ -722,6 +904,32 @@
       <default>true</default>
       <summary>Have sticky notes on the dock</summary>
     </key>
+    <key name="notes-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="line"/>
+        <choice value="soft"/>
+        <choice value="round"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="sticker"/>
+        <choice value="jelly"/>
+        <choice value="gold"/>
+        <choice value="happy"/>
+        <choice value="notebook"/>
+        <choice value="pencil"/>
+        <choice value="corkboard"/>
+        <choice value="scroll"/>
+        <choice value="paperplane"/>
+        <choice value="typewriter"/>
+        <choice value="cat"/>
+        <choice value="lightbulb"/>
+        <choice value="octopus"/>
+        <choice value="toast"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the button of the sticky notes looks like</summary>
+    </key>
     <key name="notes-window" type="(iiii)">
       <default>(0, 0, 0, 0)</default>
       <summary>Where the sticky notes were last, from the corner of the room there is, and how large; a width of 0: as usual</summary>
@@ -729,6 +937,32 @@
     <key name="show-clipboard" type="b">
       <default>false</default>
       <summary>Have a clipboard history on the dock</summary>
+    </key>
+    <key name="clipboard-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="line"/>
+        <choice value="soft"/>
+        <choice value="round"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="sticker"/>
+        <choice value="jelly"/>
+        <choice value="gold"/>
+        <choice value="happy"/>
+        <choice value="scissors"/>
+        <choice value="glue"/>
+        <choice value="paperclip"/>
+        <choice value="peg"/>
+        <choice value="stapler"/>
+        <choice value="crab"/>
+        <choice value="sandwich"/>
+        <choice value="squirrel"/>
+        <choice value="copier"/>
+        <choice value="magnet"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the button of the clipboard looks like</summary>
     </key>
     <key name="clipboard-secure" type="b">
       <default>true</default>
@@ -764,6 +998,32 @@
     <key name="show-passwords" type="b">
       <default>false</default>
       <summary>Have a password manager on the dock</summary>
+    </key>
+    <key name="passwords-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="line"/>
+        <choice value="soft"/>
+        <choice value="round"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="sticker"/>
+        <choice value="jelly"/>
+        <choice value="gold"/>
+        <choice value="padlock"/>
+        <choice value="goldkey"/>
+        <choice value="safe"/>
+        <choice value="chest"/>
+        <choice value="shield"/>
+        <choice value="castle"/>
+        <choice value="fingerprint"/>
+        <choice value="spy"/>
+        <choice value="dragon"/>
+        <choice value="dog"/>
+        <choice value="vault"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the button of the password manager looks like</summary>
     </key>
     <key name="passwords-clear-seconds" type="i">
       <range min="0" max="600"/>
@@ -804,6 +1064,32 @@
       <default>5</default>
       <summary>Size in GB from which the trash counts as full</summary>
     </key>
+    <key name="trash-look" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="line"/>
+        <choice value="steel"/>
+        <choice value="pedal"/>
+        <choice value="wheelie"/>
+        <choice value="basket"/>
+        <choice value="recycling"/>
+        <choice value="monster"/>
+        <choice value="catbox"/>
+        <choice value="blackhole"/>
+        <choice value="toilet"/>
+        <choice value="shark"/>
+        <choice value="shredder"/>
+        <choice value="volcano"/>
+        <choice value="robot"/>
+        <choice value="frog"/>
+        <choice value="raccoon"/>
+        <choice value="cauldron"/>
+        <choice value="pelican"/>
+        <choice value="neon"/>
+      </choices>
+      <default>'system'</default>
+      <summary>What the trash looks like</summary>
+    </key>
     <key name="show-calendar" type="b">
       <default>false</default>
       <summary>Have a calendar on the dock</summary>
@@ -829,6 +1115,32 @@
       <default>''</default>
       <summary>The app the calendar opens (its desktop file); empty: the default one</summary>
     </key>
+    <key name="calendar-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="dark"/>
+        <choice value="minimal"/>
+        <choice value="accent"/>
+        <choice value="notebook"/>
+        <choice value="tearoff"/>
+        <choice value="blocks"/>
+        <choice value="chalk"/>
+        <choice value="neon"/>
+        <choice value="cat"/>
+        <choice value="bear"/>
+        <choice value="polaroid"/>
+        <choice value="stamp"/>
+        <choice value="cake"/>
+        <choice value="ghost"/>
+        <choice value="ticket"/>
+        <choice value="pixel"/>
+        <choice value="leaf"/>
+        <choice value="moon"/>
+        <choice value="gift"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the calendar looks like</summary>
+    </key>
     <key name="show-weather" type="b">
       <default>false</default>
       <summary>Have the weather on the dock</summary>
@@ -845,6 +1157,16 @@
         <choice value="gnome"/>
         <choice value="pill"/>
         <choice value="days"/>
+        <choice value="friend"/>
+        <choice value="window"/>
+        <choice value="snowglobe"/>
+        <choice value="thermometer"/>
+        <choice value="television"/>
+        <choice value="neon"/>
+        <choice value="porthole"/>
+        <choice value="balloon"/>
+        <choice value="chalk"/>
+        <choice value="postcard"/>
       </choices>
       <default>'plain'</default>
       <summary>What the weather looks like</summary>
@@ -893,6 +1215,20 @@
         <choice value="flip"/>
         <choice value="lcd"/>
         <choice value="date"/>
+        <choice value="neon"/>
+        <choice value="terminal"/>
+        <choice value="departures"/>
+        <choice value="sweets"/>
+        <choice value="chalk"/>
+        <choice value="keys"/>
+        <choice value="blocks"/>
+        <choice value="cat"/>
+        <choice value="robot"/>
+        <choice value="cloud"/>
+        <choice value="toaster"/>
+        <choice value="handheld"/>
+        <choice value="sunset"/>
+        <choice value="binary"/>
       </choices>
       <default>'date'</default>
       <summary>What the digital clock looks like</summary>
@@ -908,6 +1244,21 @@
         <choice value="minimal"/>
         <choice value="night"/>
         <choice value="station"/>
+        <choice value="cat"/>
+        <choice value="owl"/>
+        <choice value="pizza"/>
+        <choice value="melon"/>
+        <choice value="sunflower"/>
+        <choice value="record"/>
+        <choice value="doughnut"/>
+        <choice value="egg"/>
+        <choice value="neon"/>
+        <choice value="radar"/>
+        <choice value="clockwork"/>
+        <choice value="space"/>
+        <choice value="lemon"/>
+        <choice value="ladybird"/>
+        <choice value="panda"/>
       </choices>
       <default>'night'</default>
       <summary>What the analogue clock looks like</summary>
@@ -927,6 +1278,21 @@
         <choice value="pill"/>
         <choice value="volume"/>
         <choice value="gear"/>
+        <choice value="trafficlight"/>
+        <choice value="robot"/>
+        <choice value="balloons"/>
+        <choice value="clover"/>
+        <choice value="paw"/>
+        <choice value="dice"/>
+        <choice value="cassette"/>
+        <choice value="gamepad"/>
+        <choice value="ladybird"/>
+        <choice value="train"/>
+        <choice value="planets"/>
+        <choice value="washing"/>
+        <choice value="icecream"/>
+        <choice value="filmstrip"/>
+        <choice value="neon"/>
       </choices>
       <default>'row'</default>
       <summary>What the system tray looks like</summary>
@@ -943,6 +1309,20 @@
         <choice value="names"/>
         <choice value="screens"/>
         <choice value="single"/>
+        <choice value="paws"/>
+        <choice value="planets"/>
+        <choice value="dice"/>
+        <choice value="muncher"/>
+        <choice value="caterpillar"/>
+        <choice value="lilypads"/>
+        <choice value="train"/>
+        <choice value="bulbs"/>
+        <choice value="chicks"/>
+        <choice value="sweets"/>
+        <choice value="ghosts"/>
+        <choice value="houses"/>
+        <choice value="flowers"/>
+        <choice value="neon"/>
       </choices>
       <default>'numbers'</default>
       <summary>What the workspace switcher looks like</summary>
@@ -972,6 +1352,23 @@
         <choice value="ring"/>
         <choice value="bar"/>
         <choice value="graph"/>
+        <choice value="speedometer"/>
+        <choice value="thermometer"/>
+        <choice value="battery"/>
+        <choice value="potion"/>
+        <choice value="lights"/>
+        <choice value="blocks"/>
+        <choice value="coffee"/>
+        <choice value="heart"/>
+        <choice value="longcat"/>
+        <choice value="rocket"/>
+        <choice value="plant"/>
+        <choice value="fishbowl"/>
+        <choice value="moon"/>
+        <choice value="pizza"/>
+        <choice value="neon"/>
+        <choice value="mood"/>
+        <choice value="circuit"/>
       </choices>
       <default>'ring'</default>
       <summary>What the meters look like</summary>
@@ -991,7 +1388,28 @@
       <summary>Show an app's notifications when the pointer is on its icon</summary>
     </key>
     <key name="notifications-look" type="s">
-      <choices><choice value="line"/><choice value="solid"/><choice value="tile"/><choice value="bubble"/><choice value="dot"/><choice value="gnome"/></choices>
+      <choices>
+        <choice value="line"/>
+        <choice value="solid"/>
+        <choice value="tile"/>
+        <choice value="bubble"/>
+        <choice value="dot"/>
+        <choice value="gnome"/>
+        <choice value="golden"/>
+        <choice value="neon"/>
+        <choice value="desk"/>
+        <choice value="mailbox"/>
+        <choice value="letter"/>
+        <choice value="cat"/>
+        <choice value="owl"/>
+        <choice value="ghost"/>
+        <choice value="duck"/>
+        <choice value="robot"/>
+        <choice value="bee"/>
+        <choice value="lantern"/>
+        <choice value="gift"/>
+        <choice value="saucer"/>
+      </choices>
       <default>'bubble'</default>
       <summary>What the notifications widget looks like</summary>
     </key>
@@ -1000,9 +1418,30 @@
       <summary>Show the icons of apps that run in the background on the dock</summary>
     </key>
     <key name="background-apps-look" type="s">
-      <choices><choice value="icons"/><choice value="single"/></choices>
+      <choices>
+        <choice value="icons"/>
+        <choice value="bubbles"/>
+        <choice value="coins"/>
+        <choice value="polaroids"/>
+        <choice value="balloons"/>
+        <choice value="lilypads"/>
+        <choice value="lanterns"/>
+        <choice value="train"/>
+        <choice value="cookies"/>
+        <choice value="neon"/>
+        <choice value="single"/>
+        <choice value="jar"/>
+        <choice value="fishbowl"/>
+        <choice value="basket"/>
+        <choice value="saucer"/>
+        <choice value="backpack"/>
+        <choice value="nest"/>
+        <choice value="chest"/>
+        <choice value="snowglobe"/>
+        <choice value="teacup"/>
+      </choices>
       <default>'single'</default>
-      <summary>Whether each has its icon there, or all are behind one</summary>
+      <summary>How they are shown: side by side, or all together</summary>
     </key>
     <key name="show-notifications" type="b">
       <default>true</default>
@@ -1034,6 +1473,32 @@
     <key name="show-screenshot" type="b">
       <default>true</default>
       <summary>Have a camera on the dock, for screenshots</summary>
+    </key>
+    <key name="screenshot-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="line"/>
+        <choice value="soft"/>
+        <choice value="round"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="sticker"/>
+        <choice value="jelly"/>
+        <choice value="gold"/>
+        <choice value="happy"/>
+        <choice value="instant"/>
+        <choice value="lens"/>
+        <choice value="film"/>
+        <choice value="photo"/>
+        <choice value="eye"/>
+        <choice value="movie"/>
+        <choice value="binoculars"/>
+        <choice value="periscope"/>
+        <choice value="chameleon"/>
+        <choice value="birdie"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the button for screenshots looks like</summary>
     </key>
     <key name="screenshot-edit" type="b">
       <default>true</default>

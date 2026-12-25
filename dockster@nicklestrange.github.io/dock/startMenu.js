@@ -27,6 +27,7 @@ import {ALL_BUTTONS} from './buttons.js';
 import {column, scrolling} from './controls.js';
 import {commonFolders} from './folders.js';
 import {launcher} from './launcher.js';
+import {LookPicture} from './lookPicture.js';
 import {moveFocus} from './startMenuKeys.js';
 import {AppMenu} from './menu.js';
 import {besidePointer, DockBubble} from './popup.js';
@@ -484,8 +485,24 @@ class StartMenu extends DockWidget {
         return 'Start Menu';
     }
 
+    get lookKeys() {
+        return {dock: 'start-menu-look', desktop: 'desktop-card-look'};
+    }
+
+    get cardText() {
+        return {name: 'Start Menu', detail: 'All your apps'};
+    }
+
+    makeFace(size) {
+        const {look: {looks, name}, ink} = this, look = looks.get(name);
+        const picture = new LookPicture(size, look, {ink, icons: [{place: look.icon, make: px => this._makeIcon(px)}]});
+        if (look.colour)
+            picture.style = `color: ${look.colour};`;
+        return picture;
+    }
+
     /** The icon the user chose, or the image Show Apps has, or GNOME's own. */
-    makePicture(size) {
+    _makeIcon(size) {
         const file = this.dock.showApps.customImage;
         const gicon = startIcon(this.settings) ?? (file ? new Gio.FileIcon({file}) : null);
         const icon = new St.Icon(gicon ? {gicon, icon_size: size}

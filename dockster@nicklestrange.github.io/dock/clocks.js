@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The widgets that go with the time: the clocks, which open the alarms and the stopwatch, and the calendar. How they look
-// is in shared/faces.js.
+// is in shared/.
 
 import Gio from 'gi://Gio';
 import GnomeDesktop from 'gi://GnomeDesktop';
@@ -10,8 +10,7 @@ import GObject from 'gi://GObject';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {spanText, whenText} from '../shared/alarmTimes.js';
-import {fullDate, numericDate, pageText, timeText} from '../shared/dates.js';
-import {DIGITAL, drawAnalog, drawCalendar} from '../shared/faces.js';
+import {dayText, fullDate, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
 import {ClockBubble} from './clockPanel.js';
 import {DockWidget, openApp} from './widget.js';
 
@@ -115,12 +114,8 @@ class ClockWidget extends TimeWidget {
 
 export const DigitalClock = GObject.registerClass(
 class DigitalClock extends ClockWidget {
-    get _look() {
-        return DIGITAL[this.settings.get_string('digital-clock-look')];
-    }
-
-    get aspect() {
-        return this._look.aspect;
+    get lookKeys() {
+        return {dock: 'digital-clock-look', desktop: 'desktop-digital-look'};
     }
 
     get _desktopFormat() {
@@ -133,8 +128,9 @@ class DigitalClock extends ClockWidget {
         return {...timeText(this.now, format !== 'system' ? format : this._desktopFormat === '12h' ? '12-ampm' : '24'), date};
     }
 
-    draw(cr, w, h) {
-        this._look.draw(cr, w, h, this.time, this.dock.ink);
+    lookData(onDesktop) {
+        const {now} = this;
+        return onDesktop ? {...this.time, ...dayText(now, this.settings.get_string('calendar-region')), now} : this.time;
     }
 });
 
@@ -144,8 +140,12 @@ class AnalogClock extends ClockWidget {
         return this.settings.get_boolean('analog-clock-seconds');
     }
 
-    draw(cr, w, h) {
-        drawAnalog(cr, w, h, this.settings.get_string('analog-clock-look'), this.now, this.withSeconds, this.dock.ink);
+    get lookKeys() {
+        return {dock: 'analog-clock-look', desktop: 'desktop-analog-look'};
+    }
+
+    lookData() {
+        return {time: this.now, seconds: this.withSeconds};
     }
 });
 
@@ -158,9 +158,13 @@ class Calendar extends TimeWidget {
         this._today = today;
     }
 
-    draw(cr, w, h) {
+    get lookKeys() {
+        return {dock: 'calendar-look', desktop: 'desktop-calendar-look'};
+    }
+
+    lookData(onDesktop) {
         const [shows, region] = ['shows', 'region'].map(key => this.settings.get_string(`calendar-${key}`));
-        drawCalendar(cr, w, h, pageText(this.now, shows, region));
+        return onDesktop ? monthPage(this.now, region) : pageText(this.now, shows, region);
     }
 
     /** The user's app, or else the PC's default one, or else GNOME's own calendar in the top bar. */

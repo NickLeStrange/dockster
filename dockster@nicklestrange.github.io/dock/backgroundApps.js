@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The apps that run in the background, such as a chat or a cloud app whose window is closed: their icons side by side, or
-// all behind one, which a click lists. A click does what the app has for it, or opens the app's menu; a right click always
+// all together, which a click lists (shared/backgroundLooks.js). A click does what the app has for it, or opens the app's menu; a right click always
 // opens the menu, a middle click and the wheel go to the app too.
 
 import Clutter from 'gi://Clutter';
@@ -11,8 +11,10 @@ import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {BACKGROUNDS, isTogether} from '../shared/backgroundLooks.js';
 import {ALL_BUTTONS} from './buttons.js';
 import {column, paragraph, scrolling} from './controls.js';
+import {LookPicture} from './lookPicture.js';
 import {besidePointer, DockBubble, DockPopup} from './popup.js';
 import {rectOf} from './standOff.js';
 import {StatusMenu} from './statusMenu.js';
@@ -20,6 +22,7 @@ import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
 
 const ICON = 0.5, CELL = 0.7; // of the dock's icons
+const DRAWN_ON_SIDE = 0.84; // of an icon's height: a drawn one, on a dock at the side
 const IN_TILE = 4; // icons on the one that has them all behind it
 const [ROW_ICON, ROW_HEIGHT, LIST_ROWS] = [24, 44, 8];
 const NOTHING = 'No apps in the background';
@@ -119,9 +122,13 @@ class BackgroundAppsWidget extends DockWidget {
         return this.dock.docks.statusItems.items;
     }
 
+    get _look() {
+        return this.settings.get_string('background-apps-look');
+    }
+
     /** All of them behind one icon: as set, or where there is only room for one. */
     get isSingle() {
-        return Boolean(this.dock.onlySquares) || this.settings.get_string('background-apps-look') === 'single';
+        return Boolean(this.dock.onlySquares) || isTogether(this._look);
     }
 
     get labelText() {
@@ -148,11 +155,13 @@ class BackgroundAppsWidget extends DockWidget {
         if (isSingle || !items.length) {
             this._cells.add_child(this._makeTile(size, items));
         } else {
-            for (const item of items) {
+            const drawn = this._look !== 'icons', length = drawn ? BACKGROUNDS.get(this._look).aspect : CELL;
+            for (const [i, item] of items.entries()) {
                 const cell = new St.Widget({style_class: 'dockster-background-cell', layout_manager: new Clutter.BinLayout(),
-                    width: Math.round(size * (vertical ? 1 : CELL)) * scale, height: Math.round(size * (vertical ? CELL : 1)) * scale});
+                    width: Math.round(size * (vertical ? 1 : length)) * scale,
+                    height: Math.round(size * (vertical ? drawn ? DRAWN_ON_SIDE : CELL : 1)) * scale});
                 cell.item = item;
-                cell.add_child(iconFor(item, Math.round(size * ICON)));
+                cell.add_child(drawn ? this._makeDrawn(item, i) : iconFor(item, Math.round(size * ICON)));
                 toggleStyleClass(cell, 'dockster-background-urgent', item.isUrgent);
                 this._cells.add_child(cell);
             }
@@ -162,13 +171,28 @@ class BackgroundAppsWidget extends DockWidget {
         this.syncLabel();
     }
 
-    /** Up to four of them on a tile; without any, a faint icon that says what will be there. */
+    /** One of them in a look with a drawing for each. */
+    _makeDrawn(item, index) {
+        const {vertical, iconSize, ink} = this.dock, look = BACKGROUNDS.get(this._look);
+        const picture = new LookPicture(vertical ? iconSize * DRAWN_ON_SIDE : iconSize, look, {ink, data: () => index,
+            icons: [{place: look.icon, make: px => new St.Icon({gicon: item.icon(px * scaleFactor()), icon_size: px})}]});
+        picture.set({x_expand: true, x_align: Clutter.ActorAlign.CENTER});
+        return picture;
+    }
+
+    /** Up to four of them on a tile, or whatever the look has for them; without any, a faint icon that says what will be there. */
     _makeTile(size, items) {
         const scale = scaleFactor(), tile = new St.Widget({width: size * scale, height: size * scale, layout_manager: new Clutter.FixedLayout()});
         if (!items.length) {
             const px = Math.round(size * ICON), at = Math.round((size - px) / 2) * scale;
             tile.add_child(new St.Icon({icon_name: 'application-x-addon-symbolic', icon_size: px, x: at, y: at, opacity: 110}));
             return tile;
+        }
+        if (isTogether(this._look) && this._look !== 'single') {
+            tile.destroy();
+            const look = BACKGROUNDS.get(this._look);
+            return new LookPicture(size, look, {ink: this.dock.ink, icons: items.slice(0, IN_TILE).map((item, i) =>
+                ({place: look.places[i], make: px => new St.Icon({gicon: item.icon(px * scale), icon_size: px})}))});
         }
         const edge = Math.round(size * 0.07), inner = size - 2 * edge, shown = items.slice(0, IN_TILE), one = shown.length === 1;
         tile.add_child(new St.Widget({style_class: 'dockster-group-tile', style: `border-radius: ${Math.round(size * 0.24)}px;`,

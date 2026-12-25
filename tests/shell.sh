@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, weather, motion, marks, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, fresh, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, weather, motion, marks, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, windows, looks, popups, fresh, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}

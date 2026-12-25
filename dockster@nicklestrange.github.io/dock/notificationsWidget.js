@@ -8,7 +8,6 @@ import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
-import {drawBell} from '../shared/smallLooks.js';
 import {column, paragraph, tool} from './controls.js';
 import {NoticeList} from './noticeList.js';
 import {DockBubble} from './popup.js';
@@ -86,17 +85,21 @@ class NotificationsWidget extends DockWidget {
         return `${count || 'No'} notification${count === 1 ? '' : 's'}${this.isQuiet ? '. Do Not Disturb is on' : ''}`;
     }
 
-    draw(cr, width, height) {
-        drawBell(cr, width, height, this._look, this.dock.ink, {waiting: this._count > 0, quiet: this.isQuiet});
+    get lookKeys() {
+        return {dock: 'notifications-look', desktop: 'desktop-card-look'};
     }
 
-    get _look() {
-        return this.settings.get_string('notifications-look');
+    lookData() {
+        return {waiting: this._count > 0, quiet: this.isQuiet};
     }
 
-    makePicture(size) {
-        if (this._look !== 'gnome')
-            return super.makePicture(size);
+    get cardText() {
+        return {name: 'Notifications', detail: this.isQuiet ? 'Do Not Disturb' : `${this._count || 'None'} waiting`};
+    }
+
+    makeFace(size, width) {
+        if (this.look.name !== 'gnome')
+            return super.makeFace(size, width);
         const icon = new St.Icon({icon_name: this.isQuiet ? 'notifications-disabled-symbolic' : 'preferences-system-notifications-symbolic',
             icon_size: Math.round(size * 0.66)});
         icon.set_size(size * scaleFactor(), size * scaleFactor());

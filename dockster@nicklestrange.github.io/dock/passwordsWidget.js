@@ -356,7 +356,17 @@ class PasswordsWidget extends DockWidget {
         return 'Passwords';
     }
 
-    makePicture(size) {
+    get cardText() {
+        return {name: 'Passwords', detail: 'Locked away'};
+    }
+
+    get lookKeys() {
+        return {dock: 'passwords-look', desktop: 'desktop-card-look'};
+    }
+
+    makeFace(size, width) {
+        if (this.look.name !== 'classic')
+            return super.makeFace(size, width);
         return new St.Bin({child: symbolic('dialog-password', Math.round(size * 0.56)), style_class: 'dockster-widget-tile dockster-passwords-tile',
             style: `border-radius: ${Math.round(size * 0.22)}px;`, width: size * scaleFactor(), height: size * scaleFactor()});
     }

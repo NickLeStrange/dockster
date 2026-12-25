@@ -315,7 +315,17 @@ class ClipboardWidget extends DockWidget {
         return 'Clipboard';
     }
 
-    makePicture(size) {
+    get cardText() {
+        return {name: 'Clipboard', detail: 'What you copied'};
+    }
+
+    get lookKeys() {
+        return {dock: 'clipboard-look', desktop: 'desktop-card-look'};
+    }
+
+    makeFace(size, width) {
+        if (this.look.name !== 'classic')
+            return super.makeFace(size, width);
         const icon = symbolic('edit-paste', Math.round(size * 0.56));
         return new St.Bin({child: icon, style_class: 'dockster-widget-tile dockster-clipboard-tile',
             style: `border-radius: ${Math.round(size * 0.22)}px;`, width: size * scaleFactor(), height: size * scaleFactor()});

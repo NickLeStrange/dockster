@@ -44,7 +44,9 @@ import {taskbarChecks} from './taskbar.js';
 import {topChecks} from './top.js';
 import {topBarChecks} from './topBar.js';
 import {trimChecks} from './trim.js';
+import {lookChecks} from './looks.js';
 import {weatherChecks} from './weather.js';
+import {windowChecks} from './windows.js';
 import {backgroundChecks} from './background.js';
 
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT') ?? '/tmp';
@@ -1016,17 +1018,17 @@ export default class DocksterTest extends Extension {
         }
         this._check('every look is drawn; only the stacked digital one is as narrow as an icon', widths.join() === 'true,true,false,true,true,true', widths);
         let draws = 0;
-        const draw = analog.draw;
-        analog.draw = (...args) => {
+        const {lookData} = analog;
+        analog.lookData = (...args) => {
             draws++;
-            draw.apply(analog, args);
+            return lookData.apply(analog, args);
         };
         await sleep(2300);
         const still = draws;
         s.set_boolean('analog-clock-seconds', true);
         await sleep(3300);
         this._check('a second hand moves every second; without one, nothing is drawn meanwhile', still <= 1 && draws - still >= 3, `${still}, then ${draws - still}`);
-        delete analog.draw;
+        delete analog.lookData;
         for (const key of ['analog-clock-seconds', 'digital-clock-look', 'analog-clock-look', 'digital-clock-format', 'calendar-region', 'calendar-shows'])
             s.reset(key);
 
@@ -2371,6 +2373,10 @@ export default class DocksterTest extends Extension {
             await motionChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'weather') {
             await weatherChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'windows') {
+            await windowChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'looks') {
+            await lookChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'background') {
             await backgroundChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'top') {

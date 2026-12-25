@@ -13,7 +13,7 @@ TITLES = {
     "stretch": "Stretch when a window is maximised", "show-running": "Show running apps that aren't pinned",
     "transparent": "Transparent background", "transparency": "Transparency", "blur-my-shell": "Blur my Shell",
     "icon-zoom": "Zoom icons", "icon-zoom-size": "Zoom size", "show-apps-first": "On the left",
-    "show-apps-image": "Image", "minimize-effect": "Effect",
+    "show-apps-image": "Image", "minimize-effect": "Minimising a window", "open-effect": "Opening a window", "close-effect": "Closing a window",
     "effect-speed": "Animation speed", "effect-scale": "Animation scale", "click-minimizes": "Click to minimise",
     "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
     "hover-delay": "Hover delay", "stack-windows": "Stack an app's windows", "stack-look": "Look of a stack",
@@ -73,15 +73,20 @@ TITLES = {
     "key-pip": "Picture in picture", "pip-only-video": "Show only the video", "pip-skip-unit": "Set skipping in",
     "pip-skip-back": "Skip back", "pip-skip-ahead": "Skip ahead",
     "launch-effect": "When an app starts", "hover-effect": "When you point at an icon",
+    "calendar-look": "Calendar look", "trash-look": "Trash look", "start-menu-look": "Start menu look", "notes-look": "Sticky notes look",
+    "clipboard-look": "Clipboard look", "passwords-look": "Passwords look", "screenshot-look": "Camera look",
+    "desktop-digital-look": "Digital clock on the desktop", "desktop-analog-look": "Analogue clock on the desktop",
+    "desktop-calendar-look": "Calendar on the desktop", "desktop-weather-look": "Weather on the desktop",
+    "desktop-meter-look": "Meters on the desktop", "desktop-card-look": "Buttons on the desktop",
     "show-gpu": "Graphics card (GPU)", "show-network": "Network", "meter-look": "Meter look",
 }
-SHOWN = {"bottom": "Bottom", "fixed": "Never", "magic-lamp": "Magic lamp", "true": "On", "false": "Off",
+SHOWN = {"same": "Same as on the dock", "classic": "Classic", "gnome": "GNOME", "plain": "Plain", "bottom": "Bottom", "fixed": "Never", "magic-lamp": "Magic lamp", "true": "On", "false": "Off",
          "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "solid": "One colour", "900": "0.90",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "pill": "Pill", "pulse": "Pulse", "slide": "Sliding tile", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "date": "With the date",
         
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "night": "Night", "row": "Row", "numbers": "Numbers", "ring": "Rings"}
-SHOWN_FOR = {"taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
+SHOWN_FOR = {"trash-look": "Same as your icons", "taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
              "radial-dock": "Stays as it is", "solid-when": "A window is maximised", "solid-fill": "The dock's own colours", "solid-time": "0.30", "media-place": "Bottom left", "media-colour": "Blue",
              "group-openers": "none", "window-groups": "none", "key-radial": "Super+R", "radial-hold": "Press it", "radial-animation": "Vacuum", "radial-time": "0.50", "key-pip": "Shift+Super+P",
              "pip-skip-unit": "Seconds", "pip-skip-back": "10", "pip-skip-ahead": "10", "taskbar-apps": "On the left", "taskbar-start": "At the far left", "notifications-at": "Bottom right", "system-popups-at": "Bottom right",
@@ -109,8 +114,9 @@ for key, title in TITLES.items():
         bad.append(f"{key}: not called “{title}” in the settings window")
     if not re.match(rf"\**{re.escape(SHOWN_FOR.get(key, SHOWN.get(default, default)))}\b", cell):
         bad.append(f"{key}: the guide says “{cell}”, the default is {default}")
-effects = re.findall(r"\['[\w-]+', '([^']+)'", prefs[prefs.index("MINIMIZE_EFFECTS = "):prefs.index("];", prefs.index("MINIMIZE_EFFECTS = "))])
-bad += [f"{e}: not in the guide's effects" for e in effects if f"| **{e}** |" not in guide]
+for effects, title in (("MINIMIZE_EFFECTS", "minimising"), ("WINDOW_EFFECTS", "opening and closing")):
+    names = re.findall(r"\['[\w-]+', '([^']+)'", prefs.partition(f"const {effects} = ")[2].partition("];")[0])
+    bad += [f"{e}: not in the guide's effects for {title}" for e in names if f"| **{e}** |" not in guide] if names else [f"no {effects}"]
 choices = {c.get("value") for c in keys["minimize-effect"].iter("choice")} - {"gnome"}
 drawn = "".join((EXTENSION / f"dock/{file}").read_text().partition(f"export const {name}")[2]
                 for file, name in [("effects.js", "EFFECTS"), ("playfulEffects.js", "PLAYFUL")])
@@ -129,33 +135,33 @@ if not marks == set(re.findall(r"^    (\w+): \{", looks, re.M)) == {n[0] for n i
 bad += [f"{n}: not in the guide's running indicators" for _, n in names if n not in rows.get("Style", "")]
 # The widgets' looks and choices: the same in the schema, the settings window and the code that draws them, and in the guide.
 motions = (EXTENSION / "shared/iconEffects.js").read_text()
-faces, dates, tray, badges, stacks = [(EXTENSION / f).read_text() for f in ("shared/faces.js", "shared/dates.js", "dock/tray.js", "shared/badges.js", "shared/stackLooks.js")]
+badges, stacks = [(EXTENSION / f).read_text() for f in ("shared/badges.js", "shared/stackLooks.js")]
 for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-clock-format", "TIME_FORMATS", None),
-                        ("digital-clock-look", "DIGITAL_LOOKS", faces.partition("const DIGITAL")[2]),
-                        ("analog-clock-look", "ANALOG_LOOKS", faces.partition("const ANALOG")[2]),
                         ("badge-shape", "BADGE_SHAPES", badges.partition("const SHAPES")[2]), ("sound-shape", "BADGE_SHAPES", None),
                         ("stack-look", "STACK_CHOICES", stacks.partition("export const STACK_LOOKS")[2]),
                         ("badge-place", "BADGE_PLACES", None), ("sound-place", "BADGE_PLACES", None), ("media-place", "BADGE_PLACES", None), ("media-shape", "BADGE_SHAPES", None),
                         ("radial-dock", "RADIAL_DOCKS", None), ("solid-when", "SOLID_WHEN", None), ("solid-fill", "SOLID_FILLS", None), ("badge-content", "BADGE_CONTENTS", None),
                         ("dock-keys-style", "DOCK_KEYS", None), ("middle-click", "MIDDLE_CLICKS", None),
                         ("top-bar", "TOP_BAR_MODES", None), ("hide-animation", "HIDE_ANIMATIONS", None), ("minimize-effect", "MINIMIZE_EFFECTS", None),
-                        ("taskbar-tile-look", "TILE_LOOKS", None), ("fly-out-look", "FLY_OUT_LOOKS", None), ("notifications-look", "NOTIFICATION_LOOKS", None),
-                        ("background-apps-look", "BACKGROUND_LOOKS", None), ("taskbar-apps", "TASKBAR_APPS", None), ("taskbar-start", "TASKBAR_START", None),
+                        ("taskbar-tile-look", "TILE_LOOKS", None), ("fly-out-look", "FLY_OUT_LOOKS", None),
+                        ("taskbar-apps", "TASKBAR_APPS", None), ("taskbar-start", "TASKBAR_START", None),
                         ("notifications-at", "NOTIFICATION_PLACES", None), ("system-popups-at", "SYSTEM_POPUP_PLACES", None), ("clock-opens", "CLOCK_CLICKS", None),
                         ("radial-animation", "RADIAL_ANIMATIONS", (EXTENSION / "shared/radial.js").read_text().partition("RADIAL_ANIMATIONS = ")[2]),
                         ("pip-skip-unit", "SKIP_UNITS", None), ("position", "POSITIONS", None),
                         ("launch-effect", "LAUNCH_EFFECTS", "    none: {\n" + motions.partition("const LAUNCH")[2].partition("= {")[2]),
                         ("hover-effect", "HOVER_EFFECTS", "    none: {\n" + motions.partition("const HOVER")[2].partition("= {")[2]),
-                        ("weather-look", "WEATHER_LOOKS", (EXTENSION / "shared/weatherLooks.js").read_text().partition("const LOOKS")[2]),
                         ("weather-from", "WEATHER_FROM", None), ("weather-unit", "WEATHER_UNITS", None),
-                        ("meter-look", "METER_LOOKS", faces.partition("const METERS")[2]),
-                        ("tray-look", "TRAY_LOOKS", tray.partition("const LOOKS")[2])]:
+                        ("open-effect", "WINDOW_EFFECTS", None), ("close-effect", "WINDOW_EFFECTS", None)]:
     offered = {c.get("value") for c in keys[key].iter("choice")}
     named = re.findall(r"\['([\w-]+)', '([^']+)'", prefs.partition(f"const {name}")[2].partition("];")[0])
     drawn = set(re.findall(r"^    (\w+)(?:: \{|\(|: .*=>)", code.partition("\n};")[0], re.M)) if code else offered
     if not offered == {n[0] for n in named} == drawn:
         bad.append(f"{key}: the schema, the settings window and the drawing have different choices")
     bad += [f"{n}: not in the guide's {TITLES[key]}" for _, n in named if n not in rows.get(TITLES[key], "")]
+# The looks (looks-test.js has the rest)
+looks = (EXTENSION / "prefs/lookNames.js").read_text().replace("’", "'")
+for key, names in re.findall(r"^    '([\w-]+)': \{(.*?)\n    \}", looks, re.M | re.S):
+    bad += [f"{n}: not in the guide's {TITLES[key]}" for n in re.findall(r": '([^']+)'", names) if n not in rows.get(TITLES[key], "")]
 for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
     text = page.read_text()
     for target in re.findall(r"\]\(([^)\s]+)\)", text):

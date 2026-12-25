@@ -485,6 +485,7 @@ class Dockster extends St.BoxLayout {
     refreshWidgets() {
         for (const item of [...this.widgets, this.flyOut])
             item.refresh();
+        this.placement.queueUpdate(); // their widths may have changed, though not the taskbar's own
     }
 
     // ---- Marks and progress ----

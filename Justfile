@@ -23,11 +23,12 @@ lint:
     gjs -m tests/browser-video-test.js
     tests/backup-test.sh
     gjs -m tests/widgets-test.js
+    gjs -m tests/looks-test.js
     gjs -m tests/window-groups-test.js
     python3 tests/docs-test.py
 
 # Drive the dock in a real GNOME Shell: this PC's and the test image's (needs bubblewrap, podman and `just test-image`)
-test: lint (_run "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress" "host widgets" "container widgets" "host weather" "container weather" "host motion" "container motion" "host marks" "container marks" "host extras" "container extras" "host desktop" "container desktop" "host sound" "container sound" "host keys" "container keys" "host apps" "container apps" "host displays" "container displays" "host hiding" "container hiding" "host hiding-more" "container hiding-more" "host hiding-two" "container hiding-two" "host start" "container start" "host notes" "container notes" "host clipboard" "container clipboard" "host passwords" "container passwords" "host backup" "container backup" "host topbar" "container topbar" "host notices" "container notices" "host alarms" "container alarms" "host screenshot" "container screenshot" "host stacks" "container stacks" "host taskbar" "container taskbar" "host popups" "container popups" "host top" "container top" "host pip" "container pip" "host radial" "container radial" "host solid" "container solid" "host flyout" "container flyout" "host grouping" "container grouping" "host media" "container media" "host trim" "container trim" "host background" "container background" "host fresh" "container fresh")
+test: lint (_run "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress" "host widgets" "container widgets" "host weather" "container weather" "host motion" "container motion" "host marks" "container marks" "host extras" "container extras" "host desktop" "container desktop" "host sound" "container sound" "host keys" "container keys" "host apps" "container apps" "host displays" "container displays" "host hiding" "container hiding" "host hiding-more" "container hiding-more" "host hiding-two" "container hiding-two" "host start" "container start" "host notes" "container notes" "host clipboard" "container clipboard" "host passwords" "container passwords" "host backup" "container backup" "host topbar" "container topbar" "host notices" "container notices" "host alarms" "container alarms" "host screenshot" "container screenshot" "host stacks" "container stacks" "host taskbar" "container taskbar" "host popups" "container popups" "host top" "container top" "host pip" "container pip" "host radial" "container radial" "host solid" "container solid" "host flyout" "container flyout" "host grouping" "container grouping" "host media" "container media" "host trim" "container trim" "host background" "container background" "host windows" "container windows" "host looks" "container looks" "host fresh" "container fresh")
 
 # The same at display scales from 100 to 200 %
 test-scales: (_run "host scales 1,1.25" "container scales 1,1.25" "host scales 1.5,2" "container scales 1.5,2")
@@ -47,14 +48,15 @@ _run +runs:
 test-image:
     podman build -t {{image}} -f tests/Containerfile tests
 
-# Take the guide's pictures of the settings window again (needs python3-pillow)
+# Take the guide's pictures of the settings window and of the widgets' looks again (needs python3-pillow)
 pictures:
     mkdir -p output/pictures
     podman run --rm --init --network none --security-opt label=disable -v .:/src:ro -v ./output/pictures:/out {{image}} bash /src/tests/pictures.sh
+    gjs -m tests/look-pictures.js output/pictures
     python3 tests/finish-pictures.py output/pictures
 
 # Record the README's GIFs again, two at a time (needs bubblewrap and podman)
-gifs +scenes="tour reorder desktop lock group files widgets effects colours tabs badges mute volume hotkeys startkeys wheel ways logos startmenu topbar notifications alarm stopwatch screenshot stacks resize spaces taskbar flyout popups top pip radial radialways solid together appimage playpause magic antics hiding spacing tiles looks background motions notes":
+gifs +scenes="tour reorder desktop lock group files widgets windows effects colours tabs badges mute volume hotkeys startkeys wheel ways logos startmenu topbar notifications alarm stopwatch screenshot stacks resize spaces taskbar flyout popups top pip radial radialways solid together appimage playpause magic antics hiding spacing tiles looks background motions notes":
     #!/usr/bin/env bash
     set -euo pipefail
     mkdir -p output; out=$(realpath "$(mktemp -d output/gifs.XXXX)")

@@ -9,7 +9,7 @@ import Gtk from 'gi://Gtk';
 import {drawnLook} from '../shared/indicatorLooks.js';
 import {badgesGroup, mediaGroup, soundGroup} from './badges.js';
 import {blurSubtitle} from './blur.js';
-import {FILLS, HOVER_EFFECTS, INDICATOR_COLOURS, INDICATORS, LAUNCH_EFFECTS, MINIMIZE_EFFECTS, SEPARATORS, SIDES} from './choices.js';
+import {FILLS, HOVER_EFFECTS, INDICATOR_COLOURS, INDICATORS, LAUNCH_EFFECTS, MINIMIZE_EFFECTS, SEPARATORS, SIDES, WINDOW_EFFECTS} from './choices.js';
 import {colourRow, dockSample, gradientRow, presetsRow} from './colours.js';
 import {hoverPreview, indicatorPreview, launchPreview} from './motionPreview.js';
 import {withPreview} from './preview.js';
@@ -139,10 +139,12 @@ function indicatorGroup(settings) {
 
 /** The minimise effect, and its speed and scale (which GNOME's own animation doesn't have). */
 function effectsGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: 'Minimise effect',
-        description: 'Minimising puts a window away without closing it. To try a change, minimise a window and bring it back.'});
-    group.add(comboRow(settings, 'minimize-effect', 'Effect',
-        'What a window looks like on its way to the dock. Coming back, it does the same in reverse.', MINIMIZE_EFFECTS));
+    const group = new Adw.PreferencesGroup({title: 'Window animations',
+        description: 'How windows come and go. Minimising puts a window away without closing it.'});
+    group.add(comboRow(settings, 'open-effect', 'Opening a window', 'What a window does when it first appears: this in reverse.', WINDOW_EFFECTS));
+    group.add(comboRow(settings, 'close-effect', 'Closing a window', 'What a window does when you close it.', WINDOW_EFFECTS));
+    group.add(comboRow(settings, 'minimize-effect', 'Minimising a window',
+        'What a window does on its way to the dock. Coming back, it does the same in reverse.', MINIMIZE_EFFECTS));
     const rows = [
         sliderRow(settings, 'effect-speed', 'Animation speed',
             'How fast it plays. 100% is normal, 200% is twice as fast, 50% is half as fast.',
@@ -151,8 +153,9 @@ function effectsGroup(settings) {
             'How big and showy the movement is. 100% is normal; lower is calmer, higher is wilder.',
             {lower: 50, upper: 200, step: 5, marks: [100]}),
     ];
-    const sync = () => rows.forEach(row => (row.sensitive = settings.get_string('minimize-effect') !== 'gnome'));
-    settings.connect('changed::minimize-effect', sync);
+    const keys = ['open-effect', 'close-effect', 'minimize-effect'];
+    const sync = () => rows.forEach(row => (row.sensitive = keys.some(key => settings.get_string(key) !== 'gnome')));
+    keys.forEach(key => settings.connect(`changed::${key}`, sync));
     sync();
     rows.forEach(row => group.add(row));
     return group;

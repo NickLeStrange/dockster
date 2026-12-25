@@ -6,6 +6,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -262,7 +263,8 @@ export async function keyChecks(test, dock, win, {sleep, waitFor}) {
 
     // ---- Its icon ----
     await sleep(500);
-    const picture = () => start().image.pictures[0].gicon?.to_string() ?? start().image.pictures[0].icon_name;
+    const startIcon = () => start().image.pictures[0].get_children().find(actor => actor instanceof St.Icon);
+    const picture = () => startIcon().gicon?.to_string() ?? startIcon().icon_name;
     const own = picture();
     s.set_string('start-menu-icon', 'logo:ubuntu');
     await sleep(300);

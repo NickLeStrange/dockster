@@ -2,18 +2,10 @@
 //
 // The more playful window effects: fire, water, pixels and so on. As in effects.js, only sums.
 
-import {chance, clamp01, framed, iconScale, middle, mix, part, smooth, strip, whole} from './effectSums.js';
+import {chance, clamp01, framed, iconScale, middle, mix, part, PLAIN, smooth, speck, strip, swing, whole} from './effectSums.js';
 
 const {PI} = Math;
-const swing = t => Math.sin(PI * clamp01(t)); // there and back
 const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
-const PLAIN = [1, 1, 1];
-
-/** A speck of a colour, its middle at (x, y). */
-const speck = (shape, x, y, width, height, colour, alpha, angle = 0) => ({
-    shape, colour, alpha, angle, brightness: 1, x1: x - width / 2, y1: y - height / 2, x2: x + width / 2, y2: y + height / 2,
-    s1: 0, t1: 0, s2: 1, t2: 1,
-});
 
 /** About `count` equal parts of the window, as square as they can be: {c, r, i, x, y (its middle), and of the window u, v} */
 function grid({width, height, x, y}, count) {

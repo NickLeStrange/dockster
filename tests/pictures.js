@@ -105,6 +105,31 @@ for (const page of pages) {
     picture(window, `page ${page.title}`);
     groups().filter(group => group.title).forEach(group => picture(group, group.title));
 }
+// All looks to choose from: one of the dock's and one of the desktop's.
+window.visible_page = pages.find(page => page.title === 'Widgets');
+await settle();
+const rowNamed = title => {
+    const todo = [window];
+    for (let w = todo.shift(); w; w = todo.shift()) {
+        if (w instanceof Adw.ActionRow && w.title === title)
+            return w;
+        for (let c = w.get_first_child(); c; c = c.get_next_sibling())
+            todo.push(c);
+    }
+    return null;
+};
+window.set_default_size(800, 1200);
+for (const title of (GLib.getenv('DOCKSTER_LOOKS') ?? 'Analogue clock look,Weather on the desktop').split(',')) {
+    rowNamed(title).activate();
+    await settle();
+    window.queue_draw();
+    await settle();
+    picture(window, `choose ${title}`);
+    window.visible_dialog.force_close();
+    await settle();
+}
+window.set_default_size(700, 820);
+await settle();
 // What else there is to set once a gradient is chosen.
 window.visible_page = pages[1];
 settings.set_string('dock-fill', 'linear');

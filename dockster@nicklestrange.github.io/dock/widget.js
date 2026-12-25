@@ -9,11 +9,17 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {parseColour} from '../shared/colours.js';
 import {widgetKey} from '../shared/layout.js';
+import {LOOKS} from '../shared/looks.js';
+import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {Face} from './face.js';
 import {DockItem} from './item.js';
+import {LookPicture, repaint} from './lookPicture.js';
 import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
+
+const SAME = 'same'; // on the desktop as on the dock
 
 /** Opens the first of these apps that is installed (their ids); says whether one was. */
 export function openApp(...ids) {
@@ -37,17 +43,24 @@ class DockWidget extends DockItem {
 
     // ---- What each widget has of its own ----
 
-    /** How wide it is for its height; only on a dock with room for that. */
-    get aspect() {
-        return 1;
+    /** The settings with its looks (shared/looks.js), if it has any: {dock, desktop}. Desktop: larger ones, or a card with this in it. */
+    get lookKeys() {
+        return {};
+    }
+
+    /** What its look shows. onDesktop: it is one of the larger ones */
+    lookData(_onDesktop) {
+        return {};
     }
 
     get labelText() {
         return '';
     }
 
-    /** Draws it, unless makePicture() makes something else. */
-    draw(_cr, _width, _height) {}
+    /** Its picture in the look it has on the dock, `size` px high and `width` times as wide. */
+    makeFace(size, width) {
+        return new Face(size * width, size, (cr, w, h) => this.look.looks.draw(cr, w, h, this.look.name, this.lookData(false), this.ink));
+    }
 
     addMenuItems(_menu) {}
 
@@ -60,26 +73,112 @@ class DockWidget extends DockItem {
         return widgetKey(this.key);
     }
 
+    // ---- Its look ----
+
+    /** The one a setting has: {looks, name}. */
+    _chosen(key) {
+        return key ? {looks: LOOKS[key], name: this.settings.get_string(key)} : null;
+    }
+
+    /** As on the dock. */
+    get look() {
+        return this._chosen(this.lookKeys.dock);
+    }
+
+    /** One for the desktop only, or null. */
+    get desktopLook() {
+        return this.dock.isDesktop ? this._ownDesktopLook : null;
+    }
+
+    get _ownDesktopLook() {
+        const chosen = this._chosen(this.lookKeys.desktop);
+        return chosen && chosen.name !== SAME ? chosen : null;
+    }
+
+    get _hasCards() {
+        return this.lookKeys.desktop === 'desktop-card-look';
+    }
+
+    /** The card it is on, if any. */
+    get _card() {
+        const {desktopLook} = this;
+        return this._hasCards && desktopLook ? desktopLook.looks.get(desktopLook.name) : null;
+    }
+
+    /** The colour for what is straight on the dock, or on its card. */
+    get ink() {
+        const colour = this._card?.colour;
+        return colour ? parseColour(colour) : this.dock.ink;
+    }
+
+    /** How wide it is for its height; only on a dock with room for that. */
+    get aspect() {
+        const {look} = this;
+        return look?.looks.get(look.name).aspect ?? 1;
+    }
+
     get shownAspect() {
-        return this.dock.vertical ? 1 : this.aspect;
+        return this.desktopLook ? this.desktopShape.aspect : this.dock.vertical ? 1 : this.aspect;
+    }
+
+    /** px it is high: on the desktop some looks are larger than an icon. */
+    get shownSize() {
+        return Math.round(this.dock.iconSize * (this.desktopLook ? this.desktopShape.size : 1));
+    }
+
+    /** What it is like on the desktop, also before it is there: {size: its height in icons, aspect}. */
+    get desktopShape() {
+        const chosen = this._ownDesktopLook;
+        if (!chosen)
+            return {size: 1, aspect: this.aspect};
+        const look = chosen.looks.get(chosen.name);
+        return {size: look.size, aspect: look.aspect + (this._hasCards ? this._extraWidth(look) : 0)};
+    }
+
+    /** How much wider its card is as its picture is wider than high. */
+    _extraWidth(card) {
+        return (this.aspect - 1) * card.icon[2];
     }
 
     makePicture(size) {
-        return new Face(size * this.shownAspect, size, (...args) => this.draw(...args));
+        const {_card: card, desktopLook} = this;
+        if (card)
+            return this._makeCard(size, card);
+        if (!desktopLook)
+            return this.makeFace(size, this.shownAspect);
+        return new Face(size * this.shownAspect, size, (cr, w, h) => desktopLook.looks.draw(cr, w, h, desktopLook.name, this.lookData(true), this.ink));
+    }
+
+    _makeCard(size, card) {
+        const extra = this._extraWidth(card);
+        const picture = new LookPicture(size, card, {ink: this.ink, aspect: card.aspect + extra, data: () => ({...this.cardText, extra}),
+            icons: [{place: card.icon, make: px => this.makeFace(px, this.aspect)}]});
+        if (card.colour)
+            picture.style = `color: ${card.colour};`; // of its symbolic icons
+        return picture;
+    }
+
+    /** What a card says: {name, detail}. */
+    get cardText() {
+        const name = WIDGET_NAMES[this.key], [first] = this.labelText.split('\n'), detail = first.replace(/^[^:]*: /, '');
+        return {name, detail: detail === name ? '' : detail};
+    }
+
+    getDragActor() {
+        return this.makePicture(this.shownSize);
     }
 
     /** Made anew: its size, its look or the dock's changed. */
     refresh() {
         this.sync();
-        this.image.setSize(this.dock.iconSize, this.dock.iconZoomMax, this.shownAspect);
+        this.image.setSize(this.shownSize, this.dock.iconZoomMax, this.shownAspect);
         this.image.zoomed = this.scale_x > 1.01;
         this.syncLabel();
     }
 
     /** Drawn again, with what it shows now. */
     repaint() {
-        for (const picture of this.image.pictures)
-            picture.queue_repaint();
+        this.image.pictures.forEach(repaint);
         this.syncLabel();
     }
 

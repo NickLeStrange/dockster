@@ -6,7 +6,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 
-import {drawMeter, HISTORY} from '../shared/faces.js';
+import {HISTORY} from '../shared/meterLooks.js';
 import {SOURCES} from './usage.js';
 import {DockWidget, openApp} from './widget.js';
 
@@ -67,9 +67,12 @@ class Meter extends DockWidget {
         return this._value.detail;
     }
 
-    draw(cr, w, h) {
-        drawMeter(cr, w, h, this.settings.get_string('meter-look'),
-            {...KINDS[this.kind], ...this._value, history: this._history}, this.dock.ink);
+    get lookKeys() {
+        return {dock: 'meter-look', desktop: 'desktop-meter-look'};
+    }
+
+    lookData() {
+        return {...KINDS[this.kind], ...this._value, history: this._history};
     }
 
     activate() {

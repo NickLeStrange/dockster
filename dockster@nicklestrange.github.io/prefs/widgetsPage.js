@@ -7,21 +7,18 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {fullDate, numericDate, pageText, regions, timeText} from '../shared/dates.js';
+import {fullDate, numericDate, regions} from '../shared/dates.js';
 import {CATEGORIES} from '../shared/categories.js';
-import {DIGITAL, drawAnalog, drawCalendar, drawMeter} from '../shared/faces.js';
 import {widgetInUse} from '../shared/layout.js';
-import {drawBell} from '../shared/smallLooks.js';
 import {appRow, isOfKind} from './apps.js';
-import {ANALOG_LOOKS, CALENDAR_SHOWS, CLOCK_CLICKS, DIGITAL_LOOKS, METER_LOOKS, TIME_FORMATS, TRAY_LOOKS, WORKSPACE_LOOKS} from './choices.js';
-import {ASK_AGAIN, BACKGROUND_LOOKS, CLEAR_TIMES, KEEP_COUNTS, KEEP_TIMES, NOTIFICATION_LOOKS} from './choices.js';
+import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, TIME_FORMATS} from './choices.js';
 import {flyOutGroup} from './flyOut.js';
+import {lookRow} from './lookRow.js';
 import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked} from './rows.js';
-import {preview, withPreview} from './preview.js';
 import {startIconRow} from './startIcon.js';
 import {weatherRows} from './weather.js';
 
-const LIGHT = [255, 255, 255];
+const BUTTON_HELP = 'What the button looks like.';
 
 /** A widget's settings: its switch, then the rest, which only count while it is on the dock or the desktop. */
 function widgetGroup(settings, {title, description, key, on, help}, rows = []) {
@@ -102,6 +99,24 @@ function categoriesRow(settings) {
     return row;
 }
 
+/** The larger looks: there is more room there. */
+function onDesktopGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: 'Widgets on your desktop',
+        description: 'Drag a widget off the dock and let go of it on your desktop to put it there. It can have a larger look there than on the dock.'});
+    const formats = ['digital-clock-format', 'calendar-region'];
+    for (const [key, title, help, also] of [
+        ['desktop-digital-look', 'Digital clock on the desktop', 'What the digital clock looks like there.', ['digital-clock-look', ...formats]],
+        ['desktop-analog-look', 'Analogue clock on the desktop', 'What the clock with hands looks like there.', ['analog-clock-look', 'analog-clock-seconds']],
+        ['desktop-calendar-look', 'Calendar on the desktop', 'Shows today, this week, the month or the whole year.', ['calendar-look', 'calendar-region']],
+        ['desktop-weather-look', 'Weather on the desktop', 'Some also show the hours or days to come.', ['weather-look', 'weather-unit']],
+        ['desktop-meter-look', 'Meters on the desktop', 'What the meters of your computer look like there.', ['meter-look']],
+        ['desktop-card-look', 'Buttons on the desktop', 'The card behind the other widgets, such as the start menu, notes, notifications and trash, ' +
+            'with their name.', ['notifications-look']],
+    ])
+        group.add(lookRow(settings, key, title, help, also));
+    return group;
+}
+
 function clipboardGroup(settings) {
     const again = comboRow(settings, 'clipboard-ask-again', 'Ask for the password again', 'How soon the clipboard locks itself.', ASK_AGAIN);
     const sync = () => (again.visible = settings.get_boolean('clipboard-secure'));
@@ -112,6 +127,7 @@ function clipboardGroup(settings) {
         key: 'show-clipboard', on: 'Show the clipboard',
         help: 'Click it for a list of what you copied. Click something in it to copy it again.',
     }, [
+        lookRow(settings, 'clipboard-look', 'Clipboard look', BUTTON_HELP),
         switchRow(settings, 'clipboard-secure', 'Protect it', 'Encrypts what you copy, so that other people and programs can’t read it. Your login ' +
             'password opens it. Off: it opens without a password, and any program on your PC could read it. Each has a list of its own.'),
         again,
@@ -125,7 +141,6 @@ function clipboardGroup(settings) {
 
 export function widgetsPage(settings, window) {
     const page = new Adw.PreferencesPage({title: 'Widgets', icon_name: 'view-grid-symbolic', banner: lockedBanner(settings)});
-    const text = key => settings.get_string(key);
 
     page.add(flyOutGroup(settings));
     page.add(widgetGroup(settings, {
@@ -136,6 +151,7 @@ export function widgetsPage(settings, window) {
     }, [
         switchRow(settings, 'start-menu-replaces', 'Use it instead of Show Apps', 'Hides the Show Apps button while the start menu is on the dock.'),
         startIconRow(settings, window),
+        lookRow(settings, 'start-menu-look', 'Start menu look', 'What the icon stands on.'),
         switchRow(settings, 'start-menu-picture', 'Your picture', 'Shows the picture you log in with at the top.'),
         switchRow(settings, 'start-menu-name', 'Your name', 'Shows your name at the top.'),
         switchRow(settings, 'start-menu-new', 'Point out new apps', 'Apps you’ve just installed are marked “New” until you open them.'),
@@ -149,7 +165,7 @@ export function widgetsPage(settings, window) {
         key: 'show-notes', on: 'Show sticky notes',
         help: 'Click the button to see your notes. Click in one to write, and its buttons show: bold, colours, fonts, checkboxes, lists and tables. ' +
             'Drag a note by its top onto your desktop to keep it there. They’re saved by themselves.',
-    }));
+    }, [lookRow(settings, 'notes-look', 'Sticky notes look', `${BUTTON_HELP} Classic shows the colours of your notes.`)]));
 
     page.add(clipboardGroup(settings));
 
@@ -158,8 +174,11 @@ export function widgetsPage(settings, window) {
         key: 'show-passwords', on: 'Show the password manager',
         help: 'Everything in it is encrypted, and your login password opens it: it’s asked for every time. Say what each password is for, ' +
             'and copy it when you need it. It can also make up strong ones for you.',
-    }, [comboRow(settings, 'passwords-clear-seconds', 'Clear the clipboard after copying one',
-        'Only the copy goes. The password itself stays in your list for good.', CLEAR_TIMES)]));
+    }, [
+        lookRow(settings, 'passwords-look', 'Passwords look', BUTTON_HELP),
+        comboRow(settings, 'passwords-clear-seconds', 'Clear the clipboard after copying one',
+            'Only the copy goes. The password itself stays in your list for good.', CLEAR_TIMES),
+    ]));
 
     page.add(widgetGroup(settings, {
         title: 'Trash', description: 'What you’ve deleted, until you empty it.',
@@ -167,6 +186,7 @@ export function widgetsPage(settings, window) {
         help: 'A bin on the dock that looks different when it’s empty, has something in it, or is full. ' +
             'Click it to look inside, or drop files on it. Right-click it to empty it.',
     }, [
+        lookRow(settings, 'trash-look', 'Trash look', 'What the bin looks like. Each has something to show when it’s empty, in use or full.'),
         sliderRow(settings, 'trash-full-size', 'Counts as full from',
             'When what’s in the trash is this big, a red mark appears on it.',
             {lower: 1, upper: 100, step: 1, format: gb => `${Math.round(gb)} GB`}),
@@ -185,9 +205,8 @@ export function widgetsPage(settings, window) {
         title: 'Calendar', description: 'Today’s date on a calendar’s page.',
         key: 'show-calendar', on: 'Show a calendar', help: 'Point at it for the date in full. Click it to open your calendar app.',
     }, [
-        withPreview(comboRow(settings, 'calendar-shows', 'What it shows', 'How much of the date is on the page.', CALENDAR_SHOWS),
-            preview(settings, ['calendar-shows', 'calendar-region'], (cr, w, h) =>
-                drawCalendar(cr, w, h, pageText(new Date(), text('calendar-shows'), text('calendar-region'))))),
+        lookRow(settings, 'calendar-look', 'Calendar look', 'What the page looks like.', ['calendar-shows', 'calendar-region']),
+        comboRow(settings, 'calendar-shows', 'What it shows', 'How much of the date is on the page.', CALENDAR_SHOWS),
         regionRow(settings),
         calendarApp,
     ]));
@@ -198,28 +217,19 @@ export function widgetsPage(settings, window) {
         help: 'Point at it for the weather in words. Click it for the next hours and days.',
     }, weatherRows(settings, window)));
 
-    const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
-    const digital = () => DIGITAL[text('digital-clock-look')] ?? DIGITAL.plain;
-    const format = () => text('digital-clock-format') !== 'system' ? text('digital-clock-format')
-        : desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
     page.add(widgetGroup(settings, {
         title: 'Digital clock', description: 'The time in figures.',
         key: 'show-digital-clock', on: 'Show a digital clock', help: 'Point at it for the date. Click it for alarms and a stopwatch.',
     }, [
         comboRow(settings, 'digital-clock-format', 'Time format', 'How the hours are counted.', TIME_FORMATS),
-        withPreview(comboRow(settings, 'digital-clock-look', 'Digital clock look', 'What the clock looks like.', DIGITAL_LOOKS),
-            preview(settings, ['digital-clock-look', 'digital-clock-format', 'calendar-region'], (cr, w, h) =>
-                digital().draw(cr, w, h, {...timeText(new Date(), format()), date: numericDate(new Date(), text('calendar-region'))}, LIGHT),
-            () => digital().aspect)),
+        lookRow(settings, 'digital-clock-look', 'Digital clock look', 'What the clock looks like.', ['digital-clock-format', 'calendar-region']),
     ]));
 
     page.add(widgetGroup(settings, {
         title: 'Analogue clock', description: 'The time with hands.',
         key: 'show-analog-clock', on: 'Show an analogue clock', help: 'Point at it for the date. Click it for alarms and a stopwatch.',
     }, [
-        withPreview(comboRow(settings, 'analog-clock-look', 'Analogue clock look', 'What the clock looks like.', ANALOG_LOOKS),
-            preview(settings, ['analog-clock-look', 'analog-clock-seconds'], (cr, w, h) =>
-                drawAnalog(cr, w, h, text('analog-clock-look'), new Date(), settings.get_boolean('analog-clock-seconds'), LIGHT))),
+        lookRow(settings, 'analog-clock-look', 'Analogue clock look', 'What the clock looks like.', ['analog-clock-seconds']),
         switchRow(settings, 'analog-clock-seconds', 'Second hand', 'Adds a red hand that moves every second.'),
     ]));
 
@@ -234,21 +244,21 @@ export function widgetsPage(settings, window) {
         title: 'Notifications', description: 'Messages from your apps, such as a new email.',
         key: 'show-notifications', on: 'Show the notification bell',
         help: 'Click it for a list of all your notifications. Click one to open it, or its cross to clear it. Handy if you hide the top bar.',
-    }, [withPreview(comboRow(settings, 'notifications-look', 'Notification bell look', 'What it looks like on the dock.', NOTIFICATION_LOOKS),
-        preview(settings, ['notifications-look'], (cr, w, h) => drawBell(cr, w, h, text('notifications-look'), LIGHT, {waiting: true})))]));
+    }, [lookRow(settings, 'notifications-look', 'Notification bell look', 'What it looks like on the dock.')]));
 
     page.add(widgetGroup(settings, {
         title: 'Background apps', description: 'Apps that keep running after you close their window, such as chat, music and cloud storage apps.',
         key: 'show-background-apps', on: 'Show background apps',
         help: 'Shows their little icons, which some people call app indicators. Click one to open the app or its menu, or right-click it for the menu. ' +
             'Apps show up here by themselves.',
-    }, [comboRow(settings, 'background-apps-look', 'Background apps look', 'How they’re shown.', BACKGROUND_LOOKS)]));
+    }, [lookRow(settings, 'background-apps-look', 'Background apps look',
+        'The first ten show the apps side by side. The others keep them together: click one of those for a list.')]));
 
     const screenshots = widgetGroup(settings, {
         title: 'Screenshots', description: 'Pictures of your screen. They’re saved in the Screenshots folder in Pictures, and ready to paste.',
         key: 'show-screenshot', on: 'Show the camera',
         help: 'Click it, and choose a rectangle, a window, the full screen, or draw around something.',
-    });
+    }, [lookRow(settings, 'screenshot-look', 'Camera look', BUTTON_HELP)]);
     screenshots.add(switchRow(settings, 'screenshot-edit', 'Draw on it afterwards', 'Opens each screenshot in a window where you can draw and write on it. ' +
         'Off: you get a message, and can still do so from there.'));
     page.add(screenshots);
@@ -258,14 +268,14 @@ export function widgetsPage(settings, window) {
         key: 'show-tray', on: 'Show the system tray',
         help: 'Click it for the same menu as at the right of the top bar: sound, Wi-Fi, Bluetooth, brightness, power and more. ' +
             'Scroll on it to change the volume.',
-    }, [comboRow(settings, 'tray-look', 'System tray look', 'What it looks like on the dock.', TRAY_LOOKS)]));
+    }, [lookRow(settings, 'tray-look', 'System tray look', 'What it looks like on the dock.')]));
 
     page.add(widgetGroup(settings, {
         title: 'Workspace switcher', description: 'Workspaces are separate desktops to spread your windows over.',
         key: 'show-workspaces', on: 'Show the workspace switcher',
         help: 'Click a workspace to go there, or scroll with the mouse to move along. ' +
             'Drag an app from the dock onto one to move its windows there.',
-    }, [comboRow(settings, 'workspaces-look', 'Workspace switcher look', 'What the switcher looks like.', WORKSPACE_LOOKS)]));
+    }, [lookRow(settings, 'workspaces-look', 'Workspace switcher look', 'What the switcher looks like.')]));
 
     const meters = new Adw.PreferencesGroup({title: 'System performance',
         description: 'Small meters for how busy your computer is. Point at one for details. ' +
@@ -278,11 +288,8 @@ export function widgetsPage(settings, window) {
         ['show-network', 'Network', 'How much is coming in and going out over your internet or network connection.'],
     ])
         meters.add(unlessLocked(settings, switchRow(settings, key, title, help)));
-    meters.add(withPreview(comboRow(settings, 'meter-look', 'Meter look', 'What the meters look like.', METER_LOOKS),
-        preview(settings, ['meter-look'], (cr, w, h) => drawMeter(cr, w, h, text('meter-look'), {
-            name: 'CPU', text: '42%', fraction: 0.42, colour: [53, 132, 228],
-            history: Array.from({length: 30}, (_v, i) => 0.4 + 0.25 * Math.sin(i / 4)),
-        }, LIGHT))));
+    meters.add(lookRow(settings, 'meter-look', 'Meter look', 'What the meters look like.'));
     page.add(meters);
+    page.add(onDesktopGroup(settings));
     return page;
 }

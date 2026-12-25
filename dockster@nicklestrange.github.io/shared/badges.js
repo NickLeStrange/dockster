@@ -7,7 +7,7 @@
 import Cairo from 'cairo';
 
 import {isLight, parseColour} from './colours.js';
-import {write} from './faces.js';
+import {write} from './pen.js';
 import {roundedBox} from './shapes.js';
 
 const [LIGHT, DARK] = [[255, 255, 255], [30, 30, 34]];

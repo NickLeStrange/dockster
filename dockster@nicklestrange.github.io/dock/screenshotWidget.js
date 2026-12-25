@@ -22,7 +22,13 @@ class ScreenshotWidget extends DockWidget {
         return 'Take a screenshot';
     }
 
-    makePicture(size) {
+    get lookKeys() {
+        return {dock: 'screenshot-look', desktop: 'desktop-card-look'};
+    }
+
+    makeFace(size, width) {
+        if (this.look.name !== 'classic')
+            return super.makeFace(size, width);
         const tile = new St.Bin({
             style_class: 'dockster-widget-tile dockster-screenshot-tile',
             style: `border-radius: ${Math.round(size * 0.22)}px;`,

@@ -28,12 +28,12 @@ class Trash extends DockWidget {
         this._items = this._bytes = 0;
         try {
             this._monitor = this.file.monitor_directory(Gio.FileMonitorFlags.NONE, null);
-            this._monitor.connectObject('changed', () => this._queueLook(), this);
+            this._monitor.connectObject('changed', () => this._queueCount(), this);
         } catch (e) {
             console.warn(`dockster: can't watch the trash: ${e.message}`);
         }
         this.refresh();
-        this._look();
+        this._count();
     }
 
     get isTrash() {
@@ -60,7 +60,17 @@ class Trash extends DockWidget {
         return new Gio.ThemedIcon({names});
     }
 
-    makePicture(size) {
+    get lookKeys() {
+        return {dock: 'trash-look', desktop: 'desktop-card-look'};
+    }
+
+    lookData() {
+        return this.state;
+    }
+
+    makeFace(size, width) {
+        if (this.look.name !== 'system')
+            return super.makeFace(size, width);
         const icon = new St.Icon({gicon: this._picture, icon_size: size});
         if (this.state !== 'full')
             return icon;
@@ -83,18 +93,18 @@ class Trash extends DockWidget {
         this.refresh();
     }
 
-    _queueLook() {
-        if (this._lookId)
+    _queueCount() {
+        if (this._countId)
             return;
-        this._lookId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, WAIT_MS, () => {
-            this._lookId = 0;
-            this._look();
+        this._countId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, WAIT_MS, () => {
+            this._countId = 0;
+            this._count();
             return GLib.SOURCE_REMOVE;
         });
     }
 
     /** How many things are in it, and how large they are. */
-    async _look() {
+    async _count() {
         this._cancellable?.cancel();
         const cancellable = this._cancellable = new Gio.Cancellable();
         try {
@@ -142,9 +152,9 @@ class Trash extends DockWidget {
         this._monitor?.disconnectObject(this);
         this._monitor?.cancel();
         this._monitor = null;
-        if (this._lookId) {
-            GLib.Source.remove(this._lookId);
-            this._lookId = 0;
+        if (this._countId) {
+            GLib.Source.remove(this._countId);
+            this._countId = 0;
         }
     }
 });

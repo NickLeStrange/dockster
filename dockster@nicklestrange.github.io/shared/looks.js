@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// All looks of the widgets, by the setting that chooses one. The settings window draws the same.
+
+import {ANALOG} from './analogLooks.js';
+import {BACKGROUNDS} from './backgroundLooks.js';
+import {BELLS} from './bellLooks.js';
+import {BUTTONS} from './buttonLooks.js';
+import {CALENDAR} from './calendarLooks.js';
+import {DESKTOP_CALENDARS} from './desktopCalendars.js';
+import {DESKTOP_CARDS} from './desktopCards.js';
+import {DESKTOP_CLOCKS} from './desktopClocks.js';
+import {DESKTOP_DIALS} from './desktopDials.js';
+import {DESKTOP_METERS} from './desktopMeters.js';
+import {DESKTOP_WEATHER} from './desktopWeather.js';
+import {DIGITAL} from './digitalLooks.js';
+import {METERS} from './meterLooks.js';
+import {STARTS} from './startLooks.js';
+import {TRASHES} from './trashLooks.js';
+import {TRAYS} from './trayLooks.js';
+import {WEATHER} from './weatherLooks.js';
+import {WORKSPACES} from './workspaceLooks.js';
+
+export const LOOKS = {
+    'digital-clock-look': DIGITAL,
+    'analog-clock-look': ANALOG,
+    'calendar-look': CALENDAR,
+    'weather-look': WEATHER,
+    'meter-look': METERS,
+    'notifications-look': BELLS,
+    'trash-look': TRASHES,
+    'tray-look': TRAYS,
+    'workspaces-look': WORKSPACES, // (without the plain ones, dock/workspaces.js)
+    'background-apps-look': BACKGROUNDS,
+    'start-menu-look': STARTS,
+    'notes-look': BUTTONS.notes,
+    'clipboard-look': BUTTONS.clipboard,
+    'passwords-look': BUTTONS.passwords,
+    'screenshot-look': BUTTONS.screenshot,
+    // On the desktop; each may also be 'same', as on the dock.
+    'desktop-digital-look': DESKTOP_CLOCKS,
+    'desktop-analog-look': DESKTOP_DIALS,
+    'desktop-calendar-look': DESKTOP_CALENDARS,
+    'desktop-weather-look': DESKTOP_WEATHER,
+    'desktop-meter-look': DESKTOP_METERS,
+    'desktop-card-look': DESKTOP_CARDS,
+};

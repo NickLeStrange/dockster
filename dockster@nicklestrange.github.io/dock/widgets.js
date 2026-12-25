@@ -17,7 +17,8 @@ import {WeatherWidget} from './weatherWidget.js';
 import {WorkspacesWidget} from './workspaces.js';
 
 /** The settings of what they look like. */
-export const WIDGET_LOOKS = /^(background-apps|notifications-look|trash|calendar|digital-clock|analog-clock|tray|meter|weather-look|workspaces)\b/;
+export const WIDGET_LOOKS = new RegExp('^((background-apps|trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)-|' +
+    '(notifications|weather|notes|clipboard|passwords|screenshot|start-menu|desktop-\\w+)-look$)');
 
 /** [the setting that switches it on, what it is] */
 export const WIDGETS = [

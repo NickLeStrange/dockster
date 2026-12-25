@@ -7,4 +7,4 @@ mkdir -p /tmp/rt /tmp/home; chmod 700 /tmp/rt
 cp -r /src/dockster@nicklestrange.github.io /tmp/dockster && glib-compile-schemas /tmp/dockster/schemas
 gtk4-broadwayd :5 > /dev/null 2>&1 &
 sleep 1
-BROADWAY_DISPLAY=:5 timeout 45 gjs -m /src/tests/pictures.js /tmp/dockster
+BROADWAY_DISPLAY=:5 timeout 100 gjs -m /src/tests/pictures.js /tmp/dockster
