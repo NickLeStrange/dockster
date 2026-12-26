@@ -63,7 +63,7 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     check('resting on it shows all its windows, also of the app in use', cards().length === 4 && global.display.focus_window && icon().windows.includes(global.display.focus_window),
         cards().length);
     const row = () => previews._row, spread = () => row()?.icons ?? [], isOut = () => row()?._progress === 1;
-    const names = () => spread().map(i => i.window.get_title()), along = () => dock.zoomItems.map(i => Math.round(i.get_transformed_position()[0])).join();
+    const names = () => spread().map(i => i.window.get_title()), along = () => dock.zoomItems.map(i => Math.round(i.get_allocation_box().x1)).join();
     const away = async () => {
         await mouse.move(m.x + 800, m.y + 300);
         return waitFor(() => !previews.isOpen && !previews._folding, 4000);
@@ -72,14 +72,20 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     const before = along();
     await waitFor(row, 3000);
     await sleep(80);
-    const early = row().height;
+    const early = row()._skin.width, preview = () => previews.popup.get_transformed_position().join(), stays = preview();
     await waitFor(isOut, 2000);
     await sleep(100);
     await test._shot('stack-spread');
-    check('later it spreads out, moving there', spread().length === 4 && early < row().height, `${early} of ${row().height}`);
+    check('later it spreads out, moving there', spread().length === 4 && early < row()._skin.width && row()._skin.width === row().width, `${early} of ${row().width}`);
     check('in the order of the previews', names().join() === cards().map(w => w.get_title()).join(), names());
-    const [, top] = row().get_transformed_position(), [, under] = previews._content.get_transformed_position();
-    check('in a row between the previews and the dock', under + previews._content.height <= top && top + row().height <= dock.y, `${under}, ${top}, ${dock.y}`);
+    const overDock = () => {
+        const r = dock.placement.shownRect(), [left, top] = row().get_transformed_position(), {width, height} = row();
+        const covers = dock.vertical ? left === r.x && width === r.width : top === r.y && height === r.height;
+        return covers && left >= m.x && top >= m.y && left + width <= m.x + m.width && top + height <= m.y + m.height &&
+            spread().every(i => i.get_transformed_position()[1] >= top && i.get_transformed_position()[0] >= left);
+    };
+    check('in a panel of its own over the dock, and the previews stay as they are', overDock() && preview() === stays,
+        JSON.stringify([row().get_transformed_position(), row().get_size(), dock.placement.shownRect(), stays, preview()]));
     check('and nothing on the dock moves for it', along() === before && !windowIcons.all.length && icon().stackCount === 4, `${before}; ${along()}`);
     const third = spread()[2], {window} = third;
     await mouse.over(third);
@@ -170,6 +176,19 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     await waitFor(() => previews.isOpen, 3000);
     await sleep(1500);
     check('it doesn’t spread out if not wanted', previews.isOpen && !row());
+    // ---- On the way to a preview ----
+    const {popup} = previews, next = dock.iconFor(OTHER), crossed = [], [fromX, fromY] = mouse.middle(icon());
+    const watch = next.connect('notify::hover', () => crossed.push(next.hover));
+    // Straight to the far end of the last preview, slowly.
+    const [popupX, popupY] = popup.get_transformed_position();
+    await mouse.move(popupX + popup.width - 20, popupY + popup.height - 15, 60);
+    await sleep(600);
+    next.disconnect(watch);
+    check('another icon that the pointer crosses on its way to the previews leaves them open', crossed.includes(true) && previews.popup === popup && popup.hover,
+        `${crossed}; ${previews.popup === popup}; from ${fromX},${fromY}`);
+    await mouse.over(icon());
+    await mouse.over(next);
+    check('along the dock it does switch', await waitFor(() => previews._icon === next, 1000));
     s.reset('stack-spread');
     await mouse.move(m.x + 800, m.y + 300);
     await sleep(800);
@@ -233,9 +252,8 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     await waitFor(isOut, 4000);
     await sleep(200);
     await test._shot('stack-spread-left');
-    const ys = spread().map(i => mouse.middle(i)[1]), [beside] = row()?.get_transformed_position() ?? [];
-    check('on a side it spreads downwards, beside the dock', ys.length === 3 && ys[0] < ys[1] && ys[1] < ys[2] && beside >= dock.x + dock.width &&
-        beside + row().width <= previews._content.get_transformed_position()[0], ys);
+    const ys = spread().map(i => mouse.middle(i)[1]);
+    check('on a side it spreads downwards, over the dock', ys.length === 3 && ys[0] < ys[1] && ys[1] < ys[2] && overDock(), ys);
     await away();
     s.reset('position');
     for (let i = 0; i < 9; i++)
@@ -251,9 +269,19 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     await waitFor(isOut, 2000);
     await sleep(200);
     await test._shot('stack-many-spread');
-    const [left, high] = previews.popup.get_transformed_position();
-    check('so are their icons', spread().length === 12 && left >= m.x && high >= m.y && left + previews.popup.width <= m.x + m.width &&
-        high + previews.popup.height <= dock.y, `${previews.popup.width}x${previews.popup.height} at ${left},${high}`);
+    check('so are their icons', spread().length === 12 && overDock(), `${row().get_size()} at ${row().get_transformed_position()}`);
+    previews.close();
+    await waitFor(() => !previews._folding, 2500);
+    s.set_boolean('taskbar', true);
+    await sleep(900);
+    previews.open(icon());
+    await sleep(400);
+    previews._spread();
+    await waitFor(isOut, 2000);
+    await sleep(200);
+    await test._shot('stack-taskbar-spread');
+    check('on a taskbar as well', overDock(), `${row().get_size()} at ${row().get_transformed_position()}`);
+    s.reset('taskbar');
     previews.close();
     await sleep(400);
 }

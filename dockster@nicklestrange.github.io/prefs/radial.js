@@ -5,10 +5,32 @@
 import Adw from 'gi://Adw';
 
 import {_} from '../shared/language.js';
+import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {RADIAL_ANIMATIONS, RADIAL_DOCKS, RADIAL_HOLDS} from './choices.js';
 import {blurSubtitle} from './blur.js';
-import {comboRow, sliderRow, switchRow} from './rows.js';
+import {comboRow, sliderRow, switchRow, withNow} from './rows.js';
 import {hotkeyRow} from './shortcuts.js';
+
+/** A switch for each widget; the start menu has its own. */
+function widgetsRow(settings) {
+    const key = 'radial-widgets', row = new Adw.ExpanderRow({title: _('Widgets in the circle')});
+    const syncs = Object.entries(WIDGET_NAMES).filter(([name]) => name !== 'show-start-menu').map(([name, title]) => {
+        const line = new Adw.SwitchRow({title: _(title)}), isOn = () => settings.get_strv(key).includes(name);
+        line.connect('notify::active', () => {
+            if (line.active !== isOn())
+                settings.set_strv(key, line.active ? [...settings.get_strv(key), name] : settings.get_strv(key).filter(other => other !== name));
+        });
+        row.add_row(line);
+        return () => (line.active = isOn());
+    });
+    const sync = () => {
+        syncs.forEach(each => each());
+        row.subtitle = withNow(_('Turn on the ones you want there. They needn’t be on your dock.'), settings.get_strv(key).length || _('none'));
+    };
+    sync();
+    settings.connect(`changed::${key}`, sync);
+    return row;
+}
 
 export function radialGroup(settings, window, hotkeys) {
     const group = new Adw.PreferencesGroup({title: _('Radial dock'),
@@ -30,6 +52,7 @@ export function radialGroup(settings, window, hotkeys) {
             {lower: 32, upper: 128, step: 4, marks: [64], format: px => `${Math.round(px)}`}),
         switchRow(settings, 'radial-start-menu', _('Start menu in the circle'), _('It’s there even if the start menu isn’t on your dock.')),
         switchRow(settings, 'radial-show-apps', _('Show Apps in the circle'), _('The button for all your apps, even if it isn’t on your dock.')),
+        widgetsRow(settings),
         switchRow(settings, 'radial-blur', _('Blur my Shell in the circle'), blurSubtitle(_('the circle'))),
         comboRow(settings, 'radial-dock', _('The normal dock'), _('What your dock or taskbar does while you have the radial dock.'), RADIAL_DOCKS),
     ])

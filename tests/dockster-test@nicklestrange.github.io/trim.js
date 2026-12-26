@@ -174,6 +174,19 @@ export async function trimChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(900);
     check('one that was away before stays away', win.minimized && windows().some(w => !w.minimized));
     win.unminimize();
+    // The settings of Dockster, which GNOME makes a dialog that can't be minimised.
+    dock.openSettings();
+    const dialog = await waitFor(() => global.get_window_actors().map(a => a.meta_window).find(w => w.title === 'Dockster'), 15000);
+    await sleep(1000);
+    const kind = `type ${dialog?.get_window_type()}, can be minimised: ${dialog?.can_minimize()}`;
+    await click();
+    check('Dockster’s settings go away as well', await waitFor(() => dialog?.minimized && windows().every(w => w.minimized), 3000), kind);
+    await sleep(700);
+    await click();
+    check('and come back', await waitFor(() => dialog && !dialog.minimized, 3000), kind);
+    await sleep(700);
+    dialog?.delete(global.get_current_time());
+    await waitFor(() => !global.get_window_actors().some(a => a.meta_window === dialog), 3000);
     Main.activateWindow(win);
     await away();
     await sleep(500);

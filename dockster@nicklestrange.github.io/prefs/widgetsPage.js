@@ -23,7 +23,7 @@ import {weatherRows} from './weather.js';
 
 const BUTTON_HELP = N_('What the button looks like.');
 
-/** A widget's settings: its switch, then the rest, which only count while it is on the dock or the desktop. */
+/** A widget's settings: its switch, then the rest, which only count while it is somewhere. */
 function widgetGroup(settings, {title, description, key, on, help}, rows = []) {
     const group = new Adw.PreferencesGroup({title, description});
     group.add(unlessLocked(settings, switchRow(settings, key, on, help)));
@@ -31,6 +31,7 @@ function widgetGroup(settings, {title, description, key, on, help}, rows = []) {
     sync();
     settings.connect(`changed::${key}`, sync);
     settings.connect('changed::desktop-items', sync);
+    settings.connect('changed::radial-widgets', sync);
     rows.forEach(row => group.add(row));
     return group;
 }

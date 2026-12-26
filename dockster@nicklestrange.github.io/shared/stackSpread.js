@@ -2,7 +2,7 @@
 //
 // How a stack splits into an icon for each window, and goes back (stackRow.js; the settings window shows the same).
 //
-// at(p, i, count) is what the i-th icon is like, p from 0 (in the stack) to 1 (in its place, in the row above it):
+// at(p, i, count) is what the i-th icon is like, p from 0 (in the stack) to 1 (in its place, in the row over the dock):
 //   back: how much of its way it still is from there, 1 to 0; out: how far from the screen's edge, in icons; turn: in whole
 //   turns; size; wide: its width only; alpha. What is left out is as in its place.
 

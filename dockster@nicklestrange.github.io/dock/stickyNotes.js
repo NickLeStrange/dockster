@@ -13,6 +13,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {_, n_} from '../shared/language.js';
+import {widgetInUse} from '../shared/layout.js';
 import {randomColour} from '../shared/noteColours.js';
 import {PLAIN} from '../shared/noteText.js';
 import {button} from './controls.js';
@@ -47,7 +48,7 @@ export class StickyNotes {
             this._layer = null;
         });
         this._unlisten = this.notes.listen(() => this._sync());
-        this._settings.connectObject('changed::show-notes', () => this._sync(), this);
+        this._settings.connectObject('changed::show-notes', () => this._sync(), 'changed::radial-widgets', () => this._sync(), this);
         global.display.connectObject(
             'restacked', () => this._restack(),
             'workareas-changed', () => this.place(),
@@ -270,7 +271,7 @@ export class StickyNotes {
     // ---- On the desktop ----
 
     _sync() {
-        const on = this._settings.get_boolean('show-notes');
+        const on = widgetInUse(this._settings, 'show-notes');
         if (!on)
             this._board?.close();
         const wanted = on ? this.notes.items.filter(note => note.desktop) : [];

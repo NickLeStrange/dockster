@@ -214,6 +214,7 @@ export async function backgroundChecks(test, dock, {sleep, waitFor}) {
 
     // ---- In the radial dock ----
     const {radial} = dock.docks;
+    s.set_strv('radial-widgets', ['show-background-apps']);
     radial.toggle(dock);
     await waitFor(() => radial.ring?.settled, 4000);
     await typist(sleep).press(Clutter.KEY_Page_Up); // the last page: the widgets
@@ -224,6 +225,7 @@ export async function backgroundChecks(test, dock, {sleep, waitFor}) {
     check('in the radial dock too, as one icon', found?.cells.length === 1 && found.cells[0].width === found.cells[0].height, radial.ring?.items.map(i => i.placeKey));
     radial.close();
     await waitFor(() => !radial.ring, 4000);
+    s.reset('radial-widgets');
 
     // ---- Another extension wants to do it ----
     const theirs = await connect(), id = Gio.bus_own_name_on_connection(theirs, WATCHER, Gio.BusNameOwnerFlags.NONE, null, null);

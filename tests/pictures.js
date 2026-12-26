@@ -64,6 +64,17 @@ const find = (widget, type) => {
     }
     return null;
 };
+/** The first thing in it that is as wanted. */
+const firstIn = (top, isWanted) => {
+    const todo = [top];
+    for (let w = todo.shift(); w; w = todo.shift()) {
+        if (isWanted(w))
+            return w;
+        for (let c = w.get_first_child(); c; c = c.get_next_sibling())
+            todo.push(c);
+    }
+    return null;
+};
 const settle = () => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
     resolve();
     return GLib.SOURCE_REMOVE;
@@ -106,6 +117,18 @@ const walk = w => {
 walk(window);
 print(unexplained.length ? `FAIL not explained: ${unexplained.join(', ')}` : 'PASS every setting is explained');
 
+// The search finds a setting, and a click on it goes there.
+const button = firstIn(window, w => w instanceof Gtk.ToggleButton && w.icon_name === 'edit-find-symbolic');
+button.active = true;
+firstIn(window, w => w instanceof Gtk.SearchEntry).text = 'weather';
+await settle();
+await settle();
+picture(window, 'search');
+const result = firstIn(window, w => w instanceof Adw.ActionRow && w.get_mapped() && w.title === 'Weather look');
+result?.get_ancestor(Gtk.ListBox).emit('row-activated', result); // as a click does
+await settle();
+print(`${result && window.visible_page.title === 'Widgets' && !button.active ? 'PASS' : 'FAIL'} the search finds a setting and goes to it`);
+
 for (const page of pages) {
     window.visible_page = page;
     await settle();
@@ -117,16 +140,7 @@ for (const page of pages) {
 // All looks to choose from: one of the dock's and one of the desktop's.
 window.visible_page = pages.find(page => page.title === 'Widgets');
 await settle();
-const rowNamed = title => {
-    const todo = [window];
-    for (let w = todo.shift(); w; w = todo.shift()) {
-        if (w instanceof Adw.ActionRow && w.title === title)
-            return w;
-        for (let c = w.get_first_child(); c; c = c.get_next_sibling())
-            todo.push(c);
-    }
-    return null;
-};
+const rowNamed = title => firstIn(window, w => w instanceof Adw.ActionRow && w.title === title);
 window.set_default_size(800, 1200);
 for (const title of (GLib.getenv('DOCKSTER_LOOKS') ?? 'Analogue clock look,Weather on the desktop').split(',')) {
     rowNamed(title).activate();
@@ -143,16 +157,7 @@ for (const title of (GLib.getenv('DOCKSTER_LOOKS') ?? 'Analogue clock look,Weath
     await settle();
 }
 // A look of one's own: made, kept, and there to choose.
-const rowIn = (top, type, title) => {
-    const todo = [top];
-    for (let w = todo.shift(); w; w = todo.shift()) {
-        if (w instanceof type && (w.title ?? w.child?.label ?? w.label) === title)
-            return w;
-        for (let c = w.get_first_child(); c; c = c.get_next_sibling())
-            todo.push(c);
-    }
-    return null;
-};
+const rowIn = (top, type, title) => firstIn(top, w => w instanceof type && (w.title ?? w.child?.label ?? w.label) === title);
 rowNamed('Digital clock look').activate();
 await settle();
 const looks = window.visible_dialog;

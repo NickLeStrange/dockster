@@ -261,7 +261,7 @@ Open an app a few times and its windows go under **one icon**, like a stack of p
 ![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](images/stacks.gif)
 
 1. **Rest the pointer on the stack.** You see small pictures of all its windows. Click one to go there.
-2. **Stay on it for a second longer.** The stack opens up into a row above it, with an icon for each window, in the same order as the
+2. **Stay on it for a second longer.** The stack opens up into a small panel over the dock, with an icon for each window, in the same order as the
    pictures. Point at an icon, and its picture lights up, so you know which window it is. Click it to go there, or right-click it for
    more, such as closing just that window.
 3. **Move away,** and it's a stack again.
@@ -306,7 +306,9 @@ In the same place you can:
 - **Stop stacks from opening up:** turn off *Spread out when you stay on it*. The pictures still appear.
 - **Make it quicker or slower:** drag *Time before it spreads out*.
 
-It works however full your dock is: the row is above it, so nothing on the dock has to move.
+It works however full your dock is: the panel lies over your other icons for a moment, so nothing on the dock has to move.
+
+**Going from an icon to its pictures?** Move straight there. If you cross another app's icon on the way, the pictures stay.
 
 ### Windows that don't stay with their app
 Some apps open a window that gets an icon of its own. Extension Manager is one: open an extension's settings from it, and they appear
@@ -528,8 +530,8 @@ top of whatever you're doing.
 1. Press **Super + R**. The circle opens.
 2. Click what you want. It opens, and the circle goes away.
 
-It starts with your **pinned** apps. The arrows on its left and right take you to apps that are **open** but not pinned, and to your
-**widgets**, with the start menu and Show Apps. After the last page comes the first again. The dots in the middle show which page you're on.
+It starts with your **pinned** apps. The arrows on its left and right take you to apps that are **open** but not pinned, and to the
+start menu and Show Apps, with any **widgets** [you choose](#widgets-in-the-circle). After the last page comes the first again. The dots in the middle show which page you're on.
 
 Everything works as it does on the dock: right-click for an app's menu, notification badges and speakers show, and the icon you
 point at lights up. If you've turned on *Zoom icons*, icons grow under the pointer instead.
@@ -559,6 +561,16 @@ In the settings, on the **Dock** page under **Radial dock**, *How the hotkey wor
 
 - **Press it:** the circle stays until you close it or choose something. This is how it starts out.
 - **Hold it down:** keep holding **Super**, and click what you want. When you let go, the circle goes away.
+
+### Widgets in the circle
+At first the circle has the start menu and Show Apps, but no other widgets. To add some:
+
+1. Open the settings' **Dock** page and go to **Radial dock**.
+2. Click *Widgets in the circle*. A list of all widgets opens.
+3. Turn on the ones you want.
+
+They needn't be on your dock: you can have the weather only in the circle, say. Turning a widget off here takes it out of the circle, and
+leaves it on your dock. *Start menu in the circle* and *Show Apps in the circle* have their own switches, just above.
 
 ### Five ways to open
 Choose one beside *Animation*. It closes the same way, backwards.
@@ -708,6 +720,7 @@ At the far end of the taskbar, in the corner of the screen, is a thin button.
 
 **Would you rather see your desktop?** In the settings, on the **Dock** page under **Taskbar**, set *Clicking that button* to *Shows the
 desktop*. Then a click puts all your windows away, and another brings them back. Windows you had put away yourself stay away.
+The settings of other extensions stay in view, as GNOME doesn't let them be minimised.
 
 You don't have to aim: push the pointer into the corner and click. Putting windows away works on the workspace you're on, and leaves the others alone.
 
@@ -1754,7 +1767,7 @@ An icon on a coloured tile wants your attention.
 **Choose how they look.** *Background apps look* has sixty ways to show them. In most, each app has its own icon, side by side: plain,
 in **Soap bubbles**, or on the wagons of a **Train**. In the other ten they're all together in one: a tile, a **Fishbowl**, a
 **Picnic basket**. A click on those lists the apps. That's handy when you have a lot of them, and the
-[radial dock](#the-radial-dock) always has them together.
+[radial dock](#the-radial-dock) always has them together, if you turn them on there.
 
 ![Twenty of the ways to show background apps](images/dock-background-looks.png)
 

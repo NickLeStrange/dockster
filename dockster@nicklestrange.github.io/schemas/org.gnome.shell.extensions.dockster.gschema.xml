@@ -401,6 +401,10 @@
       <default>true</default>
       <summary>Have Show Apps in the radial dock</summary>
     </key>
+    <key name="radial-widgets" type="as">
+      <default>[]</default>
+      <summary>The other widgets in the radial dock, by the names of their switches, such as show-weather</summary>
+    </key>
     <key name="radial-blur" type="b">
       <default>true</default>
       <summary>Let Blur my Shell blur behind the radial dock</summary>

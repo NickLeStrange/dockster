@@ -1,20 +1,31 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A stack of windows spread out: a row with an icon for each, under the previews (previews.js) and in their order. The
-// icons come out of the stack on the dock, and go back into it; the dock itself stays as it is, however full.
+// A stack of windows spread out: a panel over the dock itself, with an icon for each in the order of the previews
+// (previews.js). The icons come out of the stack on the dock, and go back into it; the dock stays as it is, however full.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {isLight} from '../shared/colours.js';
 import {poseAt, spreadNamed} from '../shared/stackSpread.js';
+import {mainColour, panelLook, PanelSkin, setInk} from './panelSkin.js';
 import {RadialHost} from './radialHost.js';
 import {keepSteady} from './steady.js';
 import {animates, scaleFactor, toggleStyleClass} from './util.js';
 import {DockWindowIcon} from './windowIcons.js';
 
 const AROUND = 12; // px beside each icon, at most
+const [EDGE, GAP] = [6, 8]; // px at either end, and to the edge of the screen
+const [ON_LIGHT, ON_DARK] = [[40, 40, 40], [255, 255, 255]];
+
+function middleOf(actor) {
+    const [x, y] = actor.get_transformed_position(), [width, height] = actor.get_transformed_size();
+    return [x + width / 2, y + height / 2];
+}
 
 /** For the icons in the row, their dock. */
 class RowHost extends RadialHost {
@@ -60,17 +71,23 @@ class RowIcon extends DockWindowIcon {
 
 export const StackRow = GObject.registerClass(
 class StackRow extends St.Widget {
-    /** stack: the icon it comes from; room: how long it may be, px; ink: what is drawn on its icons; does: {pointedAt(window
-     * or null), used(), moved()} */
-    constructor(dock, stack, windows, {room, ink, pointedAt, used, moved}) {
-        const {vertical} = dock, {CENTER, FILL} = Clutter.ActorAlign;
-        super({layout_manager: new Clutter.FixedLayout(), x_align: vertical ? FILL : CENTER, y_align: vertical ? CENTER : FILL});
+    /** stack: the icon it comes from; theme: {colour, radius} of panels; does: {pointedAt(window or null), used()} */
+    constructor(dock, stack, windows, theme, {pointedAt, used}) {
+        super({layout_manager: new Clutter.FixedLayout(), reactive: true, track_hover: true});
+        const {vertical, monitor: m} = dock, panelBox = Main.layoutManager.panelBox.height;
         this._dock = dock;
         this._stack = stack;
-        this._moved = moved;
         this._progress = 0; // 0: in the stack, 1: all out
-        const size = Math.min(dock.iconSize, Math.floor(room / windows.length / scaleFactor()) - AROUND);
-        const host = new RowHost(dock, size, ink, {
+        // Nothing of the dock shows through it.
+        const look = {...theme, gradient: null, isChosen: false, ...panelLook(dock.docks, theme), opacity: 1, blur: false};
+        this._skin = new PanelSkin();
+        this._skin.setLook(look);
+        setInk(this, look, theme);
+        this.add_child(this._skin);
+        this._start = vertical ? m.y + panelBox + GAP : m.x + GAP;
+        this._room = (vertical ? m.height - panelBox : m.width) - 2 * GAP;
+        const size = Math.min(dock.iconSize, Math.floor((this._room - 2 * EDGE) / windows.length / scaleFactor()) - AROUND);
+        const host = new RowHost(dock, size, isLight(mainColour(look)) ? ON_LIGHT : ON_DARK, {
             used: icon => icon && used(), // (without one: its menu opens)
             hovered: icon => pointedAt(icon.hover ? icon.window : null),
         });
@@ -93,6 +110,7 @@ class StackRow extends St.Widget {
     remove(window) {
         this._icons.find(icon => icon.window === window)?.destroy();
         this._icons = this._icons.filter(icon => icon.window !== window);
+        this._layOut();
     }
 
     /** This window's icon stands out; null: none does. */
@@ -102,14 +120,47 @@ class StackRow extends St.Widget {
 
     /** Out of the stack. */
     spread() {
+        this._layOut();
         this._move(1, () => {});
     }
 
-    /** Back into it, with all it is in, which goes with it. */
-    fold(popup) {
-        Shell.util_set_hidden_from_pick(popup, true);
-        this._fades = popup;
-        this._move(0, () => popup.destroy());
+    /** Back into it, and gone. The stack itself may go meanwhile. */
+    fold() {
+        this._home = this._whereStack();
+        Shell.util_set_hidden_from_pick(this, true);
+        this._move(0, () => this.destroy());
+    }
+
+    /** The middle of the stack and its size. */
+    _whereStack() {
+        return this._home ?? {middle: middleOf(this._stack), size: this._stack.get_size()};
+    }
+
+    /** As thick as the dock and right over it, with the stack in the middle if there is room. */
+    _layOut() {
+        const {vertical, placement} = this._dock, dock = placement.shownRect(), [axis, across] = vertical ? [1, 0] : [0, 1];
+        const own = [this._box.get_preferred_width(-1)[1], this._box.get_preferred_height(-1)[1]], size = [dock.width, dock.height];
+        size[axis] = own[axis] + 2 * EDGE;
+        const at = [dock.x, dock.y], middle = this._whereStack().middle[axis];
+        at[axis] = Math.round(Math.max(this._start, Math.min(middle - size[axis] / 2, this._start + this._room - size[axis])));
+        this.set_position(...at);
+        this.set_size(...size);
+        const inside = [EDGE, EDGE];
+        inside[across] = Math.round((size[across] - own[across]) / 2);
+        this._box.set_position(...inside);
+        this._growSkin(this._part ?? 0);
+    }
+
+    /** part: how much of its length it has by now. It grows out of the stack. */
+    _growSkin(part) {
+        this._part = part;
+        const axis = this._dock.vertical ? 1 : 0, home = this._whereStack(), stack = home.size[axis];
+        const from = home.middle[axis] - this.get_position()[axis] - stack / 2, size = this.get_size(), at = [0, 0];
+        size[axis] = Math.round(stack + (size[axis] - stack) * part);
+        at[axis] = Math.round(from * (1 - part));
+        this._skin.set_position(...at);
+        this._skin.set_size(...size);
+        this._skin.opacity = 255 * Math.min(1, part * 3);
     }
 
     _move(to, done) {
@@ -139,17 +190,10 @@ class StackRow extends St.Widget {
 
     _place(spread, progress) {
         this._progress = progress;
-        if (this._fades)
-            this._fades.opacity = 255 * progress;
-        else
-            this._makeRoom(poseAt(spread, progress, 0, this._icons.length).room);
-        const middle = actor => {
-            const [x, y] = actor.get_transformed_position(), [width, height] = actor.get_transformed_size();
-            return [x + width / 2, y + height / 2];
-        };
-        const {vertical, position} = this._dock, outwards = position === 'bottom' || position === 'right' ? -1 : 1, from = middle(this._stack);
+        this._growSkin(poseAt(spread, progress, 0, this._icons.length).room);
+        const {vertical, position} = this._dock, outwards = position === 'bottom' || position === 'right' ? -1 : 1, from = this._whereStack().middle;
         this._icons.forEach((icon, i) => {
-            const {back, out, turn, size, wide, alpha} = poseAt(spread, progress, i, this._icons.length), at = middle(icon);
+            const {back, out, turn, size, wide, alpha} = poseAt(spread, progress, i, this._icons.length), at = middleOf(icon);
             const [x, y] = from.map((v, axis) => back ? (v - at[axis]) * back : 0), away = outwards * out * icon.height;
             const isPlaced = progress === 1 || icon.has_allocation() && [x, y].every(Number.isFinite);
             icon.opacity = isPlaced ? 255 * alpha : 0;
@@ -159,15 +203,5 @@ class StackRow extends St.Widget {
             icon.frame.set({translation_x: x + (vertical ? away : 0), translation_y: y + (vertical ? 0 : away),
                 rotation_angle_z: turn * 360, scale_x: size * wide, scale_y: size});
         });
-    }
-
-    /** part: how much of its thickness it has by now. It grows from the dock's edge, and the previews move away from it. */
-    _makeRoom(part) {
-        const {vertical, position} = this._dock, across = vertical ? 'width' : 'height';
-        const own = (vertical ? this._box.get_preferred_width(-1) : this._box.get_preferred_height(-1))[1];
-        this[across] = part < 1 ? Math.round(own * part) : -1;
-        const hidden = position === 'top' || position === 'left' ? Math.round(own * part) - own : 0;
-        this._box.set_position(vertical ? hidden : 0, vertical ? 0 : hidden);
-        this._moved();
     }
 });

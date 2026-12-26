@@ -39,7 +39,7 @@ It does more than the one you have:
   about 17% if everything moves, so [choose a few favourites](docs/guide.md#looks-that-move). They stop while a game or a video fills
   the screen.
 
-You change everything in a normal settings window, with an explanation beside each setting.
+You change everything in a normal settings window, with an explanation beside each setting and a search to find it.
 
 ## Will it work on my computer?
 
@@ -143,7 +143,7 @@ them all.
 ### Keep an app's windows together
 
 Open an app several times and its windows share one icon, as a stack. Rest the pointer on it to see them all. Stay a second longer, and it
-opens up into a row above it, with an icon for each window: they slide, pop, leap or swirl out, in one of eleven ways. [More about stacks](docs/guide.md#stacks-of-windows)
+opens up right there on the dock, with an icon for each window: they slide, pop, leap or swirl out, in one of eleven ways. [More about stacks](docs/guide.md#stacks-of-windows)
 
 ![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](docs/images/stacks.gif)
 

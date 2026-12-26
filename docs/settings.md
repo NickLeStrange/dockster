@@ -5,6 +5,11 @@ A list to look things up in. If you're new to Dockster, start with [How to use D
 **To open the settings:** right-click an empty part of the dock and choose **Dockster Settings…**. The gear beside Dockster in
 Extension Manager opens them too. Changes show straight away.
 
+**To find a setting:** click the magnifying glass at the top left, or press **Ctrl + F**, and type a word, such as *weather* or
+*transparency*. Under each result you see where it is. Click one to go there.
+
+![Searching the settings for weather](images/settings-search.png)
+
 The settings have seven pages: [Dock](#the-dock-page), [Look](#the-look-page), [Widgets](#the-widgets-page),
 [Keys](#the-keys-page), [Apps](#the-apps-page), [Backup](#the-backup-page) and [About](#the-about-page). In the lists below, the choice in **bold** is the one you start with. In brackets is how low and how
 high you can go.
@@ -102,6 +107,7 @@ A second dock, in a circle in the middle of the screen, that comes when you pres
 | Icon size in the circle | **64** (32–128) | How big its icons are, in pixels. They're made smaller if the circle wouldn't fit on your screen |
 | Start menu in the circle | **On**, off | The start menu, among your widgets. It's there even if it isn't on your dock |
 | Show Apps in the circle | **On**, off | The button for all your apps, likewise |
+| Widgets in the circle | **none**, any widgets | A switch for each widget, such as the weather or the calendar. They needn't be on your dock |
 | Blur my Shell in the circle | **On**, off | If you have the *Blur my Shell* extension, the circle gets the look you chose for docks there. [More about it](guide.md#a-frosted-or-liquid-glass-look) |
 | The normal dock | **Stays as it is**, Out of sight, Never visible | What your dock or taskbar does while you have the radial dock. *Out of sight*: push the pointer against its edge of the screen to see it for a moment. *Never visible*: it doesn't come out at all, except with its own hotkeys |
 

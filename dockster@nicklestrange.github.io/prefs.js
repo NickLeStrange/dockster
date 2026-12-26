@@ -40,6 +40,8 @@ export default class DocksterPreferences extends ExtensionPreferences {
     async fillPreferencesWindow(window) {
         const settings = this.getSettings();
         useLanguage(settings.get_string('language'));
+        window.search_enabled = true; // GNOME has it off for extensions
+        window.modal = false; // or it can't be minimised, and the show desktop button leaves it
         setDirection(window);
         await loadLooks();
         const pages = [dockPage(settings, window), lookPage(settings), widgetsPage(settings, window), keysPage(settings, window),

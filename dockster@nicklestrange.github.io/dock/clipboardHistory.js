@@ -35,6 +35,7 @@ export class ClipboardHistory {
         settings.connectObject(
             'changed::show-clipboard', () => this._syncUse(),
             'changed::desktop-items', () => this._syncUse(),
+            'changed::radial-widgets', () => this._syncUse(),
             'changed::clipboard-secure', () => this._sync(),
             'changed::clipboard-keep-hours', () => this._prune(),
             'changed::clipboard-max-items', () => this._prune(), this);

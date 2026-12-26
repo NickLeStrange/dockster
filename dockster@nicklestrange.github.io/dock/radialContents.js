@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What is on the radial dock (radial.js): the dock's own things, in the dock's order.
+// What is on the radial dock (radial.js): the dock's own apps and folders, in the dock's order, and the widgets chosen for it.
 
 import Shell from 'gi://Shell';
 
@@ -22,16 +22,18 @@ export class RadialContents {
         this._settings = dock.settings;
     }
 
-    /** The dock's things in the dock's own order: pinned with folders, open apps, and what else there is. */
+    /** In the dock's own order: pinned with folders, open apps, and widgets. */
     get sections() {
         const {_dock: dock, _settings: settings} = this, keys = dock.arrangement.order.filter(key => key !== RUNNING && dock.arrangement.showsHere(key));
-        // These two are there or not whatever the dock has.
+        // Widgets are there or not whatever the dock has.
         const ways = [[START, 'radial-start-menu'], [SHOW_APPS, 'radial-show-apps']].filter(([, on]) => settings.get_boolean(on)).map(([key]) => key);
+        const wanted = settings.get_strv('radial-widgets').map(widgetKey);
+        const widgets = [...new Set([...dock.arrangement.order, ...WIDGETS.map(([name]) => widgetKey(name))])];
         const pinned = new Set(dock.arrangement.pinned.map(({key}) => key));
         return [
             {title: _('Pinned'), keys: keys.filter(key => folderUri(key) || pinned.has(key) && this._appsOf(key).length)},
             {title: _('open apps|Open'), keys: dock.runningIcons.map(icon => icon.key)},
-            {title: _('Widgets'), keys: [...ways, ...keys.filter(key => widgetSetting(key) && key !== START)]},
+            {title: _('Widgets'), keys: [...ways, ...widgets.filter(key => wanted.includes(key) && key !== START)]},
         ];
     }
 

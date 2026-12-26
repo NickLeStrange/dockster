@@ -1469,8 +1469,9 @@ export default class DocksterDemo extends Extension {
     }
 
     async _radialProps() {
-        for (const key of ['notes', 'screenshot', 'digital-clock', 'analog-clock', 'calendar', 'trash', 'cpu'])
-            this.settings.set_boolean(`show-${key}`, true);
+        const widgets = ['notes', 'screenshot', 'digital-clock', 'analog-clock', 'calendar', 'trash', 'cpu'].map(name => `show-${name}`);
+        widgets.forEach(key => this.settings.set_boolean(key, true));
+        this.settings.set_strv('radial-widgets', widgets);
         global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, PIN.calculator, PIN.calendar, PIN.music]);
         await this._open(PIN.pictures, {x: 200, y: 90, width: 640, height: 440}, [`file://${HOME}/wallpaper.png`]);
         await this._open(PIN.clocks, {x: 480, y: 150, width: 620, height: 440});

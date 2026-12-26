@@ -222,7 +222,7 @@ function moving(settings, keys, draw, still) {
 
 export const launchPreview = settings => moving(settings, ['launch-effect'], (cr, t) => drawLaunch(cr, settings.get_string('launch-effect'), t), 0.4);
 
-/** A stack of three: it splits into a row above it, and becomes a stack again. */
+/** A stack of three: it splits into a row, and becomes a stack again. */
 function drawSpread(cr, name, t) {
     const spread = spreadNamed(name), way = spread.ms / 1000, since = t % (2 * (way + STACK_REST_S));
     const p = since < way + STACK_REST_S ? min(1, since / way) : max(0, 1 - (since - way - STACK_REST_S) / way);

@@ -37,6 +37,17 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
     await mouse.move(cx, m.y + 60);
     await waitFor(() => dock.runningIcons.length && dock.widgets.length === 6, 4000);
     await sleep(700);
+    const onRing = () => radial.ring.pages.filter(({title}) => title === 'Widgets').flatMap(({keys}) => keys).join().replaceAll('widget:show-', '');
+    await call();
+    await there();
+    check('at first no widgets but the start menu and Show Apps, whatever is on the dock', onRing() === 'start-menu,show-apps', onRing());
+    s.set_strv('radial-widgets', ['show-weather', 'show-trash']);
+    await sleep(500);
+    check('those that are switched on come, on the dock or not', onRing() === 'start-menu,show-apps,trash,weather' && !dock.widgetFor('show-weather'), onRing());
+    await press(K.KEY_Escape);
+    await gone();
+    const chosen = ['show-digital-clock', 'show-calendar', 'show-trash', 'show-notes', 'show-screenshot'];
+    s.set_strv('radial-widgets', chosen);
 
     // ---- Coming, staying, going ----
     check('nothing of it at first', !radial.ring);
@@ -107,9 +118,9 @@ export async function radialChecks(test, dock, win, {sleep, waitFor}) {
     await press(K.KEY_Escape);
     await sleep(400);
     check('Escape first closes just the menu', radial.ring === ring && !ring.menuManager.activeMenu);
-    s.set_boolean('show-notes', false);
+    s.set_strv('radial-widgets', chosen.filter(name => name !== 'show-notes'));
     await sleep(500);
-    check('what is taken off the dock goes from the ring too', radial.ring === ring && !dock.arrangement.order.includes('widget:show-notes'));
+    check('one that is switched off goes from the ring, not from the dock', radial.ring === ring && !onRing().includes('notes') && dock.arrangement.order.includes('widget:show-notes'), onRing());
     await press(K.KEY_Down);
     check('the keyboard goes round it', global.stage.key_focus === ring.items[0]);
     await press(K.KEY_Page_Down);

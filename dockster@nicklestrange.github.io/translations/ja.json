@@ -1692,6 +1692,8 @@
  "It’s there even if the start menu isn’t on your dock.": "ドックにスタートメニューがなくても表示します。",
  "Show Apps in the circle": "円の中の「アプリを表示」",
  "The button for all your apps, even if it isn’t on your dock.": "ドックになくても、すべてのアプリのボタンを表示します。",
+ "Widgets in the circle": "円の中のウィジェット",
+ "Turn on the ones you want there. They needn’t be on your dock.": "表示したいものをオンにします。ドックになくてもかまいません。",
  "Blur my Shell in the circle": "円の中のBlur my Shell",
  "the circle": "円",
  "The normal dock": "普通のドック",
