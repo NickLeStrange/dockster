@@ -10,6 +10,7 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {PLAIN} from './effectSums.js';
+import {keepSteady} from './steady.js';
 
 const SHADES = 32; // steps of brightness, of each colour and of how clear it is (one pipeline each)
 const SPECK = 64; // px, the pictures of specks
@@ -66,6 +67,9 @@ class FlyingWindow extends Clutter.Actor {
         this._way.connect('notify::value', sync);
         sync();
         this._way.ease(to, {duration, mode: Clutter.AnimationMode.LINEAR, onStopped: done}); // the effect shapes its own pace
+        const transition = this._way.get_transition('value');
+        if (transition)
+            keepSteady(transition);
     }
 
     stop() {

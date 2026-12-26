@@ -9,6 +9,7 @@ import Clutter from 'gi://Clutter';
 import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
+import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
@@ -42,7 +43,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
         this._standOff = new StandOff(this._boxPointer, this.isBubble);
         this.actor.add_style_class_name(styleClass);
         const {settings} = dock.docks;
-        movePopup(this._boxPointer, settings, () => settings.get_string(this.motionKey));
+        movePopup(this._boxPointer, settings, () => settings.get_string(this.motionKey), this.isBubble);
         this._settingsId = settings.connect('changed', (_s, key) => /^(panels-|transparen)/.test(key) && this._forget());
         this.actor.connect('notify::visible', () => this._isStale && !this.actor.visible && this._forget());
         // At logout GNOME only takes away what is there.
@@ -63,7 +64,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
         (within ? new PopupMenu.PopupMenuManager(within) : dock.menuManager).addMenu(this);
     }
 
-    open(animate) {
+    open(animate = BoxPointer.PopupAnimation.FULL) {
         if (!this._within)
             this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor); // the dock may be on another edge since
         this._limitHeight();

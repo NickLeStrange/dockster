@@ -23,6 +23,7 @@ const EDGE = 0.25; // of an icon, on either side: next to it; the middle is on i
 const TAKER_EDGE = 0.06; // of one that does something with what is put on it (the workspace switcher)
 const SWELL = 1.14;
 const LABEL_GAP = 10; // px
+const MARK = 'dockster-drop-onto';
 
 /** The pointer is at `along`: what is under it, {item, part: 0..1 of the way across it}, or null. */
 export function under(along, boxes) {
@@ -33,12 +34,14 @@ export function under(along, boxes) {
 /** Marks the icon that what is dragged would go onto. */
 export function markTarget(icon, on) {
     if (on)
-        icon.add_style_class_name('dockster-drop-onto');
+        icon.add_style_class_name(MARK);
     else
-        icon.remove_style_class_name('dockster-drop-onto');
+        icon.remove_style_class_name(MARK);
     const scale = on ? SWELL : 1;
     icon.ease({scale_x: scale, scale_y: scale, duration: MOVE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
 }
+
+export const isTarget = icon => icon.has_style_class_name(MARK);
 
 /** A label next to the dock, `middle` px along it. */
 export function labelBeside(dock, text, middle) {

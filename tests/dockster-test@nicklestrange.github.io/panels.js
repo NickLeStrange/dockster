@@ -2,6 +2,8 @@
 //
 // The part "panels" (extension.js): how the start menu, menus and all else that opens from the dock comes, goes and looks.
 
+import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
@@ -10,6 +12,10 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 const BLUR = 'blur-my-shell@aunetx';
 const FULL = BoxPointer.PopupAnimation.FULL;
 
+const colourAt = async (x, y) => {
+    const [c] = await new Shell.Screenshot().pick_color(x, y);
+    return [c.red, c.green, c.blue];
+};
 const poseOf = a => [a.translation_x, a.translation_y, a.scale_x, a.scale_y, a.rotation_angle_z, a.rotation_angle_x, a.rotation_angle_y].map(v => Math.round(v * 100)).join();
 const REST = [0, 0, 100, 100, 0, 0, 0].join();
 
@@ -23,8 +29,9 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(1500);
     const start = () => dock.widgetFor('show-start-menu');
     start().activate();
-    await sleep(700);
     const {bubble} = start(), box = bubble._boxPointer;
+    await waitFor(() => poseOf(box) === REST && box.opacity === 255, 3000);
+    await sleep(200);
     check('at first it is as the theme has it', !bubble.skin && box.mapped && poseOf(box) === REST);
     await test._shot('panels-theme');
     bubble.close(FULL);
@@ -70,7 +77,51 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
     check('or at once', box.visible && poseOf(box) === REST && box.opacity === 255);
     bubble.close(FULL);
     check('both ways', !box.visible);
+    await sleep(100);
     ['start-menu-animation', 'panels-speed'].forEach(key => s.reset(key));
+
+    // ---- From its start, whatever it is and however slowly it is drawn ----
+    s.set_string('panels-animation', 'spin');
+    const follow = async (actorOf, open, hitchAt = -1) => {
+        const sizes = [];
+        const drawn = global.stage.connect('after-paint', () => {
+            const actor = actorOf();
+            if (!actor?.visible)
+                return;
+            sizes.push(actor.scale_x);
+            if (sizes.length === hitchAt)
+                GLib.usleep(300000);
+        });
+        open();
+        await waitFor(() => sizes.at(-1) === 1, 3000);
+        await sleep(100);
+        global.stage.disconnect(drawn);
+        return {sizes, leap: Math.max(...sizes.map((size, i) => size - (sizes[i - 1] ?? 0.2)))};
+    };
+    const wholly = ({sizes, leap}) => sizes[0] < 0.4 && leap < 0.4 && sizes.at(-1) === 1;
+    const icon = dock.appIcons[0], place = dock.placement.shownRect(), short = ({sizes, leap}) => `${leap}: ${sizes.slice(0, 12).map(v => v.toFixed(2))}`;
+    const byIcon = await follow(() => icon.menu?._boxPointer, () => icon.openMenu());
+    check('an icon’s menu comes as the panels do', wholly(byIcon), short(byIcon));
+    icon.menu.close(FULL);
+    await waitFor(() => !icon.menu._boxPointer.visible, 2000);
+    const {dockMenu} = dock, openDockMenu = () => dockMenu.openAt(dock.monitor.x + 300, place.y - 40);
+    const byDock = await follow(() => dockMenu._boxPointer, openDockMenu, 3);
+    check('the dock’s menu too, and a slow frame doesn’t make it leap', wholly(byDock), short(byDock));
+    dockMenu.close(BoxPointer.PopupAnimation.NONE);
+
+    // ---- Its corners ----
+    s.set_string('panels-style', 'own');
+    s.set_string('panels-colour', '#ff0000');
+    await sleep(200);
+    openDockMenu();
+    await waitFor(() => poseOf(dockMenu._boxPointer) === REST && dockMenu._boxPointer.opacity === 255, 3000);
+    await sleep(300);
+    const {actor} = dockMenu.skin, [x, y] = actor.get_transformed_position(), {width} = actor;
+    const [corner, inside] = [await colourAt(x + 1, y + 1), await colourAt(x + width / 2, y + 4)];
+    check('a menu’s background is as round as its edge', inside[0] > 200 && inside[1] < 60 && !(corner[0] > 200 && corner[1] < 60), `${corner}; ${inside}`);
+    await test._shot('panels-corners');
+    dockMenu.close(BoxPointer.PopupAnimation.NONE);
+    ['panels-animation', 'panels-style', 'panels-colour'].forEach(key => s.reset(key));
 
     // ---- Colours ----
     const show = async name => {

@@ -8,12 +8,14 @@ import St from 'gi://St';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 
 import {HERE, panelMotion} from '../shared/panelMotions.js';
+import {easeSteadily, keepSteady} from './steady.js';
 import {animates, scaleFactor} from './util.js';
 
 const {TOP, BOTTOM, LEFT, RIGHT} = St.Side;
 const OUT = {[TOP]: [0, 1], [BOTTOM]: [0, -1], [LEFT]: [1, 0], [RIGHT]: [-1, 0]}; // away from the dock, which is on that side
 const {EASE_IN_QUAD, EASE_OUT_BACK, EASE_OUT_BOUNCE, EASE_OUT_CUBIC, EASE_OUT_QUAD} = Clutter.AnimationMode;
 const MODES = {quad: EASE_OUT_QUAD, cubic: EASE_OUT_CUBIC, back: EASE_OUT_BACK, bounce: EASE_OUT_BOUNCE};
+const USUAL = ['opacity', 'scale-x', 'scale-y', 'translation-x', 'translation-y']; // what GNOME's own way changes
 const CLOSING = 0.7; // of the time it took to come
 
 function propertiesOf({out, along, wide, tall, turn, lean, alpha}, side) {
@@ -36,18 +38,20 @@ function pivotOf(from, side, arrow) {
 const chosenMotion = settings => animates() ? panelMotion(settings.get_string('panels-animation')) : null;
 const msOf = (motion, settings) => motion.ms * 100 / settings.get_int('panels-speed');
 
-function comeIn(actor, motion, side, arrow, settings) {
+/** settles: it is drawn for the first time (steady.js) */
+function comeIn(actor, motion, side, arrow, settings, settles = false) {
     actor.set_pivot_point(...pivotOf(motion.from, side, arrow));
     actor.set(propertiesOf(motion, side));
+    actor.opacity ||= 1; // or it wouldn't be drawn yet
     const {opacity, ...place} = propertiesOf(HERE, side), duration = msOf(motion, settings);
     // Not beyond 255, as the others may go for a moment: it would start again from 0.
-    actor.ease({opacity, duration, mode: EASE_OUT_QUAD});
-    actor.ease({...place, duration, mode: MODES[motion.ease]});
+    easeSteadily(actor, {opacity, duration, mode: EASE_OUT_QUAD}, {settles});
+    easeSteadily(actor, {...place, duration, mode: MODES[motion.ease]}, {settles});
 }
 
 function goOut(actor, motion, side, arrow, settings, params) {
     actor.set_pivot_point(...pivotOf(motion.from, side, arrow));
-    actor.ease({...propertiesOf(motion, side), duration: msOf(motion, settings) * CLOSING, mode: EASE_IN_QUAD, ...params});
+    easeSteadily(actor, {...propertiesOf(motion, side), duration: msOf(motion, settings) * CLOSING, mode: EASE_IN_QUAD, ...params});
 }
 
 /** For a panel that isn't a menu. side: the dock's; false: it has to show by itself */
@@ -76,8 +80,9 @@ function mute(box) {
     }
 }
 
-/** box: GNOME's box pointer of a menu; chosen(): the name of the motion it has now; settings: for the speed */
-export function movePopup(box, settings, chosen) {
+/** box: GNOME's box pointer of a menu; chosen(): the name of the motion it has now; settings: for the speed;
+ * settles: the first time it waits until all in it is drawn */
+export function movePopup(box, settings, chosen, settles) {
     const {open, close} = box, {NONE, FULL} = BoxPointer.PopupAnimation;
     const motionFor = animate => animate & FULL && animates() ? panelMotion(chosen()) : null;
     const usual = animate => chosen() === 'none' ? NONE : animate;
@@ -87,17 +92,25 @@ export function movePopup(box, settings, chosen) {
         return Math.max(0, Math.min(1, box._arrowOrigin / (isUpright ? box.width : box.height) || 0));
     };
 
+    let coming = null;
+    // Where its arrow is is only known once it has its place.
+    box.connect('notify::allocation', () => coming && box.set_pivot_point(...pivotOf(coming.from, box.arrowSide, arrow())));
+
     box.open = function (animate, done) {
-        const motion = motionFor(animate);
+        const motion = coming = motionFor(animate);
         box.remove_all_transitions();
         settle(); // (it may have been on its way out)
         open.call(this, motion ? NONE : usual(animate), done);
         if (motion)
-            comeIn(this, motion, this.arrowSide, arrow(), settings);
+            comeIn(this, motion, this.arrowSide, arrow(), settings, settles);
+        else
+            USUAL.map(name => this.get_transition(name)).filter(Boolean).forEach(way => keepSteady(way));
+        settles = false;
     };
 
     box.close = function (animate, done) {
         const motion = this.visible ? motionFor(animate) : null;
+        coming = null;
         if (!motion) {
             close.call(this, usual(animate), done);
             return;

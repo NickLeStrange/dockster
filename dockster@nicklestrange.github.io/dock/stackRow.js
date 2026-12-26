@@ -10,6 +10,7 @@ import St from 'gi://St';
 
 import {poseAt, spreadNamed} from '../shared/stackSpread.js';
 import {RadialHost} from './radialHost.js';
+import {keepSteady} from './steady.js';
 import {animates, scaleFactor, toggleStyleClass} from './util.js';
 import {DockWindowIcon} from './windowIcons.js';
 
@@ -121,6 +122,7 @@ class StackRow extends St.Widget {
         }
         this._place(spread, from);
         this._timeline = new Clutter.Timeline({actor: this, duration: Math.max(1, spread.ms * Math.abs(to - from))});
+        keepSteady(this._timeline);
         this._timeline.connect('new-frame', timeline => this._place(spread, from + (to - from) * timeline.get_progress()));
         this._timeline.connect('completed', () => {
             this._stopMoving();

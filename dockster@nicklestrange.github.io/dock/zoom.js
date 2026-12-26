@@ -19,6 +19,7 @@
 
 import Clutter from 'gi://Clutter';
 
+import {isTarget} from './dragPreview.js';
 import {animates} from './util.js';
 
 const REACH = 2.6; // icons either side of the pointer that grow
@@ -191,7 +192,8 @@ export class IconZoom {
         this._strength = this._velocity = 0;
         for (const item of this._dock.zoomItems) {
             item.set({translation_x: 0, translation_y: 0});
-            item.setZoom?.(1);
+            if (!isTarget(item)) // (that one stays swollen while the dock is laid out again)
+                item.setZoom?.(1);
         }
         this._dock.look.setSpread(0, 0);
     }

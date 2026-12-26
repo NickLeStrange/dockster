@@ -22,6 +22,7 @@ import Shell from 'gi://Shell';
 import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {easeSteadily} from './steady.js';
 import {WindowWatch} from './windowWatch.js';
 
 const HIDE_DELAY_MS = 500;
@@ -329,7 +330,7 @@ export class AutoHide {
 
     _move(to, time, mode) {
         this._moving = true;
-        this._dock.ease({
+        easeSteadily(this._dock, {
             ...to,
             duration: this._dock.settings.get_int(time),
             mode,

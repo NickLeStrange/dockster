@@ -19,6 +19,7 @@ import St from 'gi://St';
 import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {easeSteadily} from './steady.js';
 import {WindowWatch} from './windowWatch.js';
 
 const CHECK_MS = 100;
@@ -214,7 +215,7 @@ export class TopBar {
 
     _move(to, duration, done = () => {}) {
         this._box.remove_all_transitions();
-        this._box.ease({...to, duration, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: done});
+        easeSteadily(this._box, {...to, duration, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: done});
     }
 
     /** The pointer asked for it: it stays while the pointer is on it. */

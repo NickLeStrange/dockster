@@ -8,6 +8,7 @@ import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
@@ -27,6 +28,10 @@ class NoteMenu extends PopupMenu.PopupMenu {
         this._manager = new PopupMenu.PopupMenuManager(owner);
         this._manager.addMenu(this);
         owner.connect('destroy', () => this.destroy());
+    }
+
+    open(animate = BoxPointer.PopupAnimation.FULL) {
+        super.open(animate);
     }
 }
 

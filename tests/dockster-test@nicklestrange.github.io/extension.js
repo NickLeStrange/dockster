@@ -779,6 +779,9 @@ export default class DocksterTest extends Extension {
         this._check('files dragged onto a folder on the dock: it is marked, and a label says what happens', drops.icon === icon && marked() &&
             icon.scale_x > 1.1 && drops.label?.text === 'Move or copy “drag me.txt” to “Inbox”', `${drops.label?.text}, scale ${icon.scale_x}`);
         await this._shot('files-over');
+        dock.queueRedisplay();
+        await sleep(400);
+        this._check('and it stays so when the dock is laid out again meanwhile', drops.icon === icon && marked() && icon.scale_x > 1.1, `scale ${icon.scale_x}`);
         await key(Clutter.KEY_Escape, 'PRESSED');
         await key(Clutter.KEY_Escape, 'RELEASED');
         await sleep(300);
