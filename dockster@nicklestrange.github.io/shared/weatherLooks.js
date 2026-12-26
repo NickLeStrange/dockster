@@ -6,7 +6,7 @@
 import Cairo from 'cairo';
 
 import {isLight} from './colours.js';
-import {Looks, write} from './pen.js';
+import {Looks, Pen, write} from './pen.js';
 import {roundedBox} from './shapes.js';
 import {degrees} from './weather.js';
 import {SCENES} from './weatherScenes.js';
@@ -107,9 +107,9 @@ const OWN = {
     glass: {
         aspect: 1.9,
         draw(cr, w, h, view, ink) {
-            const wide = fits(w, h), [x, y, gw, gh] = [w * 0.03, h * 0.2, w * 0.94, h * 0.7];
+            const wide = fits(w, h), [x, y, gw, gh] = [w * 0.03, h * 0.2, w * 0.94, h * 0.7], over = gw * 0.35 * new Pen(cr, 0, 0, 1, view.time).sway(5);
             roundedBox(cr, x, y, gw, gh, h * 0.2);
-            const sheen = new Cairo.LinearGradient(x, y, x + gw * 0.5, y + gh), tint = warmth(view.celsius).map(c => c / 255);
+            const sheen = new Cairo.LinearGradient(x + over, y, x + over + gw * 0.5, y + gh), tint = warmth(view.celsius).map(c => c / 255);
             sheen.addColorStopRGBA(0, ...ink.map(c => c / 255), 0.3);
             sheen.addColorStopRGBA(0.55, ...ink.map(c => c / 255), 0.1);
             sheen.addColorStopRGBA(1, ...tint, 0.38);
@@ -155,7 +155,7 @@ const OWN = {
             paint(cr, ink, 0.35);
             cr.stroke();
             const [sx, sy] = at(way), size = h * 0.4;
-            drawSign(cr, {kind: 'clear', day: up}, sx - size / 2, sy - size / 2, size, on(ink));
+            drawSign(cr, {kind: 'clear', day: up, time: view.time}, sx - size / 2, sy - size / 2, size, on(ink));
             write(cr, view.temp, x - w * 0.2, h * 0.39, w * 0.4, h * 0.28, ink, {like: LIKE});
             write(cr, `↑${degrees(view.high)}  ↓${degrees(view.low)}`, w * 0.1, h * 0.79, w * 0.8, h * 0.16, ink, {like: '↑28°  ↓28°', alpha: 0.8});
         },
@@ -225,7 +225,7 @@ const OWN = {
             for (let i = 0; i < count; i++) {
                 const {kind, high, short: name = ''} = days[i] ?? view, x = w * 0.01 + each * i;
                 write(cr, name, x + each * 0.1, h * 0.13, each * 0.8, h * 0.16, WHITE, {like: 'Wed', alpha: 0.85});
-                drawSign(cr, {kind, day: i > 0 || view.day}, x + each / 2 - h * 0.21, h * 0.29, h * 0.42, palette(false));
+                drawSign(cr, {kind, day: i > 0 || view.day, time: view.time}, x + each / 2 - h * 0.21, h * 0.29, h * 0.42, palette(false));
                 write(cr, i ? degrees(high) : view.temp, x + each * 0.1, h * 0.71, each * 0.8, h * 0.18, WHITE, {like: LIKE});
             }
         },
@@ -234,12 +234,15 @@ const OWN = {
 
 /** The older ones draw with Cairo itself, in all of the room there is. */
 class WeatherLooks extends Looks {
-    draw(cr, w, h, name, view, ink) {
+    draw(cr, w, h, name, data, ink, time = 0) {
+        const view = {...data, time};
         if (!(name in OWN))
-            super.draw(cr, w, h, name, view, ink);
+            super.draw(cr, w, h, name, view, ink, time);
         else
             this.get(name).draw(cr, w, h, view, ink);
     }
 }
 
-export const WEATHER = new WeatherLooks({...OWN, ...SCENES});
+export const WEATHER = new WeatherLooks({...OWN, ...SCENES}).rocking({
+    balloon: {up: 0.035, over: 0.02, seconds: 4.4}, friend: {turn: 0.008, up: 0.012, seconds: 3},
+});

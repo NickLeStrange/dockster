@@ -25,6 +25,7 @@ import {displayChecks} from './displays.js';
 import {hidingChecks} from './hiding.js';
 import {keyChecks} from './keys.js';
 import {markChecks, motionChecks} from './motion.js';
+import {movingChecks} from './moving.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
@@ -2378,6 +2379,8 @@ export default class DocksterTest extends Extension {
             await windowChecks(this, dock, win, {sleep, waitFor});
         } else if (['looks', 'themes', 'themes-two'].includes(PART)) {
             await lookChecks(this, dock, PART, {sleep, waitFor});
+        } else if (PART === 'moving') {
+            await movingChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'language') {
             await languageChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'background') {

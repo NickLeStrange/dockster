@@ -10,8 +10,8 @@ import {drawScene, warmth} from './weatherSky.js';
 
 const WHITE = '#ffffff', INK = '#2b3040', LIKE = {like: '28°'};
 
-const sign = (p, view, x, y, size, light = false) => drawSign(p.cr, view, x, y, size, palette(light));
-const sky = (p, view, x, y, w, h, r) => p.at(x, y, {}, () => drawScene(p.cr, w, h, view, r));
+const sign = (p, view, x, y, size, light = false) => drawSign(p.cr, {...view, time: p.time}, x, y, size, palette(light));
+const sky = (p, view, x, y, w, h, r) => p.at(x, y, {}, () => drawScene(p.cr, w, h, {...view, time: p.time}, r));
 const isWet = ({kind}) => ['rain', 'showers', 'storm'].includes(kind);
 /** At most so many of the hours to come, a few hours apart. */
 const later = ({hours}, count, step) => hours.filter((_h, i) => i % step === 0).slice(0, count);
@@ -79,13 +79,16 @@ export const DESKTOP_WEATHER = new Looks({
             p.path('M0.12 0.64 L0.98 0.64 Q0.88 0.82 0.72 0.86 Q0.66 0.98 0.55 0.97 Q0.46 0.97 0.4 0.85 Q0.2 0.8 0.12 0.64 Z', ['#a8743f', '#5e3a1c']);
             p.oval(0.55, 0.64, 0.44, 0.1, view.kind === 'snow' ? ['#ffffff', '#d3e2f5'] : ['#9be27a', '#5cb84a']);
             p.oval(0.74, 0.66, 0.13, 0.032, '#5cbcf0');
+            p.line([[0.7 + 0.03 * p.sway(3), 0.66], [0.78 + 0.03 * p.sway(3), 0.66]], 0.007, WHITE, {alpha: 0.6 * Math.abs(p.sway(6))});
+            p.stream(4, 3.4, (at, strong, i) => p.disc(0.5 + 0.02 * p.sway(2, i) + at * 0.05, 0.42 - at * 0.16, 0.012 + at * 0.022, WHITE,
+                {alpha: strong * 0.5}));
             p.box(0.36, 0.5, 0.17, 0.14, 0.01, '#fff0d6');
             p.shape([[0.33, 0.51], [0.445, 0.4], [0.56, 0.51]], '#e8574c');
             p.box(0.42, 0.56, 0.05, 0.08, [0.025, 0.025, 0, 0], '#8a5a34');
             p.box(0.485, 0.53, 0.03, 0.03, 0.004, view.day ? '#8fd3ff' : '#ffd84a');
             p.line([[0.24, 0.63], [0.24, 0.52]], 0.022, '#7a4f2a');
             for (const [x, y] of [[0.2, 0.5], [0.28, 0.5], [0.24, 0.45]])
-                p.disc(x, y, 0.05, view.kind === 'snow' ? WHITE : '#3fa85c');
+                p.disc(x + 0.008 * p.sway(3, x), y, 0.05, view.kind === 'snow' ? WHITE : '#3fa85c');
             sign(p, view, 0.52, 0.02, 0.46);
             p.text(view.temp, 0.06, 0.12, 0.4, 0.18, WHITE, {weight: 800, ...LIKE});
             p.box(0.86, 0.5, 0.012, 0.15, 0, '#8a5a34');
@@ -108,11 +111,11 @@ export const DESKTOP_WEATHER = new Looks({
             p.box(0.02, 0, 1.06, 0.035, 0.017, '#8a5a34');
             p.text(view.temp, 0.22, 0.13, 0.31, 0.15, WHITE, {weight: 800, ...LIKE});
             p.box(0.04, 0.83, 1.02, 0.07, 0.015, ['#ffffff', '#cfd6e2']);
-            p.path('M0.82 0.83 Q0.99 0.8 0.94 0.94', '#4a4f6b', {line: 0.035});
+            p.path(`M0.82 0.83 Q0.99 0.8 ${0.94 + 0.05 * p.sway(2.2)} 0.94`, '#4a4f6b', {line: 0.035});
             p.path('M0.62 0.84 C0.58 0.62 0.66 0.55 0.73 0.55 C0.8 0.55 0.88 0.62 0.86 0.84 Z', '#4a4f6b');
             p.oval(0.73, 0.5, 0.095, 0.08, '#4a4f6b');
             for (const s of [-1, 1])
-                p.shape([[0.73 + s * 0.085, 0.38], [0.73 + s * 0.09, 0.48], [0.73 + s * 0.02, 0.43]], '#4a4f6b');
+                p.shape([[0.73 + s * 0.085, 0.38 + (p.now(3.1, 0.25, s / 4) ? 0.025 : 0)], [0.73 + s * 0.09, 0.48], [0.73 + s * 0.02, 0.43]], '#4a4f6b');
             p.shape([[0.2, 0.7], [0.33, 0.7], [0.31, 0.84], [0.22, 0.84]], '#e88a5a');
             for (const [x, turn] of [[0.22, -0.1], [0.265, 0], [0.31, 0.1]])
                 p.oval(x, 0.64, 0.024, 0.075, '#4fae64', {turn});
@@ -131,8 +134,8 @@ export const DESKTOP_WEATHER = new Looks({
             for (const y of [0.15, 0.2])
                 p.line([[0.07, y], [0.75, y]], 0.004, INK);
             p.text(`${view.place}  ·  ${highLow(view)}`, 0.09, 0.161, 0.64, 0.027, INK, {font: 'Serif', weight: 500});
-            const headline = view.celsius < 2 ? 'BRR!' : view.celsius > 27 ? 'PHEW!' : isWet(view) ? 'UMBRELLAS ' +
-                'OUT' : view.kind === 'clear' ? 'SUNSHINE!' : 'SO THIS IS THE SKY';
+            const headline = view.celsius < 2 ? _('BRR!') : view.celsius > 27 ? _('PHEW!') : isWet(view) ? _('UMBRELLAS OUT')
+                : view.kind === 'clear' ? _('SUNSHINE!') : _('SO THIS IS THE SKY');
             p.text(headline, 0.08, 0.225, 0.66, 0.085, INK, {font: 'Serif', weight: 900});
             sky(p, view, 0.07, 0.335, 0.42, 0.3, 0);
             p.text(view.temp, 0.52, 0.36, 0.23, 0.12, '#b0223c', {font: 'Serif', weight: 900, ...LIKE});
@@ -162,7 +165,8 @@ export const DESKTOP_WEATHER = new Looks({
             p.text(view.temp, 0.36, 0.64, 0.28, 0.13, INK, {...LIKE, font: 'Serif'});
             p.text(view.place, 0.36, 0.805, 0.28, 0.045, INK, {font: 'Serif', weight: 500, like: 'Londong'});
             if (Number.isFinite(view.celsius))
-                p.at(0.5, 0.5, {turn: turnOf(view.celsius)}, () => p.shape([[-0.014, 0.08], [0, -0.33], [0.014, 0.08]], '#b0223c'));
+                p.at(0.5, 0.5, {turn: turnOf(view.celsius) + 0.012 * p.sway(2.3) + 0.005 * p.sway(0.7)},
+                    () => p.shape([[-0.014, 0.08], [0, -0.33], [0.014, 0.08]], '#b0223c'));
             p.disc(0.5, 0.5, 0.03, ['#ffe9ae', '#a8701a']);
         },
     },
@@ -181,15 +185,16 @@ export const DESKTOP_WEATHER = new Looks({
                 p.shape([[0.3 + s * 0.115, 0.28], [0.3 + s * 0.12, 0.36], [0.3 + s * 0.06, 0.32]], '#ffc9cf');
             }
             p.path('M0.12 0.93 C0.12 0.64 0.48 0.64 0.48 0.93 Z', ['#3f4f9a', '#2b356e']);
-            p.path('M0.42 0.72 Q0.5 0.68 0.56 0.56', '#3f4f9a', {line: 0.07});
-            p.disc(0.57, 0.545, 0.04, '#f0a04b');
+            const wave = 0.05 * p.sway(1.7);
+            p.path(`M0.42 0.72 Q0.5 0.68 ${0.56 + wave} 0.56`, '#3f4f9a', {line: 0.07});
+            p.disc(0.57 + wave, 0.545, 0.04, '#f0a04b');
             p.shape([[0.25, 0.68], [0.35, 0.68], [0.3, 0.8]], WHITE);
             p.shape([[0.285, 0.69], [0.315, 0.69], [0.32, 0.83], [0.3, 0.86], [0.28, 0.83]], '#ff5a6b');
             p.oval(0.3, 0.47, 0.17, 0.14, ['#f7b264', '#ee9a42']);
             p.face(0.3, 0.46, 0.24);
             p.box(0.06, 0.79, 1.48, 0.14, 0.02, '#e8464f');
             p.box(0.06, 0.79, 0.26, 0.14, 0.02, WHITE);
-            p.text(_('LIVE'), 0.09, 0.83, 0.2, 0.06, '#e8464f', {weight: 900});
+            p.text(_('LIVE'), 0.09, 0.83, 0.2, 0.06, '#e8464f', {weight: 900, alpha: p.pulse(1.6, 0, 0.3)});
             p.text(view.days.slice(1, 4).map(d => `${d.short} ${degrees(d.high)}`).join('   ') || view.text, 0.37, 0.83, 1.12, 0.065, WHITE,
                 {like: 'Wed 28°   Wed 28°   Wed 28°'});
         },
@@ -214,7 +219,7 @@ export const DESKTOP_WEATHER = new Looks({
             });
             for (let i = 2; i < hours.length; i += 4) {
                 const [x, y] = at(i);
-                p.disc(x, y, 0.024, WHITE);
+                p.disc(x, y, 0.024 + 0.008 * p.sway(2.4, -i / 24), WHITE);
                 p.text(degrees(values[i]), x - 0.12, y - 0.125, 0.24, 0.075, ink, LIKE);
                 p.text(hours[i].name, x - 0.13, 0.85, 0.26, 0.06, ink, {alpha: 0.75, weight: 500, like: '08:00'});
             }
@@ -232,7 +237,8 @@ export const DESKTOP_WEATHER = new Looks({
                 for (const y of [0.66, 0.74, 0.82])
                     p.disc(0.425, y, 0.014, '#33363f');
                 for (const s of [-1, 1])
-                    p.line([[0.425 + s * 0.17, 0.65], [0.425 + s * 0.33, 0.52], [0.425 + s * 0.37, 0.46]], 0.016, '#7a4f2a');
+                    p.moving(0.425 + s * 0.17, 0.65, {turn: 0.03, seconds: 1.8, phase: s / 4}, () =>
+                        p.line([[0.425 + s * 0.17, 0.65], [0.425 + s * 0.33, 0.52], [0.425 + s * 0.37, 0.46]], 0.016, '#7a4f2a'));
                 p.face(0.425, 0.44, 0.22);
                 p.shape([[0.42, 0.455], [0.42, 0.485], [0.3, 0.48]], '#ff8a2b');
                 p.path('M0.3 0.58 Q0.425 0.64 0.55 0.58', '#e8464f', {line: 0.045});
@@ -245,7 +251,8 @@ export const DESKTOP_WEATHER = new Looks({
                     p.line([[x, 0.8], [x, 0.93]], 0.05, '#6b4a34');
                 p.box(0.28, 0.58, 0.29, 0.26, 0.07, hot ? ['#ffd15c', '#ff9a3d'] : ['#5aa7ff', '#3a6fd0']);
                 for (const s of [-1, 1])
-                    p.line([[0.425 + s * 0.13, 0.63], [0.425 + s * 0.24, 0.76]], 0.05, hot ? '#ffdcb8' : '#4a8ae0');
+                    p.moving(0.425 + s * 0.13, 0.63, {turn: 0.05, seconds: 1.8, phase: s / 4}, () =>
+                        p.line([[0.425 + s * 0.13, 0.63], [0.425 + s * 0.24, 0.76]], 0.05, hot ? '#ffdcb8' : '#4a8ae0'));
                 p.disc(0.425, 0.45, 0.155, ['#ffe3c4', '#ffcfa3']);
                 p.face(0.425, 0.46, 0.24, {mouth: hot ? 'open' : 'smile'});
                 p.path('M0.27 0.42 C0.28 0.26 0.57 0.26 0.58 0.42 Q0.425 0.34 0.27 0.42 Z', '#8a5a34');

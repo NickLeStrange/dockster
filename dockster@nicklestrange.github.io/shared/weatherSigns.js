@@ -4,9 +4,11 @@
 
 import Cairo from 'cairo';
 
+import {Pen} from './pen.js';
 import {roundedBox} from './shapes.js';
 
 const TURN = 2 * Math.PI;
+const FALLS = 0.16; // how far rain and snow fall, if they do
 
 /** Each colour from the top of a shape to its bottom. */
 const FULL = {
@@ -30,7 +32,9 @@ function fill(cr, [from, to], top, bottom, alpha = 1) {
     cr.setSource(shade);
 }
 
-function drawSun(cr, colours, x, y, r, rays) {
+/** p here and below: a pen (pen.js), for its time */
+function drawSun(p, colours, x, y, r, rays) {
+    const {cr} = p;
     fill(cr, colours.sun, y - r, y + r);
     cr.newPath();
     cr.arc(x, y, r, 0, TURN);
@@ -40,9 +44,9 @@ function drawSun(cr, colours, x, y, r, rays) {
     cr.setLineWidth(r * 0.27);
     cr.setLineCap(Cairo.LineCap.ROUND);
     for (let i = 0; i < 8; i++) {
-        const [dx, dy] = [Math.sin(i / 8 * TURN), Math.cos(i / 8 * TURN)];
+        const turn = (i / 8 - p.goes(24)) * TURN, far = 1.76 + 0.16 * p.sway(1.9, i / 2), [dx, dy] = [Math.sin(turn), Math.cos(turn)];
         cr.moveTo(x + dx * r * 1.42, y + dy * r * 1.42);
-        cr.lineTo(x + dx * r * 1.76, y + dy * r * 1.76);
+        cr.lineTo(x + dx * r * far, y + dy * r * far);
     }
     fill(cr, colours.sun, y - r * 1.8, y + r * 1.8);
     cr.stroke();
@@ -86,96 +90,102 @@ export function drawCloud(cr, colour, x, y, w, {cut = false, alpha = 1} = {}) {
 }
 
 /** Slanted drops under a cloud. */
-function drawRain(cr, colours, at, top, length) {
+function drawRain(p, colours, at, top, length) {
+    const {cr} = p;
     cr.setLineWidth(0.062);
     cr.setLineCap(Cairo.LineCap.ROUND);
     at.forEach((x, i) => {
-        const y = top + (i % 2) * 0.05;
-        cr.moveTo(x + length * 0.18, y);
-        cr.lineTo(x - length * 0.18, y + length);
+        const fallen = p.goes(0.8, i * 0.37), y = top + (i % 2) * 0.05 + fallen * FALLS, over = fallen * FALLS * 0.36;
+        cr.moveTo(x + length * 0.18 - over, y);
+        cr.lineTo(x - length * 0.18 - over, y + length);
+        fill(cr, colours.water, top, top + length, Math.min(1, 2.5 - 2.5 * fallen));
+        cr.stroke();
     });
-    fill(cr, colours.water, top, top + length);
-    cr.stroke();
 }
 
-function drawFlakes(cr, colours, at, y, r) {
+function drawFlakes(p, colours, at, y, r) {
+    const {cr} = p;
     cr.setLineWidth(r * 0.42);
     cr.setLineCap(Cairo.LineCap.ROUND);
     at.forEach((x, i) => {
-        const cy = y + (i % 2) * 0.09;
+        const fallen = p.goes(2.6, i * 0.37), cy = y + (i % 2) * 0.09 + fallen * FALLS;
         for (let arm = 0; arm < 3; arm++) {
-            const [dx, dy] = [Math.sin(arm / 6 * TURN) * r, Math.cos(arm / 6 * TURN) * r];
+            const turn = (arm / 6 + p.goes(5, i / 3)) * TURN, [dx, dy] = [Math.sin(turn) * r, Math.cos(turn) * r];
             cr.moveTo(x - dx, cy - dy);
             cr.lineTo(x + dx, cy + dy);
         }
+        fill(cr, colours.ice, y - r, y + r, Math.min(1, 2.5 - 2.5 * fallen));
+        cr.stroke();
     });
-    fill(cr, colours.ice, y - r, y + r);
-    cr.stroke();
 }
 
-function drawBolt(cr, colours, x, y, s) {
+function drawBolt(p, colours, x, y, s) {
+    const {cr} = p, strong = p.now(2.9, 0.1) || p.now(2.9, 0.14, -0.08) ? 0.15 : p.pulse(1.45, 0.5, 0.75);
     cr.newPath();
     [[0.06, 0], [-0.13, 0.21], [-0.01, 0.21], [-0.07, 0.4], [0.14, 0.15], [0.02, 0.15], [0.1, 0]].forEach(([dx, dy]) => cr.lineTo(x + dx * s, y + dy * s));
     cr.closePath();
-    fill(cr, colours.bolt, y, y + 0.4 * s);
+    fill(cr, colours.bolt, y, y + 0.4 * s, strong);
     cr.fill();
 }
 
-function drawLines(cr, colour, lines) {
+function drawLines(p, colour, lines) {
+    const {cr} = p;
     cr.setLineWidth(0.075);
     cr.setLineCap(Cairo.LineCap.ROUND);
-    for (const [from, to, y] of lines) {
-        cr.moveTo(from, y);
-        cr.lineTo(to, y);
+    for (const [i, [from, to, y]] of lines.entries()) {
+        const over = 0.09 * p.sway(3.4, i * 0.31);
+        cr.moveTo(from + over, y);
+        cr.lineTo(to + over, y);
     }
     fill(cr, colour, 0.3, 0.9);
     cr.stroke();
 }
 
-const drawSky = (cr, colours, day, x, y, r, rays) => day ? drawSun(cr, colours, x, y, r, rays) : drawMoon(cr, colours, x, y, r * 1.25);
-const front = (cr, colours, x, y, w) => drawCloud(cr, colours.cloud, x, y, w, {cut: colours.cut});
+const moon = (p, colours, x, y, r) => p.moving(x, y, {turn: 0.03, seconds: 4.5}, () => drawMoon(p.cr, colours, x, y, r));
+const drawSky = (p, colours, day, x, y, r, rays) => day ? drawSun(p, colours, x, y, r, rays) : moon(p, colours, x, y, r * 1.25);
+const front = (p, colours, x, y, w) => drawCloud(p.cr, colours.cloud, x + 0.03 * p.sway(4.2), y, w, {cut: colours.cut});
 
 /** Each on a square of 1 by 1. */
 const SIGNS = {
-    clear: (cr, colours, day) => day ? drawSun(cr, colours, 0.5, 0.5, 0.25, true) : drawMoon(cr, colours, 0.46, 0.52, 0.36),
-    partly(cr, colours, day) {
-        drawSky(cr, colours, day, 0.64, 0.36, 0.19, true);
-        front(cr, colours, 0.44, 0.86, 0.74);
+    clear: (p, colours, day) => day ? drawSun(p, colours, 0.5, 0.5, 0.25, true) : moon(p, colours, 0.46, 0.52, 0.36),
+    partly(p, colours, day) {
+        drawSky(p, colours, day, 0.64, 0.36, 0.19, true);
+        front(p, colours, 0.44, 0.86, 0.74);
     },
-    cloudy(cr, colours) {
-        drawCloud(cr, colours.behind, 0.65, 0.62, 0.56);
-        front(cr, colours, 0.44, 0.84, 0.76);
+    cloudy(p, colours) {
+        drawCloud(p.cr, colours.behind, 0.65 - 0.05 * p.sway(4.2), 0.62, 0.56);
+        front(p, colours, 0.44, 0.84, 0.76);
     },
-    fog(cr, colours) {
-        front(cr, colours, 0.5, 0.6, 0.76);
-        drawLines(cr, colours.behind, [[0.16, 0.7, 0.74], [0.32, 0.86, 0.9]]);
+    fog(p, colours) {
+        front(p, colours, 0.5, 0.6, 0.76);
+        drawLines(p, colours.behind, [[0.16, 0.7, 0.74], [0.32, 0.86, 0.9]]);
     },
-    showers(cr, colours, day) {
-        drawSky(cr, colours, day, 0.66, 0.27, 0.16, true);
-        front(cr, colours, 0.45, 0.66, 0.68);
-        drawRain(cr, colours, [0.32, 0.56], 0.75, 0.17);
+    showers(p, colours, day) {
+        drawSky(p, colours, day, 0.66, 0.27, 0.16, true);
+        front(p, colours, 0.45, 0.66, 0.68);
+        drawRain(p, colours, [0.32, 0.56], 0.75, 0.17);
     },
-    rain(cr, colours) {
-        front(cr, colours, 0.5, 0.63, 0.82);
-        drawRain(cr, colours, [0.27, 0.5, 0.73], 0.73, 0.18);
+    rain(p, colours) {
+        front(p, colours, 0.5, 0.63, 0.82);
+        drawRain(p, colours, [0.27, 0.5, 0.73], 0.73, 0.18);
     },
-    snow(cr, colours) {
-        front(cr, colours, 0.5, 0.61, 0.8);
-        drawFlakes(cr, colours, [0.26, 0.5, 0.74], 0.77, 0.075);
+    snow(p, colours) {
+        front(p, colours, 0.5, 0.61, 0.8);
+        drawFlakes(p, colours, [0.26, 0.5, 0.74], 0.77, 0.075);
     },
-    storm(cr, colours) {
-        front(cr, colours, 0.5, 0.6, 0.82);
-        drawBolt(cr, colours, 0.5, 0.58, 1);
-        drawRain(cr, colours, [0.25, 0.77], 0.7, 0.15);
+    storm(p, colours) {
+        front(p, colours, 0.5, 0.6, 0.82);
+        drawBolt(p, colours, 0.5, 0.58, 1);
+        drawRain(p, colours, [0.25, 0.77], 0.7, 0.15);
     },
-    wind(cr, colours) {
-        front(cr, colours, 0.5, 0.52, 0.66);
-        drawLines(cr, colours.behind, [[0.1, 0.74, 0.65], [0.3, 0.92, 0.78], [0.18, 0.6, 0.91]]);
+    wind(p, colours) {
+        front(p, colours, 0.5, 0.52, 0.66);
+        drawLines(p, colours.behind, [[0.1, 0.74, 0.65], [0.3, 0.92, 0.78], [0.18, 0.6, 0.91]]);
     },
 };
 
-/** kind: as in weather.js; colours: a palette. x, y, size: the square it is in */
-export function drawSign(cr, {kind, day}, x, y, size, colours) {
+/** kind: as in weather.js; time: in seconds, if it moves; colours: a palette. x, y, size: the square it is in */
+export function drawSign(cr, {kind, day, time = 0}, x, y, size, colours) {
     cr.save();
     cr.translate(x, y);
     cr.scale(size, size);
@@ -184,7 +194,7 @@ export function drawSign(cr, {kind, day}, x, y, size, colours) {
         cr.clip();
         cr.pushGroup();
     }
-    (SIGNS[kind] ?? SIGNS.cloudy)(cr, colours, day);
+    (SIGNS[kind] ?? SIGNS.cloudy)(new Pen(cr, 0, 0, 1, time), colours, day);
     if (colours.cut) {
         cr.popGroupToSource();
         cr.paint();

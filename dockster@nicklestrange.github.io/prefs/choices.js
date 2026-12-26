@@ -157,6 +157,20 @@ export const STACK_CHOICES = [
     ['grid', 'Grid', 'up to four small icons side by side.'],
     ['plain', 'Just the icon', 'nothing special. Only the marks beside it tell how many windows there are.'],
 ];
+/** How a stack splits into its windows' icons (shared/stackSpread.js). */
+export const STACK_SPREADS = [
+    ['slide', 'Slide', 'the icons slide out to the side and fade in.'],
+    ['spring', 'Spring', 'they shoot out a little too far, and spring back.'],
+    ['pop', 'Pop', 'each pops up in its place, one after the other, like a bubble.'],
+    ['deal', 'Deal', 'they are dealt from the stack like cards, spinning as they go.'],
+    ['fan', 'Fan', 'the stack opens like a hand of cards, and lies down in a row.'],
+    ['flip', 'Flip', 'each turns over like a coin, one after the other.'],
+    ['drop', 'Drop', 'they fall into place from above, and bounce.'],
+    ['roll', 'Roll', 'they roll out of the stack like wheels.'],
+    ['leap', 'Leap', 'they leap out of the stack one by one, and land in their places.'],
+    ['rise', 'Rise', 'they come up from the edge of the screen in a wave.'],
+    ['swirl', 'Swirl', 'they whirl out of the stack in a spiral.'],
+];
 export const SIDES = [
     ['bottom', 'Bottom', 'under the icon.'],
     ['top', 'Top', 'above the icon.'],

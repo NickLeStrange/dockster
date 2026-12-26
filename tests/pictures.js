@@ -72,8 +72,14 @@ function picture(widget, name) {
     const [w, h] = [widget.get_width(), widget.get_height()];
     const snapshot = new Gtk.Snapshot();
     new Gtk.WidgetPaintable({widget}).snapshot(snapshot, w, h);
+    const node = snapshot.to_node();
+    if (!node) { // it is being drawn again right now
+        GLib.MainContext.default().iteration(true);
+        picture(widget, name);
+        return;
+    }
     const file = `settings-${name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}`;
-    window.get_renderer().render_texture(snapshot.to_node(), new Graphene.Rect().init(0, 0, w, h)).save_to_png(`/out/${file}.png`);
+    window.get_renderer().render_texture(node, new Graphene.Rect().init(0, 0, w, h)).save_to_png(`/out/${file}.png`);
     print(`PASS ${file} ${w}x${h}`);
 }
 
@@ -127,6 +133,11 @@ for (const title of (GLib.getenv('DOCKSTER_LOOKS') ?? 'Analogue clock look,Weath
     window.queue_draw();
     await settle();
     picture(window, `choose ${title}`);
+    find(window.visible_dialog, Adw.ViewStack).visible_child_name = 'true';
+    Gtk.Settings.get_default().gtk_enable_animations = true;
+    await settle();
+    picture(window, `choose ${title} animated`);
+    Gtk.Settings.get_default().gtk_enable_animations = false;
     window.visible_dialog.force_close();
     await settle();
 }

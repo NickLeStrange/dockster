@@ -139,7 +139,7 @@ them all.
 ### Keep an app's windows together
 
 Open an app several times and its windows share one icon, as a stack. Rest the pointer on it to see them all. Stay a second longer, and it
-opens up into an icon for each window. [More about stacks](docs/guide.md#stacks-of-windows)
+opens up into an icon for each window: they slide, pop, leap or swirl out, in one of eleven ways. [More about stacks](docs/guide.md#stacks-of-windows)
 
 ![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](docs/images/stacks.gif)
 
@@ -254,6 +254,11 @@ furry and femboy. [See all themes](docs/guide.md#forty-themes-for-a-whole-dock)
 ![The forty themes](docs/images/dock-themes.png)
 
 ![Widgets appearing on the dock one after another, then changing looks](docs/images/widgets.gif)
+
+Want some life in it? Every look also comes in a kind that moves: fish swim by, the cat blinks, the dragon breathes fire.
+[More about looks that move](docs/guide.md#looks-that-move)
+
+![Ten looks that move, on the dock and on the desktop](docs/images/moving.gif)
 
 ![Choosing a look for the clock with hands](docs/images/settings-choose-analogue-clock-look.png)
 

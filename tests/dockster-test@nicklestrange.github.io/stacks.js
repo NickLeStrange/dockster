@@ -103,6 +103,31 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     const folded = await waitFor(() => !windowIcons.all.length, 4000);
     check('moving away folds it up', folded && !previews.isOpen);
 
+    // ---- The ways it can split ----
+    const lost = [], {app} = icon(), atRest = ({frame, opacity}) => opacity === 255 && [frame.translation_x, frame.translation_y, frame.rotation_angle_z,
+        frame.scale_x - 1, frame.scale_y - 1].every(v => Math.abs(v) < 1e-6);
+    for (const effect of s.settings_schema.get_key('stack-spread-effect').get_range().recursiveUnpack()[1]) {
+        s.set_string('stack-spread-effect', effect);
+        windowIcons.spread(app, [...icon().windows]);
+        await sleep(250);
+        await test._shot(`stack-split-${effect}`);
+        await sleep(1000);
+        const own = icon().width;
+        if (family().length !== 3 || !windowIcons.all.every(i => atRest(i) && i.width === own))
+            lost.push(`${effect}: ${windowIcons.all.map(i => `${i.width} ${atRest(i)}`)}`);
+        windowIcons.gather();
+        await sleep(100);
+        if (!await waitFor(() => !windowIcons.all.length, 2500))
+            lost.push(`${effect} doesn't fold up`);
+        windowIcons.spread(app, [...icon().windows]);
+        await sleep(120);
+        windowIcons.gather(); // half way
+        if (!await waitFor(() => !windowIcons.all.length && !windowIcons._timeline, 2500))
+            lost.push(`${effect} doesn't turn back`);
+    }
+    check('it can split in many ways, and always becomes a stack again', !lost.length, lost);
+    s.reset('stack-spread-effect');
+
     s.set_boolean('stack-spread', false);
     await mouse.over(icon());
     await waitFor(() => previews.isOpen, 3000);

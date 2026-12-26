@@ -48,7 +48,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `flyingWindow.js`, `effectSums.js` | Drawing a window in the pieces of an effect; the sums all effects share |
 | `standOff.js` | How far everything that opens from the dock stays from it |
 | `glassTile.js`, `showDesktop.js` | What open apps stand on, on a taskbar; the button that puts all windows away |
-| `widgets.js`, `widget.js`, `lookPicture.js` | The list of widgets; what they have in common; the picture of a look, with icons in it |
+| `widgets.js`, `widget.js`, `lookPicture.js`, `lookClock.js` | The list of widgets; what they have in common; the picture of a look, with icons in it; what makes the looks that move do so |
 | `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
 | `notes.js`, `stickyNotes.js`, `store.js` | Sticky notes: their widget; all of them, on the board and on the desktop; saving what widgets hold |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
@@ -67,7 +67,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `dates.js` | Drawing gradients; colours; rounded boxes; dates as text |
 | `language.js` | Which language to use, and the texts, dates and numbers in it |
-| `looks.js`, `pen.js` | All looks of the widgets, by their setting; what they are drawn with |
+| `looks.js`, `pen.js`, `moving.js` | All looks of the widgets, by their setting; what they are drawn with; which of the chosen ones move |
 | `digitalLooks.js`, `analogLooks.js`, `calendarLooks.js`, `meterLooks.js`, `bellLooks.js`, `trashLooks.js`, `trayLooks.js`, `workspaceLooks.js`, `startLooks.js`, `backgroundLooks.js` | The looks of each widget |
 | `buttonLooks.js`, `noteLooks.js`, `clipboardLooks.js`, `passwordLooks.js`, `cameraLooks.js` | The looks of the buttons: those they share, and those of each |
 | `themes.js`, `prideThemes.js`, `marks.js`, `themeLooks.js` | The forty themes that every widget has; their signs; how each kind of widget is drawn in a theme |
@@ -76,7 +76,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `weather.js`, `weatherLooks.js`, `weatherSky.js`, `weatherScenes.js`, `weatherSigns.js`, `cities.js` | A forecast as plain data; its looks; skies, scenes, and the suns and clouds in them; finding a city by its name |
 | `region.js` | Which country's dates and measures are this PC's own |
 | `modes.js` | A dock's own setup beside the taskbar's, and changing from one to the other |
-| `stackLooks.js`, `arrowLooks.js`, `widgetNames.js` | The looks of a stack of windows; of the fly-out's arrow; what each widget is called |
+| `stackLooks.js`, `stackSpread.js`, `arrowLooks.js`, `widgetNames.js` | The looks of a stack of windows; how it splits into icons; the looks of the fly-out's arrow; what each widget is called |
 | `windowGroups.js`, `appImage.js` | Which windows go with which app; how an AppImage is made up |
 | `radial.js`, `motion.js` | Pages, places and animations of the radial dock; which part of a picture moves |
 | `videoTitles.js` | What browsers call the window with a video, in their languages |
@@ -133,6 +133,10 @@ Add an entry to the widget's file in `shared/`: how wide the picture is for its 
 [the settings](settings.md). The dock and the settings window both draw it from there. `just lint` checks that nothing is missing and
 that every look can be drawn.
 
+Each look also has to move. The pen has a time for that: `sway()`, `goes()`, `pulse()`, `moving()`, `stream()` and others go by it, and change
+nothing when a look stands still. What only rocks as a whole can be named in `rocking()` at the end of the file. Icons in a look move
+along with its `floats` or `moves`. `just lint` also checks that every look moves.
+
 ## Adding a theme
 Add it to `shared/themes.js` (what each part means is at the top), its name to `THEME_NAMES` in `prefs/lookNames.js` and to the guide, and
 its choice to the look of every widget in the schema but the meters' for the desktop. All widgets then have it.
@@ -148,6 +152,10 @@ to the choices in the schema, to `MINIMIZE_EFFECTS` in `prefs/choices.js`, and t
 
 An effect for windows that open and close goes in `WINDOW_EFFECTS` in `dock/windowEffects.js`, and in the same places. It is written for
 closing: opening plays it backwards.
+
+## Adding a way for a stack to split
+Add it to `SPREADS` in `shared/stackSpread.js`: what each icon is like, from in the stack (0) to in its place (1). Then add it to the choices
+in the schema, to `STACK_SPREADS` in `prefs/choices.js`, and to [the guide](guide.md#stacks-of-windows).
 
 ## Adding an animation to the radial dock
 Add it to `RADIAL_ANIMATIONS` in `shared/radial.js`: where each icon is, and how large the circle, when it has come a part of the way (0

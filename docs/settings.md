@@ -178,6 +178,7 @@ What the dock does when you open an app more than once. See [Stacks of windows](
 |---|---|---|
 | Stack an app's windows | **On**, off | On: all windows of an app share one icon. Off: each window has an icon of its own |
 | Look of a stack | **Staggered**, Fanned, Cards, Grid, Just the icon | How the icon shows that there are several windows |
+| How it spreads out | **Slide**, Spring, Pop, Deal, Fan, Flip, Drop, Roll, Leap, Rise, Swirl | How the icons come out of the stack, and go back into it. [What each one looks like](guide.md#stacks-of-windows) |
 | Spread out when you stay on it | **On**, off | On: keep the pointer on a stack and it opens up into an icon for each window |
 | Time before it spreads out | **1 second** (0–3) | How much longer to stay on it after the previews have appeared |
 

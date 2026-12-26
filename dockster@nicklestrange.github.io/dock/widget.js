@@ -5,6 +5,7 @@
 
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -13,12 +14,14 @@ import {parseColour} from '../shared/colours.js';
 import {_} from '../shared/language.js';
 import {widgetKey} from '../shared/layout.js';
 import {LOOKS} from '../shared/looks.js';
+import {isAnimated} from '../shared/moving.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {Face} from './face.js';
 import {DockItem} from './item.js';
-import {LookPicture, repaint} from './lookPicture.js';
+import {carry, LookPicture, repaint} from './lookPicture.js';
 import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
+import {scaleFactor} from './util.js';
 
 const SAME = 'same'; // on the desktop as on the dock
 
@@ -39,6 +42,7 @@ class DockWidget extends DockItem {
         super(dock, {styleClass: 'dockster-widget'});
         this.key = key;
         this.settings = dock.settings;
+        this._data = {}; // what its looks show: whether on the desktop -> lookData()
         this.connect('destroy', () => this.stop()); // at logout there is nothing else
     }
 
@@ -60,7 +64,7 @@ class DockWidget extends DockItem {
 
     /** Its picture in the look it has on the dock, `size` px high and `width` times as wide. */
     makeFace(size, width) {
-        return new Face(size * width, size, (cr, w, h) => this.look.looks.draw(cr, w, h, this.look.name, this.lookData(false), this.ink));
+        return this._makeDrawn(size, width, this.look, false);
     }
 
     addMenuItems(_menu) {}
@@ -76,9 +80,14 @@ class DockWidget extends DockItem {
 
     // ---- Its look ----
 
-    /** The one a setting has: {looks, name}. */
+    /** The one a setting has: {looks, name, clock: for one that moves}. */
     _chosen(key) {
-        return key ? {looks: LOOKS[key], name: this.settings.get_string(key)} : null;
+        return key ? {looks: LOOKS[key], name: this.settings.get_string(key), clock: this.clockFor(key)} : null;
+    }
+
+    /** What makes the look of this setting move (lookClock.js), or null if it stands still. */
+    clockFor(key) {
+        return isAnimated(this.settings, key) ? this.dock.docks.lookClock : null;
     }
 
     /** As on the dock. */
@@ -145,15 +154,31 @@ class DockWidget extends DockItem {
         const {_card: card, desktopLook} = this;
         if (card)
             return this._makeCard(size, card);
-        if (!desktopLook)
-            return this.makeFace(size, this.shownAspect);
-        return new Face(size * this.shownAspect, size, (cr, w, h) => desktopLook.looks.draw(cr, w, h, desktopLook.name, this.lookData(true), this.ink));
+        return desktopLook ? this._makeDrawn(size, this.shownAspect, desktopLook, true) : this._makeMovingFace(size, this.shownAspect);
+    }
+
+    /** What it shows is asked for once, not for each time a moving one is drawn. */
+    _makeDrawn(size, width, {looks, name, clock}, onDesktop) {
+        return new Face(size * width, size, (cr, w, h, time) =>
+            looks.draw(cr, w, h, name, this._data[onDesktop] ??= this.lookData(onDesktop), this.ink, time), clock);
+    }
+
+    /** What isn't drawn, but one of the system's icons, moves as a whole. */
+    _makeMovingFace(size, width) {
+        const face = this.makeFace(size, width), {look} = this;
+        if (!look?.clock || face instanceof Face || face instanceof LookPicture)
+            return face;
+        const holder = new St.Widget({width: size * width * scaleFactor(),
+            height: size * scaleFactor()}); // (the zoom has its own ideas about how large that is)
+        holder.add_child(face);
+        carry(face, look.clock, look.looks.get(look.name), size);
+        return holder;
     }
 
     _makeCard(size, card) {
         const extra = this._extraWidth(card);
         const picture = new LookPicture(size, card, {ink: this.ink, aspect: card.aspect + extra, data: () => ({...this.cardText, extra}),
-            icons: [{place: card.icon, make: px => this.makeFace(px, this.aspect)}]});
+            clock: this.desktopLook.clock, icons: [{place: card.icon, make: px => this._makeMovingFace(px, this.aspect)}]});
         if (card.colour)
             picture.style = `color: ${card.colour};`; // of its symbolic icons
         return picture;
@@ -171,6 +196,7 @@ class DockWidget extends DockItem {
 
     /** Made anew: its size, its look or the dock's changed. */
     refresh() {
+        this._data = {};
         this.sync();
         this.image.setSize(this.shownSize, this.dock.iconZoomMax, this.shownAspect);
         this.image.zoomed = this.scale_x > 1.01;
@@ -179,6 +205,7 @@ class DockWidget extends DockItem {
 
     /** Drawn again, with what it shows now. */
     repaint() {
+        this._data = {};
         this.image.pictures.forEach(repaint);
         this.syncLabel();
     }

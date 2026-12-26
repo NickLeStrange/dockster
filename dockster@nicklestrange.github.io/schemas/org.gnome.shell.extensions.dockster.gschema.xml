@@ -1005,6 +1005,10 @@
       <default>true</default>
       <summary>Show an app with several windows as one stack; otherwise each window has an icon</summary>
     </key>
+    <key name="animated-looks" type="as">
+      <default>[]</default>
+      <summary>The settings of widgets' looks, such as "trash-look", whose chosen look moves (moving.js)</summary>
+    </key>
     <key name="stack-look" type="s">
       <choices>
         <choice value="staggered"/>
@@ -1019,6 +1023,23 @@
     <key name="stack-spread" type="b">
       <default>true</default>
       <summary>Spread a stack out into an icon for each window when the pointer rests on it</summary>
+    </key>
+    <key name="stack-spread-effect" type="s">
+      <choices>
+        <choice value='slide'/>
+        <choice value='spring'/>
+        <choice value='pop'/>
+        <choice value='deal'/>
+        <choice value='fan'/>
+        <choice value='flip'/>
+        <choice value='drop'/>
+        <choice value='roll'/>
+        <choice value='leap'/>
+        <choice value='rise'/>
+        <choice value='swirl'/>
+      </choices>
+      <default>'slide'</default>
+      <summary>How the icons come out of a stack and go back into it (stackSpread.js)</summary>
     </key>
     <key name="stack-spread-delay" type="i">
       <range min="0" max="3000"/>

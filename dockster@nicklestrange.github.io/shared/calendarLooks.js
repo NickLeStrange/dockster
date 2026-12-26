@@ -39,24 +39,27 @@ const paper = (p, colour = WHITE) => p.box(0.06, 0.06, 0.88, 0.88, 0.16, colour)
 export const CALENDAR = new Looks({
     classic(p, text) {
         paper(p);
-        p.within(0.06, 0.06, 0.88, 0.88, 0.16, () => p.box(0, 0, 1, 0.35, 0, RED));
+        p.within(0.06, 0.06, 0.88, 0.88, 0.16, () => p.glint(() => p.box(0, 0, 1, 0.35, 0, RED)));
         if (text.head) {
             p.text(text.head, 0.14, 0.118, 0.72, 0.174, WHITE);
         } else { // the rings it hangs from
             for (const x of [0.324, 0.676])
                 p.disc(x, 0.205, 0.05, WHITE, {alpha: 0.9});
         }
-        day(p, text, [0.14, 0.42, 0.72, 0.44], BLACK);
+        p.moving(0.5, 0.64, {size: 0.05, seconds: 2.4}, () => day(p, text, [0.14, 0.42, 0.72, 0.44], BLACK));
     },
     dark(p, text) {
         paper(p, ['#34363f', '#1f2026']);
+        p.twinkle([[0.17, 0.2], [0.84, 0.36], [0.2, 0.82], [0.8, 0.84], [0.86, 0.14]], 0.07, '#7ab8ff');
         page(p, text, {head: [0.16, 0.15, 0.68, 0.17], body: [0.14, 0.4, 0.72, 0.42], ink: WHITE, headInk: '#7ab8ff'});
     },
     minimal(p, text, ink) {
-        page(p, text, {head: [0.1, 0.08, 0.8, 0.19], body: [0.06, 0.34, 0.88, 0.58], ink});
+        p.glint(() => page(p, text, {head: [0.1, 0.08, 0.8, 0.19], body: [0.06, 0.34, 0.88, 0.58], ink}), {colour: '#5aa7ff', alpha: 0.85});
     },
     accent(p, text) {
         paper(p, ['#5aa7ff', '#7b5cff']);
+        p.within(0.06, 0.06, 0.88, 0.88, 0.16, () => p.stream(5, 5, (at, strong, i) =>
+            p.disc(0.15 + i * 0.382 % 0.75, 1 - at * 0.95, 0.06 + i % 3 * 0.04, WHITE, {alpha: strong * 0.18})));
         page(p, text, {head: [0.16, 0.14, 0.68, 0.17], body: [0.14, 0.38, 0.72, 0.46], ink: WHITE});
     },
     notebook(p, text) {
@@ -68,14 +71,21 @@ export const CALENDAR = new Looks({
             p.disc(0.2 + i * 0.12, 0.175, 0.026, '#c9c4b4');
             p.arc(0.2 + i * 0.12, 0.115, 0.05, -0.32, 0.5, 0.022, '#8b93a3');
         }
+        if (p.time) { // a pencil writes
+            const x = 0.3 + 0.5 * p.goes(3.4), y = 0.86 + 0.012 * p.sway(0.35);
+            p.line([[0.3, 0.86], [x, 0.86]], 0.014, '#ff9a5c');
+            p.line([[x, y], [x + 0.07, y - 0.14]], 0.045, '#ffb52e');
+            p.disc(x, y, 0.014, '#33507d');
+        }
         page(p, text, {head: [0.28, 0.23, 0.56, 0.13], body: [0.27, 0.42, 0.58, 0.44], ink: '#33507d', options: {weight: 600}});
     },
     /** The corner of the page comes loose. */
     tearoff(p, text) {
         p.box(0.1, 0.13, 0.8, 0.82, 0.06, '#c8ccd6');
         p.box(0.1, 0.1, 0.8, 0.82, 0.06, '#e6e8ee');
+        const loose = 0.04 * p.sway(2.6);
         p.path('M0.1 0.13 L0.9 0.13 L0.9 0.62 Q0.8 0.7 0.62 0.88 L0.1 0.88 Z', WHITE);
-        p.path('M0.62 0.88 Q0.7 0.72 0.65 0.64 Q0.78 0.7 0.9 0.62 Q0.8 0.7 0.62 0.88 Z', ['#f7f8fb', '#c4c9d6']);
+        p.path(`M0.62 0.88 Q0.7 0.72 ${0.65 - loose} ${0.64 - loose} Q0.78 0.7 0.9 0.62 Q0.8 0.7 0.62 0.88 Z`, ['#f7f8fb', '#c4c9d6']);
         p.box(0.1, 0.07, 0.8, 0.13, [0.06, 0.06, 0, 0], '#23a094');
         page(p, text, {head: [0.2, 0.25, 0.6, 0.13], body: [0.18, 0.42, 0.5, 0.36], ink: BLACK, headInk: '#23a094'});
     },
@@ -88,7 +98,9 @@ export const CALENDAR = new Looks({
         if (text.head)
             p.text(text.head, 0.18, 0.125, 0.64, 0.15, WHITE);
         else
-            p.heart(0.5, 0.2, 0.13, WHITE);
+            p.heart(0.5, 0.2, 0.13 + 0.015 * p.sway(1), WHITE);
+        for (const x of [0.17, 0.83]) // two ladybirds on a walk
+            p.time && p.disc(x + 0.05 * p.sway(3, x), 0.82, 0.025, '#e8464f');
         day(p, text, [0.17, 0.38, 0.66, 0.4], '#5c3a1a');
     },
     chalk(p, text) {
@@ -96,18 +108,20 @@ export const CALENDAR = new Looks({
         p.box(0.11, 0.13, 0.78, 0.74, 0.03, ['#2f5646', '#264638']);
         page(p, text, {head: [0.2, 0.18, 0.6, 0.15], body: [0.18, 0.4, 0.64, 0.4], ink: '#f4f4ea', headInk: '#ffe08a', options: {weight: 400}});
         if (text.head)
-            p.line([[0.26, 0.365], [0.5, 0.355], [0.74, 0.37]], 0.014, '#ffb3c7');
+            p.within(0.24, 0.3, 0.52 * (p.time ? Math.min(1, p.goes(4) * 1.6) : 1), 0.12, 0, () => p.line([[0.26, 0.365], [0.5, 0.355], [0.74, 0.37]], 0.014,
+                '#ffb3c7'));
+        p.stream(4, 3, (at, strong, i) => p.disc(0.2 + i * 0.19 + 0.02 * p.sway(1.7, i / 3), 0.2 + at * 0.6, 0.01, '#f4f4ea', {alpha: strong * 0.7}));
     },
     neon(p, text) {
         paper(p, '#160f26');
         p.within(0.06, 0.06, 0.88, 0.88, 0.16, () => p.glow(0.5, 0.55, 0.55, '#7a3cff', 0.6));
-        p.box(0.12, 0.12, 0.76, 0.76, 0.11, '#ff3fa4', {line: 0.055, alpha: 0.3});
-        p.box(0.12, 0.12, 0.76, 0.76, 0.11, '#ffb3dc', {line: 0.018});
+        p.box(0.12, 0.12, 0.76, 0.76, 0.11, '#ff3fa4', {line: 0.055, alpha: 0.3 * p.flicker()});
+        p.box(0.12, 0.12, 0.76, 0.76, 0.11, '#ffb3dc', {line: 0.018, alpha: p.flicker()});
         page(p, text, {head: [0.22, 0.18, 0.56, 0.14], body: [0.2, 0.39, 0.6, 0.4], ink: '#9cf3ff', headInk: '#ffd76b', options: {weight: 300}});
     },
     cat(p, text) {
         for (const side of [-1, 1]) {
-            p.shape([[0.5 + side * 0.4, 0.02], [0.5 + side * 0.43, 0.4], [0.5 + side * 0.08, 0.2]], '#f0a04b');
+            p.shape([[0.5 + side * (0.4 + 0.03 * p.sway(1.9, side / 4)), 0.02], [0.5 + side * 0.43, 0.4], [0.5 + side * 0.08, 0.2]], '#f0a04b');
             p.shape([[0.5 + side * 0.35, 0.1], [0.5 + side * 0.37, 0.28], [0.5 + side * 0.2, 0.2]], '#ffc9cf');
         }
         p.box(0.06, 0.16, 0.88, 0.78, 0.3, ['#f7b264', '#ee9a42']);
@@ -117,8 +131,9 @@ export const CALENDAR = new Looks({
     },
     bear(p, text) {
         for (const x of [0.2, 0.8]) {
-            p.disc(x, 0.2, 0.16, '#a9743f');
-            p.disc(x, 0.2, 0.09, '#e6bd8d');
+            const y = 0.2 - 0.02 * p.sway(1.7, x);
+            p.disc(x, y, 0.16, '#a9743f');
+            p.disc(x, y, 0.09, '#e6bd8d');
         }
         p.disc(0.5, 0.42, 0.37, ['#bb854c', '#a06c38']);
         p.face(0.5, 0.34, 0.42);
@@ -132,7 +147,8 @@ export const CALENDAR = new Looks({
             p.box(-0.4, -0.45, 0.8, 0.9, 0.035, ['#ffffff', '#eceef2']);
             p.box(-0.33, -0.38, 0.66, 0.6, 0.02, ['#77c7ff', '#ffe3b0']);
             p.within(-0.33, -0.38, 0.66, 0.6, 0.02, () => {
-                p.disc(0.17, -0.2, 0.09, '#fff3a8');
+                p.disc(0.17, -0.2, 0.09 + 0.012 * p.sway(2.2), '#fff3a8');
+                p.stream(2, 7, (at, strong, i) => p.oval(-0.45 + at * 0.9, -0.24 + i * 0.12, 0.09, 0.03, WHITE, {alpha: strong * 0.85}));
                 p.shape([[-0.4, 0.24], [-0.12, -0.02], [0.08, 0.14], [0.2, 0.05], [0.4, 0.24]], '#3f9d78', {alpha: 0.9});
             });
             day(p, {...text, foot: ''}, [-0.25, -0.33, 0.5, 0.5], WHITE, {weight: 800});
@@ -152,14 +168,16 @@ export const CALENDAR = new Looks({
         }
         p.box(0.17, 0.15, 0.66, 0.7, 0.015, ['#e8604c', '#c23b3b']);
         page(p, text, {head: [0.24, 0.2, 0.52, 0.13], body: [0.22, 0.38, 0.56, 0.4], ink: '#fbf5e6'});
+        const pressed = p.time ? Math.min(1, p.goes(3.5) * 9) : 1; // the postmark comes down
         for (const r of [0.17, 0.12])
-            p.disc(0.8, 0.22, r, '#2f3a56', {line: 0.014, alpha: 0.7});
+            p.disc(0.8, 0.22, r * (1.8 - 0.8 * pressed), '#2f3a56', {line: 0.014, alpha: 0.7 * pressed * Math.min(1, 6 - 6 * p.goes(3.5))});
     },
     cake(p, text) {
         for (const [x, c] of [[0.3, '#6fd3ff'], [0.5, '#ffd15c'], [0.7, '#9be27a']]) {
             p.box(x - 0.022, 0.14, 0.044, 0.18, 0.012, c);
             p.glow(x, 0.09, 0.1, '#ffb52e', 0.6);
-            p.path(`M${x} 0.03 Q${x + 0.045} 0.1 ${x} 0.135 Q${x - 0.045} 0.1 ${x} 0.03 Z`, ['#ffe066', '#ff8a2b']);
+            p.path(`M${x + 0.02 * p.sway(0.7, x)} ${0.03 + 0.015 * p.sway(0.43, x)} Q${x + 0.045} 0.1 ${x} 0.135 Q${x - 0.045} 0.1 ${x} 0.03 Z`, ['#ffe066',
+                '#ff8a2b']);
         }
         p.box(0.1, 0.32, 0.8, 0.56, 0.08, ['#fff0d9', '#f3cf9d']);
         p.path('M0.1 0.44 L0.1 0.38 Q0.1 0.3 0.18 0.3 L0.82 0.3 Q0.9 0.3 0.9 0.38 L0.9 0.44 Q0.83 0.54 0.77 0.44 Q0.68 0.58 0.6 0.44 Q0.5 0.53 0.42 0.44 ' +
@@ -185,7 +203,7 @@ export const CALENDAR = new Looks({
                 cr.restore();
             }
             for (let i = 0; i < 7; i++)
-                p.box(-0.21, -0.28 + i * 0.085, 0.016, 0.045, 0.006, '#c97a1c');
+                p.box(-0.21, -0.28 + i * 0.085, 0.016, 0.045, 0.006, p.now(2, 0.4, -i / 7) ? '#fff3c9' : '#c97a1c');
             p.at(-0.3, 0, {turn: -0.25}, () => p.text(text.head || _('TODAY'), -0.24, -0.05, 0.48, 0.1, '#8a4d0c'));
             day(p, text, [-0.14, -0.25, 0.48, 0.5], '#5c3208');
         });
@@ -197,6 +215,10 @@ export const CALENDAR = new Looks({
         p.box(0.1, 0.1, 0.8, 0.2, 0, '#b13e53');
         for (const x of [0.22, 0.7])
             p.box(x, 0.02, 0.08, 0.16, 0, '#5d275d');
+        if (p.time) { // round the edge
+            const at = p.goes(4) * 4, side = Math.floor(at), far = 0.1 + Math.floor((at - side) * 10) * 0.075;
+            p.box(...[[far, 0.86], [0.86, 0.86 - far + 0.1], [0.86 - far + 0.1, 0.32], [0.1, 0.24 + far * 0.75]][side], 0.045, 0.045, 0, '#38b764');
+        }
         if (text.head)
             p.text(text.head, 0.32, 0.135, 0.36, 0.13, '#f4f4f4', {font: 'Monospace'});
         const {body, lines} = text;
@@ -221,18 +243,24 @@ export const CALENDAR = new Looks({
         p.disc(0.5, 0.5, 0.46, ['#1c2352', '#43347f']);
         for (const [x, y, r] of [[0.2, 0.3, 0.022], [0.82, 0.38, 0.018], [0.7, 0.14, 0.026], [0.16, 0.62, 0.016], [0.84, 0.66, 0.024]])
             p.star(x, y, r * 2, '#ffe9a8');
+        p.twinkle([[0.2, 0.3], [0.82, 0.38], [0.7, 0.14], [0.16, 0.62], [0.84, 0.66], [0.5, 0.9]], 0.09);
         p.path('M0.42 0.07 C0.3 0.12 0.28 0.28 0.42 0.31 C0.34 0.24 0.35 0.13 0.42 0.07 Z', '#ffe9a8');
         page(p, text, {head: [0.4, 0.14, 0.26, 0.12], body: [0.2, 0.36, 0.6, 0.42], ink: WHITE, headInk: '#c9c3ff'});
     },
     gift(p, text) {
         p.box(0.1, 0.34, 0.8, 0.6, 0.05, ['#6fd0c0', '#38a596']);
+        p.twinkle([[0.1, 0.12], [0.88, 0.14], [0.16, 0.6], [0.86, 0.7], [0.5, 0.04]], 0.08, '#ffe066');
         p.box(0.05, 0.24, 0.9, 0.17, 0.045, ['#8be0d2', '#4bb9a9']);
         for (const side of [-1, 1])
             p.path(`M0.5 0.24 C${0.5 + side * 0.1} -0.02 ${0.5 + side * 0.38} 0.02 ${0.5 + side * 0.3} 0.15 C${0.5 + side * 0.27} 0.22 ` +
                 `${0.5 + side * 0.12} 0.23 0.5 0.24 Z`, '#ff6b81');
         p.box(0.44, 0.24, 0.12, 0.17, 0, '#ff6b81');
-        p.disc(0.5, 0.22, 0.065, '#e84a63');
+        p.disc(0.5, 0.22, 0.065 + 0.008 * p.sway(1.2), '#e84a63');
         p.box(0.2, 0.46, 0.6, 0.42, 0.05, '#fffaf0');
         day(p, headBelow(text), [0.26, 0.49, 0.48, 0.36], '#2d6b62');
     },
+}).rocking({
+    tearoff: {y: 0.1, turn: 0.006}, blocks: {turn: 0.004, seconds: 2.4}, polaroid: {y: 0.05, turn: 0.014, seconds: 3.6}, ghost: {up: 0.035, over: 0.015,
+        seconds: 3.2},
+    ticket: {turn: 0.01, seconds: 3.4}, leaf: {y: 0.98, turn: 0.018, seconds: 3.8}, gift: {y: 0.94, turn: 0.008, seconds: 1.6}, cat: {y: 0.94, turn: 0.006},
 });

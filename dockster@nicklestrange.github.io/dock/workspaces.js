@@ -15,11 +15,14 @@ import {Ornament} from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {_} from '../shared/language.js';
 import {LOOKS} from '../shared/looks.js';
+import {PLAIN_MOVES} from '../shared/workspaceLooks.js';
 import {Face} from './face.js';
+import {carry} from './lookPicture.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
 import {sendTo} from './windows.js';
 
+const LOOK = 'workspaces-look';
 const CHANGE_MS = 200;
 const FADED = 115; // opacity of those that aren't the current one
 
@@ -54,10 +57,13 @@ class WorkspacesWidget extends DockWidget {
         return this._marks;
     }
 
+    get _name() {
+        const name = this.settings.get_string(LOOK);
+        return this.dock.vertical && name === 'names' ? 'numbers' : name; // no room for words on a side
+    }
+
     get _look() {
-        const name = this.settings.get_string('workspaces-look');
-        if (this.dock.vertical && name === 'names')
-            return PLAIN.numbers; // no room for words on a side
+        const name = this._name;
         return PLAIN[name] ?? {drawn: name};
     }
 
@@ -93,6 +99,7 @@ class WorkspacesWidget extends DockWidget {
             if (look.text)
                 mark.add_child(this._makeLabel(look, iconSize));
             this._marks.add_child(mark);
+            carry(mark, this.clockFor(LOOK), {moves: PLAIN_MOVES[this._name]}, iconSize, {index: i});
         }
         this._sync(false);
     }
@@ -102,8 +109,9 @@ class WorkspacesWidget extends DockWidget {
         const {vertical, iconSize} = this.dock, size = vertical ? iconSize * DRAWN_ON_SIDE : iconSize;
         const {workspace_manager: manager} = global;
         for (let index = 0; index < manager.n_workspaces; index++) {
-            const mark = new Face(size * LOOKS['workspaces-look'].get(name).aspect, size, (cr, w, h) =>
-                LOOKS['workspaces-look'].draw(cr, w, h, name, {index, count: manager.n_workspaces, current: index === this._active}, this.dock.ink));
+            const mark = new Face(size * LOOKS[LOOK].get(name).aspect, size, (cr, w, h, time) =>
+                LOOKS[LOOK].draw(cr, w, h, name, {index, count: manager.n_workspaces, current: index === this._active}, this.dock.ink, time),
+            this.clockFor(LOOK));
             mark.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: vertical, y_expand: !vertical});
             mark.set_pivot_point(0.5, 0.5);
             this._marks.add_child(mark);

@@ -86,7 +86,7 @@ class TrayWidget extends DockWidget {
     }
 
     makeFace(size, width) {
-        const {look: {looks, name}, ink} = this, look = looks.get(name);
+        const {look: {looks, name, clock}, ink} = this, look = looks.get(name);
         if (look.only) {
             const gicon = look.only === 'volume' ? this._volumeIcon : new Gio.ThemedIcon({name: 'emblem-system-symbolic'});
             const px = size * scaleFactor();
@@ -97,7 +97,7 @@ class TrayWidget extends DockWidget {
         const shown = icons => icons.find(icon => icon.visible && icon.gicon)?.gicon;
         const icons = [shown(this._networkIcons) ?? new Gio.ThemedIcon({name: 'network-offline-symbolic'}), this._volumeIcon,
             shown(this._powerIcons) ?? new Gio.ThemedIcon({name: 'system-shutdown-symbolic'})];
-        const picture = new LookPicture(size, look, {ink, width,
+        const picture = new LookPicture(size, look, {ink, width, clock,
             icons: look.places.map((place, i) => ({place, make: px => new St.Icon({gicon: icons[i], icon_size: px})}))});
         if (look.colour)
             picture.style = `color: ${look.colour};`;

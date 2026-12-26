@@ -495,8 +495,8 @@ class StartMenu extends DockWidget {
     }
 
     makeFace(size) {
-        const {look: {looks, name}, ink} = this, look = looks.get(name);
-        const picture = new LookPicture(size, look, {ink, icons: [{place: look.icon, make: px => this._makeIcon(px)}]});
+        const {look: {looks, name, clock}, ink} = this, look = looks.get(name);
+        const picture = new LookPicture(size, look, {ink, clock, icons: [{place: look.icon, make: px => this._makeIcon(px)}]});
         if (look.colour)
             picture.style = `color: ${look.colour};`;
         return picture;

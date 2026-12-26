@@ -9,7 +9,9 @@ import Gtk from 'gi://Gtk';
 import {_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
 import {STACK_LOOKS} from '../shared/stackLooks.js';
-import {STACK_CHOICES} from './choices.js';
+import {STACK_CHOICES, STACK_SPREADS} from './choices.js';
+import {spreadPreview} from './motionPreview.js';
+import {withPreview} from './preview.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
 
 const ICON = 56, EDGE = 6; // px of the sample
@@ -57,8 +59,11 @@ export function stacksGroup(settings) {
     const delay = sliderRow(settings, 'stack-spread-delay', _('Time before it spreads out'),
         _('How much longer to stay on the stack after the pictures of its windows have appeared.'),
         {lower: 0, upper: 3000, step: 100, format: ms => `${(ms / 1000).toFixed(1)} s`});
+    const effect = withPreview(comboRow(settings, 'stack-spread-effect', _('How it spreads out'),
+        _('How the icons come out of the stack, and go back into it.'),
+        STACK_SPREADS), spreadPreview(settings));
     const look = comboRow(settings, 'stack-look', _('Look of a stack'), _('How the icon shows that there are several windows.'), STACK_CHOICES);
-    for (const row of [example, look, spread, delay]) {
+    for (const row of [example, look, spread, effect, delay]) {
         settings.bind('stack-windows', row, 'sensitive', Gio.SettingsBindFlags.GET);
         group.add(row);
     }

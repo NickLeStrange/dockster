@@ -15,6 +15,7 @@ const settings = new Gio.Settings({settings_schema: source.lookup('org.gnome.she
 const {LOOKS} = await import(`file://${dir}/shared/looks.js`), {LOOK_NAMES} = await import(`file://${dir}/prefs/lookNames.js`);
 const {drawLook, lookAspect} = await import(`file://${dir}/prefs/lookPictures.js`);
 const {WINDOW_EFFECTS} = await import(`file://${dir}/dock/windowEffects.js`), {EFFECTS} = await import(`file://${dir}/dock/effects.js`);
+const {poseAt, spreadNamed} = await import(`file://${dir}/shared/stackSpread.js`);
 
 let failed = 0;
 const check = (name, wrong) => {
@@ -32,29 +33,52 @@ check('no two of a widget have the same name', keys.filter(key => new Set(Object
 const howMany = key => key === 'desktop-meter-look' ? 41 : isLarge(key) ? 51 : 60;
 check('sixty each; ten larger ones and the themes; forty larger meters', keys.filter(key => choices(key).length !== howMany(key)));
 
-/** How large the file with a look's picture is: next to nothing, if it is empty. */
-function drawn(key, name) {
+/** A look's picture, as a file: next to nothing, if it is empty. time: if it moves */
+function drawn(key, name, time = 0) {
     const height = 96, width = Math.round(height * lookAspect(settings, key, name)), surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width, height);
     const cr = new Cairo.Context(surface);
-    drawLook(cr, width, height, settings, key, name);
+    drawLook(cr, width, height, settings, key, name, time);
     cr.$dispose();
     surface.flush();
     const path = `${schemas}/look.png`;
     surface.writeToPNG(path);
-    return Gio.File.new_for_path(path).query_info('standard::size', 0, null).get_size();
+    return Gio.File.new_for_path(path).load_contents(null)[1];
 }
-const wrong = [];
+const sameBytes = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+const wrong = [], still = [];
 for (const key of keys) {
     for (const name of choices(key)) {
         try {
-            if (drawn(key, name) < 350)
+            if (drawn(key, name).length < 350)
                 wrong.push(`${key} ${name}: nothing to see`);
+            const moments = [100.2, 101.7, 102.9, 105.3, 106.1].map(time => drawn(key, name, time));
+            if (name !== 'same' && moments.every(moment => sameBytes(moment, moments[0])))
+                still.push(`${key} ${name}`);
         } catch (e) {
             wrong.push(`${key} ${name}: ${e.message}`);
         }
     }
 }
 check('each is drawn', wrong);
+check('and each has a way to move', still);
+
+const spreads = choices('stack-spread-effect'), bad = [];
+for (const name of spreads) {
+    const spread = spreadNamed(name), near = (a, b) => Math.abs(a - b) < 1e-6, count = 4;
+    for (let i = 0; i < count; i++) {
+        const [begins, ends] = [0, 1].map(p => poseAt(spread, p, i, count, true));
+        if (!near(ends.back, 0) || !near(ends.out, 0) || !near(ends.turn, 0) || ![ends.size, ends.wide, ends.alpha, ends.room].every(v => near(v, 1)))
+            bad.push(`${name}: the ${i}. isn't in its place at the end`);
+        if (!near(begins.room, 0) || !near(begins.alpha, 0))
+            bad.push(`${name}: the ${i}. is there before it begins`);
+        for (let p = 0; p <= 1; p += 0.02) {
+            const pose = poseAt(spread, p, i, count, p % 0.04 > 0.01);
+            if (!Object.values(pose).every(Number.isFinite) || pose.alpha < 0 || pose.alpha > 1 || Math.abs(pose.out) > 1.6 || pose.size < 0)
+                bad.push(`${name} at ${p}: ${JSON.stringify(pose)}`);
+        }
+    }
+}
+check('stacks split in as many ways as the schema has, and all end in their places', [...bad, ...new Set(spreads.map(spreadNamed)).size === spreads.length ? [] : ['one is missing']]);
 
 const without = keys => keys.filter(key => key !== 'gnome');
 check('the window effects are those of the schema', [['open-effect', WINDOW_EFFECTS], ['close-effect', WINDOW_EFFECTS], ['minimize-effect', EFFECTS]]

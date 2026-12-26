@@ -8,10 +8,14 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import St from 'gi://St';
 
+import {poseAt, spreadNamed, turnedBack} from '../shared/stackSpread.js';
 import {DockAppIcon} from './appIcon.js';
+import {animates} from './util.js';
 
-const SPREAD_MS = 280;
+/** Which way is out, away from the edge the dock is at: [x, y]. */
+const OUT = {[St.Side.BOTTOM]: [0, -1], [St.Side.TOP]: [0, 1], [St.Side.LEFT]: [1, 0], [St.Side.RIGHT]: [-1, 0]};
 
 const DockWindowIcon = GObject.registerClass(
 class DockWindowIcon extends DockAppIcon {
@@ -46,6 +50,8 @@ export class WindowIcons {
         this._dock = dock;
         this._icons = new Map(); // window -> DockWindowIcon
         this._spread = null; // {app, windows, going: whether it is on its way back}
+        this._timeline = null; // while they move
+        this._progress = 0; // of that, 0 in the stack, 1 all out
     }
 
     get all() {
@@ -95,8 +101,7 @@ export class WindowIcons {
             return false;
         this._spread = {app, windows, going: false};
         dock.redisplay();
-        for (const icon of this.all.filter(i => i.app === app))
-            this._ease(icon, true);
+        this._move(true, () => this._settle());
         return true;
     }
 
@@ -125,41 +130,67 @@ export class WindowIcons {
         }
         this._spread.going = true;
         this._dock.iconFor(app.get_id())?.sync();
-        let left = icons.length;
-        const gone = () => {
-            if (--left > 0)
-                return;
+        this._move(false, () => {
             this._spread = null;
             this._dock.queueRedisplay();
-        };
-        if (!left)
-            gone();
-        icons.forEach(icon => this._ease(icon, false, gone));
+        });
     }
 
-    /** Out of the stack beside it, or into it. */
-    _ease(icon, out, done = () => {}) {
-        const length = this._dock.vertical ? 'height' : 'width';
-        icon.remove_all_transitions();
-        icon[length] = -1;
-        const own = icon[length];
-        if (out) {
-            icon[length] = 0;
-            icon.opacity = 0;
-        } else {
-            icon[length] = own;
+    // ---- On their way (shared/stackSpread.js) ----
+
+    /** Out of the stack, or back into it from where they are. */
+    _move(goes, done) {
+        const from = goes ? 0 : this._timeline ? turnedBack(this._progress) : 1, to = goes ? 1 : 0;
+        const spread = spreadNamed(this._dock.settings.get_string('stack-spread-effect'));
+        this._stopMoving();
+        if (!animates()) {
+            this._place(spread, to, goes);
+            done();
+            return;
         }
-        icon.ease({
-            [length]: out ? own : 0,
-            opacity: out ? 255 : 0,
-            duration: SPREAD_MS,
-            mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
-            onStopped: () => {
-                if (out)
-                    icon[length] = -1;
-                done();
-            },
+        this._place(spread, from, goes);
+        this._timeline = new Clutter.Timeline({actor: this._dock, duration: Math.max(1, spread.ms * Math.abs(to - from))});
+        this._timeline.connect('new-frame', timeline => this._place(spread, from + (to - from) * timeline.get_progress(), goes));
+        this._timeline.connect('completed', () => {
+            this._stopMoving();
+            this._place(spread, to, goes);
+            done();
         });
+        this._timeline.start();
+    }
+
+    _stopMoving() {
+        this._timeline?.stop();
+        this._timeline = null;
+    }
+
+    get _onTheirWay() {
+        return this.all.filter(icon => icon.app === this._spread?.app);
+    }
+
+    /** Their frames move, as the zoom moves the icons themselves. */
+    _place(spread, progress, goes) {
+        const {vertical, side} = this._dock, length = vertical ? 'height' : 'width', icons = this._onTheirWay, [outX, outY] = OUT[side];
+        this._progress = progress;
+        icons.forEach((icon, i) => {
+            icon[length] = -1;
+            const own = icon[length], {back, out, turn, size, wide, alpha, room} = poseAt(spread, progress, i, icons.length, goes);
+            const along = -back * (i + 1) * room * own, away = out * this._dock.itemLength, {frame} = icon;
+            icon[length] = own * room;
+            icon.opacity = 255 * alpha;
+            frame.set_pivot_point(0.5, 0.5);
+            frame.set({translation_x: outX * away + (vertical ? 0 : along), translation_y: outY * away + (vertical ? along : 0),
+                rotation_angle_z: turn * 360, scale_x: size * wide, scale_y: size});
+        });
+    }
+
+    /** All in their own places. */
+    _settle() {
+        const length = this._dock.vertical ? 'height' : 'width';
+        for (const icon of this._onTheirWay) {
+            icon.set({[length]: -1, opacity: 255});
+            icon.frame.set({translation_x: 0, translation_y: 0, rotation_angle_z: 0, scale_x: 1, scale_y: 1});
+        }
     }
 
     // ---- For the dock, when it puts itself together ----
@@ -173,8 +204,10 @@ export class WindowIcons {
 
     /** apps: those with an icon of their own. Returns app -> the icons that go after it. */
     sync(apps, remove) {
-        if (this._spread && !apps.includes(this._spread.app))
+        if (this._spread && !apps.includes(this._spread.app)) {
+            this._stopMoving();
             this._spread = null;
+        }
         const wanted = new Map(apps.map(app => [app, this._wanted(app)]));
         const all = new Set([...wanted.values()].flat());
         for (const [window, icon] of this._icons) {
@@ -209,6 +242,7 @@ export class WindowIcons {
             GLib.Source.remove(this._gatherId);
             this._gatherId = 0;
         }
+        this._stopMoving();
         this._spread = null;
     }
 }

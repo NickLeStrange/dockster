@@ -2,11 +2,33 @@
 //
 // Pictures of a widget's look beside its setting.
 
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {roundedBox} from '../shared/shapes.js';
 
 const ROOM = 6; // px round what is drawn
+const BEAT_MS = 50;
+
+/** Seconds, for pictures that move; 0: the user wants nothing to. */
+export const pictureTime = () => Gtk.Settings.get_default().gtk_enable_animations ? GLib.get_monotonic_time() / 1e6 : 0;
+
+/** Calls beat() many times a second, while the widget is on screen. */
+export function whileShown(widget, beat) {
+    let id = 0;
+    widget.connect('map', () => {
+        id ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, BEAT_MS, () => {
+            if (pictureTime())
+                beat();
+            return GLib.SOURCE_CONTINUE;
+        });
+    });
+    widget.connect('unmap', () => {
+        if (id)
+            GLib.Source.remove(id);
+        id = 0;
+    });
+}
 
 /** For Gtk.DrawingArea.set_draw_func(): on a bit of dock. draw(cr, width, height) */
 export function drawOnDock(draw) {
@@ -20,8 +42,8 @@ export function drawOnDock(draw) {
     };
 }
 
-/** A picture of a look. widest: px */
-export function preview(settings, keys, draw, aspect = () => 1, widest = Infinity) {
+/** A picture of a look. widest: px; moves(): whether it does now */
+export function preview(settings, keys, draw, aspect = () => 1, widest = Infinity, moves = null) {
     const height = 44;
     const area = new Gtk.DrawingArea({content_height: height + 2 * ROOM, valign: Gtk.Align.CENTER, margin_top: 6, margin_bottom: 6});
     area.set_draw_func(drawOnDock(draw));
@@ -31,6 +53,8 @@ export function preview(settings, keys, draw, aspect = () => 1, widest = Infinit
     };
     sync();
     keys.forEach(key => settings.connect(`changed::${key}`, sync));
+    if (moves)
+        whileShown(area, () => moves() && area.queue_draw());
     return area;
 }
 

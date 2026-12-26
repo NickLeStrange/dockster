@@ -187,6 +187,8 @@ themes](#forty-themes-for-a-whole-dock). The meters have forty of their own: a r
 
 Until you choose one, a widget looks the same on the desktop as on the dock.
 
+All of these can [move](#looks-that-move) too: click **Animated** at the top of the list.
+
 You can't drop files on a folder or the trash on the desktop. That only works on the dock.
 
 ### Dockster in your language
@@ -259,6 +261,25 @@ Open an app a few times and its windows go under **one icon**, like a stack of p
 | **Cards** | One icon, with cards peeking out behind it |
 | **Grid** | Up to four small icons side by side |
 | **Just the icon** | Nothing special. The dots under it still tell how many windows there are |
+
+**Choose how it splits.** In the same place, *How it spreads out* has eleven ways for the icons to come out of the stack. They go back
+the same way. The small picture beside it shows the one you've chosen:
+
+![The eleven ways a stack can split into its windows' icons](images/splits.gif)
+
+| Choose | What you see |
+|---|---|
+| **Slide** | The icons slide out to the side and fade in |
+| **Spring** | They shoot out a little too far, and spring back |
+| **Pop** | Each pops up in its place, one after the other, like a bubble |
+| **Deal** | They are dealt from the stack like cards, spinning as they go |
+| **Fan** | The stack opens like a hand of cards, and lies down in a row |
+| **Flip** | Each turns over like a coin, one after the other |
+| **Drop** | They fall into place from above, and bounce |
+| **Roll** | They roll out of the stack like wheels |
+| **Leap** | They leap out one by one, and land in their places |
+| **Rise** | They come up from the edge of the screen in a wave |
+| **Swirl** | They whirl out of the stack in a spiral |
 
 ![The settings for apps with several windows](images/settings-apps-with-several-windows.png)
 
@@ -1232,6 +1253,28 @@ Plain, pretty or silly: every widget has twenty looks of its own, and [forty the
 ![Choosing a look for the clock with hands](images/settings-choose-analogue-clock-look.png)
 
 On your desktop, widgets can have [larger looks](#larger-widgets-on-your-desktop) of their own.
+
+### Looks that move
+Every look comes in two kinds: one that stands still, and one that moves. Fish swim through the aquarium clock, the cat blinks, the coffee
+steams, and the bell rings when something is waiting for you.
+
+![Ten looks that move, on the dock and on the desktop](images/moving.gif)
+
+1. Open the list of looks, as [above](#sixty-looks-for-every-widget).
+2. At the top, click **Animated**. All looks are there again, and now you see them move.
+3. Click the one you like.
+
+![The Animated page of the looks for the clock with hands](images/settings-choose-analogue-clock-look-animated.png)
+
+To have it stand still again, click **Still** at the top, and pick a look there. You choose for each widget, so one can move while the rest
+stay calm. In the settings, a look that moves has *(animated)* after its name.
+
+**Does it slow my computer down?** Hardly, but drawing something many times a second does take a little work. A few moving widgets are
+nothing to worry about. If all of them move, an older laptop may use its battery a bit faster. To save power, they stand still by
+themselves when you can't see them: on a hidden dock, or behind a window. They also stop while your computer is in **Power Saver** mode.
+
+**Do they stand still, though you chose Animated?** Then animations are turned off for your whole computer, or Power Saver is on.
+Look in GNOME's settings, under **Accessibility**, then **Seeing**.
 
 ### Forty themes for a whole dock
 Every widget has these, on the dock and on the desktop. Choose the same one for several widgets and they match, or mix them as you like.

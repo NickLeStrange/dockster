@@ -16,13 +16,14 @@ import {LOOKS} from '../shared/looks.js';
 import {_, N_, n_} from '../shared/language.js';
 import {ALL_BUTTONS} from './buttons.js';
 import {column, paragraph, scrolling} from './controls.js';
-import {LookPicture} from './lookPicture.js';
+import {carry, LookPicture} from './lookPicture.js';
 import {besidePointer, DockBubble, DockPopup} from './popup.js';
 import {rectOf} from './standOff.js';
 import {StatusMenu} from './statusMenu.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
 
+const LOOK = 'background-apps-look';
 const ICON = 0.5, CELL = 0.7; // of the dock's icons
 const DRAWN_ON_SIDE = 0.84; // of an icon's height: a drawn one, on a dock at the side
 const IN_TILE = 4; // icons on the one that has them all behind it
@@ -126,7 +127,11 @@ class BackgroundAppsWidget extends DockWidget {
     }
 
     get _look() {
-        return this.settings.get_string('background-apps-look');
+        return this.settings.get_string(LOOK);
+    }
+
+    get _clock() {
+        return this.clockFor(LOOK);
     }
 
     /** All of them behind one icon: as set, or where there is only room for one. */
@@ -158,13 +163,15 @@ class BackgroundAppsWidget extends DockWidget {
         if (isSingle || !items.length) {
             this._cells.add_child(this._makeTile(size, items));
         } else {
-            const drawn = this._look !== 'icons', length = drawn ? LOOKS['background-apps-look'].get(this._look).aspect : CELL;
+            const drawn = this._look !== 'icons', length = drawn ? LOOKS[LOOK].get(this._look).aspect : CELL;
             for (const [i, item] of items.entries()) {
                 const cell = new St.Widget({style_class: 'dockster-background-cell', layout_manager: new Clutter.BinLayout(),
                     width: Math.round(size * (vertical ? 1 : length)) * scale,
                     height: Math.round(size * (vertical ? drawn ? DRAWN_ON_SIDE : CELL : 1)) * scale});
                 cell.item = item;
-                cell.add_child(drawn ? this._makeDrawn(item, i) : iconFor(item, Math.round(size * ICON)));
+                cell.add_child(drawn ? this._makeAlone(item, i) : iconFor(item, Math.round(size * ICON)));
+                if (!drawn)
+                    carry(cell.get_first_child(), this._clock, LOOKS[LOOK].get('icons'), size, {index: i});
                 toggleStyleClass(cell, 'dockster-background-urgent', item.isUrgent);
                 this._cells.add_child(cell);
             }
@@ -175,9 +182,9 @@ class BackgroundAppsWidget extends DockWidget {
     }
 
     /** One of them in a look with a drawing for each. */
-    _makeDrawn(item, index) {
-        const {vertical, iconSize, ink} = this.dock, look = LOOKS['background-apps-look'].get(this._look);
-        const picture = new LookPicture(vertical ? iconSize * DRAWN_ON_SIDE : iconSize, look, {ink, data: () => index,
+    _makeAlone(item, index) {
+        const {vertical, iconSize, ink} = this.dock, look = LOOKS[LOOK].get(this._look);
+        const picture = new LookPicture(vertical ? iconSize * DRAWN_ON_SIDE : iconSize, look, {ink, data: () => index, clock: this._clock,
             icons: [{place: look.icon, make: px => new St.Icon({gicon: item.icon(px * scaleFactor()), icon_size: px})}]});
         picture.set({x_expand: true, x_align: Clutter.ActorAlign.CENTER});
         return picture;
@@ -193,8 +200,8 @@ class BackgroundAppsWidget extends DockWidget {
         }
         if (isTogether(this._look) && this._look !== 'single') {
             tile.destroy();
-            const look = LOOKS['background-apps-look'].get(this._look);
-            return new LookPicture(size, look, {ink: this.dock.ink, icons: items.slice(0, IN_TILE).map((item, i) =>
+            const look = LOOKS[LOOK].get(this._look);
+            return new LookPicture(size, look, {ink: this.dock.ink, clock: this._clock, icons: items.slice(0, IN_TILE).map((item, i) =>
                 ({place: look.places[i], make: px => new St.Icon({gicon: item.icon(px * scale), icon_size: px})}))});
         }
         const edge = Math.round(size * 0.07), inner = size - 2 * edge, shown = items.slice(0, IN_TILE), one = shown.length === 1;
@@ -202,8 +209,12 @@ class BackgroundAppsWidget extends DockWidget {
             x: edge * scale, y: edge * scale, width: inner * scale, height: inner * scale}));
         const px = Math.round(inner * (one ? 0.56 : 0.34)), gap = Math.round(inner * 0.08), wide = one ? px : 2 * px + gap, from = edge + (inner - wide) / 2;
         const rows = shown.length > 2 ? 2 : 1, down = edge + (inner - (rows * px + (rows - 1) * gap)) / 2;
-        shown.forEach((item, i) => tile.add_child(new St.Icon({gicon: item.icon(px * scale), icon_size: px,
-            x: Math.round(from + i % 2 * (px + gap)) * scale, y: Math.round(down + Math.floor(i / 2) * (px + gap)) * scale})));
+        shown.forEach((item, i) => {
+            const icon = new St.Icon({gicon: item.icon(px * scale), icon_size: px,
+                x: Math.round(from + i % 2 * (px + gap)) * scale, y: Math.round(down + Math.floor(i / 2) * (px + gap)) * scale});
+            tile.add_child(icon);
+            carry(icon, this._clock, LOOKS[LOOK].get('single'), size, {i});
+        });
         return tile;
     }
 

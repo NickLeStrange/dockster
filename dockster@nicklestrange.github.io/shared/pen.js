@@ -6,6 +6,9 @@
 // A colour is '#rrggbb', [r, g, b], or a list of those: from the top of the shape to its bottom. Options are alpha; line:
 // how thick, for an outline instead of a filled shape; turn: how far round its middle, in whole turns. Angles are in turns
 // too, clockwise from the top.
+//
+// The same looks can move: a pen may have a time, and sway(), goes(), pulse(), moving() and so on go by that. Without one these
+// change nothing, so a look that stands still is drawn as if they weren't there.
 
 import Cairo from 'cairo';
 import Pango from 'gi://Pango';
@@ -18,15 +21,32 @@ const TURN = 2 * Math.PI;
 const rgb = colour => typeof colour === 'string' ? parseColour(colour) : colour;
 const isList = colour => Array.isArray(colour) && typeof colour[0] !== 'number';
 
-/** Text as large as fits in the box, in its middle. like: a text to go by for the size, so that it stays the same. */
-export function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text, font = 'Sans', left = false} = {}) {
+const rooms = new Map(); // how large texts are to go by: what moves asks for the same again and again
+const MOST_ROOMS = 500;
+
+function roomFor(layout, like, key) {
+    if (!rooms.has(key)) {
+        if (rooms.size >= MOST_ROOMS)
+            rooms.clear();
+        layout.set_text(like, -1);
+        const [{width, height}] = layout.get_pixel_extents();
+        rooms.set(key, {width, height});
+    }
+    return rooms.get(key);
+}
+
+/** Text as large as fits in the box, in its middle. like: a text to go by for the size, so that it stays the same; colon: how strong that is. */
+export function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text, font = 'Sans', left = false,
+    colon = 1} = {}) {
     const layout = PangoCairo.create_layout(cr), description = Pango.FontDescription.from_string(font);
     description.set_weight(weight);
     description.set_absolute_size(100 * Pango.SCALE);
     layout.set_font_description(description);
-    layout.set_text(like, -1);
-    const [room] = layout.get_pixel_extents();
-    layout.set_text(text, -1);
+    const room = roomFor(layout, like, `${like}/${weight}/${font}`);
+    if (colon < 1) // (a time: nothing in it to escape)
+        layout.set_markup(text.replace(':', `<span alpha="${Math.max(1, Math.round(colon * 100))}%">:</span>`), -1);
+    else
+        layout.set_text(text, -1);
     const [own] = layout.get_pixel_extents();
     if (!room.width || !own.width)
         return;
@@ -43,16 +63,109 @@ export function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like 
 const DOTS = {0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71122', 8: '75757', 9: '75717', ':': '01010'};
 
 export class Pen {
-    /** In what is w by h pixels; without a size, where the context is. */
-    constructor(cr, w = 0, h = 0, aspect = 1) {
+    /** In what is w by h pixels; without a size, where the context is. time: in seconds, if it moves */
+    constructor(cr, w = 0, h = 0, aspect = 1, time = 0) {
         this.cr = cr;
         this.width = aspect;
+        this.time = time;
         if (!h)
             return;
         const scale = Math.min(w / aspect, h);
         cr.translate((w - aspect * scale) / 2, (h - scale) / 2);
         cr.scale(scale, scale);
     }
+
+    // ---- What moves. phase: in whole rounds, for things that don't all do the same at once ----
+
+    /** To and fro, -1 to 1; 0 if nothing moves. */
+    sway(seconds, phase = 0) {
+        return this.time && Math.sin((this.time / seconds + phase) * TURN);
+    }
+
+    /** From 0 to 1, again and again; 0 if nothing moves. */
+    goes(seconds, phase = 0) {
+        const at = this.time && this.time / seconds + phase;
+        return at - Math.floor(at);
+    }
+
+    /** Up and down, `least` to 1; 1 if nothing moves. */
+    pulse(seconds, phase = 0, least = 0) {
+        return this.time ? least + (1 - least) * (0.5 + 0.5 * Math.cos((this.time / seconds + phase) * TURN)) : 1;
+    }
+
+    /** Whether it is the short moment, once in so many seconds, that something is done; false if nothing moves. */
+    now(seconds, lasts, phase = 0) {
+        return Boolean(this.time) && this.goes(seconds, phase) * seconds < lasts;
+    }
+
+    /** How strong a neon tube shines: 1, but for a stutter now and then. */
+    flicker(phase = 0) {
+        const at = this.goes(5.3, phase) * 5.3;
+        return this.time ? at < 0.08 || at > 0.2 && at < 0.27 ? 0.25 : 0.9 + 0.1 * this.sway(0.9, phase) : 1;
+    }
+
+    /** What is drawn rocks about (x, y), at its own place otherwise. How far at most: turn, size, up, over */
+    moving(x, y, moves, draw) {
+        if (!this.time) {
+            draw();
+            return;
+        }
+        const {over, up, turn, size} = this.pose(moves);
+        this.at(x + over, y - up, {turn, size}, () => {
+            this.cr.translate(-x, -y);
+            draw();
+        });
+    }
+
+    /** Where what moves so is now: {over, up, turn, size}. spin: seconds for each time round, instead of rocking */
+    pose({seconds = 3, phase = 0, turn = 0, size = 0, up = 0, over = 0, spin = 0}) {
+        const now = this.sway(seconds, phase);
+        return {over: over * now, up: up * now, turn: spin ? this.goes(spin) : turn * now, size: 1 + size * now};
+    }
+
+    /** What is drawn turns round (x, y), all the time. */
+    turning(x, y, seconds, draw) {
+        this.at(x, y, {turn: this.goes(Math.abs(seconds)) * Math.sign(seconds)}, () => {
+            this.cr.translate(-x, -y);
+            draw();
+        });
+    }
+
+    /** Things that keep coming: draw(how far it is, 0 to 1, how strong, which one). None if nothing moves. */
+    stream(count, seconds, draw) {
+        for (let i = 0; this.time && i < count; i++) {
+            const at = this.goes(seconds * (0.85 + i * 0.37 % 0.3), i * 0.618);
+            draw(at, Math.min(1, at * 6, (1 - at) * 4), i);
+        }
+    }
+
+    /** Stars that come and go at these places, if anything moves. */
+    twinkle(places, r, colour = '#ffffff', seconds = 2.4) {
+        places.forEach(([x, y], i) => {
+            const strong = this.time && Math.max(0, this.sway(seconds, i * 0.382));
+            if (strong > 0.05)
+                this.star(x, y, r * (0.5 + 0.5 * strong), colour, {points: 4, inner: 0.28, alpha: strong});
+        });
+    }
+
+    /** A light that slides over all that is drawn, once in so many seconds. */
+    glint(draw, {colour = '#ffffff', alpha = 0.55, seconds = 3.6, wide = 0.22} = {}) {
+        const {cr, width} = this;
+        if (!this.time) {
+            draw();
+            return;
+        }
+        cr.pushGroup();
+        draw();
+        const drawn = cr.popGroup(), x = -0.5 + this.goes(seconds) * (width + 1.6), light = new Cairo.LinearGradient(x - wide, 0, x + wide, wide);
+        [0, alpha, 0].forEach((a, i) => light.addColorStopRGBA(i / 2, ...rgb(colour).map(v => v / 255), a));
+        cr.setSource(drawn);
+        cr.paint();
+        cr.setSource(light);
+        cr.mask(drawn);
+    }
+
+    // ---- Shapes ----
 
     /** Fills or outlines the path there is. top, bottom: where a list of colours goes from and to. */
     _finish(colour, top, bottom, {alpha = 1, line = 0} = {}) {
@@ -194,8 +307,9 @@ export class Pen {
         });
     }
 
-    /** A soft light. */
-    glow(x, y, r, colour, alpha = 0.6) {
+    /** A soft light; it swells a little if things move. */
+    glow(x, y, r, colour, strong = 0.6) {
+        const alpha = strong * this.pulse(2.6, x + y, 0.55);
         const light = new Cairo.RadialGradient(x, y, 0, x, y, r), c = rgb(colour).map(v => v / 255);
         light.addColorStopRGBA(0, ...c, alpha);
         light.addColorStopRGBA(1, ...c, 0);
@@ -239,9 +353,10 @@ export class Pen {
 
     /** Two eyes and a smile, s wide; asleep: the eyes are closed. mouth: 'smile', 'open' or 'none' */
     face(x, y, s, {ink = '#3a2a2a', asleep = false, mouth = 'smile', blush = '#ff8fa3'} = {}) {
+        const isShut = asleep || this.now(3.7, 0.17, x + y);
         for (const side of [-1, 1]) {
             const ex = x + side * s * 0.32;
-            if (asleep) {
+            if (isShut) {
                 this.arc(ex, y - s * 0.04, s * 0.1, 0.3, 0.7, s * 0.055, ink);
             } else {
                 this.disc(ex, y, s * 0.1, ink);
@@ -259,9 +374,46 @@ export class Pen {
     /** It sleeps. */
     snooze(x, y, s, colour) {
         for (const [dx, dy, size] of [[0, 0, 1], [0.75, -0.75, 0.7]])
-            this.line([[-0.3, -0.35], [0.3, -0.35], [-0.3, 0.35], [0.3, 0.35]].map(([a, b]) => [x + (dx + a * size) * s, y + (dy + b * size) * s]),
-                s * 0.16 * size, colour);
+            this.line([[-0.3, -0.35], [0.3, -0.35], [-0.3, 0.35], [0.3, 0.35]].map(([a, b]) =>
+                [x + (dx + a * size + 0.12 * this.sway(2.6, dx)) * s, y + (dy + b * size + 0.14 * this.sway(1.9, dx)) * s]),
+            s * 0.16 * size, colour, {alpha: this.pulse(3.2, -dx, 0.35)});
     }
+}
+
+const phased = (moves, index) => ({...moves, phase: (moves.each ?? 0) * index});
+/** How much smaller what rocks is, to stay within its room. */
+const fitOf = ({turn = 0, size = 0, up = 0, over = 0}) => 1 - 1.4 * Math.max(up, over, size) - 2 * turn;
+
+/** Draws what rocks as a whole. index: which of several it is */
+function rock(pen, {aspect, moves}, draw, index = 0) {
+    if (!moves || !pen.time) {
+        draw();
+        return;
+    }
+    const {x = aspect / 2, y = 0.5} = moves, fit = fitOf(moves);
+    pen.at(aspect / 2 * (1 - fit), 0.5 * (1 - fit), {size: fit}, () => pen.moving(x, y, phased(moves, index), draw));
+}
+
+/** Which of several looks side by side it is, from what it shows. */
+export const indexOf = data => data?.index ?? (Number(data) || 0);
+
+/** All that a look draws, or only what is in `front` of its icons. */
+export const drawPart = (pen, look, data, ink, part = 'draw') => rock(pen, look, () => look[part](pen, data, ink), indexOf(data));
+
+/**
+ * Where an icon in a look is at that time: {x, y: its middle, turn, size: how much larger}. place: [x, y, size] as it stands
+ * still; i: which of the look's icons. A look has `moves` if it rocks as a whole; floats(pen, i): how far an icon is off its place.
+ */
+export function placed(look, [left, top, own], i, time, index = 0) {
+    const pen = new Pen(null, 0, 0, look.aspect, time), [dx, dy] = look.floats?.(pen, i) ?? [0, 0];
+    const [x, y] = [left + own / 2 + dx, top + own / 2 + dy];
+    if (!look.moves || !time)
+        return {x, y, turn: 0, size: 1};
+    const [ax, ay] = [look.moves.x ?? look.aspect / 2, look.moves.y ?? 0.5];
+    const {over, up, turn, size} = pen.pose(phased(look.moves, index)), fit = fitOf(look.moves);
+    const [sin, cos] = [Math.sin(turn * TURN), Math.cos(turn * TURN)], [fromX, fromY] = [(x - ax) * size, (y - ay) * size];
+    const inRoom = (v, middle) => middle + (v - middle) * fit;
+    return {x: inRoom(ax + over + fromX * cos - fromY * sin, look.aspect / 2), y: inRoom(ay - up + fromX * sin + fromY * cos, 0.5), turn, size: size * fit};
 }
 
 /** The looks of one kind of widget: {name: how to draw it, or {aspect: how wide it is for its height, draw}}. */
@@ -284,11 +436,19 @@ export class Looks {
         return this._looks.get(name) ?? this._looks.values().next().value;
     }
 
-    /** data: what it shows; ink: the colour of what is straight on the dock, light on a dark dock */
-    draw(cr, w, h, name, data, ink) {
-        const {aspect, draw} = this.get(name);
+    /** How these rock as a whole when they move: {name: as for Pen.moving(), and x, y: what about, if not the middle;
+     *  each: how much later the next of several does it, in whole rounds}. */
+    rocking(all) {
+        for (const [name, moves] of Object.entries(all))
+            this._looks.set(name, {...this.get(name), moves});
+        return this;
+    }
+
+    /** data: what it shows; ink: the colour of what is straight on the dock, light on a dark dock; time: if it moves */
+    draw(cr, w, h, name, data, ink, time = 0) {
+        const look = this.get(name);
         cr.save();
-        draw(new Pen(cr, w, h, aspect), data, ink);
+        drawPart(new Pen(cr, w, h, look.aspect, time), look, data, ink);
         cr.restore();
     }
 }

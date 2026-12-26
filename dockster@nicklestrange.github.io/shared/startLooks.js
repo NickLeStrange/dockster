@@ -15,6 +15,8 @@ export const STARTS = new Looks({
         draw(p) {
             p.disc(0.5, 0.5, 0.47, ['#5aa7ff', '#7b5cff']);
             p.disc(0.5, 0.5, 0.45, WHITE, {line: 0.03, alpha: 0.35});
+            for (const far of [0, 0.5]) // two lights run round it
+                p.time && p.arc(0.5, 0.5, 0.45, p.goes(3) + far, p.goes(3) + far + 0.14, 0.035, WHITE, {alpha: 0.9});
         },
     },
     neon: {
@@ -22,8 +24,10 @@ export const STARTS = new Looks({
         draw(p) {
             p.disc(0.5, 0.5, 0.47, '#160f26');
             p.within(0.03, 0.03, 0.94, 0.94, 0.47, () => p.glow(0.5, 0.5, 0.46, '#7a4bff', 0.7));
-            p.disc(0.5, 0.5, 0.4, '#ff3fa4', {line: 0.1, alpha: 0.35});
-            p.disc(0.5, 0.5, 0.4, '#ffc2e2', {line: 0.03});
+            p.disc(0.5, 0.5, 0.4, '#ff3fa4', {line: 0.1, alpha: 0.35 * p.flicker()});
+            p.disc(0.5, 0.5, 0.4, '#ffc2e2', {line: 0.03, alpha: p.flicker()});
+            if (p.time)
+                p.arc(0.5, 0.5, 0.4, p.goes(2.4), p.goes(2.4) + 0.12, 0.05, '#7af0ff', {alpha: 0.9});
         },
     },
     cookie: {
@@ -39,10 +43,12 @@ export const STARTS = new Looks({
         icon: middle(0.46),
         draw(p) {
             p.disc(0.5, 0.5, 0.35, ['#ff9a8a', '#a045b8']);
-            p.oval(0.5, 0.56, 0.49, 0.14, '#ffe08a', {turn: -0.04, line: 0.045});
+            p.oval(0.5, 0.56, 0.49, 0.14 + 0.03 * p.sway(3.4), '#ffe08a', {turn: -0.04 + 0.02 * p.sway(5), line: 0.045});
             p.within(0.1, 0.1, 0.8, 0.42, 0, () => p.disc(0.5, 0.5, 0.35, ['#ff9a8a', '#a045b8']));
-            p.star(0.14, 0.18, 0.06, '#ffe9a8');
-            p.star(0.88, 0.86, 0.05, '#ffe9a8');
+            p.star(0.14, 0.18, 0.06 * p.pulse(1.7, 0, 0.3), '#ffe9a8');
+            p.star(0.88, 0.86, 0.05 * p.pulse(1.7, 0.5, 0.3), '#ffe9a8');
+            if (p.time) // its moon
+                p.disc(0.5 + 0.45 * Math.sin(p.time * 1.4), 0.5 - 0.3 * Math.cos(p.time * 1.4), 0.045, '#fff3d0');
         },
     },
     paw: {
@@ -59,6 +65,8 @@ export const STARTS = new Looks({
         draw(p) {
             p.path('M0.5 0.02 Q0.7 0.12 0.92 0.12 C0.95 0.6 0.78 0.86 0.5 0.99 C0.22 0.86 0.05 0.6 0.08 0.12 Q0.3 0.12 0.5 0.02 Z', ['#ffe58a', '#d9921d']);
             p.path('M0.5 0.09 Q0.68 0.18 0.85 0.19 C0.87 0.58 0.73 0.8 0.5 0.91 C0.27 0.8 0.13 0.58 0.15 0.19 Q0.32 0.18 0.5 0.09 Z', ['#3f7fd9', '#1f3f8a']);
+            p.clipped(() => p.trace('M0.5 0.02 Q0.7 0.12 0.92 0.12 C0.95 0.6 0.78 0.86 0.5 0.99 C0.22 0.86 0.05 0.6 0.08 0.12 Q0.3 0.12 0.5 0.02 Z'),
+                () => p.time && p.box(p.goes(3) * 2.4 - 0.6, -0.2, 0.16, 1.4, 0, WHITE, {turn: 0.06, alpha: 0.4}));
         },
     },
     gem: {
@@ -69,12 +77,15 @@ export const STARTS = new Looks({
             p.shape([[0.22, 0.08], [0.5, 0.08], [0.28, 0.36]], WHITE, {alpha: 0.18});
             p.shape([[0.78, 0.08], [0.98, 0.36], [0.72, 0.36]], '#0f3f7a', {alpha: 0.2});
             p.shape([[0.02, 0.36], [0.28, 0.36], [0.5, 0.97]], '#0f3f7a', {alpha: 0.16});
+            p.shape([[0.28, 0.36], [0.72, 0.36], [0.5, 0.97]], WHITE, {alpha: 0.28 * Math.abs(p.sway(3))});
+            p.twinkle([[0.2, 0.12], [0.8, 0.2], [0.62, 0.72], [0.36, 0.6]], 0.13);
         },
     },
     flower: {
         icon: middle(0.4), colour: '#7a4b0c',
         draw(p) {
-            p.round(8, 0.31).forEach(([dx, dy], i) => p.oval(0.5 + dx, 0.5 + dy, 0.13, 0.18, i % 2 ? '#c79bff' : '#b07df5', {turn: i / 8}));
+            p.turning(0.5, 0.5, 14, () =>
+                p.round(8, 0.31).forEach(([dx, dy], i) => p.oval(0.5 + dx, 0.5 + dy, 0.13, 0.18, i % 2 ? '#c79bff' : '#b07df5', {turn: i / 8})));
             p.disc(0.5, 0.5, 0.25, ['#ffe58a', '#f7b61c']);
         },
     },
@@ -82,7 +93,7 @@ export const STARTS = new Looks({
         icon: middle(0.46, 0.55), colour: '#3f6fae',
         draw(p) {
             for (const [x, y, r] of [[0.27, 0.52, 0.22], [0.5, 0.36, 0.28], [0.75, 0.5, 0.22]])
-                p.disc(x, y, r, [WHITE, '#dcecff']);
+                p.disc(x, y - 0.02 * p.sway(2.6, x), r, [WHITE, '#dcecff']);
             p.box(0.04, 0.46, 0.92, 0.4, 0.2, ['#f3f9ff', '#bcd8f7']);
         },
     },
@@ -92,6 +103,11 @@ export const STARTS = new Looks({
             p.line([[0.3, 0.03], [0.5, 0.2], [0.7, 0.03]], 0.035, '#8d99ab');
             p.box(0.05, 0.19, 0.9, 0.73, 0.14, ['#ff9a6b', '#e0564c']);
             p.box(0.14, 0.28, 0.72, 0.55, 0.12, ['#2a4a5c', '#16242e']);
+            p.within(0.14, 0.28, 0.72, 0.55, 0.12, () => { // the picture runs
+                p.stream(3, 2.2, (at, strong) => p.box(0.14, 0.22 + at * 0.6, 0.72, 0.05, 0, '#7af0ff', {alpha: strong * 0.35}));
+                if (p.now(4.1, 0.25))
+                    p.box(0.14, 0.28, 0.72, 0.55, 0, WHITE, {alpha: 0.25});
+            });
             p.path('M0.2 0.5 Q0.2 0.34 0.36 0.33', WHITE, {line: 0.025, alpha: 0.5});
             for (const x of [0.25, 0.75])
                 p.line([[x, 0.93], [x, 0.97]], 0.05, '#8a3a2a');
@@ -109,18 +125,18 @@ export const STARTS = new Looks({
     sun: {
         icon: middle(0.42), colour: '#8a4b0c',
         draw(p) {
-            p.star(0.5, 0.5, 0.49, '#ffb52e', {points: 12, inner: 0.74});
+            p.turning(0.5, 0.5, 9, () => p.star(0.5, 0.5, 0.49, '#ffb52e', {points: 12, inner: 0.74 + 0.03 * p.sway(1.6)}));
             p.disc(0.5, 0.5, 0.34, ['#ffe97a', '#ffc93d']);
         },
     },
     saucer: {
         icon: middle(0.34, 0.28),
         draw(p) {
-            p.shape([[0.36, 0.6], [0.64, 0.6], [0.86, 0.98], [0.14, 0.98]], ['#b6ffb0', '#6fe08a'], {alpha: 0.45});
+            p.shape([[0.36, 0.6], [0.64, 0.6], [0.86, 0.98], [0.14, 0.98]], ['#b6ffb0', '#6fe08a'], {alpha: 0.45 * p.pulse(1.6, 0, 0.4)});
             p.path('M0.24 0.48 C0.22 0 0.78 0 0.76 0.48 Z', '#8fdcff', {alpha: 0.55});
             p.oval(0.5, 0.53, 0.48, 0.14, ['#dfe6f0', '#7e8a9d']);
             for (const [i, c] of ['#ffd15c', '#ff6b81', '#5cc8ff', '#ff6b81', '#ffd15c'].entries())
-                p.disc(0.16 + i * 0.17, 0.54 + (i % 4 ? 0.035 : 0), 0.035, c);
+                p.disc(0.16 + i * 0.17, 0.54 + (i % 4 ? 0.035 : 0), 0.035, c, {alpha: p.pulse(1, -i / 5, 0.2)});
         },
     },
     heart: {
@@ -141,8 +157,8 @@ export const STARTS = new Looks({
         draw(p) {
             p.shape([[0.14, 0], [0.4, 0], [0.6, 0.36], [0.36, 0.42]], '#4a7dff');
             p.shape([[0.86, 0], [0.6, 0], [0.4, 0.36], [0.64, 0.42]], '#e8464f');
-            p.star(0.5, 0.62, 0.38, '#e8a51e', {points: 20, inner: 0.92});
-            p.disc(0.5, 0.62, 0.29, ['#fff0b0', '#ffcf4d']);
+            p.turning(0.5, 0.62, 12, () => p.star(0.5, 0.62, 0.38, '#e8a51e', {points: 20, inner: 0.92}));
+            p.glint(() => p.disc(0.5, 0.62, 0.29, ['#fff0b0', '#ffcf4d']), {alpha: 0.95});
         },
     },
     lilypad: {
@@ -164,4 +180,9 @@ export const STARTS = new Looks({
             p.oval(0.38, 0.34, 0.07, 0.04, WHITE, {alpha: 0.75, turn: -0.1});
         },
     },
+}).rocking({
+    plain: {size: 0.06, seconds: 2.4}, tile: {size: 0.05, seconds: 2.4}, cookie: {turn: 0.018, seconds: 2.4}, paw: {y: 0.95, turn: 0.022, seconds: 1.5},
+        cloud: {over: 0.03, seconds: 3.6},
+    balloon: {up: 0.03, turn: 0.012, seconds: 3}, saucer: {up: 0.025, over: 0.025, seconds: 2.8}, heart: {size: 0.05, seconds: 1.1},
+    jelly: {y: 0.98, turn: 0.012, size: 0.02, seconds: 1.2}, lilypad: {up: 0.02, turn: 0.01, seconds: 2.8}, egg: {turn: 0.012, size: 0.015, seconds: 1.4},
 });

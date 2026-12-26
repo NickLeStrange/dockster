@@ -21,6 +21,7 @@ import {DragOff} from './dragOff.js';
 import {MarkClock} from './drawnMarks.js';
 import {Hotkeys} from './hotkeys.js';
 import {LaunchMotion} from './launchMotion.js';
+import {LookClock} from './lookClock.js';
 import {MediaPlayers} from './mediaPlayers.js';
 import {MinimizeEffects} from './minimize.js';
 import {OpenCloseEffects} from './openClose.js';
@@ -80,6 +81,7 @@ export class Docks {
         this.statusItems = new StatusItems();
         this.weather = new Weather(this.settings);
         this.markClock = new MarkClock();
+        this.lookClock = new LookClock(this);
         this.launchMotion = new LaunchMotion(this);
         this.dragOff = new DragOff(this);
         this.desktop = new Desktop(this);
@@ -320,6 +322,7 @@ export class Docks {
         this.statusItems.stop();
         this.weather.stop();
         this.markClock.stop();
+        this.lookClock.stop();
         this.launchMotion.stop();
         this.time.touched = null;
         this.notes.stop();

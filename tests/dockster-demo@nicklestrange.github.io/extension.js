@@ -1130,6 +1130,34 @@ export default class DocksterDemo extends Extension {
         }
     }
 
+    /** The ways a stack splits. */
+    async _splits() {
+        global.settings.set_strv('favorite-apps', [PIN.editor, PIN.files, PIN.calendar, PIN.clocks]);
+        const app = Shell.AppSystem.get_default().lookup_app(PIN.files);
+        for (const name of ['Music', 'Pictures', 'Documents', 'Videos']) {
+            GLib.mkdir_with_parents(`${HOME}/${name}`, 0o755);
+            const before = app.get_windows();
+            app.get_app_info().launch_uris([`file://${HOME}/${name}`], null);
+            const window = await waitFor(() => app.get_windows().find(w => !before.includes(w)));
+            await sleep(900);
+            window.minimize();
+        }
+        await sleep(900);
+        this._start({...VIEW, height: 230});
+        this._captionY = 590;
+        const {windowIcons} = this.dock, names = this.settings.settings_schema.get_key('stack-spread-effect').get_range().recursiveUnpack()[1];
+        for (const name of names) {
+            this.settings.set_string('stack-spread-effect', name);
+            this._caption([name[0].toUpperCase() + name.slice(1)]);
+            await sleep(350);
+            windowIcons.spread(app, [...this._icon(PIN.files).windows]);
+            await sleep(1250);
+            windowIcons.gather();
+            await waitFor(() => !windowIcons.all.length);
+            await sleep(250);
+        }
+    }
+
     /** What a taskbar usually has on it. */
     async _taskbarProps(...more) {
         global.settings.set_strv('favorite-apps', [PIN.files, PIN.editor, PIN.calendar, PIN.music]);

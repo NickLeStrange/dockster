@@ -3,13 +3,14 @@
 // Every widget in every theme (themes.js): for each kind of widget, {the theme's name: a look (pen.js Looks)}.
 
 import {drawHands} from './analogLooks.js';
-import {bell, snoozing} from './bellLooks.js';
+import {bell, ringing, snoozing} from './bellLooks.js';
 import {SIGNS} from './buttonLooks.js';
 import {page} from './calendarLooks.js';
 import {isLight, parseColour} from './colours.js';
 import {grid} from './desktopCalendars.js';
 import {words} from './desktopCards.js';
 import {highLow, hoursRow} from './desktopWeather.js';
+import {colon} from './digitalLooks.js';
 import {own} from './meterLooks.js';
 import {roundedBox} from './shapes.js';
 import {THEMES} from './themes.js';
@@ -78,7 +79,7 @@ function write(p, {font, weight = 700, ghosts}, text, [x, y, w, h], colour, opti
 function mark(p, theme, x, y, size, colour, {alpha = 1} = {}) {
     const {cr} = p;
     cr.pushGroup();
-    p.at(x, y, {size}, () => theme.mark(p, colour));
+    p.at(x, y, {size: size * (1 + 0.09 * p.sway(1.9, -x * 0.4)), turn: 0.01 * p.sway(3.1, x)}, () => theme.mark(p, colour));
     cr.popGroupToSource();
     cr.paintWithAlpha(alpha);
 }
@@ -89,7 +90,7 @@ function clockTime(p, theme, {hours, minutes, half}, [x, y, w, h], colour) {
         const text = `${hours}:${minutes}`, wide = [...text].reduce((sum, c) => sum + (c === ':' ? 2 : 4), -1), cell = Math.min(room / wide, h / 5);
         p.dots(text, x + (room - wide * cell) / 2, y + (h - 5 * cell) / 2, cell, colour);
     } else {
-        write(p, theme, `${hours}:${minutes}`, [x, y, room, h], colour, {like: '08:08'});
+        write(p, theme, `${hours}:${minutes}`, [x, y, room, h], colour, {like: '08:08', colon: colon(p)});
     }
     if (half)
         write(p, theme, half, [x + room + side * 0.12, y + h * 0.5, side * 0.88, h * 0.42], theme.accent, {like: 'PM'});
@@ -124,12 +125,12 @@ const GAUGES = {
     bar(p, theme, [x, y, w, h], fraction, colour) {
         p.box(x, y, w, h, h * 0.3, theme.ink, {alpha: 0.22});
         if (fraction > 0)
-            p.box(x, y, Math.max(h * 0.6, w * fraction), h, h * 0.3, colour);
+            p.glint(() => p.box(x, y, Math.max(h * 0.6, w * fraction), h, h * 0.3, colour), {seconds: 2.4, alpha: 0.8});
     },
     blocks(p, theme, [x, y, w, h], fraction, colour) {
         for (let i = 0; i < 8; i++)
             p.box(x + i * w / 8, y, w / 8 * 0.76, h, h * 0.12, i < Math.round(fraction * 8) ? colour : theme.ink,
-                {alpha: i < Math.round(fraction * 8) ? 1 : 0.22});
+                {alpha: i < Math.round(fraction * 8) ? p.pulse(1.8, -i / 8, 0.5) : 0.22});
     },
     marks(p, theme, [x, y, w, h], fraction, colour) {
         for (let i = 0; i < 5; i++) {
@@ -147,6 +148,8 @@ function meter(p, theme, data) {
         p.arc(cx, cy, r, 0, 1, h * 0.075, theme.ink, {alpha: 0.2});
         if (fraction > 0.005)
             p.arc(cx, cy, r, 0, fraction, h * 0.075, colour);
+        if (p.time) // a light runs to where it is
+            p.disc(cx + r * Math.sin(fraction * p.goes(2.6) * 2 * Math.PI), cy - r * Math.cos(fraction * p.goes(2.6) * 2 * Math.PI), h * 0.05, theme.ink);
         write(p, theme, data.text, [cx - r * 0.72, cy - h * 0.13, r * 1.44, h * 0.2], theme.ink, value);
         write(p, theme, data.name, [cx - r * 0.55, cy + h * 0.1, r * 1.1, h * 0.12], theme.ink, title);
         return;
@@ -201,7 +204,8 @@ const middleOf = (theme, y = 0.03, h = 0.94) => y + h * (top(theme) + (1 - top(t
 const signed = sign => theme => ({
     draw(p) {
         const [x, y, w, h] = plate(p, theme, 0.03, 0.03, 0.94, 0.94), size = h * 0.78;
-        p.at(x + (w - size) / 2, y + (h - size) / 2, {size}, () => sign(p, theme.ink, 0.075));
+        p.moving(x + w / 2, y + h / 2, {size: 0.06, turn: 0.008, seconds: 1.9}, () =>
+            p.at(x + (w - size) / 2, y + (h - size) / 2, {size}, () => sign(p, theme.ink, 0.075)));
     },
 });
 
@@ -221,12 +225,12 @@ const MADE = {
         aspect: WIDE,
         draw(p, view) {
             const [x, y, w, h] = inner(plate(p, theme, 0.03, 0.07, WIDE - 0.06, 0.86), 0.2, 0.16);
-            drawSign(p.cr, view, x, y + h * 0.02, h, palette(Boolean(theme.light)));
+            drawSign(p.cr, {...view, time: p.time}, x, y + h * 0.02, h, palette(Boolean(theme.light)));
             write(p, theme, view.temp, [x + h * 1.08, y + h * 0.2, w - h * 1.08, h * 0.6], theme.ink, {like: '28°'});
         },
     }),
     'meter-look': theme => (p, data) => meter(p, theme, data),
-    'notifications-look': theme => (p, state, ink) => snoozing(p, state, ink, () => drawBell(p, theme, state)),
+    'notifications-look': theme => (p, state, ink) => snoozing(p, state, ink, () => ringing(p, state, () => drawBell(p, theme, state))),
     'trash-look': theme => (p, state) => drawTrash(p, theme, state),
     'tray-look': theme => ({
         aspect: WIDE, colour: theme.ink, places: [0.47, 0.875, 1.28].map(x => [x - 0.16, middleOf(theme, 0.09, 0.82) - 0.16, 0.32]),
@@ -278,7 +282,7 @@ const MADE = {
         draw(p, view) {
             const [x, y, w, h] = inner(plate(p, theme, 0.02, 0.02, 1.71, 0.96, {veil: calm(theme)}), 0.2, 0.17), {ink, accent} = theme,
                 light = Boolean(theme.light);
-            drawSign(p.cr, view, x, y, h * 0.52, palette(light));
+            drawSign(p.cr, {...view, time: p.time}, x, y, h * 0.52, palette(light));
             write(p, theme, view.temp, [x + h * 0.58, y + h * 0.04, h * 0.6, h * 0.36], ink, {left: true, like: '28°'});
             write(p, theme, view.place, [x + h * 1.2, y + h * 0.08, w - h * 1.2, h * 0.13], accent, {like: 'Londong'});
             write(p, theme, highLow(view), [x + h * 1.2, y + h * 0.27, w - h * 1.2, h * 0.11], ink, {like: '↑28°  ↓28°'});

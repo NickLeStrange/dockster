@@ -18,7 +18,7 @@ import {WorkspacesWidget} from './workspaces.js';
 
 /** The settings of what they look like. */
 export const WIDGET_LOOKS = new RegExp('^((background-apps|trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)-|' +
-    '(notifications|weather|notes|clipboard|passwords|screenshot|start-menu|desktop-\\w+)-look$)');
+    '(notifications|weather|notes|clipboard|passwords|screenshot|start-menu|desktop-\\w+)-look$|animated-looks$)');
 
 /** [the setting that switches it on, what it is] */
 export const WIDGETS = [

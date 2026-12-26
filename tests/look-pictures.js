@@ -15,19 +15,19 @@ const {LOOK_NAMES} = await import(`file://${dir}/prefs/lookNames.js`), {drawLook
 const {write} = await import(`file://${dir}/shared/pen.js`), {roundedBox} = await import(`file://${dir}/shared/shapes.js`);
 const [WHITE, SCALE] = [[255, 255, 255], 2]; // drawn at twice its size, for sharp screens
 
-function picture(name, width, height, draw) {
-    const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width * SCALE, height * SCALE), cr = new Cairo.Context(surface);
-    cr.scale(SCALE, SCALE);
+function picture(name, width, height, draw, scale = SCALE) {
+    const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width * scale, height * scale), cr = new Cairo.Context(surface);
+    cr.scale(scale, scale);
     draw(cr);
     cr.$dispose();
     surface.writeToPNG(`${ARGV[0]}/${name}.png`);
 }
 /** One in the middle of a box, as large as fits. */
-function put(cr, key, look, x, y, w, h) {
+function put(cr, key, look, x, y, w, h, time = 0) {
     const aspect = lookAspect(settings, key, look), tall = Math.min(h, w / aspect), wide = tall * aspect;
     cr.save();
     cr.translate(x + (w - wide) / 2, y + (h - tall) / 2);
-    drawLook(cr, wide, tall, settings, key, look);
+    drawLook(cr, wide, tall, settings, key, look, time);
     cr.restore();
 }
 function board(cr, width, height) {
@@ -98,5 +98,25 @@ picture('dock-desktop-looks', 1000, 590, cr => {
         put(cr, key, look, ...box);
     }
 });
+
+// Looks that move: a picture for each moment, named after it, for join-gif.sh.
+const MOVING = [
+    ['desktop-digital-look', 'aquarium', 20, 20, 250, 134], ['desktop-weather-look', 'island', 286, 14, 170, 146], ['desktop-meter-look', 'dragon', 470, 20, 190, 134],
+    ['analog-clock-look', 'cat', 24, 176, 84, 72], ['trash-look', 'monster', 120, 176, 84, 72], ['notifications-look', 'golden', 214, 176, 84, 72],
+    ['weather-look', 'snowglobe', 306, 176, 84, 72], ['meter-look', 'coffee', 398, 176, 84, 72], ['passwords-look', 'dragon', 490, 176, 84, 72], ['calendar-look', 'neon', 580, 176, 84, 72],
+];
+const FRAME_MS = 70, LAST_MS = 6000;
+GLib.mkdir_with_parents(`${ARGV[0]}/moving`, 0o755);
+for (let ms = 0; ms < LAST_MS; ms += FRAME_MS) {
+    picture(`moving/${`${ms}`.padStart(5, '0')}`, 680, 264, cr => {
+        cr.setSourceRGB(0.17, 0.17, 0.19);
+        cr.paint();
+        for (const [key, look, ...box] of MOVING) {
+            if (!LOOK_NAMES[key][look])
+                throw new Error(`${key} has no ${look}: ${Object.keys(LOOK_NAMES[key])}`);
+            put(cr, key, look, ...box, 100 + ms / 1000);
+        }
+    }, 1);
+}
 Gio.Subprocess.new(['rm', '-r', schemas], 0).wait(null);
 System.exit(0);

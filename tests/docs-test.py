@@ -18,7 +18,7 @@ TITLES = {
     "effect-speed": "Animation speed", "effect-scale": "Animation scale", "click-minimizes": "Click to minimise",
     "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
     "hover-delay": "Hover delay", "stack-windows": "Stack an app's windows", "stack-look": "Look of a stack",
-    "stack-spread": "Spread out when you stay on it", "stack-spread-delay": "Time before it spreads out", "start-menu-size": "Size", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
+    "stack-spread": "Spread out when you stay on it", "stack-spread-effect": "How it spreads out", "stack-spread-delay": "Time before it spreads out", "start-menu-size": "Size", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
     "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
     "show-labels": "Names on hover", "dock-colour": "Dock colour",
@@ -91,14 +91,14 @@ SHOWN_FOR = {"language": "Same as this PC", "trash-look": "Same as your icons", 
              "radial-dock": "Stays as it is", "solid-when": "A window is maximised", "solid-fill": "The dock's own colours", "solid-time": "0.30", "media-place": "Bottom left", "media-colour": "Blue",
              "group-openers": "none", "window-groups": "none", "key-radial": "Super+R", "radial-hold": "Press it", "radial-animation": "Vacuum", "radial-time": "0.50", "key-pip": "Shift+Super+P",
              "pip-skip-unit": "Seconds", "pip-skip-back": "10", "pip-skip-ahead": "10", "taskbar-apps": "On the left", "taskbar-start": "At the far left", "notifications-at": "Bottom right", "system-popups-at": "Bottom right",
-             "stack-look": "Staggered", "stack-spread-delay": "1 second", "start-menu-size": "1028 × 620", "key-screenshot": "Shift+Super+S", "top-bar": "Never shown", "clock-opens": "Alarms and stopwatch",
+             "stack-look": "Staggered", "stack-spread-effect": "Slide", "stack-spread-delay": "1 second", "start-menu-size": "1028 × 620", "key-screenshot": "Shift+Super+S", "top-bar": "Never shown", "clock-opens": "Alarms and stopwatch",
              "key-dock": "Super+Z", "key-apps": "Super+X", "key-toggle-dock": "Super+B", "key-hide-icon": "Super+I", "key-settings": "Super+Comma",
              "dock-key-mute": "M", "dock-key-hide": "H", "app-icons": "none", "app-arguments": "none", "terminal": "Automatic", "hidden-icons": "none",
              "start-menu-icon": "GNOME's own", "dock-keys-style": "Numbers, then letters", "middle-click": "New window",
              "displays": "All displays", "dodge-distance": "10", "hide-animation": "Slide and fade", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
+INTERNAL = {"animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))
@@ -140,6 +140,7 @@ badges, stacks = [(EXTENSION / f).read_text() for f in ("shared/badges.js", "sha
 for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-clock-format", "TIME_FORMATS", None),
                         ("badge-shape", "BADGE_SHAPES", badges.partition("const SHAPES")[2]), ("sound-shape", "BADGE_SHAPES", None),
                         ("stack-look", "STACK_CHOICES", stacks.partition("export const STACK_LOOKS")[2]),
+                        ("stack-spread-effect", "STACK_SPREADS", (EXTENSION / "shared/stackSpread.js").read_text().partition("const SPREADS")[2]),
                         ("badge-place", "BADGE_PLACES", None), ("sound-place", "BADGE_PLACES", None), ("media-place", "BADGE_PLACES", None), ("media-shape", "BADGE_SHAPES", None),
                         ("radial-dock", "RADIAL_DOCKS", None), ("solid-when", "SOLID_WHEN", None), ("solid-fill", "SOLID_FILLS", None), ("badge-content", "BADGE_CONTENTS", None),
                         ("dock-keys-style", "DOCK_KEYS", None), ("middle-click", "MIDDLE_CLICKS", None),

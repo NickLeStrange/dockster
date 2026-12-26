@@ -6,6 +6,7 @@ import Cairo from 'cairo';
 
 import {mix} from './colours.js';
 import {roundedBox} from './shapes.js';
+import {Pen} from './pen.js';
 import {drawCloud, drawSign, palette} from './weatherSigns.js';
 
 const WHITE = [255, 255, 255], TURN = 2 * Math.PI;
@@ -54,7 +55,7 @@ function skyOf({kind, day, sun}) {
 
 /** A picture of the sky as it is, in the whole box: also behind the top of the forecast (weatherPanel.js). */
 export function drawScene(cr, w, h, view, radius) {
-    const {kind, day} = view, grey = !['clear', 'partly', 'showers'].includes(kind);
+    const {kind, day, time = 0} = view, p = new Pen(cr, 0, 0, 1, time), grey = !['clear', 'partly', 'showers'].includes(kind);
     cr.save();
     roundedBox(cr, 0, 0, w, h, radius);
     cr.clip();
@@ -64,13 +65,13 @@ export function drawScene(cr, w, h, view, radius) {
         for (const [i, [sx, sy]] of STARS.entries()) {
             cr.newPath();
             cr.arc(w * sx, h * sy, h * (0.013 + i % 3 * 0.006), 0, TURN);
-            paint(cr, WHITE, 0.85);
+            paint(cr, WHITE, 0.85 * p.pulse(2.7, i * 0.38, 0.25));
             cr.fill();
         }
     }
     const [x, y, r] = [w - h * 0.36, h * 0.35, h * 0.2];
     if (!grey) {
-        const glow = new Cairo.RadialGradient(x, y, r * 0.5, x, y, h * 0.75), colour = day ? [1, 0.93, 0.65] : [0.8, 0.82, 1];
+        const glow = new Cairo.RadialGradient(x, y, r * 0.5, x, y, h * (0.75 + 0.13 * p.sway(3.4))), colour = day ? [1, 0.93, 0.65] : [0.8, 0.82, 1];
         glow.addColorStopRGBA(0, ...colour, day ? 0.6 : 0.3);
         glow.addColorStopRGBA(1, ...colour, 0);
         cr.setSource(glow);
@@ -81,34 +82,35 @@ export function drawScene(cr, w, h, view, radius) {
             shade(cr, [x, y - r, x, y + r], [[255, 244, 190], [255, 205, 84]]);
             cr.fill();
         } else {
-            drawSign(cr, {kind: 'clear', day}, x - r * 1.35, y - r * 1.35, r * 2.7, palette(false));
+            drawSign(cr, {kind: 'clear', day, time}, x - r * 1.35, y - r * 1.35, r * 2.7, palette(false));
         }
     }
     const cloud = day ? [[255, 255, 255], [214, 226, 240]] : [[126, 134, 176], [78, 86, 130]], dark = [[176, 188, 206], [122, 136, 160]];
     if (kind === 'partly' || kind === 'showers')
-        drawCloud(cr, cloud, w - h * 0.42, h * 0.72, h * 0.66, {alpha: 0.95});
+        drawCloud(cr, cloud, w - h * (0.42 + 0.2 * p.sway(9)), h * 0.72, h * 0.66, {alpha: 0.95});
     if (grey && kind !== 'fog') {
         const own = ['rain', 'storm'].includes(kind) ? dark : cloud;
-        drawCloud(cr, own, w - h * 0.16, h * 0.4, h * 0.6, {alpha: 0.6});
-        drawCloud(cr, own, w - h * 0.44, h * 0.57, h * 0.72, {alpha: 0.92});
+        drawCloud(cr, own, w - h * (0.16 - 0.12 * p.sway(11)), h * 0.4, h * 0.6, {alpha: 0.6});
+        drawCloud(cr, own, w - h * (0.44 + 0.16 * p.sway(8)), h * 0.57, h * 0.72, {alpha: 0.92});
     }
     if (kind === 'fog') {
         for (const [at, alpha] of [[0.18, 0.35], [0.4, 0.5], [0.62, 0.35], [0.84, 0.5]]) {
-            roundedBox(cr, w * (at * 0.3 - 0.05), h * at - h * 0.045, w * 0.95, h * 0.09, h * 0.045);
+            roundedBox(cr, w * (at * 0.3 - 0.05 + 0.1 * p.sway(6, at)), h * at - h * 0.045, w * 0.95, h * 0.09, h * 0.045);
             paint(cr, WHITE, alpha);
             cr.fill();
         }
     }
-    drawFalling(cr, w, h, kind);
+    drawFalling(p, w, h, kind);
     cr.restore();
 }
 
-function drawFalling(cr, w, h, kind) {
-    const wet = ['rain', 'showers', 'storm'].includes(kind);
+function drawFalling(p, w, h, kind) {
+    const {cr} = p, wet = ['rain', 'showers', 'storm'].includes(kind);
     if (!wet && kind !== 'snow')
         return;
     for (let i = 0, count = Math.round(w / h * 9); i < count; i++) {
-        const x = w * ((i * 0.381966) % 1), y = h * (0.5 + (i * 0.617) % 0.46); // (spread evenly, but not in rows)
+        // Spread evenly, but not in rows; or on the way down from the top.
+        const x = w * ((i * 0.381966) % 1), y = h * (p.time ? -0.1 + 1.2 * p.goes(wet ? 0.9 : 4.5, i * 0.617) : 0.5 + (i * 0.617) % 0.46);
         cr.newPath();
         if (wet) {
             cr.setLineWidth(h * 0.022);
@@ -118,7 +120,7 @@ function drawFalling(cr, w, h, kind) {
             paint(cr, [190, 222, 255], 0.75);
             cr.stroke();
         } else {
-            cr.arc(x, y, h * (0.02 + i % 3 * 0.007), 0, TURN);
+            cr.arc(x + h * 0.04 * p.sway(3, i * 0.3), y, h * (0.02 + i % 3 * 0.007), 0, TURN);
             paint(cr, WHITE, 0.9);
             cr.fill();
         }
@@ -127,7 +129,7 @@ function drawFalling(cr, w, h, kind) {
         cr.newPath();
         [[0.62, 0.5], [0.46, 0.78], [0.56, 0.78], [0.5, 1], [0.72, 0.7], [0.61, 0.7], [0.7, 0.5]].forEach(([dx, dy]) => cr.lineTo(w - h * (1.12 - dx), h * dy));
         cr.closePath();
-        paint(cr, [255, 222, 90]);
+        paint(cr, [255, 222, 90], p.time && !p.now(2.6, 0.12) && !p.now(2.6, 0.3, -0.1) ? 0.12 : 1);
         cr.fill();
     }
 }

@@ -50,18 +50,22 @@ const styles = (sign, colour, usual) => {
             p.box(0, 0, 1, 1, 0.22, usual);
             sign(p, WHITE, 0.07);
         },
-        line: (p, _d, ink) => middle(p, 1.3, () => sign(p, ink, 0.055)),
+        line: (p, _d, ink) => p.moving(0.5, 0.5, {turn: 0.018, seconds: 1.8}, () => p.glint(() => middle(p, 1.3, () => sign(p, ink, 0.055)),
+            {colour, alpha: 0.95})),
         soft(p) {
             p.box(0.05, 0.05, 0.9, 0.9, 0.24, pale);
-            sign(p, dark, 0.06);
+            p.moving(0.5, 0.5, {size: 0.09, seconds: 1.8}, () => sign(p, dark, 0.06));
         },
         round(p) {
             p.disc(0.5, 0.5, 0.46, [light, colour]);
+            if (p.time)
+                p.arc(0.5, 0.5, 0.42, p.goes(2.6), p.goes(2.6) + 0.22, 0.04, WHITE, {alpha: 0.75});
             sign(p, WHITE, 0.06);
         },
         glass(p, _d, ink) {
             p.box(0.05, 0.05, 0.9, 0.9, 0.24, ink, {alpha: 0.16});
             p.path('M0.05 0.45 L0.05 0.29 Q0.05 0.05 0.29 0.05 L0.71 0.05 Q0.95 0.05 0.95 0.29 Q0.5 0.32 0.05 0.45 Z', ink, {alpha: 0.12});
+            p.within(0.05, 0.05, 0.9, 0.9, 0.24, () => p.time && p.box(p.goes(3.2) * 2.2 - 0.6, -0.2, 0.2, 1.4, 0, ink, {turn: 0.06, alpha: 0.3}));
             p.box(0.06, 0.06, 0.88, 0.88, 0.23, ink, {alpha: 0.4, line: 0.02});
             sign(p, ink, 0.055);
         },
@@ -69,7 +73,7 @@ const styles = (sign, colour, usual) => {
             p.box(0.05, 0.05, 0.9, 0.9, 0.22, '#160f26');
             p.glow(0.5, 0.5, 0.42, colour, 0.5);
             sign(p, dark, 0.12);
-            sign(p, WHITE, 0.035);
+            p.glint(() => sign(p, p.now(5.3, 0.1) ? dark : WHITE, 0.035), {colour, alpha: 1, seconds: 2.2});
         },
         /** Cut out of paper. */
         sticker(p) {
@@ -89,14 +93,34 @@ const styles = (sign, colour, usual) => {
             p.box(0.05, 0.05, 0.9, 0.9, 0.24, ['#fff0b0', '#d9982b']);
             p.box(0.1, 0.1, 0.8, 0.8, 0.19, ['#d9982b', '#ffe38a']);
             sign(p, '#7a4b0c', 0.065);
+            p.within(0.05, 0.05, 0.9, 0.9, 0.24, () => p.time && p.box(p.goes(3) * 2.4 - 0.6, -0.2, 0.18, 1.4, 0, WHITE, {turn: 0.06, alpha: 0.55}));
+            p.twinkle([[0.17, 0.2], [0.84, 0.24], [0.76, 0.86]], 0.1);
         },
     };
 };
 
+/** How the shared ones rock when they move. */
+const ROCKING = {classic: {size: 0.05, seconds: 2.2}, sticker: {turn: 0.018, seconds: 2}, jelly: {y: 0.98, turn: 0.012, size: 0.02, seconds: 1.2}};
+const looks = (sign, colour, usual, own, rocking) => new Looks({...styles(sign, colour, usual), ...own}).rocking({...ROCKING, ...rocking});
+
 /** By the first part of the setting's name. */
 export const BUTTONS = {
-    notes: new Looks({...styles(SIGNS.note, [245, 176, 30], ['#f6d32d', '#e5a50a']), ...NOTES}),
-    clipboard: new Looks({...styles(SIGNS.clipboard, [53, 162, 150], ['#62a0ea', '#1a5fb4']), ...CLIPBOARDS}),
-    passwords: new Looks({...styles(SIGNS.key, [124, 92, 220], ['#57c991', '#1f7a4d']), ...PASSWORDS}),
-    screenshot: new Looks({...styles(SIGNS.camera, [236, 86, 110], ['#dc8add', '#813d9c']), ...CAMERAS}),
+    notes: looks(SIGNS.note, [245, 176, 30], ['#f6d32d', '#e5a50a'], NOTES, {
+        happy: {y: 0.05, turn: 0.012, seconds: 2.6}, notebook: {turn: 0.008, seconds: 2.4}, lightbulb: {size: 0.02, seconds: 2.6}, octopus: {up: 0.025,
+            seconds: 2}, scroll: {up: 0.015, seconds: 2.6},
+        paperplane: {up: 0.04, over: 0.04, turn: 0.012, seconds: 2.6}, toast: {up: 0.035, seconds: 1.4}, corkboard: {turn: 0.004, seconds: 3},
+            cat: {turn: 0.006, seconds: 2.4},
+    }),
+    clipboard: looks(SIGNS.clipboard, [53, 162, 150], ['#62a0ea', '#1a5fb4'], CLIPBOARDS, {
+        happy: {turn: 0.012, seconds: 2.2}, glue: {y: 0.92, turn: 0.012, seconds: 2}, paperclip: {turn: 0.025, seconds: 2}, crab: {over: 0.035, seconds: 1.8},
+            squirrel: {up: 0.012, seconds: 1.2},
+        sandwich: {turn: 0.008, size: 0.02, seconds: 1.6}, copier: {turn: 0.003, seconds: 0.4},
+    }),
+    passwords: looks(SIGNS.key, [124, 92, 220], ['#57c991', '#1f7a4d'], PASSWORDS, {
+        padlock: {turn: 0.014, seconds: 1.8}, goldkey: {turn: 0.03, seconds: 2.2}, shield: {size: 0.025, seconds: 2.4}, spy: {over: 0.03, seconds: 3},
+            dragon: {size: 0.02, seconds: 2.8}, dog: {turn: 0.014, seconds: 1.4},
+    }),
+    screenshot: looks(SIGNS.camera, [236, 86, 110], ['#dc8add', '#813d9c'], CAMERAS, {
+        happy: {turn: 0.012, seconds: 2}, photo: {turn: 0.012, seconds: 2.8}, binoculars: {turn: 0.018, seconds: 3}, film: {turn: 0.006, seconds: 2.4},
+    }),
 };

@@ -4,13 +4,16 @@
 // Where the dock has icons in a look, these have a simple sign.
 
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 import {isTogether} from '../shared/backgroundLooks.js';
 import {dayText, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
 import {_, n_} from '../shared/language.js';
 import {LOOKS} from '../shared/looks.js';
-import {Pen} from '../shared/pen.js';
+import {isAnimated} from '../shared/moving.js';
+import {drawPart, Pen, placed} from '../shared/pen.js';
 import {sampleView} from '../shared/weather.js';
+import {PLAIN_MOVES} from '../shared/workspaceLooks.js';
 
 const LIGHT = [255, 255, 255];
 const APPS = ['#e8574c', '#3f7fd9', '#38a355', '#8a5ad1']; // stand for apps' icons
@@ -18,7 +21,7 @@ const METER = {name: 'CPU', text: '42%', fraction: 0.42, colour: [53, 132, 228],
 const SHOWN_WORKSPACES = 3;
 const MANY = 2; // apps side by side
 /** What a look for the desktop is of: the same as on the dock. */
-const ON_DOCK = {
+export const ON_DOCK = {
     'desktop-digital-look': 'digital-clock-look', 'desktop-analog-look': 'analog-clock-look', 'desktop-calendar-look': 'calendar-look',
     'desktop-weather-look': 'weather-look', 'desktop-meter-look': 'meter-look', 'desktop-card-look': 'notifications-look',
 };
@@ -66,55 +69,62 @@ const TRAY_SIGNS = {
 };
 const TRAY_ICONS = [TRAY_SIGNS.network, TRAY_SIGNS.volume, TRAY_SIGNS.battery];
 
-const inside = (p, [x, y, size], draw) => p.at(x, y, {size}, draw);
+/** Where the dock has an icon, the i-th of a look: draws that, one by one. index: which of several looks side by side */
+function inside(p, look, place, draw, i = 0, index = 0) {
+    const {x, y, turn, size} = placed(look, place, i, p.time, index);
+    p.at(x, y, {size: place[2] * size, turn}, () => p.at(-0.5, -0.5, {}, draw));
+}
 
 function drawTray(p, look) {
-    look.draw(p, {}, LIGHT);
+    drawPart(p, look, {}, LIGHT);
     const colour = look.colour ?? '#ffffff';
     if (look.only === 'gear') {
-        p.star(0.5, 0.5, 0.33, colour, {points: 9, inner: 0.76});
-        p.disc(0.5, 0.5, 0.12, '#1f1f1f');
+        inside(p, look, [0, 0, 1], () => {
+            p.star(0.5, 0.5, 0.33, colour, {points: 9, inner: 0.76});
+            p.disc(0.5, 0.5, 0.12, '#1f1f1f');
+        });
     } else if (look.only) {
-        inside(p, [0.15, 0.15, 0.7], () => TRAY_SIGNS.volume(p, colour));
+        inside(p, look, [0.15, 0.15, 0.7], () => TRAY_SIGNS.volume(p, colour));
     } else {
-        look.places.forEach((place, i) => inside(p, place, () => TRAY_ICONS[i](p, colour)));
+        look.places.forEach((place, i) => inside(p, look, place, () => TRAY_ICONS[i](p, colour), i));
     }
 }
 
 function drawStart(p, look) {
-    look.draw(p, {}, LIGHT);
-    inside(p, look.icon, () => {
+    drawPart(p, look, {}, LIGHT);
+    inside(p, look, look.icon, () => {
         for (const [x, y] of [[0.16, 0.16], [0.54, 0.16], [0.16, 0.54], [0.54, 0.54]])
             p.box(x, y, 0.3, 0.3, 0.07, look.colour ?? '#ffffff');
     });
 }
 
 function drawBackground(p, look) {
-    const app = ([x, y, size], i) => p.box(x, y, size, size, size * 0.25, APPS[i % APPS.length]);
+    const app = (place, i, index) => inside(p, look, place, () => p.box(0, 0, 1, 1, 0.25, APPS[(i + index) % APPS.length]), i, index);
+    const front = index => look.front && drawPart(p, look, index, LIGHT, 'front');
     if (look.places) {
-        look.draw(p, 0, LIGHT);
-        look.places.forEach(app);
-        look.front?.(p, 0, LIGHT);
+        drawPart(p, look, 0, LIGHT);
+        look.places.forEach((place, i) => app(place, i, 0));
+        front(0);
         return;
     }
     for (let i = 0; i < MANY; i++) {
         p.at(i * look.aspect, 0, {}, () => {
-            look.draw(p, i, LIGHT);
-            app(look.icon, i);
-            look.front?.(p, i, LIGHT);
+            drawPart(p, look, i, LIGHT);
+            app(look.icon, 0, i);
+            front(i);
         });
     }
 }
 
 function drawWorkspaces(p, name) {
-    const {aspect, draw} = workspaceLook(name);
+    const look = workspaceLook(name);
     for (let index = 0; index < SHOWN_WORKSPACES; index++)
-        p.at(index * aspect, 0, {}, () => draw(p, {index, count: SHOWN_WORKSPACES, current: index === 1}, LIGHT));
+        p.at(index * look.aspect, 0, {}, () => drawPart(p, look, {index, count: SHOWN_WORKSPACES, current: index === 1}, LIGHT));
 }
 
 function workspaceLook(name) {
     const [aspect, draw] = PLAIN_WORKSPACES[name] ?? [];
-    return draw ? {aspect, draw} : LOOKS['workspaces-look'].get(name);
+    return draw ? {aspect, draw, moves: PLAIN_MOVES[name]} : LOOKS['workspaces-look'].get(name);
 }
 
 const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
@@ -147,19 +157,35 @@ export function lookAspect(settings, wantedKey, wantedName) {
     return LOOKS[key].get(name).aspect * (key === 'background-apps-look' && !isTogether(name) ? MANY : 1);
 }
 
-export function drawLook(cr, w, h, settings, wantedKey, wantedName) {
+const kept = new Map(); // for what moves: many a time each second is too often to ask what day it is
+const KEPT_US = 5e5;
+
+function dataFor(settings, key, isMoving) {
+    const now = GLib.get_monotonic_time(), old = kept.get(key);
+    if (isMoving && old && now - old.at < KEPT_US)
+        return old.data;
+    const data = (DATA[key] ?? DATA[ON_DOCK[key]])?.(settings) ?? {};
+    kept.set(key, {at: now, data});
+    return data;
+}
+
+/** Whether the look a setting has moves; one that is the same as on the dock does what that does. */
+export const lookMoves = (settings, key, name) => isAnimated(settings, name === 'same' ? ON_DOCK[key] : key);
+
+/** time: in seconds, if it moves */
+export function drawLook(cr, w, h, settings, wantedKey, wantedName, time = 0) {
     const {key, name} = shown(settings, wantedKey, wantedName), looks = LOOKS[key], look = key === 'workspaces-look' ? name : looks.get(name);
     const special = {'workspaces-look': drawWorkspaces, 'tray-look': drawTray, 'start-menu-look': drawStart, 'background-apps-look': drawBackground}[key];
     if (special) {
-        special(new Pen(cr, w, h, lookAspect(settings, wantedKey, wantedName)), look);
+        special(new Pen(cr, w, h, lookAspect(settings, wantedKey, wantedName), time), look);
         return;
     }
     cr.save();
-    looks.draw(cr, w, h, name, (DATA[key] ?? DATA[ON_DOCK[key]])?.(settings) ?? {}, LIGHT);
+    looks.draw(cr, w, h, name, dataFor(settings, key, time > 0), LIGHT, time);
     cr.restore();
     if (key === 'desktop-card-look') {
-        const [x, y, size] = look.icon.map(part => part * h);
-        cr.translate(x, y);
-        LOOKS['notifications-look'].draw(cr, size, size, settings.get_string('notifications-look'), DATA['notifications-look'](), look.colour ?? LIGHT);
+        const bell = 'notifications-look', bellTime = isAnimated(settings, bell) ? time : 0;
+        inside(new Pen(cr, w, h, look.aspect, time), look, look.icon, () =>
+            LOOKS[bell].draw(cr, 1, 1, settings.get_string(bell), DATA[bell](), look.colour ?? LIGHT, bellTime));
     }
 }

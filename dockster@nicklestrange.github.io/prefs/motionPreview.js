@@ -11,11 +11,13 @@ import {parseColour} from '../shared/colours.js';
 import {hoverEffect, launchEffect, poseOf} from '../shared/iconEffects.js';
 import {drawnLook, drawSimple} from '../shared/indicatorLooks.js';
 import {roundedBox} from '../shared/shapes.js';
+import {poseAt, spreadNamed} from '../shared/stackSpread.js';
 
 const WIDTH = 96, HEIGHT = 84, ICON = 36; // px
 const BLUE = [53, 132, 228], WHITE = [255, 255, 255];
 const PAUSE_S = 0.7, ROUNDS = 2; // of a start
 const ON_S = 1.7, HOVER_S = 2.7; // the pointer is on it for so long, in each round
+const STACK_ICON = 24, STACK_REST_S = 0.9;
 const LIT_S = 2; // in use, and as long not
 const {PI, sin, cos, min, max} = Math;
 
@@ -216,6 +218,33 @@ function moving(settings, keys, draw, still) {
 }
 
 export const launchPreview = settings => moving(settings, ['launch-effect'], (cr, t) => drawLaunch(cr, settings.get_string('launch-effect'), t), 0.4);
+
+/** A stack of three: it splits, and becomes a stack again. */
+function drawSpread(cr, name, t) {
+    const spread = spreadNamed(name), way = spread.ms / 1000, since = t % (2 * (way + STACK_REST_S)), goes = since < way + STACK_REST_S;
+    const p = goes ? min(1, since / way) : max(0, 1 - (since - way - STACK_REST_S) / way);
+    const poses = [0, 1].map(i => poseAt(spread, p, i, 2, goes)), {room} = poses[0], step = STACK_ICON + 3;
+    const icon = (x, {out = 0, turn = 0, size = 1, wide = 1, alpha = 1} = {}) => {
+        cr.save();
+        cr.translate(x, HEIGHT * 0.66 - out * STACK_ICON);
+        cr.rotate(turn * 2 * PI);
+        cr.scale(STACK_ICON * size * wide || 0.01, STACK_ICON * size || 0.01);
+        cr.pushGroup();
+        drawIcon(cr);
+        cr.popGroupToSource();
+        cr.paintWithAlpha(alpha);
+        cr.restore();
+    };
+    const first = WIDTH / 2 - step * room;
+    poses.forEach((pose, i) => icon(first + (i + 1) * step * room * (1 - pose.back), pose));
+    if (p < 0.1) { // the stack
+        icon(first + 5, {out: 0.22, size: 0.9, alpha: 0.5});
+        icon(first + 2.5, {out: 0.11, size: 0.95, alpha: 0.75});
+    }
+    icon(first);
+}
+
+export const spreadPreview = settings => moving(settings, ['stack-spread-effect'], (cr, t) => drawSpread(cr, settings.get_string('stack-spread-effect'), t), 1);
 
 export const hoverPreview = settings => moving(settings, ['hover-effect'], (cr, t) => drawHover(cr, settings.get_string('hover-effect'), t), 0.6);
 
