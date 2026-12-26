@@ -35,8 +35,9 @@ It does more than the one you have:
 - **It looks how you like.** Any colour, any size, on any side of the screen. One button puts everything back.
 - **It speaks your language.** Dockster comes in [15 languages](#in-your-language), also those read from right to left.
 - **It stays out of your computer's way.** Switch off any extra you don't use. With all of
-  them on, it used about 1% of one processor core in our tests. Looks that move take more, so
-  [choose a few favourites](docs/guide.md#looks-that-move). They stop while a game or a video fills the screen.
+  them on, it used about 1% of one processor core in our tests. Looks that move take more, up to
+  about 17% if everything moves, so [choose a few favourites](docs/guide.md#looks-that-move). They stop while a game or a video fills
+  the screen.
 
 You change everything in a normal settings window, with an explanation beside each setting.
 
