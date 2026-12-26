@@ -2389,5 +2389,15 @@
  "Saved as {name}": "{name} کے نام سے محفوظ ہوا",
  "Save your drawings?": "اپنی بنائی ہوئی چیزیں محفوظ کریں؟",
  "The screenshot itself is already saved. What you drew on it isn’t.": "اسکرین شاٹ خود پہلے ہی محفوظ ہے۔ جو آپ نے اس پر بنایا وہ نہیں۔",
- "Don’t Save": "محفوظ نہ کریں"
+ "Don’t Save": "محفوظ نہ کریں",
+ "How busy it is": "کتنا مصروف ہے",
+ "in percent. Point at a meter to see its temperature.": "فیصد میں۔ درجۂ حرارت دیکھنے کے لیے کسی میٹر پر اشارہ کریں۔",
+ "How hot it is": "کتنا گرم ہے",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "اس اکائی میں جو آپ نے موسم کے لیے چنی۔ جب کوئی پرزہ حد سے زیادہ گرم ہونے کے قریب ہو تو اس کا میٹر سرخ ہو جاتا ہے۔",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "پروسیسر، ڈسک اور گرافکس کارڈ یہ بھی بتا سکتے ہیں کہ وہ کتنے گرم ہیں۔ جو نہ بتائے وہ اپنی مصروفیت دکھاتا رہتا ہے۔",
+ "Temperature: {temperature}": "درجۂ حرارت: {temperature}",
+ "Both together": "دونوں ایک ساتھ",
+ "how busy it is, with the temperature beside its name.": "کتنا مصروف ہے، اور نام کے ساتھ درجۂ حرارت۔",
+ "Meters on the dock show": "ڈوک کے میٹر دکھائیں",
+ "Meters on the desktop show": "ڈیسک ٹاپ کے میٹر دکھائیں"
 }

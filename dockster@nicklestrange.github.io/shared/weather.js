@@ -28,6 +28,11 @@ function unitsFor(setting) {
     };
 }
 
+/** A temperature in the unit that setting stands for: {value, sign}. */
+export function inUnit(celsius, setting) {
+    return unitsFor(setting).temperature === FAHRENHEIT ? {value: celsius * 1.8 + 32, sign: '°F'} : {value: celsius, sign: '°C'};
+}
+
 /** What of the names of GNOME's icons means which kind of weather; the first that fits. */
 const KINDS = [
     ['storm', 'storm'], ['tornado', 'wind'], ['windy', 'wind'], ['snow', 'snow'], ['fog', 'fog'], ['showers-scattered', 'showers'],

@@ -1153,6 +1153,34 @@ export default class DocksterTest extends Extension {
         this._check('its menu', menu === 'Open Trash|Empty Trash…|Keep in the Fly-Out|Show On|Widget Settings…|Remove from Dock', menu);
         await run(`rm -rf "${home}"/.local/share/Trash/files/* "${home}"/.local/share/Trash/info/*`);
         this._check('and empty again', await waitFor(() => trash.state === 'empty', 6000), trash.labelText);
+
+        // How hot they are: 61 of 100 °C, whatever this computer has.
+        const [hot, cold] = [of('show-cpu'), of('show-memory')], told = () => hot.lookData().text;
+        hot._thermometer = {read: async () => ({celsius: 61, limit: 100})};
+        s.set_string('weather-unit', 'celsius');
+        await hot._measure();
+        while (hot._heat?.celsius !== 61)
+            await sleep(100);
+        this._check('pointing at a meter tells its temperature too', hot.labelText.endsWith('Temperature: 61 °C') && told().endsWith('%') &&
+            !cold.labelText.includes('Temperature'), `${hot.labelText}; ${told()}`);
+        s.set_string('meter-shows', 'temperature');
+        this._check('a meter can show it itself, if there is one', told() === '61°' && hot.lookData().fraction === 0.61 && cold.lookData().text.endsWith('%'), told());
+        await sleep(200);
+        await this._shot('widgets-meters-hot');
+        s.set_string('weather-unit', 'fahrenheit');
+        this._check('in Fahrenheit too', told() === '142°' && hot.labelText.endsWith('142 °F'), told());
+        s.set_string('weather-unit', 'celsius');
+        s.set_string('meter-shows', 'both');
+        const both = hot.lookData();
+        this._check('or both together', both.name === 'CPU 61°' && both.text.endsWith('%') && both.fraction === hot.value.fraction && cold.lookData().name === 'MEM', `${both.name}, ${both.text}`);
+        await sleep(200);
+        await this._shot('widgets-meters-both');
+        this._check('and on the desktop something else', hot.lookData(true).name === 'CPU');
+        s.set_string('desktop-meter-shows', 'temperature');
+        this._check('as chosen there', hot.lookData(true).text === '61°' && hot.lookData().text.endsWith('%'));
+        s.reset('desktop-meter-shows');
+        s.reset('meter-shows');
+        s.reset('weather-unit');
         s.reset('trash-full-size');
 
         // On a light dock, on a side, zoomed, and at another size.

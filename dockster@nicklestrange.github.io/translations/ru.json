@@ -2413,5 +2413,15 @@
  "Left Side, Bottom": "Левый край, внизу",
  "Right Side, Top": "Правый край, вверху",
  "Right Side, Middle": "Правый край, посередине",
- "Right Side, Bottom": "Правый край, внизу"
+ "Right Side, Bottom": "Правый край, внизу",
+ "How busy it is": "Загруженность",
+ "in percent. Point at a meter to see its temperature.": "в процентах. Наведите указатель на индикатор, чтобы увидеть температуру.",
+ "How hot it is": "Температура",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "в единицах, выбранных для погоды. Индикатор краснеет, когда деталь почти перегрелась.",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "Процессор, диск и видеокарта могут сообщать и свою температуру. Те, что не сообщают, по-прежнему показывают загруженность.",
+ "Temperature: {temperature}": "Температура: {temperature}",
+ "Both together": "Вместе",
+ "how busy it is, with the temperature beside its name.": "загруженность, а рядом с названием — температура.",
+ "Meters on the dock show": "Индикаторы на панели показывают",
+ "Meters on the desktop show": "Индикаторы на рабочем столе показывают"
 }

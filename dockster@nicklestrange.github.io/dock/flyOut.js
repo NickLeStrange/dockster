@@ -9,6 +9,7 @@
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -26,6 +27,7 @@ import {isLight} from '../shared/colours.js';
 import {_} from '../shared/language.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
+const TITLE = 360; // px, at most: a longer one goes on several lines
 const ASPECT = 0.6; // of the arrow: how wide for its height
 const ARROWS = {bottom: 'go-up', top: 'go-down', left: 'go-next', right: 'go-previous'};
 const [ON_LIGHT, ON_DARK] = [[40, 40, 40], [255, 255, 255]];
@@ -105,6 +107,7 @@ class FlyOutStack extends Stack {
         super(flyOut.dock, flyOut);
         this._flyOut = flyOut;
         this._title = new St.Label({style_class: 'dockster-stack-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this._title.clutter_text.set({line_wrap: true, ellipsize: Pango.EllipsizeMode.NONE});
         this.header.add_child(this._title);
     }
 
@@ -114,8 +117,24 @@ class FlyOutStack extends Stack {
     }
 
     syncTitle() {
-        const {widgets} = this._flyOut, text = widgets.find(widget => widget.hover)?.labelText;
-        this._title.text = text ? text.split('\n').join(' · ') : _('Widgets');
+        const over = this._flyOut.widgets.find(widget => widget.hover);
+        this._title.text = this._titleFor(over);
+    }
+
+    _titleFor(widget) {
+        return widget?.labelText ? widget.labelText.split('\n').join(' · ') : _('Widgets');
+    }
+
+    /** Room for the longest title, so that nothing moves away from the pointer when it says something else. */
+    _makeRoom() {
+        const title = this._title, all = [null, ...this._flyOut.widgets].map(widget => this._titleFor(widget));
+        const most = measure => Math.max(...all.map(text => {
+            title.text = text;
+            return measure();
+        }));
+        title.set_size(-1, -1);
+        const width = Math.min(TITLE * scaleFactor(), Math.ceil(most(() => title.get_preferred_width(-1)[1]) * 1.1)); // (numbers get longer)
+        title.set_size(width, most(() => title.get_preferred_height(width)[1]));
     }
 
     open(animate) {
@@ -143,6 +162,7 @@ class FlyOutStack extends Stack {
             cell.add_child(label);
             return cell;
         }));
+        this._makeRoom();
         this.syncTitle();
     }
 

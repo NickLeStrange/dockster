@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The meters for how busy the computer is (usage.js), one widget each. A click opens the resource manager.
+// The meters for how busy the computer is (usage.js) and how hot (temperature.js), one widget each. A click opens the
+// resource manager.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 
+import {_} from '../shared/language.js';
 import {HISTORY} from '../shared/meterLooks.js';
+import {degrees, inUnit} from '../shared/weather.js';
+import {hottest, Thermometer} from './temperature.js';
 import {SOURCES} from './usage.js';
 import {DockWidget, openApp} from './widget.js';
 
 const EVERY_S = 2;
+const HOT = 0.9; // of what is too hot: red from here on
 
 /** colour: [r, g, b]; alarm: red when nearly full */
 const KINDS = {
@@ -27,9 +32,13 @@ class Meter extends DockWidget {
         super(dock, key);
         this.kind = key.replace('show-', '');
         this._source = new SOURCES[this.kind]();
-        this._history = [];
+        this._thermometer = Thermometer.knows(this.kind) ? new Thermometer(this.kind) : null;
+        this._heat = null; // {celsius, limit}, if known
+        this._histories = {busy: [], hot: []};
         this._value = {fraction: null, text: '–', detail: ''};
         this._cancellable = new Gio.Cancellable();
+        const anew = () => this.repaint();
+        this.settings.connectObject('changed::meter-shows', anew, 'changed::desktop-meter-shows', anew, 'changed::weather-unit', anew, this);
         this.refresh();
         this._measure();
         this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, EVERY_S, () => {
@@ -48,11 +57,13 @@ class Meter extends DockWidget {
         this._measuring = true;
         try {
             const value = await this._source.read(this._cancellable);
+            const heat = hottest([value.heat, await this._thermometer?.read(this._cancellable)]);
             if (this._cancellable.is_cancelled())
                 return;
             this._value = value;
-            if (value.fraction !== null)
-                this._history = [...this._history, value.fraction].slice(-HISTORY);
+            this._heat = heat;
+            this._keep('busy', value.fraction);
+            this._keep('hot', heat && this._heatPart);
             this.repaint();
         } catch (e) {
             if (!this._cancellable.is_cancelled() && !this._failed)
@@ -63,16 +74,40 @@ class Meter extends DockWidget {
         }
     }
 
+    _keep(which, fraction) {
+        if (fraction !== null)
+            this._histories[which] = [...this._histories[which], fraction].slice(-HISTORY);
+    }
+
+    /** How near it is to too hot. */
+    get _heatPart() {
+        return Math.min(1, Math.max(0, this._heat.celsius / this._heat.limit));
+    }
+
+    _inUnit(celsius) {
+        return inUnit(celsius, this.settings.get_string('weather-unit'));
+    }
+
     get labelText() {
-        return this._value.detail;
+        if (!this._heat)
+            return this._value.detail;
+        const {value, sign} = this._inUnit(this._heat.celsius);
+        return `${this._value.detail}\n${_('Temperature: {temperature}', {temperature: `${Math.round(value)} ${sign}`})}`;
     }
 
     get lookKeys() {
         return {dock: 'meter-look', desktop: 'desktop-meter-look'};
     }
 
-    lookData() {
-        return {...KINDS[this.kind], ...this._value, history: this._history};
+    lookData(onDesktop) {
+        const {fraction, text} = this._value, {busy, hot} = this._histories, kind = KINDS[this.kind];
+        const usual = {...kind, fraction, text, history: busy}, shows = this.settings.get_string(onDesktop ? 'desktop-meter-shows' : 'meter-shows');
+        if (!this._heat || shows === 'busy')
+            return usual;
+        const {celsius, limit} = this._heat, say = heat => degrees(this._inUnit(heat).value);
+        if (shows === 'both')
+            return {...usual, name: `${kind.name} ${say(celsius)}`, isLong: true, isHot: this._heatPart >= HOT};
+        return {...kind, fraction: this._heatPart, text: say(celsius), history: hot, textOf: part => say(part * limit)};
     }
 
     activate() {
@@ -80,6 +115,7 @@ class Meter extends DockWidget {
     }
 
     stop() {
+        this.settings.disconnectObject(this);
         if (this._timeoutId) {
             GLib.Source.remove(this._timeoutId);
             this._timeoutId = 0;

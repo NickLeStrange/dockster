@@ -2377,5 +2377,15 @@
  "Left Side, Bottom": "左侧下方",
  "Right Side, Top": "右侧上方",
  "Right Side, Middle": "右侧中间",
- "Right Side, Bottom": "右侧下方"
+ "Right Side, Bottom": "右侧下方",
+ "How busy it is": "繁忙程度",
+ "in percent. Point at a meter to see its temperature.": "以百分比显示。指向仪表即可查看其温度。",
+ "How hot it is": "温度",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "使用您为天气选择的单位。部件快要过热时，仪表会变红。",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "处理器、磁盘和显卡也可以显示温度。没有温度数据的会继续显示繁忙程度。",
+ "Temperature: {temperature}": "温度：{temperature}",
+ "Both together": "两者一起",
+ "how busy it is, with the temperature beside its name.": "显示繁忙程度，并在名称旁显示温度。",
+ "Meters on the dock show": "程序坞上的仪表显示",
+ "Meters on the desktop show": "桌面上的仪表显示"
 }

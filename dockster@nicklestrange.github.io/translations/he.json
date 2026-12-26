@@ -2401,5 +2401,15 @@
  "Saved as {name}": "נשמר בשם {name}",
  "Save your drawings?": "לשמור את הציורים?",
  "The screenshot itself is already saved. What you drew on it isn’t.": "צילום המסך עצמו כבר נשמר. מה שציירת עליו לא.",
- "Don’t Save": "לא לשמור"
+ "Don’t Save": "לא לשמור",
+ "How busy it is": "כמה הוא עמוס",
+ "in percent. Point at a meter to see its temperature.": "באחוזים. הצביעו על מד כדי לראות את הטמפרטורה שלו.",
+ "How hot it is": "כמה הוא חם",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "ביחידה שבחרתם למזג האוויר. מד נעשה אדום כשהרכיב שלו כמעט חם מדי.",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "המעבד, הדיסק וכרטיס המסך יכולים גם לומר כמה הם חמים. מי שלא מדווח ממשיך להראות כמה הוא עמוס.",
+ "Temperature: {temperature}": "טמפרטורה: {temperature}",
+ "Both together": "שניהם יחד",
+ "how busy it is, with the temperature beside its name.": "כמה הוא עמוס, עם הטמפרטורה ליד השם.",
+ "Meters on the dock show": "המדים במעגן מראים",
+ "Meters on the desktop show": "המדים בשולחן העבודה מראים"
 }

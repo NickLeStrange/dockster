@@ -2389,5 +2389,15 @@
  "Left Side, Bottom": "Linkerkant, onder",
  "Right Side, Top": "Regterkant, bo",
  "Right Side, Middle": "Regterkant, middel",
- "Right Side, Bottom": "Regterkant, onder"
+ "Right Side, Bottom": "Regterkant, onder",
+ "How busy it is": "Hoe besig dit is",
+ "in percent. Point at a meter to see its temperature.": "in persent. Wys na ’n meter om sy temperatuur te sien.",
+ "How hot it is": "Hoe warm dit is",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "in die eenheid wat jy vir die weer gekies het. ’n Meter word rooi wanneer sy onderdeel amper te warm is.",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "Die verwerker, die skyf en die grafiese kaart kan ook sê hoe warm hulle is. Een wat dit nie doen nie, bly wys hoe besig dit is.",
+ "Temperature: {temperature}": "Temperatuur: {temperature}",
+ "Both together": "Albei saam",
+ "how busy it is, with the temperature beside its name.": "hoe besig dit is, met die temperatuur langs sy naam.",
+ "Meters on the dock show": "Meters op die dok wys",
+ "Meters on the desktop show": "Meters op die werkskerm wys"
 }

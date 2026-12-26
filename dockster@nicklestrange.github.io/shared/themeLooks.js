@@ -152,7 +152,7 @@ function meter(p, theme, data) {
         if (strong)
             p.disc(cx + r * Math.sin(angle), cy - r * Math.cos(angle), h * 0.05, theme.ink, {alpha: strong});
         write(p, theme, data.text, [cx - r * 0.72, cy - h * 0.13, r * 1.44, h * 0.2], theme.ink, value);
-        write(p, theme, data.name, [cx - r * 0.55, cy + h * 0.1, r * 1.1, h * 0.12], theme.ink, title);
+        write(p, theme, data.name, [cx - r * 0.72, cy + h * 0.1, r * 1.44, h * 0.12], theme.ink, title);
         return;
     }
     const [ix, iy, iw, ih] = inner(box, 0.18, 0.2);

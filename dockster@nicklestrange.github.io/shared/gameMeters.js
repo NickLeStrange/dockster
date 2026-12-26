@@ -3,12 +3,11 @@
 // Large meters for the desktop (desktopMeters.js): from games and legends, from neon streets, and from greener days to come.
 
 import {mix} from './colours.js';
-import {own} from './meterLooks.js';
+import {name, own} from './meterLooks.js';
 
 const WHITE = '#ffffff', MONO = 'Monospace', TURN = 2 * Math.PI;
 const part = ({fraction}) => Math.min(1, Math.max(0, fraction ?? 0));
 const light = colour => mix(colour, [255, 255, 255], 0.45), dark = colour => mix(colour, [0, 0, 0], 0.5);
-const name = (p, {name: text}, x, y, w, h, colour = WHITE, options) => p.text(text, x, y, w, h, colour, {like: 'DISK', ...options});
 const value = (p, {text}, x, y, w, h, colour = WHITE, options) => p.text(text, x, y, w, h, colour, {like: '88%', ...options});
 
 /** A picture of cells, one letter for the colour of each. */
@@ -355,7 +354,7 @@ export const GAME_METERS = {
             });
             p.box(0.5, 0.31, 0.7, 0.25, 0.08, WHITE, {alpha: 0.72});
             value(p, meter, 0.86, 0.36, 0.3, 0.14, '#1f4a2e');
-            name(p, meter, 0.55, 0.385, 0.27, 0.1, '#1f4a2e');
+            name(p, meter, 0.55, 0.385, 0.27, 0.1, '#1f4a2e', {tight: true});
         },
     },
     /** Leaf by leaf it fills, and it flowers at the end. */

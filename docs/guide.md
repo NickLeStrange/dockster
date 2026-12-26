@@ -1786,6 +1786,21 @@ Small meters that show how hard your computer is working: processor, memory, dis
 network turn red when they're nearly at their limit, from 90%. Click one to see which apps are the cause. A dash means that
 your graphics card doesn't say how busy it is.
 
+**How hot is it?** Point at the processor, disk or graphics meter to see its temperature. To have it on the meter itself, open the
+settings' **Widgets** page and go to **System performance**. There's one choice for the meters on the dock, and one for those on your
+desktop:
+
+| Choose | What you see |
+|---|---|
+| **How busy it is** | 42% |
+| **How hot it is** | 61° |
+| **Both together** | 42%, and the temperature beside the name: CPU 61° |
+
+- **Red** means that the part is nearly too hot. A computer that works hard gets warm, and that's normal. If a meter stays red, check
+  that nothing covers the fan or the air holes.
+- **No temperature?** Not every part reports one. Graphics that are built into the processor often don't: go by the processor's.
+- **Celsius or Fahrenheit?** The meters use the same as the weather: *Temperature in*, on the same page.
+
 ## Backups
 A backup is a copy of your whole dock in one file: settings, folders, pinned apps, notes, alarms, clipboard and passwords. The file is
 encrypted, so nobody can read it without your backup password.

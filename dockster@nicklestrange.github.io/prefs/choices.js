@@ -290,6 +290,11 @@ export const WEATHER_UNITS = [
     ['celsius', 'Celsius', 'water freezes at 0° and boils at 100°.'],
     ['fahrenheit', 'Fahrenheit', 'water freezes at 32° and boils at 212°.'],
 ];
+export const METER_SHOWS = [
+    ['busy', 'How busy it is', 'in percent. Point at a meter to see its temperature.'],
+    ['temperature', 'How hot it is', 'in the unit you chose for the weather. A meter turns red when its part is nearly too hot.'],
+    ['both', 'Both together', 'how busy it is, with the temperature beside its name.'],
+];
 export const POSITIONS = [
     ['bottom', 'Bottom', 'along the bottom of the screen.'],
     ['top', 'Top', 'along the top of the screen, just below GNOME’s own bar if that’s there.'],

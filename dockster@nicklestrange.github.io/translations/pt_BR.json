@@ -2389,5 +2389,15 @@
  "Left Side, Bottom": "Lado esquerdo, embaixo",
  "Right Side, Top": "Lado direito, em cima",
  "Right Side, Middle": "Lado direito, no meio",
- "Right Side, Bottom": "Lado direito, embaixo"
+ "Right Side, Bottom": "Lado direito, embaixo",
+ "How busy it is": "O quanto está ocupado",
+ "in percent. Point at a meter to see its temperature.": "em porcentagem. Aponte para um medidor para ver a temperatura.",
+ "How hot it is": "O quanto está quente",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "na unidade que você escolheu para o tempo. Um medidor fica vermelho quando sua peça está quase quente demais.",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "O processador, o disco e a placa de vídeo também podem dizer o quanto estão quentes. Os que não dizem continuam mostrando o quanto estão ocupados.",
+ "Temperature: {temperature}": "Temperatura: {temperature}",
+ "Both together": "Os dois juntos",
+ "how busy it is, with the temperature beside its name.": "o quanto está ocupado, com a temperatura ao lado do nome.",
+ "Meters on the dock show": "Os medidores da dock mostram",
+ "Meters on the desktop show": "Os medidores da área de trabalho mostram"
 }

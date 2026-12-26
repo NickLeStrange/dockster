@@ -3,12 +3,11 @@
 // Large meters for the desktop (desktopMeters.js): technical ones, those for work, and those of the future.
 
 import {mix} from './colours.js';
-import {own, wavy} from './meterLooks.js';
+import {name, own, wavy} from './meterLooks.js';
 
 const WHITE = '#ffffff', MONO = 'Monospace', TURN = 2 * Math.PI;
 const part = ({fraction}) => Math.min(1, Math.max(0, fraction ?? 0));
 const light = colour => mix(colour, [255, 255, 255], 0.45), dark = colour => mix(colour, [0, 0, 0], 0.55);
-const name = (p, {name: text}, x, y, w, h, colour = WHITE, options) => p.text(text, x, y, w, h, colour, {like: 'DISK', ...options});
 const value = (p, {text}, x, y, w, h, colour = WHITE, options) => p.text(text, x, y, w, h, colour, {like: '88%', ...options});
 const way = (turn, far) => [Math.sin(turn * TURN) * far, -Math.cos(turn * TURN) * far];
 /** The newest `count` of the values there were, the last at the end; 0 where there is none yet. */
@@ -163,7 +162,7 @@ export const TECH_METERS = {
                 p.text(sign, 0.9, y - 0.005, 0.09, 0.1, colour);
                 p.box(1.05, y + 0.03, 0.36, 0.04, 0.02, '#e1e6ef');
                 p.glint(() => p.box(1.05, y + 0.03, Math.max(0.04, 0.36 * v), 0.04, 0.02, colour), {seconds: 3, alpha: 0.9});
-                p.text(`${Math.round(v * 100)}%`, 1.47, y, 0.22, 0.1, ink, {like: '88%', weight: 500});
+                p.text(meter.textOf?.(v) ?? `${Math.round(v * 100)}%`, 1.47, y, 0.22, 0.1, ink, {like: '88%', weight: 500});
             }
         },
     },

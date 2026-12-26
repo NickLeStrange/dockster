@@ -13,7 +13,7 @@ import {_, N_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {appRow, isOfKind} from './apps.js';
 import {blurSubtitle} from './blur.js';
-import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, TIME_FORMATS} from './choices.js';
+import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, METER_SHOWS, TIME_FORMATS} from './choices.js';
 import {colourRow} from './colours.js';
 import {flyOutGroup} from './flyOut.js';
 import {lookRow} from './lookRow.js';
@@ -309,6 +309,9 @@ export function widgetsPage(settings, window) {
     ])
         meters.add(unlessLocked(settings, switchRow(settings, key, title, help)));
     meters.add(lookRow(settings, 'meter-look', _('Meter look'), _('What the meters look like.')));
+    const shows = _('The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.');
+    meters.add(comboRow(settings, 'meter-shows', _('Meters on the dock show'), shows, METER_SHOWS));
+    meters.add(comboRow(settings, 'desktop-meter-shows', _('Meters on the desktop show'), shows, METER_SHOWS));
     page.add(meters);
     page.add(onDesktopGroup(settings));
     return page;

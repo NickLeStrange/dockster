@@ -555,6 +555,8 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Graphics card (GPU) | **Off**, on | How hard the graphics card is working |
 | Network | **Off**, on | How much comes in and goes out: 1.2M is 1.2 megabytes a second |
 | Meter look | **Rings**, Bars, Graphs, Speedometer, Thermometer, Battery, Magic potion, Row of lights, Stack of blocks, Coffee cup, Heart, Long cat, Rocket, Growing plant, Fishbowl, Moon, Pizza, Neon sign, Mood, Computer chip, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the meters look like. Click the row to see them all |
+| Meters on the dock show | **How busy it is**, How hot it is, Both together | The processor, disk and graphics card can show their temperature. [More about temperatures](guide.md#system-performance) |
+| Meters on the desktop show | **How busy it is**, How hot it is, Both together | The same, for the meters on your desktop |
 
 ### Widgets on your desktop
 A widget you [drag onto the desktop](guide.md#larger-widgets-on-your-desktop) has more room there, and can have a larger look.

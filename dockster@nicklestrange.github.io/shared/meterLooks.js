@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How the meters look. Each draws {name, text, fraction (0 to 1, or null if not known), history (of fractions), colour, alarm}.
+// How the meters look. Each draws {name, text, fraction (0 to 1, or null if not known), history (of fractions), colour, alarm},
+// and textOf(a fraction), if it isn't in percent; isLong: the name has a temperature after it; isHot: that is nearly too high.
 
 import {mix} from './colours.js';
 import {Looks} from './pen.js';
@@ -10,11 +11,17 @@ const HIGH = 0.9; // from here on in red
 const RED = [224, 27, 36], WHITE = '#ffffff';
 
 /** In its own colour, or in red when it is nearly full. */
-export const own = ({alarm, fraction, colour}) => alarm && fraction >= HIGH ? RED : colour;
+export const own = ({alarm, fraction, colour, isHot}) => isHot || alarm && fraction >= HIGH ? RED : colour;
 const lighter = colour => mix(colour, [255, 255, 255], 0.35);
 const darker = colour => mix(colour, [0, 0, 0], 0.25);
 const label = (p, {name}, ink) => p.text(name, 0.05, 0.84, 0.9, 0.15, ink, {alpha: 0.85, like: 'CPU'});
 const value = (p, {text}, x, y, w, h, colour, options) => p.text(text, x, y, w, h, colour, {like: '88%', ...options});
+
+/** The name on the larger looks. With a temperature after it, it gets more room in the small places; tight: there is none. */
+export function name(p, {name: text, isLong}, x, y, w, h, colour = WHITE, {tight = false, ...options} = {}) {
+    const more = isLong && !tight && !options.left && w < 0.5 ? w * 0.3 : 0;
+    p.text(text, x - more, y, w + 2 * more, h, colour, {like: 'DISK', ...options});
+}
 
 /** The last values as a shape in a box, the newest at the right. */
 export function graph(p, history, x, y, w, h, colour, options) {

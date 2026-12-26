@@ -4,12 +4,11 @@
 
 import {mix} from './colours.js';
 import {GAME_METERS} from './gameMeters.js';
-import {graph, own, wavy} from './meterLooks.js';
+import {graph, name, own, wavy} from './meterLooks.js';
 import {Looks} from './pen.js';
 import {TECH_METERS} from './techMeters.js';
 
 const WHITE = '#ffffff', PLATE = '#0f1220';
-const name = (p, {name: text}, x, y, w, h, colour = WHITE, options) => p.text(text, x, y, w, h, colour, {like: 'DISK', ...options});
 const value = (p, {text}, x, y, w, h, colour = WHITE, options) => p.text(text, x, y, w, h, colour, {like: '88%', ...options});
 const part = ({fraction}) => Math.min(1, Math.max(0, fraction ?? 0));
 
@@ -100,7 +99,7 @@ export const DESKTOP_METERS = new Looks({
             p.line([[0.13, 0.25], [0.095, 0.55]], 0.014, WHITE, {alpha: 0.5});
             p.path('M0.17 0.03 L0.31 0.03 L0.33 0.14 L0.15 0.14 Z', ['#e8ecf5', '#8d99ab']);
             p.path('M0.13 0.75 L0.35 0.75 L0.28 0.84 L0.4 0.98 L0.08 0.98 L0.2 0.84 Z', ['#e8ecf5', '#7e8a9d']);
-            name(p, meter, 0.14, 0.9, 0.2, 0.04, PLATE);
+            name(p, meter, 0.14, 0.9, 0.2, 0.04, PLATE, {tight: true});
             value(p, meter, 0.12, 0.38, 0.24, 0.08);
         },
     },
@@ -119,7 +118,7 @@ export const DESKTOP_METERS = new Looks({
                 0.48 + Math.sin(i / 80 * Math.PI * (4 + f * 12) + p.time * 5) * (0.04 + f * 0.25)]);
             p.line(wave, 0.04, '#5dff9a', {alpha: 0.25});
             p.line(wave, 0.013, '#c2ffd9');
-            name(p, meter, 1.05, 0.13, 0.32, 0.09, '#4d4a3f');
+            name(p, meter, 1.05, 0.13, 0.32, 0.09, '#4d4a3f', {tight: true});
             p.box(1.06, 0.26, 0.3, 0.13, 0.02, '#0b2117');
             value(p, meter, 1.09, 0.29, 0.24, 0.07, '#5dff9a', {font: 'Monospace'});
             for (const [x, y] of [[1.13, 0.52], [1.29, 0.52], [1.13, 0.7], [1.29, 0.7]]) {

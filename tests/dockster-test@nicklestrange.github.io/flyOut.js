@@ -67,6 +67,15 @@ export async function flyOutChecks(test, dock, win, {sleep, waitFor}) {
         check('a click fans them out', flyOut.stack.isOpen && above);
         const {actor} = flyOut.stack, [, y] = actor.get_transformed_position();
         check('clear of the dock', y + actor.height <= dock.y + 12, `${y + actor.height} ${dock.y}`);
+        const places = () => [actor.width, ...flyOut.widgets.map(i => Math.round(i.get_transformed_position()[0]))].join(), still = places(), moved = [];
+        for (const widget of flyOut.widgets) {
+            await mouse.over(widget);
+            await sleep(200);
+            if (places() !== still)
+                moved.push(`${widget.labelText}: ${still} -> ${places()}`);
+        }
+        await test._shot(`flyout-title-${bar}`);
+        check('nothing in it moves when its title says something longer', !moved.length, moved);
         // Out again, one by one.
         await mouse.pick(dock.widgetFor('show-trash'));
         await mouse.move(m.x + 700, m.y + 500, 8);

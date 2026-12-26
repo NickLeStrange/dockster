@@ -2300,6 +2300,16 @@
       <default>'ring'</default>
       <summary>What the meters look like</summary>
     </key>
+    <key name="meter-shows" type="s">
+      <choices><choice value="busy"/><choice value="temperature"/><choice value="both"/></choices>
+      <default>'busy'</default>
+      <summary>Whether the meters on the dock show how busy the computer is, how hot, or both</summary>
+    </key>
+    <key name="desktop-meter-shows" type="s">
+      <choices><choice value="busy"/><choice value="temperature"/><choice value="both"/></choices>
+      <default>'busy'</default>
+      <summary>The same for the meters on the desktop</summary>
+    </key>
     <key name="top-bar" type="s">
       <choices><choice value="shown"/><choice value="maximised"/><choice value="smart"/><choice value="dodge"/><choice value="never"/></choices>
       <default>'never'</default>

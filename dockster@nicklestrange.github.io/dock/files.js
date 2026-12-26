@@ -6,6 +6,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
+Gio._promisify(Gio.File.prototype, 'load_contents_async');
 Gio._promisify(Gio.File.prototype, 'query_info_async');
 Gio._promisify(Gio.FileEnumerator.prototype, 'next_files_async');
 Gio._promisify(Gio.FileEnumerator.prototype, 'close_async');
@@ -13,6 +14,13 @@ Gio._promisify(Gio.FileEnumerator.prototype, 'close_async');
 const BATCH = 200;
 const SIZE_ATTRIBUTES = 'standard::name,standard::type,standard::size';
 const {NOFOLLOW_SYMLINKS} = Gio.FileQueryInfoFlags;
+
+const decoder = new TextDecoder();
+
+export async function readText(path, cancellable) {
+    const [bytes] = await Gio.File.new_for_path(path).load_contents_async(cancellable);
+    return decoder.decode(bytes);
+}
 
 /** What is in a folder, as Gio.FileInfos with these attributes, some at a time. */
 export async function* childrenOf(folder, attributes, cancellable, flags = NOFOLLOW_SYMLINKS) {

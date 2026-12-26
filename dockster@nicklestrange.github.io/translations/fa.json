@@ -2389,5 +2389,15 @@
  "Saved as {name}": "با نام {name} ذخیره شد",
  "Save your drawings?": "طرح‌هایتان ذخیره شوند؟",
  "The screenshot itself is already saved. What you drew on it isn’t.": "خود نماگرفت از پیش ذخیره شده است. آنچه رویش کشیدید نه.",
- "Don’t Save": "ذخیره نشود"
+ "Don’t Save": "ذخیره نشود",
+ "How busy it is": "چقدر مشغول است",
+ "in percent. Point at a meter to see its temperature.": "به درصد. برای دیدن دما به یک سنجه اشاره کنید.",
+ "How hot it is": "چقدر داغ است",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "با واحدی که برای آب‌وهوا برگزیده‌اید. وقتی قطعه‌ای نزدیک به داغی بیش از حد باشد، سنجه‌اش قرمز می‌شود.",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "پردازنده، دیسک و کارت گرافیک می‌توانند بگویند چقدر داغ‌اند. آن که نگوید همچنان میزان مشغول بودنش را نشان می‌دهد.",
+ "Temperature: {temperature}": "دما: {temperature}",
+ "Both together": "هر دو با هم",
+ "how busy it is, with the temperature beside its name.": "میزان مشغول بودن، با دما در کنار نامش.",
+ "Meters on the dock show": "سنجه‌های داک نشان دهند",
+ "Meters on the desktop show": "سنجه‌های میزکار نشان دهند"
 }

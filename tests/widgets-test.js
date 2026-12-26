@@ -7,7 +7,7 @@ import GWeather from 'gi://GWeather?version=4.0';
 import System from 'system';
 
 const dir = `file://${Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path()}/dockster@nicklestrange.github.io`;
-const T = await import(`${dir}/shared/dates.js`), U = await import(`${dir}/dock/usage.js`);
+const T = await import(`${dir}/shared/dates.js`), U = await import(`${dir}/dock/usage.js`), H = await import(`${dir}/dock/temperature.js`);
 const {towards} = await import(`${dir}/shared/radial.js`), {mix} = await import(`${dir}/shared/colours.js`);
 
 let failed = 0;
@@ -43,6 +43,11 @@ test('drives, not their parts or loops', [...U.parseDisks(disks)],
     [['nvme0n1', {busy: 1500, read: 51200, written: 102400}], ['sda', {busy: 30, read: 1024, written: 2048}]]);
 const net = 'Inter-| Receive\n face |bytes\n    lo: 99 0 0 0 0 0 0 0 99 0\nwlp2s0: 1000 0 0 0 0 0 0 0 50 0\nvirbr0: 7 0 0 0 0 0 0 0 7 0\n  eth0:200 0 0 0 0 0 0 0 30 0\n';
 test('real connections only', U.parseNetwork(net), {received: 1200, sent: 80});
+test('the processor as a whole, not a core', H.bestOf([{number: 2, label: 'Core 0'}, {number: 1, label: 'Package id 0'}], [/^Package/]).number, 1);
+test('the first, if none has a name', H.bestOf([{number: 3, label: ''}, {number: 1, label: ''}], [/^Package/]).number, 1);
+test('none at all', H.bestOf([], [/^Package/]), null);
+test('the one nearest to too hot', H.hottest([null, {celsius: 70, limit: 100}, {celsius: 65, limit: 80}, {celsius: NaN, limit: 100}]), {celsius: 65, limit: 80});
+test('nothing that tells', H.hottest([undefined, {celsius: NaN, limit: 100}]), null);
 test('rates, short', [0, 499, 34000, 1.24e6, 9.96e6, 120e6, 1.1e9].map(U.shortRate), ['0K', '0K', '34K', '1.2M', '10M', '120M', '1.1G']);
 print(failed ? `FAILED: ${failed}` : 'dates and meters: all passed');
 // The radial dock by keyboard, and colours on their way to another.

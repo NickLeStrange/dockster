@@ -2437,5 +2437,15 @@
  "Saved as {name}": "حُفظت باسم {name}",
  "Save your drawings?": "هل تريد حفظ رسومك؟",
  "The screenshot itself is already saved. What you drew on it isn’t.": "لقطة الشاشة نفسها محفوظة بالفعل. أما ما رسمته عليها فلا.",
- "Don’t Save": "عدم الحفظ"
+ "Don’t Save": "عدم الحفظ",
+ "How busy it is": "مدى الانشغال",
+ "in percent. Point at a meter to see its temperature.": "بالنسبة المئوية. أشر إلى عداد لترى درجة حرارته.",
+ "How hot it is": "مدى السخونة",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "بالوحدة التي اخترتها للطقس. يصبح العداد أحمر عندما تقترب القطعة من السخونة الزائدة.",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "يمكن للمعالج والقرص وبطاقة الرسومات أيضًا إظهار مدى سخونتها. وما لا يفعل ذلك يستمر في عرض مدى انشغاله.",
+ "Temperature: {temperature}": "درجة الحرارة: {temperature}",
+ "Both together": "كلاهما معًا",
+ "how busy it is, with the temperature beside its name.": "مدى الانشغال، ودرجة الحرارة بجانب الاسم.",
+ "Meters on the dock show": "ما تعرضه العدادات على المرسى",
+ "Meters on the desktop show": "ما تعرضه العدادات على سطح المكتب"
 }

@@ -2377,5 +2377,15 @@
  "Left Side, Bottom": "左側の下",
  "Right Side, Top": "右側の上",
  "Right Side, Middle": "右側の中央",
- "Right Side, Bottom": "右側の下"
+ "Right Side, Bottom": "右側の下",
+ "How busy it is": "使用率",
+ "in percent. Point at a meter to see its temperature.": "パーセントで表示します。メーターにポインターを合わせると温度が見られます。",
+ "How hot it is": "温度",
+ "in the unit you chose for the weather. A meter turns red when its part is nearly too hot.": "天気で選んだ単位で表示します。部品が熱くなりすぎる手前でメーターが赤くなります。",
+ "The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.": "プロセッサー、ディスク、グラフィックカードは温度も表示できます。温度がわからないものは、使用率を表示し続けます。",
+ "Temperature: {temperature}": "温度: {temperature}",
+ "Both together": "両方を一緒に",
+ "how busy it is, with the temperature beside its name.": "使用率を表示し、名前の横に温度を添えます。",
+ "Meters on the dock show": "ドックのメーターに表示するもの",
+ "Meters on the desktop show": "デスクトップのメーターに表示するもの"
 }

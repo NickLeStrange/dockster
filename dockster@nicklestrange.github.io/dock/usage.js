@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // How busy the computer is, from what Linux says about itself in /proc and /sys. One class for each thing that can be
-// measured; read() gives {fraction: 0..1 or null, text: short, detail: in words}. Most compare with the time before, so
-// the first one has no fraction yet.
+// measured; read() gives {fraction: 0..1 or null, text: short, detail: in words, heat: as in temperature.js, if it knows}.
+// Most compare with the time before, so the first one has no fraction yet.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {_} from '../shared/language.js';
-import {childrenOf} from './files.js';
+import {childrenOf, readText} from './files.js';
 
-Gio._promisify(Gio.File.prototype, 'load_contents_async');
 Gio._promisify(Gio.File.prototype, 'query_filesystem_info_async');
 Gio._promisify(Gio.DataInputStream.prototype, 'read_line_async', 'read_line_finish_utf8');
 
@@ -18,13 +17,6 @@ const DISK = /^(sd[a-z]+|hd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)$/; /
 const VIRTUAL = /^(lo|veth|virbr|vnet|vmnet|docker|podman|br-|cni|tun|tap|wg|tailscale|zt)/; // their traffic is counted elsewhere
 const SECTOR = 512;
 const FAST = 125e6; // bytes a second that fill the network's meter: 1 Gbit/s
-
-const decoder = new TextDecoder();
-
-async function read(path, cancellable) {
-    const [bytes] = await Gio.File.new_for_path(path).load_contents_async(cancellable);
-    return decoder.decode(bytes);
-}
 
 const seconds = () => GLib.get_monotonic_time() / 1e6;
 const clamp = value => Math.min(1, Math.max(0, value));
@@ -81,7 +73,7 @@ class Source {
 
 class Cpu extends Source {
     async read(cancellable) {
-        const now = parseCpu(await read('/proc/stat', cancellable));
+        const now = parseCpu(await readText('/proc/stat', cancellable));
         const last = this._last;
         this._last = now;
         const fraction = last && now.total > last.total ? clamp((now.busy - last.busy) / (now.total - last.total)) : null;
@@ -91,7 +83,7 @@ class Cpu extends Source {
 
 class Memory extends Source {
     async read(cancellable) {
-        const {total, available} = parseMemory(await read('/proc/meminfo', cancellable));
+        const {total, available} = parseMemory(await readText('/proc/meminfo', cancellable));
         const fraction = total ? clamp(1 - available / total) : null;
         return {
             fraction,
@@ -104,7 +96,7 @@ class Memory extends Source {
 /** The busiest drive, all drives' traffic, and the room left where the user's files are. */
 class Disk extends Source {
     async read(cancellable) {
-        const now = parseDisks(await read('/proc/diskstats', cancellable)), at = seconds();
+        const now = parseDisks(await readText('/proc/diskstats', cancellable)), at = seconds();
         const [last, before] = [this._last, this._at];
         this._last = now;
         this._at = at;
@@ -129,7 +121,7 @@ class Disk extends Source {
 
 class Network extends Source {
     async read(cancellable) {
-        const now = parseNetwork(await read('/proc/net/dev', cancellable)), at = seconds();
+        const now = parseNetwork(await readText('/proc/net/dev', cancellable)), at = seconds();
         const [last, before] = [this._last, this._at];
         this._last = now;
         this._at = at;
@@ -151,7 +143,7 @@ class Gpu extends Source {
         this._cards ??= await this._find(cancellable);
         const at = seconds(), all = [];
         for (const card of this._cards) {
-            const value = Number(await read(card.path, cancellable).catch(() => NaN));
+            const value = Number(await readText(card.path, cancellable).catch(() => NaN));
             if (card.kind === 'busy') {
                 all.push(value / 100);
             } else {
@@ -166,7 +158,7 @@ class Gpu extends Source {
         const known = all.filter(Number.isFinite);
         const fraction = known.length ? clamp(Math.max(...known)) : null;
         const silent = !this._cards.length && !this._nvidia;
-        return {fraction, text: percent(fraction),
+        return {fraction, text: percent(fraction), heat: this._nvidia && this._nvidiaHeat,
             detail: silent ? _('Graphics: this card doesn’t say how busy it is') : _('Graphics: {percent} busy', {percent: percent(fraction)})};
     }
 
@@ -184,7 +176,7 @@ class Gpu extends Source {
             for (const [kind, file] of [['busy', 'device/gpu_busy_percent'], ['asleep', 'gt/gt0/rc6_residency_ms'],
                 ['asleep', 'device/tile0/gt0/gtidle/idle_residency_ms'], ['asleep', 'power/rc6_residency_ms']]) {
                 const path = `/sys/class/drm/${name}/${file}`;
-                if (await read(path, cancellable).then(() => true, () => false)) {
+                if (await readText(path, cancellable).then(() => true, () => false)) {
                     cards.push({kind, path});
                     break;
                 }
@@ -196,14 +188,16 @@ class Gpu extends Source {
     }
 
     async _followNvidia(cancellable) {
-        this._nvidia = Gio.Subprocess.new(['nvidia-smi', '--query-gpu=utilization.gpu', '--format=csv,noheader,nounits', '-l', '2'],
+        this._nvidia = Gio.Subprocess.new(['nvidia-smi', '--query-gpu=utilization.gpu,temperature.gpu', '--format=csv,noheader,nounits', '-l', '2'],
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
         const lines = new Gio.DataInputStream({base_stream: this._nvidia.get_stdout_pipe()});
         for (;;) {
             const [line] = await lines.read_line_async(GLib.PRIORITY_LOW, cancellable);
             if (line === null)
                 break;
-            this._nvidiaBusy = Number.parseInt(line) / 100;
+            const [busy, celsius] = line.split(',').map(value => Number.parseInt(value));
+            this._nvidiaBusy = busy / 100;
+            this._nvidiaHeat = {celsius, limit: 100};
         }
         this._nvidia = null;
     }
