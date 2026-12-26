@@ -222,14 +222,14 @@ function moving(settings, keys, draw, still) {
 
 export const launchPreview = settings => moving(settings, ['launch-effect'], (cr, t) => drawLaunch(cr, settings.get_string('launch-effect'), t), 0.4);
 
-/** A stack of three: it splits, and becomes a stack again. */
+/** A stack of three: it splits into a row above it, and becomes a stack again. */
 function drawSpread(cr, name, t) {
-    const spread = spreadNamed(name), way = spread.ms / 1000, since = t % (2 * (way + STACK_REST_S)), goes = since < way + STACK_REST_S;
-    const p = goes ? min(1, since / way) : max(0, 1 - (since - way - STACK_REST_S) / way);
-    const poses = [0, 1].map(i => poseAt(spread, p, i, 2, goes)), {room} = poses[0], step = STACK_ICON + 3;
-    const icon = (x, {out = 0, turn = 0, size = 1, wide = 1, alpha = 1} = {}) => {
+    const spread = spreadNamed(name), way = spread.ms / 1000, since = t % (2 * (way + STACK_REST_S));
+    const p = since < way + STACK_REST_S ? min(1, since / way) : max(0, 1 - (since - way - STACK_REST_S) / way);
+    const step = STACK_ICON + 3, bottom = HEIGHT * 0.74, above = HEIGHT * 0.28;
+    const icon = (x, y, {out = 0, turn = 0, size = 1, wide = 1, alpha = 1} = {}) => {
         cr.save();
-        cr.translate(x, HEIGHT * 0.66 - out * STACK_ICON);
+        cr.translate(x, y - out * STACK_ICON);
         cr.rotate(turn * 2 * PI);
         cr.scale(STACK_ICON * size * wide || 0.01, STACK_ICON * size || 0.01);
         cr.pushGroup();
@@ -238,13 +238,13 @@ function drawSpread(cr, name, t) {
         cr.paintWithAlpha(alpha);
         cr.restore();
     };
-    const first = WIDTH / 2 - step * room;
-    poses.forEach((pose, i) => icon(first + (i + 1) * step * room * (1 - pose.back), pose));
-    if (p < 0.1) { // the stack
-        icon(first + 5, {out: 0.22, size: 0.9, alpha: 0.5});
-        icon(first + 2.5, {out: 0.11, size: 0.95, alpha: 0.75});
+    icon(WIDTH / 2 + 5, bottom, {out: 0.22, size: 0.9, alpha: 0.5});
+    icon(WIDTH / 2 + 2.5, bottom, {out: 0.11, size: 0.95, alpha: 0.75});
+    icon(WIDTH / 2, bottom);
+    for (const i of [0, 1, 2]) {
+        const pose = poseAt(spread, p, i, 3);
+        icon(WIDTH / 2 + (i - 1) * step * (1 - pose.back), above + (bottom - above) * pose.back, pose);
     }
-    icon(first);
 }
 
 export const spreadPreview = settings => moving(settings, ['stack-spread-effect'], (cr, t) => drawSpread(cr, settings.get_string('stack-spread-effect'), t), 1);

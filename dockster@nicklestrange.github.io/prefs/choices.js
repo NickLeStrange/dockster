@@ -216,7 +216,7 @@ export const STACK_CHOICES = [
 ];
 /** How a stack splits into its windows' icons (shared/stackSpread.js). */
 export const STACK_SPREADS = [
-    ['slide', 'Slide', 'the icons slide out to the side and fade in.'],
+    ['slide', 'Slide', 'the icons slide up out of the stack and fade in.'],
     ['spring', 'Spring', 'they shoot out a little too far, and spring back.'],
     ['pop', 'Pop', 'each pops up in its place, one after the other, like a bubble.'],
     ['deal', 'Deal', 'they are dealt from the stack like cards, spinning as they go.'],

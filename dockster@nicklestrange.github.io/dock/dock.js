@@ -345,13 +345,6 @@ class Dockster extends St.BoxLayout {
             this.queueRedisplay();
     }
 
-    /** Whether so many more icons fit on the screen's edge. */
-    hasRoomFor(count) {
-        const [width, height] = this.placement.naturalSize(), m = this.monitor;
-        const [there, room] = this.vertical ? [height, m.height] : [width, m.width];
-        return there + count * (this.itemLength + this.get_theme_node().get_length('spacing')) <= room;
-    }
-
     // ---- Pinned apps and app folders (pinned.js) ----
 
     renameGroup(key, name) {
@@ -771,7 +764,6 @@ class Dockster extends St.BoxLayout {
     _stop() {
         this.disconnect(this._mappedId);
         this.autohide.stop();
-        this.windowIcons.stop();
         this.previews.destroy();
         this.zoom.destroy();
         this.hoverMotion.destroy();

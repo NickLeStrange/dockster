@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How a stack splits into an icon for each window, and goes back (windowIcons.js; the settings window shows the same).
+// How a stack splits into an icon for each window, and goes back (stackRow.js; the settings window shows the same).
 //
-// at(p, i, count) is what the i-th icon beside the stack is like, p from 0 (in the stack) to 1 (in its place):
+// at(p, i, count) is what the i-th icon is like, p from 0 (in the stack) to 1 (in its place, in the row above it):
 //   back: how much of its way it still is from there, 1 to 0; out: how far from the screen's edge, in icons; turn: in whole
 //   turns; size; wide: its width only; alpha. What is left out is as in its place.
 
@@ -17,7 +17,7 @@ const inTurn = (p, i, count, lap = 0.55) => count < 2 ? p : within((p - i / (cou
 const appears = (p, by = 0.2) => within(p / by);
 
 const SPREADS = {
-    slide: {ms: 280, at: p => ({alpha: p})},
+    slide: {ms: 280, at: p => ({back: 1 - slowing(p), alpha: p})},
     spring: {ms: 620, at: p => ({back: 1 - over(slowing(p)), size: 0.6 + 0.4 * over(p), alpha: appears(p)})},
     pop: {ms: 620, at(p, i, count) {
         const own = inTurn(p, i, count);
@@ -60,11 +60,5 @@ const SPREADS = {
 /** The one a setting names; the usual one if there is none of that name. */
 export const spreadNamed = name => SPREADS[name] ?? SPREADS.slide;
 
-/** An icon on its way, with all that at() left out. goes: it is on its way out, not back. room: how much of its own there is for it, 0 to 1. */
-export function poseAt(spread, p, i, count, goes) {
-    const room = goes ? slowing(p) : p ** 3;
-    return {back: 0, out: 0, turn: 0, size: 1, wide: 1, ...spread.at(spread === SPREADS.slide ? room : p, i, count), room};
-}
-
-/** Where to begin the way back, half way out: with as much room as there is. */
-export const turnedBack = p => Math.cbrt(slowing(p));
+/** An icon on its way, with all that at() left out. room: how much of its own the row has by then, 0 to 1. */
+export const poseAt = (spread, p, i, count) => ({back: 0, out: 0, turn: 0, size: 1, wide: 1, ...spread.at(p, i, count), room: slowing(p)});

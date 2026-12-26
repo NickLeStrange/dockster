@@ -261,8 +261,9 @@ Open an app a few times and its windows go under **one icon**, like a stack of p
 ![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](images/stacks.gif)
 
 1. **Rest the pointer on the stack.** You see small pictures of all its windows. Click one to go there.
-2. **Stay on it for a second longer.** The stack opens up into an icon for each window, in the same order as the pictures. Point at an
-   icon, and its picture lights up, so you know which window it is. Click it to go there.
+2. **Stay on it for a second longer.** The stack opens up into a row above it, with an icon for each window, in the same order as the
+   pictures. Point at an icon, and its picture lights up, so you know which window it is. Click it to go there, or right-click it for
+   more, such as closing just that window.
 3. **Move away,** and it's a stack again.
 
 **Clicking the stack itself** works like any other app: it brings the windows to the front, or puts them away.
@@ -284,7 +285,7 @@ the same way. The small picture beside it shows the one you've chosen:
 
 | Choose | What you see |
 |---|---|
-| **Slide** | The icons slide out to the side and fade in |
+| **Slide** | The icons slide up out of the stack and fade in |
 | **Spring** | They shoot out a little too far, and spring back |
 | **Pop** | Each pops up in its place, one after the other, like a bubble |
 | **Deal** | They are dealt from the stack like cards, spinning as they go |
@@ -305,7 +306,7 @@ In the same place you can:
 - **Stop stacks from opening up:** turn off *Spread out when you stay on it*. The pictures still appear.
 - **Make it quicker or slower:** drag *Time before it spreads out*.
 
-If the dock has no room for so many icons, the stack stays closed. The pictures still show all your windows.
+It works however full your dock is: the row is above it, so nothing on the dock has to move.
 
 ### Windows that don't stay with their app
 Some apps open a window that gets an icon of its own. Extension Manager is one: open an extension's settings from it, and they appear

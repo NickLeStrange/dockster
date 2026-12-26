@@ -21,7 +21,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `overlay.js` | Keeping badges and marks right over an icon |
 | `appIcon.js`, `showApps.js`, `appGroups.js`, `folders.js` | Apps; Show Apps and the power menu; app folders; pinned folders |
 | `apps.js`, `buttons.js`, `iconImage.js`, `iconColour.js` | What a click on an app does; mouse buttons; an icon's picture at two sizes, and its colour |
-| `stackPicture.js`, `windowIcons.js` | An app with several windows as a stack; an icon for each window, always or while the stack is spread out |
+| `stackPicture.js`, `stackRow.js`, `windowIcons.js` | An app with several windows as a stack; the row of icons it spreads out into; an icon for each window on the dock, without stacks |
 | `windowGroups.js` | Windows of other apps under one app's icon |
 | `resizeGrips.js` | Dragging the start menu larger |
 | `stack.js`, `flyOut.js` | What fans out above a folder of either kind; the arrow of a dock or taskbar and the widgets behind it |

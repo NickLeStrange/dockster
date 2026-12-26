@@ -343,6 +343,8 @@
 .dockster-panel-light, .dockster-panel-light .button, .dockster-panel-light .icon-button, .dockster-panel-light StEntry, .dockster-panel-light .popup-menu-item { color: #222226; }
 .dockster-panel-light .button, .dockster-panel-light .icon-button, .dockster-panel-light StEntry, .dockster-panel-light .message { background-color: rgba(0, 0, 0, 0.1); }
 .dockster-panel-light .button:hover, .dockster-panel-light .icon-button:hover, .dockster-panel-light StEntry:hover { background-color: rgba(0, 0, 0, 0.16); }
+.dockster-panel-light .dockster-item:hover, .dockster-panel-light .dockster-item:focus { background-color: rgba(0, 0, 0, 0.1); }
+.dockster-panel-light .dockster-item.dockster-item-chosen { background-color: rgba(0, 0, 0, 0.18); }
 .dockster-panel-light .dockster-stack-item:hover, .dockster-panel-light .dockster-stack-item:focus { background-color: rgba(0, 0, 0, 0.1); }
 .dockster-panel-light .dockster-stack-note { color: rgba(0, 0, 0, 0.7); }
 .dockster-panel-dark, .dockster-panel-dark .button, .dockster-panel-dark .icon-button, .dockster-panel-dark StEntry, .dockster-panel-dark .popup-menu-item { color: #ffffff; }

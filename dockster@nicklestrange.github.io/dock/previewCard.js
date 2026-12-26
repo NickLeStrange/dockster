@@ -34,6 +34,7 @@ class PreviewCard extends St.Button {
         column.add_child(this._makePicture(...size));
         this.set_child(column);
         this.connect('notify::hover', () => pointedAt(this.hover));
+        window.connectObject('unmanaging', () => this._leave(), this);
         this.connect('clicked', (_b, button) => {
             if (button === Clutter.BUTTON_MIDDLE) {
                 window.delete(global.get_current_time());
@@ -68,11 +69,16 @@ class PreviewCard extends St.Button {
         }
         add(new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}), _('Close window'), () => {
             this._window.delete(global.get_current_time());
-            const closed = this._closed;
-            this.destroy();
-            closed();
+            this._leave();
         });
         return header;
+    }
+
+    /** Its window is closed. */
+    _leave() {
+        const closed = this._closed;
+        this.destroy();
+        closed();
     }
 
     _makePicture(width, height) {

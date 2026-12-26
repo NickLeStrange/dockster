@@ -1112,13 +1112,13 @@ export default class DocksterDemo extends Extension {
         }
         this._start({...VIEW, height: 640});
         await sleep(400);
-        const icon = this._icon(PIN.files), {windowIcons} = this.dock;
+        const icon = this._icon(PIN.files), {previews} = this.dock;
         await this._reach(icon);
-        await waitFor(() => windowIcons.isSpread(icon.app));
+        await waitFor(() => previews._row);
         await sleep(1000);
-        await this._reach(windowIcons.familyOf(icon)[2], 450);
+        await this._reach(previews._row.icons[2], 450);
         await sleep(900);
-        await this._click(windowIcons.familyOf(icon)[2]);
+        await this._click(previews._row.icons[2]);
         await sleep(700);
         await this._move([800, 480], 500);
         await sleep(800);
@@ -1132,7 +1132,7 @@ export default class DocksterDemo extends Extension {
 
     /** The ways a stack splits. */
     async _splits() {
-        global.settings.set_strv('favorite-apps', [PIN.editor, PIN.files, PIN.calendar, PIN.clocks]);
+        global.settings.set_strv('favorite-apps', [PIN.editor, PIN.calendar, PIN.files, PIN.clocks]);
         const app = Shell.AppSystem.get_default().lookup_app(PIN.files);
         for (const name of ['Music', 'Pictures', 'Documents', 'Videos']) {
             GLib.mkdir_with_parents(`${HOME}/${name}`, 0o755);
@@ -1143,17 +1143,21 @@ export default class DocksterDemo extends Extension {
             window.minimize();
         }
         await sleep(900);
-        this._start({...VIEW, height: 230});
-        this._captionY = 590;
-        const {windowIcons} = this.dock, names = this.settings.settings_schema.get_key('stack-spread-effect').get_range().recursiveUnpack()[1];
+        this.settings.set_int('preview-size', 60);
+        await this._move([800, 300], 100);
+        this._start({...VIEW, height: 360});
+        this._captionY = 460;
+        const {previews} = this.dock, names = this.settings.settings_schema.get_key('stack-spread-effect').get_range().recursiveUnpack()[1];
         for (const name of names) {
             this.settings.set_string('stack-spread-effect', name);
             this._caption([name[0].toUpperCase() + name.slice(1)]);
             await sleep(350);
-            windowIcons.spread(app, [...this._icon(PIN.files).windows]);
+            previews.open(this._icon(PIN.files));
+            await sleep(300);
+            previews._spread();
             await sleep(1250);
-            windowIcons.gather();
-            await waitFor(() => !windowIcons.all.length);
+            previews.close();
+            await waitFor(() => !previews._folding);
             await sleep(250);
         }
     }

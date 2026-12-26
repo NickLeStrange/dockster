@@ -66,13 +66,13 @@ const spreads = choices('stack-spread-effect'), bad = [];
 for (const name of spreads) {
     const spread = spreadNamed(name), near = (a, b) => Math.abs(a - b) < 1e-6, count = 4;
     for (let i = 0; i < count; i++) {
-        const [begins, ends] = [0, 1].map(p => poseAt(spread, p, i, count, true));
+        const [begins, ends] = [0, 1].map(p => poseAt(spread, p, i, count));
         if (!near(ends.back, 0) || !near(ends.out, 0) || !near(ends.turn, 0) || ![ends.size, ends.wide, ends.alpha, ends.room].every(v => near(v, 1)))
             bad.push(`${name}: the ${i}. isn't in its place at the end`);
         if (!near(begins.room, 0) || !near(begins.alpha, 0))
             bad.push(`${name}: the ${i}. is there before it begins`);
         for (let p = 0; p <= 1; p += 0.02) {
-            const pose = poseAt(spread, p, i, count, p % 0.04 > 0.01);
+            const pose = poseAt(spread, p, i, count);
             if (!Object.values(pose).every(Number.isFinite) || pose.alpha < 0 || pose.alpha > 1 || Math.abs(pose.out) > 1.6 || pose.size < 0)
                 bad.push(`${name} at ${p}: ${JSON.stringify(pose)}`);
         }

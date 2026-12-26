@@ -24,8 +24,7 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
         await waitFor(() => global.get_window_actors().length > count, 5000);
         await sleep(400);
     };
-    const mouse = hand(sleep), icon = () => dock.iconFor(TEST), family = () => dock.windowIcons.familyOf(icon());
-    const titles = () => family().map(i => i.windows[0].get_title());
+    const mouse = hand(sleep), icon = () => dock.iconFor(TEST), family = () => [icon(), ...dock.windowIcons.all];
     new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
     St.Settings.get().uninhibit_animations();
     Main.messageTray.bannerBlocked = true;
@@ -56,73 +55,111 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
 
     // ---- Resting on it ----
     s.set_int('hover-delay', 100);
-    s.set_int('stack-spread-delay', 800);
+    s.set_int('stack-spread-delay', 1500);
     await sleep(300);
     await mouse.over(icon());
     await waitFor(() => previews.isOpen, 3000);
     const cards = () => [...previews._cards.keys()];
     check('resting on it shows all its windows, also of the app in use', cards().length === 4 && global.display.focus_window && icon().windows.includes(global.display.focus_window),
         cards().length);
-    check('it stays a stack at first', !windowIcons.all.length);
-    await waitFor(() => windowIcons.isSpread(icon().app), 3000);
+    const row = () => previews._row, spread = () => row()?.icons ?? [], isOut = () => row()?._progress === 1;
+    const names = () => spread().map(i => i.window.get_title()), along = () => dock.zoomItems.map(i => Math.round(i.get_transformed_position()[0])).join();
+    const away = async () => {
+        await mouse.move(m.x + 800, m.y + 300);
+        return waitFor(() => !previews.isOpen && !previews._folding, 4000);
+    };
+    check('it stays a stack at first', !row());
+    const before = along();
+    await waitFor(row, 3000);
     await sleep(80);
-    const early = windowIcons.all[0]?.width;
-    await sleep(700);
+    const early = row().height;
+    await waitFor(isOut, 2000);
+    await sleep(100);
     await test._shot('stack-spread');
-    check('later it spreads out, moving there', family().length === 4 && early < windowIcons.all[0].width, `${early} of ${windowIcons.all[0]?.width}`);
-    check('in the order of the previews', titles().join() === cards().map(w => w.get_title()).join(), titles());
-    const middles = [family(), cards().map(w => previews._cards.get(w))].map(list => {
-        const xs = list.map(a => mouse.middle(a)[0]);
-        return (xs[0] + xs.at(-1)) / 2;
-    });
-    check('and the previews are over them', previews.isOpen && Math.abs(middles[0] - middles[1]) < 12, middles);
-    const third = family()[2], window = third.windows[0];
+    check('later it spreads out, moving there', spread().length === 4 && early < row().height, `${early} of ${row().height}`);
+    check('in the order of the previews', names().join() === cards().map(w => w.get_title()).join(), names());
+    const [, top] = row().get_transformed_position(), [, under] = previews._content.get_transformed_position();
+    check('in a row between the previews and the dock', under + previews._content.height <= top && top + row().height <= dock.y, `${under}, ${top}, ${dock.y}`);
+    check('and nothing on the dock moves for it', along() === before && !windowIcons.all.length && icon().stackCount === 4, `${before}; ${along()}`);
+    const third = spread()[2], {window} = third;
     await mouse.over(third);
-    check('pointing at one marks its preview, and nothing folds up', previews.isOpen && family().length === 4 &&
+    check('pointing at one marks its preview, and nothing folds up', previews.isOpen && spread().length === 4 &&
         previews._cards.get(window).has_style_class_name('dockster-preview-chosen') && third.has_style_class_name('dockster-item-chosen'));
+    await sleep(600);
+    check('for as long as the pointer is there', previews.isOpen && isOut());
     await mouse.move(...mouse.middle(previews._cards.get(cards()[1])));
     await sleep(300);
-    check('and the other way round', previews.isOpen && family()[1].has_style_class_name('dockster-item-chosen') && !third.has_style_class_name('dockster-item-chosen'));
+    check('and the other way round', previews.isOpen && spread()[1].has_style_class_name('dockster-item-chosen') && !third.has_style_class_name('dockster-item-chosen'));
     await test._shot('stack-marked');
-    await mouse.click(family()[2]);
+    await mouse.click(spread()[2]);
     check('a click on one goes to that window', global.display.focus_window === window, global.display.focus_window?.get_title());
-    await waitFor(() => !windowIcons.all.length, 4000);
-    check('then it is a stack again', dock.icons.length === 2 && !windowIcons.all.length && icon().stackCount === 4 && icon().width > 10);
+    await waitFor(() => !previews.isOpen && !previews._folding, 4000);
+    check('then it is a stack again', !row() && dock.icons.length === 2 && icon().stackCount === 4);
 
-    await mouse.move(m.x + 800, m.y + 300);
-    await sleep(600);
-    await mouse.over(icon());
-    await waitFor(() => windowIcons.isSpread(icon().app), 4000);
-    await sleep(500);
-    const closing = family()[3].windows[0];
-    closing.delete(global.get_current_time());
-    await waitFor(() => family().length === 3, 4000);
+    // The previews can come up under the pointer: that is not going away. And it is so each time.
+    const times = [];
+    for (let i = 0; i < 3; i++) {
+        await away();
+        await mouse.over(icon());
+        await waitFor(() => previews.isOpen, 3000);
+        previews.hoverChanged({hover: false});
+        previews.hoverChanged(icon());
+        times.push(Boolean(await waitFor(isOut, 3000)));
+    }
+    check('it spreads out every time, also if the pointer was off it for a moment', times.every(Boolean), times);
+    const its = spread()[1].openMenu();
+    await sleep(700);
+    const own = items(its).map(i => i.label?.text).filter(Boolean);
+    await test._shot('stack-row-menu');
+    check('one of them has a menu, and the row stays for it', previews.isOpen && its.isOpen && own.includes('Close This Window'), own);
+    its.close();
     await sleep(300);
-    check('a window closed meanwhile takes its icon with it', family().length === 3 && !titles().includes(closing.get_title()), titles());
-    await mouse.move(m.x + 800, m.y + 300);
-    const folded = await waitFor(() => !windowIcons.all.length, 4000);
-    check('moving away folds it up', folded && !previews.isOpen);
+    await mouse.over(spread()[0]);
+    const closing = spread()[3].window;
+    closing.delete(global.get_current_time());
+    await waitFor(() => spread().length === 3, 4000);
+    await sleep(300);
+    check('a window closed meanwhile takes its icon with it', spread().length === 3 && previews._cards.size === 3 && !names().includes(closing.get_title()), names());
+    check('moving away folds it up', await away() && !row());
+
+    // ---- However full the dock is ----
+    s.set_int('icon-size', 96);
+    const wide = ['show-digital-clock', 'show-weather', 'show-media', 'show-cpu', 'show-memory', 'show-disk', 'show-network', 'show-notes', 'show-trash', 'show-calendar']
+        .filter(key => s.settings_schema.has_key(key));
+    wide.forEach(key => s.set_boolean(key, true));
+    s.set_int('item-spacing', s.settings_schema.get_key('item-spacing').get_range().recursiveUnpack()[1][1]);
+    await sleep(1000);
+    await mouse.over(icon());
+    const full = await waitFor(isOut, 5000);
+    await test._shot('stack-full');
+    check('it also spreads out from a full dock', full && spread().length === 3, `${dock.placement.naturalSize()[0]} of ${m.width}`);
+    await away();
+    [...wide, 'icon-size', 'item-spacing'].forEach(key => s.reset(key));
+    await sleep(800);
 
     // ---- The ways it can split ----
-    const lost = [], {app} = icon(), atRest = ({frame, opacity}) => opacity === 255 && [frame.translation_x, frame.translation_y, frame.rotation_angle_z,
+    const lost = [], atRest = ({frame, opacity}) => opacity === 255 && [frame.translation_x, frame.translation_y, frame.rotation_angle_z,
         frame.scale_x - 1, frame.scale_y - 1].every(v => Math.abs(v) < 1e-6);
     for (const effect of s.settings_schema.get_key('stack-spread-effect').get_range().recursiveUnpack()[1]) {
         s.set_string('stack-spread-effect', effect);
-        windowIcons.spread(app, [...icon().windows]);
+        previews.open(icon());
+        await sleep(200);
+        previews._spread();
         await sleep(250);
         await test._shot(`stack-split-${effect}`);
-        await sleep(1000);
-        const own = icon().width;
-        if (family().length !== 3 || !windowIcons.all.every(i => atRest(i) && i.width === own))
-            lost.push(`${effect}: ${windowIcons.all.map(i => `${i.width} ${atRest(i)}`)}`);
-        windowIcons.gather();
-        await sleep(100);
-        if (!await waitFor(() => !windowIcons.all.length, 2500))
-            lost.push(`${effect} doesn't fold up`);
-        windowIcons.spread(app, [...icon().windows]);
+        await waitFor(isOut, 2000);
+        if (spread().length !== 3 || !spread().every(atRest))
+            lost.push(`${effect}: ${spread().map(atRest)}`);
+        previews.close();
         await sleep(120);
-        windowIcons.gather(); // half way
-        if (!await waitFor(() => !windowIcons.all.length && !windowIcons._timeline, 2500))
+        await test._shot(`stack-fold-${effect}`);
+        if (!await waitFor(() => !previews._folding, 2500))
+            lost.push(`${effect} doesn't fold up`);
+        previews.open(icon());
+        previews._spread();
+        await sleep(120);
+        previews.close(); // half way
+        if (!await waitFor(() => !previews._folding, 2500))
             lost.push(`${effect} doesn't turn back`);
     }
     check('it can split in many ways, and always becomes a stack again', !lost.length, lost);
@@ -132,7 +169,7 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     await mouse.over(icon());
     await waitFor(() => previews.isOpen, 3000);
     await sleep(1500);
-    check('it doesn’t spread out if not wanted', previews.isOpen && !windowIcons.all.length);
+    check('it doesn’t spread out if not wanted', previews.isOpen && !row());
     s.reset('stack-spread');
     await mouse.move(m.x + 800, m.y + 300);
     await sleep(800);
@@ -175,9 +212,9 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     const {target: place} = dock.iconDrops.preview;
     await mouse.button('RELEASED');
     await sleep(800);
-    const row = dock.zoomItems.filter(i => i.placeKey || i.window).map(i => i.window ? 'window' : i.placeKey);
-    check('something dropped among them goes after them, not between', place?.before === OTHER && row.join() === [TEST, 'window', 'window', 'show-apps', OTHER].join(),
-        `${JSON.stringify(place)}; ${row}`);
+    const placed = dock.zoomItems.filter(i => i.placeKey || i.window).map(i => i.window ? 'window' : i.placeKey);
+    check('something dropped among them goes after them, not between', place?.before === OTHER && placed.join() === [TEST, 'window', 'window', 'show-apps', OTHER].join(),
+        `${JSON.stringify(place)}; ${placed}`);
     await mouse.move(m.x + 800, m.y + 300);
     for (const position of ['left', 'bottom']) {
         s.set_string('position', position);
@@ -193,13 +230,13 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(700);
     await mouse.move(m.x + 800, m.y + 300);
     await mouse.over(icon());
-    await waitFor(() => windowIcons.isSpread(icon().app), 4000);
-    await sleep(600);
+    await waitFor(isOut, 4000);
+    await sleep(200);
     await test._shot('stack-spread-left');
-    const ys = family().map(i => mouse.middle(i)[1]);
-    check('on a side it spreads downwards', ys.length === 3 && ys[0] < ys[1] && ys[1] < ys[2], ys);
-    await mouse.move(m.x + 800, m.y + 900);
-    await waitFor(() => !windowIcons.all.length, 4000);
+    const ys = spread().map(i => mouse.middle(i)[1]), [beside] = row()?.get_transformed_position() ?? [];
+    check('on a side it spreads downwards, beside the dock', ys.length === 3 && ys[0] < ys[1] && ys[1] < ys[2] && beside >= dock.x + dock.width &&
+        beside + row().width <= previews._content.get_transformed_position()[0], ys);
+    await away();
     s.reset('position');
     for (let i = 0; i < 9; i++)
         await another();
@@ -208,8 +245,15 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(500);
     await test._shot('stack-many');
     const [x, y] = previews.popup.get_transformed_position(), [w, h] = previews.popup.get_transformed_size();
-    check('twelve windows are shown in rows, all on the screen', previews._cards.size === 12 && previews.popup.get_n_children() > 1 &&
-        x >= m.x && y >= m.y && x + w <= m.x + m.width && y + h <= dock.y, `${previews.popup.get_n_children()} rows, ${w}x${h} at ${x},${y}`);
+    check('twelve windows are shown in rows, all on the screen', previews._cards.size === 12 && previews._content.get_n_children() > 1 &&
+        x >= m.x && y >= m.y && x + w <= m.x + m.width && y + h <= dock.y, `${previews._content.get_n_children()} rows, ${w}x${h} at ${x},${y}`);
+    previews._spread();
+    await waitFor(isOut, 2000);
+    await sleep(200);
+    await test._shot('stack-many-spread');
+    const [left, high] = previews.popup.get_transformed_position();
+    check('so are their icons', spread().length === 12 && left >= m.x && high >= m.y && left + previews.popup.width <= m.x + m.width &&
+        high + previews.popup.height <= dock.y, `${previews.popup.width}x${previews.popup.height} at ${left},${high}`);
     previews.close();
     await sleep(400);
 }
