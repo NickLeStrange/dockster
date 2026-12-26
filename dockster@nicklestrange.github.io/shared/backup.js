@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Backups: the dock's settings, GNOME's pinned apps, the notes, the alarms, the clipboard's history and the passwords, in one
-// encrypted file. Any later Dockster can read it: settings it doesn't know are left out.
+// Backups: the dock's settings, GNOME's pinned apps, the notes, the alarms, the clipboard's history, the passwords and the
+// user's own looks, in one encrypted file. Any later Dockster can read it: settings it doesn't know are left out.
 //
 // A file is a line of JSON with the vault (vault.js) it was sealed with, itself of no use without the backup password,
 // then what is sealed: the length of a list (4 bytes), the list (JSON), and the files in it, one after the other.
@@ -20,7 +20,7 @@ export const COPIES = 5;
 const FOLDER = 'Dockster Backups';
 const NAME = /^Dockster \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.dockster$/;
 const MOST_BYTES = 200 * 1024 * 1024; // of copied images: the newest
-const DATA = ['notes.json', 'alarms.json', 'clipboard', 'passwords'];
+const DATA = ['notes.json', 'alarms.json', 'clipboard', 'passwords', 'looks'];
 /** Dockster's own notes to itself, and what belongs to this PC. */
 export const NOT_BACKED_UP = ['accessibility-was-off', 'start-known-apps', 'backup-folder', 'backup-offered', 'backup-due', 'data-restored'];
 

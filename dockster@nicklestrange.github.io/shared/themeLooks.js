@@ -148,8 +148,9 @@ function meter(p, theme, data) {
         p.arc(cx, cy, r, 0, 1, h * 0.075, theme.ink, {alpha: 0.2});
         if (fraction > 0.005)
             p.arc(cx, cy, r, 0, fraction, h * 0.075, colour);
-        if (p.time) // a light runs to where it is
-            p.disc(cx + r * Math.sin(fraction * p.goes(2.6) * 2 * Math.PI), cy - r * Math.cos(fraction * p.goes(2.6) * 2 * Math.PI), h * 0.05, theme.ink);
+        const [far, strong] = p.passing(2.6), angle = fraction * far * 2 * Math.PI; // a light runs to where it is
+        if (strong)
+            p.disc(cx + r * Math.sin(angle), cy - r * Math.cos(angle), h * 0.05, theme.ink, {alpha: strong});
         write(p, theme, data.text, [cx - r * 0.72, cy - h * 0.13, r * 1.44, h * 0.2], theme.ink, value);
         write(p, theme, data.name, [cx - r * 0.55, cy + h * 0.1, r * 1.1, h * 0.12], theme.ink, title);
         return;

@@ -13,8 +13,9 @@
 // what is under the pointer stays under it, and there is no step anywhere.
 //
 // On a taskbar there is nowhere to grow to at the ends: each area stays where it is held (the left one by its left end,
-// the right one by its right, the middle one by its middle). What is pushed the other way for that would slide from under
-// the pointer, so the curve is centred a little aside, on just what comes to be under it.
+// the right one by its right, the middle one by its middle). So is a dock with too little room beside it. What is pushed
+// the other way for that would slide from under the pointer, so the curve is centred a little aside, on just what comes
+// to be under it.
 
 import Clutter from 'gi://Clutter';
 
@@ -104,7 +105,7 @@ export class IconZoom {
     }
 
     _wanted() {
-        return this.enabled && this._dock.hover && !this._dock.dragging;
+        return this.enabled && this._dock.hover && !this._dock.dragging && !this._dock.free.moving;
     }
 
     _pointerAlong() {
@@ -147,6 +148,15 @@ export class IconZoom {
             this._drawn = this._state();
     }
 
+    /** Whether there is too little of the screen left before the dock's start, and after its end, for all it can grow. */
+    _crampedEnds(reach) {
+        const {monitor: m, vertical, x, y, width, height} = this._dock, most = (this.factor - 1) * reach / 2;
+        if (!m)
+            return [false, false];
+        const [before, after] = vertical ? [y - m.y, m.y + m.height - y - height] : [x - m.x, m.x + m.width - x - width];
+        return [before < most, after < most];
+    }
+
     _apply() {
         const dock = this._dock;
         const vertical = dock.vertical;
@@ -154,13 +164,16 @@ export class IconZoom {
         const along = box => vertical ? [box.y1, box.y2] : [box.x1, box.x2];
         const items = dock.zoomItems;
         const reach = REACH * dock.itemLength; // (widgets can be wider than an icon)
-        const groups = dock.isTaskbar ? dock.placement.areas : [items];
+        const groups = dock.isTaskbar ? dock.placement.areas : [items], cramped = dock.isTaskbar ? null : this._crampedEnds(reach);
+        let held = {at: this._pointer, offset: 0};
         groups.forEach((group, area) => {
             if (!group.length)
                 return;
             const boxes = group.map(item => along(item.get_allocation_box())), [first, last] = [boxes[0][0], boxes.at(-1)[1]];
-            const {at, offset} = dock.isTaskbar ? holdStill([[first], [first, last], [last]][area], this._pointer, amount, reach)
-                : {at: this._pointer, offset: 0};
+            const hold = dock.isTaskbar ? [[first], [first, last], [last]][area] : [first, last].filter((_end, i) => cramped[i]);
+            if (hold.length)
+                held = holdStill(hold, this._pointer, amount, reach);
+            const {at, offset} = held;
             group.forEach((item, i) => {
                 const {scale, shift} = magnify((boxes[i][0] + boxes[i][1]) / 2 - at, amount, reach);
                 item[vertical ? 'translation_y' : 'translation_x'] = shift + offset;
@@ -168,8 +181,7 @@ export class IconZoom {
             });
         });
         const length = vertical ? dock.height : dock.width;
-        dock.look.setSpread(-magnify(-this._pointer, amount, reach).shift,
-            magnify(length - this._pointer, amount, reach).shift);
+        dock.look.setSpread(-magnify(-held.at, amount, reach).shift - held.offset, magnify(length - held.at, amount, reach).shift + held.offset);
         dock.previews.follow();
     }
 

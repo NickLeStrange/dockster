@@ -10,15 +10,16 @@ import {drawnLook} from '../shared/indicatorLooks.js';
 import {_} from '../shared/language.js';
 import {badgesGroup, mediaGroup, soundGroup} from './badges.js';
 import {blurSubtitle} from './blur.js';
-import {FILLS, HOVER_EFFECTS, INDICATOR_COLOURS, INDICATORS, LAUNCH_EFFECTS, MINIMIZE_EFFECTS, SEPARATORS, SIDES, WINDOW_EFFECTS} from './choices.js';
-import {colourRow, dockSample, gradientRow, presetsRow} from './colours.js';
-import {hoverPreview, indicatorPreview, launchPreview} from './motionPreview.js';
+import {FILLS, HOVER_EFFECTS, ICON_MOTIONS, INDICATOR_ARRIVALS, INDICATOR_COLOURS, INDICATOR_MOTIONS, INDICATORS, LAUNCH_EFFECTS, MINIMIZE_EFFECTS, SEPARATORS,
+    SIDES, WINDOW_EFFECTS} from './choices.js';
+import {colourRow, gradientRow, gradientRows, presetsRow} from './colours.js';
+import {arrivalPreview, hoverPreview, iconMotionPreview, indicatorPreview, launchPreview, markMotionPreview} from './motionPreview.js';
+import {panelsGroup} from './panels.js';
 import {withPreview} from './preview.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
 import {solidGroup} from './solid.js';
 
 const AROUND = ['outline', 'highlight', 'glow']; // these simple marks have no side
-const WITH_ANGLE = ['linear', 'reflected', 'sweep', 'bands'];
 const COLOUR_KEYS = ['dock-colour', 'dock-fill', 'gradient-colours', 'gradient-angle'];
 
 function appearanceGroup(settings) {
@@ -27,27 +28,8 @@ function appearanceGroup(settings) {
         _('The colour of the dock’s background. Turn Transparency down to make it stronger.')));
     group.add(comboRow(settings, 'dock-fill', _('Gradient'),
         _('Several colours that run into each other, instead of one.'), FILLS));
-    const sample = new Adw.ActionRow({title: _('Your gradient'), subtitle: _('What it looks like without transparency.')});
-    sample.add_suffix(dockSample(settings));
-    const angle = sliderRow(settings, 'gradient-angle', _('Direction'),
-        _('Which way the colours run. 0° is to the right, 90° is down.'),
-        {lower: 0, upper: 360, step: 15, marks: [90, 180, 270], format: value => `${Math.round(value)}°`});
-    const gradientRows = [
-        sample,
-        gradientRow(settings, 'gradient-colours', _('Gradient colours'),
-            _('Two to six colours, in order. Click one to change it; + adds one and − removes the last.')),
-        presetsRow(settings, 'gradient-colours'),
-        angle,
-    ];
-    gradientRows.forEach(row => group.add(row));
+    gradientRows(settings, {fill: 'dock-fill', colours: 'gradient-colours', angle: 'gradient-angle'}).rows.forEach(row => group.add(row));
     group.add(defaultColourRow(settings));
-    const sync = () => {
-        const style = settings.get_string('dock-fill');
-        gradientRows.forEach(row => (row.visible = style !== 'solid'));
-        angle.visible = WITH_ANGLE.includes(style);
-    };
-    sync();
-    settings.connect('changed::dock-fill', sync);
     group.add(switchRow(settings, 'transparent', _('Transparent background'),
         _('Lets you see your wallpaper and windows through the dock. Off: the dock has a solid background.')));
     const level = sliderRow(settings, 'transparency', _('Transparency'),
@@ -74,7 +56,7 @@ function appearanceGroup(settings) {
 /** What icons do under the pointer, and while their app starts. */
 function movingGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Moving icons'),
-        description: _('What an icon does when you point at it, and while its app is starting. ' +
+        description: _('What an icon does when you point at it, while its app is starting, and all the time. ' +
             'Icons stand still if animations are switched off in GNOME’s own settings.')});
     group.add(withPreview(comboRow(settings, 'launch-effect', _('When an app starts'),
         _('It goes on until the app’s window is there.'), LAUNCH_EFFECTS), launchPreview(settings)));
@@ -88,6 +70,10 @@ function movingGroup(settings) {
     settings.bind('icon-zoom', zoom, 'sensitive', Gio.SettingsBindFlags.GET);
     settings.bind('icon-zoom', hover, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN);
     group.add(zoom);
+    group.add(withPreview(comboRow(settings, 'icon-motion', _('All the time'),
+        _('What the icons of your apps and folders do by themselves, to go with widgets that move.'), ICON_MOTIONS), iconMotionPreview(settings)));
+    group.add(switchRow(settings, 'looks-pause', _('Pause while you point at something'),
+        _('Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.')));
     return group;
 }
 
@@ -122,6 +108,10 @@ function indicatorGroup(settings) {
         presetsRow(settings, 'indicator-gradient-colours'),
     ];
     gradient.forEach(row => group.add(row));
+    group.add(withPreview(comboRow(settings, 'indicator-arrival', _('When an app opens'), _('How its marks appear.'), INDICATOR_ARRIVALS),
+        arrivalPreview(settings)));
+    group.add(withPreview(comboRow(settings, 'indicator-motion', _('While an app is running'), _('What the marks do by themselves.'), INDICATOR_MOTIONS),
+        markMotionPreview(settings)));
     group.add(switchRow(settings, 'show-progress', _('Progress of tasks'),
         _('A bar under the icon fills up while an app is copying, downloading and so on. If the app doesn’t say how far it is, ' +
         'a light glides back and forth. Not every app reports this. It uses the colour above.')));
@@ -166,6 +156,7 @@ export function lookPage(settings) {
     const page = new Adw.PreferencesPage({title: _('Look'), icon_name: 'applications-graphics-symbolic'});
     page.add(appearanceGroup(settings));
     page.add(solidGroup(settings));
+    page.add(panelsGroup(settings));
     page.add(movingGroup(settings));
     page.add(indicatorGroup(settings));
     page.add(badgesGroup(settings));

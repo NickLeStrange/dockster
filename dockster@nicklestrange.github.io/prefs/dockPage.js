@@ -10,10 +10,13 @@ import Gtk from 'gi://Gtk';
 
 import {setBrowserAccess} from '../shared/accessibility.js';
 import {restoreDefaults} from '../shared/defaults.js';
+import {isFree, isUpright, setFree} from '../shared/dockPlace.js';
 import {_, LANGUAGES} from '../shared/language.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
-import {DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, HOTKEYS, POSITIONS, TOP_BAR_MODES} from './choices.js';
+import {
+    ALIGNED_ACROSS, ALIGNED_DOWN, DISPLAY_CHOICES, DRAG_OFF, DROP_ACTIONS, HIDE_ANIMATIONS, HIDE_MODES, HOTKEYS, POSITIONS, TOP_BAR_MODES,
+} from './choices.js';
 import {chooseImage} from './images.js';
 import {comboRow, distanceRow, listRows, lockedBanner, removeButton, resetButton, sliderRow, switchRow, unlessLocked, withNow} from './rows.js';
 import {pipGroup} from './pip.js';
@@ -270,6 +273,34 @@ function displaysGroup(settings) {
     return group;
 }
 
+/** Its edge, where along that, or free. */
+function placeRows(settings) {
+    const title = _('Alignment'), help = _('Where along that edge the dock is. A taskbar takes all of it.');
+    const position = comboRow(settings, 'position', _('Position'), _('Which edge of the screen the dock is on.'), POSITIONS);
+    const across = comboRow(settings, 'dock-alignment', title, help, ALIGNED_ACROSS), down = comboRow(settings, 'dock-alignment', title, help, ALIGNED_DOWN);
+    const free = new Adw.SwitchRow({title: _('Free-floating dock'),
+        subtitle: _('Puts the dock wherever you like. Drag it by the dots at its start, or any other empty part. ' +
+            'It remembers where you put it, on each display.')});
+    free.connect('notify::active', () => free.active !== settings.get_boolean('dock-free') && setFree(settings, free.active));
+    const upright = switchRow(settings, 'dock-upright', _('Upright'), _('The free-floating dock stands up, instead of lying down.'));
+    const back = new Adw.ActionRow({title: _('Usual place'), subtitle: _('Puts the free-floating dock near the edge chosen above, in case you lost it.')});
+    const button = new Gtk.Button({label: _('Put Back'), valign: Gtk.Align.CENTER});
+    button.connect('clicked', () => settings.reset('dock-places'));
+    back.add_suffix(button);
+    const sync = () => {
+        const isDock = !settings.get_boolean('taskbar'), floats = isFree(settings), isSide = isUpright(settings.get_string('position'));
+        position.sensitive = !floats;
+        [[across, !isSide], [down, isSide]].forEach(([row, visible]) => row.set({visible, sensitive: isDock && !floats}));
+        free.active = settings.get_boolean('dock-free');
+        free.sensitive = isDock;
+        upright.visible = back.visible = floats;
+        button.sensitive = settings.get_value('dock-places').n_children() > 0;
+    };
+    sync();
+    ['position', 'taskbar', 'dock-free', 'dock-places'].forEach(key => settings.connect(`changed::${key}`, sync));
+    return [position, across, down, free, upright, back];
+}
+
 /** Where the dock is and what is on it. */
 function dockGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Dock'),
@@ -277,7 +308,7 @@ function dockGroup(settings) {
     group.add(switchRow(settings, 'locked', _('Lock the dock'),
         _('Keeps everything as it is: apps, folders and widgets can’t be moved, added or removed, on the dock or on the desktop. ' +
         'They still open as usual. You can also right-click an empty part of the dock to lock or unlock it.')));
-    group.add(comboRow(settings, 'position', _('Position'), _('Which edge of the screen the dock is on.'), POSITIONS));
+    placeRows(settings).forEach(row => group.add(row));
     group.add(comboRow(settings, 'hide-mode', _('Auto-hide'),
         _('Whether the dock goes out of sight to leave more room for your windows.'), HIDE_MODES));
     for (const row of hideRows(settings))
@@ -295,7 +326,9 @@ function dockGroup(settings) {
         switchRow(settings, 'stretch', _('Stretch when a window is maximised'),
             _('When a window fills the screen, the dock becomes a bar along the whole edge. It goes back when the window does.')),
     ]) {
-        settings.bind('taskbar', row, 'sensitive', Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN); // it is one already
+        const sync = () => (row.sensitive = !settings.get_boolean('taskbar') && !settings.get_boolean('dock-free')); // else it has no edge, or all of it
+        sync();
+        ['taskbar', 'dock-free'].forEach(key => settings.connect(`changed::${key}`, sync));
         group.add(row);
     }
     group.add(switchRow(settings, 'show-running', _('Show running apps that aren’t pinned'),

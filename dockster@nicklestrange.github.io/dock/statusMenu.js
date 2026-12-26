@@ -6,9 +6,10 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {Ornament, PopupImageMenuItem, PopupMenuItem, PopupSeparatorMenuItem, PopupSubMenuMenuItem} from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {Ornament, PopupImageMenuItem, PopupMenuItem, PopupSeparatorMenuItem} from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {_} from '../shared/language.js';
+import {subMenu} from './reading.js';
 import {ask} from './statusItems.js';
 
 const MENU = 'com.canonical.dbusmenu';
@@ -89,7 +90,7 @@ export class StatusMenu {
                 continue;
             }
             const label = plain(props.label), isMenu = props['children-display'] === 'submenu';
-            const made = isMenu ? new PopupSubMenuMenuItem(label) : this._makeItem(label, props);
+            const made = isMenu ? subMenu(label) : this._makeItem(label, props);
             made.setSensitive(props.enabled !== false);
             menu.addMenuItem(made);
             if (!isMenu) {

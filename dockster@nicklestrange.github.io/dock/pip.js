@@ -20,6 +20,7 @@ import {isVideoTitle} from '../shared/videoTitles.js';
 import {isBrowser} from './browserTabs.js';
 import {BrowserVideo} from './browserVideo.js';
 import {PipWindow} from './pipWindow.js';
+import {setPlaced} from './reading.js';
 import {scaleFactor} from './util.js';
 import {VideoFinder} from './videoFinder.js';
 import {VideoFollower} from './videoFollower.js';
@@ -151,6 +152,7 @@ export class PictureInPicture {
         });
         // Over everything, also a full screen: GNOME would leave those to draw straight on the display.
         Main.layoutManager.addTopChrome(this._pip);
+        setPlaced(this._pip);
         global.compositor.disable_unredirect();
         window.connectObject(
             'unmanaged', () => this.close(),

@@ -20,7 +20,7 @@ export const CLIPBOARDS = {
         p.box(0.34, 0.05, 0.32, 0.17, 0.05, ['#dfe6f0', '#98a6bb']);
         p.face(0.5, 0.44, 0.44);
         for (const [y, own] of [[0.66, 0.36], [0.77, 0.22]]) {
-            const w = p.time ? own * Math.min(1, Math.max(0.05, p.goes(3) * 2 - (y - 0.66) * 6)) : own;
+            const w = own * Math.max(0.05, Math.min(1, p.fills(3) * 1.7 - (y - 0.66) * 6));
             p.line([[0.32, y], [0.32 + w, y]], 0.035, '#a9d6ff');
         }
     },
@@ -136,7 +136,8 @@ export const CLIPBOARDS = {
             p.disc(x, 0.44, 0.025, c, {alpha: p.pulse(1.2, -x * 3, 0.3)});
         p.box(0.58, 0.41, 0.24, 0.08, 0.02, '#7fd6ff');
         p.box(0.2, 0.57, 0.6, 0.05, 0.02, '#23262e');
-        p.within(0.24, 0.6, 0.52, 0.4, 0, () => sheet(p, 0.27, 0.56 - (p.time && 0.36 * (1 - Math.min(1, p.goes(2.6) * 1.6))), 0.46, 0.4));
+        const at = p.time ? p.goes(3) : 0.7, down = 0.36 * Math.min(1, at * 1.6) + 0.45 * Math.max(0, at * 6 - 5); // out it comes, and away
+        p.within(0.24, 0.6, 0.52, 0.4, 0, () => sheet(p, 0.27, 0.2 + down, 0.46, 0.4));
         if (p.time) // the light under the lid
             p.box(0.14 + 0.6 * Math.abs(p.sway(2.6)), 0.355, 0.12, 0.025, 0.012, '#c9ffe0');
     },

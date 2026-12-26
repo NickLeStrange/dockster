@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Where the dock is, and its size: a dock in the middle of its edge, or a taskbar.
+// Where the dock is, and its size: a dock at its edge, or off it (freeDock.js), or a taskbar.
 //
 // The user can have it as a taskbar for good (setting `taskbar`): along its whole edge, with what is on it in three areas
 // (shared/layout.js) that the spacers keep apart. The middle one is in the middle of the screen whatever is beside it.
@@ -16,6 +16,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {alignedAt} from '../shared/dockPlace.js';
 import {scaleFactor} from './util.js';
 
 export const GAP = 6; // px between a floating dock and its screen edge (none as a taskbar, or with `floating` off)
@@ -75,7 +76,7 @@ export class Placement {
 
     /** The screen edge the dock sits against, its corners there square ('bottom', 'top', 'left', 'right'), or null: floating. */
     get stuckEdge() {
-        return this.gap ? null : this._dock.position;
+        return this.gap || this._dock.free.on ? null : this._dock.position;
     }
 
     /** 0 = dock, 1 = taskbar; in between while it changes. */
@@ -116,7 +117,7 @@ export class Placement {
     _wantsTaskbar() {
         if (this.hasAreas)
             return true;
-        if (!this._dock.settings.get_boolean('stretch') || Main.overview.visible || Main.overview.animationInProgress)
+        if (this._dock.free.on || !this._dock.settings.get_boolean('stretch') || Main.overview.visible || Main.overview.animationInProgress)
             return false;
         const index = this._dock.monitorIndex;
         return global.workspace_manager.get_active_workspace().list_windows().some(window =>
@@ -176,24 +177,28 @@ export class Placement {
         const [naturalWidth, naturalHeight] = this.naturalSize();
         const width = Math.min(naturalWidth, m.width), height = Math.min(naturalHeight, m.height);
         const top = this.topEdge - m.y; // (a taskbar on a side runs below the top bar too)
+        const alignment = this._dock.settings.get_string('dock-alignment'), across = m.x + alignedAt(alignment, m.width - width, this.gap);
+        const down = Math.min(m.y + alignedAt(alignment, m.height - height, this.gap) + (alignment === 'start' ? top : 0), m.y + m.height - height);
         let dock, bar;
         switch (this._dock.position) {
         case 'left':
-            dock = {x: m.x + this.gap, y: m.y + Math.round((m.height - height) / 2), width, height};
+            dock = {x: m.x + this.gap, y: down, width, height};
             bar = {x: m.x, y: m.y + top, width, height: m.height - top};
             break;
         case 'right':
-            dock = {x: m.x + m.width - width - this.gap, y: m.y + Math.round((m.height - height) / 2), width, height};
+            dock = {x: m.x + m.width - width - this.gap, y: down, width, height};
             bar = {x: m.x + m.width - width, y: m.y + top, width, height: m.height - top};
             break;
         case 'top':
-            dock = {x: m.x + Math.round((m.width - width) / 2), y: m.y + top + this.gap, width, height};
+            dock = {x: across, y: m.y + top + this.gap, width, height};
             bar = {x: m.x, y: m.y + top, width: m.width, height};
             break;
         default:
-            dock = {x: m.x + Math.round((m.width - width) / 2), y: m.y + m.height - height - this.gap, width, height};
+            dock = {x: across, y: m.y + m.height - height - this.gap, width, height};
             bar = {x: m.x, y: m.y + m.height - height, width: m.width, height};
         }
+        if (this._dock.free.on)
+            return this._dock.free.rect(dock);
         const mix = key => Math.round(dock[key] + (bar[key] - dock[key]) * p);
         return {x: mix('x'), y: mix('y'), width: mix('width'), height: mix('height')};
     }
@@ -203,7 +208,7 @@ export class Placement {
         return this._rectAt(this._taskbarWanted ? 1 : 0);
     }
 
-    /** How much of the screen's edge it takes as a dock, with the gap. */
+    /** How much of the screen's edge it takes as a dock, with the gap; a free one is at its edge in the overview. */
     get dockHeight() {
         const rect = this._rectAt(this.hasAreas ? 1 : 0);
         return rect ? rect.height + (this.hasAreas ? 0 : this.gap) : -1;
@@ -252,7 +257,8 @@ export class Placement {
     // the edge and reserves the space instead.
     syncStrut() {
         const dock = this._dock, m = dock.monitor;
-        const wanted = Boolean(m && dock.width && dock.height) && dock.settings.get_string('hide-mode') === 'fixed' && !dock.autohide.away;
+        const wanted = Boolean(m && dock.width && dock.height) && dock.settings.get_string('hide-mode') === 'fixed' && !dock.autohide.away &&
+            !dock.free.on;
         if (wanted !== this._reserving) {
             this._reserving = wanted;
             if (wanted)
@@ -263,7 +269,10 @@ export class Placement {
         if (!wanted)
             return;
         // Where the dock sits when shown (its allocation, without auto-hide's slide), out to the screen edge.
-        const [x, y, width, height] = [dock.x, dock.y, dock.width, dock.height].map(Math.round);
+        // GNOME would take one that reaches a side of the screen too for that side's: it stays 1 px off.
+        const [x1, y1, x2, y2] = [dock.x, dock.y, dock.x + dock.width, dock.y + dock.height].map(Math.round);
+        const off = dock.vertical || this._taskbarWanted ? 0 : 1, x = Math.max(x1, m.x + off), y = y1;
+        const width = Math.min(x2, m.x + m.width - off) - x, height = y2 - y1;
         this._strut.set({
             left: {x: m.x, y, width: x + width - m.x, height},
             right: {x, y, width: m.x + m.width - x, height},

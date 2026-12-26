@@ -11,10 +11,12 @@ import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import {_} from '../shared/language.js';
 import {splitOptions} from '../shared/perApp.js';
 import {paragraph} from './controls.js';
+import {setReading} from './reading.js';
 
 /** Asks first. label: of the button that does it */
 export function confirm({title, description, label, action}) {
     const dialog = new ModalDialog.ModalDialog();
+    setReading(dialog);
     dialog.contentLayout.add_child(new Dialog.MessageDialogContent({title, description}));
     dialog.setButtons([
         {label: _('Cancel'), action: () => dialog.close(), key: Clutter.KEY_Escape, default: true},
@@ -33,6 +35,7 @@ export function confirm({title, description, label, action}) {
 /** Asks for an app's options. command: what starts it; value: the options so far; done(text) */
 export function askOptions({name, command, value, done}) {
     const dialog = new ModalDialog.ModalDialog();
+    setReading(dialog);
     dialog.contentLayout.add_child(new Dialog.MessageDialogContent({
         title: _('Start options for {name}', {name}),
         description: _('Extra words {name} is given each time Dockster starts it. Many apps have some, such as “--help”. ' +

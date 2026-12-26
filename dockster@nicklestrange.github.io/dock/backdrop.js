@@ -23,7 +23,8 @@ import {scaleFactor} from './util.js';
 const BLUR_NAME = 'DhruvaContainer'; // the name Blur my Shell looks for
 const PLAIN_NAME = 'docksterBackdrop';
 
-const GradientFill = GObject.registerClass(
+/** Fills what it is in with a gradient. */
+export const GradientFill = GObject.registerClass(
 class GradientFill extends St.DrawingArea {
     /** look: {gradient, alpha, radii}, the radii in px as roundedBox() takes them */
     setLook(look) {

@@ -23,10 +23,11 @@ const USUAL = 'top';
 const [SLIDE, SLIDE_MS] = [24, 200]; // px and time a notification at the bottom takes to come and go
 const SETTLE_MS = 120; // an app may put its own somewhere right after opening it
 
-/** 'bottom-left' -> [START, END] */
-function alignsOf(place) {
+/** 'bottom-left' -> [START, END]. An actor from right to left has its start on the right: a PC in Arabic and the like. */
+function alignsOf(place, {text_direction: direction} = {}) {
+    const [left, right] = direction === Clutter.TextDirection.RTL ? [END, START] : [START, END];
     const [first, second] = place === 'centre' ? ['centre'] : place.split('-');
-    return [{left: START, right: END}[second] ?? CENTER, {top: START, bottom: END}[first] ?? CENTER];
+    return [{left, right}[second] ?? CENTER, {top: START, bottom: END}[first] ?? CENTER];
 }
 
 export class PopupPlaces {
@@ -64,7 +65,7 @@ export class PopupPlaces {
     _taken(index, {evenHidden}) {
         const dock = this._docks.on(index), rect = dock?.placement.shownRect(), m = Main.layoutManager.monitors[index];
         const taken = {left: 0, right: 0, top: 0, bottom: 0};
-        if (rect && m && (evenHidden || dock.autohide.shown)) {
+        if (rect && m && !dock.free.on && (evenHidden || dock.autohide.shown)) {
             taken[dock.position] = GAP * scaleFactor() + {
                 left: rect.x + rect.width - m.x, right: m.x + m.width - rect.x,
                 top: rect.y + rect.height - m.y, bottom: m.y + m.height - rect.y,
@@ -86,7 +87,7 @@ export class PopupPlaces {
         const {primaryIndex, primaryMonitor: m, panelBox} = Main.layoutManager;
         if (!bin)
             return;
-        [bin.x_align, bin.y_align] = alignsOf(place);
+        [bin.x_align, bin.y_align] = alignsOf(place, bin);
         if (!m) {
             bin.style = null;
             return;
@@ -139,13 +140,14 @@ export class PopupPlaces {
 
     _placeOsd(osd) {
         const index = osd._monitorIndex, taken = this._taken(index, {evenHidden: false}), edge = EDGE * scaleFactor();
-        [osd.x_align, osd.y_align] = alignsOf(this._settings.get_string('system-popups-at'));
+        const place = this._settings.get_string('system-popups-at');
+        [osd.x_align, osd.y_align] = alignsOf(place, osd);
         const own = osd._hbox.get_theme_node().get_margin(St.Side.BOTTOM); // the theme keeps it off the bottom
         osd.set({
             margin_top: osd.y_align === START ? Math.max(this._top(index) + edge, taken.top) : 0,
             margin_bottom: osd.y_align === END ? Math.max(0, taken.bottom - own) : 0,
-            margin_left: osd.x_align === START ? Math.max(edge, taken.left) : 0,
-            margin_right: osd.x_align === END ? Math.max(edge, taken.right) : 0,
+            margin_left: place.endsWith('left') ? Math.max(edge, taken.left) : 0,
+            margin_right: place.endsWith('right') ? Math.max(edge, taken.right) : 0,
         });
     }
 

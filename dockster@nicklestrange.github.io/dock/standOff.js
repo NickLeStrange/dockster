@@ -39,7 +39,7 @@ export class StandOff {
             : (upright ? [St.Side.TOP, St.Side.BOTTOM] : [St.Side.LEFT, St.Side.RIGHT]).reduce((sum, s) => sum + node.get_margin(s), 0);
         if (this._drawn)
             return rise + own;
-        const content = this._box.bin.child;
+        const content = this.content ?? this._box.bin.child; // (menus of the dock say what theirs is)
         return rise + own + node.get_length('-arrow-border-width') + (content?.get_theme_node().get_margin(side) ?? 0);
     }
 

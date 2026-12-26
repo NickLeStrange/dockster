@@ -13,6 +13,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {_} from '../shared/language.js';
 import {column, scrolling, symbolic} from './controls.js';
+import {setReading} from './reading.js';
 import {toggleStyleClass} from './util.js';
 
 /** Menus of the note `owner`, which go with it. */
@@ -22,6 +23,7 @@ class NoteMenu extends PopupMenu.PopupMenu {
         this.actor.add_style_class_name('dockster-note-menu');
         this.actor.hide();
         Main.uiGroup.add_child(this.actor);
+        setReading(this.actor);
         this._manager = new PopupMenu.PopupMenuManager(owner);
         this._manager.addMenu(this);
         owner.connect('destroy', () => this.destroy());

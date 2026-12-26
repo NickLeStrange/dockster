@@ -14,6 +14,7 @@ import {group, OPENERS, setOpener, ungroup} from '../shared/windowGroups.js';
 import {confirm} from './confirm.js';
 import {workspaceCount} from './places.js';
 import {END, KILL, processesOf, sharedWith, stopApp} from './processes.js';
+import {subMenu} from './reading.js';
 import {whoIsApp} from './windowGroups.js';
 import {centre, sendTo} from './windows.js';
 
@@ -44,7 +45,7 @@ export function groupProvider(ctx) {
     const {app, dock, windows} = ctx, {settings, docks: {windowGroups: groups}} = dock, id = app.get_id();
     if (dock.isDesktop || settings.get_boolean('locked'))
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem(_('Group Windows'));
+    const list = subMenu(_('Group Windows'));
     const add = (label, callback) => {
         const item = list.menu.addAction(label, () => {
             ctx.close();
@@ -96,7 +97,7 @@ export function onTopProvider(ctx) {
     if (windows.length === 1) {
         show(ctx.addAction(_('Keep on Top'), () => toggle(windows[0])), windows[0], PopupMenu.Ornament.HIDDEN);
     } else if (windows.length) {
-        const list = new PopupMenu.PopupSubMenuMenuItem(_('Keep on Top'));
+        const list = subMenu(_('Keep on Top'));
         for (const window of windows) {
             show(list.menu.addAction(window.get_title() || app.get_name(), () => {
                 ctx.close();
@@ -115,7 +116,7 @@ function windowsOrDisplays(ctx, label, displays, action) {
         ctx.addAction(label, () => action(windows[0], null));
         return;
     }
-    const list = new PopupMenu.PopupSubMenuMenuItem(label);
+    const list = subMenu(label);
     for (const display of places) {
         if (display && windows.length > 1)
             list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(display.name));
@@ -150,7 +151,7 @@ export function workspaceProvider(ctx) {
     const {windows} = ctx, count = workspaceCount();
     if (!windows.length || count < 2)
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem(_('Move to Workspace'));
+    const list = subMenu(_('Move to Workspace'));
     for (let i = 0; i < count; i++) {
         const workspace = global.workspace_manager.get_workspace_by_index(i);
         const item = list.menu.addAction(Meta.prefs_get_workspace_name(i), () => {
@@ -197,7 +198,7 @@ export function stopProvider(ctx) {
     const {app} = ctx;
     if (!processesOf(app).length)
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem(_('If It Won’t Quit'));
+    const list = subMenu(_('If It Won’t Quit'));
     for (const [label, signal] of [[_('End Process…'), END], [_('Kill…'), KILL]]) {
         list.menu.addAction(label, () => {
             ctx.close();

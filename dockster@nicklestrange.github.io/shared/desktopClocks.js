@@ -155,7 +155,7 @@ export const DESKTOP_CLOCKS = new Looks({
             p.text(_('NOW SHOWING'), 0.55, 0.1, 0.6, 0.09, '#8f1b33');
             for (let i = 0; i < 16; i++) {
                 for (const y of [0.245, 0.855]) {
-                    const alpha = p.time && Math.floor(p.goes(1.2) * 3) === (y < 0.5 ? i : 30 - i) % 3 ? 0.2 : 1; // they run round
+                    const alpha = p.time ? 1 - 0.8 * p.turnOf((y < 0.5 ? i : 30 - i) % 3, 3, 1.2) : 1; // they run round
                     p.glow(0.1 + i * 0.1, y, 0.045, '#ffe58a', 0.7 * alpha);
                     p.disc(0.1 + i * 0.1, y, 0.02, i % 2 ? '#fff6c9' : '#ffd15c', {alpha: p.time ? 0.3 + 0.7 * alpha : 1});
                 }
@@ -180,7 +180,7 @@ export const DESKTOP_CLOCKS = new Looks({
                 time(p, now, 0.38, 0.24, 1.14, 0.32, WHITE);
                 const swim = p.time ? p.goes(16) : now.now.getMinutes() / 60;
                 for (const [from, y, s, c, way] of [[0, 0.68, 0.075, '#ff8a2b', 1], [0.55, 0.16, 0.05, '#ffd93d', -1], [0.8, 0.62, 0.045, '#ff6b9a', 1]]) {
-                    const part = (from + swim) % 1, x = 0.2 + 1.5 * (way > 0 ? part : 1 - part);
+                    const part = (from + swim) % 1, at = way > 0 ? part : 1 - part, x = p.time ? 2.3 * at - 0.2 : 0.2 + 1.5 * at;
                     const tail = s * 0.4 * p.sway(0.5, from);
                     p.shape([[x - way * s, y], [x - way * s * 2, y - s * 0.7 + tail], [x - way * s * 2, y + s * 0.7 + tail]], c);
                     p.oval(x, y, s * 1.4, s * 0.85, c);

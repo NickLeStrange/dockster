@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// What a panel has behind it, if the user wants more than the theme's colour: one of their own or a gradient, see-through, and
+// with Blur my Shell a blur. For what opens from the dock (popup.js), the notes' board, and widgets on the desktop.
+//
+// Blur my Shell blurs behind what has a certain style class, with the round corners that has, and gives it another class
+// once it does. It looks for them in what is added to the stage's own group, and among the windows.
+
+import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
+import St from 'gi://St';
+
+import {cssColour, isLight, parseColour} from '../shared/colours.js';
+import {average} from '../shared/gradients.js';
+import {GradientFill} from './backdrop.js';
+import {coloursOf} from './look.js';
+import {toggleStyleClass} from './util.js';
+
+const WANTED = 'bms-popup-blur-target', NOT_WANTED = 'bms-popup-blur-skip', BLURRED = 'bms-popup-blurred';
+
+/** How panels look: {colour, gradient, opacity, radius, blur, isChosen}, or null: as the theme has them. theme: {colour, radius} of that */
+export function panelLook(docks, theme) {
+    const {settings} = docks, style = settings.get_string('panels-style'), opacity = 1 - settings.get_int('panels-transparency') / 100;
+    const own = {...theme, gradient: null, opacity, blur: settings.get_boolean('panels-blur'), isChosen: style === 'own'};
+    if (style === 'dock' && docks.all.length) {
+        const {colour, gradient, opacity: dockOpacity, chosen} = docks.all[0].look.background;
+        return {...own, colour, gradient, opacity: dockOpacity, isChosen: chosen};
+    }
+    if (style === 'own') {
+        const fill = settings.get_string('panels-fill');
+        const gradient = {style: fill, angle: settings.get_int('panels-gradient-angle'), colours: coloursOf(settings, 'panels-gradient-colours')};
+        return {...own, colour: parseColour(settings.get_string('panels-colour')) ?? theme.colour, gradient: fill === 'solid' ? null : gradient};
+    }
+    return opacity < 1 ? own : null;
+}
+
+/** The one colour that says most about it. */
+export const mainColour = ({colour, gradient}) => gradient ? average(gradient.colours) : colour;
+
+/** What is on a panel shows on it, also where the theme is dark and the panel light, or the other way round. */
+export function setInk(actor, look, theme) {
+    const light = look && isLight(mainColour(look)), differs = Boolean(look) && light !== isLight(theme.colour);
+    toggleStyleClass(actor, 'dockster-panel-light', differs && light);
+    toggleStyleClass(actor, 'dockster-panel-dark', differs && !light);
+}
+
+/** This is never blurred itself: what it stands on is. */
+export const setUnblurred = (actor, on) => toggleStyleClass(actor, NOT_WANTED, on);
+
+export const PanelSkin = GObject.registerClass({
+    Signals: {'blurred-changed': {}},
+}, class PanelSkin extends St.Widget {
+    constructor() {
+        super({name: 'docksterPanel', reactive: false, layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: true});
+        this.connect('notify::style-class', () => {
+            if (this.blurred === this._wasBlurred)
+                return;
+            this._wasBlurred = this.blurred;
+            if (this._look)
+                this.setLook(this._look);
+            this.emit('blurred-changed');
+        });
+        this._wasBlurred = false;
+    }
+
+    get wantsBlur() {
+        return this.has_style_class_name(WANTED);
+    }
+
+    get blurred() {
+        return this.has_style_class_name(BLURRED);
+    }
+
+    /** look: from panelLook(), or as it. The blur is the background, unless a colour was chosen: that goes over it. */
+    setLook(look) {
+        this._look = look;
+        const {colour, gradient, opacity, radius, blur} = look, alpha = this.blurred && !look.isChosen ? Math.min(opacity, 0.35) : opacity;
+        toggleStyleClass(this, WANTED, blur && opacity < 1);
+        const edge = isLight(mainColour(look)) ? [0, 0, 0] : [255, 255, 255];
+        this.set_style(`background-color: ${cssColour(colour, gradient ? 0 : alpha)}; border-radius: ${radius}px; ` +
+            `border: 1px solid ${cssColour(edge, 0.14 * Math.min(1, opacity * 2))};`);
+        if (gradient) {
+            if (!this._fill) {
+                this._fill = new GradientFill({x_expand: true, y_expand: true});
+                this.add_child(this._fill);
+            }
+            this._fill.setLook({gradient, alpha, radii: [radius, radius, radius, radius]});
+        } else {
+            this._fill?.destroy();
+            this._fill = null;
+        }
+    }
+});

@@ -15,6 +15,7 @@ import {_} from '../shared/language.js';
 import {widgetKey} from '../shared/layout.js';
 import {LOOKS} from '../shared/looks.js';
 import {isAnimated} from '../shared/moving.js';
+import {lookName, ownId, ownLook} from '../shared/ownLooks.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {Face} from './face.js';
 import {DockItem} from './item.js';
@@ -58,6 +59,11 @@ class DockWidget extends DockItem {
         return {};
     }
 
+    /** As much as there is to show, for one the user made (shared/ownLooks.js). */
+    get allData() {
+        return this.lookData(true);
+    }
+
     get labelText() {
         return '';
     }
@@ -74,6 +80,10 @@ class DockWidget extends DockItem {
 
     // ---- For the dock ----
 
+    get isLauncher() {
+        return false;
+    }
+
     get placeKey() {
         return widgetKey(this.key);
     }
@@ -82,7 +92,7 @@ class DockWidget extends DockItem {
 
     /** The one a setting has: {looks, name, clock: for one that moves}. */
     _chosen(key) {
-        return key ? {looks: LOOKS[key], name: this.settings.get_string(key), clock: this.clockFor(key)} : null;
+        return key ? {looks: LOOKS[key], name: lookName(this.settings, key), clock: this.clockFor(key)} : null;
     }
 
     /** What makes the look of this setting move (lookClock.js), or null if it stands still. */
@@ -159,8 +169,11 @@ class DockWidget extends DockItem {
 
     /** What it shows is asked for once, not for each time a moving one is drawn. */
     _makeDrawn(size, width, {looks, name, clock}, onDesktop) {
-        return new Face(size * width, size, (cr, w, h, time) =>
-            looks.draw(cr, w, h, name, this._data[onDesktop] ??= this.lookData(onDesktop), this.ink, time), clock);
+        const data = () => this._data[onDesktop] ??= ownId(name) ? this.allData : this.lookData(onDesktop);
+        return new Face(size * width, size, (cr, w, h, time) => {
+            if (!ownId(name) || ownLook(name)) // one of the user's own may be gone before this is
+                looks.draw(cr, w, h, name, data(), this.ink, time);
+        }, clock);
     }
 
     /** What isn't drawn, but one of the system's icons, moves as a whole. */

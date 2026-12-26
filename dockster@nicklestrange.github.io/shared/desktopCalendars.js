@@ -55,7 +55,7 @@ function season(p, month, x, y, w, h) {
         }
     }
     for (let i = 0; i < 16 && kind !== 2; i++)
-        p.disc(x + w * (i * 0.618 % 1 + 0.02 * p.sway(2.7, i / 7)), y + h * ((i * 0.377 + p.goes(6)) % 0.95), h * 0.013, [WHITE, '#ffc2d9', WHITE,
+        p.disc(x + w * (i * 0.618 % 1 + 0.02 * p.sway(2.7, i / 7)), y + h * ((i * 0.377 + p.goes(6) * 0.95) % 0.95), h * 0.013, [WHITE, '#ffc2d9', WHITE,
             '#e8742f'][kind]);
 }
 

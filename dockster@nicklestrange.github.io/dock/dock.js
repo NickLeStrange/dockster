@@ -18,6 +18,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {cssColour, parseColour} from '../shared/colours.js';
+import {isUpright} from '../shared/dockPlace.js';
 import * as Layout from '../shared/layout.js';
 import {ownIcon} from '../shared/perApp.js';
 import {AppGroupIcon} from './appGroups.js';
@@ -28,6 +29,7 @@ import {DockMenu} from './dockMenu.js';
 import {settingChanged} from './dockSettings.js';
 import {FileDrops} from './fileDrops.js';
 import {FlyOut} from './flyOut.js';
+import {FreeDock} from './freeDock.js';
 import {DockFolderIcon} from './folders.js';
 import {appColour, iconColour} from './iconColour.js';
 import {IconDrops} from './iconDrops.js';
@@ -39,6 +41,7 @@ import {PendingApp} from './pendingApp.js';
 import {Placement} from './placement.js';
 import {PreviewController} from './previews.js';
 import {DockSeparator} from './separator.js';
+import {setPlaced} from './reading.js';
 import {ShowAppsButton} from './showApps.js';
 import {ShowDesktopButton} from './showDesktop.js';
 import {SolidBackground} from './solid.js';
@@ -83,6 +86,7 @@ class Dockster extends St.BoxLayout {
         this.look = new DockLook(this, () => this._onLightChanged());
         this.keysShown = false; // dockKeys.js: what is hidden shows too
 
+        this.free = new FreeDock(this); // (first: which edge it is at depends on it)
         this.menuManager = new PopupMenu.PopupMenuManager(this);
         this.previews = new PreviewController(this);
         this.windowIcons = new WindowIcons(this); // those of single windows, beside their app's
@@ -96,6 +100,7 @@ class Dockster extends St.BoxLayout {
 
         // Space for windows is reserved by an actor of its own (placement.js), not by the dock itself.
         Main.layoutManager.addChrome(this, {trackFullscreen: true});
+        setPlaced(this);
         this.placement = new Placement(this);
         this.solid = new SolidBackground(this, () => this.look.sync());
         this.look.makeBackdrop();
@@ -157,11 +162,11 @@ class Dockster extends St.BoxLayout {
     }
 
     get position() {
-        return this.settings.get_string('position');
+        return this.free.on ? this.free.edge : this.settings.get_string('position');
     }
 
     get vertical() {
-        return this.position === 'left' || this.position === 'right';
+        return isUpright(this.position);
     }
 
     /** St.Side the dock is on, for menus and previews (they open away from the edge). */
@@ -421,7 +426,9 @@ class Dockster extends St.BoxLayout {
     }
 
     applyPosition() {
+        this._applied = this.position;
         this.zoom.reset();
+        this.free.handle.sync();
         this.orientation = this.vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
         toggleStyleClass(this, 'dockster-vertical', this.vertical);
         this._syncZoomPivots();
@@ -432,6 +439,14 @@ class Dockster extends St.BoxLayout {
         this.refreshWidgets();
         this.placement.syncPanel(); // (another display may be the one with the top bar)
         this.placement.queueUpdate();
+    }
+
+    /** A free dock was put elsewhere, maybe nearer to another edge. */
+    syncPlace() {
+        if (this.position !== this._applied)
+            this.applyPosition();
+        else
+            this.placement.queueUpdate();
     }
 
     syncZoomSetting() {
@@ -546,7 +561,7 @@ class Dockster extends St.BoxLayout {
 
     /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use, or an app is being added. */
     get busy() {
-        return this.menuOpen || this.previews.isOpen || this.dragging || this.keysShown || this._pending.length > 0;
+        return this.menuOpen || this.previews.isOpen || this.dragging || this.keysShown || this._pending.length > 0 || this.free.moving;
     }
 
     // ---- Apps that are being added ----
@@ -641,7 +656,7 @@ class Dockster extends St.BoxLayout {
         };
         const [before, after] = this.placement.spacers;
         if (!this.isTaskbar)
-            return [before, ...lay(this.arrangement.order), after];
+            return [before, ...this.free.on && !this.settings.get_boolean('locked') ? [this.free.handle] : [], ...lay(this.arrangement.order), after];
         const [left, centre, right] = Layout.AREAS.map(area => lay(this.arrangement.order.filter(key => this.arrangement.areaOf(key) === area), area));
         const seen = new Set(); // a line can only be in one place
         const once = items => items.filter(item => !seen.has(item) && seen.add(item));
@@ -740,6 +755,7 @@ class Dockster extends St.BoxLayout {
         this.hoverMotion.destroy();
         this.iconDrops.stop();
         this.fileDrops.stop();
+        this.free.stop();
         this.placement.stop();
         this.solid.stop();
         if (this._redisplayId) {
@@ -760,6 +776,7 @@ class Dockster extends St.BoxLayout {
         for (const child of [...this._allItems, ...this._separators])
             child.destroy();
         this.autohide.destroy();
+        this.free.destroy();
         this.placement.destroy();
         this.look.destroy();
         super.destroy();

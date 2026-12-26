@@ -9,7 +9,10 @@ import Gtk from 'gi://Gtk';
 
 import {parseColour} from '../shared/colours.js';
 import {hoverEffect, launchEffect, poseOf} from '../shared/iconEffects.js';
+import {ARRIVAL_S, arrivalPose, iconPose, markPose, STILL} from '../shared/iconMotions.js';
 import {drawnLook, drawSimple} from '../shared/indicatorLooks.js';
+import {drawGradient} from '../shared/gradients.js';
+import {EASES, HERE, panelMotion} from '../shared/panelMotions.js';
 import {roundedBox} from '../shared/shapes.js';
 import {poseAt, spreadNamed} from '../shared/stackSpread.js';
 
@@ -245,6 +248,99 @@ function drawSpread(cr, name, t) {
 }
 
 export const spreadPreview = settings => moving(settings, ['stack-spread-effect'], (cr, t) => drawSpread(cr, settings.get_string('stack-spread-effect'), t), 1);
+
+const MARK = 8, ARRIVAL_REST_S = 1.6; // px; seconds
+
+function posed(cr, x, y, size, {out, along, wide, tall, turn, alpha}, draw) {
+    cr.save();
+    cr.translate(x + along * size, y + out * size);
+    cr.rotate(turn * PI / 180);
+    cr.scale(size * wide || 0.01, size * tall || 0.01);
+    cr.pushGroup();
+    draw();
+    cr.popGroupToSource();
+    cr.paintWithAlpha(max(0, min(1, alpha)));
+    cr.restore();
+}
+
+/** Two apps side by side, as some go one after the other. */
+export const iconMotionPreview = settings => moving(settings, ['icon-motion'], (cr, t) => {
+    for (const i of [0, 1])
+        posed(cr, WIDTH * (0.28 + i * 0.44), HEIGHT / 2, ICON * 0.9, iconPose(settings.get_string('icon-motion'), t, i / 30) ?? STILL, () => drawIcon(cr));
+}, 0);
+
+/** An app with three windows. pose(t, i): of each of its marks */
+const marksMoving = (settings, key, pose, still) => moving(settings, [key], (cr, t) => {
+    posed(cr, WIDTH / 2, HEIGHT * 0.4, ICON, STILL, () => drawIcon(cr));
+    for (const i of [0, 1, 2]) {
+        posed(cr, WIDTH / 2 + (i - 1) * MARK * 1.6, HEIGHT * 0.8, MARK, pose(settings.get_string(key), t, i) ?? STILL, () => {
+            cr.arc(0, 0, 0.5, 0, 2 * PI);
+            cr.setSourceRGB(1, 1, 1);
+            cr.fill();
+        });
+    }
+}, still);
+
+export const markMotionPreview = settings => marksMoving(settings, 'indicator-motion', (name, t, i) => markPose(name, t, i * 0.12), 0);
+
+export const arrivalPreview = settings => marksMoving(settings, 'indicator-arrival', (name, t, i) =>
+    arrivalPose(name, (t % (ARRIVAL_S + ARRIVAL_REST_S) - i * 0.1) / ARRIVAL_S), ARRIVAL_S * 2);
+
+const PANEL = [58, 44], PANEL_BASE = 66, PANEL_PART = 0.14; // px; what a panel's distances are here
+const THEIRS = [54, 54, 58], STAYS_S = 1.3, AWAY_S = 0.6;
+const USUAL = {...HERE, out: -20, alpha: 0, ms: 150, ease: 'quad', from: 'edge'}; // much as GNOME does it
+
+/** How panels are painted: {gradient, alpha}. */
+function panelPaint(settings) {
+    const own = settings.get_string('panels-style'), text = (mine, docks) => settings.get_string(own === 'own' ? mine : docks);
+    const dockLevel = settings.get_boolean('transparent') ? settings.get_int('transparency') : 0;
+    const alpha = 1 - (own === 'dock' ? dockLevel : settings.get_int('panels-transparency')) / 100;
+    const style = own === 'theme' ? 'solid' : text('panels-fill', 'dock-fill');
+    if (style === 'solid') {
+        const colour = own === 'theme' ? THEIRS : parseColour(text('panels-colour', 'dock-colour')) ?? THEIRS;
+        return {alpha, gradient: {style: 'linear', angle: 0, colours: [colour, colour]}};
+    }
+    const colours = settings.get_strv(own === 'own' ? 'panels-gradient-colours' : 'gradient-colours').map(parseColour);
+    return {alpha, gradient: {style, angle: settings.get_int(own === 'own' ? 'panels-gradient-angle' : 'gradient-angle'), colours}};
+}
+
+/** A panel that comes out of a dock, stays a while and goes. */
+function drawPanel(cr, name, t, settings) {
+    const motion = panelMotion(name) ?? (name === 'gnome' ? USUAL : {...HERE, alpha: 0, ms: 1, ease: 'quad', from: 'edge'});
+    const way = motion.ms / 1000 * 100 / settings.get_int('panels-speed'), since = t % (way * 1.7 + STAYS_S + AWAY_S);
+    const back = (since - way - STAYS_S) / (way * 0.7);
+    const p = since < way ? EASES[motion.ease](since / way) : 1 - max(0, min(1, back)) ** 2;
+    const at = key => motion[key] + (HERE[key] - motion[key]) * p, [w, h] = PANEL, up = motion.from === 'middle' ? h / 2 : 0;
+    cr.save();
+    cr.rectangle(0, 0, WIDTH, PANEL_BASE);
+    cr.clip();
+    cr.translate(WIDTH / 2 + at('along') * PANEL_PART, PANEL_BASE - 4 - at('out') * PANEL_PART - up);
+    cr.rotate(at('turn') * PI / 180);
+    cr.scale(max(0.01, at('wide')), max(0.01, at('tall') * cos(at('lean') * PI / 180)));
+    cr.pushGroup();
+    cr.translate(-w / 2, up - h);
+    roundedBox(cr, 0, 0, w, h, 6);
+    cr.clip();
+    const {gradient, alpha} = panelPaint(settings);
+    drawGradient(cr, w, h, gradient, alpha);
+    cr.setSourceRGBA(1, 1, 1, 0.75);
+    for (const [y, long] of [[9, 26], [19, 34], [29, 20]]) {
+        cr.arc(10, y, 3, 0, 2 * PI);
+        cr.fill();
+        cr.rectangle(17, y - 1.5, long, 3);
+        cr.fill();
+    }
+    cr.popGroupToSource();
+    cr.paintWithAlpha(max(0, min(1, at('alpha'))));
+    cr.restore();
+    roundedBox(cr, 16, PANEL_BASE + 2, WIDTH - 32, 12, 4);
+    cr.setSourceRGBA(1, 1, 1, 0.25);
+    cr.fill();
+}
+
+/** key: of the start menu's motion, or of all other panels' */
+export const panelPreview = (settings, key) => moving(settings, [key, 'panels-speed', 'panels-style', 'panels-colour', 'panels-fill', 'panels-gradient-colours',
+    'panels-gradient-angle', 'panels-transparency'], (cr, t) => drawPanel(cr, settings.get_string(key), t, settings), 1);
 
 export const hoverPreview = settings => moving(settings, ['hover-effect'], (cr, t) => drawHover(cr, settings.get_string('hover-effect'), t), 0.6);
 

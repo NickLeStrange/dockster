@@ -18,10 +18,10 @@ import {chosenDisplays, displays} from './displays.js';
 import {Desktop} from './desktop.js';
 import {Dock} from './dock.js';
 import {DragOff} from './dragOff.js';
-import {MarkClock} from './drawnMarks.js';
 import {Hotkeys} from './hotkeys.js';
 import {LaunchMotion} from './launchMotion.js';
 import {LookClock} from './lookClock.js';
+import {OwnLooks} from './ownLooks.js';
 import {MediaPlayers} from './mediaPlayers.js';
 import {MinimizeEffects} from './minimize.js';
 import {OpenCloseEffects} from './openClose.js';
@@ -80,7 +80,6 @@ export class Docks {
         this.clearDesktop = new ClearDesktop();
         this.statusItems = new StatusItems();
         this.weather = new Weather(this.settings);
-        this.markClock = new MarkClock();
         this.lookClock = new LookClock(this);
         this.launchMotion = new LaunchMotion(this);
         this.dragOff = new DragOff(this);
@@ -113,6 +112,10 @@ export class Docks {
             this._follow(window);
         this._followFlyOut();
         this._sync();
+        this.ownLooks = new OwnLooks(this.settings, () => {
+            this.all.forEach(dock => dock.refreshWidgets());
+            this.desktop.refreshWidgets();
+        });
         this.pip = new PictureInPicture(this);
         this.radial = new RadialDock(this);
         this.hotkeys = new Hotkeys(this);
@@ -132,6 +135,7 @@ export class Docks {
         this.time.alarms.load();
         this.passwords.forget();
         this.clipboard.reload();
+        this.ownLooks.reload();
     }
 
     get all() {
@@ -321,8 +325,8 @@ export class Docks {
         this.assistive.stop();
         this.statusItems.stop();
         this.weather.stop();
-        this.markClock.stop();
         this.lookClock.stop();
+        this.ownLooks.destroy();
         this.launchMotion.stop();
         this.time.touched = null;
         this.notes.stop();

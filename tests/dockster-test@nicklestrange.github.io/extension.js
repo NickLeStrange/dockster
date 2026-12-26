@@ -25,10 +25,14 @@ import {displayChecks} from './displays.js';
 import {hidingChecks} from './hiding.js';
 import {keyChecks} from './keys.js';
 import {markChecks, motionChecks} from './motion.js';
+import {motionsChecks} from './motions.js';
+import {ownLooksChecks} from './ownLooks.js';
+import {panelsChecks} from './panels.js';
 import {movingChecks} from './moving.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
+import {placeChecks} from './place.js';
 import {pipChecks} from './pip.js';
 import {radialChecks} from './radial.js';
 import {solidChecks} from './solid.js';
@@ -1863,7 +1867,7 @@ export default class DocksterTest extends Extension {
         dock.dockMenu.close();
         const want = apps.slice(0, 4).map(a => a.get_name()); // five, one of them gone
         this._check('the dock menu has the apps added, five at most, without those gone',
-            JSON.stringify(listed.slice(2, -5)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
+            JSON.stringify(listed.slice(2, -6)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
         s.reset('menu-apps');
 
         // What GNOME would do is caught: nothing really locks or shuts down.
@@ -2379,6 +2383,14 @@ export default class DocksterTest extends Extension {
             await windowChecks(this, dock, win, {sleep, waitFor});
         } else if (['looks', 'themes', 'themes-two'].includes(PART)) {
             await lookChecks(this, dock, PART, {sleep, waitFor});
+        } else if (PART === 'motions') {
+            await motionsChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'place') {
+            await placeChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'own-looks') {
+            await ownLooksChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'panels') {
+            await panelsChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'moving') {
             await movingChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'language') {

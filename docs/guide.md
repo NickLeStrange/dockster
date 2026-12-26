@@ -24,7 +24,9 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Keep watching a video while I do something else | [Picture in picture](#picture-in-picture) |
 | Have a dock instead of a taskbar, or the other way round | [A taskbar or a dock](#a-taskbar-or-a-dock) |
 | Choose where messages pop up | [Choosing where messages pop up](#choosing-where-messages-pop-up) |
-| See my windows out of the way at once | [The show desktop button](#the-show-desktop-button) |
+| See all my open windows, or my empty desktop | [The show desktop button](#the-show-desktop-button) |
+| Change how the start menu looks and opens | [The start menu and everything that opens](#the-start-menu-and-everything-that-opens) |
+| Make my own look for a widget | [Make your own look](own-looks.md) |
 | See chat and cloud apps that keep running | [Background apps](#background-apps) |
 | Get rid of the bar at the top | [Hiding the top bar](#hiding-the-top-bar) |
 | Change how it looks | [Colours](#colours-and-gradients) · [Marks under icons](#marks-under-the-icons) · [Window animations](#window-animations) |
@@ -83,7 +85,7 @@ From left to right:
 | The [bell](#the-bell-all-your-notifications-in-one-place), here a speech bubble | Your notifications |
 | The [system tray](#system-tray) | Sound, Wi-Fi, Bluetooth and the power button |
 | The [clock](#clocks) | The time and the date. Click it for [alarms](#alarms) |
-| The [thin button](#the-show-desktop-button) in the corner | Puts all windows away, and brings them back |
+| The [thin button](#the-show-desktop-button) in the corner | Shows all your open windows, to pick one |
 
 GNOME's own bar at the top is hidden, as everything on it is down here. [Bring it back](#hiding-the-top-bar) if you miss it.
 
@@ -132,7 +134,7 @@ Remove other apps where you got them, such as your software centre.
 
 ### The dock's own menu
 Right-click an empty part of the dock for its settings, Extension Manager, **Add Folder to Dock**,
-[**Turn into a Dock**](#a-taskbar-or-a-dock), [**Lock the Dock**](#locking-the-dock), and an app that shows how
+[**Dock Position**](#choosing-an-edge-of-the-screen) (not on a taskbar), [**Turn into a Dock**](#a-taskbar-or-a-dock), [**Lock the Dock**](#locking-the-dock), and an app that shows how
 busy your computer is. You can [add up to five apps of your own](settings.md#dock-menu).
 
 ## Arranging your dock
@@ -189,11 +191,17 @@ Until you choose one, a widget looks the same on the desktop as on the dock.
 
 All of these can [move](#looks-that-move) too: click **Animated** at the top of the list.
 
+#### A panel behind them
+Hard to read on your wallpaper? Under **Widgets on your desktop**, turn on *Panel behind widgets*. Each widget then lies on a rounded panel,
+in any colour and as see-through as you like. With the *Blur my Shell* extension, the panel can be frosted glass.
+
+You can also make the widgets themselves see-through, with *Transparency of widgets*.
+
 You can't drop files on a folder or the trash on the desktop. That only works on the dock.
 
 ### Dockster in your language
-Dockster speaks the language of your PC if it has it, and British English if not. It has Afrikaans, Brazilian Portuguese, Dutch, English,
-French, German, Italian, Japanese, Russian, Simplified Chinese and Spanish.
+Dockster speaks the language of your PC if it has it, and British English if not. It has Afrikaans, Arabic, Brazilian Portuguese,
+Dutch, English, French, German, Hebrew, Italian, Japanese, Persian, Russian, Simplified Chinese, Spanish and Urdu.
 
 To choose one yourself:
 
@@ -201,6 +209,13 @@ To choose one yourself:
 2. Choose one. The dock and the settings change right away.
 
 ![The Language section](images/settings-language.png)
+
+**Arabic, Hebrew, Persian and Urdu** are read from right to left, and so are the settings, the menus and all that opens from the dock.
+The dock itself doesn't turn round: *On the left* is always the left of your screen, and your icons keep their order. You can drag
+them, and the start menu, to where you like them.
+
+**Does something read oddly?** If it's your own language, you know best. Tell us on [GitHub](https://github.com/NickLeStrange/dockster/issues)
+what it says and what it should say.
 
 To go back, choose **Same as this PC**, the first in the list. Dates have [a setting of their own](settings.md#calendar), and what your apps
 say themselves stays in the language they use.
@@ -469,6 +484,12 @@ The dock can be on any of the four edges: bottom, left, right or top.
 
 1. Right-click an empty part of the dock and choose **Dockster Settings…**
 2. On the **Dock** page, choose an edge beside *Position*. The dock moves there at once.
+3. Beside *Alignment*, choose where along that edge: in the middle, or at either end.
+
+**Quicker:** right-click an empty part of the dock and open **Dock Position**. It has all twelve places, such as **Bottom Left**,
+**Top Middle** and **Right Side, Bottom**. A dot marks the one it's in now.
+
+A taskbar takes the whole edge, so it has no alignment and doesn't have this menu.
 
 **At the top,** the dock goes just below GNOME's own bar. Everything turns round to suit: icons grow downwards, and the start menu,
 previews and other menus open below the button you clicked. Don't want two bars up there? You can [hide the top
@@ -476,6 +497,26 @@ bar](#hiding-the-top-bar), and the dock moves up into its place.
 
 **With or without a gap:** the dock floats a little away from the edge. Turn off *Float above the edge*, just below *Position*, and
 it sits right against it.
+
+### A dock that floats freely
+The dock doesn't have to be at an edge. It can be anywhere on your screen.
+
+1. Right-click an empty part of the dock and choose **Dock Position**, then **Float Freely**. Or turn on *Free-floating dock* on the
+   settings' **Dock** page. Six small dots appear at the start of the dock.
+2. Drag the dock by those dots, or by any other empty part of it. Let go where you want it.
+
+![The settings for a free-floating dock](images/settings-free-floating-dock.png)
+
+- **It remembers its place,** also after you restart your computer. With several displays, it has a place on each.
+- **Upright or lying down:** choose **Upright** in the same menu.
+- **Windows can cover the room under it,** as it doesn't keep any free. The dock stays on top of them. If it's in the way, let it
+  [hide](#hiding-the-dock): it goes to the nearest edge, and comes back when you push the pointer against that edge.
+- **It doesn't stretch** when a window fills the screen, and has no gap to set: those two switches are greyed out.
+- **In the Activities overview** it moves to the nearest edge, out of the way of your windows. Then it goes back.
+- **Locked,** it can't be dragged, and the dots are gone.
+- **Lost it?** Press **Put Back** beside *Usual place* on the **Dock** page.
+
+To put it back at an edge, choose one from **Dock Position**.
 
 ## The radial dock
 The *radial dock* is a second dock, in a circle. You don't see it until you ask for it. Then it opens in the middle of the screen, on
@@ -661,10 +702,13 @@ the bottom. Apps that are open have a faint one. The app you're using glows, lik
 ### The show desktop button
 At the far end of the taskbar, in the corner of the screen, is a thin button.
 
-- **Click it,** and all your windows go away, so you can see your desktop.
-- **Click it again,** and they come back as they were. Windows you had put away yourself stay away.
+- **Click it,** and you see all your open windows side by side. Click one to go there.
+- **Click it again,** and you're back where you were.
 
-You don't have to aim: push the pointer into the corner and click. It works on the workspace you're on, and leaves the others alone.
+**Would you rather see your desktop?** In the settings, on the **Dock** page under **Taskbar**, set *Clicking that button* to *Shows the
+desktop*. Then a click puts all your windows away, and another brings them back. Windows you had put away yourself stay away.
+
+You don't have to aim: push the pointer into the corner and click. Putting windows away works on the workspace you're on, and leaves the others alone.
 
 You can drag it to another place, like everything on the taskbar. To take it off, right-click it and choose **Remove from Dock**, or
 turn off *Show desktop button* in the settings. It's only there on a taskbar, not on a dock.
@@ -792,6 +836,35 @@ Open the settings' **Look** page and find **Appearance**.
 **Want a frosted-glass look?** That takes another extension, called *Blur my Shell*. Once it's installed and on, Dockster
 works with it by itself. How strong the blur is, you set in Blur my Shell.
 
+### The start menu and everything that opens
+The start menu, folders, the calendar, window previews and menus can have colours and movements of their own. You find it all on the
+settings' **Look** page, under **Start menu and fly-outs**.
+
+![The settings for the start menu and fly-outs](images/settings-start-menu-and-fly-outs.png)
+
+**How they come and go.** Choose one of thirteen for the start menu, and one for everything else. The small moving picture shows it.
+
+| Animation | What it looks like |
+|---|---|
+| **The usual one** | A short fade and slide, as everywhere in GNOME |
+| **None** | It's there, and gone, at once |
+| **Fade** | Fades in and out |
+| **Slide** | Slides out of the dock |
+| **Grow** | Grows out of its icon |
+| **Pop** | Springs up a little too large, and settles |
+| **Bounce** | Comes up fast and bounces |
+| **Unroll** | Rolls out from the dock like a blind |
+| **Unfold** | Opens from its middle like curtains |
+| **Drift** | Comes in from the side |
+| **Zoom** | Comes from close by and settles |
+| **Swing** | Swings up on the dock's edge like a hatch |
+| **Spin** | Whirls out of its icon |
+
+**What colour they are.** *The usual ones* follow your GNOME theme. *The same as the dock* makes them match your dock. With *Your own* you
+pick a colour or a gradient, and how see-through it is. The text turns dark or light by itself, so you can always read it.
+
+**Frosted glass?** With the *Blur my Shell* extension, turn up the transparency and they're blurred.
+
 ### A background that turns solid
 A see-through dock looks good on your wallpaper, but it can be hard to read with a window behind it. Let it turn solid when a window is
 near, and see-through again when the window is gone.
@@ -816,7 +889,8 @@ On the settings' **Look** page, find **Background near windows**, and choose *Tu
 It works for the dock and the taskbar, whether they hide or not.
 
 ## Moving icons
-Icons can come to life: while an app is starting, and when you point at them. There are twenty ways for each, from calm to silly.
+Icons can come to life: while an app is starting, when you point at them, or all the time. There are twenty ways for the first two, from
+calm to silly.
 
 ![An icon that pulses, bounces, takes off like a rocket and bursts into confetti while its app starts; then icons that react to the pointer](images/motions.gif)
 
@@ -883,6 +957,22 @@ choice for pointing.
 
 **Would you rather have it calm?** Choose **None** and **Plain highlight**.
 
+### Icons that move all the time
+Do your widgets move, and do your app icons look a bit stiff beside them? Choose something under *All the time*. It's off until you do.
+
+| Choose | What your icons do |
+|---|---|
+| **Breathe** | Slowly swell and shrink |
+| **Float** | Drift up and down |
+| **Wave** | Rise one after the other, along the dock |
+| **Swing** | Rock from side to side |
+| **Wiggle** | Shake themselves now and then |
+| **Jelly** | Wobble as if they were made of jelly |
+| **Heartbeat** | Beat like a heart |
+| **Flip** | Turn round like a coin now and then |
+
+An icon that you point at, or whose app is starting, does what you chose for that instead.
+
 ## Marks under the icons
 The marks show which apps are open, and which one you're using. There are thirty styles, in any colour. You find them under
 **Running indicator** on the settings' **Look** page, with a small picture of the one you've chosen.
@@ -895,6 +985,8 @@ The marks show which apps are open, and which one you're using. There are thirty
 - **How many windows are open?** Most styles have a mark for each window, up to four. *Window count* gives you the number.
 - **Some of them move:** *Little flames*, *Equaliser*, *Sound wave*, *Hungry dots* and *Caterpillar*, but only for the app you're
   using. *Googly eyes* follow your pointer.
+- **Do you want them all to move?** *While an app is running* makes any style breathe, light up in turn, hop and more. *When an app opens*
+  sets how the marks appear: they can grow, drop out of the icon, whirl in and so on. Both are off until you choose one.
 - **Which side?** Most can go on any side of the icon. Those that go around the icon, or on it, stay where they are.
 
 **Progress bars.** While an app is busy with something that takes time, such as copying files, a bar can fill up under its
@@ -1254,9 +1346,11 @@ Plain, pretty or silly: every widget has twenty looks of its own, and [forty the
 
 On your desktop, widgets can have [larger looks](#larger-widgets-on-your-desktop) of their own.
 
+**Nothing you like?** [Make your own](own-looks.md), with your own picture or a moving GIF.
+
 ### Looks that move
 Every look comes in two kinds: one that stands still, and one that moves. Fish swim through the aquarium clock, the cat blinks, the coffee
-steams, and the bell rings when something is waiting for you.
+steams, and the bell breathes softly. When a notification is waiting for you, it rings.
 
 ![Ten looks that move, on the dock and on the desktop](images/moving.gif)
 
@@ -1270,8 +1364,11 @@ To have it stand still again, click **Still** at the top, and pick a look there.
 stay calm. In the settings, a look that moves has *(animated)* after its name.
 
 **Does it slow my computer down?** Hardly, but drawing something many times a second does take a little work. A few moving widgets are
-nothing to worry about. If all of them move, an older laptop may use its battery a bit faster. To save power, they stand still by
+nothing to worry about. With more than eight, each moves in slightly larger steps, to save work. If all of them move, an older laptop may use its battery a bit faster. To save power, they stand still by
 themselves when you can't see them: on a hidden dock, or behind a window. They also stop while your computer is in **Power Saver** mode.
+
+**Would you like them to wait while you're busy on the dock?** On the **Look** page, under **Moving icons**, turn on *Pause while you point at
+something*.
 
 **Do they stand still, though you chose Animated?** Then animations are turned off for your whole computer, or Power Saver is on.
 Look in GNOME's settings, under **Accessibility**, then **Seeing**.

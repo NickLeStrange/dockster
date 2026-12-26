@@ -11,6 +11,7 @@ import {setBrowserAccess} from '../shared/accessibility.js';
 import {_} from '../shared/language.js';
 import {isBrowser} from './browserTabs.js';
 import {confirm} from './confirm.js';
+import {subMenu} from './reading.js';
 
 /** Its tabs, once they are known; or, with that turned off, how to turn it on. */
 export function tabsProvider(ctx) {
@@ -23,7 +24,7 @@ export function tabsProvider(ctx) {
     }
     if (!windows.length)
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem(_('Open Tabs'));
+    const list = subMenu(_('Open Tabs'));
     list.visible = false;
     ctx.addItem(list);
     let closed = false;

@@ -180,6 +180,10 @@ class StartBubble extends DockBubble {
         this._row.connect('captured-event', (_a, event) => moveFocus(this, event));
     }
 
+    get motionKey() {
+        return 'start-menu-animation';
+    }
+
     open(animate) {
         if (!this.isOpen)
             this._build();

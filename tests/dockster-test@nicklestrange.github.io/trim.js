@@ -144,11 +144,23 @@ export async function trimChecks(test, dock, win, {sleep, waitFor}) {
         mouse.button('PRESSED');
         mouse.button('RELEASED');
     };
+    const isAway = () => windows().some(w => w.minimized);
+    check('it says that it shows all windows', button.labelText === 'Show all open windows', button.labelText);
+    await click();
+    const over = await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress, 3000);
+    await sleep(500);
+    await test._shot('trim-overview');
+    check('a click in the corner opens the overview, and puts nothing away', over && !isAway(), over);
+    button.activate();
+    check('another one closes it', await waitFor(() => !Main.overview.visible, 3000));
+    Main.activateWindow(win);
+    await sleep(500);
+    s.set_string('show-desktop-opens', 'desktop');
     await click();
     const cleared = await waitFor(() => windows().length >= 2 && windows().every(w => w.minimized), 3000);
     await sleep(700);
     await test._shot('trim-desktop');
-    check('a click in the corner of the screen puts all windows away', cleared, windows().map(w => w.minimized));
+    check('or, if so chosen, puts all windows away', cleared, windows().map(w => w.minimized));
     check('and it says what the next one does', button.labelText === 'Bring your windows back', button.labelText);
     await click();
     const all = await waitFor(() => windows().every(w => !w.minimized), 3000);
@@ -168,7 +180,7 @@ export async function trimChecks(test, dock, win, {sleep, waitFor}) {
     s.set_boolean('taskbar-show-desktop', false);
     await sleep(400);
     check('switched off, it is gone', !dock.contains(button));
-    s.reset('taskbar-show-desktop');
+    ['taskbar-show-desktop', 'show-desktop-opens'].forEach(key => s.reset(key));
     await sleep(400);
 
     // ---- Tiles ----

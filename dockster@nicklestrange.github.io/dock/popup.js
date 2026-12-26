@@ -12,9 +12,14 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {BubbleSkin} from './bubbleSkin.js';
+import {movePopup} from './panelMotion.js';
+import {mainColour, panelLook, setInk} from './panelSkin.js';
+import {setReading} from './reading.js';
 import {rectOf, StandOff} from './standOff.js';
 import {scaleFactor} from './util.js';
 
+const CLEAR = 'background-color: transparent; border-color: transparent; box-shadow: none;';
 const BESIDE = 2; // px between a menu in a menu and where it was asked for
 
 /** Where a menu for a row of an open menu goes: at the pointer, level with the row; from the keyboard, in its middle. */
@@ -36,8 +41,22 @@ export class DockPopup extends PopupMenu.PopupMenu {
         this._overRect = over;
         this._standOff = new StandOff(this._boxPointer, this.isBubble);
         this.actor.add_style_class_name(styleClass);
+        const {settings} = dock.docks;
+        movePopup(this._boxPointer, settings, () => settings.get_string(this.motionKey));
+        this._settingsId = settings.connect('changed', (_s, key) => /^(panels-|transparen)/.test(key) && this._forget());
+        this.actor.connect('notify::visible', () => this._isStale && !this.actor.visible && this._forget());
+        // At logout GNOME only takes away what is there.
+        this._logoutId = Main.uiGroup.connect('destroy', () => this.actor.get_parent() || this.actor.destroy());
         this._makeScroll();
-        Main.uiGroup.add_child(this.actor);
+        this._content = this._boxPointer.bin.child;
+        this._boxPointer.bin.child = null;
+        const layers = new St.Widget({layout_manager: new Clutter.BinLayout()}); // the content, and behind it what it is painted with
+        layers.add_child(this._content);
+        this._boxPointer.bin.child = layers;
+        this._standOff.content = this._content;
+        this._themeProbe = new St.Widget({style_class: 'popup-menu-content', visible: false}); // says how the theme has menus
+        this.actor.add_child(this._themeProbe);
+        this._add();
         this.actor.hide();
         this.connect('open-state-changed', () => dock.autohide.queueCheck());
         // (one manager has one menu open at a time)
@@ -48,19 +67,75 @@ export class DockPopup extends PopupMenu.PopupMenu {
         if (!this._within)
             this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor); // the dock may be on another edge since
         this._limitHeight();
-        if (this._within)
-            this._standOut();
+        if (!this.isOpen) {
+            if (!this.actor.get_parent())
+                this._add();
+            this._matchLook();
+        }
         super.open(animate);
         this.keepPlace();
     }
 
+    _add() {
+        Main.uiGroup.add_child(this.actor);
+        setReading(this.actor);
+    }
+
+    /** Each time it opens, as the theme can change too: in the user's colours or the theme's. */
+    _matchLook() {
+        const node = this._themeProbe.get_theme_node(), {red, green, blue} = node.get_background_color();
+        const theme = {colour: [red, green, blue], radius: Math.round(node.get_border_radius(St.Corner.TOPLEFT) / scaleFactor())};
+        const look = panelLook(this.dock.docks, theme);
+        this._colour = look ? mainColour(look) : theme.colour;
+        setInk(this.actor, look, theme);
+        if (this._within) {
+            this._standOut();
+            return;
+        }
+        this._setSkin(look);
+        this._paint(look, node);
+    }
+
+    /** What is behind it, or null: the theme's own. */
+    _setSkin(look) {
+        if (Boolean(look) !== Boolean(this._skin)) {
+            this._skin?.destroy();
+            this._skin = look ? new BubbleSkin(this._boxPointer, this._content) : null;
+        }
+        this._skin?.setLook(look);
+    }
+
+    /** Other colours: away until it is opened again, as Blur my Shell only looks at what is added. */
+    _forget() {
+        this._isStale = this.isOpen || this.actor.visible; // then once it has gone
+        if (!this._isStale)
+            this.actor.get_parent()?.remove_child(this.actor);
+    }
+
+    _paint(look) {
+        this._content.set_style(look ? CLEAR : null);
+    }
+
+    get skin() {
+        return this._skin ?? null;
+    }
+
+    /** What it is painted with, [r, g, b]. */
+    get colour() {
+        return this._colour;
+    }
+
     /** On top of another menu, which has the same colours: a little lighter, with an edge and a shadow. */
     _standOut() {
-        const content = this._boxPointer.bin.child;
-        content.set_style(null);
-        const {red, green, blue} = content.get_theme_node().get_background_color(), dark = red + green + blue < 384;
-        const colour = [red, green, blue].map(c => mix(c, 255, dark ? 0.1 : 1)), edge = dark ? '255, 255, 255, 0.3' : '0, 0, 0, 0.28';
-        content.set_style(`background-color: rgb(${colour.join(', ')}); border: 1px solid rgba(${edge}); box-shadow: 0 8px 28px 4px rgba(0, 0, 0, 0.55);`);
+        const [red, green, blue] = this._colour, dark = red + green + blue < 384;
+        const colour = this._colour.map(c => mix(c, 255, dark ? 0.1 : 1)), edge = dark ? '255, 255, 255, 0.3' : '0, 0, 0, 0.28';
+        this._content.set_style(`background-color: rgb(${colour.join(', ')}); border: 1px solid rgba(${edge}); ` +
+            'box-shadow: 0 8px 28px 4px rgba(0, 0, 0, 0.55);');
+    }
+
+    /** The setting for how it opens. */
+    get motionKey() {
+        return 'panels-animation';
     }
 
     /** It draws its own background. */
@@ -78,6 +153,8 @@ export class DockPopup extends PopupMenu.PopupMenu {
     }
 
     destroy() {
+        this.dock.docks.settings.disconnect(this._settingsId);
+        Main.uiGroup.disconnect(this._logoutId);
         this._standOff.destroy();
         super.destroy();
     }
@@ -125,16 +202,6 @@ export class DockBubble extends DockPopup {
         super(dock, source, {styleClass: 'dockster-stack'});
         if (styleClass)
             this.actor.add_style_class_name(styleClass);
-        // GNOME's theme paints menus on their content box and leaves the bubble's arrow without a colour, so it
-        // doesn't show. The bubble is drawn whole instead (box and arrow, one shape) in the theme's own menu colours,
-        // read from a hidden stand-in each time it opens (the theme can change, light or dark).
-        this._themeProbe = new St.Widget({style_class: 'popup-menu-content', visible: false});
-        this.actor.add_child(this._themeProbe);
-    }
-
-    open(animate) {
-        this._matchTheme();
-        super.open(animate);
     }
 
     get isBubble() {
@@ -146,20 +213,15 @@ export class DockBubble extends DockPopup {
 
     _makeScroll() {}
 
-    _matchTheme() {
-        const node = this._themeProbe.get_theme_node();
+    /** GNOME's theme paints menus on their content box and leaves the bubble's arrow without a colour, so it doesn't show. The
+     * bubble is drawn whole instead: box and arrow, one shape. */
+    _paint(look, node) {
         const css = c => `rgba(${c.red}, ${c.green}, ${c.blue}, ${(c.alpha / 255).toFixed(3)})`;
-        const radius = node.get_border_radius(St.Corner.TOPLEFT);
-        const border = node.get_border_width(St.Side.TOP);
-        this.actor.set_style(`-arrow-background-color: ${css(node.get_background_color())}; ` +
-            `-arrow-border-color: ${css(node.get_border_color(St.Side.TOP))}; -arrow-border-width: ${border}px; ` +
+        const none = 'transparent', border = node.get_border_width(St.Side.TOP), radius = node.get_border_radius(St.Corner.TOPLEFT);
+        this.actor.set_style(`-arrow-background-color: ${look ? none : css(node.get_background_color())}; ` +
+            `-arrow-border-color: ${look ? none : css(node.get_border_color(St.Side.TOP))}; -arrow-border-width: ${border}px; ` +
             `-arrow-border-radius: ${radius}px;`);
-        this.box.set_style('background-color: transparent; border-color: transparent; box-shadow: none;');
-    }
-
-    /** What the theme paints menus with. */
-    get themeColour() {
-        return this._themeProbe.get_theme_node().get_background_color();
+        this._content.set_style(CLEAR);
     }
 
     // GNOME opens a menu only if it has menu items.

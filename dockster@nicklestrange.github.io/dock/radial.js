@@ -23,6 +23,7 @@ import {angleOf, nearness, pagesOf, RADIAL_ANIMATIONS, ringRadius, towards} from
 import {Backdrop} from './backdrop.js';
 import {RadialContents} from './radialContents.js';
 import {RadialHost} from './radialHost.js';
+import {arrow, setPlaced} from './reading.js';
 import {notches} from './scrollVolume.js';
 import {reducedMotion, scaleFactor, toggleStyleClass} from './util.js';
 
@@ -103,7 +104,7 @@ export const Radial = GObject.registerClass({
         this.add_child(this._ring);
 
         const size = ARROW * scale, off = outer + ARROW_GAP * scale;
-        this.arrows = [['go-previous-symbolic', _('Back'), -1, cx - off - size], ['go-next-symbolic', _('Next'), 1,
+        this.arrows = [[`${arrow('go-previous', false)}-symbolic`, _('Back'), -1, cx - off - size], [`${arrow('go-next', false)}-symbolic`, _('Next'), 1,
             cx + off]].map(([icon_name, name, by, x]) => {
             const button = new St.Button({style_class: 'dockster-radial-arrow', child: new St.Icon({icon_name, icon_size: 22}), can_focus: true,
                 accessible_name: name, x, y: cy - size / 2, width: size, height: size, visible: this._pages.length > 1});
@@ -223,6 +224,7 @@ export const Radial = GObject.registerClass({
     /** Says whether it could: something else may have the keyboard. */
     open() {
         Main.layoutManager.addTopChrome(this);
+        setPlaced(this);
         this._grab = Main.pushModal(this, {actionMode: Shell.ActionMode.SYSTEM_MODAL});
         if (this._grab.is_revoked()) {
             this.destroy();

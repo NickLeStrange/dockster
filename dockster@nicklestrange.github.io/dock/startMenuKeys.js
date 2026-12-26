@@ -8,7 +8,12 @@ import Clutter from 'gi://Clutter';
 
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
+import {isRightToLeft} from '../shared/language.js';
+
 const PAGE = 8;
+
+/** The arrows to the column before and the next: from right to left it is the other way round. */
+const backAndOn = () => isRightToLeft() ? [Clutter.KEY_Right, Clutter.KEY_Left] : [Clutter.KEY_Left, Clutter.KEY_Right];
 
 function focus(bubble, column, row) {
     row.grab_key_focus();
@@ -30,20 +35,21 @@ function sideways(bubble, columns, at, by, from) {
 /** What a key does in the search, whose column is `at`. The arrows move in the text first. */
 function fromSearch(bubble, columns, at, key) {
     const {search} = bubble, text = search.clutter_text, cursor = text.cursor_position;
+    const [back, on] = backAndOn();
     switch (key) {
     case Clutter.KEY_Down:
         if (columns[at].rows.length)
             focus(bubble, columns[at], columns[at].rows[0]);
         return true;
-    case Clutter.KEY_Left:
+    case back:
     case Clutter.KEY_ISO_Left_Tab:
-        if (key === Clutter.KEY_Left && search.text && cursor !== 0)
+        if (key === back && search.text && cursor !== 0)
             return false;
         sideways(bubble, columns, at, -1, search);
         return true;
-    case Clutter.KEY_Right:
+    case on:
     case Clutter.KEY_Tab:
-        if (key === Clutter.KEY_Right && search.text && cursor !== -1 && cursor !== search.text.length)
+        if (key === on && search.text && cursor !== -1 && cursor !== search.text.length)
             return false;
         sideways(bubble, columns, at, 1, search);
         return true;
@@ -64,6 +70,7 @@ export function moveFocus(bubble, event) {
     if (at < 0)
         return Clutter.EVENT_PROPAGATE;
     const column = columns[at], {rows, across} = column, i = rows.indexOf(current);
+    const [back, on] = backAndOn();
     const go = to => focus(bubble, column, rows[Math.max(0, Math.min(rows.length - 1, to))]);
     switch (key) {
     case Clutter.KEY_Down:
@@ -90,16 +97,16 @@ export function moveFocus(bubble, event) {
     case Clutter.KEY_Page_Up:
         go(i - PAGE * across);
         break;
-    case Clutter.KEY_Left:
+    case back:
     case Clutter.KEY_ISO_Left_Tab:
-        if (key === Clutter.KEY_Left && i % across > 0)
+        if (key === back && i % across > 0)
             go(i - 1);
         else
             sideways(bubble, columns, at, -1, current);
         break;
-    case Clutter.KEY_Right:
+    case on:
     case Clutter.KEY_Tab:
-        if (key === Clutter.KEY_Right && i % across < across - 1 && i + 1 < rows.length)
+        if (key === on && i % across < across - 1 && i + 1 < rows.length)
             go(i + 1);
         else
             sideways(bubble, columns, at, 1, current);

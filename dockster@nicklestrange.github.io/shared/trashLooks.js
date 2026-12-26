@@ -150,9 +150,11 @@ const LOOKS = {
         p.disc(0.5, 0.5, size, '#ffe3a8', {line: 0.02});
         if (state === 'empty')
             return;
-        for (const [x, y, turn, s] of [[0.2, 0.22, 0.1, 0.13], [0.82, 0.76, 0.3, 0.1], [0.78, 0.2, 0.7, 0.08]])
-            p.at(x + (0.5 - x) * 0.6 * p.goes(3.2, turn), y + (0.5 - y) * 0.6 * p.goes(3.2, turn), {turn: turn + p.goes(3.2),
-                size: 1 - 0.75 * p.goes(3.2, turn)}, () => p.box(-s / 2, -s * 0.65, s, s * 1.3, 0.01, WHITE));
+        for (const [x, y, turn, s] of [[0.2, 0.22, 0.1, 0.13], [0.82, 0.76, 0.3, 0.1], [0.78, 0.2, 0.7, 0.08]]) {
+            const at = p.goes(3.2, turn), strong = p.time ? Math.min(1, at * 6, (1 - at) * 6) : 1; // drawn in, and then the next
+            p.at(x + (0.5 - x) * 0.6 * at, y + (0.5 - y) * 0.6 * at, {turn: turn + at, size: 1 - 0.75 * at}, () =>
+                p.box(-s / 2, -s * 0.65, s, s * 1.3, 0.01, WHITE, {alpha: strong}));
+        }
     },
     toilet(p, state) {
         p.box(0.27, 0.05, 0.46, 0.3, 0.05, [WHITE, '#dbe3ee']);
@@ -187,10 +189,10 @@ const LOOKS = {
     },
     shredder(p, state) {
         if (state !== 'empty') {
-            const down = 0.24 * p.goes(2.8);
-            p.box(0.3, 0.04 + down, 0.4, 0.36 - down, 0.02, WHITE);
+            const [at, strong] = p.passing(2.8), down = 0.26 * at, shown = {alpha: p.time ? strong : 1};
+            p.box(0.3, 0.04 + down, 0.4, 0.36 - down, 0.02, WHITE, shown);
             for (let i = 0; i < 3; i++)
-                p.line([[0.36, 0.11 + i * 0.07 + down], [i === 1 ? 0.56 : 0.64, 0.11 + i * 0.07 + down]], 0.02, '#a3afc0');
+                p.line([[0.36, 0.11 + i * 0.07 + down], [i === 1 ? 0.56 : 0.64, 0.11 + i * 0.07 + down]], 0.02, '#a3afc0', shown);
         }
         p.box(0.16, 0.42, 0.68, 0.5, 0.05, WHITE, {alpha: 0.2});
         const strips = {empty: 0, items: 6, full: 9}[state];

@@ -7,6 +7,7 @@
 // Dockster's settings window; its pages are in prefs/.
 
 import GLib from 'gi://GLib';
+import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
@@ -15,14 +16,32 @@ import {appsPage} from './prefs/appsPage.js';
 import {backupPage} from './prefs/backupPage.js';
 import {dockPage} from './prefs/dockPage.js';
 import {keysPage} from './prefs/keysPage.js';
+import {loadLooks} from './prefs/lookFiles.js';
 import {lookPage} from './prefs/lookPage.js';
 import {widgetsPage} from './prefs/widgetsPage.js';
-import {languageTag, useLanguage} from './shared/language.js';
+import {isRightToLeft, languageTag, useLanguage} from './shared/language.js';
+
+let usual = null; // GTK's direction, which is one for all windows
+
+/** The window goes from right to left in Arabic and the like, whatever the PC is in; until it closes, as others may use GTK after it. */
+function setDirection(window) {
+    if (usual === null) {
+        usual = Gtk.Widget.get_default_direction();
+        window.connect('close-request', () => {
+            Gtk.Widget.set_default_direction(usual);
+            usual = null;
+            return false;
+        });
+    }
+    Gtk.Widget.set_default_direction(isRightToLeft() ? Gtk.TextDirection.RTL : Gtk.TextDirection.LTR);
+}
 
 export default class DocksterPreferences extends ExtensionPreferences {
-    fillPreferencesWindow(window) {
+    async fillPreferencesWindow(window) {
         const settings = this.getSettings();
         useLanguage(settings.get_string('language'));
+        setDirection(window);
+        await loadLooks();
         const pages = [dockPage(settings, window), lookPage(settings), widgetsPage(settings, window), keysPage(settings, window),
             appsPage(settings, window), backupPage(settings, window), aboutPage(this.metadata)];
         pages.forEach(page => window.add(page));

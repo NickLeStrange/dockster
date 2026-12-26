@@ -44,14 +44,14 @@ export const GAME_METERS = {
             p.box(0.02, 0.02, 1.86, 0.96, 0.03, ['#2a0f3d', '#0f0618']);
             p.box(0.02, 0.78, 1.86, 0.2, 0, ['#4a2a5e', '#2a1538']);
             p.glow(1.3, 0.55, 0.4, '#c93aff', 0.4);
-            const step = p.time && Math.floor(p.goes(1.2) * 2), strikes = p.now(2.4, 0.5); // on old machines they move in steps
+            const step = Math.abs(p.sway(1.2)), strikes = p.time && Math.sin(Math.PI * Math.min(1, p.goes(2.4) * 4)); // out and back
             p.stream(1, 2.4, (at, strong) => p.disc(1 - at * 0.35, 0.62, 0.03, '#ffb03d', {alpha: strong}));
             pixels(p, MONSTER, 1.05, 0.345 - step * 0.026,
                 0.053, {1: f > 0.9 ? '#ff5a5a' : '#a05cff', w: '#fff27a', h: '#ffb03d', t: WHITE, m: '#3a0f4a'});
             // The one who dares
-            p.at(strikes ? 0.106 : 0, step * -0.02, {}, () => {
+            p.at(0.106 * strikes, step * -0.02, {}, () => {
                 pixels(p, ['.hhh.', '.hss.', '.bbb.', 'sbbb.', '.b.b.'], 0.32, 0.53, 0.053, {h: '#c98a3d', s: '#ffd9b0', b: '#3fa0ff'});
-                p.line([[0.61, 0.7], strikes ? [0.85, 0.66] : [0.78, 0.53]], 0.03, '#e6f2ff');
+                p.line([[0.61, 0.7], [0.78 + 0.07 * strikes, 0.53 + 0.13 * strikes]], 0.03, '#e6f2ff');
                 p.line([[0.61, 0.62], [0.69, 0.7]], 0.026, '#ffd15c');
             });
             name(p, meter, 0.12, 0.09, 0.6, 0.11, WHITE, {left: true, font: MONO});
@@ -115,9 +115,9 @@ export const GAME_METERS = {
             const lit = Math.round(part(meter) * 14), hues = ['#ff5a6b', '#ffb52e', '#ffe95c', '#5be08a', '#4ab8ff', '#b07aff'];
             p.box(0.02, 0.02, 0.76, 0.96, 0.03, ['#2a2f4a', '#14172a']);
             p.box(0.06, 0.19, 0.5, 0.75, 0.01, '#080a16');
-            const block = (x, y, c) => {
-                p.box(0.067 + x * 0.0608, 0.885 - y * 0.0525, 0.057, 0.049, 0.008, c);
-                p.box(0.075 + x * 0.0608, 0.892 - y * 0.0525, 0.041, 0.012, 0.004, WHITE, {alpha: 0.4});
+            const block = (x, y, c, alpha = 1) => {
+                p.box(0.067 + x * 0.0608, 0.885 - y * 0.0525, 0.057, 0.049, 0.008, c, {alpha});
+                p.box(0.075 + x * 0.0608, 0.892 - y * 0.0525, 0.041, 0.012, 0.004, WHITE, {alpha: 0.4 * alpha});
             };
             for (let y = 0; y < lit; y++) {
                 for (let x = 0; x < 8; x++) {
@@ -127,8 +127,8 @@ export const GAME_METERS = {
             }
             if (lit < 11)
             {
-                const down = p.time && Math.floor(p.goes(3.4) * (12 - lit)), over = p.time && Math.round(1.5 * p.sway(4.4)); // it falls
-                [[3, 12], [4, 12], [5, 12], [4, 11]].forEach(([x, y]) => block(x + over, y - down, '#b07aff'));
+                const [far, strong] = p.passing(3.4), down = far * (11 - lit), over = 1.5 * p.sway(4.4); // it falls
+                [[3, 12], [4, 12], [5, 12], [4, 11]].forEach(([x, y]) => block(x + over, y - down, '#b07aff', p.time ? strong : 1));
             }
             name(p, meter, 0.07, 0.07, 0.3, 0.08, WHITE, {left: true, font: MONO});
             value(p, meter, 0.45, 0.065, 0.29, 0.09, '#ffe95c', {font: MONO});
@@ -261,8 +261,8 @@ export const GAME_METERS = {
                     p.arc(0.5, 0.5, r, from, to, 0.1, c, {alpha: 0.18});
                     p.arc(0.5, 0.5, r, from, to, 0.06, c, {alpha: 0.35 * p.flicker(r)});
                     if (p.time) { // a light runs along it
-                        const on = from + (to - from) * p.goes(2.4, r);
-                        p.disc(0.5 + Math.sin(on * TURN) * r, 0.5 - Math.cos(on * TURN) * r, 0.032, WHITE);
+                        const [at, strong] = p.passing(2.4), on = from + (to - from) * at;
+                        p.disc(0.5 + Math.sin(on * TURN) * r, 0.5 - Math.cos(on * TURN) * r, 0.032, WHITE, {alpha: strong});
                     }
                 }
                 p.arc(0.5, 0.5, r, from, to, 0.02, c === '#4a2a6b' ? c : mix([255, 255, 255], c === pink ? [255, 63, 164] : [57, 230, 255], 0.55));
@@ -345,7 +345,8 @@ export const GAME_METERS = {
                     p.shape([[px + 0.05, 0.66], [px + 0.35, 0.66], [px + 0.3, 0.88], [px, 0.88]], lit ? ['#5ab8ff', '#1d4fb8'] : ['#4a5878', '#2a3450']);
                     if (lit && p.time) { // the sun in it
                         const on = p.goes(2.6, -i * 0.15) * 0.26;
-                        p.shape([[px + 0.05 + on, 0.66], [px + 0.09 + on, 0.66], [px + 0.04 + on, 0.88], [px + on, 0.88]], WHITE, {alpha: 0.55});
+                        p.shape([[px + 0.05 + on, 0.66], [px + 0.09 + on, 0.66], [px + 0.04 + on, 0.88], [px + on, 0.88]], WHITE,
+                            {alpha: 0.55 * Math.min(1, on * 23, (0.26 - on) * 23)});
                     }
                     p.line([[px + 0.025, 0.77], [px + 0.325, 0.77]], 0.008, WHITE, {alpha: 0.6});
                     for (const k of [0.1, 0.2])

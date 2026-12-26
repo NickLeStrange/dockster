@@ -90,8 +90,8 @@ export function backupPage(settings, window) {
 
     const group = new Adw.PreferencesGroup({
         title: _('Keep a backup'),
-        description: _('Saves your whole dock in one encrypted file: its settings, folders, pinned apps, sticky notes, clipboard history and passwords. ' +
-            'Use it if you ever reinstall your system, or move to another PC.'),
+        description: _('Saves your whole dock in one encrypted file: its settings, folders, pinned apps, sticky notes, clipboard history, ' +
+            'passwords and the looks you made. Use it if you ever reinstall your system, or move to another PC.'),
     });
     page.add(group);
 

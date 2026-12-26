@@ -12,7 +12,9 @@ import {CATEGORIES} from '../shared/categories.js';
 import {_, N_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {appRow, isOfKind} from './apps.js';
+import {blurSubtitle} from './blur.js';
 import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, TIME_FORMATS} from './choices.js';
+import {colourRow} from './colours.js';
 import {flyOutGroup} from './flyOut.js';
 import {lookRow} from './lookRow.js';
 import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked, withNow} from './rows.js';
@@ -116,6 +118,21 @@ function onDesktopGroup(settings) {
             'with their name.'), ['notifications-look']],
     ])
         group.add(lookRow(settings, key, title, help, also));
+    group.add(sliderRow(settings, 'desktop-widget-transparency', _('Transparency of widgets'),
+        _('How see-through the widgets on your desktop are. At 0% they’re solid.'), {lower: 0, upper: 90, step: 5}));
+    group.add(switchRow(settings, 'desktop-panel', _('Panel behind widgets'),
+        _('Puts each widget on your desktop on a rounded panel, so it’s easy to read on any wallpaper.')));
+    const panel = [
+        colourRow(settings, 'desktop-panel-colour', _('Panel colour'), _('The colour of that panel.')),
+        sliderRow(settings, 'desktop-panel-transparency', _('Transparency of the panel'),
+            _('How see-through the panel is. With a blur, this is how much of its colour lies over it: at 100% you see only the blur.'),
+            {lower: 0, upper: 100, step: 5}),
+        switchRow(settings, 'desktop-blur', _('Blur my Shell'), blurSubtitle(_('the panel'), 'popups')),
+    ];
+    for (const row of panel) {
+        settings.bind('desktop-panel', row, 'sensitive', Gio.SettingsBindFlags.GET);
+        group.add(row);
+    }
     return group;
 }
 

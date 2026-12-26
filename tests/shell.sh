@@ -17,14 +17,15 @@ host)
     exec bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /run --tmpfs /tmp --tmpfs /home --unshare-pid \
         --unshare-net --die-with-parent --ro-bind-try "$BLUR" /tmp/blur --ro-bind "$SRC" /tmp/src \
         --ro-bind-data 9 $A11Y --bind "$2" /tmp/out --chdir /tmp --clearenv --setenv PATH /usr/bin:/bin --setenv LANG en_US.UTF-8 \
-        --setenv DOCKSTER_TEST_PART "$PART" --setenv DOCKSTER_TEST_SCALES "$SCALES" bash /tmp/src/tests/shell.sh inside ;;
+        --setenv DOCKSTER_TEST_PART "$PART" --setenv DOCKSTER_TEST_SCALES "$SCALES" \
+        --setenv CLUTTER_TEXT_DIRECTION "${DOCKSTER_TEST_DIRECTION:-ltr}" bash /tmp/src/tests/shell.sh inside ;;
 container)
     mkdir -p "${2:?}"
     blur=(); [ ! -d "$BLUR" ] || blur=(-v "$BLUR:/tmp/blur-as-is:ro")
     src=(); for f in install.sh dockster@nicklestrange.github.io tests; do src+=(-v "$SRC/$f:/tmp/src/$f:ro"); done
     exec podman run --rm --init --network none --security-opt label=disable "${blur[@]}" \
         --tmpfs /usr/share/gnome-shell/extensions:notmpcopyup "${src[@]}" -v "$(realpath "$2"):/tmp/out" \
-        -e DOCKSTER_TEST_PART="$PART" -e DOCKSTER_TEST_SCALES="$SCALES" -e LANG=en_US.UTF-8 "$IMAGE" \
+        -e DOCKSTER_TEST_PART="$PART" -e DOCKSTER_TEST_SCALES="$SCALES" -e CLUTTER_TEXT_DIRECTION="${DOCKSTER_TEST_DIRECTION:-ltr}" -e LANG=en_US.UTF-8 "$IMAGE" \
         bash /tmp/src/tests/shell.sh inside ;;
 inside)
     if [ "$(id -u)" = 0 ]; then  # the container: as an ordinary user, and what it leaves handed back

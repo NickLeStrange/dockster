@@ -38,9 +38,9 @@ export const CAMERAS = {
         flash(p, 0.8, 0.31, 0.06);
     },
     instant(p) {
-        const up = p.time && 0.3 * (1 - Math.min(1, p.goes(3.2) * 1.8)); // the picture comes out
-        p.box(0.24, 0.62 - up, 0.52, 0.35, 0.02, WHITE);
-        p.box(0.29, 0.62 - up, 0.42, 0.26, 0, ['#77c7ff', '#ffe3b0']);
+        const at = p.goes(3.2), up = p.time && 0.3 * (1 - Math.min(1, at * 1.8)), alpha = p.time ? Math.min(1, (1 - at) * 6) : 1; // the picture comes out
+        p.box(0.24, 0.62 - up, 0.52, 0.35, 0.02, WHITE, {alpha});
+        p.box(0.29, 0.62 - up, 0.42, 0.26, 0, ['#77c7ff', '#ffe3b0'], {alpha});
         p.box(0.06, 0.08, 0.88, 0.6, 0.12, [WHITE, '#dbe3ee']);
         for (const [i, c] of ['#ff5a5f', '#ffb52e', '#ffe066', '#35c98a', '#4a9dff'].entries())
             p.box(0.46 + i * 0.016, 0.5, 0.017, 0.18, 0, c);

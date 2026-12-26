@@ -11,6 +11,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {_, N_} from '../shared/language.js';
 import {AREAS, canFlyOut, IN_FLY_OUT, isPinnedKey, togglePlace} from '../shared/layout.js';
 import {takeOff} from './contents.js';
+import {subMenu} from './reading.js';
 
 const TYPE = 'a(sasai)';
 const [DISPLAYS, WORKSPACES] = [0, 1];
@@ -35,7 +36,7 @@ function addAreas(menu, {docks, monitorIndex, settings}, key) {
     }
     if (!dock?.isTaskbar || settings.get_boolean('locked') || isPinnedKey(key))
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem(_('Place on the Taskbar'));
+    const list = subMenu(_('Place on the Taskbar'));
     for (const area of canFlyOut(key) ? [...AREAS, IN_FLY_OUT] : AREAS) {
         const item = list.menu.addAction(_(AREA_NAMES[area][dock.vertical ? 1 : 0]), () => dock.arrangement.setArea(key, area));
         item.setOrnament(dock.arrangement.areaOf(key) === area ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
@@ -50,7 +51,7 @@ export function addPlaces(menu, dock, key) {
     const displays = dockDisplays(dock.docks), count = workspaceCount();
     if (dock.isDesktop || dock.settings.get_boolean('locked') || !displays.length && count < 2)
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem(_('Show On'));
+    const list = subMenu(_('Show On'));
     const {settings} = dock;
     const read = () => settings.get_value('item-places').deepUnpack();
     const syncs = [];

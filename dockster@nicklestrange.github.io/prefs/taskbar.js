@@ -12,7 +12,7 @@ import {areaOf, AREAS, FLY_OUT, IN_FLY_OUT, setArea, SHOW_APPS, SHOW_DESKTOP, ta
 import {setTaskbar} from '../shared/modes.js';
 import {roundedBox} from '../shared/shapes.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
-import {TASKBAR_APPS, TASKBAR_START, TILE_LOOKS} from './choices.js';
+import {SHOW_DESKTOP_OPENS, TASKBAR_APPS, TASKBAR_START, TILE_LOOKS} from './choices.js';
 import {comboRow, switchRow, unlessLocked} from './rows.js';
 
 const PLACES = 'taskbar-places', ORDER = 'taskbar-order', START = 'show-start-menu';
@@ -124,6 +124,8 @@ export function taskbarGroup(settings) {
         'The one you’re using has the brightest. Off: no tiles, only the small marks.'));
     const tileLook = comboRow(settings, 'taskbar-tile-look', _('Highlight look'), _('What those tiles look like.'), TILE_LOOKS);
     settings.bind('taskbar-tiles', tileLook, 'sensitive', Gio.SettingsBindFlags.GET);
+    const opens = comboRow(settings, 'show-desktop-opens', _('Clicking that button'), _('What happens to your windows.'), SHOW_DESKTOP_OPENS);
+    settings.bind('taskbar-show-desktop', opens, 'sensitive', Gio.SettingsBindFlags.GET);
     const rows = [
         picture(settings),
         comboRow(settings, 'taskbar-apps', _('Apps on the taskbar'), _('Where your apps are.'), TASKBAR_APPS),
@@ -133,7 +135,8 @@ export function taskbarGroup(settings) {
         tiles,
         tileLook,
         unlessLocked(settings, switchRow(settings, 'taskbar-show-desktop', _('Show desktop button'), _('A thin button at the far end of the taskbar. ' +
-            'Click it to put all your windows away and see your desktop, and click it again to bring them back.'))),
+            'Throw the mouse pointer into the corner and click. You choose below what it does.'))),
+        opens,
         widgetsRow(settings),
         usualRow(settings),
     ];

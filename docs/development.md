@@ -14,6 +14,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `dock.js`, `arrangement.js` | Puts the contents together; their order, and the area or fly-out each is in |
 | `dockSettings.js`, `look.js` | What to do when a setting changes; how the background looks |
 | `placement.js`, `backdrop.js` | Where the dock is, its size and stretching, and the three areas of a taskbar; its background, in a shape Blur my Shell recognises |
+| `freeDock.js` | A dock that isn't at an edge: dragging it, and where it was put |
 | `autohide.js`, `overviewDash.js` | When the dock hides; standing in for GNOME's dash in the overview |
 | `topBar.js`, `windowWatch.js` | When GNOME's top bar shows; which windows are where, for it and for the dock |
 | `item.js`, `popup.js` | What everything clickable on the dock has in common, and all its menus |
@@ -47,8 +48,10 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `openClose.js`, `windowEffects.js` | The same for windows that open and close |
 | `flyingWindow.js`, `effectSums.js` | Drawing a window in the pieces of an effect; the sums all effects share |
 | `standOff.js` | How far everything that opens from the dock stays from it |
-| `glassTile.js`, `showDesktop.js` | What open apps stand on, on a taskbar; the button that puts all windows away |
-| `widgets.js`, `widget.js`, `lookPicture.js`, `lookClock.js` | The list of widgets; what they have in common; the picture of a look, with icons in it; what makes the looks that move do so |
+| `panelSkin.js`, `bubbleSkin.js`, `panelMotion.js`, `desktopPanel.js` | The background of what opens from the dock, also for Blur my Shell; that with an arrow; how it comes and goes; what widgets on the desktop lie on |
+| `glassTile.js`, `showDesktop.js` | What open apps stand on, on a taskbar; the button that shows all windows or puts them away |
+| `widgets.js`, `widget.js`, `lookPicture.js`, `ownLooks.js` | The list of widgets; what they have in common; the picture of a look, with icons in it; getting the looks that the user made |
+| `lookClock.js`, `idleMotion.js` | The one beat for all that moves by itself; icons that do |
 | `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
 | `notes.js`, `stickyNotes.js`, `store.js` | Sticky notes: their widget; all of them, on the board and on the desktop; saving what widgets hold |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
@@ -66,13 +69,15 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `weather.js`, `weatherWidget.js`, `weatherPanel.js` | Keeping the forecast up to date (GWeather, and GeoClue for the location); the weather on the dock; what opens above it |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `dates.js` | Drawing gradients; colours; rounded boxes; dates as text |
+| `dockPlace.js` | The places a dock can be in, for its menu, the settings and `placement.js` |
 | `language.js` | Which language to use, and the texts, dates and numbers in it |
+| `ownLooks.js` | Looks that the user made: what can be in them, and checking it ([how they are written](own-looks.md)) |
 | `looks.js`, `pen.js`, `moving.js` | All looks of the widgets, by their setting; what they are drawn with; which of the chosen ones move |
 | `digitalLooks.js`, `analogLooks.js`, `calendarLooks.js`, `meterLooks.js`, `bellLooks.js`, `trashLooks.js`, `trayLooks.js`, `workspaceLooks.js`, `startLooks.js`, `backgroundLooks.js` | The looks of each widget |
 | `buttonLooks.js`, `noteLooks.js`, `clipboardLooks.js`, `passwordLooks.js`, `cameraLooks.js` | The looks of the buttons: those they share, and those of each |
 | `themes.js`, `prideThemes.js`, `marks.js`, `themeLooks.js` | The forty themes that every widget has; their signs; how each kind of widget is drawn in a theme |
 | `desktopClocks.js`, `desktopDials.js`, `desktopCalendars.js`, `desktopWeather.js`, `desktopMeters.js`, `techMeters.js`, `gameMeters.js`, `desktopCards.js` | The larger looks for the desktop |
-| `iconEffects.js`, `indicatorLooks.js` | How icons move, and how marks are drawn, on the dock and in the settings window |
+| `iconEffects.js`, `iconMotions.js`, `panelMotions.js`, `indicatorLooks.js` | How icons move, also all the time; how what opens comes and goes; how marks are drawn: on the dock and in the settings window |
 | `weather.js`, `weatherLooks.js`, `weatherSky.js`, `weatherScenes.js`, `weatherSigns.js`, `cities.js` | A forecast as plain data; its looks; skies, scenes, and the suns and clouds in them; finding a city by its name |
 | `region.js` | Which country's dates and measures are this PC's own |
 | `modes.js` | A dock's own setup beside the taskbar's, and changing from one to the other |
@@ -91,6 +96,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `solid.js`, `flyOut.js`, `windowGroups.js`, `blur.js` | The sections for the solid background, the widget fly-out and windows that belong together; what the switches for Blur my Shell say |
 | `motionPreview.js` | The moving pictures beside the settings for moving icons and marks |
 | `radial.js`, `pip.js`, `weather.js`, `hidden.js` | The sections for the radial dock, picture in picture and the weather; the lists of what is hidden, and where |
+| `panels.js` | The section for the start menu and fly-outs |
+| `lookMaker.js`, `lookRecipe.js`, `ownPictures.js`, `lookFiles.js` | Making a look of one's own: the dialog; what was chosen, as a look; its pictures; keeping and sharing it |
 | `lookRow.js`, `lookPictures.js`, `lookNames.js` | Choosing a look from a page with all of them; their pictures; their names |
 | `rows.js`, `preview.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; a picture of a look beside its setting; colours and gradients; choosing an app; the names of all choices |
 | **`tools/`** | |

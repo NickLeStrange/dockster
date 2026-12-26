@@ -50,6 +50,13 @@ export function dayText(date, tag) {
     return {weekday: part({weekday: 'long'}), day: part({day: 'numeric', month: 'long'})};
 }
 
+/** All that a clock or calendar the user made can show (ownLooks.js). */
+export function dateWords(now, tag) {
+    const locale = localeFor(tag), part = options => new Intl.DateTimeFormat(locale, options).format(now);
+    return {now, weekday: part({weekday: 'long'}), day: `${now.getDate()}`, month: part({month: 'long'}), year: `${now.getFullYear()}`,
+        date: numericDate(now, tag)};
+}
+
 /**
  * What a calendar's page says: {head, body, foot}, some of them empty, or {lines} for a date in figures.
  * shows: as the setting `calendar-shows`.

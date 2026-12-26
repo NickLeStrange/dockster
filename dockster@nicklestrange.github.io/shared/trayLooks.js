@@ -33,7 +33,7 @@ export const TRAYS = new Looks({
             }
             p.box(0.27, 0.03, 0.46, 0.94, 0.13, ['#4d5563', '#2b303a']);
             ['#ff6b61', '#ffd15c', '#4fe08a'].forEach((c, i) => p.disc(0.5, 0.215 + i * 0.285, 0.13, c,
-                {alpha: p.time && Math.floor(p.goes(4.5) * 3) !== 2 - i ? 0.4 : 1}));
+                {alpha: p.time ? 0.35 + 0.65 * p.turnOf(2 - i, 3, 4.5) : 1}));
         },
     },
     robot: {
@@ -204,10 +204,12 @@ export const TRAYS = new Looks({
         aspect: 1.75, places: row(0.5, 0.27, 0.36, 0.875, 1.39), colour: WHITE,
         draw(p) {
             p.box(0.04, 0.1, 1.67, 0.8, 0.04, '#23262e');
-            for (let i = 0; i < 11; i++) {
-                for (const y of [0.145, 0.785])
-                    p.box(0.095 + ((i + 10 - p.goes(0.9)) % 11 + (p.time ? 0 : 1)) % 11 * 0.146, y, 0.08, 0.07, 0.015, '#d5dce6');
-            }
+            p.within(0.06, 0.1, 1.63, 0.8, 0.02, () => { // one hole more than there is room for: they run on
+                for (let i = 0; i < (p.time ? 12 : 11); i++) {
+                    for (const y of [0.145, 0.785])
+                        p.box(0.095 + (i - p.goes(0.9)) * 0.146, y, 0.08, 0.07, 0.015, '#d5dce6');
+                }
+            });
             [[0.13, ['#ff9a5c', '#d9483f']], [0.645, ['#9a7bf0', '#5d3fc0']], [1.16, ['#5cc8ff', '#2464c9']]].forEach(([x, c]) => p.box(x, 0.26, 0.46,
                 0.48, 0.04, c));
         },

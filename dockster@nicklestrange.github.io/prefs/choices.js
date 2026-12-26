@@ -118,6 +118,63 @@ export const HOVER_EFFECTS = [
     ['peek', 'Peek', 'ducks, and pops up again.'],
     ['sparkles', 'Sparkles', 'small stars twinkle around it.'],
 ];
+export const SHOW_DESKTOP_OPENS = [
+    ['overview', 'Shows the overview', 'all your open windows side by side, to pick one. Click again to go back.'],
+    ['desktop', 'Shows the desktop', 'puts all your windows away. Click again to bring them back.'],
+];
+export const ICON_MOTIONS = [
+    ['none', 'None', 'the icon stays still.'],
+    ['breathe', 'Breathe', 'slowly swells and shrinks.'],
+    ['float', 'Float', 'drifts up and down.'],
+    ['wave', 'Wave', 'one icon after the other rises, along the dock.'],
+    ['swing', 'Swing', 'rocks from side to side.'],
+    ['wiggle', 'Wiggle', 'shakes itself now and then.'],
+    ['jelly', 'Jelly', 'wobbles as if it were made of jelly.'],
+    ['heartbeat', 'Heartbeat', 'beats like a heart.'],
+    ['flip', 'Flip', 'turns round like a coin now and then.'],
+];
+export const PANEL_MOTIONS = [
+    ['gnome', 'The usual one', 'a short fade and slide, as everywhere in GNOME.'],
+    ['none', 'None', 'it’s there, and gone, at once.'],
+    ['fade', 'Fade', 'fades in and out.'],
+    ['slide', 'Slide', 'slides out of the dock.'],
+    ['grow', 'Grow', 'grows out of its icon.'],
+    ['pop', 'Pop', 'springs up a little too large, and settles.'],
+    ['bounce', 'Bounce', 'comes up fast and bounces.'],
+    ['unroll', 'Unroll', 'rolls out from the dock like a blind.'],
+    ['unfold', 'Unfold', 'opens from its middle like curtains.'],
+    ['drift', 'Drift', 'comes in from the side.'],
+    ['zoom', 'Zoom', 'comes from close by and settles.'],
+    ['swing', 'Swing', 'swings up on the dock’s edge like a hatch.'],
+    ['spin', 'Spin', 'whirls out of its icon.'],
+];
+export const PANEL_STYLES = [
+    ['theme', 'The usual ones', 'the colours of your GNOME theme.'],
+    ['dock', 'The same as the dock', 'the dock’s colour or gradient, and its transparency.'],
+    ['own', 'Your own', 'the colour or gradient you pick below.'],
+];
+export const INDICATOR_MOTIONS = [
+    ['none', 'None', 'the marks stay still.'],
+    ['breathe', 'Breathe', 'slowly fade and come back.'],
+    ['blink', 'Lights', 'light up one after the other.'],
+    ['pulse', 'Pulse', 'swell and shrink.'],
+    ['heartbeat', 'Heartbeat', 'beat like a heart.'],
+    ['bob', 'Float', 'drift up and down.'],
+    ['hop', 'Hop', 'jump up and land softly.'],
+    ['sway', 'Sway', 'slide from side to side.'],
+    ['stretch', 'Stretch', 'grow longer and shorter.'],
+];
+export const INDICATOR_ARRIVALS = [
+    ['none', 'None', 'the marks are simply there.'],
+    ['grow', 'Grow', 'grow from nothing.'],
+    ['pop', 'Pop', 'spring up a little too large, and settle.'],
+    ['drop', 'Drop', 'fall out of the icon and bounce.'],
+    ['rise', 'Rise', 'come up from the edge of the screen.'],
+    ['slide', 'Slide', 'come in from the side.'],
+    ['spin', 'Spin', 'whirl in.'],
+    ['unroll', 'Unroll', 'spread out from their middle.'],
+    ['flash', 'Flash', 'flash a few times first.'],
+];
 export const INDICATORS = [
     ['dots', 'Dots', 'a small round dot for each window.'],
     ['squares', 'Squares', 'a small square for each window.'],
@@ -239,6 +296,16 @@ export const POSITIONS = [
     ['left', 'Left', 'down the left side of the screen.'],
     ['right', 'Right', 'down the right side of the screen.'],
 ];
+export const ALIGNED_ACROSS = [
+    ['start', 'On the left', 'in the left corner.'],
+    ['centre', 'In the middle', 'halfway along the edge.'],
+    ['end', 'On the right', 'in the right corner.'],
+];
+export const ALIGNED_DOWN = [
+    ['start', 'At the top', 'in the upper corner.'],
+    ['centre', 'In the middle', 'halfway along the edge.'],
+    ['end', 'At the bottom', 'in the lower corner.'],
+];
 export const TASKBAR_APPS = [
     ['left', 'On the left', 'next to the start menu.'],
     ['centre', 'In the middle', 'always in the middle of the screen, whatever is on either side.'],
@@ -288,7 +355,7 @@ export const SOLID_FILLS = [
     ['other', 'Another colour', 'the colour you pick below.'],
 ];
 export const FILLS = [
-    ['solid', 'One colour', 'the dock colour above.'],
+    ['solid', 'One colour', 'the colour above.'],
     ['linear', 'Straight', 'the colours run into each other from one side to the other.'],
     ['reflected', 'Mirrored', 'starts in the middle and is the same on both sides.'],
     ['radial', 'Round', 'spreads out from the middle in ovals.'],

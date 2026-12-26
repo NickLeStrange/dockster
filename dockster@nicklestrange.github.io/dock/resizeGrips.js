@@ -7,6 +7,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import {cssColour} from '../shared/colours.js';
+import {keepSide} from './reading.js';
 import {scaleFactor} from './util.js';
 
 const {START, END, FILL} = Clutter.ActorAlign, {CursorType} = Clutter;
@@ -56,8 +57,9 @@ export class ResizeGrips {
             if ((across ? dx : dy) === AT_DOCK[position])
                 continue;
             const corner = dx && dy, size = (corner ? CORNER : THICK) * scale;
-            const grip = new St.Widget({reactive: true, x_expand: true, y_expand: true, x_align: align(dx), y_align: align(dy),
+            const grip = new St.Widget({reactive: true, x_expand: true, y_expand: true, y_align: align(dy),
                 translation_x: dx * OUT * scale, translation_y: dy * OUT * scale});
+            keepSide(grip, align(dx));
             if (dx)
                 grip.width = size;
             if (dy)

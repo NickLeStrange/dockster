@@ -14,11 +14,19 @@ export class LaunchMotion {
     constructor(docks) {
         this._docks = docks;
         this._starting = new Map(); // app -> {icons, windows, timeoutId}
+        this._opened = new WeakMap(); // app -> when, monotonic time
         // (those that were started elsewhere, such as in the overview)
         Shell.AppSystem.get_default().connectObject('app-state-changed', (_system, app) => {
             if (app.state === Shell.AppState.STARTING)
                 this.begin(app);
+            else if (app.state === Shell.AppState.RUNNING)
+                this._opened.set(app, GLib.get_monotonic_time());
         }, this);
+    }
+
+    /** When the last of these opened, since Dockster is here. */
+    openedAt(apps) {
+        return Math.max(...apps.map(app => this._opened.get(app) ?? -Infinity));
     }
 
     /** The app was told to start, or to open another window. */

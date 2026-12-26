@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1] / "dockster@nicklestrange.github.io"
 FORBIDDEN = {"dock": ("gi://Gtk", "gi://Gdk", "gi://Adw"), "prefs": ("gi://St", "gi://Clutter", "gi://Meta", "gi://Shell"),
              "shared": ("gi://St", "gi://Clutter", "gi://Meta", "gi://Shell", "gi://Gtk", "gi://Gdk", "gi://Adw")}
 code = {path: path.read_text() for path in ROOT.rglob("*.js")}
+lines = {path: text.splitlines() for path, text in code.items()}
+code = {path: re.sub(r"^import \{[^}]*\}", lambda m: " ".join(m[0].split()), text, flags=re.M) for path, text in code.items()}  # each on one line
 exported = {path: set(re.findall(r"^export (?:async )?(?:const|class|function\*?|let) (\w+)", text, re.M)) for path, text in code.items()}
 bad, used = [], set()
 for path, text in code.items():
@@ -35,6 +37,6 @@ for path, text in code.items():
 tests = "".join(p.read_text() for p in Path(__file__).parent.rglob("*.js"))
 bad += [f"{path.relative_to(ROOT)}: nothing else uses {n}" for path, names in exported.items() for n in names
         if (path, n) not in used and not re.search(rf"\b{n}\b", tests)]
-bad += [f"{path.relative_to(ROOT)}:{i}: longer than 160" for path, text in code.items() for i, line in enumerate(text.splitlines(), 1) if len(line) > 160]
+bad += [f"{path.relative_to(ROOT)}:{i}: longer than 160" for path, all_lines in lines.items() for i, line in enumerate(all_lines, 1) if len(line) > 160]
 print("\n".join(f"FAIL {b}" for b in bad) or "imports: all as they should be")
 sys.exit(bool(bad))

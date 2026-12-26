@@ -20,11 +20,16 @@ function solidBell(p, colour, k = 1) {
     p.arc(0.5, 0.5 + 0.3 * k, 0.05 * k, 0.25, 0.75, 0.085 * k, colour);
 }
 
-/** A bell rings now and then while something waits, and hardly moves otherwise. */
+const RINGS_S = 2.4; // from one ring to the next
+
+/** A bell rings again and again while something waits. Otherwise it only breathes, and hangs still. */
 export function ringing(p, {waiting, quiet}, draw) {
-    const since = p.goes(2.8) * 2.8, rings = waiting && !quiet;
-    const turn = rings ? 0.055 * Math.exp(-since * 1.4) * Math.sin(since * 6 * Math.PI) : p.sway(quiet ? 4.5 : 2.8) * 0.014;
-    p.at(0.5, 0.12, {turn: p.time && turn}, () => p.at(-0.5, -0.12, {}, draw));
+    if (!waiting || quiet) {
+        p.moving(0.5, 0.5, {size: 0.03, up: 0.012, seconds: quiet ? 4.5 : 3.4}, draw);
+        return;
+    }
+    const since = p.goes(RINGS_S) * RINGS_S, fades = Math.min(1, since * 8) * Math.max(0, 1 - since / (RINGS_S * 0.8)) ** 1.5;
+    p.at(0.5, 0.12, {turn: p.time && 0.075 * fades * Math.sin(since * 5.5 * Math.PI)}, () => p.at(-0.5, -0.12, {}, draw));
 }
 
 /** What is drawn cuts a hole into what is there. */

@@ -21,9 +21,11 @@ import {SHOW_APPS} from '../shared/layout.js';
 import {AppGroupIcon} from './appGroups.js';
 import {DockAppIcon} from './appIcon.js';
 import {folderUri, putOn, readGroups, readPinned, takeOff, widgetSetting, writeGroups} from './contents.js';
+import {DesktopPanel} from './desktopPanel.js';
 import {makeDraggable} from './dragging.js';
 import {DockFolderIcon} from './folders.js';
 import {groupKey} from './pinned.js';
+import {setPlaced} from './reading.js';
 import {ShowAppsButton} from './showApps.js';
 import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
@@ -57,6 +59,30 @@ class DesktopItem extends St.BoxLayout {
     syncName() {
         this._name.text = this.icon.labelText;
         this._name.opacity = !(this.icon instanceof DockWidget) || this.icon.hover ? 255 : 0;
+    }
+
+    /** How see-through a widget is, and what it is on. */
+    syncPanel() {
+        const {icon} = this, {settings} = icon.dock;
+        if (!(icon instanceof DockWidget))
+            return;
+        icon.frame.opacity = Math.round((100 - settings.get_int('desktop-widget-transparency')) * 2.55);
+        const wanted = settings.get_boolean('desktop-panel');
+        if (!wanted) {
+            this.dropPanel();
+        } else {
+            this._panel ??= new DesktopPanel(this);
+            this._panel.sync();
+        }
+    }
+
+    get panel() {
+        return this._panel ?? null;
+    }
+
+    dropPanel() {
+        this._panel?.destroy();
+        this._panel = null;
     }
 });
 
@@ -232,12 +258,14 @@ class DesktopArea extends St.Widget {
         const item = new DesktopItem(icon);
         this._items.set(key, item);
         this.add_child(item);
+        item.syncPanel();
         item.connectObject('notify::width', () => this._desktop.queuePlace(), this);
     }
 
     _forget(key, item) {
         this._items.delete(key);
         item.disconnectObject(this);
+        item.dropPanel();
         item.icon.destroy(); // with its menus
         item.destroy();
     }
@@ -275,11 +303,17 @@ class DesktopArea extends St.Widget {
             icons.filter(icon => icon.app || icon.apps).forEach(icon => icon.setIconSize(this.iconSize));
             this.sync();
         } else if (WIDGET_LOOKS.test(key)) {
-            icons.filter(icon => icon instanceof DockWidget).forEach(icon => icon.refresh());
-            this._desktop.queuePlace();
-        } else if (key.startsWith('indicator-') || key.startsWith('stack-') || key === 'show-progress') {
+            this.refreshWidgets();
+        } else if (key.startsWith('indicator-') || key.startsWith('stack-') || key === 'show-progress' || key === 'icon-motion') {
             this.sync();
+        } else if (key === 'desktop-widget-transparency' || key === 'desktop-blur' || key.startsWith('desktop-panel')) {
+            this.items.forEach(item => item.syncPanel());
         }
+    }
+
+    refreshWidgets() {
+        this.items.map(item => item.icon).filter(icon => icon instanceof DockWidget).forEach(icon => icon.refresh());
+        this._desktop.queuePlace();
     }
 
     /** Marks and progress. */
@@ -303,6 +337,7 @@ export class Desktop {
         this._areas = [];
         this._layer = new St.Widget({layout_manager: new Clutter.FixedLayout()});
         global.window_group.add_child(this._layer);
+        setPlaced(this._layer);
         this._layer.connect('destroy', () => { // at logout there is nothing else
             this._stop();
             this._layer = null;
@@ -329,6 +364,11 @@ export class Desktop {
     /** Behind all windows, with everything here in it; null at logout. */
     get layer() {
         return this._layer;
+    }
+
+    /** The item the pointer is on, or null. */
+    get pointedAt() {
+        return this._areas.flatMap(area => area.items).find(({icon}) => icon.hover) ?? null;
     }
 
     /** The item with this key, on whichever display. */
@@ -462,6 +502,10 @@ export class Desktop {
         const {connector, x, y} = this._items.find(item => item.key === key);
         const m = this._areas.find(area => area.connector === connector)?.monitor ?? Main.layoutManager.primaryMonitor;
         return {x: m.x + x, y: m.y + y};
+    }
+
+    refreshWidgets() {
+        this._areas.forEach(area => area.refreshWidgets());
     }
 
     // ---- Showing them ----

@@ -16,6 +16,7 @@ import {askOptions, confirm} from './confirm.js';
 import {toggleHidden} from './hiddenIcons.js';
 import {commandOf, openAsAdmin, openInTerminal, terminalCommand, whyNotAsAdmin} from './launching.js';
 import {addPlaces, addRemoval} from './places.js';
+import {subMenu} from './reading.js';
 import * as Uninstall from './uninstall.js';
 
 /** Which displays and workspaces the app's icon is on. */
@@ -56,7 +57,7 @@ export function waysProvider(ctx) {
     const {app, dock: {settings}} = ctx, command = commandOf(app);
     if (app.is_window_backed() || !command)
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem(_('More Ways to Open'));
+    const list = subMenu(_('More Ways to Open'));
     const add = (label, action) => list.menu.addAction(label, () => {
         ctx.close();
         action();

@@ -13,6 +13,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {_, N_} from '../shared/language.js';
 import {symbolic} from './controls.js';
 import {Face} from './face.js';
+import {setPlaced} from './reading.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 
 const MODES = [
@@ -225,6 +226,7 @@ class ScreenshotPicker extends St.Widget {
 
     open() {
         Main.layoutManager.addTopChrome(this);
+        setPlaced(this);
         this._setMode(this._settings.get_string('screenshot-mode'));
         this._grab = Main.pushModal(this, {actionMode: Shell.ActionMode.SYSTEM_MODAL});
         // Tab goes through the buttons; the first press of it to the one in use.

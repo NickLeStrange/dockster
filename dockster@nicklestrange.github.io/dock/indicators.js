@@ -18,6 +18,7 @@ import {roundedBox} from '../shared/shapes.js';
 import {Badges} from './badges.js';
 import {DrawnMarks} from './drawnMarks.js';
 import {Overlay} from './overlay.js';
+import {IdleMotion} from './idleMotion.js';
 import {ProgressBar, THICKNESS} from './progressBar.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 
@@ -105,6 +106,7 @@ class IconFrame extends St.BoxLayout {
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this.add_child(middle);
         this.add_child(this.marks);
+        this._idle = new IdleMotion(dock, this, middle);
     }
 
     /** Something as large as the picture, and `room` px more on each side, right over it or under it. */
@@ -126,6 +128,14 @@ class IconFrame extends St.BoxLayout {
 
     /** windows: [{app, window}], or none, for a folder: it has the same room for marks, so the icons line up. */
     show(windows) {
+        const {isAround: around, side} = this._showMarks(windows);
+        const drawn = this._drawn ? [this._drawn] : around ? [this._halo] : this.marks.get_children();
+        this._idle.sync({marks: windows.length ? drawn : [], around, side, movesIcon: this.get_parent()?.isLauncher ?? false,
+            openedAt: this._dock.docks.launchMotion.openedAt(windows.map(({app}) => app))});
+    }
+
+    /** Returns where they are. */
+    _showMarks(windows) {
         const {settings} = this._dock;
         const name = settings.get_string('indicator-style'), style = STYLES[name] ?? drawnLook(name), isDrawn = !(name in STYLES);
         const side = this._side ?? settings.get_string('indicator-side');
@@ -155,20 +165,23 @@ class IconFrame extends St.BoxLayout {
             toggleStyleClass(button, 'dockster-in-use', Boolean(focused));
             button.setOpen?.(focused ?? windows[0]?.app ?? null, Boolean(focused));
         }
+        const place = {isAround: 'around' in style, side};
         if (!windows.length)
-            return;
+            return place;
         if (isDrawn)
             this._showDrawn(style, side, windows, focused);
         else if ('around' in style)
             this._showAround(style, focused ?? windows[0].app, Boolean(focused));
         else
             this._showBeside(style, windows, focused, upright);
+        return place;
     }
 
     _showDrawn(look, side, windows, focused) {
         const {docks, ink} = this._dock, size = this._size();
         if (!this._drawn) {
-            this._drawn = new DrawnMarks(look, docks.markClock, side);
+            this._drawn = new DrawnMarks(look, docks.lookClock, side);
+            this._drawn.fullOpacity = 255;
             this._drawnSide = side;
             if (look.around)
                 this.addLayer(this._drawn, {over: look.over, room: AROUND * scaleFactor()});
@@ -244,7 +257,7 @@ class IconFrame extends St.BoxLayout {
         this._halo.destroy_all_children();
         if (style === STYLES.outline && colours.length > 1)
             this._halo.add_child(new GradientOutline(colours, radius));
-        this._halo.opacity = focused || style !== STYLES.outline ? 255 : UNFOCUSED_OPACITY;
+        this._halo.opacity = this._halo.fullOpacity = focused || style !== STYLES.outline ? 255 : UNFOCUSED_OPACITY;
         this._halo.show();
     }
 });

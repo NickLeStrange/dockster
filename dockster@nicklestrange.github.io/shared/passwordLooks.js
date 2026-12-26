@@ -97,7 +97,7 @@ export const PASSWORDS = {
         for (const x of [0.37, 0.63])
             p.box(x - 0.115, 0.47, 0.23, 0.13, 0.06, '#1b1e25');
         p.line([[0.4, 0.5], [0.6, 0.5]], 0.03, '#1b1e25');
-        const over = 0.07 * (p.time && p.goes(1.9));
+        const over = 0.035 * (p.time && 1 + p.sway(1.9));
         p.line([[0.31 + over, 0.5], [0.36 + over, 0.5]], 0.025, WHITE);
         p.line([[0.57 + over, 0.5], [0.62 + over, 0.5]], 0.025, WHITE);
         p.path('M0.42 0.7 Q0.5 0.75 0.58 0.7', '#7a4a2a', {line: 0.03});

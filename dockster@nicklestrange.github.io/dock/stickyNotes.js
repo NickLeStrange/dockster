@@ -19,6 +19,7 @@ import {button} from './controls.js';
 import {Floating} from './floating.js';
 import {NOTE_SIZE, NoteBoard} from './noteBoard.js';
 import {NoteCard} from './noteCard.js';
+import {setReading} from './reading.js';
 import {holdsFocus, scaleFactor} from './util.js';
 
 const UNDO_MS = 8000;
@@ -32,7 +33,7 @@ const inside = ({x, y}, box) => x >= box.x && x < box.x + box.width && y >= box.
 export class StickyNotes {
     constructor(docks) {
         this.notes = docks.notes;
-        this._docks = docks;
+        this.docks = docks;
         this._settings = docks.settings;
         this._onDesktop = new Map(); // note: its Floating
         this._board = null;
@@ -40,6 +41,7 @@ export class StickyNotes {
         this._toFocus = null;
         this._layer = new St.Widget({layout_manager: new Clutter.FixedLayout()});
         global.window_group.add_child(this._layer);
+        setReading(this._layer);
         this._layer.connect('destroy', () => { // at logout there is nothing else
             this._stop();
             this._layer = null;
@@ -180,6 +182,7 @@ export class StickyNotes {
         const board = new NoteBoard(this, (x, y) => this._roomAt(x, y));
         this._board = board;
         global.window_group.add_child(board);
+        setReading(board);
         const [x, y, width, height] = this._settings.get_value('notes-window').deepUnpack().map(v => v * scaleFactor());
         board.put(width ? {x: area.x + x, y: area.y + y, width, height} : this._usualBox(area), area);
         board.connect('placed', () => {
@@ -251,7 +254,7 @@ export class StickyNotes {
 
     /** The notes on the desktop above what else is there; the board above them, or above all windows. */
     _restack() {
-        const group = global.window_group, below = this._docks.desktop.layer, {_layer: layer, _board: board} = this;
+        const group = global.window_group, below = this.docks.desktop.layer, {_layer: layer, _board: board} = this;
         if (!layer || !below)
             return;
         if (below.get_next_sibling() !== layer)
@@ -322,7 +325,7 @@ export class StickyNotes {
         if (!primaryMonitor)
             return;
         for (const [{desktop: {connector, x, y, width, height}}, floating] of this._onDesktop) {
-            const index = this._docks.connected.find(display => display.connector === connector)?.index ?? primaryMonitor.index;
+            const index = this.docks.connected.find(display => display.connector === connector)?.index ?? primaryMonitor.index;
             const m = Main.layoutManager.monitors[index];
             floating.put({x: m.x + x * scale, y: m.y + y * scale, width: width * scale, height: height * scale},
                 Main.layoutManager.getWorkAreaForMonitor(index));
@@ -346,7 +349,7 @@ export class StickyNotes {
 
     /** As a note keeps it. */
     _placeFor(box) {
-        const m = this._monitorOf(box), {connector} = this._docks.connected.find(display => display.index === m.index);
+        const m = this._monitorOf(box), {connector} = this.docks.connected.find(display => display.index === m.index);
         const [x, y, width, height] = [box.x - m.x, box.y - m.y, box.width, box.height].map(v => Math.round(v / scaleFactor()));
         return {connector, x, y, width, height};
     }

@@ -15,6 +15,7 @@ import {drawSign, palette} from '../shared/weatherSigns.js';
 import {button, column, paragraph, symbolic, tool} from './controls.js';
 import {Face} from './face.js';
 import {DockBubble} from './popup.js';
+import {arrow} from './reading.js';
 import {scaleFactor} from './util.js';
 import {openApp} from './widget.js';
 
@@ -97,7 +98,7 @@ export class WeatherBubble extends DockBubble {
         const header = row();
         header.add_child(label(_('Weather'), 'dockster-bubble-title', {x_expand: true}));
         if (this._weather.state !== 'unset') {
-            header.add_child(tool('go-previous', _('Back'), () => {
+            header.add_child(tool(arrow('go-previous'), _('Back'), () => {
                 this._choosing = false;
                 this._build();
             }));
@@ -204,8 +205,7 @@ export class WeatherBubble extends DockBubble {
     }
 
     get _isLight() {
-        const {red, green, blue} = this.themeColour;
-        return isLight([red, green, blue]);
+        return isLight(this.colour);
     }
 
     _sign(what, size) {

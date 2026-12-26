@@ -10,8 +10,9 @@ import {parseColour} from '../shared/colours.js';
 import {drawGradient, MAX_COLOURS, MIN_COLOURS, PRESETS} from '../shared/gradients.js';
 import {_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
-import {iconButton, resetButton} from './rows.js';
+import {iconButton, resetButton, sliderRow} from './rows.js';
 
+const WITH_ANGLE = ['linear', 'reflected', 'sweep', 'bands'];
 const SAMPLE = {width: 200, height: 40};
 
 const toHex = ({red, green, blue}) =>
@@ -24,7 +25,7 @@ function toRgba(hex) {
 }
 
 /** A button that shows a colour and opens GNOME's colour chooser. */
-function colourButton(title, hex, chosen) {
+export function colourButton(title, hex, chosen) {
     const button = new Gtk.ColorDialogButton({
         dialog: new Gtk.ColorDialog({title, with_alpha: false}),
         rgba: toRgba(hex),
@@ -116,14 +117,39 @@ export function presetsRow(settings, key) {
     return row;
 }
 
-/** What the dock's gradient looks like, wide as a dock. */
-export function dockSample(settings) {
+/** What a gradient looks like, wide as a dock. */
+function gradientSample(settings, {fill, colours, angle}) {
     const area = sample(SAMPLE, () => ({
-        style: settings.get_string('dock-fill') === 'solid' ? 'linear' : settings.get_string('dock-fill'),
-        angle: settings.get_int('gradient-angle'),
-        colours: settings.get_strv('gradient-colours').map(parseColour),
+        style: settings.get_string(fill) === 'solid' ? 'linear' : settings.get_string(fill),
+        angle: settings.get_int(angle),
+        colours: settings.get_strv(colours).map(parseColour),
     }));
-    for (const key of ['dock-fill', 'gradient-angle', 'gradient-colours'])
+    for (const key of [fill, angle, colours])
         settings.connect(`changed::${key}`, () => area.queue_draw());
     return area;
+}
+
+/** The rows of a gradient, which show while there is one. keys: {fill, colours, angle}; shown(): whether they can show at all.
+ * sync(): that may have changed */
+export function gradientRows(settings, keys, shown = () => true) {
+    const {fill, colours, angle} = keys;
+    const sampleRow = new Adw.ActionRow({title: _('Your gradient'), subtitle: _('What it looks like without transparency.')});
+    sampleRow.add_suffix(gradientSample(settings, keys));
+    const way = sliderRow(settings, angle, _('Direction'), _('Which way the colours run. 0° is to the right, 90° is down.'),
+        {lower: 0, upper: 360, step: 15, marks: [90, 180, 270], format: value => `${Math.round(value)}°`});
+    const rows = [
+        sampleRow,
+        gradientRow(settings, colours, _('Gradient colours'),
+            _('Two to six colours, in order. Click one to change it; + adds one and − removes the last.')),
+        presetsRow(settings, colours),
+        way,
+    ];
+    const sync = () => {
+        const style = settings.get_string(fill);
+        rows.forEach(row => (row.visible = style !== 'solid' && shown()));
+        way.visible &&= WITH_ANGLE.includes(style);
+    };
+    sync();
+    settings.connect(`changed::${fill}`, sync);
+    return {rows, sync};
 }

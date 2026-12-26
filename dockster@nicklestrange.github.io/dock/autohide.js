@@ -233,8 +233,8 @@ export class AutoHide {
 
     get _animation() {
         const chosen = ANIMATIONS[this._dock.settings.get_string('hide-animation')] ?? ANIMATIONS.slide;
-        // Off its edge there may be another display, where it must not turn up.
-        return chosen.slides && this._hasNeighbour ? {...ANIMATIONS.shrink, fades: Boolean(chosen.fades)} : chosen;
+        // Off its edge there may be another display, where it must not turn up. A free one has a long way to go there.
+        return chosen.slides && (this._hasNeighbour || this._dock.free.on) ? {...ANIMATIONS.shrink, fades: Boolean(chosen.fades)} : chosen;
     }
 
     /** Something is on the other side of the dock's edge: another display, or GNOME's top bar. */

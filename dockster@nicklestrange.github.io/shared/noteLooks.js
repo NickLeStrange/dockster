@@ -21,10 +21,10 @@ export const NOTES = {
         p.box(0.3, 0.2, 0.38, 0.22, 0.03, '#fff6e2');
         lines(p, 0.36, 0.28, 0.26, 2, 0.07, '#d9435c');
         if (p.time) { // a page turns
-            const far = p.goes(3), fold = Math.cos(Math.min(1, far * 2.2) * Math.PI);
+            const far = p.goes(3), fold = Math.cos(Math.max(0, Math.min(1, far * 2 - 0.5)) * Math.PI);
             p.path(`M0.23 0.09 L${0.23 + 0.58 * fold} ${0.09 - 0.05 * (1 - Math.abs(fold))} L${0.23 + 0.58 * fold} ` +
                 `${0.89 - 0.05 * (1 - Math.abs(fold))} L0.23 0.89 Z`, '#fff6e2',
-                {alpha: Math.max(0, fold) * 0.95});
+                {alpha: Math.max(0, fold) * Math.min(1, far * 6) * 0.95});
         }
         for (let i = 0; i < 6; i++)
             p.line([[0.09, 0.17 + i * 0.132], [0.23, 0.17 + i * 0.132]], 0.04, '#c9d0dc');
@@ -60,7 +60,7 @@ export const NOTES = {
     },
     scroll(p) {
         p.path('M0.2 0.14 L0.8 0.14 L0.76 0.5 L0.82 0.86 L0.22 0.86 L0.25 0.5 Z', ['#fff0c9', '#f0d294']);
-        p.within(0.2, 0.2, 0.6, p.time ? 0.62 * Math.min(1, p.goes(4) * 1.5) : 0.62, 0, () => lines(p, 0.33, 0.32, 0.34, 4, 0.11, '#8a5a2b'));
+        p.within(0.2, 0.2, 0.6, 0.62 * Math.max(0.02, p.fills(4)), 0, () => lines(p, 0.33, 0.32, 0.34, 4, 0.11, '#8a5a2b'));
         for (const y of [0.13, 0.87]) {
             p.box(0.1, y - 0.075, 0.8, 0.15, 0.075, ['#ffe9b8', '#d9ae66']);
             for (const x of [0.09, 0.91])
@@ -76,7 +76,8 @@ export const NOTES = {
         p.shape([[0.96, 0.08], [0.46, 0.6], [0.76, 0.76]], [WHITE, '#d3deed']);
     },
     typewriter(p) {
-        const over = p.time ? 0.05 - 0.1 * (Math.floor(p.goes(2.4) * 8) / 8) : 0;
+        const at = p.goes(2.6) * 10, step = Math.floor(at); // eight letters, and back
+        const over = p.time && 0.05 - 0.1 * (at < 8 ? step + Math.min(1, (at - step) * 3) : (10 - at) * 4) / 8;
         p.box(0.27 + over, 0.04, 0.46, 0.42, 0.02, WHITE);
         lines(p, 0.34 + over, 0.13, 0.32, 3, 0.08, '#8d99ab');
         p.box(0.08, 0.38, 0.84, 0.1, 0.05, '#2f3541');

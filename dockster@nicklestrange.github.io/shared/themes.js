@@ -55,7 +55,7 @@ const TECH = {
                     p.disc(x + end * 0.08, y + down * 0.6, 0.032, '#ffd15c', {alpha: p.pulse(1.8, -y, 0.35)});
                     p.stream(1, 1.5, at => { // what goes through it
                         const on = (at + y) % 1;
-                        p.disc(side + end * far * on, y, 0.024, '#eafff4');
+                        p.disc(side + end * far * on, y, 0.024, '#eafff4', {alpha: Math.min(1, on * 6, (1 - on) * 6)});
                     });
                 }
             }
@@ -86,14 +86,13 @@ const TECH = {
             p.box(0, 0, w, 1, 0, '#1a1e2e');
             p.box(0, 0, w, 0.13, 0, '#2a3047');
             ['#ff6b61', '#ffd15c', '#4fe08a'].forEach((c, i) => p.disc(0.09 + i * 0.075, 0.065, 0.025, c));
-            for (let i = 0; i < 7; i++) {
-                if (p.time && p.goes(5) * 9 < i) // it is being written
-                    break;
+            const written = p.time ? p.fills(6) * 7.5 : 8;
+            for (let i = 0; i < Math.min(7, written); i++) {
                 const y = 0.2 + i * 0.115, inner = 0.09 + [0, 1, 2, 1, 2, 1, 0][i] * 0.05;
                 p.line([[0.035, y], [0.05, y]], 0.018, '#57608a');
                 p.line([[inner, y], [inner + 0.08 + i % 3 * 0.04, y]], 0.026, ['#ff7ab8', '#7aa8ff', '#ffb86b'][i % 3], {alpha: 0.38});
                 p.line([[w - 0.3 + i % 2 * 0.08, y], [w - 0.12 + i % 3 * 0.03, y]], 0.026, ['#7ee787', '#c9a6ff'][i % 2], {alpha: 0.3});
-                if (p.time && p.goes(5) * 9 < i + 1)
+                if (written < i + 1)
                     p.box(inner + 0.12 + i % 3 * 0.04, y - 0.035, 0.03, 0.07, 0, '#7ee787');
             }
         },
@@ -106,7 +105,7 @@ const TECH = {
             for (const [x, y] of [[0.02, 0.98], [w - 0.02, 0.02]])
                 [0.2, 0.28].forEach(r => {
                     if (p.time) // drawn with compasses
-                        p.arc(x, y, r, p.goes(5), p.goes(5) + Math.min(1, 0.2 + 1.2 * p.goes(5)), 0.012, WHITE, {alpha: 0.65});
+                        p.arc(x, y, r, 0.1, 0.1 + Math.max(0.02, p.fills(5)), 0.012, WHITE, {alpha: 0.65});
                     else
                         p.disc(x, y, r, WHITE, {line: 0.012, alpha: 0.65});
                 });
@@ -125,7 +124,7 @@ const GAMES = {
         art(p, w) {
             p.box(0, 0, w, 1, 0, '#5ac8fa');
             const block = (x, y, wide, high, c) => p.box(x * 0.0625, y * 0.0625, wide * 0.0625, high * 0.0625, 0, c);
-            const wide = Math.ceil((w * 16 + 9) / 9) * 9, wind = Math.floor(p.goes(wide * 0.45) * wide);
+            const wide = Math.ceil((w * 16 + 9) / 9) * 9, wind = p.goes(wide * 0.45) * wide;
             for (let own = 0; own < (p.time ? wide : w * 16); own += 9) {
                 const x = (own + wind + 5) % wide - 5;
                 block(x + 1, 2, 4, 1, WHITE);
@@ -138,13 +137,13 @@ const GAMES = {
             const right = w * 16 - 3;
             block(right, 10, 2, 3, '#35a853');
             block(right - 0.5, 9.5, 3, 1, '#5bd64f');
-            const jump = p.time ? [0, 1, 2, 2, 1, 0, 0, 0][Math.floor(p.goes(1.4) * 8)] : 0;
+            const jump = 2.2 * Math.max(0, p.sway(1.4));
             block(1, 11 - jump, 1, 2, '#ffd83d');
             if (p.time) { // someone runs along
-                const x = Math.floor(p.goes(4) * (w * 16 + 4)) - 3;
+                const x = p.goes(4) * (w * 16 + 4) - 3, step = Math.floor(x) % 2 ? 0.5 : 0;
                 block(x, 11, 2, 1, '#ff4d5e');
-                block(x, 12, 1, 1, '#1d2b53');
-                block(x + 1, 12 - x % 2 * 0.5, 1, 1, '#1d2b53');
+                block(x, 11.5 + step, 1, 1, '#1d2b53');
+                block(x + 1, 12 - step, 1, 1, '#1d2b53');
             }
         },
     },
@@ -173,8 +172,8 @@ const GAMES = {
             lights.forEach((_c, i) => p.box((i - run % 1) * w / 7, 0, w / 7 + 0.01, 1, 0, lights[(i + Math.floor(run)) % 7]));
             if (p.time)
                 p.box((7 - run % 1) * w / 7, 0, w / 7, 1, 0, lights[Math.floor(run) % 7]);
-            for (let i = 0; i < 6; i++)
-                p.glow((i + 1 - run % 1) * w / 7, 0.5, 0.3, lights[(i + Math.floor(run)) % 7], 0.8);
+            for (let i = p.time ? -2 : 0; i < (p.time ? 9 : 6); i++)
+                p.glow((i + 1 - run % 1) * w / 7, 0.5, 0.3, lights[(i + 7 + Math.floor(run)) % 7], 0.8);
             p.box(0.055, 0.055, w - 0.11, 0.89, 0.13, ['#1d1f29', '#0b0c11']);
             for (let y = 0.12; y < 0.92; y += 0.07) {
                 for (let x = 0.1 + (Math.round(y * 100) % 2) * 0.035; x < 0.24; x += 0.07) {
@@ -233,7 +232,7 @@ const WORK = {
             p.box(0, 0, w * (p.time ? 0.25 + 0.75 * p.pulse(5, 0) : 1), 0.09, 0, '#e2231a');
             p.box(0, 0, 0.075, p.time ? 0.3 + 0.7 * p.pulse(5, 0.4) : 1, 0, '#16181d');
             p.disc(w, 1, 0.2 + 0.05 * p.sway(2.5), '#e2231a');
-            p.stream(1, 5, at => p.box(0.1 + at * (w - 0.2), 0.94, 0.06, 0.06, 0, '#16181d'));
+            p.stream(1, 5, (at, strong) => p.box(0.1 + at * (w - 0.2), 0.94, 0.06, 0.06, 0, '#16181d', {alpha: strong}));
         },
     },
 };
@@ -308,7 +307,7 @@ const FUTURE = {
         art(p, w) {
             p.box(0, 0, w, 1, 0, '#0a0b14');
             for (const [x, y, i] of spread(12, w)) { // they fly past
-                const at = (x + w - p.goes(3 + i % 3) * w) % w;
+                const long = w + 0.05, at = (x + long - p.goes(3 + i % 3) * long) % long - 0.05;
                 if (p.time)
                     p.line([[at, y], [at + 0.05, y]], 0.008, WHITE, {alpha: 0.7});
                 else
@@ -366,8 +365,10 @@ const CYBER = {
         art(p, w) {
             p.box(0, 0, w, 1, 0, ['#170836', '#7a1f7a', '#ff5a8a']);
             p.disc(w / 2, 0.62, 0.36, ['#fff07a', '#ff3f8a']);
-            for (let i = 0; i < 4; i++)
-                p.box(0, 0.62 + (i + p.goes(1.8)) * 0.07, w, 0.018 + (i + p.goes(1.8)) * 0.006, 0, '#5a1766');
+            for (let i = 0; i < 4; i++) {
+                const down = p.goes(1.8), strong = i === 0 ? down : i === 3 ? 1 - down : 1;
+                p.box(0, 0.62 + (i + down) * 0.07, w, 0.018 + (i + down) * 0.006, 0, '#5a1766', {alpha: p.time ? strong : 1});
+            }
             skyline(p, w, 0.96, '#140a2e', ['#39e6ff', '#ff5ab8', '#ffe27a']);
             p.box(0, 0.95, w, 0.05, 0, '#39e6ff', {alpha: 0.85 * p.flicker()});
             p.stream(3, 2.6, (at, strong, i) => p.line([[at * (w + 0.2) - 0.1, 0.12 + i * 0.09], [at * (w + 0.2), 0.12 + i * 0.09]], 0.014, ['#39e6ff',
@@ -399,7 +400,7 @@ const CYBER = {
             p.box(0, 0, w, 1, 0, ['#ffef3d', '#f5d400']);
             for (let x = -0.1 - 0.15 * (p.time && 1 - p.goes(1.1)); x < w; x += 0.15)
                 p.shape([[x, 1], [x + 0.075, 1], [x + 0.175, 0.87], [x + 0.1, 0.87]], '#101114');
-            p.box(w - 0.32, 0.06, 0.26 * (p.time ? 0.2 + 0.8 * p.goes(2.4) : 1), 0.04, 0, '#101114');
+            p.box(w - 0.32, 0.06, 0.26 * (0.2 + 0.8 * p.fills(2.4)), 0.04, 0, '#101114');
             p.box(w - 0.18, 0.12, 0.12, 0.025, 0, '#101114');
             for (let i = 0; i < 4; i++)
                 p.box(0.05, 0.42 + i * 0.07, 0.035, 0.035, 0, i === (p.time ? Math.floor(p.goes(1.6) * 4) : 1) ? '#d4141f' : '#101114');

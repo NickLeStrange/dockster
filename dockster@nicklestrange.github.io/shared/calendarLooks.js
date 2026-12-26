@@ -72,7 +72,7 @@ export const CALENDAR = new Looks({
             p.arc(0.2 + i * 0.12, 0.115, 0.05, -0.32, 0.5, 0.022, '#8b93a3');
         }
         if (p.time) { // a pencil writes
-            const x = 0.3 + 0.5 * p.goes(3.4), y = 0.86 + 0.012 * p.sway(0.35);
+            const x = 0.3 + 0.5 * p.fills(3.4), y = 0.86 + 0.012 * p.sway(0.35);
             p.line([[0.3, 0.86], [x, 0.86]], 0.014, '#ff9a5c');
             p.line([[x, y], [x + 0.07, y - 0.14]], 0.045, '#ffb52e');
             p.disc(x, y, 0.014, '#33507d');
@@ -108,7 +108,7 @@ export const CALENDAR = new Looks({
         p.box(0.11, 0.13, 0.78, 0.74, 0.03, ['#2f5646', '#264638']);
         page(p, text, {head: [0.2, 0.18, 0.6, 0.15], body: [0.18, 0.4, 0.64, 0.4], ink: '#f4f4ea', headInk: '#ffe08a', options: {weight: 400}});
         if (text.head)
-            p.within(0.24, 0.3, 0.52 * (p.time ? Math.min(1, p.goes(4) * 1.6) : 1), 0.12, 0, () => p.line([[0.26, 0.365], [0.5, 0.355], [0.74, 0.37]], 0.014,
+            p.within(0.24, 0.3, 0.52 * Math.max(0.02, p.fills(4)), 0.12, 0, () => p.line([[0.26, 0.365], [0.5, 0.355], [0.74, 0.37]], 0.014,
                 '#ffb3c7'));
         p.stream(4, 3, (at, strong, i) => p.disc(0.2 + i * 0.19 + 0.02 * p.sway(1.7, i / 3), 0.2 + at * 0.6, 0.01, '#f4f4ea', {alpha: strong * 0.7}));
     },
@@ -168,7 +168,7 @@ export const CALENDAR = new Looks({
         }
         p.box(0.17, 0.15, 0.66, 0.7, 0.015, ['#e8604c', '#c23b3b']);
         page(p, text, {head: [0.24, 0.2, 0.52, 0.13], body: [0.22, 0.38, 0.56, 0.4], ink: '#fbf5e6'});
-        const pressed = p.time ? Math.min(1, p.goes(3.5) * 9) : 1; // the postmark comes down
+        const pressed = p.time ? Math.min(1, p.goes(3.5) * 6) : 1; // the postmark comes down
         for (const r of [0.17, 0.12])
             p.disc(0.8, 0.22, r * (1.8 - 0.8 * pressed), '#2f3a56', {line: 0.014, alpha: 0.7 * pressed * Math.min(1, 6 - 6 * p.goes(3.5))});
     },
@@ -216,8 +216,9 @@ export const CALENDAR = new Looks({
         for (const x of [0.22, 0.7])
             p.box(x, 0.02, 0.08, 0.16, 0, '#5d275d');
         if (p.time) { // round the edge
-            const at = p.goes(4) * 4, side = Math.floor(at), far = 0.1 + Math.floor((at - side) * 10) * 0.075;
-            p.box(...[[far, 0.86], [0.86, 0.86 - far + 0.1], [0.86 - far + 0.1, 0.32], [0.1, 0.24 + far * 0.75]][side], 0.045, 0.045, 0, '#38b764');
+            const at = p.goes(4) * 4, side = Math.floor(at), far = at - side;
+            const corner = [[0.1 + 0.755 * far, 0.855], [0.855, 0.855 - 0.54 * far], [0.855 - 0.755 * far, 0.315], [0.1, 0.315 + 0.54 * far]][side];
+            p.box(...corner, 0.045, 0.045, 0, '#38b764');
         }
         if (text.head)
             p.text(text.head, 0.32, 0.135, 0.36, 0.13, '#f4f4f4', {font: 'Monospace'});

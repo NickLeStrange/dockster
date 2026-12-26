@@ -10,7 +10,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EXTENSION = ROOT / "dockster@nicklestrange.github.io"
 TITLES = {
     "language": "Language",
-    "position": "Position", "hide-mode": "Auto-hide", "icon-size": "Icon size", "floating": "Float above the edge",
+    "show-desktop-opens": "Clicking that button", "icon-motion": "All the time", "looks-pause": "Pause while you point at something",
+    "indicator-arrival": "When an app opens", "indicator-motion": "While an app is running",
+    "desktop-widget-transparency": "Transparency of widgets", "desktop-panel": "Panel behind widgets", "desktop-panel-colour": "Panel colour",
+    "desktop-panel-transparency": "Transparency of the panel", "desktop-blur": "Blur my Shell",
+    "start-menu-animation": "Start menu animation", "panels-animation": "Fly-out animation", "panels-speed": "Speed of these animations",
+    "panels-style": "Colours of the start menu and fly-outs", "panels-colour": "Colour of the start menu and fly-outs",
+    "panels-fill": "Gradient of the start menu and fly-outs", "panels-gradient-colours": "Gradient colours", "panels-gradient-angle": "Direction",
+    "panels-transparency": "Transparency of the start menu and fly-outs", "panels-blur": "Blur my Shell",
+    "position": "Position", "dock-alignment": "Alignment", "dock-free": "Free-floating dock", "dock-upright": "Upright",
+    "dock-places": "Usual place", "hide-mode": "Auto-hide", "icon-size": "Icon size", "floating": "Float above the edge",
     "stretch": "Stretch when a window is maximised", "show-running": "Show running apps that aren't pinned",
     "transparent": "Transparent background", "transparency": "Transparency", "blur-my-shell": "Blur my Shell",
     "icon-zoom": "Zoom icons", "icon-zoom-size": "Zoom size", "show-apps-first": "On the left",
@@ -87,7 +96,10 @@ SHOWN = {"same": "Same as on the dock", "classic": "Classic", "gnome": "GNOME", 
         
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "night": "Night", "row": "Row", "numbers": "Numbers", "ring": "Rings"}
-SHOWN_FOR = {"language": "Same as this PC", "trash-look": "Same as your icons", "taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
+SHOWN_FOR = {"dock-alignment": "In the middle", "dock-places": "A button", "panels-gradient-angle": "0",  # (the table has the dock's; below that of the panels is what theirs is)
+             "desktop-panel-colour": "Dark grey", "panels-colour": "Dark grey", "panels-gradient-colours": "Red to yellow",
+             "start-menu-animation": "The usual one", "panels-animation": "The usual one", "panels-style": "The usual ones", "panels-fill": "One colour",
+             "show-desktop-opens": "Shows the overview", "icon-motion": "None", "indicator-arrival": "None", "indicator-motion": "None", "language": "Same as this PC", "trash-look": "Same as your icons", "taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
              "radial-dock": "Stays as it is", "solid-when": "A window is maximised", "solid-fill": "The dock's own colours", "solid-time": "0.30", "media-place": "Bottom left", "media-colour": "Blue",
              "group-openers": "none", "window-groups": "none", "key-radial": "Super+R", "radial-hold": "Press it", "radial-animation": "Vacuum", "radial-time": "0.50", "key-pip": "Shift+Super+P",
              "pip-skip-unit": "Seconds", "pip-skip-back": "10", "pip-skip-ahead": "10", "taskbar-apps": "On the left", "taskbar-start": "At the far left", "notifications-at": "Bottom right", "system-popups-at": "Bottom right",
@@ -98,7 +110,7 @@ SHOWN_FOR = {"language": "Same as this PC", "trash-look": "Same as your icons", 
              "displays": "All displays", "dodge-distance": "10", "hide-animation": "Slide and fade", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
+INTERNAL = {"own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))
@@ -149,10 +161,13 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("taskbar-apps", "TASKBAR_APPS", None), ("taskbar-start", "TASKBAR_START", None),
                         ("notifications-at", "NOTIFICATION_PLACES", None), ("system-popups-at", "SYSTEM_POPUP_PLACES", None), ("clock-opens", "CLOCK_CLICKS", None),
                         ("radial-animation", "RADIAL_ANIMATIONS", (EXTENSION / "shared/radial.js").read_text().partition("RADIAL_ANIMATIONS = ")[2]),
-                        ("pip-skip-unit", "SKIP_UNITS", None), ("position", "POSITIONS", None),
+                        ("pip-skip-unit", "SKIP_UNITS", None), ("position", "POSITIONS", None), ("dock-alignment", "ALIGNED_ACROSS", None), ("dock-alignment", "ALIGNED_DOWN", None),
                         ("launch-effect", "LAUNCH_EFFECTS", "    none: {\n" + motions.partition("const LAUNCH")[2].partition("= {")[2]),
                         ("hover-effect", "HOVER_EFFECTS", "    none: {\n" + motions.partition("const HOVER")[2].partition("= {")[2]),
                         ("weather-from", "WEATHER_FROM", None), ("weather-unit", "WEATHER_UNITS", None),
+                        ("show-desktop-opens", "SHOW_DESKTOP_OPENS", None), ("icon-motion", "ICON_MOTIONS", None), ("indicator-motion", "INDICATOR_MOTIONS", None),
+                        ("indicator-arrival", "INDICATOR_ARRIVALS", None), ("panels-style", "PANEL_STYLES", None),
+                        ("start-menu-animation", "PANEL_MOTIONS", None), ("panels-animation", "PANEL_MOTIONS", None),
                         ("open-effect", "WINDOW_EFFECTS", None), ("close-effect", "WINDOW_EFFECTS", None)]:
     offered = {c.get("value") for c in keys[key].iter("choice")}
     named = re.findall(r"\['([\w-]+)', '([^']+)'", prefs.partition(f"const {name}")[2].partition("];")[0])

@@ -11,6 +11,8 @@ import {_, n_} from '../shared/language.js';
 import {button, column, scrolling, symbolic, tool} from './controls.js';
 import {Floating} from './floating.js';
 import {NoteCard} from './noteCard.js';
+import {hidePanel, showPanel} from './panelMotion.js';
+import {panelLook, PanelSkin, setInk, setUnblurred} from './panelSkin.js';
 import {holdsFocus, scaleFactor} from './util.js';
 
 const GAP = 16; // px, between two notes
@@ -29,6 +31,7 @@ export const NoteBoard = GObject.registerClass({
         super(panel, {room, smallest: SMALLEST});
         this.set({accessible_name: _('Sticky Notes'), opacity: 0});
         this.panel = panel;
+        this._skin = null;
         this._stickies = stickies;
         this._notes = stickies.notes;
 
@@ -148,8 +151,30 @@ export const NoteBoard = GObject.registerClass({
         return this.cardOf(note)?.title;
     }
 
+    /** In the same colours as what opens from the dock. */
+    _matchPanels() {
+        const node = this.panel.get_theme_node(), {red, green, blue} = node.get_background_color();
+        const theme = {colour: [red, green, blue], radius: Math.round(node.get_border_radius(St.Corner.TOPLEFT) / scaleFactor())};
+        const look = panelLook(this._stickies.docks, theme);
+        setInk(this, look, theme);
+        if (!look)
+            return;
+        this._skin = new PanelSkin();
+        this.insert_child_at_index(this._skin, 0);
+        this._skin.setLook(look);
+        setUnblurred(this.panel, true);
+        this.panel.set_style('background-color: transparent; border-color: transparent; box-shadow: none;');
+    }
+
+    /** Where it comes from. */
+    get _side() {
+        return this._stickies.docks.all[0]?.side ?? St.Side.BOTTOM;
+    }
+
     open() {
-        this.ease({opacity: 255, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this._matchPanels();
+        if (!showPanel(this, this._side, this._stickies.docks.settings))
+            this.ease({opacity: 255, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
 
     close() {
@@ -159,6 +184,8 @@ export const NoteBoard = GObject.registerClass({
         this.grab_key_focus(); // before anything typed in goes
         global.stage.set_key_focus(null);
         this.emit('closed');
-        this.ease({opacity: 0, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onStopped: () => this.destroy()});
+        const gone = {onStopped: () => this.destroy()};
+        if (!hidePanel(this, this._side, this._stickies.docks.settings, gone))
+            this.ease({opacity: 0, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD, ...gone});
     }
 });

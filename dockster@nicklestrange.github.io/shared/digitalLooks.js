@@ -111,7 +111,7 @@ export const DIGITAL = new Looks({
             for (const at of [0.126, 0.294])
                 p.box(0.84, y + at - 0.03, 0.06, 0.06, 0, ink, {alpha: colon(p)});
             for (let i = 0; p.time && i < 12; i++) // the seconds, a few at a time
-                p.box(0.175 + i * 0.1165, 0.775, 0.095, 0.022, 0, ink, {alpha: i < p.goes(12) * 12 ? 0.85 : 0.1});
+                p.box(0.175 + i * 0.1165, 0.775, 0.095, 0.022, 0, ink, {alpha: 0.1 + 0.75 * Math.max(0, Math.min(1, p.fills(12) * 12 - i))});
             small(p, now, 0.175, 0.2, 0.245, 0.1, ink);
         },
     },
@@ -142,8 +142,9 @@ export const DIGITAL = new Looks({
             p.text('>', 0.11, 0.42, 0.14, 0.3, '#2fae5c', {font: 'Monospace'});
             time(p, now, 0.3, 0.38, 1.13, 0.38, '#5dff92', {font: 'Monospace', weight: 500});
             p.box(1.49, 0.4, 0.13, 0.34, 0.01, '#5dff92', {alpha: p.now(1.1, 0.5) ? 0 : 0.8});
-            if (p.time)
-                p.box(0.035, 0.26 + 0.6 * p.goes(3), 1.68, 0.05, 0, '#5dff92', {alpha: 0.12});
+            const [down, strong] = p.passing(3);
+            if (strong)
+                p.box(0.035, 0.26 + 0.55 * down, 1.68, 0.05, 0, '#5dff92', {alpha: 0.12 * strong});
         },
     },
     /** The sign on a station platform. */
@@ -155,7 +156,7 @@ export const DIGITAL = new Looks({
             p.box(0.03, 0.12, 1.69, 0.76, 0.07, ['#3a3e46', '#23262c']);
             p.box(0.1, 0.2, 1.55, 0.6, 0.03, '#0d0d0a');
             const text = `${now.hours}:${now.minutes}`, columns = text.replace(':', '').length * 4 + 1, cell = 0.079;
-            const from = p.time ? Math.max(0, 1 - p.goes(7) * 5) : 0; // it runs in from the right
+            const at = p.goes(8), from = p.time && (Math.max(0, 1 - at * 7) - Math.max(0, at * 7 - 6)); // it runs in from the right, and on
             p.within(0.1, 0.2, 1.55, 0.6, 0.03, () =>
                 p.dots(text, 0.875 - columns * cell / 2 + from * 1.5, 0.3, cell, '#ffb22e', {round: true}));
             small(p, now, 1.42, 0.66, 0.2, 0.1, '#ffb22e');
@@ -181,9 +182,9 @@ export const DIGITAL = new Looks({
             p.box(0.1, 0.15, 1.55, 0.66, 0.03, ['#2f5646', '#264638']);
             p.oval(0.6, 0.4, 0.4, 0.12, WHITE, {alpha: 0.06, turn: 0.03});
             time(p, now, 0.26, 0.26, 1.23, 0.36, '#f4f4ea', {weight: 400, alpha: 0.93});
-            const drawn = p.time ? Math.min(1, 0.02 + p.goes(4) * 1.5) : 1; // it is drawn again and again
+            const drawn = Math.max(0.02, p.fills(4)); // it is drawn again and again
             p.within(0.3, 0.6, 1.16 * drawn, 0.2, 0, () => p.line([[0.33, 0.7], [0.7, 0.68], [1.1, 0.705], [1.42, 0.685]], 0.018, '#ffe08a', {alpha: 0.8}));
-            p.stream(4, 1.6, (at, strong, i) => drawn < 1 && p.disc(0.3 + 1.16 * drawn + 0.02 * p.sway(1, i / 3), 0.7 + at * 0.12, 0.01, WHITE,
+            p.stream(4, 1.6, (at, strong, i) => p.disc(0.3 + 1.16 * drawn + 0.02 * p.sway(1, i / 3), 0.7 + at * 0.12, 0.01, WHITE,
                 {alpha: strong * 0.7}));
             p.box(1.2, 0.84, 0.2, 0.045, 0.02, WHITE);
             p.box(0.9, 0.84, 0.14, 0.045, 0.02, '#ff9fb8');
@@ -300,9 +301,11 @@ export const DIGITAL = new Looks({
             p.disc(1.47, 0.57, p.now(1.4, 0.3) ? 0.048 : 0.062, '#ff6b9a');
             p.disc(1.6, 0.44, p.now(1.4, 0.3, 0.5) ? 0.048 : 0.062, '#ffd15c');
             if (p.time) { // someone runs and jumps under it
-                const x = 0.5 + 0.7 * p.goes(3.6), y = 0.69 - 0.05 * Math.max(0, p.sway(0.9));
-                p.box(x, y, 0.045, 0.045, 0, '#25401c');
-                p.box(x + (p.now(0.3, 0.15) ? 0 : 0.03), y + 0.04, 0.015, 0.018, 0, '#25401c');
+                const x = 0.43 + 0.85 * p.goes(3.6), y = 0.69 - 0.05 * Math.max(0, p.sway(0.9));
+                p.within(0.48, 0.25, 0.79, 0.5, 0.02, () => {
+                    p.box(x, y, 0.045, 0.045, 0, '#25401c');
+                    p.box(x + (p.now(0.3, 0.15) ? 0 : 0.03), y + 0.04, 0.015, 0.018, 0, '#25401c');
+                });
             }
         },
     },

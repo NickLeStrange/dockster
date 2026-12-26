@@ -28,10 +28,18 @@ Where the dock is, how big it is, and when it hides.
 
 ![The Dock section](images/settings-dock.png)
 
+This is what it has for a dock that floats freely:
+
+![The Dock section with a free-floating dock](images/settings-free-floating-dock.png)
+
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Lock the dock | **Off**, on | On: nothing on the dock or the desktop can be moved, added or removed. [More about locking](guide.md#locking-the-dock) |
 | Position | **Bottom**, Left, Right, Top | Which edge of the screen the dock is on. At the top it goes just below GNOME's own bar |
+| Alignment | **In the middle**, On the left, On the right; at a side At the top, In the middle, At the bottom | Where along that edge the dock is. Not for a taskbar, which takes the whole edge |
+| Free-floating dock | **Off**, on | On: the dock isn't at an edge, but wherever you drag it. Not for a taskbar. [More about it](guide.md#a-dock-that-floats-freely) |
+| Upright | **Off**, on | Shows while the dock floats freely. On: it stands, instead of lying down |
+| Usual place | A button | Shows while the dock floats freely. Puts it near the edge you chose, in case you lost it |
 | Auto-hide | **Never**, Smart, Dodge, Always | When it gets out of the way. [What each one does](guide.md#hiding-the-dock) |
 | Dodge distance | **10** pixels (0–300) | For *Dodge*: how near a window may come before the dock hides. A pixel is one of the tiny dots your screen is made of. 0: only when they touch |
 | Hide animation | **Slide and fade**, Slide, Fade, Shrink, Bounce, Glide, Sink, Step back, Curtain, Tilt | How the dock goes out of sight and comes back. [What each one looks like](guide.md#ten-ways-to-go-and-come-back) |
@@ -72,7 +80,8 @@ A bar along the whole edge of the screen instead of a dock. [More about it](guid
 | Skinny taskbar | **Off**, on | On: the taskbar is as thin as it can be, hardly thicker than its icons |
 | Highlight open apps | **Off**, on | On: apps that are open [stand on a tile](guide.md#open-apps-light-up). Off: only the small marks show it |
 | Highlight look | **Coloured glass**, Plain | *Coloured glass* takes on the colour of the app's icon, and glows for the app you're using. *Plain* is a little lighter than the taskbar |
-| Show desktop button | **On**, off | A [thin button](guide.md#the-show-desktop-button) at the far end that puts all windows away, and brings them back |
+| Show desktop button | **On**, off | A [thin button](guide.md#the-show-desktop-button) at the far end of the taskbar |
+| Clicking that button | **Shows the overview**, Shows the desktop | *Shows the overview*: all your open windows side by side, to pick one. *Shows the desktop*: puts all windows away. Another click takes you back |
 | Where your widgets go | **Right**, Left, Middle, In the fly-out | A choice for each widget on your dock. The [fly-out](guide.md#widgets-behind-the-arrow) keeps them behind a small arrow. Dragging a widget there changes this too |
 | Arrangement | **Usual Places** | A button that puts everything back where a taskbar usually has it |
 
@@ -256,8 +265,26 @@ These appear when you choose a gradient:
 
 ![The settings for a gradient](images/settings-gradient-appearance.png)
 
+### Start menu and fly-outs
+How everything that opens from the dock [looks, and how it comes and goes](guide.md#the-start-menu-and-everything-that-opens).
+
+![The Start menu and fly-outs section](images/settings-start-menu-and-fly-outs.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Start menu animation | **The usual one**, None, Fade, Slide, Grow, Pop, Bounce, Unroll, Unfold, Drift, Zoom, Swing, Spin | How the start menu appears and hides |
+| Fly-out animation | **The usual one**, None, Fade, Slide, Grow, Pop, Bounce, Unroll, Unfold, Drift, Zoom, Swing, Spin | The same for folders, the calendar, window previews, menus and everything else |
+| Speed of these animations | **100%** (25–300%) | 200% is twice as fast, 50% is half as fast |
+| Colours of the start menu and fly-outs | **The usual ones**, The same as the dock, Your own | *The usual ones*: those of your GNOME theme. *The same as the dock*: its colour or gradient, and its transparency. The colour and the gradient below appear with *Your own* |
+| Colour of the start menu and fly-outs | **Dark grey**, any colour | The colour of their background. Their text turns dark or light to suit |
+| Gradient of the start menu and fly-outs | **One colour**, Straight, Mirrored, Round, Diamond, Sweep, Stripes | Several colours instead of one, as for the dock |
+| Transparency of the start menu and fly-outs | **0%** (0–100%) | How see-through they are. 0% is solid |
+| Blur my Shell | **On**, off | If you have the *Blur my Shell* extension, they get the look you chose for popups there, once they're see-through |
+
+With a gradient you also get *Gradient colours* and *Direction*, [as for the dock](#appearance). It starts out running from top to bottom.
+
 ### Moving icons
-What an icon does while its app starts, and when you point at it. [What they all look like](guide.md#moving-icons)
+What an icon does while its app starts, when you point at it, and all the time. [What they all look like](guide.md#moving-icons)
 
 ![The Moving icons section](images/settings-moving-icons.png)
 
@@ -265,6 +292,8 @@ What an icon does while its app starts, and when you point at it. [What they all
 |---|---|---|
 | When an app starts | **Pulse**, None, Breathe, Ripple, Loading ring, Shimmer, Bounce, Hop, Swing, Flip, Spin, Rocket, Fill up, Assemble, Orbit, Spotlight, Jelly, Popcorn, Heartbeat, Dizzy, Confetti | What the icon does until the app's window is there |
 | When you point at an icon | **Sliding tile**, Plain highlight, Lift, Soft tile, Follow light, Border trace, Brighten, Small grow, Press in, Underline, Dim the others, Tilt, Glass shine, Aura, Reflection, Magnet, Wiggle, Jelly, Nod, Peek, Sparkles | What the icon does under the pointer. Not used while *Zoom icons* is on |
+| All the time | **None**, Breathe, Float, Wave, Swing, Wiggle, Jelly, Heartbeat, Flip | What the icons of your apps and folders [do by themselves](guide.md#icons-that-move-all-the-time) |
+| Pause while you point at something | **Off**, on | On: everything that moves by itself waits while the pointer is on the dock or on something on your desktop |
 | Zoom icons | **Off**, on | Icons grow under the pointer and their neighbours make room. It suits a dock better than a taskbar |
 | Zoom size | **165%** (110–250%) | How big the icon right under the pointer gets |
 
@@ -294,6 +323,8 @@ The [marks](guide.md#marks-under-the-icons) that show which apps are open.
 | Colour | **Icon's own**, Your colour, Your gradient, Off | Off: plain white, or dark grey on a light dock |
 | Your colour | **Blue**, any colour | Used when *Colour* is *Your colour* |
 | Marks' gradient | **Red to yellow**, two to six of your own | Used when *Colour* is *Your gradient*. The colours follow each other along the marks |
+| When an app opens | **None**, Grow, Pop, Drop, Rise, Slide, Spin, Unroll, Flash | How its [marks appear](guide.md#marks-under-the-icons) |
+| While an app is running | **None**, Breathe, Lights, Pulse, Heartbeat, Float, Hop, Sway, Stretch | What the marks do by themselves |
 | Progress of tasks | **On**, off | Shows what [apps are busy with](guide.md#marks-under-the-icons) under their icons and on their previews. Only for apps that report it, which many browsers don't |
 
 ### Notification badges
@@ -537,6 +568,11 @@ A widget you [drag onto the desktop](guide.md#larger-widgets-on-your-desktop) ha
 | Weather on the desktop | **Same as on the dock**, Panorama, The days ahead, The hours ahead, Floating island, Cat at the window, Newspaper, Barometer, Television studio, Curve, Dressed for the weather, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | The same for the weather |
 | Meters on the desktop | **Same as on the dock**, Car dashboard, Chart, Equaliser, Tower block, Lava lamp, Oscilloscope, Factory, Dragon, Car race, Hot-air balloon, Processor chip, Terminal, Server rack, Light matrix, Nixie tubes, Cooling fan, Report, Half gauge, Columns, Boardroom, Reactor, Radar, Cockpit, Warp drive, Hologram globe, Health bar, Boss battle, Arcade machine, Level up, Falling blocks, Mana potion, Enchanted sword, Volcano, Crystal ball, Neon rings, Broken signal, Neon skyline, Solar panels, Tree of life, Wind power | The same for the meters |
 | Buttons on the desktop | **Same as on the dock**, Glass, White, Sunrise, Neon sign, Paper, Wood, Ticket, Speech bubble, Cassette tape, Cloud, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | The same for the start menu, sticky notes, clipboard, passwords, camera, trash, bell and system tray: a card with its name |
+| Transparency of widgets | **0%** (0–90%) | How see-through the widgets on your desktop are. 0% is solid |
+| Panel behind widgets | **Off**, on | On: each widget lies on a [rounded panel](guide.md#a-panel-behind-them), so it's easy to read on any wallpaper |
+| Panel colour | **Dark grey**, any colour | The colour of that panel |
+| Transparency of the panel | **60%** (0–100%) | How see-through the panel is. With a blur, at 100% you see only the blur |
+| Blur my Shell | **On**, off | If you have the *Blur my Shell* extension, the panel gets the look you chose for popups there |
 
 ## The Keys page
 Hotkeys, and what the mouse does. [How to use the keyboard](guide.md#using-the-keyboard)

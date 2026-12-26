@@ -15,6 +15,7 @@ import {_, N_, dayName} from '../shared/language.js';
 import {chooseMusic} from './chooseImage.js';
 import {button, column, paragraph, scrolling, tool} from './controls.js';
 import {DockBubble} from './popup.js';
+import {arrow, keepPlaced} from './reading.js';
 import {chips, line, NumberBox, onOff, pane, SoundChoice} from './timeControls.js';
 
 const {CENTER} = Clutter.ActorAlign;
@@ -135,6 +136,7 @@ export class ClockBubble extends DockBubble {
     _makeEditor() {
         const draft = this._draft, made = pane(), time = new St.BoxLayout({style_class: 'dockster-alarm-clock', x_align: CENTER});
         const {halves} = this._time;
+        keepPlaced(time);
         const dayLine = new St.BoxLayout({style: 'spacing: 6px;', x_align: CENTER});
         const week = chips(DAYS.map(day => [day, dayName(day, 'narrow')]), day => draft.days.includes(day), day => {
             const without = draft.days.filter(d => d !== day);
@@ -182,8 +184,8 @@ export class ClockBubble extends DockBubble {
         }
         made.add_child(time);
 
-        this.earlier = tool('go-previous', _('A day earlier'), () => move(-1));
-        this.later = tool('go-next', _('A day later'), () => move(1));
+        this.earlier = tool(arrow('go-previous'), _('A day earlier'), () => move(-1));
+        this.later = tool(arrow('go-next'), _('A day later'), () => move(1));
         for (const child of [this.earlier, day, this.later])
             dayLine.add_child(child);
         made.add_child(dayLine);
@@ -254,6 +256,7 @@ export class ClockBubble extends DockBubble {
 
         const goal = settings.get_int('stopwatch-goal'), parts = [Math.floor(goal / 3600), Math.floor(goal / 60) % 60, goal % 60];
         const boxes = new St.BoxLayout({style_class: 'dockster-alarm-clock', x_align: CENTER});
+        keepPlaced(boxes);
         this.goal = [_('Hours'), _('Minutes'), _('Seconds')].map((name, i) => new NumberBox({name, to: i ? 59 : 99, value: parts[i], changed: value => {
             parts[i] = value;
             settings.set_int('stopwatch-goal', parts[0] * 3600 + parts[1] * 60 + parts[2]);

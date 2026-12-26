@@ -8,11 +8,13 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {attach, isFree, PLACES, setFree} from '../shared/dockPlace.js';
 import {_} from '../shared/language.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {setTaskbar} from '../shared/modes.js';
 import {commonFolders} from './folders.js';
 import {DockPopup} from './popup.js';
+import {subMenu} from './reading.js';
 
 const DEFAULT_RESOURCE_MANAGER = 'org.gnome.SystemMonitor.desktop';
 // Extension Manager if it is installed, else GNOME's own Extensions app.
@@ -24,7 +26,7 @@ export class DockMenu extends DockPopup {
         super(dock, Main.layoutManager.dummyCursor, {alignment: 0});
     }
 
-    /** Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, locking the dock, then Show Apps. */
+    /** Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, where the dock is, locking it, then Show Apps. */
     rebuild() {
         this.removeAll();
         const apps = Shell.AppSystem.get_default();
@@ -41,6 +43,8 @@ export class DockMenu extends DockPopup {
         const {settings} = this.dock, locked = settings.get_boolean('locked');
         if (!locked)
             this._addFolders();
+        if (!locked && !this.dock.isTaskbar)
+            this._addPlaces();
         this.addAction(locked ? _('Unlock the Dock') : _('Lock the Dock'), () => settings.set_boolean('locked', !locked));
         if (!locked)
             this.addAction(this.dock.isTaskbar ? _('Turn into a Dock') : _('Turn into a Taskbar'), () => setTaskbar(settings, !this.dock.isTaskbar));
@@ -50,7 +54,7 @@ export class DockMenu extends DockPopup {
 
     /** Add Folder to Dock: the common folders not pinned yet, and Other Folder… (the dock's settings, for any). */
     _addFolders() {
-        const sub = new PopupMenu.PopupSubMenuMenuItem(_('Add Folder to Dock'));
+        const sub = subMenu(_('Add Folder to Dock'));
         const pinned = new Set(this.dock.settings.get_strv('folders'));
         for (const [label, path] of commonFolders()) {
             const uri = Gio.File.new_for_path(path).get_uri();
@@ -60,6 +64,26 @@ export class DockMenu extends DockPopup {
         sub.menu.addAction(_('Other Folder…'), () => this.dock.openSettings());
         this.addMenuItem(sub);
         this.folderMenu = sub;
+    }
+
+    /** Dock Position: each edge and where along it, or free; that where it is now is marked. */
+    _addPlaces() {
+        const {settings} = this.dock, free = isFree(settings), {DOT, CHECK, NONE} = PopupMenu.Ornament;
+        const sub = subMenu(_('Dock Position'));
+        const add = (label, ornament, action) => sub.menu.addAction(label, action).setOrnament(ornament);
+        add(_('Float Freely'), free ? CHECK : NONE, () => setFree(settings, !free));
+        if (free) {
+            const upright = settings.get_boolean('dock-upright');
+            add(_('Upright'), upright ? CHECK : NONE, () => settings.set_boolean('dock-upright', !upright));
+        }
+        const now = [settings.get_string('position'), settings.get_string('dock-alignment')].join();
+        PLACES.forEach(([edge, alignment, name], i) => {
+            if (i % 3 === 0)
+                sub.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            add(_(name), !free && now === `${edge},${alignment}` ? DOT : NONE, () => attach(settings, edge, alignment));
+        });
+        this.addMenuItem(sub);
+        this.placeMenu = sub;
     }
 
     _addApp(app, fallbackLabel) {

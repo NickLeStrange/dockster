@@ -181,6 +181,11 @@ back whenever you like. [More about the desktop](docs/guide.md#taking-things-off
 
 ![Dragging an app off the dock to remove it, putting an app, a folder and a clock on the desktop, then dragging the app back](docs/images/desktop.gif)
 
+### Put the dock where you like it
+
+At any edge of the screen, in the middle or at either end. Or let it float freely, and drag it wherever you want.
+[More about its place](docs/guide.md#choosing-an-edge-of-the-screen)
+
 ### Lock it when you're happy
 
 Right-click the dock and choose **Lock the Dock**. Nothing can be moved, added or removed by accident until you
@@ -261,6 +266,12 @@ Want some life in it? Every look also comes in a kind that moves: fish swim by, 
 ![Ten looks that move, on the dock and on the desktop](docs/images/moving.gif)
 
 ![Choosing a look for the clock with hands](docs/images/settings-choose-analogue-clock-look.png)
+
+### Your own looks
+Nothing you like? Make your own look for any widget, with your own picture, a moving GIF, your colours and your font. No code needed, and
+you can share it with others. [How to make one](docs/own-looks.md)
+
+![Making a look for the digital clock](docs/images/settings-look-maker.png)
 
 ### Big widgets on your desktop
 
@@ -411,10 +422,14 @@ See-through on your wallpaper, and solid as soon as a window comes near or fills
 
 ![A window coming near a see-through dock, which turns solid; then a maximised window, with the dock in another colour](docs/images/solid.gif)
 
+### A start menu that matches
+Give the start menu, folders and menus the colours of your dock, or their own, as see-through as you like. They can slide, bounce, unroll
+or whirl out of the dock. [More about it](docs/guide.md#the-start-menu-and-everything-that-opens)
+
 ### Icons that come to life
 
 An icon can pulse, bounce, fill with colour or take off like a rocket while its app starts, and react when you point at it: twenty
-ways for each. Thirty kinds of marks show which apps are open, from a calm pill to googly eyes that follow your pointer.
+ways for each. They can also keep moving all the time, to go with moving widgets. Thirty kinds of marks show which apps are open, from a calm pill to googly eyes that follow your pointer.
 [More about it](docs/guide.md#moving-icons)
 
 ![An icon that pulses, bounces, takes off like a rocket and bursts into confetti while its app starts; then icons that react to the pointer](docs/images/motions.gif)
@@ -442,8 +457,8 @@ The dock itself has ten ways to go out of sight and come back.
 ![The dock going and coming back in five ways: glide, sink, step back, curtain and tilt](docs/images/hiding.gif)
 
 ### In your language
-Dockster follows the language of your PC, or you choose one: Afrikaans, Brazilian Portuguese, Dutch, English, French, German, Italian,
-Japanese, Russian, Simplified Chinese or Spanish. [More about languages](docs/guide.md#dockster-in-your-language)
+Dockster follows the language of your PC, or you choose one: Afrikaans, Arabic, Brazilian Portuguese, Dutch, English, French, German,
+Hebrew, Italian, Japanese, Persian, Russian, Simplified Chinese, Spanish or Urdu. [More about languages](docs/guide.md#dockster-in-your-language)
 
 ### And the little things
 

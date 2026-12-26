@@ -16,16 +16,16 @@ export const onControl = (actor, event) => {
     return at !== actor;
 };
 
-/** begun(x, y): where it was taken; moved(dx, dy, x, y): how far from there, and where it is; ended(x, y); all in px of the
- * stage */
-export function onDrag(actor, {begun = () => {}, moved, ended = () => {}}) {
+/** when(): whether it can be dragged now; begun(x, y): where it was taken; moved(dx, dy, x, y): how far from there, and
+ * where it is; ended(x, y); all in px of the stage */
+export function onDrag(actor, {when = () => true, begun = () => {}, moved, ended = () => {}}) {
     let press = null;
     const letGo = () => {
         press?.grab?.dismiss();
         press = null;
     };
     actor.connect('button-press-event', (_a, event) => {
-        if (event.get_button() !== Clutter.BUTTON_PRIMARY || press || onControl(actor, event))
+        if (event.get_button() !== Clutter.BUTTON_PRIMARY || press || !when() || onControl(actor, event))
             return EVENT_PROPAGATE;
         press = {at: event.get_coords(), grab: null, dragging: false};
         press.grab = global.stage.grab(actor);

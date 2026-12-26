@@ -63,7 +63,7 @@ export const METERS = new Looks({
         if (fraction > 0.005)
             p.arc(0.5, 0.4, 0.35, 0, fraction, 0.085, colour);
         if (p.time) // a light runs to where it is
-            p.arc(0.5, 0.4, 0.35, fraction * p.goes(2.4) * 0.97, fraction * p.goes(2.4), 0.085, WHITE, {alpha: 0.75 * Math.min(1, 4 - 4 * p.goes(2.4))});
+            p.arc(0.5, 0.4, 0.35, fraction * p.goes(2.4) * 0.97, fraction * p.goes(2.4), 0.085, WHITE, {alpha: 0.75 * p.passing(2.4)[1]});
         value(p, meter, 0.262, 0.274, 0.476, 0.252, ink);
     }),
     bar(p, meter, ink) {
@@ -145,8 +145,8 @@ export const METERS = new Looks({
             p.box(x + 0.015, y + 0.01, 0.11, 0.018, 0.009, WHITE, {alpha: 0.4});
         }
         if (p.time && count < 40) { // the next one falls
-            const x = 0.12 + count % 5 * 0.153, to = 0.7 - Math.floor(count / 5) * 0.09, at = Math.floor(p.goes(1.6) * 9) / 9;
-            p.box(x, 0.04 + (to - 0.04) * at, 0.143, 0.08, 0.015, colours[Math.floor(p.time / 1.6) % 5]);
+            const x = 0.12 + count % 5 * 0.153, to = 0.7 - Math.floor(count / 5) * 0.09, [at, strong] = p.passing(1.6);
+            p.box(x, 0.04 + (to - 0.04) * at, 0.143, 0.08, 0.015, colours[Math.floor(p.time / 1.6) % 5], {alpha: strong});
         }
         p.box(0.27, 0.07, 0.46, 0.2, 0.05, '#12151d', {alpha: 0.75});
         value(p, meter, 0.3, 0.09, 0.4, 0.16, WHITE);
@@ -240,7 +240,7 @@ export const METERS = new Looks({
         for (const [x, y, s] of [[0.62, 0.26, 0.05], [0.7, 0.5, 0.07], [0.42, 0.6, 0.045], [0.32, 0.34, 0.06]])
             p.disc(x, y, s, '#8d86a8', {alpha: 0.28});
         p.twinkle([[0.1, 0.12], [0.9, 0.2], [0.08, 0.66], [0.93, 0.62], [0.84, 0.05]], 0.07, '#ffe9a8');
-        p.disc(0.5, 0.41, r + 0.03 * p.goes(2.6), '#fff0c0', {line: 0.012, alpha: p.time && 0.6 * (1 - p.goes(2.6))});
+        p.disc(0.5, 0.41, r + 0.03 * p.goes(2.6), '#fff0c0', {line: 0.012, alpha: 0.5 * p.passing(2.6)[1]});
         value(p, meter, 0.29, 0.31, 0.42, 0.2, colour === RED ? '#e01b24' : WHITE);
         value(p, meter, 0.285, 0.305, 0.42, 0.2, colour === RED ? '#e01b24' : '#3b3560', {alpha: fraction > 0.6 ? 1 : 0});
     }),
@@ -295,8 +295,9 @@ export const METERS = new Looks({
             for (const [a, b] of [[[at, 0.03], [at, 0.79]], [[0.11, at - 0.09], [0.89, at - 0.09]]])
                 p.line([a, b], 0.035, '#c9a24a');
             p.stream(1, 1.8, far => { // what goes through it
-                p.disc(at, 0.03 + 0.76 * ((far + i * 0.23) % 1), 0.028, '#fff3b0');
-                p.disc(0.11 + 0.78 * ((far + i * 0.41) % 1), at - 0.09, 0.028, '#fff3b0');
+                const [down, over] = [0.23, 0.41].map(own => (far + i * own) % 1), alpha = on => Math.min(1, on * 6, (1 - on) * 6);
+                p.disc(at, 0.03 + 0.76 * down, 0.028, '#fff3b0', {alpha: alpha(down)});
+                p.disc(0.11 + 0.78 * over, at - 0.09, 0.028, '#fff3b0', {alpha: alpha(over)});
             });
         }
         p.box(0.17, 0.09, 0.66, 0.64, 0.06, ['#2f3541', '#1c2029']);

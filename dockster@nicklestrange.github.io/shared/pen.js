@@ -35,6 +35,62 @@ function roomFor(layout, like, key) {
     return rooms.get(key);
 }
 
+const MOST_SHAPES = 300;
+const shapes = new Map(); // of texts that move, which are the same from one moment to the next
+
+/** A text as a shape, 100 px high: its path, the room it takes, and from where to where its colon is. */
+function shapeOf(text, font, weight) {
+    const key = `${text}/${weight}/${font}`;
+    if (!shapes.has(key)) {
+        if (shapes.size >= MOST_SHAPES)
+            shapes.clear();
+        const cr = new Cairo.Context(new Cairo.ImageSurface(Cairo.Format.A8, 1, 1));
+        const layout = PangoCairo.create_layout(cr), description = Pango.FontDescription.from_string(font);
+        description.set_weight(weight);
+        description.set_absolute_size(100 * Pango.SCALE);
+        layout.set_font_description(description);
+        layout.set_text(text, -1);
+        PangoCairo.layout_path(cr, layout);
+        const [{x, y, width, height}] = layout.get_pixel_extents(), colon = layout.index_to_pos(Math.max(0, text.indexOf(':')));
+        shapes.set(key, {path: cr.copyPath(), x, y, width, height, colon: [colon.x, colon.x + colon.width].map(v => v / Pango.SCALE)});
+        cr.$dispose();
+    }
+    return shapes.get(key);
+}
+
+/**
+ * As write(), for what moves. Letters usually keep to whole pixels, which is sharp, but moving ones would jump from one to the
+ * next, and from one size to the next. So these are filled as shapes.
+ */
+function writeMoving(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text, font = 'Sans', left = false, colon = 1} = {}) {
+    const own = shapeOf(text, font, weight), room = shapeOf(like, font, weight);
+    if (!room.width || !own.width)
+        return;
+    const scale = Math.min(w / Math.max(room.width, own.width), h / Math.max(room.height, own.height));
+    const fill = strong => {
+        cr.newPath();
+        cr.appendPath(own.path);
+        cr.setSourceRGBA(...rgb(ink).map(c => c / 255), alpha * strong);
+        cr.fill();
+    };
+    cr.save();
+    cr.translate(x + (left ? 0 : (w - own.width * scale) / 2) - own.x * scale, y + (h - own.height * scale) / 2 - own.y * scale);
+    cr.scale(scale, scale);
+    if (colon < 1) { // (a time: each letter is one byte)
+        const [from, to] = own.colon;
+        for (const [x1, x2, strong] of [[own.x - 9, from, 1], [from, to, colon], [to, own.x + own.width + 9, 1]]) {
+            cr.save();
+            cr.rectangle(x1, own.y - 9, x2 - x1, own.height + 18);
+            cr.clip();
+            fill(strong);
+            cr.restore();
+        }
+    } else {
+        fill(1);
+    }
+    cr.restore();
+}
+
 /** Text as large as fits in the box, in its middle. like: a text to go by for the size, so that it stays the same; colon: how strong that is. */
 export function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text, font = 'Sans', left = false,
     colon = 1} = {}) {
@@ -98,6 +154,24 @@ export class Pen {
         return Boolean(this.time) && this.goes(seconds, phase) * seconds < lasts;
     }
 
+    /** From 0 to 1, a while there, and quickly back, so that nothing jumps when it begins again; 1 if nothing moves. */
+    fills(seconds) {
+        const at = this.goes(seconds);
+        return this.time ? Math.min(1, at / 0.6, (1 - at) / 0.12) : 1;
+    }
+
+    /** What goes from one place to another, and begins again out of sight: [how far, 0 to 1, how strong]. None of it if nothing moves. */
+    passing(seconds) {
+        const at = this.goes(seconds);
+        return [at, this.time && Math.min(1, at * 6, (1 - at) * 6)];
+    }
+
+    /** One after the other, `count` of them in so many seconds: how much it is the turn of this one, 0 to 1 */
+    turnOf(which, count, seconds) {
+        const at = (this.goes(seconds) * count - which + count) % count;
+        return Math.max(0, Math.min(1, at * 4, 5 - at * 4));
+    }
+
     /** How strong a neon tube shines: 1, but for a stutter now and then. */
     flicker(phase = 0) {
         const at = this.goes(5.3, phase) * 5.3;
@@ -157,7 +231,8 @@ export class Pen {
         }
         cr.pushGroup();
         draw();
-        const drawn = cr.popGroup(), x = -0.5 + this.goes(seconds) * (width + 1.6), light = new Cairo.LinearGradient(x - wide, 0, x + wide, wide);
+        const drawn = cr.popGroup(), from = Math.min(-0.5, -1.6 * wide), x = from + this.goes(seconds) * (width + 1.1 - from);
+        const light = new Cairo.LinearGradient(x - wide, 0, x + wide, wide);
         [0, alpha, 0].forEach((a, i) => light.addColorStopRGBA(i / 2, ...rgb(colour).map(v => v / 255), a));
         cr.setSource(drawn);
         cr.paint();
@@ -330,7 +405,7 @@ export class Pen {
     }
 
     text(text, x, y, w, h, colour, options) {
-        write(this.cr, `${text}`, x, y, w, h, colour, options);
+        (this.time ? writeMoving : write)(this.cr, `${text}`, x, y, w, h, colour, options);
     }
 
     /** Digits of an old computer, as wide as they need; returns how wide. cell: of one dot */
@@ -418,6 +493,9 @@ export function placed(look, [left, top, own], i, time, index = 0) {
 
 /** The looks of one kind of widget: {name: how to draw it, or {aspect: how wide it is for its height, draw}}. */
 export class Looks {
+    /** The user's own (ownLooks.js), by name, for all kinds. */
+    static added = new Map();
+
     constructor(looks) {
         this._looks = new Map(Object.entries(looks).map(([name, look]) => [name, typeof look === 'function' ? {aspect: 1, draw: look} : {aspect: 1, ...look}]));
     }
@@ -433,7 +511,7 @@ export class Looks {
 
     /** The first, if there is none of that name. */
     get(name) {
-        return this._looks.get(name) ?? this._looks.values().next().value;
+        return this._looks.get(name) ?? Looks.added.get(name) ?? this._looks.values().next().value;
     }
 
     /** How these rock as a whole when they move: {name: as for Pen.moving(), and x, y: what about, if not the middle;

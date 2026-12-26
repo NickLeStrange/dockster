@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The thin button at the end of the taskbar: a click puts all windows of the workspace away, another one brings them back.
+// The thin button at the end of the taskbar: a click shows all open windows in the overview or, if the user wants that instead,
+// puts all windows of the workspace away, and another one brings them back.
 // It fills the corner of the screen, so throwing the pointer there is enough.
 
 import GObject from 'gi://GObject';
@@ -73,8 +74,16 @@ export class ClearDesktop {
 export const ShowDesktopButton = GObject.registerClass(
 class ShowDesktopButton extends DockItem {
     constructor(dock) {
-        super(dock, {styleClass: 'dockster-show-desktop', name: _('Show desktop')});
+        super(dock, {styleClass: 'dockster-show-desktop', name: _('Show desktop button')});
         this.refresh();
+    }
+
+    get isLauncher() {
+        return false;
+    }
+
+    get _opensOverview() {
+        return this.dock.settings.get_string('show-desktop-opens') === 'overview';
     }
 
     get placeKey() {
@@ -82,6 +91,8 @@ class ShowDesktopButton extends DockItem {
     }
 
     get labelText() {
+        if (this._opensOverview)
+            return Main.overview.visible ? _('Back to your windows') : _('Show all open windows');
         return this.dock.docks.clearDesktop.isClear ? _('Bring your windows back') : _('Show desktop');
     }
 
@@ -122,7 +133,10 @@ class ShowDesktopButton extends DockItem {
     }
 
     activate() {
-        this.dock.docks.clearDesktop.toggle();
+        if (this._opensOverview)
+            Main.overview.toggle();
+        else
+            this.dock.docks.clearDesktop.toggle();
     }
 
     makeMenu() {

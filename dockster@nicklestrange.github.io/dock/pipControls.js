@@ -10,6 +10,7 @@ import St from 'gi://St';
 import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 
 import {_, n_} from '../shared/language.js';
+import {arrow} from './reading.js';
 import {iconFor} from './volumePanel.js';
 import {LOUDEST} from './sounds.js';
 
@@ -36,9 +37,9 @@ class PipControls extends St.BoxLayout {
         const close = this._button('window-close-symbolic', _('Close'), does.close);
         this._line([back, this._hint, close]);
         this.add_child(new St.Widget({y_expand: true}));
-        const earlier = this._button('media-seek-backward-symbolic', '', () => this._skip(-1));
+        const earlier = this._button(`${arrow('media-seek-backward', false)}-symbolic`, '', () => this._skip(-1));
         this.play = this._button('media-playback-start-symbolic', _('Play'), () => this._player()?.playPause(), LARGE);
-        const later = this._button('media-seek-forward-symbolic', '', () => this._skip(1));
+        const later = this._button(`${arrow('media-seek-forward', false)}-symbolic`, '', () => this._skip(1));
         this.skips = [earlier, later];
         this.mute = this._button('audio-volume-high-symbolic', _('Mute'), () => this._toggleMute());
         this.slider = new Slider.Slider(1);

@@ -46,7 +46,7 @@ async function prepare(test, dock, {sleep, waitFor}) {
     await waitFor(() => icon(TEST) && icon(OTHER), 3000);
     await sleep(800);
 
-    return {check: (...args) => test._check(...args), s, m, mouse, icon, away, shot, launchMotion: dock.docks.launchMotion, markClock: dock.docks.markClock};
+    return {check: (...args) => test._check(...args), s, m, mouse, icon, away, shot, launchMotion: dock.docks.launchMotion, clock: dock.docks.lookClock};
 }
 
 export async function motionChecks(test, dock, _win, tools) {
@@ -162,7 +162,7 @@ export async function motionChecks(test, dock, _win, tools) {
 }
 
 export async function markChecks(test, dock, win, tools) {
-    const {check, s, m, mouse, away, shot, launchMotion, markClock} = await prepare(test, dock, tools), {sleep, waitFor} = tools;
+    const {check, s, m, mouse, away, shot, launchMotion, clock} = await prepare(test, dock, tools), {sleep, waitFor} = tools;
     // ---- The drawn marks ----
     win.activate(global.get_current_time());
     await sleep(500);
@@ -179,7 +179,7 @@ export async function markChecks(test, dock, win, tools) {
             const isBeside = drawn && !drawn.look.around, isBelow = y >= iy + image.height;
             if (!drawn?.mapped || Math.abs(x + w / 2 - ix - image.width / 2) > 1 || isBeside && !isBelow || y + h > m.y + m.height)
                 marks.push(`${name} (${taskbar}): ${[x, y, w, h]} on ${[ix, iy, image.width, image.height]}`);
-            if (markClock.running !== Boolean(drawn?.look.moves || drawn?.look.follows))
+            if (clock.running !== Boolean(drawn?.look.moves || drawn?.look.follows))
                 beats.push(name);
             await shot(`mark-${name}-${taskbar}`, running());
         }

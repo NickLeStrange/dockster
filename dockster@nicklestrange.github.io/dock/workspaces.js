@@ -15,6 +15,7 @@ import {Ornament} from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {_} from '../shared/language.js';
 import {LOOKS} from '../shared/looks.js';
+import {lookName} from '../shared/ownLooks.js';
 import {PLAIN_MOVES} from '../shared/workspaceLooks.js';
 import {Face} from './face.js';
 import {carry} from './lookPicture.js';
@@ -58,7 +59,7 @@ class WorkspacesWidget extends DockWidget {
     }
 
     get _name() {
-        const name = this.settings.get_string(LOOK);
+        const name = lookName(this.settings, LOOK);
         return this.dock.vertical && name === 'names' ? 'numbers' : name; // no room for words on a side
     }
 

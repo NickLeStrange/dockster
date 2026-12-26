@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The part "panels" (extension.js): how the start menu, menus and all else that opens from the dock comes, goes and looks.
+
+import St from 'gi://St';
+
+import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+const BLUR = 'blur-my-shell@aunetx';
+const FULL = BoxPointer.PopupAnimation.FULL;
+
+const poseOf = a => [a.translation_x, a.translation_y, a.scale_x, a.scale_y, a.rotation_angle_z, a.rotation_angle_x, a.rotation_angle_y].map(v => Math.round(v * 100)).join();
+const REST = [0, 0, 100, 100, 0, 0, 0].join();
+
+export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
+    const check = (...args) => test._check(...args), s = dock.settings, {docks} = dock;
+    Main.overview.hide();
+    await waitFor(() => !Main.overview.visible, 4000);
+    St.Settings.get().uninhibit_animations();
+    s.set_string('hide-mode', 'fixed');
+    ['start-menu', 'clipboard', 'digital-clock', 'weather', 'notifications', 'notes'].forEach(name => s.set_boolean(`show-${name}`, true));
+    await sleep(1500);
+    const start = () => dock.widgetFor('show-start-menu');
+    start().activate();
+    await sleep(700);
+    const {bubble} = start(), box = bubble._boxPointer;
+    check('at first it is as the theme has it', !bubble.skin && box.mapped && poseOf(box) === REST);
+    await test._shot('panels-theme');
+    bubble.close(FULL);
+    await waitFor(() => !box.visible, 2000);
+
+    // ---- Coming and going ----
+    const bad = [];
+    s.set_int('panels-speed', 50);
+    for (const name of s.settings_schema.get_key('start-menu-animation').get_range().recursiveUnpack()[1].slice(2)) {
+        s.set_string('start-menu-animation', name);
+        bubble.open(FULL);
+        await sleep(90);
+        const coming = [poseOf(box), box.opacity];
+        await test._shot(`panels-${name}`);
+        const there = await waitFor(() => poseOf(box) === REST && box.opacity === 255, 2500);
+        bubble.close(FULL);
+        await sleep(120);
+        const going = [poseOf(box), box.opacity], seen = box.visible;
+        const gone = await waitFor(() => !box.visible, 2500);
+        if ((coming[0] === REST && coming[1] === 255) || !there || !seen || (going[0] === REST && going[1] === 255) || !gone || poseOf(box) !== REST)
+            bad.push(`${name}: ${coming} ${there} ${seen} ${going} ${gone} ${poseOf(box)}`);
+    }
+    check('it comes and goes in each way', !bad.length, bad.join('; '));
+    bubble.open(FULL);
+    await sleep(80);
+    bubble.close(FULL);
+    await sleep(80);
+    bubble.open(FULL);
+    await sleep(1500);
+    check('opened again while it goes, it stays', bubble.isOpen && box.visible && poseOf(box) === REST && box.opacity === 255, `${poseOf(box)} ${box.opacity}`);
+    bubble.close(FULL);
+    await sleep(1200);
+    s.set_string('start-menu-animation', 'none');
+    bubble.open(FULL);
+    check('or at once', box.visible && poseOf(box) === REST && box.opacity === 255);
+    bubble.close(FULL);
+    check('both ways', !box.visible);
+    ['start-menu-animation', 'panels-speed'].forEach(key => s.reset(key));
+
+    // ---- Colours ----
+    const show = async name => {
+        bubble.open(BoxPointer.PopupAnimation.NONE);
+        await sleep(500);
+        await test._shot(`panels-${name}`);
+        const said = [bubble.colour.join(), bubble.actor.has_style_class_name('dockster-panel-light'), Boolean(bubble.skin?.actor.mapped)];
+        bubble.close(BoxPointer.PopupAnimation.NONE);
+        await sleep(100);
+        return said.join(' ');
+    };
+    s.set_string('panels-style', 'own');
+    s.set_string('panels-colour', '#ffe0b0');
+    const light = await show('light');
+    check('in a colour of their own, dark on light', light === '255,224,176 true true', light);
+    s.set_string('panels-fill', 'linear');
+    const gradient = await show('gradient');
+    check('or a gradient', gradient.endsWith('false true'), gradient);
+    s.set_int('panels-transparency', 40);
+    await show('see-through');
+    s.set_string('panels-style', 'dock');
+    const same = await show('dock');
+    check('or the dock’s', same.startsWith(docks.all[0].look.background.colour.join()), same);
+    s.set_string('panels-style', 'own');
+    for (const icon of dock.placedItems.filter(item => item.placeKey?.startsWith?.('widget:') && item !== start())) {
+        const panel = icon.bubble ?? icon._bubble;
+        if (!panel)
+            continue;
+        icon.activate();
+        await sleep(500);
+        if (panel.isOpen)
+            await test._shot(`panels-${icon.placeKey.split(':')[1]}`);
+        panel.close(BoxPointer.PopupAnimation.NONE);
+        await sleep(100);
+    }
+    const board = dock.widgetFor('show-notes')._stickies.openBoard(dock.monitorIndex);
+    await sleep(600);
+    await test._shot('panels-board');
+    check('the board of notes too', Boolean(board._skin?.mapped) && board.opacity === 255);
+    board.close();
+    await sleep(500);
+    const opened = dock.icons.find(icon => icon.windows.includes(win));
+    s.set_boolean('preview-focused-app', true);
+    dock.previews.open(opened);
+    await sleep(700);
+    check('and the previews of windows', dock.previews._popup?.get_first_child().name === 'docksterPanel' && dock.previews._popup.opacity === 255);
+    await test._shot('panels-previews');
+    dock.previews.close();
+    const app = dock.appIcons[0];
+    app.openMenu();
+    await sleep(500);
+    const menu = dock.menuManager.activeMenu;
+    check('menus too', Boolean(menu?.skin?.actor.mapped), String(menu));
+    await test._shot('panels-menu');
+    menu?.close(BoxPointer.PopupAnimation.NONE);
+
+    // ---- Blur my Shell ----
+    if (Main.extensionManager.lookup(BLUR)) {
+        s.reset('panels-fill');
+        s.set_string('panels-style', 'theme');
+        Main.extensionManager.enableExtension(BLUR);
+        await sleep(2000);
+        s.set_int('panels-transparency', 0);
+        await sleep(300);
+        bubble.open(BoxPointer.PopupAnimation.NONE); // as GNOME has it at first: Blur my Shell blurs that by itself
+        await sleep(800);
+        bubble.close(BoxPointer.PopupAnimation.NONE);
+        s.set_int('panels-transparency', 40);
+        await sleep(300);
+        bubble.open(BoxPointer.PopupAnimation.NONE);
+        const blurred = await waitFor(() => bubble.skin.blurred, 4000);
+        await sleep(500);
+        check('Blur my Shell blurs behind it, once', blurred && !bubble.box.has_style_class_name('bms-popup-blurred'), bubble.box.style_class);
+        await test._shot('panels-blurred');
+        bubble.close(BoxPointer.PopupAnimation.NONE);
+        s.set_boolean('panels-blur', false);
+        await sleep(500);
+        bubble.open(BoxPointer.PopupAnimation.NONE);
+        await sleep(800);
+        check('the switch for it works', !bubble.skin.blurred);
+        bubble.close(BoxPointer.PopupAnimation.NONE);
+        Main.extensionManager.disableExtension(BLUR);
+        await sleep(500);
+    }
+    ['preview-focused-app', 'panels-style', 'panels-colour', 'panels-fill', 'panels-transparency', 'panels-blur', 'hide-mode', 'show-start-menu', 'show-clipboard', 'show-digital-clock',
+        'show-weather', 'show-notifications', 'show-notes'].forEach(key => s.reset(key));
+    await sleep(500);
+}

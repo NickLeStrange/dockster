@@ -3,13 +3,14 @@
 // Pictures of the settings window for the guide (`just pictures`): the real prefs.js, in a window of its own, one
 // picture for each page and each group of settings, named after them. gjs -m pictures.js FOLDER
 import Adw from 'gi://Adw?version=1';
+import Gdk from 'gi://Gdk?version=4.0';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Graphene from 'gi://Graphene';
 import Gtk from 'gi://Gtk?version=4.0';
 import System from 'system';
 
-const [dir] = System.programArgs;
+const [dir] = System.programArgs, blue = new Gdk.RGBA({red: 0.11, green: 0.44, blue: 0.85, alpha: 1});
 const work = GLib.dir_make_tmp('prefs-XXXXXX');
 // GNOME's own module for settings pages needs its Extensions app: this stand-in gives the page its settings.
 GLib.file_set_contents(`${work}/base.js`, `
@@ -141,6 +142,46 @@ for (const title of (GLib.getenv('DOCKSTER_LOOKS') ?? 'Analogue clock look,Weath
     window.visible_dialog.force_close();
     await settle();
 }
+// A look of one's own: made, kept, and there to choose.
+const rowIn = (top, type, title) => {
+    const todo = [top];
+    for (let w = todo.shift(); w; w = todo.shift()) {
+        if (w instanceof type && (w.title ?? w.child?.label ?? w.label) === title)
+            return w;
+        for (let c = w.get_first_child(); c; c = c.get_next_sibling())
+            todo.push(c);
+    }
+    return null;
+};
+rowNamed('Digital clock look').activate();
+await settle();
+const looks = window.visible_dialog;
+rowIn(looks, Gtk.Button, 'Make your own').emit('clicked');
+await settle();
+const maker = window.visible_dialog;
+rowIn(maker, Adw.EntryRow, 'Name of the look').text = 'Blue tile';
+rowIn(maker, Adw.SpinRow, 'Width').value = 2;
+rowIn(maker, Adw.SwitchRow, 'Tile').active = true;
+rowIn(rowIn(maker, Adw.ActionRow, 'Colour of the tile'), Gtk.ColorDialogButton).set_rgba(blue);
+rowIn(maker, Adw.SpinRow, 'Size').value = 55;
+rowIn(maker, Adw.SpinRow, 'How far down').value = 25;
+rowIn(rowIn(maker, Adw.PreferencesGroup, 'Second text'), Gtk.DropDown).selected = 2;
+await settle();
+picture(window, 'look maker');
+find(maker, Gtk.ScrolledWindow).vadjustment.value = 620;
+await settle();
+picture(window, 'look maker texts');
+rowIn(maker, Gtk.Button, 'Save').emit('clicked');
+await settle();
+await settle();
+window.queue_draw();
+await settle();
+picture(window, 'choose own look');
+const kept = settings.get_value('own-looks').deepUnpack()['digital-clock-look'];
+print(`${kept && window.visible_dialog === looks && rowIn(looks, Gtk.Label, 'Blue tile') ? 'PASS' : 'FAIL'} a look of one's own is kept and chosen`);
+looks.force_close();
+settings.reset('own-looks');
+await settle();
 window.set_default_size(700, 820);
 await settle();
 // What else there is to set once a gradient is chosen.
@@ -175,6 +216,12 @@ find(flyOut, Adw.ExpanderRow).expanded = true;
 await settle();
 picture(flyOut, 'widget fly-out');
 ['calendar', 'trash', 'memory'].forEach(key => settings.reset(`show-${key}`));
+// A dock at an edge, and one that floats freely.
+window.visible_page = pages[0];
+settings.set_boolean('dock-free', true);
+await settle();
+picture(groups().find(group => group.title === 'Dock'), 'free-floating dock');
+settings.reset('dock-free');
 // The taskbar's own settings, once it is one.
 window.visible_page = pages[0];
 settings.set_boolean('taskbar', true);

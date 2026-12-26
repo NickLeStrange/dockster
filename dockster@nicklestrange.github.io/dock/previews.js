@@ -23,7 +23,10 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {NoticeList} from './noticeList.js';
+import {showPanel} from './panelMotion.js';
+import {panelLook, PanelSkin, setInk} from './panelSkin.js';
 import {PreviewCard} from './previewCard.js';
+import {setPlaced} from './reading.js';
 import {toggleStyleClass} from './util.js';
 import {VolumePanel} from './volumePanel.js';
 
@@ -38,6 +41,7 @@ const GAP = 8;
 const MOST_NOTICES = 4; // the rest scrolls
 const LEAVE_DELAY_MS = 300;
 const FADE_MS = 120;
+const THEME = {colour: [28, 28, 28], radius: 14}; // as in stylesheet.css
 
 export class PreviewController {
     constructor(dock) {
@@ -105,7 +109,7 @@ export class PreviewController {
     _syncPart(part, there) {
         if (part) {
             part.sync();
-            if (this._popup.get_children().some(child => child.visible))
+            if (this._content.get_children().some(child => child.visible))
                 this._queuePlace();
             else
                 this.close(); // there was nothing else in it
@@ -269,6 +273,9 @@ export class PreviewController {
         this._popup = kind === 'previews' ? this._buildPreviews(icon) : kind ? this._buildLabel(icon) : null;
         if (playing || noticed)
             this._popup = this._withParts(icon, this._popup, {playing, noticed});
+        this._content = this._popup;
+        if (this._popup !== this._label)
+            this._popup = this._dress(this._popup);
         this._popup.connect('notify::hover', () => {
             if (this._popup?.hover)
                 this._cancelLeave();
@@ -276,12 +283,28 @@ export class PreviewController {
                 this._queueLeave();
         });
         Main.layoutManager.addTopChrome(this._popup);
+        setPlaced(this._popup); // in the order of the icons of a stack
         this._popup.opacity = 0;
+        this._isIn = false;
         this._queuePlace();
         this._dock.autohide.queueCheck();
         if (kind === 'previews' && icon.hover)
             this._queueSpread(icon);
         return kind ?? (playing ? 'volume' : 'notices');
+    }
+
+    /** In the colours of all that opens from the dock. */
+    _dress(content) {
+        const look = panelLook(this._dock.docks, THEME);
+        if (!look)
+            return content;
+        const layers = new St.Widget({layout_manager: new Clutter.BinLayout(), reactive: true, track_hover: true}), skin = new PanelSkin();
+        layers.add_child(skin);
+        layers.add_child(content);
+        content.set_style('background-color: transparent; border-color: transparent;');
+        skin.setLook(look);
+        setInk(layers, look, THEME);
+        return layers;
     }
 
     /** Places it once it has a size, and shows it if it isn't yet. */
@@ -290,7 +313,11 @@ export class PreviewController {
             this._placeId = 0;
             if (this._popup) {
                 this._place(this._icon, this._popup);
-                this._popup.ease({opacity: 255, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+                if (this._isIn)
+                    return GLib.SOURCE_REMOVE;
+                this._isIn = true;
+                if (this._popup === this._label || !showPanel(this._popup, this._dock.side, this.settings))
+                    this._popup.ease({opacity: 255, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             }
             return GLib.SOURCE_REMOVE;
         });
@@ -330,7 +357,7 @@ export class PreviewController {
         }
         if (this._popup) {
             this._popup.destroy();
-            this._popup = null;
+            this._popup = this._content = null;
             this._cards.clear();
             this._label = this._volume = this._notices = null;
         }

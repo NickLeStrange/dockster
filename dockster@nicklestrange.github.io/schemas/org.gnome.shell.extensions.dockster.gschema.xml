@@ -11,6 +11,23 @@
       <default>'bottom'</default>
       <summary>Screen edge the dock sits on</summary>
     </key>
+    <key name="dock-alignment" type="s">
+      <choices><choice value="start"/><choice value="centre"/><choice value="end"/></choices>
+      <default>'centre'</default>
+      <summary>Where along its edge a dock is</summary>
+    </key>
+    <key name="dock-free" type="b">
+      <default>false</default>
+      <summary>The dock isn't at an edge but where the user drags it</summary>
+    </key>
+    <key name="dock-upright" type="b">
+      <default>false</default>
+      <summary>A free dock stands instead of lying</summary>
+    </key>
+    <key name="dock-places" type="a{s(dd)}">
+      <default>{}</default>
+      <summary>Where a free dock is, by display: across and down, each 0 to 1 of the room it has</summary>
+    </key>
     <key name="hide-mode" type="s">
       <choices><choice value="intellihide"/><choice value="dodge"/><choice value="autohide"/><choice value="fixed"/></choices>
       <default>'fixed'</default>
@@ -142,6 +159,14 @@
       <default>'glass'</default>
       <summary>What that tile looks like</summary>
       <description>glass: clear, taking on the main colour of the app's icon towards its lower edge. plain: a little lighter than the taskbar.</description>
+    </key>
+    <key name="show-desktop-opens" type="s">
+      <choices>
+        <choice value='overview'/>
+        <choice value='desktop'/>
+      </choices>
+      <default>'overview'</default>
+      <summary>What the button at the end of the taskbar does: shows all windows in the overview, or puts them away</summary>
     </key>
     <key name="taskbar-show-desktop" type="b">
       <default>true</default>
@@ -1008,6 +1033,168 @@
     <key name="animated-looks" type="as">
       <default>[]</default>
       <summary>The settings of widgets' looks, such as "trash-look", whose chosen look moves (moving.js)</summary>
+    </key>
+    <key name="looks-pause" type="b">
+      <default>false</default>
+      <summary>All that moves by itself pauses while the pointer is on a dock, or on something on the desktop</summary>
+    </key>
+    <key name="own-looks" type="a{ss}">
+      <default>{}</default>
+      <summary>The user's own looks (ownLooks.js): the setting of a widget's look, and the folder of the one it has instead</summary>
+    </key>
+    <key name="icon-motion" type="s">
+      <choices>
+        <choice value='none'/>
+        <choice value='breathe'/>
+        <choice value='float'/>
+        <choice value='wave'/>
+        <choice value='swing'/>
+        <choice value='wiggle'/>
+        <choice value='jelly'/>
+        <choice value='heartbeat'/>
+        <choice value='flip'/>
+      </choices>
+      <default>'none'</default>
+      <summary>What apps' icons do all the time (iconMotions.js)</summary>
+    </key>
+    <key name="indicator-motion" type="s">
+      <choices>
+        <choice value='none'/>
+        <choice value='breathe'/>
+        <choice value='blink'/>
+        <choice value='pulse'/>
+        <choice value='heartbeat'/>
+        <choice value='bob'/>
+        <choice value='hop'/>
+        <choice value='sway'/>
+        <choice value='stretch'/>
+      </choices>
+      <default>'none'</default>
+      <summary>What the marks of running apps do all the time (iconMotions.js)</summary>
+    </key>
+    <key name="indicator-arrival" type="s">
+      <choices>
+        <choice value='none'/>
+        <choice value='grow'/>
+        <choice value='pop'/>
+        <choice value='drop'/>
+        <choice value='rise'/>
+        <choice value='slide'/>
+        <choice value='spin'/>
+        <choice value='unroll'/>
+        <choice value='flash'/>
+      </choices>
+      <default>'none'</default>
+      <summary>How the marks of an app come when it opens (iconMotions.js)</summary>
+    </key>
+    <key name="desktop-widget-transparency" type="i">
+      <range min="0" max="90"/>
+      <default>0</default>
+      <summary>How see-through widgets on the desktop are, %</summary>
+    </key>
+    <key name="desktop-panel" type="b">
+      <default>false</default>
+      <summary>Widgets on the desktop are on a panel</summary>
+    </key>
+    <key name="desktop-panel-colour" type="s">
+      <default>'#1e1e1e'</default>
+      <summary>The colour of that</summary>
+    </key>
+    <key name="desktop-panel-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How see-through it is, %</summary>
+    </key>
+    <key name="desktop-blur" type="b">
+      <default>true</default>
+      <summary>Blur my Shell may blur behind it</summary>
+    </key>
+    <key name="start-menu-animation" type="s">
+      <choices>
+        <choice value='gnome'/>
+        <choice value='none'/>
+        <choice value='fade'/>
+        <choice value='slide'/>
+        <choice value='grow'/>
+        <choice value='pop'/>
+        <choice value='bounce'/>
+        <choice value='unroll'/>
+        <choice value='unfold'/>
+        <choice value='drift'/>
+        <choice value='zoom'/>
+        <choice value='swing'/>
+        <choice value='spin'/>
+      </choices>
+      <default>'gnome'</default>
+      <summary>How the start menu opens and closes (panelMotions.js)</summary>
+    </key>
+    <key name="panels-animation" type="s">
+      <choices>
+        <choice value='gnome'/>
+        <choice value='none'/>
+        <choice value='fade'/>
+        <choice value='slide'/>
+        <choice value='grow'/>
+        <choice value='pop'/>
+        <choice value='bounce'/>
+        <choice value='unroll'/>
+        <choice value='unfold'/>
+        <choice value='drift'/>
+        <choice value='zoom'/>
+        <choice value='swing'/>
+        <choice value='spin'/>
+      </choices>
+      <default>'gnome'</default>
+      <summary>The same for all else that opens from the dock</summary>
+    </key>
+    <key name="panels-speed" type="i">
+      <range min="25" max="300"/>
+      <default>100</default>
+      <summary>How fast both go, %</summary>
+    </key>
+    <key name="panels-style" type="s">
+      <choices>
+        <choice value='theme'/>
+        <choice value='dock'/>
+        <choice value='own'/>
+      </choices>
+      <default>'theme'</default>
+      <summary>The colours of the start menu and all else that opens from the dock: the theme's, the dock's, or the next ones</summary>
+    </key>
+    <key name="panels-colour" type="s">
+      <default>'#1e1e1e'</default>
+      <summary>Their colour</summary>
+    </key>
+    <key name="panels-fill" type="s">
+      <choices>
+        <choice value='solid'/>
+        <choice value='linear'/>
+        <choice value='reflected'/>
+        <choice value='radial'/>
+        <choice value='diamond'/>
+        <choice value='sweep'/>
+        <choice value='bands'/>
+      </choices>
+      <default>'solid'</default>
+      <summary>That, or a gradient of the next ones (gradients.js)</summary>
+    </key>
+    <key name="panels-gradient-colours" type="as">
+      <default>['#3a1c71', '#d76d77']</default>
+      <summary>Their gradient, #rrggbb, two to six</summary>
+    </key>
+    <key name="panels-gradient-angle" type="i">
+      <range min="0" max="360"/>
+      <default>90</default>
+      <summary>Which way that runs, in degrees: 0 to the right, 90 down</summary>
+    </key>
+    <key name="panels-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>How see-through they are, %; not with the dock's colours</summary>
+    </key>
+    <key name="panels-blur" type="b">
+      <default>true</default>
+      <summary>Blur my Shell may blur behind them, once they are see-through</summary>
     </key>
     <key name="stack-look" type="s">
       <choices>

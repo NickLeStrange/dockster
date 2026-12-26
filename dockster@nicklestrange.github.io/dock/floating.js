@@ -7,6 +7,7 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {onDrag} from './pointerDrag.js';
+import {keepSide} from './reading.js';
 import {align, CORNER, GRIPS, THICK} from './resizeGrips.js';
 import {scaleFactor} from './util.js';
 
@@ -29,7 +30,8 @@ export const Floating = GObject.registerClass({
         const scale = scaleFactor();
         this.grips = Object.entries(GRIPS).map(([, [dx, dy, cursor]]) => {
             const size = (dx && dy ? CORNER : THICK) * scale / 2;
-            const grip = new St.Widget({reactive: true, x_expand: true, y_expand: true, x_align: align(dx), y_align: align(dy)});
+            const grip = new St.Widget({reactive: true, x_expand: true, y_expand: true, y_align: align(dy)});
+            keepSide(grip, align(dx));
             if (dx)
                 grip.width = size;
             if (dy)

@@ -13,6 +13,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {isTogether} from '../shared/backgroundLooks.js';
 import {LOOKS} from '../shared/looks.js';
+import {lookName} from '../shared/ownLooks.js';
 import {_, N_, n_} from '../shared/language.js';
 import {ALL_BUTTONS} from './buttons.js';
 import {column, paragraph, scrolling} from './controls.js';
@@ -127,7 +128,7 @@ class BackgroundAppsWidget extends DockWidget {
     }
 
     get _look() {
-        return this.settings.get_string(LOOK);
+        return lookName(this.settings, LOOK);
     }
 
     get _clock() {

@@ -8,24 +8,24 @@ import Gtk from 'gi://Gtk';
 import {roundedBox} from '../shared/shapes.js';
 
 const ROOM = 6; // px round what is drawn
-const BEAT_MS = 50;
 
 /** Seconds, for pictures that move; 0: the user wants nothing to. */
 export const pictureTime = () => Gtk.Settings.get_default().gtk_enable_animations ? GLib.get_monotonic_time() / 1e6 : 0;
 
 /** Calls beat() many times a second, while the widget is on screen. */
 export function whileShown(widget, beat) {
-    let id = 0;
+    let id = 0, isOdd = false;
     widget.connect('map', () => {
-        id ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, BEAT_MS, () => {
-            if (pictureTime())
+        id ||= widget.add_tick_callback(() => {
+            isOdd = !isOdd; // every other frame will do
+            if (isOdd && pictureTime())
                 beat();
             return GLib.SOURCE_CONTINUE;
         });
     });
     widget.connect('unmap', () => {
         if (id)
-            GLib.Source.remove(id);
+            widget.remove_tick_callback(id);
         id = 0;
     });
 }

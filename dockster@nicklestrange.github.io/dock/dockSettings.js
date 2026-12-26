@@ -19,7 +19,13 @@ const spacing = dock => {
 
 /** Settings that ask for the same, and what that is. */
 const CHANGES = [
-    [['position'], dock => dock.applyPosition()],
+    [['position', 'dock-free', 'dock-upright'], dock => {
+        dock.applyPosition();
+        contents(dock); // the handle of a free one
+    }],
+    [['dock-places'], dock => dock.syncPlace()],
+    [['dock-alignment'], place],
+    [['locked'], contents],
     [['hide-mode', 'dodge-distance', 'hide-animation', 'corner-roundness'], place],
     [['radial-dock'], dock => dock.autohide.syncRadial()],
     [['icon-size'], dock => dock.resizeIcons()],
@@ -44,7 +50,7 @@ const CHANGES = [
         contents(dock);
         marks(dock);
     }],
-    [['stack-look'], marks],
+    [['stack-look', 'icon-motion'], marks],
     [['separator-style'], dock => dock.syncSeparators()],
     [['floating'], dock => {
         look(dock);

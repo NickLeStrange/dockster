@@ -101,8 +101,9 @@ export const SCENES = {
             p.text(view.temp, 0.22, 0.47, 0.42, 0.26, WHITE, LIKE);
             for (const y of [0.35, 0.53])
                 p.disc(1.13, y, 0.06, ['#ffe9c4', '#d9a564']);
-            if (p.time) // a line runs down the picture
-                p.box(0.16, 0.26 + 0.5 * p.goes(3.3), 0.8, 0.035, 0.015, WHITE, {alpha: 0.22});
+            const [down, strong] = p.passing(3.3); // a line runs down the picture
+            if (strong)
+                p.box(0.16, 0.26 + 0.5 * down, 0.8, 0.035, 0.015, WHITE, {alpha: 0.22 * strong});
             for (let i = 0; i < 3; i++)
                 p.line([[1.07, 0.67 + i * 0.05], [1.19, 0.67 + i * 0.05]], 0.016, '#5e3a1c');
         },
@@ -156,7 +157,7 @@ export const SCENES = {
                 {get: (own, name) => own[name] ?? [[244, 244, 234],
                 [220, 226, 214]]})));
             p.text(view.temp, 0.84, 0.27, 0.68, 0.36, '#f4f4ea', {...LIKE, weight: 400});
-            const far = p.time ? Math.min(1, p.goes(4) * 1.6) : 1; // it is drawn again and again
+            const far = Math.max(0.02, p.fills(4)); // it is drawn again and again
             p.line([[0.9, 0.7], [0.9 + 0.25 * far, 0.7 - 0.015 * far], [0.9 + 0.56 * far, 0.7 + 0.005 * far]], 0.018, '#ffe08a');
             p.box(1.2, 0.84, 0.2, 0.045, 0.02, WHITE);
         },

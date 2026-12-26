@@ -18,14 +18,16 @@ import {Face} from './face.js';
 import {DockItem} from './item.js';
 import {addPlaces} from './places.js';
 import {DockPopup} from './popup.js';
+import {arrow} from './reading.js';
 import {ITEM_ICON, itemLabel, Stack} from './stack.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {drawArrow} from '../shared/arrowLooks.js';
+import {isLight} from '../shared/colours.js';
 import {_} from '../shared/language.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const ASPECT = 0.6; // of the arrow: how wide for its height
-const ARROWS = {bottom: 'go-up-symbolic', top: 'go-down-symbolic', left: 'go-next-symbolic', right: 'go-previous-symbolic'};
+const ARROWS = {bottom: 'go-up', top: 'go-down', left: 'go-next', right: 'go-previous'};
 const [ON_LIGHT, ON_DARK] = [[40, 40, 40], [255, 255, 255]];
 
 /** For the widgets in the fly-out, their dock. */
@@ -125,7 +127,7 @@ class FlyOutStack extends Stack {
 
     load() {
         this.takeOut();
-        const {red, green, blue} = this.themeColour, light = (red + green + blue) / 3 > 140;
+        const light = isLight(this.colour);
         toggleStyleClass(this.box, 'dockster-light', light);
         const {widgets} = this._flyOut;
         if (light !== this._onLight) {
@@ -166,6 +168,10 @@ class FlyOut extends DockItem {
         this.refresh();
     }
 
+    get isLauncher() {
+        return false;
+    }
+
     get placeKey() {
         return FLY_OUT;
     }
@@ -194,7 +200,7 @@ class FlyOut extends DockItem {
         if (look !== 'arrow')
             return new Face(size * aspect, size, (cr, width, height) => drawArrow(cr, width, height, look, ink, position));
         const scale = scaleFactor();
-        const icon = new St.Icon({icon_name: ARROWS[position], icon_size: Math.round(size * 0.4)});
+        const icon = new St.Icon({icon_name: `${arrow(ARROWS[position], false)}-symbolic`, icon_size: Math.round(size * 0.4)});
         icon.set_size(size * aspect * scale, size * scale);
         return icon;
     }

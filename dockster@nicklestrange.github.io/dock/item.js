@@ -48,6 +48,11 @@ class DockItem extends St.Button {
         return this.key;
     }
 
+    /** It opens something, such as an app or a folder: no widget. */
+    get isLauncher() {
+        return true;
+    }
+
     /** What is in its frame. */
     makeContent() {
         return this.image;

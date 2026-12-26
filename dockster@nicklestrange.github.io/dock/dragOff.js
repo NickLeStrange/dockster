@@ -116,7 +116,9 @@ export class DragOff {
         this._label.text = text;
         const [, width] = this._label.get_preferred_width(-1);
         const m = Main.layoutManager.currentMonitor;
-        this._label.set_position(Math.round(Math.max(m.x, Math.min(x + LABEL_OFFSET, m.x + m.width - width))), Math.round(y + LABEL_OFFSET));
+        // Not its position: see labelBeside (dragPreview.js).
+        this._label.set({translation_x: Math.round(Math.max(m.x, Math.min(x + LABEL_OFFSET, m.x + m.width - width))),
+            translation_y: Math.round(y + LABEL_OFFSET)});
     }
 
     _drop(thing, actor, x, y) {

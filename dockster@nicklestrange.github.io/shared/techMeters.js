@@ -52,7 +52,7 @@ export const TECH_METERS = {
             for (let i = 0; i < 18; i++)
                 p.box(0.1 + i * 0.082, 0.66, 0.064, 0.1, 0, i < full ? own(meter) : '#1f2a22', {alpha: i < full ? p.pulse(1.8, -i / 18, 0.5) : 1});
             p.text('$', 0.1, 0.83, 0.06, 0.085, '#6be58c', text);
-            const typed = p.time ? `${meter.name.toLowerCase()} --live`.slice(0, Math.floor(p.goes(5) * 26)) : '';
+            const typed = p.time ? `${meter.name.toLowerCase()} --live`.slice(0, Math.floor(p.fills(5) * 16)) : '';
             if (typed)
                 p.text(typed, 0.2, 0.83, typed.length * 0.055, 0.085, '#6be58c', text);
             p.box(0.2 + typed.length * 0.058, 0.825, 0.055, 0.095, 0, '#6be58c', {alpha: p.now(1, 0.5) ? 0.1 : 1});
@@ -91,7 +91,10 @@ export const TECH_METERS = {
                 for (let y = 0; y < 9; y++) {
                     const lit = last[x] > (8 - y) / 9 + 0.01;
                     p.disc(0.105 + x * 0.0675, 0.32 + y * 0.069, 0.024, lit ? ['#ff4f5a', '#ff8a3d', '#ffd15c', '#ffd15c',
-                        '#8aff7a'][Math.min(4, y)] : p.time && Math.floor(p.goes(2.6) * 34) - 4 === x ? '#5a6278' : '#2c303b');
+                        '#8aff7a'][Math.min(4, y)] : '#2c303b');
+                    const near = p.time && 1 - Math.abs(p.goes(2.6) * 34 - 4 - x) / 1.5; // a light goes over it
+                    if (near > 0 && !lit)
+                        p.disc(0.105 + x * 0.0675, 0.32 + y * 0.069, 0.024, '#8a94b0', {alpha: 0.6 * near});
                 }
             }
             name(p, meter, 0.1, 0.09, 0.6, 0.12, '#ffb52e', {left: true, font: MONO});
@@ -152,7 +155,7 @@ export const TECH_METERS = {
             if (f > 0.005)
                 p.arc(0.44, 0.5, 0.29, 0, f, 0.09, colour);
             if (p.time)
-                p.arc(0.44, 0.5, 0.29, f * p.goes(3) * 0.92, f * p.goes(3), 0.06, WHITE, {alpha: 0.6 * Math.min(1, 4 - 4 * p.goes(3))});
+                p.arc(0.44, 0.5, 0.29, f * p.goes(3) * 0.92, f * p.goes(3), 0.06, WHITE, {alpha: 0.6 * p.passing(3)[1]});
             value(p, meter, 0.26, 0.42, 0.36, 0.16, ink);
             name(p, meter, 0.9, 0.14, 0.7, 0.13, ink, {left: true});
             for (const [i, [sign, v]] of [['↑', Math.max(...all)], ['⌀', average], ['↓', Math.min(...all)]].entries()) {

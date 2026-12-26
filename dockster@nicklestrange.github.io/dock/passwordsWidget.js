@@ -17,6 +17,7 @@ import {button, column, paragraph, PasswordPane, scrolling, symbolic, tool} from
 import {makePassword} from './passwordStore.js';
 import {launcher} from './launcher.js';
 import {DockBubble} from './popup.js';
+import {arrow} from './reading.js';
 import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
 
@@ -203,7 +204,7 @@ class PasswordsBubble extends DockBubble {
     edit(item) {
         this._page(frame => {
             const header = new St.BoxLayout({style: 'spacing: 6px;'});
-            header.add_child(tool('go-previous', _('Back'), () => this.showList()));
+            header.add_child(tool(arrow('go-previous'), _('Back'), () => this.showList()));
             header.add_child(new St.Label({text: item ? _('Password') : _('New Password'), style_class: 'dockster-bubble-title', x_expand: true,
                 y_align: Clutter.ActorAlign.CENTER}));
             frame.add_child(header);

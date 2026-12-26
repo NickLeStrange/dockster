@@ -10,7 +10,7 @@ import GObject from 'gi://GObject';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {spanText, whenText} from '../shared/alarmTimes.js';
-import {dayText, fullDate, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
+import {dateWords, dayText, fullDate, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
 import {_} from '../shared/language.js';
 import {ClockBubble} from './clockPanel.js';
 import {DockWidget, openApp} from './widget.js';
@@ -41,6 +41,17 @@ class TimeWidget extends DockWidget {
 
     tick() {
         this.repaint();
+    }
+
+    get allData() {
+        const {now} = this;
+        return {...dateWords(now, this.settings.get_string('calendar-region')), ...timeText(now, this._format), seconds: this.withSeconds};
+    }
+
+    get _format() {
+        const format = this.settings.get_string('digital-clock-format');
+        this._desktop ??= new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}); // (the clock ticks when it changes)
+        return format !== 'system' ? format : this._desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
     }
 
     get labelText() {
@@ -120,14 +131,8 @@ class DigitalClock extends ClockWidget {
         return {dock: 'digital-clock-look', desktop: 'desktop-digital-look'};
     }
 
-    get _desktopFormat() {
-        this._desktop ??= new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}); // (the clock ticks when it changes)
-        return this._desktop.get_string('clock-format');
-    }
-
     get time() {
-        const format = this.settings.get_string('digital-clock-format'), date = numericDate(this.now, this.settings.get_string('calendar-region'));
-        return {...timeText(this.now, format !== 'system' ? format : this._desktopFormat === '12h' ? '12-ampm' : '24'), date};
+        return {...timeText(this.now, this._format), date: numericDate(this.now, this.settings.get_string('calendar-region'))};
     }
 
     lookData(onDesktop) {

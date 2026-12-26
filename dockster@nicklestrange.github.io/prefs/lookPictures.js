@@ -7,11 +7,12 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {isTogether} from '../shared/backgroundLooks.js';
-import {dayText, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
+import {dateWords, dayText, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
 import {_, n_} from '../shared/language.js';
 import {LOOKS} from '../shared/looks.js';
 import {isAnimated} from '../shared/moving.js';
-import {drawPart, Pen, placed} from '../shared/pen.js';
+import {lookName, ownId} from '../shared/ownLooks.js';
+import {drawPart, Looks, Pen, placed} from '../shared/pen.js';
 import {sampleView} from '../shared/weather.js';
 import {PLAIN_MOVES} from '../shared/workspaceLooks.js';
 
@@ -129,12 +130,16 @@ function workspaceLook(name) {
 
 const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
 
+function timeFormat(settings) {
+    const chosen = settings.get_string('digital-clock-format');
+    return chosen !== 'system' ? chosen : desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
+}
+
 /** What each shows, given the settings. */
 const DATA = {
     'digital-clock-look': settings => {
-        const chosen = settings.get_string('digital-clock-format'), region = settings.get_string('calendar-region'), now = new Date();
-        const format = chosen !== 'system' ? chosen : desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
-        return {...timeText(now, format), ...dayText(now, region), date: numericDate(now, region), now};
+        const region = settings.get_string('calendar-region'), now = new Date();
+        return {...timeText(now, timeFormat(settings)), ...dayText(now, region), date: numericDate(now, region), now};
     },
     'analog-clock-look': settings => ({time: new Date(), seconds: settings.get_boolean('analog-clock-seconds')}),
     'calendar-look': settings => pageText(new Date(), settings.get_string('calendar-shows'), settings.get_string('calendar-region')),
@@ -147,18 +152,37 @@ const DATA = {
 };
 
 /** The look a setting has when its value is `name`: {key, name}. */
-const shown = (settings, key, name) => name === 'same' ? {key: ON_DOCK[key], name: settings.get_string(ON_DOCK[key])} : {key, name};
+const shown = (settings, key, name) => name === 'same' ? {key: ON_DOCK[key], name: lookName(settings, ON_DOCK[key])} : {key, name};
+
+/** With as many beside each other as it is shown with. */
+const lookWidth = (key, {aspect}, name = '') =>
+    aspect * (key === 'workspaces-look' ? SHOWN_WORKSPACES : key === 'background-apps-look' && !isTogether(name) ? MANY : 1);
 
 /** How wide a look's picture is for its height. */
 export function lookAspect(settings, wantedKey, wantedName) {
     const {key, name} = shown(settings, wantedKey, wantedName);
-    if (key === 'workspaces-look')
-        return workspaceLook(name).aspect * SHOWN_WORKSPACES;
-    return LOOKS[key].get(name).aspect * (key === 'background-apps-look' && !isTogether(name) ? MANY : 1);
+    return lookWidth(key, key === 'workspaces-look' ? workspaceLook(name) : LOOKS[key].get(name), name);
 }
 
 const kept = new Map(); // for what moves: many a time each second is too often to ask what day it is
 const KEPT_US = 5e5;
+
+/** For one of the user's own: all there is to show, in each state. */
+export function sampleData(settings, key) {
+    switch (key) {
+    case 'digital-clock-look': case 'analog-clock-look': case 'desktop-digital-look': case 'desktop-analog-look':
+    case 'calendar-look': case 'desktop-calendar-look': {
+        const now = new Date();
+        return [{...dateWords(now, settings.get_string('calendar-region')), ...timeText(now, timeFormat(settings)), seconds: true}];
+    }
+    case 'notifications-look':
+        return [{waiting: false, quiet: false}, {waiting: true, quiet: false}, {waiting: false, quiet: true}];
+    case 'trash-look':
+        return ['items', 'empty', 'full'];
+    default:
+        return [DATA[key]?.(settings) ?? (key === 'desktop-meter-look' ? METER : key === 'desktop-weather-look' ? DATA['weather-look'](settings) : {})];
+    }
+}
 
 function dataFor(settings, key, isMoving) {
     const now = GLib.get_monotonic_time(), old = kept.get(key);
@@ -172,8 +196,17 @@ function dataFor(settings, key, isMoving) {
 /** Whether the look a setting has moves; one that is the same as on the dock does what that does. */
 export const lookMoves = (settings, key, name) => isAnimated(settings, name === 'same' ? ON_DOCK[key] : key);
 
-/** time: in seconds, if it moves */
-export function drawLook(cr, w, h, settings, wantedKey, wantedName, time = 0) {
+/** A look that is still being made. */
+export function drawReady(cr, w, h, settings, key, look, time, data) {
+    const name = 'own:draft', high = Math.min(h, w / lookWidth(key, look));
+    Looks.added.set(name, look);
+    cr.translate((w - high * lookWidth(key, look)) / 2, (h - high) / 2);
+    drawLook(cr, high * lookWidth(key, look), high, settings, key, name, time, data);
+    Looks.added.delete(name);
+}
+
+/** time: in seconds, if it moves; data: what it shows, if not what is usual */
+export function drawLook(cr, w, h, settings, wantedKey, wantedName, time = 0, data = null) {
     const {key, name} = shown(settings, wantedKey, wantedName), looks = LOOKS[key], look = key === 'workspaces-look' ? name : looks.get(name);
     const special = {'workspaces-look': drawWorkspaces, 'tray-look': drawTray, 'start-menu-look': drawStart, 'background-apps-look': drawBackground}[key];
     if (special) {
@@ -181,11 +214,11 @@ export function drawLook(cr, w, h, settings, wantedKey, wantedName, time = 0) {
         return;
     }
     cr.save();
-    looks.draw(cr, w, h, name, dataFor(settings, key, time > 0), LIGHT, time);
+    looks.draw(cr, w, h, name, data ?? (ownId(name) ? sampleData(settings, key).at(-1) : dataFor(settings, key, time > 0)), LIGHT, time);
     cr.restore();
     if (key === 'desktop-card-look') {
         const bell = 'notifications-look', bellTime = isAnimated(settings, bell) ? time : 0;
         inside(new Pen(cr, w, h, look.aspect, time), look, look.icon, () =>
-            LOOKS[bell].draw(cr, 1, 1, settings.get_string(bell), DATA[bell](), look.colour ?? LIGHT, bellTime));
+            LOOKS[bell].draw(cr, 1, 1, lookName(settings, bell), DATA[bell](), look.colour ?? LIGHT, bellTime));
     }
 }

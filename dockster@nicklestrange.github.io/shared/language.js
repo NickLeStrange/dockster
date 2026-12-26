@@ -13,8 +13,10 @@ const ENGLISH = 'en_GB';
 /** [its file, its name], by name. */
 export const LANGUAGES = [
     ['af', 'Afrikaans'], ['de', 'Deutsch'], [ENGLISH, 'English (UK)'], ['es', 'Español'], ['fr', 'Français'], ['it', 'Italiano'],
-    ['nl', 'Nederlands'], ['pt_BR', 'Português (Brasil)'], ['ru', 'Русский'], ['ja', '日本語'], ['zh_CN', '简体中文'],
+    ['nl', 'Nederlands'], ['pt_BR', 'Português (Brasil)'], ['ru', 'Русский'], ['he', 'עברית'], ['ar', 'العربية'], ['ur', 'اردو'],
+    ['fa', 'فارسی'], ['ja', '日本語'], ['zh_CN', '简体中文'],
 ];
+const RIGHT_TO_LEFT = ['he', 'ar', 'ur', 'fa'];
 
 let language = ENGLISH, chosen = false, texts = {}, plurals = new Intl.PluralRules('en-GB');
 
@@ -57,13 +59,18 @@ export function useLanguage(wanted) {
 /** As JavaScript's Intl wants it, such as pt-BR. */
 export const languageTag = () => tagOf(language);
 
+/** It is written from right to left. */
+export const isRightToLeft = () => RIGHT_TO_LEFT.includes(language);
+
 /** The one that was chosen, or null while it goes by the PC. */
 export const chosenLanguage = () => chosen ? languageTag() : null;
 
 /** Whether what GNOME says is in the same language. */
 export const isSystemLanguage = () => kindOf(language) === systemKind();
 
-const fill = (text, values) => values ? text.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all) : text;
+/** Persian has figures of its own. */
+const said = value => language === 'fa' && typeof value === 'number' ? `${value}`.replace(/\d/g, figure => '۰۱۲۳۴۵۶۷۸۹'[figure]) : value;
+const fill = (text, values) => values ? text.replace(/\{(\w+)\}/g, (all, name) => said(values[name]) ?? all) : text;
 
 /** In the user's language, with {name} for values.name. "place|Text" is for a text that means something else in another place. */
 export const _ = (text, values) => fill(texts[text] ?? text.slice(text.indexOf('|') + 1), values);
