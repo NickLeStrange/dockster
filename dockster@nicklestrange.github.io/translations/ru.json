@@ -2308,6 +2308,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "Что сами по себе делают значки приложений и папок — под стать движущимся виджетам.",
  "Pause while you point at something": "Замирать, пока вы на что-то наводите",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "Всё, что движется само, например анимированные виджеты, ждёт, пока указатель мыши находится на панели или на чём-то на рабочем столе.",
+ "Battery saving": "Экономия батареи",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "При работе от батареи всё, что движется само, рисуется реже. Движение чуть менее плавное, зато батареи хватает дольше.",
  "When an app opens": "Когда открывается приложение",
  "How its marks appear.": "Как появляются его метки.",
  "While an app is running": "Пока приложение работает",

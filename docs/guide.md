@@ -1363,9 +1363,23 @@ steams, and the bell breathes softly. When a notification is waiting for you, it
 To have it stand still again, click **Still** at the top, and pick a look there. You choose for each widget, so one can move while the rest
 stay calm. In the settings, a look that moves has *(animated)* after its name.
 
-**Does it slow my computer down?** Hardly, but drawing something many times a second does take a little work. A few moving widgets are
-nothing to worry about. With more than eight, each moves in slightly larger steps, to save work. If all of them move, an older laptop may use its battery a bit faster. To save power, they stand still by
-themselves when you can't see them: on a hidden dock, or behind a window. They also stop while your computer is in **Power Saver** mode.
+> [!WARNING]
+> **Turning on every animation keeps your computer busy.** Each moving look, moving icon and moving mark is drawn again many times a
+> second, for as long as you can see it. A few are nothing to worry about. In our tests on a laptop with ordinary built-in graphics, a
+> dozen moving widgets used about 14% of one processor core. Where the graphics chip can't help, as in a virtual machine, fifteen used
+> about half of one. On an older computer you may hear the fan, find that other things stutter, or see the battery run down faster.
+
+**How do I keep it light?**
+
+- Choose two or three favourites to move, and leave the rest on **Still**.
+- Start with the large ones. A moving widget on the desktop takes more work than a small one on the dock.
+- If you have many apps on the dock, keep their icons still: on the **Look** page, under **Moving icons**, set *All the time* to **None**.
+- On a laptop, turn on *Battery saving*, in the same place. Away from the charger, everything that moves is then drawn less often.
+- To rest everything at once, turn on your computer's **Power Saver** mode.
+
+**Do they go on when I can't see them?** No. Everything stops by itself while the dock is hidden, or while a game or a video fills the
+screen. A widget on the desktop also stops while a window covers it. It all goes on as soon as you can see it again. With more than eight
+moving widgets, each moves in slightly larger steps, to save work.
 
 **Would you like them to wait while you're busy on the dock?** On the **Look** page, under **Moving icons**, turn on *Pause while you point at
 something*.

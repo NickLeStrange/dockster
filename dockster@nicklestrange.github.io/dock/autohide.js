@@ -81,6 +81,11 @@ export class AutoHide {
         return this._shown;
     }
 
+    /** Not only a strip of it can be seen: it is there, or on its way. */
+    get inSight() {
+        return this._shown || Boolean(this._moving);
+    }
+
     /** With the radial dock, this one can be out of sight ('edge': it still comes to the pointer; 'never': only when the
      * user asks for it with a hotkey). */
     syncRadial() {
@@ -298,6 +303,7 @@ export class AutoHide {
             dock.set(this._awayState(animation));
         }
         this._move(REST, 'show-time', animation.back ?? EASE_OUT_QUAD);
+        dock.syncSeen();
     }
 
     _hide() {
@@ -333,6 +339,7 @@ export class AutoHide {
                 this._moving = false;
                 if (!this._shown) {
                     this._settleHidden();
+                    this._dock.syncSeen();
                     return;
                 }
                 const action = this._whenOut;

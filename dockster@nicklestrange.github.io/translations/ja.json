@@ -2272,6 +2272,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "アプリやフォルダーのアイコンがひとりでにする動きです。動くウィジェットとよく合います。",
  "Pause while you point at something": "何かを指している間は止める",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "動くウィジェットなど、ひとりでに動くものは、マウスポインターがドックやデスクトップ上のものにある間、止まって待ちます。",
+ "Battery saving": "バッテリーの節約",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "バッテリー使用中は、ひとりでに動くものを描く回数を減らします。動きは少し粗くなりますが、バッテリーが長持ちします。",
  "When an app opens": "アプリが開くとき",
  "How its marks appear.": "印の現れ方です。",
  "While an app is running": "アプリの実行中",

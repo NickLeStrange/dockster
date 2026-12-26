@@ -60,8 +60,14 @@ export class Arrangement {
 
     /** On a taskbar the order goes from left to right too. */
     _byArea(keys) {
-        const areas = [...Layout.AREAS, Layout.IN_FLY_OUT];
-        return areas.flatMap(area => keys.filter(key => this.areaOf(key) === area));
+        const there = Map.groupBy(keys, this._areaFinder);
+        return [...Layout.AREAS, Layout.IN_FLY_OUT].flatMap(area => there.get(area) ?? []);
+    }
+
+    /** The same keys as `order`, for each area of the taskbar: [left, centre, right]. */
+    get orderInAreas() {
+        const there = Map.groupBy(this.order, this._areaFinder);
+        return Layout.AREAS.map(area => there.get(area) ?? []);
     }
 
     /** The setting with the order of what it is now. */
@@ -119,9 +125,17 @@ export class Arrangement {
 
     /** Where something is on the taskbar (shared/layout.js); on a dock all is in the middle, or in the fly-out. */
     areaOf(key) {
-        if (!this._dock.isTaskbar)
-            return this._settings.get_strv('dock-fly-out').includes(key) && Layout.canFlyOut(key) ? Layout.IN_FLY_OUT : 'centre';
-        return Layout.areaOf(key, this._areaPlaces, this._usualAreas);
+        return this._areaFinder(key);
+    }
+
+    /** What areaOf() does, for many: the settings are read only once. */
+    get _areaFinder() {
+        if (!this._dock.isTaskbar) {
+            const flown = this._settings.get_strv('dock-fly-out');
+            return key => flown.includes(key) && Layout.canFlyOut(key) ? Layout.IN_FLY_OUT : 'centre';
+        }
+        const places = this._areaPlaces, usual = this._usualAreas;
+        return key => Layout.areaOf(key, places, usual);
     }
 
     setArea(key, area) {

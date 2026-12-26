@@ -20,12 +20,21 @@ export class LaunchMotion {
             if (app.state === Shell.AppState.STARTING)
                 this.begin(app);
             else if (app.state === Shell.AppState.RUNNING)
-                this._opened.set(app, GLib.get_monotonic_time());
+                this._noteOpened(app);
+            else
+                this._opened.delete(app);
         }, this);
     }
 
-    /** When the last of these opened, since Dockster is here. */
+    _noteOpened(app) {
+        if (!this._opened.has(app))
+            this._opened.set(app, GLib.get_monotonic_time());
+    }
+
+    /** When the last of these, which have windows, opened, since Dockster is here. */
     openedAt(apps) {
+        // (GNOME may say that one is still starting for a while after its window is there)
+        apps.filter(app => app.state === Shell.AppState.STARTING).forEach(app => this._noteOpened(app));
         return Math.max(...apps.map(app => this._opened.get(app) ?? -Infinity));
     }
 

@@ -2272,6 +2272,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "应用和文件夹的图标自己会做什么，与会动的小组件相配。",
  "Pause while you point at something": "指向某物时暂停",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "鼠标指针位于程序坞或桌面上的某物上时，所有自己会动的东西（例如动态小组件）都会等待。",
+ "Battery saving": "节省电池",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "使用电池时，所有自己会动的东西绘制得更少。动作会稍微不那么流畅，但电池更耐用。",
  "When an app opens": "应用打开时",
  "How its marks appear.": "它的标记如何出现。",
  "While an app is running": "应用运行时",

@@ -172,7 +172,7 @@ class DockWidget extends DockItem {
         const data = () => this._data[onDesktop] ??= ownId(name) ? this.allData : this.lookData(onDesktop);
         return new Face(size * width, size, (cr, w, h, time) => {
             if (!ownId(name) || ownLook(name)) // one of the user's own may be gone before this is
-                looks.draw(cr, w, h, name, data(), this.ink, time);
+                looks.draw(cr, w, h, name, data(), this._data.ink ??= this.ink, time);
         }, clock);
     }
 

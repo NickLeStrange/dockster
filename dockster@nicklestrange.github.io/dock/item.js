@@ -108,6 +108,11 @@ class DockItem extends St.Button {
         return this._tile ?? null;
     }
 
+    /** The dock went out of sight, or came back. */
+    syncSeen() {
+        this._motion?.syncSeen();
+    }
+
     /** What it does while its app starts, and under the pointer. */
     get motion() {
         this._motion ??= new IconMotion(this);

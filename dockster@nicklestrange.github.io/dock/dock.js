@@ -115,7 +115,6 @@ class Dockster extends St.BoxLayout {
         this.syncTiles();
         this.syncSpacing();
         this.applyPosition();
-        this.syncMarks();
         this.redisplay();
         this.autohide.syncRadial();
     }
@@ -123,6 +122,7 @@ class Dockster extends St.BoxLayout {
     _connect() {
         // GNOME destroys actors directly at logout/shutdown (no extension disable): stop reacting to anything then.
         this.connect('destroy', () => this._stop());
+        this._mappedId = this.connect('notify::mapped', () => this.syncSeen());
         this.connect('button-release-event', (_actor, event) => {
             if (event.get_button() !== Clutter.BUTTON_SECONDARY)
                 return Clutter.EVENT_PROPAGATE;
@@ -132,7 +132,10 @@ class Dockster extends St.BoxLayout {
         });
         this._appSystem.connectObject(
             'installed-changed', () => this.queueRedisplay(),
-            'app-state-changed', () => this.queueRedisplay(), this);
+            'app-state-changed', (_system, app) => {
+                if (app.state !== Shell.AppState.STARTING) // (it has no windows yet: all is as it was)
+                    this.queueRedisplay();
+            }, this);
         this._favourites.connectObject('changed', () => this.queueRedisplay(), this);
         global.display.connectObject('notify::focus-window', () => this._syncFocus(), this);
         St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor', () => this.resizeIcons(), this);
@@ -213,6 +216,18 @@ class Dockster extends St.BoxLayout {
     /** It is a taskbar for good: with three areas, an order and a fly-out of its own. */
     get isTaskbar() {
         return this.placement.hasAreas;
+    }
+
+    /** Not while it is hidden, or a fullscreen window is over it (GNOME takes it away then). */
+    get isSeen() {
+        return this.mapped && this.autohide.inSight;
+    }
+
+    /** What moves on it waits until it can be seen. */
+    syncSeen() {
+        this.docks.lookClock.wake();
+        this._allItems.forEach(item => item.syncSeen?.());
+        this._markedIcons.forEach(icon => icon.frame.progress.syncSeen(this.isSeen));
     }
 
     // ---- What is on it ----
@@ -437,8 +452,8 @@ class Dockster extends St.BoxLayout {
         this.look.sync(); // which corners are square
         this.syncSeparators();
         this.refreshWidgets();
+        this.syncMarks(); // icons that move do so away from the edge
         this.placement.syncPanel(); // (another display may be the one with the top bar)
-        this.placement.queueUpdate();
     }
 
     /** A free dock was put elsewhere, maybe nearer to another edge. */
@@ -515,9 +530,14 @@ class Dockster extends St.BoxLayout {
         this.placement.queueUpdate();
     }
 
+    /** Only the icon with the window that was in use, and that with the one that is now. */
     _syncFocus() {
-        for (const icon of this.appIcons)
-            icon.sync();
+        const focus = global.display.focus_window, last = this._focus;
+        this._focus = focus;
+        for (const icon of this.appIcons) {
+            if (icon.frame.showsWindow(focus) || icon.frame.showsWindow(last))
+                icon.sync();
+        }
         this.autohide.queueCheck();
     }
 
@@ -629,7 +649,8 @@ class Dockster extends St.BoxLayout {
             this.zoom.wake();
         else
             this.zoom.reset();
-        this._syncFocus();
+        this.syncBadges(); // (their windows may be others now: windowGroups.js)
+        this.autohide.queueCheck();
         this.placement.queueUpdate();
     }
 
@@ -638,14 +659,14 @@ class Dockster extends St.BoxLayout {
         const {pinned, running, beside} = this._syncPinnedAndRunning();
         this._pending.filter(({isDone}) => isDone).forEach(item => this._remove(item));
         this._pending = this._pending.filter(({isDone}) => !isDone);
-        this.syncBadges(); // (their windows may be others now: windowGroups.js)
         const byKey = new Map([...pinned, ...this._syncFolders(), ...this._syncWidgets()].map(icon => [icon.placeKey, icon]));
         const replaced = this.settings.get_boolean('show-start-menu') && this.settings.get_boolean('start-menu-replaces');
         if (this.settings.get_boolean('show-apps') && !replaced && this.arrangement.showsHere(Layout.SHOW_APPS))
             byKey.set(Layout.SHOW_APPS, this.showApps);
         this._running = running;
         const inFlyOut = this.widgets.filter(widget => widget.dock === this.flyOut.host);
-        this.flyOut.setWidgets(this.arrangement.order.map(key => inFlyOut.find(widget => widget.placeKey === key)).filter(Boolean));
+        const {order} = this.arrangement;
+        this.flyOut.setWidgets(order.map(key => inFlyOut.find(widget => widget.placeKey === key)).filter(Boolean));
         inFlyOut.forEach(widget => byKey.delete(widget.placeKey));
         if (inFlyOut.length)
             byKey.set(Layout.FLY_OUT, this.flyOut);
@@ -656,8 +677,8 @@ class Dockster extends St.BoxLayout {
         };
         const [before, after] = this.placement.spacers;
         if (!this.isTaskbar)
-            return [before, ...this.free.on && !this.settings.get_boolean('locked') ? [this.free.handle] : [], ...lay(this.arrangement.order), after];
-        const [left, centre, right] = Layout.AREAS.map(area => lay(this.arrangement.order.filter(key => this.arrangement.areaOf(key) === area), area));
+            return [before, ...this.free.on && !this.settings.get_boolean('locked') ? [this.free.handle] : [], ...lay(order), after];
+        const [left, centre, right] = this.arrangement.orderInAreas.map((keys, i) => lay(keys, Layout.AREAS[i]));
         const seen = new Set(); // a line can only be in one place
         const once = items => items.filter(item => !seen.has(item) && seen.add(item));
         return [...once(left), before, ...once(centre), after, ...once(right)];
@@ -748,6 +769,7 @@ class Dockster extends St.BoxLayout {
 
     /** Everything that is going on or listened to; not the actors: GNOME may be destroying them. */
     _stop() {
+        this.disconnect(this._mappedId);
         this.autohide.stop();
         this.windowIcons.stop();
         this.previews.destroy();

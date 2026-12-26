@@ -285,13 +285,8 @@ export class Docks {
     }
 
     _queueMoved() {
-        if (this._movedId || !this._divided)
-            return;
-        this._movedId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-            this._movedId = 0;
-            this.all.forEach(dock => dock.redisplay());
-            return GLib.SOURCE_REMOVE;
-        });
+        if (this._divided)
+            this.all.forEach(dock => dock.queueRedisplay());
     }
 
     /** Everything that is going on or listened to. */
@@ -311,11 +306,11 @@ export class Docks {
         for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager, ...this._windows])
             source.disconnectObject(this);
         this._windows.clear();
-        for (const id of [this._syncId, this._movedId, this._flyOutId, this._badgesId]) {
+        for (const id of [this._syncId, this._flyOutId, this._badgesId]) {
             if (id)
                 GLib.Source.remove(id);
         }
-        this._syncId = this._movedId = this._flyOutId = this._badgesId = 0;
+        this._syncId = this._flyOutId = this._badgesId = 0;
         this.overviewDash.stop();
         this.notices.stop();
         this.sounds.stop();

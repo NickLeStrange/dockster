@@ -3,9 +3,12 @@
 // The part "motions" (extension.js): what goes on under the pointer, icons and marks that move by themselves, and what widgets
 // on the desktop are on.
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {hand} from './desktop.js';
@@ -57,6 +60,19 @@ export async function motionsChecks(test, dock, win, {sleep, waitFor}) {
     s.reset('looks-pause');
     s.set_strv('animated-looks', []);
     own.destroy();
+    const idle = [];
+    for (const [name, key] of [['light', 'show-digital-clock'], ['light', 'show-trash'], ['tilt', 'show-trash'], ['magnet', 'show-trash']]) {
+        const widget = dock.widgetFor(key); // (the log has to stay empty too)
+        s.set_string('hover-effect', name);
+        await mouse.move(...mouse.middle(widget), 4);
+        await sleep(300);
+        if (!widget.motion.hovering || !widget.motion._pointer.every(Number.isFinite))
+            idle.push(`${name} ${key}`);
+        await mouse.move(m.x + 800, m.y + 200, 4);
+        await sleep(400);
+    }
+    check('effects that follow the pointer do so on a widget too', !idle.length, idle);
+    s.reset('hover-effect');
     await sleep(300);
 
     // ---- The icons ----
@@ -74,6 +90,16 @@ export async function motionsChecks(test, dock, win, {sleep, waitFor}) {
             bad.push(`${name}: ${poses.size}`);
     }
     check('each way to move icons moves them', !bad.length, bad.join('; '));
+    s.set_string('icon-motion', 'float');
+    s.set_string('position', 'left');
+    let [across, along] = [0, 0];
+    for (let i = 0; i < 20; i++) {
+        await sleep(100);
+        across = Math.max(across, Math.abs(middle(apps()[0]).translation_x));
+        along = Math.max(along, i > 2 ? Math.abs(middle(apps()[0]).translation_y) : 0);
+    }
+    check('at another edge they move away from that one', across > 0.5 && along < 0.01, `${across} px across, ${along} px along`);
+    s.reset('position');
     s.set_string('icon-motion', 'breathe');
     await sleep(700);
     await test._shot('motions-icons');
@@ -129,6 +155,7 @@ export async function motionsChecks(test, dock, win, {sleep, waitFor}) {
             late.push(`${name}: ${still} / ${early} / ${poseOf(marks()[0])} ${clock.running}`);
     }
     check('marks arrive in each way, and then nothing runs', !late.length, late.join('; '));
+    await arrivalChecks(test, dock, {sleep, waitFor});
     ['indicator-arrival', 'indicator-style'].forEach(key => s.reset(key));
 
     // ---- On the desktop ----
@@ -180,4 +207,51 @@ export async function motionsChecks(test, dock, win, {sleep, waitFor}) {
     ['desktop-panel', 'desktop-items', 'hide-mode', 'icon-zoom', 'animated-looks', 'show-trash', 'show-digital-clock', 'show-cpu'].forEach(key => s.reset(key));
     win.unminimize();
     await sleep(800);
+}
+
+/** An app that really starts: no frame has its marks in full before they arrive. */
+async function arrivalChecks(test, dock, {sleep, waitFor}) {
+    const s = dock.settings, id = 'io.github.dockster.Arrives.desktop', system = Shell.AppSystem.get_default(), favourites = AppFavorites.getAppFavorites();
+    const synced = new Set(), all = dock.appIcons;
+    all.forEach(icon => {
+        icon.sync = () => synced.add(icon);
+    });
+    dock._syncFocus();
+    const inUse = all.filter(icon => icon.windows?.includes(global.display.focus_window));
+    all.forEach(icon => delete icon.sync);
+    test._check('another window in use only changes the icons it is about', synced.size <= Math.max(1, inUse.length) && synced.size < all.length,
+        `${synced.size} of ${all.length}`);
+    const program = Gio.File.new_for_uri(import.meta.url).get_parent().get_child('testapp.py').get_path();
+    const folder = `${GLib.get_home_dir()}/.local/share/applications`;
+    GLib.mkdir_with_parents(folder, 0o755);
+    GLib.file_set_contents(`${folder}/${id}`, `[Desktop Entry]\nType=Application\nName=Arrives\nExec=python3 ${program} io.github.dockster.Arrives\nIcon=folder\nStartupNotify=true\n`);
+    await waitFor(() => system.lookup_app(id), 10000);
+    const wrong = [];
+    s.set_string('indicator-arrival', 'rise');
+    s.set_string('icon-motion', 'float'); // (a new icon moves before it has a place)
+    for (const [style, pinned] of [['dots', true], ['dots', false], ['pill', true], ['glow', true]]) {
+        s.set_string('indicator-style', style);
+        if (pinned)
+            favourites.addFavorite(id);
+        else
+            favourites.removeFavorite(id);
+        await sleep(600);
+        const seen = [], drawn = global.stage.connect('after-paint', () => {
+            const frame = dock.iconFor(id)?.frame, mark = !frame?.mapped ? null : frame._drawn ?? frame.marks.get_first_child() ?? (frame._halo.visible ? frame._halo : null);
+            if (mark)
+                seen.push(mark.opacity);
+        });
+        const app = system.lookup_app(id);
+        app.activate();
+        await waitFor(() => seen.length && app.get_n_windows(), 15000);
+        await sleep(1500);
+        global.stage.disconnect(drawn);
+        if (!(seen[0] < 60) || seen.at(-1) < 170 || seen.some((shade, i) => shade < seen[i - 1]))
+            wrong.push(`${style} ${pinned ? 'pinned' : 'not pinned'}: ${seen.slice(0, 40)}`);
+        app.request_quit();
+        await waitFor(() => !app.get_n_windows(), 5000);
+        await sleep(400);
+    }
+    favourites.removeFavorite(id);
+    test._check('marks of an app that starts are not there before they arrive', !wrong.length, wrong.join('; '));
 }

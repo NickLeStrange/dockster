@@ -547,6 +547,7 @@ export class Desktop {
             this._placeId = 0;
             this._areas.forEach(area => area.place());
             this._restack();
+            this.docks.lookClock.wake(); // they may be beside a window now
             return GLib.SOURCE_REMOVE;
         });
     }

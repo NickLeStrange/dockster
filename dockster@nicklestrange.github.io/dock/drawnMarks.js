@@ -66,7 +66,7 @@ class DrawnMarks extends St.DrawingArea {
         if (wanted !== this.moving) {
             this._moves = wanted;
             if (wanted)
-                this._clock.follow(this, () => this._beat(), Boolean(follows));
+                this._clock.follow(this, () => this._beat(), {always: Boolean(follows)});
             else
                 this._clock.leave(this);
         }

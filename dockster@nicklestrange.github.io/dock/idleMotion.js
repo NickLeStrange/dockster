@@ -17,13 +17,16 @@ const SMALL_STEPS = 0.12; // for marks around the icon, which are as large as it
 const OUT = {bottom: [0, 1], top: [0, -1], left: [-1, 0], right: [1, 0]};
 const EDGE = {[St.Side.BOTTOM]: OUT.bottom, [St.Side.TOP]: OUT.top, [St.Side.LEFT]: OUT.left, [St.Side.RIGHT]: OUT.right};
 
-/** unit: px that `out` and `along` count in */
-function setPose(actor, {out, along, wide, tall, turn}, [x, y], unit) {
-    actor.set_pivot_point(0.5, 0.5);
-    actor.set({
+/** Sets only what is different from `last`, the pose it has. unit: px that `out` and `along` count in */
+function setPose({actor, last}, {out, along, wide, tall, turn}, [x, y], unit) {
+    const next = {
         translation_x: (x * out + (x ? 0 : along)) * unit, translation_y: (y * out + (y ? 0 : along)) * unit,
         scale_x: x ? tall : wide, scale_y: x ? wide : tall, rotation_angle_z: turn,
-    });
+    };
+    for (const [name, value] of Object.entries(next)) {
+        if (last[name] !== value)
+            actor[name] = last[name] = value;
+    }
 }
 
 export class IdleMotion {
@@ -31,8 +34,9 @@ export class IdleMotion {
     constructor(dock, frame, icon) {
         this._dock = dock;
         this._frame = frame;
-        this._icon = icon;
-        this._marks = []; // {actor, opacity, turn}, as they stand still
+        this._icon = {actor: icon, last: {}};
+        icon.set_pivot_point(0.5, 0.5);
+        this._marks = []; // {actor, opacity, turn: as they stand still, last}
     }
 
     get _clock() {
@@ -49,16 +53,24 @@ export class IdleMotion {
         this._markMotion = marks.length && wanted('indicator-motion') !== 'none' ? wanted('indicator-motion') : null;
         const arrives = allowed && marks.length && wanted('indicator-arrival') !== 'none' && this._sinceOf(openedAt) < ARRIVAL_S;
         this._arrival = arrives ? wanted('indicator-arrival') : null;
-        Object.assign(this, {_around: around, _side: side, _openedAt: openedAt});
+        Object.assign(this, {_around: around, _side: side, _openedAt: openedAt, _edge: EDGE[this._dock.side], _size: this._dock.iconSize});
         const known = new Map(this._marks.map(mark => [mark.actor, mark]));
-        this._marks = marks.map(actor => ({actor, turn: known.get(actor)?.turn ?? actor.rotation_angle_z, opacity: actor.fullOpacity ?? actor.opacity}));
+        this._marks = marks.map(actor => {
+            const {turn = actor.rotation_angle_z, last = {}} = known.get(actor) ?? {};
+            actor.set_pivot_point(0.5, 0.5);
+            return {actor, turn, last, opacity: actor.fullOpacity ?? actor.opacity};
+        });
         if (this._iconMotion || this._markMotion || this._arrival) {
-            this._clock.follow(this._frame, () => this._beat(), true);
+            this._follow();
         } else if (this._moves) {
             this._clock.leave(this._frame);
             this._settle();
         }
         this._moves = Boolean(this._iconMotion || this._markMotion || this._arrival);
+    }
+
+    _follow() {
+        this._clock.follow(this._frame, () => this._beat(), {always: true, isShort: this._arrival !== null});
     }
 
     _sinceOf(openedAt) {
@@ -68,18 +80,28 @@ export class IdleMotion {
     _beat() {
         const {time} = this._clock;
         if (this._iconMotion)
-            setPose(this._icon, time ? iconPose(this._iconMotion, time, this._phase) : STILL, EDGE[this._dock.side], this._dock.iconSize);
+            setPose(this._icon, time ? iconPose(this._iconMotion, time, this._phase) : STILL, this._edge, this._size);
+        if (!this._marks.length)
+            return;
         const since = this._sinceOf(this._openedAt);
-        this._marks.forEach(({actor, opacity, turn}, i) => {
+        if (!this._frame.get_stage()) { // a new icon: nothing has a size yet
+            if (this._arrival)
+                this._marks.forEach(({actor}) => (actor.opacity = 0));
+            return;
+        }
+        this._marks.forEach((mark, i) => {
+            const {actor, opacity, turn} = mark;
             const moves = this._markMotion && time ? markPose(this._markMotion, time, this._phase * 3 + i * NEXT_MARK) : STILL;
             const pose = this._arrival ? both(moves, arrivalPose(this._arrival, (since - i * LATER_S) / ARRIVAL_S)) : moves;
             const way = this._around ? OUT.bottom : OUT[this._side], [w, h] = [actor.width, actor.height];
-            setPose(actor, {...this._around ? this._calmer(pose) : pose, turn: pose.turn + turn}, way, this._around ? h * SMALL_STEPS : Math.min(w, h));
+            setPose(mark, {...this._around ? this._calmer(pose) : pose, turn: pose.turn + turn}, way, this._around ? h * SMALL_STEPS : Math.min(w, h));
             actor.opacity = Math.round(opacity * Math.max(0, Math.min(1, pose.alpha)));
         });
         if (this._arrival && since > ARRIVAL_S + this._marks.length * LATER_S) {
             this._arrival = null;
-            if (!this._iconMotion && !this._markMotion) {
+            if (this._iconMotion || this._markMotion) {
+                this._follow();
+            } else {
                 this._moves = false;
                 this._clock.leave(this._frame);
                 this._settle();
@@ -93,17 +115,18 @@ export class IdleMotion {
         return {...pose, wide: less(wide), tall: less(tall)};
     }
 
-    /** Where it is on the dock, in rounds. */
+    /** Where it is on the dock, in rounds; a new one is nowhere yet. */
     get _phase() {
         const {x1, y1} = this._frame.get_parent()?.get_allocation_box() ?? {x1: 0, y1: 0};
-        return (this._dock.vertical ? y1 : x1) / (this._dock.iconSize * TOGETHER);
+        const at = this._dock.vertical ? y1 : x1;
+        return (Number.isFinite(at) ? at : 0) / (this._size * TOGETHER);
     }
 
     _settle() {
         setPose(this._icon, STILL, OUT.bottom, 0);
-        for (const {actor, opacity, turn} of this._marks) {
-            setPose(actor, {...STILL, turn}, OUT.bottom, 0);
-            actor.opacity = opacity;
+        for (const mark of this._marks) {
+            setPose(mark, {...STILL, turn: mark.turn}, OUT.bottom, 0);
+            mark.actor.opacity = mark.opacity;
         }
     }
 }

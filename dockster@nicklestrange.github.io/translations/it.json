@@ -2284,6 +2284,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "Che cosa fanno da sole le icone delle tue app e cartelle, in tono con i widget che si muovono.",
  "Pause while you point at something": "Pausa mentre indichi qualcosa",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "Tutto ciò che si muove da solo, come i widget animati, aspetta finché il puntatore è sulla dock o su qualcosa della scrivania.",
+ "Battery saving": "Risparmio batteria",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "Con la batteria, tutto ciò che si muove da solo viene disegnato meno spesso. È un po’ meno fluido e la batteria dura di più.",
  "When an app opens": "Quando si apre un’app",
  "How its marks appear.": "Come compaiono i suoi segni.",
  "While an app is running": "Mentre un’app è in esecuzione",

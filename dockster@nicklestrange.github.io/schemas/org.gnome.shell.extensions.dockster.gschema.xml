@@ -1038,6 +1038,10 @@
       <default>false</default>
       <summary>All that moves by itself pauses while the pointer is on a dock, or on something on the desktop</summary>
     </key>
+    <key name="looks-save-battery" type="b">
+      <default>false</default>
+      <summary>All that moves by itself is drawn less often while the computer runs on its battery</summary>
+    </key>
     <key name="own-looks" type="a{ss}">
       <default>{}</default>
       <summary>The user's own looks (ownLooks.js): the setting of a widget's look, and the folder of the one it has instead</summary>

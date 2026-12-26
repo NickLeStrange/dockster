@@ -1850,6 +1850,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "آپ کی ایپس اور فولڈروں کے آئیکن خود سے کیا کریں، تاکہ حرکت کرتے ویجیٹس کے ساتھ جچیں۔",
  "Pause while you point at something": "کسی چیز پر اشارہ کرتے وقت رکیں",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "خود حرکت کرنے والی ہر چیز، جیسے متحرک ویجیٹس، رکی رہتی ہے جب تک پوائنٹر ڈوک یا ڈیسک ٹاپ کی کسی چیز پر ہو۔",
+ "Battery saving": "بیٹری کی بچت",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "بیٹری پر چلتے وقت خود حرکت کرنے والی ہر چیز کم بار بنائی جاتی ہے۔ حرکت قدرے کم ہموار لگتی ہے، اور بیٹری زیادہ دیر چلتی ہے۔",
  "Default colour": "طے شدہ رنگ",
  "Puts the dock back to the dark grey it came with, without a gradient.": "ڈوک کو اس کے اصل گہرے سرمئی پر لاتا ہے، بغیر گریڈینٹ کے۔",
  "Running indicator": "چلنے کا نشان",

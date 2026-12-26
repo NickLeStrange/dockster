@@ -1862,6 +1862,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "מה סמלי היישומים והתיקיות עושים מעצמם, כדי להתאים לווידג׳טים שזזים.",
  "Pause while you point at something": "השהיה כשמצביעים על משהו",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "כל מה שזז מעצמו, כמו וידג׳טים מונפשים, מחכה כל עוד סמן העכבר על המעגן או על משהו בשולחן העבודה.",
+ "Battery saving": "חיסכון בסוללה",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "בעבודה על סוללה, כל מה שזז מעצמו מצויר לעיתים רחוקות יותר. התנועה נראית מעט פחות חלקה, והסוללה מחזיקה יותר זמן.",
  "Default colour": "צבע ברירת המחדל",
  "Puts the dock back to the dark grey it came with, without a gradient.": "מחזיר את המעגן לאפור הכהה שהגיע איתו, בלי מעבר צבעים.",
  "Running indicator": "סימון פעילות",

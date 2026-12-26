@@ -24,10 +24,21 @@ class ProgressBar extends St.Widget {
         this._fill = new St.Widget();
         this.add_child(this._fill);
         this._state = null;
+        this._isSeen = true;
         this.connect('notify::mapped', () => {
             if (this.mapped && this._state === 'busy')
                 this._throb(); // what isn't on the screen can't move
         });
+    }
+
+    /** The throbber waits while the dock is out of sight. */
+    syncSeen(isSeen) {
+        this._isSeen = isSeen;
+        const glide = this._fill.get_transition('glide');
+        if (isSeen)
+            glide?.start();
+        else
+            glide?.pause();
     }
 
     get state() {
@@ -83,5 +94,7 @@ class ProgressBar extends St.Widget {
         glide.set_from(0);
         glide.set_to(way);
         this._fill.add_transition('glide', glide);
+        if (!this._isSeen)
+            glide.pause();
     }
 });

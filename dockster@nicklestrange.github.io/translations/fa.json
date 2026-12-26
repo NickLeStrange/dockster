@@ -1850,6 +1850,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "نماد برنامه‌ها و پوشه‌ها خودبه‌خود چه می‌کنند، تا با ابزارک‌های متحرک هماهنگ باشند.",
  "Pause while you point at something": "مکث هنگام اشاره به چیزی",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "هر چه خودبه‌خود حرکت می‌کند، مانند ابزارک‌های متحرک، تا وقتی نشانگر روی داک یا چیزی در میزکار است صبر می‌کند.",
+ "Battery saving": "صرفه‌جویی در باتری",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "هنگام کار با باتری، هر چه خودبه‌خود حرکت می‌کند کمتر رسم می‌شود. کمی کمتر روان به نظر می‌رسد و باتری بیشتر دوام می‌آورد.",
  "Default colour": "رنگ پیش‌فرض",
  "Puts the dock back to the dark grey it came with, without a gradient.": "داک را به خاکستری تیرهٔ آغازین، بدون طیف، بازمی‌گرداند.",
  "Running indicator": "نشانهٔ اجرا",

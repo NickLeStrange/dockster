@@ -2284,6 +2284,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "Wat de pictogrammen van je apps en mappen vanzelf doen, passend bij widgets die bewegen.",
  "Pause while you point at something": "Pauzeren terwijl je iets aanwijst",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "Alles wat vanzelf beweegt, zoals bewegende widgets, wacht zolang de muisaanwijzer op het dock of op iets op je bureaublad staat.",
+ "Battery saving": "Accubesparing",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "Op de accu wordt alles wat vanzelf beweegt minder vaak getekend. Het ziet er iets minder vloeiend uit, en je accu gaat langer mee.",
  "When an app opens": "Als een app opengaat",
  "How its marks appear.": "Hoe de tekens verschijnen.",
  "While an app is running": "Terwijl een app draait",

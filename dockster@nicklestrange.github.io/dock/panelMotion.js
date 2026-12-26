@@ -39,7 +39,10 @@ const msOf = (motion, settings) => motion.ms * 100 / settings.get_int('panels-sp
 function comeIn(actor, motion, side, arrow, settings) {
     actor.set_pivot_point(...pivotOf(motion.from, side, arrow));
     actor.set(propertiesOf(motion, side));
-    actor.ease({...propertiesOf(HERE, side), duration: msOf(motion, settings), mode: MODES[motion.ease]});
+    const {opacity, ...place} = propertiesOf(HERE, side), duration = msOf(motion, settings);
+    // Not beyond 255, as the others may go for a moment: it would start again from 0.
+    actor.ease({opacity, duration, mode: EASE_OUT_QUAD});
+    actor.ease({...place, duration, mode: MODES[motion.ease]});
 }
 
 function goOut(actor, motion, side, arrow, settings, params) {

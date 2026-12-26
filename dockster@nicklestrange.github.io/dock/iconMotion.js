@@ -99,6 +99,8 @@ export class IconMotion {
         const t = seconds() - launch.since, {period, rests} = launch.effect;
         launch.until = rests ? Math.max(1, Math.ceil(t / period)) * period : Math.max(t, LEAST_S);
         launch.opened = opened;
+        if (!this._isSeen) // nobody saw it start
+            this._still();
     }
 
     /** The pointer is on it. from: where the highlight of another icon glides from, {offset, scale}, px */
@@ -134,14 +136,34 @@ export class IconMotion {
 
     // ---- Each frame ----
 
+    /** (what is on the desktop has no such thing) */
+    get _isSeen() {
+        return this._item.dock.isSeen ?? true;
+    }
+
+    /** The dock went out of sight, or came back: what was going on waits, and goes on. */
+    syncSeen() {
+        if (!this._isSeen)
+            this._timeline.stop();
+        else if (this._launch || this._hover)
+            this._run();
+    }
+
     _run() {
-        if (!this._timeline.is_playing())
+        if (!this._timeline.is_playing() && this._isSeen)
             this._timeline.start();
     }
 
+    _still() {
+        this._timeline.stop();
+        this._launch = null;
+        this._forget();
+        this._setPose(null);
+    }
+
     _pointerNow() {
-        const {image} = this._item, [x, y] = image.get_parent().get_transformed_position(), [px, py] = global.get_pointer();
-        const box = image.get_allocation_box(), [w, h] = [box.get_width() || 1, box.get_height() || 1];
+        const {picture} = this._item.frame, [x, y] = picture.get_parent().get_transformed_position(), [px, py] = global.get_pointer();
+        const box = picture.get_allocation_box(), [w, h] = [box.get_width() || 1, box.get_height() || 1];
         return [(px - x - box.x1) / w, (py - y - box.y1) / h].map(v => Math.max(-0.5, Math.min(0.5, v - 0.5)));
     }
 

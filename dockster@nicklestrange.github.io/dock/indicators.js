@@ -94,6 +94,7 @@ class IconFrame extends St.BoxLayout {
         const middle = this._middle = new St.Widget({layout_manager: new Clutter.BinLayout(),
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, y_expand: false});
         this._picture = picture;
+        this._windows = [];
         middle.add_child(this._halo);
         middle.add_child(picture);
         this.progress = new ProgressBar();
@@ -107,6 +108,11 @@ class IconFrame extends St.BoxLayout {
         this.add_child(middle);
         this.add_child(this.marks);
         this._idle = new IdleMotion(dock, this, middle);
+    }
+
+    /** The icon's image, or what a widget has there. */
+    get picture() {
+        return this._picture;
     }
 
     /** Something as large as the picture, and `room` px more on each side, right over it or under it. */
@@ -128,10 +134,16 @@ class IconFrame extends St.BoxLayout {
 
     /** windows: [{app, window}], or none, for a folder: it has the same room for marks, so the icons line up. */
     show(windows) {
+        this._windows = windows;
         const {isAround: around, side} = this._showMarks(windows);
         const drawn = this._drawn ? [this._drawn] : around ? [this._halo] : this.marks.get_children();
         this._idle.sync({marks: windows.length ? drawn : [], around, side, movesIcon: this.get_parent()?.isLauncher ?? false,
             openedAt: this._dock.docks.launchMotion.openedAt(windows.map(({app}) => app))});
+    }
+
+    /** Whether the marks are also for this one. */
+    showsWindow(window) {
+        return this._windows.some(shown => shown.window === window);
     }
 
     /** Returns where they are. */

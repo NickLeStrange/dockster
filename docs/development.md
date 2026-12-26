@@ -51,7 +51,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `panelSkin.js`, `bubbleSkin.js`, `panelMotion.js`, `desktopPanel.js` | The background of what opens from the dock, also for Blur my Shell; that with an arrow; how it comes and goes; what widgets on the desktop lie on |
 | `glassTile.js`, `showDesktop.js` | What open apps stand on, on a taskbar; the button that shows all windows or puts them away |
 | `widgets.js`, `widget.js`, `lookPicture.js`, `ownLooks.js` | The list of widgets; what they have in common; the picture of a look, with icons in it; getting the looks that the user made |
-| `lookClock.js`, `idleMotion.js` | The one beat for all that moves by itself; icons that do |
+| `lookClock.js`, `battery.js`, `idleMotion.js` | The one beat for all that moves by itself; less often on battery; icons that do |
 | `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
 | `notes.js`, `stickyNotes.js`, `store.js` | Sticky notes: their widget; all of them, on the board and on the desktop; saving what widgets hold |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |

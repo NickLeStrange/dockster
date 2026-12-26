@@ -28,6 +28,7 @@ export async function movingChecks(test, dock, win, {sleep, waitFor}) {
         await sleep(MEASURED_S * 1000);
         return Math.round((used() - before) / MEASURED_S * 1000) / 10;
     };
+    const {launchEffect} = await import(`file://${GLib.get_user_data_dir()}/gnome-shell/extensions/dockster@nicklestrange.github.io/shared/iconEffects.js`);
     St.Settings.get().uninhibit_animations();
     s.set_string('hide-mode', 'fixed');
     win?.minimize();
@@ -51,6 +52,36 @@ export async function movingChecks(test, dock, win, {sleep, waitFor}) {
     const moving = await busy();
     check('that takes little of the processor', moving - calm < 60, `${calm}% still, ${moving}% with ${dock.widgets.length} widgets moving, drawn without a graphics card`);
 
+    // ---- On battery ----
+    const battery = clock._battery, beatsIn = async ms => {
+        let beats = 0;
+        const actor = seen()[0], follower = clock._followers.get(actor), {beat} = follower;
+        follower.beat = () => {
+            beats++;
+            beat();
+        };
+        await sleep(ms);
+        follower.beat = beat;
+        return beats;
+    };
+    const plugged = await beatsIn(2000);
+    clock._battery = {inUse: true, stop() {}};
+    clock.wake();
+    const usual = await beatsIn(2000);
+    check('on battery all goes on as usual', usual > plugged * 0.8, `${usual} times in 2 s, ${plugged} plugged in`);
+    s.set_boolean('looks-save-battery', true);
+    const onBattery = await beatsIn(2000), saved = await busy();
+    check('unless the user wants to save it: then all is drawn less often', onBattery > 15 && onBattery < plugged * 0.75, `${onBattery} times in 2 s, ${plugged} plugged in, ${saved}% and ${moving}%`);
+    const guest = new St.Widget({width: 5, height: 5});
+    dock.get_parent().add_child(guest);
+    clock.follow(guest, () => {}, {isShort: true});
+    const smooth = await beatsIn(2000);
+    guest.destroy();
+    check('but what is soon over stays smooth', smooth > plugged * 0.8, `${smooth} times`);
+    s.reset('looks-save-battery');
+    clock._battery = battery;
+    clock.wake();
+
     // ---- When it stands still ----
     St.Settings.get().inhibit_animations();
     await sleep(300);
@@ -61,11 +92,42 @@ export async function movingChecks(test, dock, win, {sleep, waitFor}) {
     check('and goes on when they are on again', clock.running && clock.time > 0);
     s.set_string('hide-mode', 'autohide');
     const gone = await waitFor(() => !dock.autohide.shown, 5000);
-    check('nothing is drawn on a hidden dock', gone && followers().length > 0 && !seen().length, seen().length);
+    await waitFor(() => !dock.autohide.inSight, 3000);
+    await sleep(100);
+    check('nothing is drawn on a hidden dock, and no clock runs', gone && followers().length > 0 && !seen().length && !clock.running && !clock._lookId, seen().length);
+    const icon = dock.icons[0], effect = launchEffect('ripple'), {progress} = icon.frame;
+    const busyBar = {width: 48, colours: [[255, 255, 255]], track: 'black'}, glides = () => progress._fill.get_transition('glide')?.is_playing() ?? false;
+    icon.motion.launch(effect);
+    progress.setState('busy', busyBar);
+    check('an app that starts or is busy meanwhile waits too', icon.motion.launching && !icon.motion.running && !glides());
     s.set_string('hide-mode', 'fixed');
     await waitFor(() => dock.autohide.shown, 3000);
-    await sleep(500);
-    check('until it is back', seen().length > 0);
+    check('all goes on at once as it comes back', clock.running && icon.motion.running && glides() && seen().length > 0);
+    await waitFor(() => !dock.autohide._moving, 3000);
+    check('and it comes back as it always does', dock.translation_y === 0 && dock.opacity === 255);
+    if (win) {
+        win.unminimize();
+        win.activate(global.get_current_time());
+        win.make_fullscreen();
+        const covered = await waitFor(() => !dock.mapped, 5000);
+        await sleep(300);
+        const stopped = !clock.running && !icon.motion.running && !glides();
+        const quiet = await busy();
+        check('nothing runs behind a fullscreen window', covered && stopped && quiet < calm + 5, `${covered} ${stopped}, ${quiet}%, ${calm}% still`);
+        win.unmake_fullscreen();
+        const back = await waitFor(() => dock.mapped, 5000);
+        check('and all goes on once that is gone', back && clock.running && icon.motion.running && glides(), `${back} ${clock.running}`);
+        win.make_fullscreen();
+        await waitFor(() => !dock.mapped, 5000);
+        icon.motion.finish(true);
+        check('an app that opened behind it is not shown starting later', !icon.motion.launching);
+        win.unmake_fullscreen();
+        await waitFor(() => dock.mapped, 5000);
+        win.minimize();
+    }
+    icon.motion.finish(false);
+    progress.setState(null, busyBar);
+    await waitFor(() => !icon.motion.launching, 4000);
     s.set_strv('animated-looks', ['trash-look']);
     await sleep(500);
     check('only those chosen move', dock.widgets.filter(moves).map(widget => widget.key).join() === 'show-trash', dock.widgets.filter(moves).map(widget => widget.key));
@@ -74,10 +136,13 @@ export async function movingChecks(test, dock, win, {sleep, waitFor}) {
     check('and none if none is', !clock.running && !followers().length, followers().length);
 
     // ---- On the desktop ----
+    s.set_strv('animated-looks', larger);
+    larger.forEach(key => s.set_string(key, choices(key)[1]));
     LARGE.forEach((name, i) => desktop.bring(`widget:show-${name}`, {x: m.x + 230 + i % 3 * 380, y: m.y + 160 + Math.floor(i / 3) * 260}));
     const icons = () => LARGE.map(name => desktop.itemFor(`widget:show-${name}`)?.icon);
-    await waitFor(() => icons().every(Boolean), 3000);
-    s.set_strv('animated-looks', larger);
+    check('what is new on the desktop moves at once', await waitFor(() => icons().every(Boolean) && clock.running && seen().length > 0, 3000));
+    await sleep(1000);
+    check('and goes on', clock.running && seen().length >= LARGE.length, seen().length);
     for (const i of [1, 4, 8, 20]) {
         larger.forEach(key => s.set_string(key, choices(key)[i]));
         await sleep(700);
@@ -85,16 +150,16 @@ export async function movingChecks(test, dock, win, {sleep, waitFor}) {
     }
     check('they move on the desktop too', icons().every(moves), icons().filter(icon => !moves(icon)).map(icon => icon.key));
     check('and only there', !dock.widgets.some(moves));
-    const large = await busy();
+    const time = clock.time, large = await busy();
+    check('all the time', clock.time - time > MEASURED_S * 0.8, clock.time - time);
     check('that takes little too', large - calm < 60, `${large}%`);
     if (win) {
         win.unminimize();
         win.move_resize_frame(false, m.x, m.y + 40, m.width, m.height - 40);
         await sleep(1200);
-        check('nothing is drawn behind a window', !seen().length, seen().length);
+        check('nothing is drawn behind a window, and no clock runs', !seen().length && !clock.running, seen().length);
         win.minimize();
-        await sleep(1000);
-        check('until that is gone', seen().length > 0);
+        check('until that is gone', await waitFor(() => clock.running && seen().length > 0, 1500));
     }
     larger.forEach(key => s.set_string(key, 'same'));
     s.set_strv('animated-looks', ['calendar-look']);

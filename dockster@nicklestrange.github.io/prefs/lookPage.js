@@ -74,6 +74,8 @@ function movingGroup(settings) {
         _('What the icons of your apps and folders do by themselves, to go with widgets that move.'), ICON_MOTIONS), iconMotionPreview(settings)));
     group.add(switchRow(settings, 'looks-pause', _('Pause while you point at something'),
         _('Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.')));
+    group.add(switchRow(settings, 'looks-save-battery', _('Battery saving'),
+        _('On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.')));
     return group;
 }
 

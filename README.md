@@ -9,10 +9,11 @@ Your apps, folders, browser tabs, notes and more, all in one bar at the edge of 
 ![GNOME 50 and 51](https://img.shields.io/badge/GNOME-50%20%7C%2051-4a86cf?logo=gnome&logoColor=white)
 ![Licence: GPL-2.0-or-later](https://img.shields.io/badge/licence-GPL--2.0--or--later-blue)
 ![Wayland](https://img.shields.io/badge/Wayland-ready-3ddc84)
+![15 languages](https://img.shields.io/badge/languages-15-9141ac)
 ![Created with Claude](https://img.shields.io/badge/Created%20with-Claude-d97757?logo=claude&logoColor=white)
 
 [**Download**](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip) ·
-[Install](#install) · [Update](#update) · [What it does](#what-it-does) · [How to use it](docs/guide.md)
+[Install](#install) · [Update](#update) · [What it does](#what-it-does) · [Languages](#in-your-language) · [How to use it](docs/guide.md)
 
 ![Icons growing under the pointer, windows going into the dock and back out, and a live preview](docs/images/tour.gif)
 
@@ -32,8 +33,10 @@ It does more than the one you have:
 - **It keeps things tidy.** Put apps together in folders, and let the dock slide away when a window needs the room.
 - **It shows you more.** The date, the time, which apps want your attention, how busy your computer is.
 - **It looks how you like.** Any colour, any size, on any side of the screen. One button puts everything back.
+- **It speaks your language.** Dockster comes in [15 languages](#in-your-language), also those read from right to left.
 - **It stays out of your computer's way.** Switch off any extra you don't use. With all of
-  them on, it used about 1% of one processor core in our tests.
+  them on, it used about 1% of one processor core in our tests. Looks that move take more, so
+  [choose a few favourites](docs/guide.md#looks-that-move). They stop while a game or a video fills the screen.
 
 You change everything in a normal settings window, with an explanation beside each setting.
 
@@ -457,8 +460,19 @@ The dock itself has ten ways to go out of sight and come back.
 ![The dock going and coming back in five ways: glide, sink, step back, curtain and tilt](docs/images/hiding.gif)
 
 ### In your language
-Dockster follows the language of your PC, or you choose one: Afrikaans, Arabic, Brazilian Portuguese, Dutch, English, French, German,
-Hebrew, Italian, Japanese, Persian, Russian, Simplified Chinese, Spanish or Urdu. [More about languages](docs/guide.md#dockster-in-your-language)
+Dockster follows the language of your PC, or you choose one of these 15 in its settings:
+
+| | | |
+|---|---|---|
+| Afrikaans | Arabic (العربية) | Brazilian Portuguese (Português) |
+| Dutch (Nederlands) | English (UK) | French (Français) |
+| German (Deutsch) | Hebrew (עברית) | Italian (Italiano) |
+| Japanese (日本語) | Persian (فارسی) | Russian (Русский) |
+| Simplified Chinese (简体中文) | Spanish (Español) | Urdu (اردو) |
+
+Everything changes right away: the dock, its menus and the settings. In Arabic, Hebrew, Persian and Urdu the settings and menus also run
+from right to left. The translations were made with AI, so if something reads oddly, please
+[tell us](https://github.com/NickLeStrange/dockster/issues). [More about languages](docs/guide.md#dockster-in-your-language)
 
 ### And the little things
 

@@ -2284,6 +2284,8 @@
  "What the icons of your apps and folders do by themselves, to go with widgets that move.": "Wat die ikone van jou toeps en vouers vanself doen, om by legstukke te pas wat beweeg.",
  "Pause while you point at something": "Wag terwyl jy na iets wys",
  "Everything that moves by itself, such as animated widgets, waits while the mouse pointer is on the dock or on something on your desktop.": "Alles wat vanself beweeg, soos geanimeerde legstukke, wag terwyl die muiswyser op die dok of op iets op jou werkskerm is.",
+ "Battery saving": "Batterybesparing",
+ "On battery, everything that moves by itself is drawn less often. It looks a little less smooth, and your battery lasts longer.": "Op batterykrag word alles wat vanself beweeg minder dikwels geteken. Dit lyk effens minder glad, en jou battery hou langer.",
  "When an app opens": "Wanneer ’n toep oopmaak",
  "How its marks appear.": "Hoe sy merke verskyn.",
  "While an app is running": "Terwyl ’n toep loop",

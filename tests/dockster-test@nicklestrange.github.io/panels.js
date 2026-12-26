@@ -31,23 +31,31 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
     await waitFor(() => !box.visible, 2000);
 
     // ---- Coming and going ----
-    const bad = [];
+    const bad = [], flickers = [];
     s.set_int('panels-speed', 50);
     for (const name of s.settings_schema.get_key('start-menu-animation').get_range().recursiveUnpack()[1].slice(2)) {
         s.set_string('start-menu-animation', name);
+        const shades = [], drawn = global.stage.connect('after-paint', () => shades.push(box.visible ? box.opacity : 0));
         bubble.open(FULL);
         await sleep(90);
         const coming = [poseOf(box), box.opacity];
         await test._shot(`panels-${name}`);
         const there = await waitFor(() => poseOf(box) === REST && box.opacity === 255, 2500);
+        const shown = shades.splice(0);
+        if (shown.some((shade, i) => shade < shown[i - 1]))
+            flickers.push(`${name}: ${shown}`);
         bubble.close(FULL);
         await sleep(120);
         const going = [poseOf(box), box.opacity], seen = box.visible;
         const gone = await waitFor(() => !box.visible, 2500);
+        global.stage.disconnect(drawn);
+        if (shades.some((shade, i) => shade > shades[i - 1]))
+            flickers.push(`${name}, going: ${shades}`);
         if ((coming[0] === REST && coming[1] === 255) || !there || !seen || (going[0] === REST && going[1] === 255) || !gone || poseOf(box) !== REST)
             bad.push(`${name}: ${coming} ${there} ${seen} ${going} ${gone} ${poseOf(box)}`);
     }
     check('it comes and goes in each way', !bad.length, bad.join('; '));
+    check('without a flicker', !flickers.length, flickers.join('; '));
     bubble.open(FULL);
     await sleep(80);
     bubble.close(FULL);

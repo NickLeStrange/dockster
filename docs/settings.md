@@ -21,7 +21,7 @@ Which language Dockster speaks: on the dock, in its menus and in these settings.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Language | **Same as this PC**, Afrikaans, Deutsch, English (UK), Español, Français, Italiano, Nederlands, Português (Brasil), Русский, 日本語, 简体中文 | Changes everything right away. If Dockster doesn't have your PC's language, it speaks British English. [More about languages](guide.md#dockster-in-your-language) |
+| Language | **Same as this PC**, Afrikaans, Deutsch, English (UK), Español, Français, Italiano, Nederlands, Português (Brasil), Русский, עברית, العربية, اردو, فارسی, 日本語, 简体中文 | Changes everything right away. If Dockster doesn't have your PC's language, it speaks British English. [More about languages](guide.md#dockster-in-your-language) |
 
 ### Dock
 Where the dock is, how big it is, and when it hides.
@@ -294,6 +294,7 @@ What an icon does while its app starts, when you point at it, and all the time. 
 | When you point at an icon | **Sliding tile**, Plain highlight, Lift, Soft tile, Follow light, Border trace, Brighten, Small grow, Press in, Underline, Dim the others, Tilt, Glass shine, Aura, Reflection, Magnet, Wiggle, Jelly, Nod, Peek, Sparkles | What the icon does under the pointer. Not used while *Zoom icons* is on |
 | All the time | **None**, Breathe, Float, Wave, Swing, Wiggle, Jelly, Heartbeat, Flip | What the icons of your apps and folders [do by themselves](guide.md#icons-that-move-all-the-time) |
 | Pause while you point at something | **Off**, on | On: everything that moves by itself waits while the pointer is on the dock or on something on your desktop |
+| Battery saving | **Off**, on | On: while your computer runs on its battery, everything that moves by itself is drawn less often. It looks a little less smooth, and the battery lasts longer |
 | Zoom icons | **Off**, on | Icons grow under the pointer and their neighbours make room. It suits a dock better than a taskbar |
 | Zoom size | **165%** (110–250%) | How big the icon right under the pointer gets |
 

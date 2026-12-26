@@ -11,6 +11,7 @@ EXTENSION = ROOT / "dockster@nicklestrange.github.io"
 TITLES = {
     "language": "Language",
     "show-desktop-opens": "Clicking that button", "icon-motion": "All the time", "looks-pause": "Pause while you point at something",
+    "looks-save-battery": "Battery saving",
     "indicator-arrival": "When an app opens", "indicator-motion": "While an app is running",
     "desktop-widget-transparency": "Transparency of widgets", "desktop-panel": "Panel behind widgets", "desktop-panel-colour": "Panel colour",
     "desktop-panel-transparency": "Transparency of the panel", "desktop-blur": "Blur my Shell",
