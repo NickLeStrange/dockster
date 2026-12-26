@@ -9,6 +9,7 @@ import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
 import {parseColour} from '../shared/colours.js';
+import {_, N_} from '../shared/language.js';
 import {animates, scaleFactor} from './util.js';
 
 const TICK_SIZE = 20; // px
@@ -24,20 +25,20 @@ function dot(cr, x, y, r) {
 
 /** Each on a square from -1 to 1. name: [what it is called, its colour, drawing it] */
 export const TICK_LOOKS = {
-    tick: ['Tick', '#26a269', cr => {
+    tick: [N_('Tick'), '#26a269', cr => {
         cr.moveTo(-0.62, 0.02);
         cr.curveTo(-0.42, 0.18, -0.28, 0.4, -0.18, 0.6);
         cr.curveTo(0.08, 0, 0.42, -0.52, 0.92, -0.92);
         cr.setLineWidth(0.34);
         cr.stroke();
     }],
-    heart: ['Heart', '#e0457b', cr => {
+    heart: [_('Heart'), '#e0457b', cr => {
         cr.moveTo(0, 0.78);
         cr.curveTo(-1.35, -0.12, -0.72, -1.05, 0, -0.38);
         cr.curveTo(0.72, -1.05, 1.35, -0.12, 0, 0.78);
         cr.fill();
     }],
-    star: ['Star', '#f0a30a', cr => {
+    star: [_('Star'), '#f0a30a', cr => {
         for (let i = 0; i < 10; i++) {
             const r = i % 2 ? 0.44 : 0.92, a = i * TURN / 10 - TURN / 4;
             cr.lineTo(r * Math.cos(a), r * Math.sin(a) + 0.05);
@@ -47,7 +48,7 @@ export const TICK_LOOKS = {
         cr.fillPreserve();
         cr.stroke();
     }],
-    flower: ['Flower', '#a35fd0', cr => {
+    flower: [_('Flower'), '#a35fd0', cr => {
         for (let i = 0; i < 5; i++)
             dot(cr, 0.47 * Math.cos(i * TURN / 5 - TURN / 4), 0.47 * Math.sin(i * TURN / 5 - TURN / 4), 0.36);
         cr.fill();
@@ -55,7 +56,7 @@ export const TICK_LOOKS = {
         dot(cr, 0, 0, 0.27);
         cr.fill();
     }],
-    paw: ['Paw', '#8a5a3c', cr => {
+    paw: [_('Paw'), '#8a5a3c', cr => {
         cr.moveTo(0, -0.05);
         cr.curveTo(0.5, -0.05, 0.85, 0.75, 0.3, 0.75);
         cr.curveTo(0.1, 0.75, -0.1, 0.75, -0.3, 0.75);
@@ -64,7 +65,7 @@ export const TICK_LOOKS = {
             dot(cr, x, y, 0.2);
         cr.fill();
     }],
-    smile: ['Smile', '#f2b705', cr => {
+    smile: [_('Smile'), '#f2b705', cr => {
         dot(cr, 0, 0, 0.86);
         cr.fill();
         cr.setSourceRGB(0.25, 0.17, 0.02);
@@ -118,7 +119,7 @@ export const tickPicture = (look, size) => drawing(size, cr => {
 export const NoteTick = GObject.registerClass(
 class NoteTick extends St.Button {
     constructor(look, done) {
-        super({style_class: 'dockster-note-tick', toggle_mode: true, checked: done, can_focus: true, accessible_name: 'Done',
+        super({style_class: 'dockster-note-tick', toggle_mode: true, checked: done, can_focus: true, accessible_name: _('Done'),
             y_align: Clutter.ActorAlign.START});
         this._ink = '#000000';
         this._box = drawing(TICK_SIZE, cr => drawBox(cr, this._ink));

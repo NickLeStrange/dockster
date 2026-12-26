@@ -10,6 +10,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {_} from '../shared/language.js';
 import {SHOW_APPS} from '../shared/layout.js';
 import {DockItem} from './item.js';
 import {addPlaces, addRemoval} from './places.js';
@@ -22,13 +23,13 @@ const GRID_SIZE = 0.75; // GNOME's icon has less room around it than an app's
 export const ShowAppsButton = GObject.registerClass(
 class ShowAppsButton extends DockItem {
     constructor(dock) {
-        super(dock, {name: 'Show Apps'});
+        super(dock, {name: _('Show Apps')});
         this.sync();
         this.setIconSize(dock.iconSize);
     }
 
     get labelText() {
-        return 'Show Apps';
+        return _('Show Apps');
     }
 
     get placeKey() {

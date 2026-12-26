@@ -10,6 +10,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
 import {PipControls} from './pipControls.js';
 import {notches} from './scrollVolume.js';
 import {scaleFactor} from './util.js';
@@ -58,7 +59,8 @@ export const PipWindow = GObject.registerClass(
 class PipWindow extends St.Widget {
     /** does, player, sounds: as in pipControls.js; moved(rect): the user has put it there */
     constructor(window, settings, {does, player, sounds, moved}) {
-        super({style_class: 'dockster-pip', reactive: true, track_hover: true, accessible_name: `Picture in picture: ${window.get_title() ?? ''}`});
+        super({style_class: 'dockster-pip', reactive: true, track_hover: true, accessible_name: _('Picture in picture: {name}',
+            {name: window.get_title() ?? ''})});
         this._moved = moved;
         this._drag = null;
         this._before = null; // where it was, while it fills the screen
@@ -275,7 +277,7 @@ class PipWindow extends St.Widget {
         this.picture.crop = null;
         this.reshape();
         this._area = new St.Widget({style_class: 'dockster-pip-area', visible: false});
-        this._tip = new St.Label({style_class: 'dockster-pip-hint', text: 'Drag over the part you want to see', x: 8 * scaleFactor(), y: 8 * scaleFactor()});
+        this._tip = new St.Label({style_class: 'dockster-pip-hint', text: _('Drag over the part you want to see'), x: 8 * scaleFactor(), y: 8 * scaleFactor()});
         this.add_child(this._area);
         this.add_child(this._tip);
     }

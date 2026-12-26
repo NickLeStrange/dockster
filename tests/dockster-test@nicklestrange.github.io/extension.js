@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -44,6 +44,7 @@ import {taskbarChecks} from './taskbar.js';
 import {topChecks} from './top.js';
 import {topBarChecks} from './topBar.js';
 import {trimChecks} from './trim.js';
+import {languageChecks} from './language.js';
 import {lookChecks} from './looks.js';
 import {weatherChecks} from './weather.js';
 import {windowChecks} from './windows.js';
@@ -2375,8 +2376,10 @@ export default class DocksterTest extends Extension {
             await weatherChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'windows') {
             await windowChecks(this, dock, win, {sleep, waitFor});
-        } else if (PART === 'looks') {
-            await lookChecks(this, dock, {sleep, waitFor});
+        } else if (['looks', 'themes', 'themes-two'].includes(PART)) {
+            await lookChecks(this, dock, PART, {sleep, waitFor});
+        } else if (PART === 'language') {
+            await languageChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'background') {
             await backgroundChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'top') {

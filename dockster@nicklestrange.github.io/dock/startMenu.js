@@ -20,6 +20,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Avatar} from 'resource:///org/gnome/shell/ui/userWidget.js';
 
 import {CATEGORIES, categoriesOf} from '../shared/categories.js';
+import {_} from '../shared/language.js';
 import {startIcon} from '../shared/startIcons.js';
 import {appPicture} from './appPictures.js';
 import {activateApp, openNewWindow} from './apps.js';
@@ -124,7 +125,7 @@ class AppRow extends Row {
         this.app = app;
         this.dock = bubble.dock;
         if (bubble.newApps.has(app.get_id()))
-            this.box.add_child(new St.Label({text: 'New', style_class: 'dockster-start-new', y_align: Clutter.ActorAlign.CENTER}));
+            this.box.add_child(new St.Label({text: _('New'), style_class: 'dockster-start-new', y_align: Clutter.ActorAlign.CENTER}));
         this.connect('clicked', (_b, button) => {
             if (button === Clutter.BUTTON_SECONDARY)
                 bubble.openAppMenu(this);
@@ -280,12 +281,12 @@ class StartBubble extends DockBubble {
             this._categoryRows.set(key, row);
             box.add_child(row);
         };
-        add(ALL, 'All Apps', 'view-app-grid');
+        add(ALL, _('All Apps'), 'view-app-grid');
         if (this._listed.some(({app}) => this.newApps.has(app.get_id())))
-            add(NEW, 'New', 'starred');
+            add(NEW, _('New'), 'starred');
         for (const [id, name, icon] of CATEGORIES) {
             if (!hidden.includes(id || 'Other') && this._apps.some(({categories}) => categories.includes(id)))
-                add(id, name, icon);
+                add(id, _(name), icon);
         }
         return scrolling(box, {style_class: 'dockster-start-pane'});
     }
@@ -320,7 +321,7 @@ class StartBubble extends DockBubble {
 
     _makeList() {
         const pane = column('dockster-start-apps');
-        this._search = new St.Entry({hint_text: 'Search apps', can_focus: true, x_expand: true, style_class: 'dockster-start-search',
+        this._search = new St.Entry({hint_text: _('Search apps'), can_focus: true, x_expand: true, style_class: 'dockster-start-search',
             primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16})});
         this._search.clutter_text.connect('text-changed', () => this._fill());
         this._search.clutter_text.connect('activate', () => {
@@ -356,7 +357,7 @@ class StartBubble extends DockBubble {
     _fill() {
         this._list.destroy_all_children();
         const apps = this._found();
-        this._arrange(apps.length ? apps.map(app => new AppRow(this, app)) : [new St.Label({text: 'No apps found', style_class: 'dockster-stack-note'})]);
+        this._arrange(apps.length ? apps.map(app => new AppRow(this, app)) : [new St.Label({text: _('No apps found'), style_class: 'dockster-stack-note'})]);
         this._scroll.vadjustment.value = 0;
         for (const [key, row] of this._categoryRows ?? [])
             toggleStyleClass(row, 'dockster-start-chosen', key === this._category && !this._search.text);
@@ -410,7 +411,7 @@ class StartBubble extends DockBubble {
             Music: 'folder-music', Pictures: 'folder-pictures', Videos: 'folder-videos'};
         for (const [label, path] of commonFolders())
             add(icons[label] ?? 'folder', label, () => launcher.open(Gio.File.new_for_path(path)));
-        add('preferences-system', 'Settings', () => openApp('org.gnome.Settings.desktop'));
+        add('preferences-system', _('Settings'), () => openApp('org.gnome.Settings.desktop'));
         side.add_child(new St.Widget({y_expand: true}));
         side.add_child(new St.Widget({style_class: 'dockster-start-line', x_expand: true}));
         const syncs = powerActions().map(({label, icon, allowed, run}) => {
@@ -435,7 +436,7 @@ class StartBubble extends DockBubble {
             return;
         const box = column('dockster-start-user');
         const button = new St.Button({child: box, style_class: 'dockster-start-row', can_focus: true, x_expand: true,
-            accessible_name: 'Your account'});
+            accessible_name: _('Your account')});
         button.connect('clicked', () => {
             this.close();
             Gio.Subprocess.new(['gnome-control-center', 'system', 'users'], Gio.SubprocessFlags.NONE);
@@ -482,7 +483,7 @@ class StartMenu extends DockWidget {
     }
 
     get labelText() {
-        return 'Start Menu';
+        return _('Start Menu');
     }
 
     get lookKeys() {
@@ -490,7 +491,7 @@ class StartMenu extends DockWidget {
     }
 
     get cardText() {
-        return {name: 'Start Menu', detail: 'All your apps'};
+        return {name: _('Start Menu'), detail: _('All your apps')};
     }
 
     makeFace(size) {

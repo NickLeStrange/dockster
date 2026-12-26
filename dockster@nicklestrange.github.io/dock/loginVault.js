@@ -3,9 +3,10 @@
 // A vault (shared/vault.js) that the login password opens, also after the user got a new one. isSystemPassword is
 // systemPassword.js's; the tests have their own.
 
+import {_, N_} from '../shared/language.js';
 import {WrongPassword} from '../shared/vault.js';
 
-export const NOT_YOURS = 'That isn’t your login password.';
+export const NOT_YOURS = N_('That isn’t your login password.');
 
 /** Returns what is wrong, or null; 'changed' if this is the login password now, but wasn't when the vault was made. */
 export async function openWithLogin(vault, password, isSystemPassword) {
@@ -15,7 +16,7 @@ export async function openWithLogin(vault, password, isSystemPassword) {
     } catch (e) {
         if (!(e instanceof WrongPassword))
             throw e;
-        return await isSystemPassword(password) ? 'changed' : NOT_YOURS;
+        return await isSystemPassword(password) ? 'changed' : _(NOT_YOURS);
     }
 }
 
@@ -25,7 +26,7 @@ export async function openWithOld(vault, old, password) {
         await vault.unlock(old);
     } catch (e) {
         if (e instanceof WrongPassword)
-            return 'That isn’t the password you had before.';
+            return _('That isn’t the password you had before.');
         throw e;
     }
     await vault.changePassword(password);

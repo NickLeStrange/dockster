@@ -10,6 +10,7 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
 import {canFlyOut} from '../shared/layout.js';
 import {putOn} from './contents.js';
 import {makeDraggable} from './dragging.js';
@@ -81,13 +82,13 @@ export class IconDrops {
         if (source.text)
             return source.text; // from another app (fileDrops.js)
         if (source.dock?.isDesktop)
-            return 'Put it on the dock';
+            return _('Put it on the dock');
         if (source.dock === this._dock.flyOut.host)
-            return 'Take it out of the fly-out';
+            return _('Take it out of the fly-out');
         if (this._wouldPin(source))
-            return 'Pin to the dock';
+            return _('Pin to the dock');
         const folder = source.app && this._dock.groupWith(source.app.get_id());
-        return folder ? `Take out of “${folder.group.name}”` : null;
+        return folder ? _('Take out of “{folder}”', {folder: folder.group.name}) : null;
     }
 
     describeCombining(source, icon) {
@@ -95,9 +96,10 @@ export class IconDrops {
         if (own)
             return own;
         if (!source.app)
-            return 'Keep both in a fly-out';
+            return _('Keep both in a fly-out');
         const name = source.app.get_name();
-        return icon.group ? `Put ${name} in “${icon.group.name}”` : `New folder with ${icon.app.get_name()} and ${name}`;
+        return icon.group ? _('Put {name} in “{folder}”', {name, folder: icon.group.name}) : _('New folder with {first} and {second}',
+            {first: icon.app.get_name(), second: name});
     }
 
     _onDragMotion({source, targetActor}) {

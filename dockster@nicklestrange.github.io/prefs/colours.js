@@ -8,6 +8,7 @@ import Gtk from 'gi://Gtk';
 
 import {parseColour} from '../shared/colours.js';
 import {drawGradient, MAX_COLOURS, MIN_COLOURS, PRESETS} from '../shared/gradients.js';
+import {_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
 import {iconButton, resetButton} from './rows.js';
 
@@ -82,13 +83,13 @@ export function gradientRow(settings, key, title, subtitle) {
         shown = colours.join();
         for (let child = box.get_first_child(); child; child = box.get_first_child())
             box.remove(child);
-        colours.forEach((hex, i) => box.append(colourButton(`Colour ${i + 1}`, hex, changed => {
+        colours.forEach((hex, i) => box.append(colourButton(_('Colour {number}', {number: i + 1}), hex, changed => {
             const next = read().with(i, changed);
             shown = next.join();
             write(next);
         })));
-        const fewer = iconButton('list-remove-symbolic', 'Remove the last colour', () => write(read().slice(0, -1)));
-        const more = iconButton('list-add-symbolic', 'Add a colour', () => write([...read(), read()[0]]));
+        const fewer = iconButton('list-remove-symbolic', _('Remove the last colour'), () => write(read().slice(0, -1)));
+        const more = iconButton('list-add-symbolic', _('Add a colour'), () => write([...read(), read()[0]]));
         fewer.sensitive = colours.length > MIN_COLOURS;
         more.sensitive = colours.length < MAX_COLOURS;
         box.append(fewer);
@@ -101,9 +102,10 @@ export function gradientRow(settings, key, title, subtitle) {
 
 /** Ready-made gradients: click one to use its colours. */
 export function presetsRow(settings, key) {
-    const row = new Adw.ActionRow({title: 'Ready-made colours', subtitle: 'Click one to use it. You can change its colours above.'});
+    const row = new Adw.ActionRow({title: _('Ready-made colours'), subtitle: _('Click one to use it. You can change its colours above.')});
     const grid = new Gtk.Grid({column_spacing: 6, row_spacing: 6, margin_top: 8, margin_bottom: 8, valign: Gtk.Align.CENTER});
-    PRESETS.forEach(([name, colours], i) => {
+    PRESETS.forEach(([english, colours], i) => {
+        const name = _(english);
         const gradient = {style: 'linear', angle: 0, colours: colours.map(parseColour)};
         const button = new Gtk.Button({child: sample({width: 44, height: 24}, () => gradient), tooltip_text: name, css_classes: ['flat']});
         button.update_property([Gtk.AccessibleProperty.LABEL], [name]);

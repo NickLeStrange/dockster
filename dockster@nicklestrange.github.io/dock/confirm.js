@@ -8,6 +8,7 @@ import St from 'gi://St';
 import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 
+import {_} from '../shared/language.js';
 import {splitOptions} from '../shared/perApp.js';
 import {paragraph} from './controls.js';
 
@@ -16,7 +17,7 @@ export function confirm({title, description, label, action}) {
     const dialog = new ModalDialog.ModalDialog();
     dialog.contentLayout.add_child(new Dialog.MessageDialogContent({title, description}));
     dialog.setButtons([
-        {label: 'Cancel', action: () => dialog.close(), key: Clutter.KEY_Escape, default: true},
+        {label: _('Cancel'), action: () => dialog.close(), key: Clutter.KEY_Escape, default: true},
         {
             label,
             action: () => {
@@ -33,12 +34,12 @@ export function confirm({title, description, label, action}) {
 export function askOptions({name, command, value, done}) {
     const dialog = new ModalDialog.ModalDialog();
     dialog.contentLayout.add_child(new Dialog.MessageDialogContent({
-        title: `Start options for ${name}`,
-        description: `Extra words ${name} is given each time Dockster starts it. Many apps have some, such as “--help”. ` +
-            'They’re also known as command line arguments. Leave it empty for none.',
+        title: _('Start options for {name}', {name}),
+        description: _('Extra words {name} is given each time Dockster starts it. Many apps have some, such as “--help”. ' +
+            'They’re also known as command line arguments. Leave it empty for none.', {name}),
     }));
-    const entry = new St.Entry({text: value, hint_text: 'For example: --new-window', can_focus: true, x_expand: true,
-        style_class: 'dockster-options-entry', accessible_name: 'Start options'});
+    const entry = new St.Entry({text: value, hint_text: _('For example: --new-window'), can_focus: true, x_expand: true,
+        style_class: 'dockster-options-entry', accessible_name: _('Start options')});
     const preview = paragraph('', {style_class: 'dockster-options-preview'});
     dialog.contentLayout.add_child(entry);
     dialog.contentLayout.add_child(preview);
@@ -47,10 +48,10 @@ export function askOptions({name, command, value, done}) {
             splitOptions(entry.text);
             return null;
         } catch {
-            return 'A quotation mark is missing.';
+            return _('A quotation mark is missing.');
         }
     };
-    const sync = () => (preview.text = problem() ?? `It will start with:  ${command} ${entry.text.trim()}`);
+    const sync = () => (preview.text = problem() ?? _('It will start with:  {command}', {command: `${command} ${entry.text.trim()}`}));
     entry.clutter_text.connect('text-changed', sync);
     sync();
     const save = () => {
@@ -62,8 +63,8 @@ export function askOptions({name, command, value, done}) {
     };
     entry.clutter_text.connect('activate', save);
     dialog.setButtons([
-        {label: 'Cancel', action: () => dialog.close(), key: Clutter.KEY_Escape},
-        {label: 'Save', action: save, default: true},
+        {label: _('Cancel'), action: () => dialog.close(), key: Clutter.KEY_Escape},
+        {label: _('Save'), action: save, default: true},
     ]);
     dialog.setInitialKeyFocus(entry);
     dialog.open();

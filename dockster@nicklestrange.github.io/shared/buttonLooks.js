@@ -14,7 +14,7 @@ import {Looks} from './pen.js';
 const WHITE = '#ffffff';
 
 /** Each drawn in lines so thick. */
-const SIGNS = {
+export const SIGNS = {
     note(p, colour, line) {
         p.path('M0.26 0.2 L0.74 0.2 L0.74 0.6 L0.56 0.8 L0.26 0.8 Z', colour, {line});
         p.line([[0.74, 0.6], [0.56, 0.6], [0.56, 0.8]], line, colour);

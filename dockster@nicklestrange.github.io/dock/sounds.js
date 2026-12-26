@@ -11,6 +11,7 @@ import Shell from 'gi://Shell';
 
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
+import {_} from '../shared/language.js';
 import {appById, appByName, appByProcess} from './matchApp.js';
 import {PipeWire} from './pipewire.js';
 
@@ -37,7 +38,7 @@ class Sound {
 
     /** What it is, as its app says: a song, a page's title… */
     get title() {
-        return this.stream.description || this.stream.name || 'Sound';
+        return this.stream.description || this.stream.name || _('Sound');
     }
 
     /** 0 to 1, or more if it is boosted. */

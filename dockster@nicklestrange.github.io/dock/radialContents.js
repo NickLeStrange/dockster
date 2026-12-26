@@ -4,6 +4,7 @@
 
 import Shell from 'gi://Shell';
 
+import {_} from '../shared/language.js';
 import {RUNNING, SHOW_APPS, widgetKey} from '../shared/layout.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {AppGroupIcon} from './appGroups.js';
@@ -28,9 +29,9 @@ export class RadialContents {
         const ways = [[START, 'radial-start-menu'], [SHOW_APPS, 'radial-show-apps']].filter(([, on]) => settings.get_boolean(on)).map(([key]) => key);
         const pinned = new Set(dock.arrangement.pinned.map(({key}) => key));
         return [
-            {title: 'Pinned', keys: keys.filter(key => folderUri(key) || pinned.has(key) && this._appsOf(key).length)},
-            {title: 'Open', keys: dock.runningIcons.map(icon => icon.key)},
-            {title: 'Widgets', keys: [...ways, ...keys.filter(key => widgetSetting(key) && key !== START)]},
+            {title: _('Pinned'), keys: keys.filter(key => folderUri(key) || pinned.has(key) && this._appsOf(key).length)},
+            {title: _('open apps|Open'), keys: dock.runningIcons.map(icon => icon.key)},
+            {title: _('Widgets'), keys: [...ways, ...keys.filter(key => widgetSetting(key) && key !== START)]},
         ];
     }
 
@@ -43,10 +44,13 @@ export class RadialContents {
     /** What it is called, there or on another page. */
     nameOf(key) {
         if (key === SHOW_APPS)
-            return 'Show Apps';
+            return _('Show Apps');
         if (folderUri(key))
             return decodeURIComponent(folderUri(key).split('/').findLast(Boolean));
-        return WIDGET_NAMES[widgetSetting(key)] ?? this._dock.arrangement.pinned.find(entry => entry.key === key)?.group?.name ??
+        const widget = WIDGET_NAMES[widgetSetting(key)];
+        if (widget)
+            return _(widget);
+        return this._dock.arrangement.pinned.find(entry => entry.key === key)?.group?.name ??
             this._appsOf(key)[0]?.get_name() ?? this._dock.runningIcons.find(icon => icon.key === key)?.app.get_name() ?? '';
     }
 

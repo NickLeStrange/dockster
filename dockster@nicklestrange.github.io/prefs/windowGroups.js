@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+import {_} from '../shared/language.js';
 import {classOf, GROUPS, OPENERS, readRules, setOpener, ungroup} from '../shared/windowGroups.js';
 import {chooseApp, FALLBACK_ICON} from './apps.js';
 import {listRows, removeButton} from './rows.js';
@@ -22,17 +23,18 @@ function appRow(who, title, subtitle, tooltip, removed) {
 }
 
 export function windowGroupsGroup(settings, window) {
-    const group = new Adw.PreferencesGroup({title: 'Windows that belong together',
-        description: 'Some apps open windows that get an icon of their own, such as an extension’s settings opened from Extension Manager. ' +
-            'Here they can share the app’s icon. Apps you’ve pinned always keep their own icon.'});
-    const add = new Adw.ActionRow({title: 'Group what an app opens…', activatable: true,
-        subtitle: 'Choose an app. From then on, windows that open while you’re using it go under its icon, and Dockster remembers them.'});
+    const group = new Adw.PreferencesGroup({title: _('Windows that belong together'),
+        description: _('Some apps open windows that get an icon of their own, such as an extension’s settings opened from Extension Manager. ' +
+            'Here they can share the app’s icon. Apps you’ve pinned always keep their own icon.')});
+    const add = new Adw.ActionRow({title: _('Group what an app opens…'), activatable: true,
+        subtitle: _('Choose an app. From then on, windows that open while you’re using it go under its icon, and Dockster remembers them.')});
     add.add_suffix(new Gtk.Image({icon_name: 'list-add-symbolic'}));
-    add.connect('activated', () => chooseApp(window, 'Group what this app opens', '', app => setOpener(settings, app.get_id(), true)));
+    add.connect('activated', () => chooseApp(window, _('Group what this app opens'), '', app => setOpener(settings, app.get_id(), true)));
     group.add(add);
-    listRows(settings, OPENERS, group, () => settings.get_strv(OPENERS).map(id => appRow(id, nameOf(id), 'Windows it opens go under its icon.',
-        'Stop grouping what it opens', () => setOpener(settings, id, false))));
-    listRows(settings, GROUPS, group, () => Object.entries(readRules(settings)).map(([who, host]) => appRow(who, nameOf(who), `Goes under ${nameOf(host)}.`,
-        'Give it its own icon again', () => ungroup(settings, who))));
+    listRows(settings, OPENERS, group, () => settings.get_strv(OPENERS).map(id => appRow(id, nameOf(id), _('Windows it opens go under its icon.'),
+        _('Stop grouping what it opens'), () => setOpener(settings, id, false))));
+    listRows(settings, GROUPS, group, () => Object.entries(readRules(settings)).map(([who, host]) => appRow(who, nameOf(who), _('Goes under {name}.',
+        {name: nameOf(host)}),
+        _('Give it its own icon again'), () => ungroup(settings, who))));
     return group;
 }

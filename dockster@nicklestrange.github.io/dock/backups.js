@@ -8,6 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {backUp, hasPassword, NOT_BACKED_UP} from '../shared/backup.js';
+import {_} from '../shared/language.js';
 
 const WAIT_S = 60;
 
@@ -53,13 +54,13 @@ export class Backups {
             return;
         if (!this._settings.get_string('backup-folder') || !hasPassword()) {
             if (!this._settings.get_boolean('backup-offered')) // once: whoever wants it finds it in the settings
-                this._offer('Keep your dock safe?', 'Dockster can keep encrypted backups of your dock, notes and passwords.',
-                    ['Set Up…', () => this._docks.openSettings()]);
+                this._offer(_('Keep your dock safe?'), _('Dockster can keep encrypted backups of your dock, notes and passwords.'),
+                    [_('Set Up…'), () => this._docks.openSettings()]);
             this._settings.set_boolean('backup-offered', true);
         } else if (when === 'auto') {
             this.make();
         } else {
-            this._offer('Your dock has changed', 'Would you like to back it up?', ['Back Up', () => this.make(true)]);
+            this._offer(_('Your dock has changed'), _('Would you like to back it up?'), [_('Back Up'), () => this.make(true)]);
         }
     }
 
@@ -67,10 +68,10 @@ export class Backups {
         try {
             await backUp(this._settings);
             if (tell && this._settings)
-                this._offer('Your dock is backed up', 'The five newest backups are kept.');
+                this._offer(_('Your dock is backed up'), _('The five newest backups are kept.'));
         } catch (e) {
             if (this._settings)
-                Main.notifyError('Couldn’t back up your dock', e.message);
+                Main.notifyError(_('Couldn’t back up your dock'), e.message);
         }
     }
 

@@ -104,6 +104,8 @@ for (const page of pages) {
     await settle();
     picture(window, `page ${page.title}`);
     groups().filter(group => group.title).forEach(group => picture(group, group.title));
+    if (page === pages[0])
+        picture(groups()[0], 'language'); // (it has no title)
 }
 // All looks to choose from: one of the dock's and one of the desktop's.
 window.visible_page = pages.find(page => page.title === 'Widgets');

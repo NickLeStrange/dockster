@@ -9,6 +9,7 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {_} from '../shared/language.js';
 import {appPicture} from './appPictures.js';
 import {activateApp} from './apps.js';
 import {ALL_BUTTONS} from './buttons.js';
@@ -123,9 +124,9 @@ class AppGroupIcon extends DockItem {
 
     makeMenu() {
         const menu = new DockPopup(this.dock, this.menuSource);
-        menu.addAction('Rename…', () => this.toggleStack({naming: true}));
+        menu.addAction(_('Rename…'), () => this.toggleStack({naming: true}));
         if (!this.dock.settings.get_boolean('locked'))
-            menu.addAction('Separate the Apps', () => this.dock.separateGroup(this.key));
+            menu.addAction(_('Separate the Apps'), () => this.dock.separateGroup(this.key));
         addPlaces(menu, this.dock, this.placeKey);
         if (this.dock.isDesktop)
             addRemoval(menu, this);
@@ -214,7 +215,7 @@ class AppGroupStack extends Stack {
             style_class: 'dockster-stack-name',
             can_focus: true,
             x_expand: true,
-            hint_text: 'Folder name',
+            hint_text: _('Folder name'),
             secondary_icon: new St.Icon({icon_name: 'document-edit-symbolic', style_class: 'dockster-stack-edit'}),
         });
         this.name.connect('secondary-icon-clicked', () => this.editName());

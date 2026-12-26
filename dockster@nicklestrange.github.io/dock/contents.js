@@ -7,6 +7,7 @@ import GLib from 'gi://GLib';
 
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
+import {_} from '../shared/language.js';
 import {isPinnedKey, SHOW_APPS, SHOW_DESKTOP} from '../shared/layout.js';
 import * as Pinned from './pinned.js';
 
@@ -70,7 +71,7 @@ export function undoable(settings, key, title, change) {
     change();
     const source = MessageTray.getSystemSource();
     const notification = new MessageTray.Notification({source, title, isTransient: true, forFeedback: true});
-    notification.addAction('Undo', () => {
+    notification.addAction(_('Undo'), () => {
         for (const [k, value] of before) {
             if (value)
                 settings.set_value(k, value);

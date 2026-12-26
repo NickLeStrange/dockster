@@ -7,7 +7,8 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {resetButton} from './rows.js';
+import {_} from '../shared/language.js';
+import {resetButton, withNow} from './rows.js';
 
 export const FALLBACK_ICON = Gio.ThemedIcon.new('application-x-executable');
 
@@ -17,7 +18,7 @@ export function chooseApp(window, title, current, picked, first = () => false) {
     const apps = Gio.AppInfo.get_all().filter(a => a.should_show() && a.get_id());
     apps.sort((a, b) => first(b) - first(a) || a.get_display_name().localeCompare(b.get_display_name()));
     const dialog = new Adw.Dialog({title, content_width: 420, content_height: 560});
-    const search = new Gtk.SearchEntry({placeholder_text: 'Search apps', hexpand: true});
+    const search = new Gtk.SearchEntry({placeholder_text: _('Search apps'), hexpand: true});
     const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'],
         valign: Gtk.Align.START, margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 12});
     for (const app of apps) {
@@ -53,7 +54,7 @@ export function appRow(settings, window, {key, title, dialog, help, first, usual
     const icon = new Gtk.Image({pixel_size: 32});
     row.add_prefix(icon);
     const reset = resetButton(settings, key);
-    const change = new Gtk.Button({label: 'Change…', valign: Gtk.Align.CENTER});
+    const change = new Gtk.Button({label: _('Change…'), valign: Gtk.Align.CENTER});
     change.connect('clicked', () =>
         chooseApp(window, dialog, settings.get_string(key), app => settings.set_string(key, app.get_id()), first));
     row.add_suffix(reset);
@@ -62,8 +63,8 @@ export function appRow(settings, window, {key, title, dialog, help, first, usual
     const sync = () => {
         const id = settings.get_string(key);
         const app = id ? Gio.AppInfo.get_all().find(a => a.get_id() === id) : usual();
-        const name = app ? app.get_display_name() : id ? `${id} (not installed)` : none;
-        row.subtitle = `${help}\nNow: ${GLib.markup_escape_text(name, -1)}`;
+        const name = app ? app.get_display_name() : id ? _('{name} (not installed)', {name: id}) : none;
+        row.subtitle = withNow(help, GLib.markup_escape_text(name, -1));
         icon.set_from_gicon(app?.get_icon() ?? FALLBACK_ICON);
         reset.visible = settings.get_user_value(key) !== null;
     };

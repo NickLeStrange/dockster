@@ -9,6 +9,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GWeather from 'gi://GWeather?version=4.0';
 
+import {_, N_, isSystemLanguage, dayName} from './language.js';
 import {guessedCountry} from './region.js';
 
 const DAY_S = 86400, NOON = 13;
@@ -32,6 +33,11 @@ const KINDS = [
     ['storm', 'storm'], ['tornado', 'wind'], ['windy', 'wind'], ['snow', 'snow'], ['fog', 'fog'], ['showers-scattered', 'showers'],
     ['showers', 'rain'], ['few-clouds', 'partly'], ['overcast', 'cloudy'], ['severe', 'storm'], ['clear', 'clear'],
 ];
+/** For when GNOME's library speaks another language. */
+const KIND_NAMES = {
+    storm: N_('Thunderstorm'), wind: N_('Windy'), snow: N_('Snow'), fog: N_('Fog'), showers: N_('Showers'), rain: N_('Rain'), partly: N_('Partly cloudy'),
+    cloudy: N_('Cloudy'), clear: N_('Clear sky'),
+};
 const kindOf = icon => KINDS.find(([part]) => icon?.includes(part))?.[1] ?? 'cloudy';
 
 export const degrees = value => Number.isFinite(value) ? `${Math.round(value) || 0}°` : '–'; // (|| 0: no "-0")
@@ -43,6 +49,8 @@ function windText(info, speed) {
     if (speed === null)
         return known(info.get_wind());
     const [there, value, direction] = info.get_value_wind(speed);
+    if (!isSystemLanguage())
+        return there ? `${Math.round(value)} ${GWeather.SpeedUnit.to_string(speed)}` : '';
     return there ? `${GWeather.WindDirection.to_string(direction)} / ${Math.round(value)} ${GWeather.SpeedUnit.to_string(speed)}` : '';
 }
 
@@ -55,7 +63,7 @@ function readEntry(info, {temperature, speed}) {
         value: number(info.get_value_temp(temperature)),
         celsius: number(info.get_value_temp(CENTIGRADE)),
         feels: number(info.get_value_apparent(temperature)),
-        text: known(info.get_conditions()) || known(info.get_sky()),
+        text: isSystemLanguage() ? known(info.get_conditions()) || known(info.get_sky()) : _(KIND_NAMES[kindOf(info.get_icon_name())]),
         humidity: known(info.get_humidity()),
         wind: windText(info, speed),
     };
@@ -100,9 +108,10 @@ function daysOf(report, now) {
     const days = Map.groupBy(report.entries, ({time}) => dayOf(time, report)), today = dayOf(now, report);
     return [...days].filter(([day]) => day >= today).map(([day, entries]) => {
         const date = inZone(entries[0].time, report), fromNoon = ({time}) => Math.abs(inZone(time, report).get_hour() - NOON);
+        const weekday = date.get_day_of_week() % 7;
         const values = entries.map(({value}) => value), celsius = entries.map(e => e.celsius);
         return {
-            name: day === today ? 'Today' : date.format('%A'), short: date.format('%a'),
+            name: day === today ? _('Today') : dayName(weekday, 'long'), short: dayName(weekday, 'short'),
             kind: entries.toSorted((a, b) => fromNoon(a) - fromNoon(b))[0].kind,
             high: Math.max(...values), low: Math.min(...values), warmest: Math.max(...celsius), coldest: Math.min(...celsius),
         };
@@ -122,7 +131,7 @@ export function viewOf(report, now, twelve = false) {
     return {
         ...report.entries[at], place: report.place, days,
         temp: degrees(report.entries[at].value), high: today?.high ?? NaN, low: today?.low ?? NaN,
-        hours: report.entries.slice(at).map((entry, i) => ({...entry, name: i ? hourText(entry.time, report, twelve) : 'Now'})),
+        hours: report.entries.slice(at).map((entry, i) => ({...entry, name: i ? hourText(entry.time, report, twelve) : _('Now')})),
         sun: report.sun && wayOf(report.sun, now),
     };
 }
@@ -137,7 +146,7 @@ export function sampleView(unit) {
     const entries = Array.from({length: 72}, (_v, i) => {
         const hour = (10 + i) % 24, celsius = 19 - 6 * Math.cos((hour - 3) / 12 * Math.PI) - Math.floor(i / 24);
         return {time: start + i * 3600, kind: kinds[Math.floor((10 + i) / 24)] ?? 'rain', day: hour > 5 && hour < 21, celsius,
-            value: fahrenheit ? celsius * 1.8 + 32 : celsius, text: 'Partly cloudy'};
+            value: fahrenheit ? celsius * 1.8 + 32 : celsius, text: _('Partly cloudy')};
     });
-    return viewOf({place: 'London', zone: GLib.TimeZone.new_utc(), entries, sun: {rise: start - 5 * 3600, set: start + 10 * 3600}}, start + 60);
+    return viewOf({place: _('London'), zone: GLib.TimeZone.new_utc(), entries, sun: {rise: start - 5 * 3600, set: start + 10 * 3600}}, start + 60);
 }

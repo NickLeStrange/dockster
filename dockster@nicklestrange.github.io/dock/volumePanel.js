@@ -10,6 +10,7 @@ import St from 'gi://St';
 
 import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 
+import {_} from '../shared/language.js';
 import {LOUDEST} from './sounds.js';
 
 export function iconFor(volume, silent) {
@@ -72,7 +73,7 @@ class VolumeRow extends St.BoxLayout {
 
     _say(value, silent) {
         this._icon.icon_name = iconFor(value, silent);
-        this.button.accessible_name = silent ? 'Unmute' : 'Mute';
+        this.button.accessible_name = silent ? _('Unmute') : _('Mute');
         this._percent.text = `${Math.round(value * 100)}%`;
         this._percent.style = value > 1 ? 'color: #ff9f43;' : null;
     }
@@ -80,7 +81,7 @@ class VolumeRow extends St.BoxLayout {
     sync(title) {
         this.title.text = title ?? '';
         this.title.visible = Boolean(title);
-        this.slider.accessible_name = `Volume${title ? ` of ${title}` : ''}`;
+        this.slider.accessible_name = title ? _('Volume of {name}', {name: title}) : _('Volume');
         const volumes = this._volumes().map(([, volume]) => volume);
         if (this.dragging || !volumes.length)
             return; // the hand knows better than what comes back a moment later
@@ -137,7 +138,7 @@ class VolumePanel extends St.BoxLayout {
         const all = [...this._rows.keys()], several = all.length > 1;
         this.visible = all.length > 0;
         this._all.visible = several;
-        this._all.sync('Everything');
+        this._all.sync(_('Everything'));
         all.forEach((sound, i) => {
             const same = all.filter(other => other.title === sound.title && other.app === sound.app).length > 1;
             const title = `${sound.title}${same ? ` (${i + 1})` : ''}`;

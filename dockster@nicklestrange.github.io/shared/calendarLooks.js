@@ -4,6 +4,7 @@
 
 import Cairo from 'cairo';
 
+import {_} from './language.js';
 import {Looks} from './pen.js';
 
 const WHITE = '#ffffff', BLACK = '#1e1e22', RED = '#e01b24';
@@ -24,7 +25,7 @@ function day(p, {body, foot, lines}, [x, y, w, h], ink, options) {
 }
 
 /** With the month or weekday in a box of its own, which only counts if there is one. */
-function page(p, text, {head, body, ink, headInk = ink, options}) {
+export function page(p, text, {head, body, ink, headInk = ink, options}) {
     if (text.head)
         p.text(text.head, ...head, headInk, options);
     day(p, text, text.head ? body : [body[0], (head[1] + body[1]) / 2, body[2], body[3] + (body[1] - head[1]) / 2], ink, options);
@@ -185,7 +186,7 @@ export const CALENDAR = new Looks({
             }
             for (let i = 0; i < 7; i++)
                 p.box(-0.21, -0.28 + i * 0.085, 0.016, 0.045, 0.006, '#c97a1c');
-            p.at(-0.3, 0, {turn: -0.25}, () => p.text(text.head || 'TODAY', -0.24, -0.05, 0.48, 0.1, '#8a4d0c'));
+            p.at(-0.3, 0, {turn: -0.25}, () => p.text(text.head || _('TODAY'), -0.24, -0.05, 0.48, 0.1, '#8a4d0c'));
             day(p, text, [-0.14, -0.25, 0.48, 0.5], '#5c3208');
         });
     },

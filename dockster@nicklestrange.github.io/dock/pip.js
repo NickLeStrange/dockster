@@ -15,6 +15,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {desktopInterface, isAccessible} from '../shared/accessibility.js';
+import {_} from '../shared/language.js';
 import {isVideoTitle} from '../shared/videoTitles.js';
 import {isBrowser} from './browserTabs.js';
 import {BrowserVideo} from './browserVideo.js';
@@ -97,7 +98,7 @@ export class PictureInPicture {
         if (window && !window.skip_taskbar)
             this.open(window);
         else
-            Main.notify('Nothing to show', 'Open a window with a video first, then try again.');
+            Main.notify(_('Nothing to show'), _('Open a window with a video first, then try again.'));
     }
 
     _windowOf(player) {

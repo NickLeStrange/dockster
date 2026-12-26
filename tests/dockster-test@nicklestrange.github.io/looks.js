@@ -1,18 +1,23 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The part "looks" (extension.js): every look of every widget, on the dock, at a side, on a taskbar and on the desktop.
+// The parts "looks", "themes" and "themes-two" (extension.js): every look of every widget, on the dock, at a side, on a taskbar and on the
+// desktop. The first has the widgets' own, the others half of the themes each.
 
 const WIDGETS = ['start-menu', 'workspaces', 'cpu', 'memory', 'notes', 'clipboard', 'passwords', 'screenshot', 'background-apps', 'notifications', 'tray',
     'weather', 'digital-clock', 'analog-clock', 'calendar', 'trash'];
 const ON_DESKTOP = WIDGETS.filter(name => !['workspaces', 'memory', 'background-apps'].includes(name));
 
-export async function lookChecks(test, dock, {sleep, waitFor}) {
+/** For each part, which looks of the dock and which of the desktop it has, from one up to another. */
+const PARTS = {looks: [[0, 20], [0, 11]], themes: [[20, 40], [11, 31]], 'themes-two': [[40, 60], [31, 51]]};
+
+export async function lookChecks(test, dock, part, {sleep, waitFor}) {
+    const [[first, end], [firstLarge, endLarge]] = PARTS[part];
     const check = (...args) => test._check(...args), s = dock.settings, m = dock.monitor, {docks} = dock, {desktop} = docks;
     const choices = key => s.settings_schema.get_key(key).get_range().recursiveUnpack()[1];
     const keys = s.settings_schema.list_keys().filter(key => key.endsWith('-look') && !['stack-look', 'taskbar-tile-look', 'fly-out-look'].includes(key));
     const own = keys.filter(key => !key.startsWith('desktop-')), larger = keys.filter(key => key.startsWith('desktop-'));
-    check('twenty looks each, and ten more on the desktop', own.length === 15 && larger.length === 6 && own.every(key => choices(key).length === 20) &&
-        larger.every(key => choices(key).length === 11), keys.map(key => `${key} ${choices(key).length}`));
+    check('sixty looks each, and more on the desktop', own.length === 15 && larger.length === 6 && own.every(key => choices(key).length === 60) &&
+        larger.every(key => choices(key).length === (key === 'desktop-meter-look' ? 41 : 51)), keys.map(key => `${key} ${choices(key).length}`));
     const boxOf = actor => [...actor.get_transformed_position(), ...actor.get_transformed_size()];
     /** What isn't there, or is over the edges of the screen; a dock at a side is longer than that, and scrolls. */
     const wrongOf = (name, actors, isUpright = false) => {
@@ -29,7 +34,7 @@ export async function lookChecks(test, dock, {sleep, waitFor}) {
     await sleep(1500);
     const on = async (name, how, settle) => {
         const wrong = [];
-        for (let i = 0; i < 20; i++) {
+        for (let i = first; i < end; i++) {
             own.forEach(key => s.set_string(key, choices(key)[i]));
             await sleep(settle);
             wrong.push(...wrongOf(`${name} ${i}`, dock.widgets.filter(widget => widget.mapped && widget.width), dock.vertical));
@@ -55,8 +60,8 @@ export async function lookChecks(test, dock, {sleep, waitFor}) {
     ON_DESKTOP.forEach((name, i) => desktop.bring(`widget:show-${name}`, {x: m.x + 190 + (i < 8 ? i % 4 : i - 8) * 330, y: m.y + (i < 8 ? 90 + Math.floor(i / 4) * 130 : 440)}));
     await waitFor(() => ON_DESKTOP.every(name => desktop.itemFor(`widget:show-${name}`)), 3000);
     const there = [];
-    for (let i = 0; i < 11; i++) {
-        larger.forEach(key => s.set_string(key, choices(key)[i]));
+    for (let i = firstLarge; i < endLarge; i++) {
+        larger.forEach(key => s.set_string(key, choices(key)[i % choices(key).length]));
         await sleep(700);
         there.push(...wrongOf(`desktop ${i}`, ON_DESKTOP.map(name => desktop.itemFor(`widget:show-${name}`).icon)));
         await test._shot(`looks-desktop-${`${i}`.padStart(2, '0')}`);

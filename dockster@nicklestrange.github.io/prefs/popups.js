@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+import {_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
 import {NOTIFICATION_PLACES, SYSTEM_POPUP_PLACES} from './choices.js';
 import {comboRow} from './rows.js';
@@ -46,8 +47,8 @@ function withPicture(settings, key, row, [w, h]) {
 /** One like any app's. */
 function sendOne() {
     Gio.DBus.session.call('org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications', 'Notify',
-        new GLib.Variant('(susssasa{sv}i)', ['Dockster', 0, 'preferences-system-notifications', 'This is where they appear',
-            'Notifications from your apps will pop up here too.', [], {transient: new GLib.Variant('b', true)}, -1]),
+        new GLib.Variant('(susssasa{sv}i)', ['Dockster', 0, 'preferences-system-notifications', _('This is where they appear'),
+            _('Notifications from your apps will pop up here too.'), [], {transient: new GLib.Variant('b', true)}, -1]),
         null, Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
             try {
                 bus.call_finish(res);
@@ -58,17 +59,18 @@ function sendOne() {
 }
 
 export function popupsGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: 'Notifications and pop-ups',
-        description: 'Where messages appear on your screen. They always stay clear of the dock.'});
-    group.add(withPicture(settings, 'notifications-at', comboRow(settings, 'notifications-at', 'Notifications appear',
-        'Messages from your apps, such as a new email.', NOTIFICATION_PLACES), [0.42, 0.24]));
-    const test = new Adw.ActionRow({title: 'Try it', subtitle: 'Shows you a notification. If none comes, Do Not Disturb may be on.'});
-    const button = new Gtk.Button({label: 'Show One', valign: Gtk.Align.CENTER});
+    const group = new Adw.PreferencesGroup({title: _('Notifications and pop-ups'),
+        description: _('Where messages appear on your screen. They always stay clear of the dock.')});
+    group.add(withPicture(settings, 'notifications-at', comboRow(settings, 'notifications-at', _('Notifications appear'),
+        _('Messages from your apps, such as a new email.'), NOTIFICATION_PLACES), [0.42, 0.24]));
+    const test = new Adw.ActionRow({title: _('Try it'), subtitle: _('Shows you a notification. If none comes, Do Not Disturb may be on.')});
+    const button = new Gtk.Button({label: _('Show One'), valign: Gtk.Align.CENTER});
     button.connect('clicked', sendOne);
     test.add_suffix(button);
     test.activatable_widget = button;
     group.add(test);
-    group.add(withPicture(settings, 'system-popups-at', comboRow(settings, 'system-popups-at', 'Volume and brightness appear',
-        'The small bar you see for a moment when you change the volume or the brightness. Press a volume key to try it.', SYSTEM_POPUP_PLACES), [0.3, 0.12]));
+    group.add(withPicture(settings, 'system-popups-at', comboRow(settings, 'system-popups-at', _('Volume and brightness appear'),
+        _('The small bar you see for a moment when you change the volume or the brightness. Press a volume key to try it.'), SYSTEM_POPUP_PLACES), [0.3,
+            0.12]));
     return group;
 }

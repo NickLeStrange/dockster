@@ -15,6 +15,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
 import {isHidden, toggleHidden} from './hiddenIcons.js';
 import {scaleFactor} from './util.js';
 
@@ -112,7 +113,7 @@ export class DockKeys {
     _showHint() {
         const [mute, hide] = ['dock-key-mute', 'dock-key-hide'].map(key => this._settings.get_string(key).toUpperCase());
         this._hint = new St.Label({style_class: 'dockster-label dockster-keys-hint',
-            text: `Number or letter: open it   ·   with ${mute}: mute   ·   with ${hide}: hide or show   ·   Esc: close`});
+            text: _('Number or letter: open it   ·   with {mute}: mute   ·   with {hide}: hide or show   ·   Esc: close', {mute, hide})});
         Main.uiGroup.add_child(this._hint);
         const {monitor: m, position} = this._dock, rect = this._dock.placement.shownRect();
         const [, , width, height] = this._hint.get_preferred_size(), gap = HINT_GAP * scaleFactor();

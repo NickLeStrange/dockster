@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+import {_} from '../shared/language.js';
 import {chosenFor, choose, ICONS, OPTIONS, ownIcon, splitOptions} from '../shared/perApp.js';
 import {terminals} from '../shared/terminals.js';
 import {chooseApp, FALLBACK_ICON} from './apps.js';
@@ -27,18 +28,18 @@ function addRow(title, subtitle, clicked) {
 }
 
 function iconsGroup(settings, window) {
-    const group = new Adw.PreferencesGroup({title: 'App icons',
-        description: 'Give an app another picture on the dock. You can also right-click it there and choose Change Icon.'});
-    const change = id => chooseImage(window, `Icon for ${nameOf(id)}`, uri => choose(settings, ICONS, id, uri));
-    group.add(addRow('Change an app’s icon…', 'Choose the app, then any picture on your PC.',
-        () => chooseApp(window, 'Change the icon of', '', app => change(app.get_id()))));
+    const group = new Adw.PreferencesGroup({title: _('App icons'),
+        description: _('Give an app another picture on the dock. You can also right-click it there and choose Change Icon.')});
+    const change = id => chooseImage(window, _('Icon for {name}', {name: nameOf(id)}), uri => choose(settings, ICONS, id, uri));
+    group.add(addRow(_('Change an app’s icon…'), _('Choose the app, then any picture on your PC.'),
+        () => chooseApp(window, _('Change the icon of'), '', app => change(app.get_id()))));
     listRows(settings, ICONS, group, () => Object.keys(chosenFor(settings, ICONS)).sort(byName).map(id => {
         const icon = ownIcon(settings, id);
         const row = new Adw.ActionRow({title: GLib.markup_escape_text(nameOf(id), -1),
-            subtitle: icon ? 'Has your own picture.' : 'Your picture is gone, so it has its own icon.'});
+            subtitle: icon ? _('Has your own picture.') : _('Your picture is gone, so it has its own icon.')});
         row.add_prefix(new Gtk.Image({gicon: icon ?? appWith(id)?.get_icon() ?? FALLBACK_ICON, pixel_size: 32}));
-        row.add_suffix(iconButton('edit-undo-symbolic', 'Use its own icon', () => choose(settings, ICONS, id, '')));
-        const other = new Gtk.Button({label: 'Choose…', valign: Gtk.Align.CENTER});
+        row.add_suffix(iconButton('edit-undo-symbolic', _('Use its own icon'), () => choose(settings, ICONS, id, '')));
+        const other = new Gtk.Button({label: _('Choose…'), valign: Gtk.Align.CENTER});
         other.connect('clicked', () => change(id));
         row.add_suffix(other);
         return row;
@@ -58,17 +59,17 @@ function optionsRow(settings, id) {
             row.add_css_class('error'); // a quotation mark is missing
         }
     });
-    row.add_suffix(removeButton('Start it without options', () => choose(settings, OPTIONS, id, '')));
+    row.add_suffix(removeButton(_('Start it without options'), () => choose(settings, OPTIONS, id, '')));
     return row;
 }
 
 function optionsGroup(settings, window) {
-    const group = new Adw.PreferencesGroup({title: 'Start options',
-        description: 'Extra words an app is given when the dock starts it, also known as command line arguments. ' +
-            'For example, --private-window opens Firefox in a private window.'});
+    const group = new Adw.PreferencesGroup({title: _('Start options'),
+        description: _('Extra words an app is given when the dock starts it, also known as command line arguments. ' +
+            'For example, --private-window opens Firefox in a private window.')});
     const added = new Set(); // not filled in yet
     let refresh = null;
-    group.add(addRow('Add start options…', 'Choose an app, then type its options.', () => chooseApp(window, 'Start options for', '', app => {
+    group.add(addRow(_('Add start options…'), _('Choose an app, then type its options.'), () => chooseApp(window, _('Start options for'), '', app => {
         added.add(app.get_id());
         refresh();
     })));
@@ -86,14 +87,14 @@ function optionsGroup(settings, window) {
 }
 
 export function appsPage(settings, window) {
-    const page = new Adw.PreferencesPage({title: 'Apps', icon_name: 'view-app-grid-symbolic'});
+    const page = new Adw.PreferencesPage({title: _('Apps'), icon_name: 'view-app-grid-symbolic'});
     page.add(iconsGroup(settings, window));
     page.add(optionsGroup(settings, window));
     page.add(windowGroupsGroup(settings, window));
-    const terminal = new Adw.PreferencesGroup({title: 'Terminal', description: 'For opening an app in a terminal, from its right-click menu.'});
-    terminal.add(comboRow(settings, 'terminal', 'Terminal to use', 'The window with the text where you can read what an app says.', [
-        ['', 'Automatic', 'your PC’s usual terminal, or else the first one found.'],
-        ...terminals().filter(({program}) => program !== 'xdg-terminal-exec').map(({program, name}) => [program, name, 'always this one.']),
+    const terminal = new Adw.PreferencesGroup({title: _('Terminal'), description: _('For opening an app in a terminal, from its right-click menu.')});
+    terminal.add(comboRow(settings, 'terminal', _('Terminal to use'), _('The window with the text where you can read what an app says.'), [
+        ['', _('Automatic'), _('your PC’s usual terminal, or else the first one found.')],
+        ...terminals().filter(({program}) => program !== 'xdg-terminal-exec').map(({program, name}) => [program, name, _('always this one.')]),
     ]));
     page.add(terminal);
     page.add(hiddenGroup(settings));

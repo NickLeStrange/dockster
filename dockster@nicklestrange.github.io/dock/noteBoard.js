@@ -7,6 +7,7 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {_, n_} from '../shared/language.js';
 import {button, column, scrolling, symbolic, tool} from './controls.js';
 import {Floating} from './floating.js';
 import {NoteCard} from './noteCard.js';
@@ -26,7 +27,7 @@ export const NoteBoard = GObject.registerClass({
     constructor(stickies, room) {
         const panel = column('popup-menu-content dockster-notes');
         super(panel, {room, smallest: SMALLEST});
-        this.set({accessible_name: 'Sticky Notes', opacity: 0});
+        this.set({accessible_name: _('Sticky Notes'), opacity: 0});
         this.panel = panel;
         this._stickies = stickies;
         this._notes = stickies.notes;
@@ -36,11 +37,11 @@ export const NoteBoard = GObject.registerClass({
         this.moveBy(this._header);
         this._title = new St.Label({style_class: 'dockster-notes-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         this._back = button('', 'go-up', () => stickies.bringBack(this._notes.items.filter(note => note.desktop)));
-        this._add = button('New Note', 'list-add', () => stickies.add(), 'dockster-suggested');
-        this._select = button('Select', 'object-select', () => this._setSelecting(!this._selecting));
-        this._all = button('Select All', null, () => this.cards.forEach(card => (card.selected = true)));
-        this._delete = button('Delete', 'user-trash', () => stickies.remove(this.cards.filter(c => c.selected).map(c => c.note)), 'dockster-destructive');
-        for (const child of [this._title, this._back, this._all, this._delete, this._select, this._add, tool('window-close', 'Close', () => this.close())])
+        this._add = button(_('New Note'), 'list-add', () => stickies.add(), 'dockster-suggested');
+        this._select = button(_('Select'), 'object-select', () => this._setSelecting(!this._selecting));
+        this._all = button(_('Select All'), null, () => this.cards.forEach(card => (card.selected = true)));
+        this._delete = button(_('Delete'), 'user-trash', () => stickies.remove(this.cards.filter(c => c.selected).map(c => c.note)), 'dockster-destructive');
+        for (const child of [this._title, this._back, this._all, this._delete, this._select, this._add, tool('window-close', _('Close'), () => this.close())])
             this._header.add_child(child);
 
         this._grid = new St.Widget({layout_manager: new Clutter.FixedLayout()});
@@ -48,7 +49,7 @@ export const NoteBoard = GObject.registerClass({
         this._emptyTitle = new St.Label({style_class: 'dockster-notes-title', x_align: Clutter.ActorAlign.CENTER});
         this._empty.add_child(symbolic('document-edit', 64));
         this._empty.add_child(this._emptyTitle);
-        this._empty.add_child(new St.Label({text: 'Choose “New Note” to write one.', x_align: Clutter.ActorAlign.CENTER}));
+        this._empty.add_child(new St.Label({text: _('Choose “New Note” to write one.'), x_align: Clutter.ActorAlign.CENTER}));
         const list = column('', {x_expand: true});
         list.add_child(this._grid);
         this._scroll = scrolling(list, {x_expand: true});
@@ -88,9 +89,9 @@ export const NoteBoard = GObject.registerClass({
                 this._grid.insert_child_at_index(this._makeCard(note), i);
         });
         this._arrange();
-        this._title.text = all.length ? `Sticky Notes (${all.length})` : 'Sticky Notes';
-        this._back.setLabel(`Bring Back ${away}`);
-        this._emptyTitle.text = away ? 'All your notes are on the desktop' : 'No notes yet';
+        this._title.text = all.length ? `${_('Sticky Notes')} (${all.length})` : _('Sticky Notes');
+        this._back.setLabel(_('Bring Back {count}', {count: away}));
+        this._emptyTitle.text = away ? _('All your notes are on the desktop') : _('No notes yet');
         this._empty.visible = !here.length;
         this._scroll.visible = here.length > 0;
         if (!here.length)
@@ -125,9 +126,9 @@ export const NoteBoard = GObject.registerClass({
         this._add.visible = !selecting;
         this._back.visible = !selecting && this._notes.items.some(note => note.desktop);
         this._select.visible = this.cards.length > 0;
-        this._select.setLabel(selecting ? 'Done' : 'Select');
+        this._select.setLabel(selecting ? _('Done') : _('Select'));
         this._delete.visible = count > 0;
-        this._delete.setLabel(count === 1 ? 'Delete 1 Note' : `Delete ${count} Notes`);
+        this._delete.setLabel(n_('Delete 1 Note', 'Delete {count} Notes', count));
         this._all.visible = selecting && count < this.cards.length;
     }
 

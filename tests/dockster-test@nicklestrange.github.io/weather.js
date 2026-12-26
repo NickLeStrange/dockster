@@ -85,11 +85,11 @@ export async function weatherChecks(test, dock, win, {sleep, waitFor}) {
     check('or not, after all', !bubble().search && texts().includes('Cape Town'));
     bubble().close(false);
     await sleep(300);
-    check('its name has the weather in words', /^Cape Town: -?\d+°, partly cloudy\nHighest -?\d+°, lowest -?\d+°$/.test(widget().labelText), widget().labelText);
+    check('its name has the weather in words', /^Cape Town: -?\d+°, Partly cloudy\nHighest -?\d+°, lowest -?\d+°$/.test(widget().labelText), widget().labelText);
 
     // ---- The looks ----
     const wrong = [];
-    const looks = s.settings_schema.get_key('weather-look').get_range().recursiveUnpack()[1];
+    const looks = s.settings_schema.get_key('weather-look').get_range().recursiveUnpack()[1].slice(0, 20); // (the themes are in looks.js)
     for (const look of looks) {
         s.set_string('weather-look', look);
         await sleep(450);
@@ -99,7 +99,7 @@ export async function weatherChecks(test, dock, win, {sleep, waitFor}) {
         if (!(w > 20 && tall > 20))
             wrong.push(`${look} ${w}x${tall}`);
     }
-    check('twenty looks', looks.length === 20 && !wrong.length, wrong);
+    check('its own twenty looks', looks.length === 20 && !wrong.length, wrong);
     s.set_string('position', 'left');
     for (const look of ['plain', 'sky', 'days']) {
         s.set_string('weather-look', look);

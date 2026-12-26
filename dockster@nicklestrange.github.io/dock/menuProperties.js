@@ -8,6 +8,8 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
+
 const SETTINGS_ID = 'org.gnome.Settings.desktop';
 const SETTINGS_START_TIMEOUT_MS = 15000;
 const SETTINGS_SETTLE_MS = 500;
@@ -23,7 +25,7 @@ export function propertiesProvider(ctx) {
     const {app} = ctx;
     if (app.is_window_backed())
         return;
-    ctx.addAction('App Properties', () => {
+    ctx.addAction(_('App Properties'), () => {
         openAppProperties(app.get_id().replace(/\.desktop$/, ''));
         Main.overview.hide();
     });
@@ -33,7 +35,7 @@ function runSettings(id) {
     try {
         Gio.Subprocess.new(['gnome-control-center', 'applications', id], Gio.SubprocessFlags.NONE);
     } catch (e) {
-        Main.notifyError('Could not open app properties', e.message);
+        Main.notifyError(_('Could not open app properties'), e.message);
     }
 }
 

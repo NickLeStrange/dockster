@@ -9,6 +9,8 @@
 //
 // An entry is {key, app: id} or {key, group: {id, name, apps: [ids]}}. The key is what the dock's icon goes by.
 
+import {_, N_} from '../shared/language.js';
+
 export const groupKey = id => `group:${id}`;
 
 /** The entries, in order, from the favourites (ids) and the setting. */
@@ -104,13 +106,13 @@ export function separate(entries, key) {
 }
 
 const KINDS = [
-    ['Game', 'Games'], ['Development', 'Development'], ['Graphics', 'Graphics'], ['AudioVideo', 'Music and Video'],
-    ['Audio', 'Music'], ['Video', 'Video'], ['Office', 'Office'], ['Education', 'Education'], ['Science', 'Science'],
-    ['Network', 'Internet'], ['Settings', 'Settings'], ['System', 'System'], ['Utility', 'Utilities'],
+    ['Game', N_('Games')], ['Development', N_('Development')], ['Graphics', N_('Graphics')], ['AudioVideo', N_('Music and Video')],
+    ['Audio', N_('Music')], ['Video', N_('Video')], ['Office', N_('Office')], ['Education', N_('Education')], ['Science', N_('Science')],
+    ['Network', N_('Internet')], ['Settings', N_('Settings')], ['System', N_('System')], ['Utility', N_('Utilities')],
 ];
 
 /** A name for a new folder: the kind of app they both are ("Games"), from their desktop files' categories. */
 export function nameFor(...categories) {
     const lists = categories.map(c => (c ?? '').split(';'));
-    return KINDS.find(([kind]) => lists.every(l => l.includes(kind)))?.[1] ?? 'Folder';
+    return _(KINDS.find(([kind]) => lists.every(l => l.includes(kind)))?.[1] ?? N_('Folder'));
 }

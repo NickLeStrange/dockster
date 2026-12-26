@@ -6,6 +6,7 @@
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {_, n_} from '../shared/language.js';
 import {colourNamed} from '../shared/noteColours.js';
 import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
@@ -20,7 +21,7 @@ class NotesWidget extends DockWidget {
 
     get labelText() {
         const count = this.dock.docks.notes.items.length;
-        return `Sticky Notes${count ? ` (${count})` : ''}`;
+        return `${_('Sticky Notes')}${count ? ` (${count})` : ''}`;
     }
 
     get lookKeys() {
@@ -29,7 +30,7 @@ class NotesWidget extends DockWidget {
 
     get cardText() {
         const count = this.dock.docks.notes.items.length;
-        return {name: 'Sticky Notes', detail: `${count || 'No'} note${count === 1 ? '' : 's'}`};
+        return {name: _('Sticky Notes'), detail: count ? n_('1 note', '{count} notes', count) : _('No notes')};
     }
 
     /** The classic look: a tile with the first four, as an app folder's; one yellow note while there are none. */
@@ -73,12 +74,12 @@ class NotesWidget extends DockWidget {
 
     addMenuItems(menu) {
         const {monitorIndex} = this.dock;
-        menu.addAction('New Note', () => {
+        menu.addAction(_('New Note'), () => {
             this._stickies.openBoard(monitorIndex);
             this._stickies.add();
         });
-        menu.addAction('New Note on the Desktop', () => this._stickies.add({desktop: {index: monitorIndex}}));
-        menu.addAction('Show Notes', () => this._stickies.openBoard(monitorIndex));
+        menu.addAction(_('New Note on the Desktop'), () => this._stickies.add({desktop: {index: monitorIndex}}));
+        menu.addAction(_('Show Notes'), () => this._stickies.openBoard(monitorIndex));
     }
 
     stop() {

@@ -12,6 +12,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_, n_} from '../shared/language.js';
 import {randomColour} from '../shared/noteColours.js';
 import {PLAIN} from '../shared/noteText.js';
 import {button} from './controls.js';
@@ -84,7 +85,7 @@ export class StickyNotes {
         this.notes.items = this.notes.items.filter(note => !notes.includes(note));
         this._board?.stopSelecting();
         this.notes.changed();
-        this._offerUndo(notes.length === 1 ? 'Note deleted' : `${notes.length} notes deleted`, box, () => {
+        this._offerUndo(n_('Note deleted', '{count} notes deleted', notes.length), box, () => {
             places.forEach(({note, at}) => this.notes.items.splice(at, 0, note));
             this.notes.changed();
         });
@@ -96,7 +97,7 @@ export class StickyNotes {
         this.notes.changed();
         const hidden = global.display.focus_window || global.get_window_actors().some(actor => !actor.meta_window.minimized &&
             actor.visible && overlap(actor.meta_window.get_frame_rect(), this.onDesktop(note).box));
-        this._offerUndo(hidden ? 'It’s on the desktop, behind your windows' : 'It’s on the desktop now', null, () => this.bringBack([note]));
+        this._offerUndo(hidden ? _('It’s on the desktop, behind your windows') : _('It’s on the desktop now'), null, () => this.bringBack([note]));
     }
 
     bringBack(notes) {
@@ -132,7 +133,7 @@ export class StickyNotes {
             return;
         const bar = new St.BoxLayout({style_class: 'dockster-notes-undo', x_align: Clutter.ActorAlign.CENTER, reactive: true});
         bar.add_child(new St.Label({text, y_align: Clutter.ActorAlign.CENTER}));
-        bar.add_child(button('Undo', null, () => {
+        bar.add_child(button(_('Undo'), null, () => {
             this._forgetUndo();
             undo();
         }));

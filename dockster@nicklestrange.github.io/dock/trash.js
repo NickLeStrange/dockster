@@ -8,6 +8,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {_, n_} from '../shared/language.js';
 import {mover} from './fileDrops.js';
 import {childrenOf, measure} from './files.js';
 import {launcher} from './launcher.js';
@@ -49,9 +50,9 @@ class Trash extends DockWidget {
 
     get labelText() {
         if (this.state === 'empty')
-            return 'Trash: empty';
-        const what = `${this._items} ${this._items === 1 ? 'item' : 'items'}, ${GLib.format_size(this._bytes)}`;
-        return this.state === 'full' ? `Trash is full: ${what}` : `Trash: ${what}`;
+            return _('Trash: empty');
+        const what = `${n_('1 item', '{count} items', this._items)}, ${GLib.format_size(this._bytes)}`;
+        return this.state === 'full' ? _('Trash is full: {what}', {what}) : _('Trash: {what}', {what});
     }
 
     /** The bin of the system's icon theme, as Files shows it. */
@@ -143,8 +144,8 @@ class Trash extends DockWidget {
     }
 
     addMenuItems(menu) {
-        menu.addAction('Open Trash', () => this.activate());
-        menu.addAction('Empty Trash…', () => mover.emptyTrash()).setSensitive(this._items > 0);
+        menu.addAction(_('Open Trash'), () => this.activate());
+        menu.addAction(_('Empty Trash…'), () => mover.emptyTrash()).setSensitive(this._items > 0);
     }
 
     stop() {

@@ -235,7 +235,7 @@ const OWN = {
 /** The older ones draw with Cairo itself, in all of the room there is. */
 class WeatherLooks extends Looks {
     draw(cr, w, h, name, view, ink) {
-        if (name in SCENES)
+        if (!(name in OWN))
             super.draw(cr, w, h, name, view, ink);
         else
             this.get(name).draw(cr, w, h, view, ink);

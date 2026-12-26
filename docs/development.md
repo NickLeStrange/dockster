@@ -66,10 +66,12 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `weather.js`, `weatherWidget.js`, `weatherPanel.js` | Keeping the forecast up to date (GWeather, and GeoClue for the location); the weather on the dock; what opens above it |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `dates.js` | Drawing gradients; colours; rounded boxes; dates as text |
+| `language.js` | Which language to use, and the texts, dates and numbers in it |
 | `looks.js`, `pen.js` | All looks of the widgets, by their setting; what they are drawn with |
 | `digitalLooks.js`, `analogLooks.js`, `calendarLooks.js`, `meterLooks.js`, `bellLooks.js`, `trashLooks.js`, `trayLooks.js`, `workspaceLooks.js`, `startLooks.js`, `backgroundLooks.js` | The looks of each widget |
 | `buttonLooks.js`, `noteLooks.js`, `clipboardLooks.js`, `passwordLooks.js`, `cameraLooks.js` | The looks of the buttons: those they share, and those of each |
-| `desktopClocks.js`, `desktopDials.js`, `desktopCalendars.js`, `desktopWeather.js`, `desktopMeters.js`, `desktopCards.js` | The larger looks for the desktop |
+| `themes.js`, `prideThemes.js`, `marks.js`, `themeLooks.js` | The forty themes that every widget has; their signs; how each kind of widget is drawn in a theme |
+| `desktopClocks.js`, `desktopDials.js`, `desktopCalendars.js`, `desktopWeather.js`, `desktopMeters.js`, `techMeters.js`, `gameMeters.js`, `desktopCards.js` | The larger looks for the desktop |
 | `iconEffects.js`, `indicatorLooks.js` | How icons move, and how marks are drawn, on the dock and in the settings window |
 | `weather.js`, `weatherLooks.js`, `weatherSky.js`, `weatherScenes.js`, `weatherSigns.js`, `cities.js` | A forecast as plain data; its looks; skies, scenes, and the suns and clouds in them; finding a city by its name |
 | `region.js` | Which country's dates and measures are this PC's own |
@@ -116,11 +118,24 @@ password is checked by GNOME's login service, as on the lock screen (`dock/syste
   test part `fresh` start from the real defaults. `tests/dockster-demo@…/extension.js` plays each scene in a headless GNOME Shell, with this
   PC's apps and without its files. The scene with tabs needs Firefox.
 
+## Texts and languages
+Every text people see goes through `shared/language.js`: `_('Open {name}', {name})`, `n_('1 item', '{count} items', count)` for numbers, and
+`N_('…')` where a text is only written down and translated later. Where one English word needs two translations, say which it is:
+`_('workspace|Work')`. GNOME's own way (gettext) can only follow the language of the PC, so the translations are in `translations/`: one
+file for each language, with the English texts as keys.
+
+`python3 tests/texts.py` (part of `just lint`) says which texts are missing, no longer used, or have lost one of their `{…}`;
+`--list` prints them all. To add a language: a file in `translations/`, and its name in `LANGUAGES` in `shared/language.js`.
+
 ## Adding a look for a widget
 Add an entry to the widget's file in `shared/`: how wide the picture is for its height, and a function that draws it with a pen
 (`shared/pen.js`) in a space 1 high. Then add it to the choices in the schema, its name to `prefs/lookNames.js`, and to
 [the settings](settings.md). The dock and the settings window both draw it from there. `just lint` checks that nothing is missing and
 that every look can be drawn.
+
+## Adding a theme
+Add it to `shared/themes.js` (what each part means is at the top), its name to `THEME_NAMES` in `prefs/lookNames.js` and to the guide, and
+its choice to the look of every widget in the schema but the meters' for the desktop. All widgets then have it.
 
 ## Adding a window effect
 A new way for icons to move is an entry in `LAUNCH` or `HOVER` in `shared/iconEffects.js`, and a new mark one in

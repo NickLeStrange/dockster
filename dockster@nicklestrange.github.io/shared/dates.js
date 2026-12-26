@@ -4,6 +4,7 @@
 // part of the world writes a date comes from JavaScript's own Intl, which has the languages, orders, numerals and
 // calendars of nearly every country.
 
+import {languageTag} from './language.js';
 import {ownLocales} from './region.js';
 
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -13,8 +14,8 @@ const MORE = ['en-IN', 'en-ZA', 'fr-BE', 'fr-CA', 'fr-CH', 'it-CH', 'ga-IE', 'cy
 
 /** Every country and region with a way to write dates, by name: [{tag, name}]. */
 export function regions() {
-    const names = new Intl.DisplayNames(['en'], {type: 'region'});
-    const languages = new Intl.DisplayNames(['en'], {type: 'language'});
+    const names = new Intl.DisplayNames([languageTag()], {type: 'region'});
+    const languages = new Intl.DisplayNames([languageTag()], {type: 'language'});
     const codes = LETTERS.flatMap(a => LETTERS.map(b => a + b)).filter(code => !['EU', 'EZ', 'QO', 'UN', 'XA', 'XB', 'ZZ'].includes(code));
     const known = codes.filter(code => names.of(code) !== code).map(code =>
         ({tag: `${new Intl.Locale('und', {region: code}).maximize().language}-${code}`, name: names.of(code)}));
@@ -23,7 +24,7 @@ export function regions() {
         return {tag, name: `${names.of(region)} (${languages.of(language)})`};
     });
     return [...known, ...more].filter(({tag}) => Intl.DateTimeFormat.supportedLocalesOf([tag]).length)
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .sort((a, b) => a.name.localeCompare(b.name, languageTag()));
 }
 
 /** The region to use for a setting: '' is this PC's own. */

@@ -6,6 +6,8 @@ import Gio from 'gi://Gio';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
+
 /** As its own object so the tests can watch it. */
 export const launcher = {
     open(file) {
@@ -14,7 +16,7 @@ export const launcher = {
             try {
                 Gio.AppInfo.launch_default_for_uri_finish(result);
             } catch (e) {
-                Main.notifyError(`Couldn’t open ${file.get_basename()}`, e.message);
+                Main.notifyError(_('Couldn’t open {name}', {name: file.get_basename()}), e.message);
             }
         });
         Main.overview.hide();

@@ -35,9 +35,9 @@ function board(cr, width, height) {
     cr.setSourceRGB(0.17, 0.17, 0.19);
     cr.fill();
 }
-/** All looks of a setting, with their names. */
-function all(name, key, [cellWidth, cellHeight]) {
-    const looks = Object.entries(LOOK_NAMES[key]), across = 5, [w, h] = [cellWidth + 20, cellHeight + 42];
+/** The looks of a setting, with their names, from one up to another: without the themes. */
+function all(name, key, [cellWidth, cellHeight], [from, to] = [0, 20]) {
+    const looks = Object.entries(LOOK_NAMES[key]).slice(from, to), across = 5, [w, h] = [cellWidth + 20, cellHeight + 42];
     const [width, height] = [across * w + 20, Math.ceil(looks.length / across) * h + 24];
     picture(name, width, height, cr => {
         board(cr, width, height);
@@ -52,6 +52,19 @@ all('dock-digital-clocks', 'digital-clock-look', [124, 54]);
 all('dock-analog-clocks', 'analog-clock-look', [124, 64]);
 all('dock-weather', 'weather-look', [124, 56]);
 all('dock-background-looks', 'background-apps-look', [124, 56]);
+all('dock-desktop-meters', 'desktop-meter-look', [150, 104], [11, 41]);
+
+const THEMES = Object.entries(LOOK_NAMES['digital-clock-look']).slice(20);
+picture('dock-themes', 1000, 8 * 78 + 22, cr => {
+    board(cr, 1000, 8 * 78 + 22);
+    THEMES.forEach(([look, title], i) => {
+        const [x, y] = [18 + i % 5 * 196, 16 + Math.floor(i / 5) * 78];
+        put(cr, 'digital-clock-look', look, x, y, 80, 46);
+        put(cr, 'notifications-look', look, x + 86, y, 44, 46);
+        put(cr, 'trash-look', look, x + 134, y, 44, 46);
+        write(cr, title, x, y + 51, 178, 11.5, WHITE, {alpha: 0.75, weight: 400, like: 'Next twelve hours g'});
+    });
+});
 
 const SOME = [
     ['start-menu-look', 'planet'], ['digital-clock-look', 'toaster'], ['trash-look', 'monster'], ['analog-clock-look', 'pizza'], ['weather-look', 'snowglobe'], ['notifications-look', 'duck'], ['calendar-look', 'bear'],

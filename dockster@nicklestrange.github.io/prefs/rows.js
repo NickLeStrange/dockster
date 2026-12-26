@@ -6,12 +6,17 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
+import {_} from '../shared/language.js';
+
+/** An explanation, and under it what there is now. */
+export const withNow = (help, now) => `${help}\n${_('Now: {what}', {what: now})}`;
+
 /** A list of choices: [value (a text, a number, or on and off), name, what it does]. Under its title: what the setting is for, then what
  * the choice made does. */
 export function comboRow(settings, key, title, help, choices) {
     // (Adw.ComboRow cuts its choice short beside a long explanation)
     const row = new Adw.ActionRow({title});
-    const menu = new Gtk.DropDown({model: Gtk.StringList.new(choices.map(c => c[1])), valign: Gtk.Align.CENTER});
+    const menu = new Gtk.DropDown({model: Gtk.StringList.new(choices.map(([, name]) => _(name))), valign: Gtk.Align.CENTER});
     row.add_suffix(menu);
     row.activatable_widget = menu;
     const type = {number: 'int', boolean: 'boolean', string: 'string'}[typeof choices[0][0]];
@@ -19,7 +24,7 @@ export function comboRow(settings, key, title, help, choices) {
     const sync = () => {
         menu.selected = Math.max(0, choices.findIndex(c => c[0] === now()));
         const [, name, does] = choices[menu.selected];
-        row.subtitle = does ? `${help}\n${name}: ${does}` : help;
+        row.subtitle = does ? `${help}\n${_(name)}: ${_(does)}` : help;
     };
     sync();
     menu.connect('notify::selected', () => {
@@ -72,7 +77,7 @@ export function unlessLocked(settings, widget) {
 
 /** Across the top of a page while the dock is locked. */
 export function lockedBanner(settings) {
-    const banner = new Adw.Banner({title: 'The dock is locked, so you can’t add or remove anything.', button_label: 'Unlock'});
+    const banner = new Adw.Banner({title: _('The dock is locked, so you can’t add or remove anything.'), button_label: _('Unlock')});
     settings.bind('locked', banner, 'revealed', Gio.SettingsBindFlags.GET);
     banner.connect('button-clicked', () => settings.set_boolean('locked', false));
     return banner;
@@ -85,7 +90,7 @@ export function iconButton(icon, tooltip, clicked) {
     return button;
 }
 
-export const resetButton = (settings, key, tooltip = 'Use the default') =>
+export const resetButton = (settings, key, tooltip = _('Use the default')) =>
     iconButton('edit-undo-symbolic', tooltip, () => settings.reset(key));
 
 export const removeButton = (tooltip, clicked) => iconButton('user-trash-symbolic', tooltip, clicked);

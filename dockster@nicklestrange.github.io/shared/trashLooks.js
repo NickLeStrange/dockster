@@ -8,7 +8,7 @@ import {Looks} from './pen.js';
 const WHITE = '#ffffff';
 
 /** Paper that was thrown away; more of it when full. */
-function papers(p, x, y, w, state, colours = ['#ffffff', '#dfe7f2', '#fff0c2']) {
+export function papers(p, x, y, w, state, colours = ['#ffffff', '#dfe7f2', '#fff0c2']) {
     if (state === 'empty')
         return;
     const spots = state === 'full' ? [[-0.36, 0.01], [0.36, 0], [-0.14, -0.09], [0.16, -0.1], [0, -0.2]] : [[-0.24, 0], [0.2, -0.01]];
@@ -16,9 +16,9 @@ function papers(p, x, y, w, state, colours = ['#ffffff', '#dfe7f2', '#fff0c2']) 
 }
 
 /** A bin between a wide top and a narrower bottom. */
-const bin = (p, y, colour, [top, bottom] = [0.3, 0.23]) =>
-    p.path(`M${0.5 - top} ${y} L${0.5 + top} ${y} L${0.5 + bottom} 0.9 Q${0.5 + bottom} 0.95 ${0.45 + bottom} 0.95 L${0.55 - bottom} 0.95 ` +
-        `Q${0.5 - bottom} 0.95 ${0.5 - bottom} 0.9 Z`, colour);
+export const bin = (y, [top, bottom] = [0.3, 0.23]) =>
+    `M${0.5 - top} ${y} L${0.5 + top} ${y} L${0.5 + bottom} 0.9 Q${0.5 + bottom} 0.95 ${0.45 + bottom} 0.95 L${0.55 - bottom} 0.95 ` +
+        `Q${0.5 - bottom} 0.95 ${0.5 - bottom} 0.9 Z`;
 
 const LOOKS = {
     system(p) { // (in the settings window only)
@@ -40,7 +40,7 @@ const LOOKS = {
     },
     steel(p, state) {
         papers(p, 0.5, 0.27, 0.5, state);
-        bin(p, 0.28, ['#d5dce6', '#8d99ab']);
+        p.path(bin(0.28), ['#d5dce6', '#8d99ab']);
         for (const x of [0.33, 0.44, 0.56, 0.67])
             p.line([[x, 0.4], [0.5 + (x - 0.5) * 0.85, 0.85]], 0.028, '#6f7c8f', {alpha: 0.7});
         p.box(0.17, 0.25, 0.66, 0.075, 0.037, '#eef2f7');
@@ -70,7 +70,7 @@ const LOOKS = {
     },
     basket(p, state) {
         papers(p, 0.5, 0.33, 0.56, state);
-        bin(p, 0.32, '#8a5a2b', [0.33, 0.22]);
+        p.path(bin(0.32, [0.33, 0.22]), '#8a5a2b');
         for (let row = 0; row < 6; row++) {
             for (let c = 0; c < 6; c++) {
                 const y = 0.375 + row * 0.095, half = 0.31 - row * 0.017;

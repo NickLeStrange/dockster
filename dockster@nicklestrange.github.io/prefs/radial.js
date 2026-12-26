@@ -4,31 +4,34 @@
 
 import Adw from 'gi://Adw';
 
+import {_} from '../shared/language.js';
 import {RADIAL_ANIMATIONS, RADIAL_DOCKS, RADIAL_HOLDS} from './choices.js';
 import {blurSubtitle} from './blur.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
 import {hotkeyRow} from './shortcuts.js';
 
 export function radialGroup(settings, window, hotkeys) {
-    const group = new Adw.PreferencesGroup({title: 'Radial dock',
-        description: 'A second dock, in a circle. It’s out of sight until you press its hotkey, then it opens in the middle of the screen, over everything. ' +
-            'Use the arrows beside it to go from your pinned apps to other open apps and your widgets.'});
+    const group = new Adw.PreferencesGroup({title: _('Radial dock'),
+        description: _('A second dock, in a circle. It’s out of sight until you press its hotkey, then it opens in the middle of the screen, ' +
+            'over everything. ' +
+            'Use the arrows beside it to go from your pinned apps to other open apps and your widgets.')});
     const [key, title, help] = hotkeys.find(([name]) => name === 'key-radial');
-    const time = sliderRow(settings, 'radial-time', 'Animation time', 'How long the radial dock takes to open and to close. Shorter is faster.',
+    const time = sliderRow(settings, 'radial-time', _('Animation time'), _('How long the radial dock takes to open and to close. Shorter is faster.'),
         {lower: 50, upper: 2000, step: 50, marks: [500], format: ms => `${(ms / 1000).toFixed(2)} s`});
     for (const row of [
         hotkeyRow(settings, window, key, title, help, hotkeys),
-        comboRow(settings, 'radial-hold', 'How the hotkey works', 'When the radial dock closes again. Escape closes it too.', RADIAL_HOLDS),
-        comboRow(settings, 'radial-animation', 'Animation', 'How it opens. It closes the same way, backwards.', RADIAL_ANIMATIONS),
+        comboRow(settings, 'radial-hold', _('How the hotkey works'), _('When the radial dock closes again. Escape closes it too.'), RADIAL_HOLDS),
+        comboRow(settings, 'radial-animation', _('Animation'), _('How it opens. It closes the same way, backwards.'), RADIAL_ANIMATIONS),
         time,
-        sliderRow(settings, 'radial-items', 'Icons in the circle', 'How many you see at once. The rest are one page further.',
+        sliderRow(settings, 'radial-items', _('Icons in the circle'), _('How many you see at once. The rest are one page further.'),
             {lower: 4, upper: 16, step: 1, format: n => `${Math.round(n)}`}),
-        sliderRow(settings, 'radial-icon-size', 'Icon size in the circle', 'How big its icons are. They get smaller if the circle doesn’t fit on your screen.',
+        sliderRow(settings, 'radial-icon-size', _('Icon size in the circle'),
+            _('How big its icons are. They get smaller if the circle doesn’t fit on your screen.'),
             {lower: 32, upper: 128, step: 4, marks: [64], format: px => `${Math.round(px)}`}),
-        switchRow(settings, 'radial-start-menu', 'Start menu in the circle', 'It’s there even if the start menu isn’t on your dock.'),
-        switchRow(settings, 'radial-show-apps', 'Show Apps in the circle', 'The button for all your apps, even if it isn’t on your dock.'),
-        switchRow(settings, 'radial-blur', 'Blur my Shell in the circle', blurSubtitle('the circle')),
-        comboRow(settings, 'radial-dock', 'The normal dock', 'What your dock or taskbar does while you have the radial dock.', RADIAL_DOCKS),
+        switchRow(settings, 'radial-start-menu', _('Start menu in the circle'), _('It’s there even if the start menu isn’t on your dock.')),
+        switchRow(settings, 'radial-show-apps', _('Show Apps in the circle'), _('The button for all your apps, even if it isn’t on your dock.')),
+        switchRow(settings, 'radial-blur', _('Blur my Shell in the circle'), blurSubtitle(_('the circle'))),
+        comboRow(settings, 'radial-dock', _('The normal dock'), _('What your dock or taskbar does while you have the radial dock.'), RADIAL_DOCKS),
     ])
         group.add(row);
     return group;

@@ -12,6 +12,7 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | I want to… | Go to |
 |---|---|
 | Learn the basics | [First steps](#first-steps) |
+| Use Dockster in another language | [Dockster in your language](#dockster-in-your-language) |
 | Know what I'm looking at | [How it starts out](#how-it-starts-out) |
 | Move things, or put apps together | [Arranging your dock](#arranging-your-dock) · [App folders](#app-folders) |
 | Reach my files from the dock | [Folders on the dock](#folders-on-the-dock) |
@@ -170,7 +171,8 @@ your windows.
 
 ### Larger widgets on your desktop
 On the desktop there's more room than on the dock, so widgets can be wider, taller and show more: a whole month, the week's weather,
-a cuckoo clock, or an aquarium with the time in it. Each kind has ten of these larger looks.
+a cuckoo clock, or an aquarium with the time in it. Each kind has ten of these larger looks, and [forty
+themes](#forty-themes-for-a-whole-dock). The meters have forty of their own: a reactor, a boss battle, a potion, a neon skyline.
 
 ![Widgets with larger looks on the desktop](images/dock-desktop-looks.png)
 
@@ -181,9 +183,27 @@ a cuckoo clock, or an aquarium with the time in it. Each kind has ten of these l
 
 ![Choosing a look for the weather on the desktop](images/settings-choose-weather-on-the-desktop.png)
 
+![Thirty of the meters' larger looks](images/dock-desktop-meters.png)
+
 Until you choose one, a widget looks the same on the desktop as on the dock.
 
 You can't drop files on a folder or the trash on the desktop. That only works on the dock.
+
+### Dockster in your language
+Dockster speaks the language of your PC if it has it, and British English if not. It has Afrikaans, Brazilian Portuguese, Dutch, English,
+French, German, Italian, Japanese, Russian, Simplified Chinese and Spanish.
+
+To choose one yourself:
+
+1. Open the settings. **Language** is at the top of the first page.
+2. Choose one. The dock and the settings change right away.
+
+![The Language section](images/settings-language.png)
+
+To go back, choose **Same as this PC**, the first in the list. Dates have [a setting of their own](settings.md#calendar), and what your apps
+say themselves stays in the language they use.
+
+The translations were made with AI. If something reads oddly, please [say so](https://github.com/NickLeStrange/dockster/issues).
 
 ### Locking the dock
 Happy with how it looks? Lock it, and nothing gets moved by accident.
@@ -917,7 +937,7 @@ aren't on your dock.
 It's there from the start, as a speech bubble. The switch for it is *Show the notification bell*, on the settings' **Widgets** page, under
 **Notifications**.
 
-**Another look?** Click *Notification bell look*, in the same place. There are twenty: plain bells, a **Dot** that fills up when there's
+**Another look?** Click *Notification bell look*, in the same place. There are sixty: plain bells, a **Dot** that fills up when there's
 something to read, and little pictures such as a **Mailbox**, an **Owl** or a **Rubber duck**.
 
 - **See them:** click the bell. Its badge says how many there are.
@@ -1199,8 +1219,8 @@ the settings' **Widgets** page.
 - **Change it, or take it off the dock:** right-click it.
 - **Is the dock too long now?** Make the icons smaller, or choose a narrower look for the widget.
 
-### Twenty looks for every widget
-Plain, pretty or silly: every widget has twenty looks to choose from.
+### Sixty looks for every widget
+Plain, pretty or silly: every widget has twenty looks of its own, and [forty themes](#forty-themes-for-a-whole-dock) that all widgets share.
 
 ![Widgets in some of their looks](images/dock-looks.png)
 
@@ -1212,6 +1232,27 @@ Plain, pretty or silly: every widget has twenty looks to choose from.
 ![Choosing a look for the clock with hands](images/settings-choose-analogue-clock-look.png)
 
 On your desktop, widgets can have [larger looks](#larger-widgets-on-your-desktop) of their own.
+
+### Forty themes for a whole dock
+Every widget has these, on the dock and on the desktop. Choose the same one for several widgets and they match, or mix them as you like.
+
+![The forty themes, each on a clock, a notification bell and a bin](images/dock-themes.png)
+
+| What they are like | Themes |
+|---|---|
+| Techy: wires, windows and light beams | **Circuit board**, **Hologram**, **Code editor**, **Blueprint** |
+| Gaming: pixels, the arcade, and lights that glow | **Pixel quest**, **Arcade hall**, **Gaming lights**, **Legendary loot** |
+| Professional: calm, for at work | **Executive**, **Marble**, **Swiss poster** |
+| Epic: fire, magic and thunder | **Dragon fire**, **Ancient runes**, **Thunderstorm** |
+| Futuristic: out among the stars | **Starship**, **Space station**, **Liquid chrome** |
+| Cyberpunk: neon and rain-wet streets | **Neon city**, **Glitch**, **Street tech** |
+| Solarpunk: sun, plants and wind | **Solar garden**, **Greenhouse**, **Wind valley** |
+| Pride: the colours of the flags | **Rainbow pride**, **Progress pride**, **Trans pride**, **Bi pride**, **Lesbian pride**, **Gay pride**, **Pan pride**, **Non-binary pride**, **Ace pride**, **Aro pride**, **Genderfluid pride**, **Intersex pride** |
+| Furry: ears, fur and paws | **Furry fox**, **Furry wolf**, **Furry paws** |
+| Femboy: a ribbon and pastels, or cat ears and a headset | **Femboy**, **Catboy** |
+
+You choose them where you choose [any other look](#sixty-looks-for-every-widget): scroll down in the list of looks, they come after the
+widget's own. The meters on the desktop have thirty more of their own instead.
 
 ### Start menu
 All your apps in one menu, with your picture, your folders and the power buttons.
@@ -1392,7 +1433,7 @@ page. It counts for the date on the clocks too.
 The weather where you are, or in a city you choose. It's off at first: switch on *Show the weather*, on the settings' **Widgets**
 page.
 
-![The weather widget's twenty looks](images/dock-weather.png)
+![Twenty of the weather widget's looks](images/dock-weather.png)
 
 **Choose a place.** Click the widget, then do one of these:
 
@@ -1406,7 +1447,7 @@ page.
 **Change the place, or refresh it.** Use the two small buttons at the bottom of the forecast, or right-click the widget. It also
 refreshes by itself, every half hour.
 
-**Give it another look.** Click *Weather look*, on the same settings page, and choose one of the twenty. **Plain**, **Card** and **Ring** go
+**Give it another look.** Click *Weather look*, on the same settings page, and choose one of the sixty. **Plain**, **Card** and **Ring** go
 with Dockster's other widgets. **GNOME**, **GNOME button** and **Three days** go with GNOME. The others are small pictures of
 their own: **Living sky** gets dark at night, for example, and it snows in the **Snow globe** when it snows outside.
 
@@ -1419,11 +1460,11 @@ their own: **Living sky** gets dark at night, for example, and it snows in the *
 ![The Weather section of the settings](images/settings-weather.png)
 
 ### Clocks
-There's a digital one and one with hands, each in twenty looks. [Choose one](#twenty-looks-for-every-widget) in the settings.
+There's a digital one and one with hands, each in sixty looks. [Choose one](#sixty-looks-for-every-widget) in the settings.
 
-![The twenty digital clocks](images/dock-digital-clocks.png)
+![Twenty of the digital clocks](images/dock-digital-clocks.png)
 
-![The twenty clocks with hands](images/dock-analog-clocks.png)
+![Twenty of the clocks with hands](images/dock-analog-clocks.png)
 
 Click a clock to set an [alarm](#alarms) or use the [stopwatch](#stopwatch). Would you rather have a click open your clocks app?
 Change *Clicking a clock opens*, under **Alarms and stopwatch** on the settings' **Widgets** page. Whichever you choose, the other
@@ -1555,12 +1596,12 @@ and go when you quit them. Its switch is *Show background apps*, on the settings
 
 An icon on a coloured tile wants your attention.
 
-**Choose how they look.** *Background apps look* has twenty ways to show them. In ten, each app has its own icon, side by side: plain,
+**Choose how they look.** *Background apps look* has sixty ways to show them. In most, each app has its own icon, side by side: plain,
 in **Soap bubbles**, or on the wagons of a **Train**. In the other ten they're all together in one: a tile, a **Fishbowl**, a
 **Picnic basket**. A click on those lists the apps. That's handy when you have a lot of them, and the
 [radial dock](#the-radial-dock) always has them together.
 
-![The twenty ways to show background apps](images/dock-background-looks.png)
+![Twenty of the ways to show background apps](images/dock-background-looks.png)
 
 **Where it goes.** On a taskbar it's to the left of the bell and the system tray. Drag it wherever you like, put it in the
 [fly-out](#widgets-behind-the-arrow), or on your desktop.

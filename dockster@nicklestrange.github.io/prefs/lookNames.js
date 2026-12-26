@@ -108,6 +108,12 @@ const DESKTOP = {
     'desktop-meter-look': {
         ...same, dashboard: 'Car dashboard', chart: 'Chart', equaliser: 'Equaliser', tower: 'Tower block', lavalamp: 'Lava lamp', oscilloscope: 'Oscilloscope',
         factory: 'Factory', dragon: 'Dragon', race: 'Car race', balloon: 'Hot-air balloon',
+        processor: 'Processor chip', terminal: 'Terminal', serverrack: 'Server rack', ledmatrix: 'Light matrix', nixietubes: 'Nixie tubes',
+        coolingfan: 'Cooling fan', report: 'Report', halfgauge: 'Half gauge', columns: 'Columns', boardroom: 'Boardroom', reactor: 'Reactor',
+        radar: 'Radar', cockpit: 'Cockpit', warpdrive: 'Warp drive', hologlobe: 'Hologram globe', healthbar: 'Health bar', bossbattle: 'Boss battle',
+        arcademachine: 'Arcade machine', levelup: 'Level up', fallingblocks: 'Falling blocks', manapotion: 'Mana potion',
+        enchantedsword: 'Enchanted sword', volcano: 'Volcano', crystalball: 'Crystal ball', neonring: 'Neon rings', brokensignal: 'Broken signal',
+        neonskyline: 'Neon skyline', solarpanels: 'Solar panels', treeoflife: 'Tree of life', windpower: 'Wind power',
     },
     'desktop-card-look': {
         ...same, glass: 'Glass', light: 'White', sunrise: 'Sunrise', neon: 'Neon sign', paper: 'Paper', wood: 'Wood', ticket: 'Ticket', speech: 'Speech bubble',
@@ -115,4 +121,20 @@ const DESKTOP = {
     },
 };
 
-export const LOOK_NAMES = {...DOCK, ...DESKTOP};
+/** The themes, which every widget has; the large meters have more looks of their own instead. */
+const THEME_NAMES = {
+    circuitboard: 'Circuit board', hologram: 'Hologram', codeeditor: 'Code editor', blueprint: 'Blueprint',
+    pixelquest: 'Pixel quest', arcadehall: 'Arcade hall', gaminglights: 'Gaming lights', legendaryloot: 'Legendary loot',
+    executive: 'Executive', marble: 'Marble', swissposter: 'Swiss poster',
+    dragonfire: 'Dragon fire', ancientrunes: 'Ancient runes', thunderstorm: 'Thunderstorm',
+    starship: 'Starship', spacestation: 'Space station', liquidchrome: 'Liquid chrome',
+    neoncity: 'Neon city', glitched: 'Glitch', streettech: 'Street tech',
+    solargarden: 'Solar garden', greenhouse: 'Greenhouse', windvalley: 'Wind valley',
+    rainbowpride: 'Rainbow pride', progresspride: 'Progress pride', transpride: 'Trans pride', bipride: 'Bi pride', lesbianpride: 'Lesbian pride',
+    gaypride: 'Gay pride', panpride: 'Pan pride', nonbinarypride: 'Non-binary pride', acepride: 'Ace pride', aropride: 'Aro pride',
+    genderfluidpride: 'Genderfluid pride', intersexpride: 'Intersex pride',
+    furryfox: 'Furry fox', furrywolf: 'Furry wolf', furrypaws: 'Furry paws', femboy: 'Femboy', catboy: 'Catboy',
+};
+
+export const LOOK_NAMES = Object.fromEntries(Object.entries({...DOCK, ...DESKTOP}).map(([key, names]) =>
+    [key, key === 'desktop-meter-look' ? names : {...names, ...THEME_NAMES}]));

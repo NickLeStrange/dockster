@@ -7,6 +7,8 @@ import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {_} from '../shared/language.js';
+
 export const symbolic = (name, size = 16) => new St.Icon({icon_name: `${name}-symbolic`, icon_size: size});
 
 export const column = (styleClass, params = {}) => new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: styleClass, ...params});
@@ -48,7 +50,7 @@ export function tool(icon, name, clicked) {
 export const PasswordPane = GObject.registerClass(
 class PasswordPane extends St.BoxLayout {
     /** done(password): async, returns what is wrong, or nothing if all is well */
-    constructor({icon = 'dialog-password', title, text, hint = 'Password', repeat = false, minimum = 1, action = 'Unlock', done, other = null}) {
+    constructor({icon = 'dialog-password', title, text, hint = _('Password'), repeat = false, minimum = 1, action = _('Unlock'), done, other = null}) {
         super({style_class: 'dockster-unlock', orientation: Clutter.Orientation.VERTICAL, x_expand: true});
         this._done = done;
         this._minimum = minimum;
@@ -56,7 +58,7 @@ class PasswordPane extends St.BoxLayout {
         this.add_child(new St.Label({text: title, style_class: 'dockster-unlock-title', x_align: Clutter.ActorAlign.CENTER}));
         this.add_child(paragraph(text, {style_class: 'dockster-unlock-text'}));
         this.entry = this._makeEntry(hint);
-        this.repeat = repeat ? this._makeEntry(`${hint} again`) : null;
+        this.repeat = repeat ? this._makeEntry(_('{password} again', {password: hint})) : null;
         this._error = paragraph('', {style_class: 'dockster-unlock-error', visible: false});
         this.add_child(this._error);
         this._button = button(action, null, () => this.submit(), 'dockster-suggested');
@@ -92,16 +94,16 @@ class PasswordPane extends St.BoxLayout {
             return;
         const password = this.entry.text;
         if ([...password].length < this._minimum) {
-            this._say(this._minimum > 1 ? `Use at least ${this._minimum} characters.` : 'Type your password first.');
+            this._say(this._minimum > 1 ? _('Use at least {count} characters.', {count: this._minimum}) : _('Type your password first.'));
             return;
         }
         if (this.repeat && this.repeat.text !== password) {
-            this._say('The two aren’t the same.');
+            this._say(_('The two aren’t the same.'));
             return;
         }
         this._busy = true;
         this._say(null);
-        this._button.setLabel('One moment…');
+        this._button.setLabel(_('One moment…'));
         let gone = false;
         const id = this.connect('destroy', () => (gone = true)); // when it is right, something else takes its place
         let problem;
@@ -109,7 +111,7 @@ class PasswordPane extends St.BoxLayout {
             problem = await this._done(password);
         } catch (e) {
             console.error(`dockster: ${e.message}`);
-            problem = 'That didn’t work. Please try again.';
+            problem = _('That didn’t work. Please try again.');
         }
         if (gone)
             return;

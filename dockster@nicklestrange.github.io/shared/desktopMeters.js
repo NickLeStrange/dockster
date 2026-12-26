@@ -3,8 +3,10 @@
 // Large looks for the meters on the desktop (see desktopClocks.js). Each draws what meterLooks.js does.
 
 import {mix} from './colours.js';
+import {GAME_METERS} from './gameMeters.js';
 import {graph, own} from './meterLooks.js';
 import {Looks} from './pen.js';
+import {TECH_METERS} from './techMeters.js';
 
 const WHITE = '#ffffff', PLATE = '#0f1220';
 const name = (p, {name: text}, x, y, w, h, colour = WHITE, options) => p.text(text, x, y, w, h, colour, {like: 'DISK', ...options});
@@ -219,4 +221,6 @@ export const DESKTOP_METERS = new Looks({
             name(p, meter, 0.08, 0.875, 0.3, 0.07, WHITE, {left: true});
         },
     },
+    ...TECH_METERS,
+    ...GAME_METERS,
 });

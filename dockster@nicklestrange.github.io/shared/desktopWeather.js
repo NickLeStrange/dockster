@@ -2,6 +2,7 @@
 //
 // Large looks for the weather on the desktop (see desktopClocks.js). Each draws a view (weather.js viewOf).
 
+import {_} from './language.js';
 import {degrees} from './weather.js';
 import {Looks} from './pen.js';
 import {drawSign, palette} from './weatherSigns.js';
@@ -14,13 +15,13 @@ const sky = (p, view, x, y, w, h, r) => p.at(x, y, {}, () => drawScene(p.cr, w, 
 const isWet = ({kind}) => ['rain', 'showers', 'storm'].includes(kind);
 /** At most so many of the hours to come, a few hours apart. */
 const later = ({hours}, count, step) => hours.filter((_h, i) => i % step === 0).slice(0, count);
-const highLow = ({high, low}) => `↑${degrees(high)}  ↓${degrees(low)}`;
+export const highLow = ({high, low}) => `↑${degrees(high)}  ↓${degrees(low)}`;
 
-function hoursRow(p, view, x, y, w, h, count, step, ink = WHITE) {
+export function hoursRow(p, view, x, y, w, h, count, step, ink = WHITE, light = false) {
     later(view, count, step).forEach((hour, i) => {
         const at = x + i * w / count, each = w / count;
         p.text(hour.name, at + each * 0.1, y, each * 0.8, h * 0.17, ink, {like: '08:00', weight: 500, alpha: 0.85});
-        sign(p, hour, at + each / 2 - h * 0.23, y + h * 0.24, h * 0.46);
+        sign(p, hour, at + each / 2 - h * 0.23, y + h * 0.24, h * 0.46, light);
         p.text(degrees(hour.value), at + each * 0.14, y + h * 0.77, each * 0.72, h * 0.21, ink, LIKE);
     });
 }
@@ -126,7 +127,7 @@ export const DESKTOP_WEATHER = new Looks({
             };
             p.box(0.05, 0.03, 0.75, 0.95, 0.01, '#cfc8b4', {turn: 0.006});
             p.box(0.03, 0.02, 0.76, 0.95, 0.01, ['#fbf7ea', '#efe8d3']);
-            p.text('THE DAILY SKY', 0.08, 0.055, 0.66, 0.075, INK, {font: 'Serif', weight: 900});
+            p.text(_('THE DAILY SKY'), 0.08, 0.055, 0.66, 0.075, INK, {font: 'Serif', weight: 900});
             for (const y of [0.15, 0.2])
                 p.line([[0.07, y], [0.75, y]], 0.004, INK);
             p.text(`${view.place}  ·  ${highLow(view)}`, 0.09, 0.161, 0.64, 0.027, INK, {font: 'Serif', weight: 500});
@@ -188,7 +189,7 @@ export const DESKTOP_WEATHER = new Looks({
             p.face(0.3, 0.46, 0.24);
             p.box(0.06, 0.79, 1.48, 0.14, 0.02, '#e8464f');
             p.box(0.06, 0.79, 0.26, 0.14, 0.02, WHITE);
-            p.text('LIVE', 0.09, 0.83, 0.2, 0.06, '#e8464f', {weight: 900});
+            p.text(_('LIVE'), 0.09, 0.83, 0.2, 0.06, '#e8464f', {weight: 900});
             p.text(view.days.slice(1, 4).map(d => `${d.short} ${degrees(d.high)}`).join('   ') || view.text, 0.37, 0.83, 1.12, 0.065, WHITE,
                 {like: 'Wed 28°   Wed 28°   Wed 28°'});
         },

@@ -27,6 +27,11 @@ for path, text in code.items():
                 used |= {(target, n) for n in names}
             else:
                 used |= {(target, n) for n in re.findall(rf"\b{names[0]}\.(\w+)", body)}
+TEXTS = next(path for path in code if path.name == "language.js")
+for path, text in code.items():
+    called = {n for n in exported[TEXTS] if re.search(rf"(?<![\w.$'])(?<!function ){n}\(", re.sub(r"//.*|/\*.*?\*/", "", text))}
+    bad += [f"{path.relative_to(ROOT)}: {n} is not imported" for n in called if path != TEXTS and (TEXTS, n) not in
+            {(TEXTS, m) for line in re.findall(r"^import (.+?) from '[^']*language\.js'", text, re.M) for m in re.findall(r"\w+", line)}]
 tests = "".join(p.read_text() for p in Path(__file__).parent.rglob("*.js"))
 bad += [f"{path.relative_to(ROOT)}: nothing else uses {n}" for path, names in exported.items() for n in names
         if (path, n) not in used and not re.search(rf"\b{n}\b", tests)]

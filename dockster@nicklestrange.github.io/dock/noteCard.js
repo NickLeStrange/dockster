@@ -10,6 +10,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as ShellEntry from 'resource:///org/gnome/shell/ui/shellEntry.js';
 
+import {_} from '../shared/language.js';
 import {colourNamed} from '../shared/noteColours.js';
 import {linesOf} from '../shared/noteText.js';
 import {column, scrolling, symbolic} from './controls.js';
@@ -33,16 +34,16 @@ export const NoteCard = GObject.registerClass({
         this.header = new St.BoxLayout({style_class: 'dockster-note-header', reactive: true});
         this.header.set_cursor_type(Clutter.CursorType.GRAB);
         this.header.add_child(new St.Icon({style_class: 'dockster-note-grip', icon_name: 'list-drag-handle-symbolic', icon_size: 16}));
-        this.title = new St.Entry({text: note.title, hint_text: 'Title', style_class: 'dockster-note-title', x_expand: true, can_focus: true});
+        this.title = new St.Entry({text: note.title, hint_text: _('Title'), style_class: 'dockster-note-title', x_expand: true, can_focus: true});
         this.title.clutter_text.connect('text-changed', () => this._write('title', this.title.text));
         this.title.clutter_text.connect('activate', () => this.editor.focus());
         ShellEntry.addContextMenu(this.title);
         this.header.add_child(this.title);
         const onDesktop = Boolean(note.desktop);
-        this.stick = this._button(onDesktop ? 'go-up' : 'view-pin', onDesktop ? 'Put back with the others' : 'Stick to the desktop',
+        this.stick = this._button(onDesktop ? 'go-up' : 'view-pin', onDesktop ? _('Put back with the others') : _('Stick to the desktop'),
             () => onDesktop ? stickies.bringBack([note]) : stickies.stick(note));
-        this.bin = this._button('user-trash', 'Delete note', () => stickies.remove([note]));
-        this._tick = this._button('checkbox', 'Select note', () => {});
+        this.bin = this._button('user-trash', _('Delete note'), () => stickies.remove([note]));
+        this._tick = this._button('checkbox', _('Select note'), () => {});
         this._tick.toggle_mode = true;
         this._tick.connect('notify::checked', () => {
             this._tick.child.icon_name = this._tick.checked ? 'checkbox-checked-symbolic' : 'checkbox-symbolic';
@@ -57,7 +58,7 @@ export const NoteCard = GObject.registerClass({
             this._syncHint();
         });
         this.editor.connect('moved', () => this._keepInView());
-        this._hint = new St.Label({text: 'Write something…', style_class: 'dockster-note-hint'});
+        this._hint = new St.Label({text: _('Write something…'), style_class: 'dockster-note-hint'});
         const page = column('', {y_align: Clutter.ActorAlign.START}), layers = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
         layers.add_child(this._hint);
         layers.add_child(this.editor);

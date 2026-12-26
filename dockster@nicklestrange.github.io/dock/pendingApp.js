@@ -9,6 +9,7 @@ import St from 'gi://St';
 
 import {Spinner} from 'resource:///org/gnome/shell/ui/animation.js';
 
+import {_} from '../shared/language.js';
 import {DockItem} from './item.js';
 
 const DIM = 90;
@@ -18,7 +19,7 @@ export const PendingApp = GObject.registerClass(
 class PendingApp extends DockItem {
     /** place: {before: the key of what it goes before, or null for the end, area: of the taskbar} */
     constructor(dock, name, place) {
-        super(dock, {name: `Adding ${name}…`});
+        super(dock, {name: _('Adding {name}…', {name})});
         this.place = place;
         this.isDone = false; // it goes the next time the dock is put together
         this.sync();

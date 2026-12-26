@@ -8,6 +8,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {_} from '../shared/language.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {setTaskbar} from '../shared/modes.js';
 import {commonFolders} from './folders.js';
@@ -29,9 +30,9 @@ export class DockMenu extends DockPopup {
         const apps = Shell.AppSystem.get_default();
         const resources = apps.lookup_app(this.dock.settings.get_string('resource-manager')) ??
             apps.lookup_app(DEFAULT_RESOURCE_MANAGER);
-        this._addApp(resources, 'Resource Manager');
+        this._addApp(resources, _('Resource Manager'));
         const extensions = EXTENSION_MANAGERS.map(id => apps.lookup_app(id)).find(Boolean);
-        this._addApp(extensions, 'Extension Manager');
+        this._addApp(extensions, _('Extension Manager'));
         const own = this.dock.settings.get_strv('menu-apps').slice(0, MAX_MENU_APPS).map(id => apps.lookup_app(id)).filter(Boolean);
         if (own.length)
             this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -40,30 +41,30 @@ export class DockMenu extends DockPopup {
         const {settings} = this.dock, locked = settings.get_boolean('locked');
         if (!locked)
             this._addFolders();
-        this.addAction(locked ? 'Unlock the Dock' : 'Lock the Dock', () => settings.set_boolean('locked', !locked));
+        this.addAction(locked ? _('Unlock the Dock') : _('Lock the Dock'), () => settings.set_boolean('locked', !locked));
         if (!locked)
-            this.addAction(this.dock.isTaskbar ? 'Turn into a Dock' : 'Turn into a Taskbar', () => setTaskbar(settings, !this.dock.isTaskbar));
-        this.addAction('Show Apps', () => Main.overview.showApps());
-        this.addAction('Dockster Settings…', () => this.dock.openSettings());
+            this.addAction(this.dock.isTaskbar ? _('Turn into a Dock') : _('Turn into a Taskbar'), () => setTaskbar(settings, !this.dock.isTaskbar));
+        this.addAction(_('Show Apps'), () => Main.overview.showApps());
+        this.addAction(_('Dockster Settings…'), () => this.dock.openSettings());
     }
 
     /** Add Folder to Dock: the common folders not pinned yet, and Other Folder… (the dock's settings, for any). */
     _addFolders() {
-        const sub = new PopupMenu.PopupSubMenuMenuItem('Add Folder to Dock');
+        const sub = new PopupMenu.PopupSubMenuMenuItem(_('Add Folder to Dock'));
         const pinned = new Set(this.dock.settings.get_strv('folders'));
         for (const [label, path] of commonFolders()) {
             const uri = Gio.File.new_for_path(path).get_uri();
             if (!pinned.has(uri))
                 sub.menu.addAction(label, () => this.dock.pinFolder(uri));
         }
-        sub.menu.addAction('Other Folder…', () => this.dock.openSettings());
+        sub.menu.addAction(_('Other Folder…'), () => this.dock.openSettings());
         this.addMenuItem(sub);
         this.folderMenu = sub;
     }
 
     _addApp(app, fallbackLabel) {
         if (!app) {
-            const item = new PopupMenu.PopupMenuItem(`${fallbackLabel} (not installed)`);
+            const item = new PopupMenu.PopupMenuItem(_('{name} (not installed)', {name: fallbackLabel}));
             item.setSensitive(false);
             this.addMenuItem(item);
             return;

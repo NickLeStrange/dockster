@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSION = ROOT / "dockster@nicklestrange.github.io"
 TITLES = {
+    "language": "Language",
     "position": "Position", "hide-mode": "Auto-hide", "icon-size": "Icon size", "floating": "Float above the edge",
     "stretch": "Stretch when a window is maximised", "show-running": "Show running apps that aren't pinned",
     "transparent": "Transparent background", "transparency": "Transparency", "blur-my-shell": "Blur my Shell",
@@ -86,7 +87,7 @@ SHOWN = {"same": "Same as on the dock", "classic": "Classic", "gnome": "GNOME", 
         
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "night": "Night", "row": "Row", "numbers": "Numbers", "ring": "Rings"}
-SHOWN_FOR = {"trash-look": "Same as your icons", "taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
+SHOWN_FOR = {"language": "Same as this PC", "trash-look": "Same as your icons", "taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
              "radial-dock": "Stays as it is", "solid-when": "A window is maximised", "solid-fill": "The dock's own colours", "solid-time": "0.30", "media-place": "Bottom left", "media-colour": "Blue",
              "group-openers": "none", "window-groups": "none", "key-radial": "Super+R", "radial-hold": "Press it", "radial-animation": "Vacuum", "radial-time": "0.50", "key-pip": "Shift+Super+P",
              "pip-skip-unit": "Seconds", "pip-skip-back": "10", "pip-skip-ahead": "10", "taskbar-apps": "On the left", "taskbar-start": "At the far left", "notifications-at": "Bottom right", "system-popups-at": "Bottom right",
@@ -162,6 +163,8 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
 looks = (EXTENSION / "prefs/lookNames.js").read_text().replace("’", "'")
 for key, names in re.findall(r"^    '([\w-]+)': \{(.*?)\n    \}", looks, re.M | re.S):
     bad += [f"{n}: not in the guide's {TITLES[key]}" for n in re.findall(r": '([^']+)'", names) if n not in rows.get(TITLES[key], "")]
+themes = re.findall(r": '([^']+)'", looks.partition("const THEME_NAMES")[2].partition("};")[0])
+bad += [f"{n}: not in the guide's themes" for n in themes if f"**{n}**" not in guide] if themes else ["no themes"]
 for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
     text = page.read_text()
     for target in re.findall(r"\]\(([^)\s]+)\)", text):

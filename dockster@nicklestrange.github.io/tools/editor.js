@@ -3,7 +3,7 @@
 // The window to draw on a screenshot in. It is a program of its own (dock/screenshot.js starts it), so that the desktop
 // goes on whatever happens here. There is room around the picture to draw in too: what is drawn there makes the picture that
 // is kept larger, by just as much as that takes, and see-through around it.
-//   gjs -m editor.js FILE.png
+//   gjs -m editor.js FILE.png [language]
 
 import Adw from 'gi://Adw?version=1';
 import Cairo from 'cairo';
@@ -13,12 +13,14 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk?version=4.0';
 
+import {_, N_, useLanguage} from '../shared/language.js';
 import {draw, extent, KINDS, touches} from './drawings.js';
 import {Sheet} from './sheet.js';
 
 const APP_ID = 'io.github.nicklestrange.dockster.Screenshot'; // also in dock/appPictures.js
-const COLOURS = [['Red', '#e01b24'], ['Orange', '#ff7800'], ['Yellow', '#f6d32d'], ['Green', '#2ec27e'], ['Blue', '#1c71d8'], ['Purple', '#9141ac'],
-    ['Black', '#000000'], ['White', '#ffffff']];
+const COLOURS = [[N_('Red'), '#e01b24'], [N_('Orange'), '#ff7800'], [N_('Yellow'), '#f6d32d'], [N_('Green'), '#2ec27e'], [N_('Blue'), '#1c71d8'],
+    [N_('Purple'), '#9141ac'],
+    [N_('Black'), '#000000'], [N_('White'), '#ffffff']];
 const NEAR = 4; // px of the window, for the eraser
 const ROOM = 56; // px of the window around the picture, to draw in
 const FURTHEST = 4000; // px of the picture that drawings can be away from it
@@ -32,7 +34,7 @@ const rgb = text => {
 const Editor = GObject.registerClass(
 class Editor extends Adw.ApplicationWindow {
     constructor(app, file) {
-        super({application: app, title: 'Screenshot', icon_name: 'applets-screenshooter'});
+        super({application: app, title: _('Screenshot'), icon_name: 'applets-screenshooter'});
         this._file = file;
         this._picture = Cairo.ImageSurface.createFromPNG(file.get_path());
         this._size = [this._picture.getWidth(), this._picture.getHeight()];
@@ -52,11 +54,11 @@ class Editor extends Adw.ApplicationWindow {
     // ---- What is in it ----
 
     _makeWindow() {
-        const view = new Adw.ToolbarView(), header = new Adw.HeaderBar({title_widget: new Adw.WindowTitle({title: 'Screenshot'})});
-        this._button(header, 'edit-undo-symbolic', 'Undo (Ctrl+Z)', 'win.undo');
-        this._button(header, 'edit-redo-symbolic', 'Redo (Ctrl+Shift+Z)', 'win.redo');
-        const save = new Gtk.Button({label: 'Save', tooltip_text: 'Keep the drawings, as a picture of their own (Ctrl+S)', action_name: 'win.save'});
-        const copy = new Gtk.Button({label: 'Copy', tooltip_text: 'To paste it somewhere else, with the drawings (Ctrl+C)', action_name: 'win.copy',
+        const view = new Adw.ToolbarView(), header = new Adw.HeaderBar({title_widget: new Adw.WindowTitle({title: _('Screenshot')})});
+        this._button(header, 'edit-undo-symbolic', _('Undo (Ctrl+Z)'), 'win.undo');
+        this._button(header, 'edit-redo-symbolic', _('Redo (Ctrl+Shift+Z)'), 'win.redo');
+        const save = new Gtk.Button({label: _('Save'), tooltip_text: _('Keep the drawings, as a picture of their own (Ctrl+S)'), action_name: 'win.save'});
+        const copy = new Gtk.Button({label: _('Copy'), tooltip_text: _('To paste it somewhere else, with the drawings (Ctrl+C)'), action_name: 'win.copy',
             css_classes: ['suggested-action']});
         header.pack_end(copy);
         header.pack_end(save);
@@ -118,8 +120,8 @@ class Editor extends Adw.ApplicationWindow {
         const bar = new Gtk.Box({spacing: 6, halign: Gtk.Align.CENTER, margin_bottom: 6, margin_start: 6, margin_end: 6});
         let first = null;
         this.tools = new Map();
-        for (const [kind, name, sample] of [...KINDS, ['eraser', 'Eraser: drag over a drawing to remove it']]) {
-            const button = new Gtk.ToggleButton({child: this._makeIcon(kind, sample), tooltip_text: name, group: first,
+        for (const [kind, name, sample] of [...KINDS, ['eraser', N_('Eraser: drag over a drawing to remove it')]]) {
+            const button = new Gtk.ToggleButton({child: this._makeIcon(kind, sample), tooltip_text: _(name), group: first,
                 active: kind === this._kind, css_classes: ['flat']});
             first ??= button;
             button.connect('toggled', () => {
@@ -143,7 +145,8 @@ class Editor extends Adw.ApplicationWindow {
                 cr.stroke();
                 cr.$dispose();
             });
-            const button = new Gtk.ToggleButton({child: dot, tooltip_text: name, group: firstColour, active: !firstColour, css_classes: ['flat', 'circular']});
+            const button = new Gtk.ToggleButton({child: dot, tooltip_text: _(name), group: firstColour, active: !firstColour, css_classes: ['flat',
+                'circular']});
             firstColour ??= button;
             button.connect('toggled', () => {
                 if (button.active)
@@ -152,7 +155,7 @@ class Editor extends Adw.ApplicationWindow {
             this.swatches.set(name, button);
             bar.append(button);
         }
-        const own = new Gtk.ColorDialogButton({dialog: new Gtk.ColorDialog({title: 'Colour', with_alpha: false}), tooltip_text: 'Another colour',
+        const own = new Gtk.ColorDialogButton({dialog: new Gtk.ColorDialog({title: _('Colour'), with_alpha: false}), tooltip_text: _('Another colour'),
             valign: Gtk.Align.CENTER});
         own.connect('notify::rgba', () => {
             this.swatches.forEach(button => (button.active = false));
@@ -161,7 +164,7 @@ class Editor extends Adw.ApplicationWindow {
         bar.append(own);
         bar.append(new Gtk.Separator({margin_start: 4, margin_end: 4}));
         this.thickness = new Gtk.Scale({adjustment: new Gtk.Adjustment({lower: 1, upper: 24, step_increment: 1, value: 5}), width_request: 120,
-            tooltip_text: 'Thickness', valign: Gtk.Align.CENTER});
+            tooltip_text: _('Thickness'), valign: Gtk.Align.CENTER});
         bar.append(this.thickness);
         return bar;
     }
@@ -273,7 +276,7 @@ class Editor extends Adw.ApplicationWindow {
     }
 
     _askText(x, y, at) {
-        const entry = new Gtk.Entry({placeholder_text: 'Type, then press Enter', width_chars: 24});
+        const entry = new Gtk.Entry({placeholder_text: _('Type, then press Enter'), width_chars: 24});
         const popover = new Gtk.Popover({child: entry, autohide: true});
         popover.set_parent(this._canvas);
         popover.set_pointing_to(new Gdk.Rectangle({x, y, width: 1, height: 1}));
@@ -323,25 +326,25 @@ class Editor extends Adw.ApplicationWindow {
         const [, bytes] = temporary.load_contents(null);
         temporary.delete(null);
         this.get_clipboard().set_content(Gdk.ContentProvider.new_for_bytes('image/png', new GLib.Bytes(bytes)));
-        this._say('Copied. You can paste it now.');
+        this._say(_('Copied. You can paste it now.'));
     }
 
     /** Beside the screenshot as it was, which stays. */
     save() {
         const path = this._file.get_path().replace(/\.png$/, '');
         for (let i = 0; !this._target; i++) {
-            const file = Gio.File.new_for_path(`${path} (drawn on${i ? ` ${i + 1}` : ''}).png`);
+            const file = Gio.File.new_for_path(`${path} (${_('file name|drawn on')}${i ? ` ${i + 1}` : ''}).png`);
             if (!file.query_exists(null))
                 this._target = file;
         }
         try {
             this._write(this._target);
         } catch (e) {
-            this._say(`Couldn’t save it: ${e.message}`);
+            this._say(_('Couldn’t save it: {problem}', {problem: e.message}));
             return false;
         }
         this._saved = this._state;
-        this._say(`Saved as ${this._target.get_basename()}`);
+        this._say(_('Saved as {name}', {name: this._target.get_basename()}));
         return true;
     }
 
@@ -352,11 +355,11 @@ class Editor extends Adw.ApplicationWindow {
     _mayClose() {
         if (!this._unsaved)
             return Gdk.EVENT_PROPAGATE;
-        const dialog = new Adw.AlertDialog({heading: 'Save your drawings?', body: 'The screenshot itself is already saved. What you drew on it isn’t.',
+        const dialog = new Adw.AlertDialog({heading: _('Save your drawings?'), body: _('The screenshot itself is already saved. What you drew on it isn’t.'),
             default_response: 'save', close_response: 'cancel'});
-        dialog.add_response('cancel', 'Cancel');
-        dialog.add_response('discard', 'Don’t Save');
-        dialog.add_response('save', 'Save');
+        dialog.add_response('cancel', _('Cancel'));
+        dialog.add_response('discard', _('Don’t Save'));
+        dialog.add_response('save', _('Save'));
         dialog.set_response_appearance('discard', Adw.ResponseAppearance.DESTRUCTIVE);
         dialog.set_response_appearance('save', Adw.ResponseAppearance.SUGGESTED);
         dialog.connect('response', (_d, response) => {
@@ -368,8 +371,9 @@ class Editor extends Adw.ApplicationWindow {
     }
 });
 
+useLanguage(ARGV[1] ?? '');
 GLib.set_prgname(APP_ID);
 const app = new Adw.Application({application_id: APP_ID, flags: Gio.ApplicationFlags.NON_UNIQUE | Gio.ApplicationFlags.HANDLES_OPEN});
 app.connect('open', (_a, [file]) => new Editor(app, file).present());
 app.connect('activate', () => printerr('Which picture? editor.js FILE.png'));
-app.run(['editor', ...ARGV]);
+app.run(['editor', ARGV[0]]);

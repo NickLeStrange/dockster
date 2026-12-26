@@ -8,6 +8,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {_} from '../shared/language.js';
 import {canEncrypt, decode, encode} from '../shared/openssl.js';
 import {dataFile, readFile, removeFile, writeFile} from '../shared/storage.js';
 import {Vault} from '../shared/vault.js';
@@ -93,7 +94,7 @@ export class ClipboardHistory {
         const vault = this._vault;
         if (!vault) {
             if (await this.isSystemPassword(password) === false)
-                return NOT_YOURS;
+                return _(NOT_YOURS);
             await this._makeVault(password);
             return null;
         }

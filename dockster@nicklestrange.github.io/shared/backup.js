@@ -11,6 +11,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {isBrowserAccess, restoreBrowserAccess} from './accessibility.js';
+import {_} from './language.js';
 import {decode, encode, join} from './openssl.js';
 import {dataFile, readFile, removeFile, writeFile} from './storage.js';
 import {Vault} from './vault.js';
@@ -95,7 +96,7 @@ export function listBackups(settings) {
 export async function backUp(settings) {
     const folder = backupFolder(settings);
     if (!folder.get_parent().query_exists(null))
-        throw new Error('The folder for backups isn’t there. If it’s on another drive, connect that first.');
+        throw new Error(_('The folder for backups isn’t there. If it’s on another drive, connect that first.'));
     const file = folder.get_child(`Dockster ${GLib.DateTime.new_now_local().format('%Y-%m-%d %H.%M.%S')}.dockster`);
     await writeBackup(settings, file);
     settings.reset('backup-due');
@@ -115,9 +116,9 @@ export async function readBackup(file, password) {
         // some other file
     }
     if (!head?.dockster)
-        throw new Error('This isn’t a Dockster backup.');
+        throw new Error(_('This isn’t a Dockster backup.'));
     if (head.dockster > 1)
-        throw new Error('This backup is from a newer Dockster. Update Dockster first.');
+        throw new Error(_('This backup is from a newer Dockster. Update Dockster first.'));
     const vault = new Vault(head.vault);
     await vault.unlock(password);
     const content = await vault.open(bytes.subarray(end + 1));

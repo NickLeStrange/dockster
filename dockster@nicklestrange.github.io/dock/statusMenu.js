@@ -8,6 +8,7 @@ import GLib from 'gi://GLib';
 
 import {Ornament, PopupImageMenuItem, PopupMenuItem, PopupSeparatorMenuItem, PopupSubMenuMenuItem} from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {_} from '../shared/language.js';
 import {ask} from './statusItems.js';
 
 const MENU = 'com.canonical.dbusmenu';

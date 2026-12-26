@@ -11,6 +11,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {spanText, whenText} from '../shared/alarmTimes.js';
 import {dayText, fullDate, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
+import {_} from '../shared/language.js';
 import {ClockBubble} from './clockPanel.js';
 import {DockWidget, openApp} from './widget.js';
 
@@ -62,8 +63,9 @@ class ClockWidget extends TimeWidget {
     /** The date, the next alarm, and the stopwatch if it runs. */
     get labelText() {
         const {time} = this.dock.docks, {alarms: {next}, stopwatch} = time;
-        return [super.labelText, next && `Alarm ${whenText(next.at, this.now)} at ${time.clockText(new Date(next.at))}${next.name ? `: ${next.name}` : ''}`,
-            stopwatch.running && `Stopwatch: ${spanText(stopwatch.elapsed)}`].filter(Boolean).join('\n');
+        return [super.labelText, next && _('Alarm {when} at {time}', {when: whenText(next.at, this.now), time: time.clockText(new Date(next.at))}) +
+            (next.name ? `: ${next.name}` : ''),
+            stopwatch.running && _('Stopwatch: {time}', {time: spanText(stopwatch.elapsed)})].filter(Boolean).join('\n');
     }
 
     get bubble() {
@@ -93,11 +95,11 @@ class ClockWidget extends TimeWidget {
 
     addMenuItems(menu) {
         const {stopwatch} = this.dock.docks.time;
-        menu.addAction('Alarms', () => this._open('alarms'));
-        menu.addAction('Stopwatch', () => this._open('stopwatch'));
+        menu.addAction(_('Alarms'), () => this._open('alarms'));
+        menu.addAction(_('Stopwatch'), () => this._open('stopwatch'));
         if (stopwatch.running)
-            menu.addAction('Pause the Stopwatch', () => stopwatch.toggle());
-        menu.addAction('Open Clocks', () => this._openClocks());
+            menu.addAction(_('Pause the Stopwatch'), () => stopwatch.toggle());
+        menu.addAction(_('Open Clocks'), () => this._openClocks());
     }
 
     stop() {

@@ -8,6 +8,7 @@ import Meta from 'gi://Meta';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {_, N_} from '../shared/language.js';
 import {AREAS, canFlyOut, IN_FLY_OUT, isPinnedKey, togglePlace} from '../shared/layout.js';
 import {takeOff} from './contents.js';
 
@@ -21,21 +22,22 @@ function dockDisplays(docks) {
     return docks.all.length > 1 ? docks.connected.filter(({index}) => docks.on(index)) : [];
 }
 
-const AREA_NAMES = {left: ['Left', 'Top'], centre: ['Middle', 'Middle'], right: ['Right', 'Bottom'], [IN_FLY_OUT]: ['In the Fly-Out', 'In the Fly-Out']};
+const AREA_NAMES = {left: [N_('Left'), N_('Top')], centre: [N_('Middle'), N_('Middle')], right: [N_('Right'), N_('Bottom')],
+    [IN_FLY_OUT]: [N_('In the Fly-Out'), N_('In the Fly-Out')]};
 
 /** Which area of the taskbar it is in. Apps stay together, but for those dragged elsewhere. */
 function addAreas(menu, {docks, monitorIndex, settings}, key) {
     const dock = docks.on(monitorIndex);
     if (dock && !dock.isTaskbar && canFlyOut(key) && !settings.get_boolean('locked')) {
         const inside = dock.arrangement.areaOf(key) === IN_FLY_OUT;
-        menu.addAction(inside ? 'Take Out of the Fly-Out' : 'Keep in the Fly-Out', () => dock.arrangement.setArea(key, inside ? AREAS[1] : IN_FLY_OUT));
+        menu.addAction(inside ? _('Take Out of the Fly-Out') : _('Keep in the Fly-Out'), () => dock.arrangement.setArea(key, inside ? AREAS[1] : IN_FLY_OUT));
         return;
     }
     if (!dock?.isTaskbar || settings.get_boolean('locked') || isPinnedKey(key))
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem('Place on the Taskbar');
+    const list = new PopupMenu.PopupSubMenuMenuItem(_('Place on the Taskbar'));
     for (const area of canFlyOut(key) ? [...AREAS, IN_FLY_OUT] : AREAS) {
-        const item = list.menu.addAction(AREA_NAMES[area][dock.vertical ? 1 : 0], () => dock.arrangement.setArea(key, area));
+        const item = list.menu.addAction(_(AREA_NAMES[area][dock.vertical ? 1 : 0]), () => dock.arrangement.setArea(key, area));
         item.setOrnament(dock.arrangement.areaOf(key) === area ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
     }
     menu.addMenuItem(list);
@@ -48,7 +50,7 @@ export function addPlaces(menu, dock, key) {
     const displays = dockDisplays(dock.docks), count = workspaceCount();
     if (dock.isDesktop || dock.settings.get_boolean('locked') || !displays.length && count < 2)
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem('Show On');
+    const list = new PopupMenu.PopupSubMenuMenuItem(_('Show On'));
     const {settings} = dock;
     const read = () => settings.get_value('item-places').deepUnpack();
     const syncs = [];
@@ -66,12 +68,12 @@ export function addPlaces(menu, dock, key) {
         list.menu.addMenuItem(item);
     };
     if (displays.length) {
-        list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Displays'));
+        list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Displays')));
         displays.forEach(({name, connector}) => add(name, DISPLAYS, connector, displays.map(d => d.connector)));
     }
     if (count > 1) {
         const all = Array.from({length: count}, (_v, i) => i);
-        list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Workspaces'));
+        list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Workspaces')));
         all.forEach(i => add(Meta.prefs_get_workspace_name(i), WORKSPACES, i, all));
     }
     syncs.forEach(sync => sync());
@@ -83,10 +85,10 @@ export function addRemoval(menu, {dock, placeKey}) {
     if (dock.settings.get_boolean('locked'))
         return;
     if (!dock.isDesktop) {
-        menu.addAction('Remove from Dock', () => takeOff(dock.settings, placeKey));
+        menu.addAction(_('Remove from Dock'), () => takeOff(dock.settings, placeKey));
         return;
     }
     const {desktop} = dock.docks;
-    menu.addAction('Put Back on the Dock', () => desktop.putBack(placeKey));
-    menu.addAction('Remove from Desktop', () => desktop.remove(placeKey));
+    menu.addAction(_('Put Back on the Dock'), () => desktop.putBack(placeKey));
+    menu.addAction(_('Remove from Desktop'), () => desktop.remove(placeKey));
 }

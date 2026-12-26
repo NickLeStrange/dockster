@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 
 import {isTogether} from '../shared/backgroundLooks.js';
 import {dayText, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
+import {_, n_} from '../shared/language.js';
 import {LOOKS} from '../shared/looks.js';
 import {Pen} from '../shared/pen.js';
 import {sampleView} from '../shared/weather.js';
@@ -32,7 +33,7 @@ const PLAIN_WORKSPACES = {
     }],
     names: [1.15, (p, {index, current}) => {
         p.box(0.05, 0.2, 1.05, 0.6, 0.12, current ? '#3584e4' : '#ffffff', {alpha: current ? 1 : 0.18});
-        p.text(['Work', 'Mail', 'Play'][index], 0.12, 0.35, 0.91, 0.3, '#ffffff', {like: 'Work'});
+        p.text([_('workspace|Work'), _('workspace|Mail'), _('workspace|Play')][index], 0.12, 0.35, 0.91, 0.3, '#ffffff', {like: 'Work'});
     }],
     screens: [1.1, (p, {index, current}) => {
         p.box(0.04, 0.2, 1.02, 0.6, 0.1, current ? '#3584e4' : '#ffffff', {alpha: current ? 1 : 0.18});
@@ -132,7 +133,7 @@ const DATA = {
     'meter-look': () => METER,
     'notifications-look': () => ({waiting: true, quiet: false}),
     'trash-look': () => 'items',
-    'desktop-card-look': () => ({name: 'Notifications', detail: '2 waiting', extra: 0}),
+    'desktop-card-look': () => ({name: _('Notifications'), detail: n_('1 waiting', '{count} waiting', 2), extra: 0}),
 };
 
 /** The look a setting has when its value is `name`: {key, name}. */

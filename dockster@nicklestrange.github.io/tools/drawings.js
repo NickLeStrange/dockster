@@ -5,14 +5,16 @@
 
 import Cairo from 'cairo';
 
+import {N_} from '../shared/language.js';
+
 export const KINDS = [
-    ['pen', 'Pen: draw by hand', [[2, 14], [3, 6], [6, 3], [8, 7], [8, 12], [11, 13], [14, 9], [18, 4]]],
-    ['highlighter', 'Highlighter: see-through, to mark text', [[3, 10], [17, 10]]],
-    ['line', 'Straight line', [[3, 17], [17, 3]]],
-    ['arrow', 'Arrow', [[3, 17], [17, 3]]],
-    ['rectangle', 'Rectangle', [[3, 4], [17, 16]]],
-    ['oval', 'Oval', [[2, 4], [18, 16]]],
-    ['text', 'Text: click where you want it', [[4, 17]]],
+    ['pen', N_('Pen: draw by hand'), [[2, 14], [3, 6], [6, 3], [8, 7], [8, 12], [11, 13], [14, 9], [18, 4]]],
+    ['highlighter', N_('Highlighter: see-through, to mark text'), [[3, 10], [17, 10]]],
+    ['line', N_('Straight line'), [[3, 17], [17, 3]]],
+    ['arrow', N_('Arrow'), [[3, 17], [17, 3]]],
+    ['rectangle', N_('Rectangle'), [[3, 4], [17, 16]]],
+    ['oval', N_('Oval'), [[2, 4], [18, 16]]],
+    ['text', N_('Text: click where you want it'), [[4, 17]]],
 ]; // the last: how its button shows it, in 20 px
 const BY_HAND = new Set(['pen', 'highlighter']); // all points count, not just the first and the last
 

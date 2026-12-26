@@ -10,6 +10,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {parseColour} from '../shared/colours.js';
+import {_} from '../shared/language.js';
 import {widgetKey} from '../shared/layout.js';
 import {LOOKS} from '../shared/looks.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
@@ -160,7 +161,7 @@ class DockWidget extends DockItem {
 
     /** What a card says: {name, detail}. */
     get cardText() {
-        const name = WIDGET_NAMES[this.key], [first] = this.labelText.split('\n'), detail = first.replace(/^[^:]*: /, '');
+        const name = _(WIDGET_NAMES[this.key]), [first] = this.labelText.split('\n'), detail = first.replace(/^[^:：]*(: |：)/, '');
         return {name, detail: detail === name ? '' : detail};
     }
 
@@ -197,7 +198,7 @@ class DockWidget extends DockItem {
         if (!menu.isEmpty())
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         addPlaces(menu, this.dock, this.placeKey);
-        menu.addAction('Widget Settings…', () => this.dock.openSettings());
+        menu.addAction(_('Widget Settings…'), () => this.dock.openSettings());
         addRemoval(menu, this);
         return menu;
     }

@@ -6,9 +6,11 @@ import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
+import {_} from '../shared/language.js';
 import {drawLook, lookAspect} from './lookPictures.js';
 import {LOOK_NAMES} from './lookNames.js';
 import {drawOnDock, preview, withPreview} from './preview.js';
+import {withNow} from './rows.js';
 
 const WIDEST = 130; // px, of the picture on the row
 const [PICTURE_WIDTH, PICTURE_HEIGHT] = [118, 64];
@@ -27,7 +29,7 @@ function lookButton(settings, key, name) {
     picture.set_draw_func(drawOnDock((cr, w, h) => drawFitting(cr, w, h, settings, key, name)));
     const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 6, margin_top: 6, margin_bottom: 6, margin_start: 6, margin_end: 6});
     box.append(picture);
-    box.append(new Gtk.Label({label: LOOK_NAMES[key][name], ellipsize: Pango.EllipsizeMode.END, max_width_chars: 16, css_classes: ['caption']}));
+    box.append(new Gtk.Label({label: _(LOOK_NAMES[key][name]), ellipsize: Pango.EllipsizeMode.END, max_width_chars: 16, css_classes: ['caption']}));
     return new Gtk.FlowBoxChild({child: box, name});
 }
 
@@ -53,7 +55,7 @@ export function lookRow(settings, key, title, help, also = []) {
     const aspect = () => lookAspect(settings, key, name());
     row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
     row.connect('activated', () => chooseLook(settings, key, title, row));
-    const sync = () => (row.subtitle = `${help}\nNow: ${LOOK_NAMES[key][name()]}`);
+    const sync = () => (row.subtitle = withNow(help, _(LOOK_NAMES[key][name()])));
     sync();
     settings.connect(`changed::${key}`, sync);
     return withPreview(row, preview(settings, [key, ...also], (cr, w, h) => drawFitting(cr, w, h, settings, key, name()), aspect, WIDEST));

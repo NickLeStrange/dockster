@@ -19,6 +19,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {nameFrom} from '../shared/appImage.js';
+import {_, N_, n_} from '../shared/language.js';
 import {addAppImage, isAppImage} from './appImages.js';
 import {labelBeside, markTarget} from './dragPreview.js';
 import {DockPopup} from './popup.js';
@@ -64,7 +65,7 @@ function askFiles(method, args, failure) {
                 bus.call_finish(res);
             } catch (e) {
                 const missing = e instanceof GLib.Error && e.matches(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN);
-                Main.notifyError(failure, missing ? 'This needs GNOME’s Files app, which isn’t installed.' : e.message);
+                Main.notifyError(failure, missing ? _('This needs GNOME’s Files app, which isn’t installed.') : e.message);
             }
         });
 }
@@ -74,18 +75,18 @@ const platformData = () => ({timestamp: new GLib.Variant('u', global.get_current
 /** Asking Files, as its own object so the tests can watch it. */
 export const mover = {
     trash(files) {
-        askFiles('TrashURIs', new GLib.Variant('(asa{sv})', [files.map(f => f.get_uri()), platformData()]), 'Couldn’t move to the trash');
+        askFiles('TrashURIs', new GLib.Variant('(asa{sv})', [files.map(f => f.get_uri()), platformData()]), _('Couldn’t move to the trash'));
     },
 
     /** Files asks whether to, first. */
     emptyTrash() {
-        askFiles('EmptyTrash', new GLib.Variant('(ba{sv})', [true, platformData()]), 'Couldn’t empty the trash');
+        askFiles('EmptyTrash', new GLib.Variant('(ba{sv})', [true, platformData()]), _('Couldn’t empty the trash'));
     },
 
     run(action, files, folder) {
-        const method = action === 'move' ? 'MoveURIs' : 'CopyURIs';
+        const method = action === 'move' ? 'MoveURIs' : 'CopyURIs', to = {name: folder.get_basename()};
         const args = new GLib.Variant('(assa{sv})', [files.map(f => f.get_uri()), folder.get_uri(), platformData()]);
-        askFiles(method, args, `Couldn’t ${action} to ${folder.get_basename()}`);
+        askFiles(method, args, action === 'move' ? _('Couldn’t move to {name}', to) : _('Couldn’t copy to {name}', to));
     },
 };
 
@@ -195,7 +196,7 @@ export class FileDrops {
     _showPlace(along) {
         const [file] = this._files, {length} = this._files;
         this._source ??= {
-            text: length > 1 ? `Pin ${length} apps to the dock` : `Pin “${nameFrom(file.get_basename())}” to the dock`,
+            text: n_('Pin “{name}” to the dock', 'Pin {count} apps to the dock', length, {name: nameFrom(file.get_basename())}),
             makePicture: size => new St.Icon({icon_name: 'application-x-executable', icon_size: size}),
         };
         this._preview.motion(this._source, along);
@@ -218,7 +219,7 @@ export class FileDrops {
             } catch (e) {
                 if (cancellable.is_cancelled())
                     return;
-                Main.notifyError(`Couldn’t pin ${name}`, e.message);
+                Main.notifyError(_('Couldn’t pin {name}', {name}), e.message);
             }
             this._dock.finishPending(pending);
         }
@@ -238,7 +239,7 @@ export class FileDrops {
             };
             const cancelled = () => done(resolve);
             const timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, APP_WAIT_MS, () => {
-                done(() => reject(new Error('GNOME doesn’t see it as an app.')));
+                done(() => reject(new Error(_('GNOME doesn’t see it as an app.'))));
                 return GLib.SOURCE_REMOVE;
             });
             this._waiting.add(cancelled);
@@ -274,17 +275,18 @@ export class FileDrops {
 
     /** What letting go over the icon does, in words, and whether it does anything. */
     _describe(icon) {
-        const name = icon.isTrash ? 'the trash' : `“${icon.labelText}”`;
+        const name = `“${icon.labelText}”`;
         if (icon.missing)
             return [name, false];
         const files = this._files && comingInto(icon.file, this._files);
         if (files && !files.length)
-            return [this._files.length ? `Already in ${name}` : 'Only files and folders can go here', false];
-        const what = !files ? 'files' : files.length > 1 ? `${files.length} items` : `“${files[0].get_basename()}”`;
+            return [!this._files.length ? _('Only files and folders can go here') : icon.isTrash ? _('Already in the trash') : _('Already in {name}', {name}),
+                false];
+        const what = !files ? _('files') : files.length > 1 ? n_('1 item', '{count} items', files.length) : `“${files[0].get_basename()}”`;
         if (icon.isTrash)
-            return [`Move ${what} to ${name}`, true];
-        const verb = {move: 'Move', copy: 'Copy', ask: 'Move or copy'}[this._action()];
-        return [`${verb} ${what} to ${name}`, true];
+            return [_('Move {what} to the trash', {what}), true];
+        const does = {move: N_('Move {what} to {name}'), copy: N_('Copy {what} to {name}'), ask: N_('Move or copy {what} to {name}')}[this._action()];
+        return [_(does, {what, name}), true];
     }
 
     _setIcon(icon) {
@@ -347,11 +349,11 @@ export class FileDrops {
     _ask(icon, files) {
         this._menu?.destroy();
         const menu = this._menu = new DockPopup(this._dock, icon.menuSource);
-        const what = files.length > 1 ? `${files.length} items` : files[0].get_basename();
-        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(`${what} to ${icon.labelText}`));
-        menu.addAction('Move Here', () => this._run('move', files, icon.file));
-        menu.addAction('Copy Here', () => this._run('copy', files, icon.file));
-        menu.addAction('Cancel', () => {});
+        const what = files.length > 1 ? n_('1 item', '{count} items', files.length) : files[0].get_basename();
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('{what} to {name}', {what, name: icon.labelText})));
+        menu.addAction(_('Move Here'), () => this._run('move', files, icon.file));
+        menu.addAction(_('Copy Here'), () => this._run('copy', files, icon.file));
+        menu.addAction(_('Cancel'), () => {});
         menu.open();
     }
 

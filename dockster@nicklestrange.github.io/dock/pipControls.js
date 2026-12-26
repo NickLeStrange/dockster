@@ -9,6 +9,7 @@ import St from 'gi://St';
 
 import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 
+import {_, n_} from '../shared/language.js';
 import {iconFor} from './volumePanel.js';
 import {LOUDEST} from './sounds.js';
 
@@ -18,8 +19,7 @@ const [ROOM_FOR_SLIDER, ROOM_FOR_ALL] = [330, 230]; // px wide
 
 /** 10 seconds, 1.5 seconds, 250 milliseconds: as set */
 function spoken(ms, unit) {
-    const [n, name] = unit === 'ms' ? [ms, 'millisecond'] : [ms / 1000, 'second'];
-    return `${n} ${name}${n === 1 ? '' : 's'}`;
+    return unit === 'ms' ? n_('1 millisecond', '{count} milliseconds', ms) : n_('1 second', '{count} seconds', ms / 1000);
 }
 
 export const PipControls = GObject.registerClass(
@@ -31,18 +31,18 @@ class PipControls extends St.BoxLayout {
         this._player = player;
         this._sounds = sounds;
         this.dragging = false; // the volume
-        const back = this._button('go-jump-symbolic', 'Go to the window', does.back);
+        const back = this._button('go-jump-symbolic', _('Go to the window'), does.back);
         this._hint = new St.Label({style_class: 'dockster-pip-hint', x_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
-        const close = this._button('window-close-symbolic', 'Close', does.close);
+        const close = this._button('window-close-symbolic', _('Close'), does.close);
         this._line([back, this._hint, close]);
         this.add_child(new St.Widget({y_expand: true}));
         const earlier = this._button('media-seek-backward-symbolic', '', () => this._skip(-1));
-        this.play = this._button('media-playback-start-symbolic', 'Play', () => this._player()?.playPause(), LARGE);
+        this.play = this._button('media-playback-start-symbolic', _('Play'), () => this._player()?.playPause(), LARGE);
         const later = this._button('media-seek-forward-symbolic', '', () => this._skip(1));
         this.skips = [earlier, later];
-        this.mute = this._button('audio-volume-high-symbolic', 'Mute', () => this._toggleMute());
+        this.mute = this._button('audio-volume-high-symbolic', _('Mute'), () => this._toggleMute());
         this.slider = new Slider.Slider(1);
-        this.slider.set({accessible_name: 'Volume', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this.slider.set({accessible_name: _('Volume'), x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         this.slider.maximumValue = settings.get_boolean('volume-boost') ? LOUDEST : 1;
         this.slider.connect('drag-begin', () => {
             this.dragging = true;
@@ -53,8 +53,8 @@ class PipControls extends St.BoxLayout {
             this.sync();
         });
         this._valueId = this.slider.connect('notify::value', () => this._setVolume(this.slider.value));
-        this.crop = this._button('edit-select-all-symbolic', 'Choose what shows', does.crop);
-        this.full = this._button('view-fullscreen-symbolic', 'Full screen', does.full);
+        this.crop = this._button('edit-select-all-symbolic', _('Choose what shows'), does.crop);
+        this.full = this._button('view-fullscreen-symbolic', _('Full screen'), does.full);
         this._gap = new St.Widget({x_expand: true});
         this._line([earlier, this.play, later, this.mute, this.slider, this._gap, this.crop, this.full]);
         this.sync();
@@ -105,7 +105,7 @@ class PipControls extends St.BoxLayout {
 
     _showVolume(value, silent) {
         this.mute.child.icon_name = iconFor(value, silent);
-        this._name(this.mute, silent ? 'Unmute' : 'Mute');
+        this._name(this.mute, silent ? _('Unmute') : _('Mute'));
     }
 
     _name(button, name) {
@@ -123,13 +123,13 @@ class PipControls extends St.BoxLayout {
         const player = this._player(), sounds = this._sounds(), unit = this._settings.get_string('pip-skip-unit');
         this.play.visible = Boolean(player);
         this.play.child.icon_name = player?.playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
-        this._name(this.play, player?.playing ? 'Pause' : 'Play');
+        this._name(this.play, player?.playing ? _('Pause') : _('Play'));
         this.skips.forEach((button, i) => {
             const ms = this._settings.get_int(i ? 'pip-skip-ahead' : 'pip-skip-back');
             button.visible = Boolean(player);
             button.reactive = Boolean(player?.canSeek);
             button.opacity = player?.canSeek ? 255 : 90;
-            this._name(button, `${i ? 'Ahead' : 'Back'} ${spoken(ms, unit)}`);
+            this._name(button, i ? _('Ahead {time}', {time: spoken(ms, unit)}) : _('Back {time}', {time: spoken(ms, unit)}));
         });
         for (const part of [this.mute, this.slider]) {
             part.reactive = sounds.length > 0;
@@ -143,7 +143,7 @@ class PipControls extends St.BoxLayout {
             this._showVolume(value, value === 0);
         }
         this.full.child.icon_name = isFull ? 'view-restore-symbolic' : 'view-fullscreen-symbolic';
-        this._name(this.full, isFull ? 'Back to its size' : 'Full screen');
+        this._name(this.full, isFull ? _('Back to its size') : _('Full screen'));
     }
 
     /** px of CSS it is wide: in a small one only what matters most. */

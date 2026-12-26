@@ -7,6 +7,7 @@
 import Cairo from 'cairo';
 
 import {isLight, parseColour} from './colours.js';
+import {_} from './language.js';
 import {write} from './pen.js';
 import {roundedBox} from './shapes.js';
 
@@ -127,9 +128,9 @@ export function badgesFor(settings, {count, sound, media}) {
         badges.push({kind: 'badge', what: settings.get_string('badge-content') === 'number' ? countText(count) : ''});
     }
     if (sound)
-        badges.push({kind: 'sound', what: {silent: sound === 'silent'}, does: sound === 'silent' ? 'Unmute' : 'Mute'});
+        badges.push({kind: 'sound', what: {silent: sound === 'silent'}, does: sound === 'silent' ? _('Unmute') : _('Mute')});
     if (media)
-        badges.push({kind: 'media', what: {paused: media === 'paused'}, does: media === 'paused' ? 'Play' : 'Pause'});
+        badges.push({kind: 'media', what: {paused: media === 'paused'}, does: media === 'paused' ? _('Play') : _('Pause')});
     const places = new Map();
     for (const badge of badges) {
         const read = name => settings.get_string(`${badge.kind}-${name}`);

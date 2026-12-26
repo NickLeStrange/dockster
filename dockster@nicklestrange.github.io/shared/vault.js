@@ -8,6 +8,7 @@
 
 import GLib from 'gi://GLib';
 
+import {_} from './language.js';
 import {decode, decrypt, decryptWith, encode, encrypt, encryptFor, join, lock, makeKeys, randomKey, signature, unlock} from './openssl.js';
 
 const MAGIC = encode('DOCKSTER1');
@@ -47,7 +48,7 @@ export class Vault {
             // a wrong password makes nonsense, which OpenSSL mostly notices
         }
         if (!secret?.startsWith('-----BEGIN'))
-            throw new WrongPassword('That password doesn’t open it');
+            throw new WrongPassword(_('That password doesn’t open it'));
         this._secret = secret;
     }
 
@@ -74,10 +75,10 @@ export class Vault {
 
     async open(bytes) {
         if (!this.unlocked)
-            throw new Error('It is locked');
+            throw new Error(_('It is locked'));
         const start = MAGIC.length + 2;
         if (decode(bytes.subarray(0, MAGIC.length)) !== decode(MAGIC))
-            throw new Error('This isn’t something Dockster made');
+            throw new Error(_('This isn’t something Dockster made'));
         const end = start + (bytes[MAGIC.length] << 8) + bytes[MAGIC.length + 1];
         const sealed = bytes.subarray(start, end), id = GLib.base64_encode(sealed);
         const secret = this._secret;
@@ -86,7 +87,7 @@ export class Vault {
             this._keys.set(id, key);
         const content = bytes.subarray(end + SIGNATURE);
         if (decode(bytes.subarray(end, end + SIGNATURE)) !== signature(key, content))
-            throw new Error('It is damaged');
+            throw new Error(_('It is damaged'));
         return decrypt(key, content);
     }
 }

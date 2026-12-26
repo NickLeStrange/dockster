@@ -7,14 +7,15 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {findCities} from '../shared/cities.js';
+import {_} from '../shared/language.js';
 import {WEATHER_FROM, WEATHER_UNITS} from './choices.js';
 import {lookRow} from './lookRow.js';
-import {comboRow} from './rows.js';
+import {comboRow, withNow} from './rows.js';
 
 /** A list of cities that gets shorter while a name is typed; calls back with the one picked. */
 function chooseCity(window, picked) {
-    const dialog = new Adw.Dialog({title: 'City', content_width: 420, content_height: 480});
-    const search = new Gtk.SearchEntry({placeholder_text: 'Name of a city', hexpand: true});
+    const dialog = new Adw.Dialog({title: _('City'), content_width: 420, content_height: 480});
+    const search = new Gtk.SearchEntry({placeholder_text: _('Name of a city'), hexpand: true});
     const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'], valign: Gtk.Align.START, visible: false,
         margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 12});
     let found = [];
@@ -45,8 +46,8 @@ function chooseCity(window, picked) {
 
 function cityRow(settings, window) {
     const key = 'weather-city';
-    const row = new Adw.ActionRow({title: 'City'});
-    const change = new Gtk.Button({label: 'Choose…', valign: Gtk.Align.CENTER});
+    const row = new Adw.ActionRow({title: _('City')});
+    const change = new Gtk.Button({label: _('Choose…'), valign: Gtk.Align.CENTER});
     change.connect('clicked', () => chooseCity(window, ({name, coords}) => {
         settings.set_value(key, new GLib.Variant('(sdd)', [name, ...coords]));
         settings.set_string('weather-from', 'city');
@@ -55,8 +56,8 @@ function cityRow(settings, window) {
     row.activatable_widget = change;
     const sync = () => {
         const [name] = settings.get_value(key).deepUnpack();
-        row.subtitle = `The city the weather is for. If yours isn’t in the list, choose a larger one nearby.\nNow: ` +
-            GLib.markup_escape_text(name || 'none', -1);
+        row.subtitle = withNow(_('The city the weather is for. If yours isn’t in the list, choose a larger one nearby.'),
+            GLib.markup_escape_text(name || _('none'), -1));
     };
     sync();
     settings.connect(`changed::${key}`, sync);
@@ -65,10 +66,10 @@ function cityRow(settings, window) {
 
 export function weatherRows(settings, window) {
     return [
-        lookRow(settings, 'weather-look', 'Weather look', 'What the weather looks like on the dock.', ['weather-unit']),
-        comboRow(settings, 'weather-from', 'Weather for',
-            'Nothing is looked up until you choose. The forecast comes from the Norwegian Meteorological Institute, which is told the place.', WEATHER_FROM),
+        lookRow(settings, 'weather-look', _('Weather look'), _('What the weather looks like on the dock.'), ['weather-unit']),
+        comboRow(settings, 'weather-from', _('Weather for'),
+            _('Nothing is looked up until you choose. The forecast comes from the Norwegian Meteorological Institute, which is told the place.'), WEATHER_FROM),
         cityRow(settings, window),
-        comboRow(settings, 'weather-unit', 'Temperature in', 'How temperatures are shown.', WEATHER_UNITS),
+        comboRow(settings, 'weather-unit', _('Temperature in'), _('How temperatures are shown.'), WEATHER_UNITS),
     ];
 }

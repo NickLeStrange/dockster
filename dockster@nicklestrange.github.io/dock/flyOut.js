@@ -21,6 +21,7 @@ import {DockPopup} from './popup.js';
 import {ITEM_ICON, itemLabel, Stack} from './stack.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {drawArrow} from '../shared/arrowLooks.js';
+import {_} from '../shared/language.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const ASPECT = 0.6; // of the arrow: how wide for its height
@@ -112,7 +113,7 @@ class FlyOutStack extends Stack {
 
     syncTitle() {
         const {widgets} = this._flyOut, text = widgets.find(widget => widget.hover)?.labelText;
-        this._title.text = text ? text.split('\n').join(' · ') : 'Widgets';
+        this._title.text = text ? text.split('\n').join(' · ') : _('Widgets');
     }
 
     open(animate) {
@@ -135,7 +136,7 @@ class FlyOutStack extends Stack {
             const cell = new St.BoxLayout({style_class: 'dockster-fly-out-item', orientation: Clutter.Orientation.VERTICAL});
             widget.x_align = Clutter.ActorAlign.CENTER;
             cell.add_child(widget);
-            const label = itemLabel(WIDGET_NAMES[widget.key]);
+            const label = itemLabel(_(WIDGET_NAMES[widget.key]));
             [label.y_expand, label.y_align] = [true, Clutter.ActorAlign.END]; // the names on one line, however tall the widgets
             cell.add_child(label);
             return cell;
@@ -157,7 +158,7 @@ class FlyOutStack extends Stack {
 export const FlyOut = GObject.registerClass(
 class FlyOut extends DockItem {
     constructor(dock) {
-        super(dock, {name: 'More widgets'});
+        super(dock, {name: _('More widgets')});
         this._widgets = [];
         this.host = new Host(this);
         this.stack = new FlyOutStack(this);
@@ -170,7 +171,7 @@ class FlyOut extends DockItem {
     }
 
     get labelText() {
-        return 'More widgets';
+        return _('More widgets');
     }
 
     /** Those in it, in order. */
@@ -213,18 +214,18 @@ class FlyOut extends DockItem {
     makeMenu() {
         const {dock} = this, menu = new DockPopup(dock, this.menuSource);
         if (!dock.settings.get_boolean('locked'))
-            menu.addAction(dock.isTaskbar ? 'Put All Back on the Taskbar' : 'Put All Back on the Dock', () => dock.arrangement.emptyFlyOut());
+            menu.addAction(dock.isTaskbar ? _('Put All Back on the Taskbar') : _('Put All Back on the Dock'), () => dock.arrangement.emptyFlyOut());
         addPlaces(menu, dock, FLY_OUT);
         if (!menu.isEmpty())
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        menu.addAction('Widget Settings…', () => dock.openSettings());
+        menu.addAction(_('Widget Settings…'), () => dock.openSettings());
         return menu;
     }
 
     // ---- Widgets dropped on it ----
 
     describeDrop({placeKey}) {
-        return placeKey && canFlyOut(placeKey) ? 'Keep it in the fly-out' : null;
+        return placeKey && canFlyOut(placeKey) ? _('Keep it in the fly-out') : null;
     }
 
     takeDrop({key}) {

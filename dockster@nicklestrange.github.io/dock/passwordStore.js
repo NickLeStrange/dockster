@@ -5,6 +5,7 @@
 
 import GLib from 'gi://GLib';
 
+import {_} from '../shared/language.js';
 import {canEncrypt, decode, encode, randomBytes} from '../shared/openssl.js';
 import {dataFile, readFile, removeFile, writeFile} from '../shared/storage.js';
 import {Vault} from '../shared/vault.js';
@@ -77,7 +78,7 @@ export class PasswordStore {
         } else {
             const right = sure || await this.isSystemPassword(password);
             if (!right)
-                return right === null ? 'unsure' : NOT_YOURS;
+                return right === null ? 'unsure' : _(NOT_YOURS);
             vault = await Vault.create(password);
             await this._saveVault(vault);
         }

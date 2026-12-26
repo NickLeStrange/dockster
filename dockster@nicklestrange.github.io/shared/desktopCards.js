@@ -9,7 +9,7 @@ import {Looks} from './pen.js';
 const WHITE = '#ffffff', DARK = '#23262e';
 
 /** Both texts, one above the other; only the name in the middle if there is nothing to tell. */
-function words(p, {name, detail, extra}, ink, {x = 0.98, w = 1.7, y = 0.24, h = 0.52, ...options} = {}) {
+export function words(p, {name, detail, extra}, ink, {x = 0.98, w = 1.7, y = 0.24, h = 0.52, ...options} = {}) {
     const left = x + extra;
     if (!detail) {
         p.text(name, left, y + h * 0.25, w, h * 0.5, ink, {left: true, like: 'Clipboard', ...options});

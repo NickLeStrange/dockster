@@ -10,6 +10,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
 import {NOTE_COLOURS} from '../shared/noteColours.js';
 import {TEXT_COLOURS, TEXT_SIZES} from '../shared/noteText.js';
 import {button, column, symbolic} from './controls.js';
@@ -87,20 +88,20 @@ class NoteTools extends St.BoxLayout {
             editor.setKind(key);
         });
         const choice = (key, child, name) => this._add(key, child, name, () => this._choose(this._choosing === key ? null : key));
-        style('b', 'format-text-bold', 'Bold');
-        style('i', 'format-text-italic', 'Italic');
-        style('u', 'format-text-underline', 'Underline');
-        style('s', 'format-text-strikethrough', 'Strike through');
+        style('b', 'format-text-bold', _('Bold'));
+        style('i', 'format-text-italic', _('Italic'));
+        style('u', 'format-text-underline', _('Underline'));
+        style('s', 'format-text-strikethrough', _('Strike through'));
         this._letter = letter('A', '');
-        choice('colour', this._letter, 'Text colour');
-        choice('size', letter('aA'), 'Text size');
-        this._add('font', 'font-x-generic', 'Font', () => this._openFonts());
-        this._add('undo', 'edit-undo', 'Undo', () => editor.undo());
-        this._add('check', 'checkbox-checked', 'Checkbox', () => this._addCheckbox());
-        kind('bullet', 'view-list-bullet', 'List with dots');
-        kind('number', 'view-list-ordered', 'List with numbers');
-        this._add('table', 'view-grid', 'Table', () => this._addTable());
-        choice('paper', 'color-select', 'Colour of the note');
+        choice('colour', this._letter, _('Text colour'));
+        choice('size', letter('aA'), _('Text size'));
+        this._add('font', 'font-x-generic', _('Font'), () => this._openFonts());
+        this._add('undo', 'edit-undo', _('Undo'), () => editor.undo());
+        this._add('check', 'checkbox-checked', _('Checkbox'), () => this._addCheckbox());
+        kind('bullet', 'view-list-bullet', _('List with dots'));
+        kind('number', 'view-list-ordered', _('List with numbers'));
+        this._add('table', 'view-grid', _('Table'), () => this._addTable());
+        choice('paper', 'color-select', _('Colour of the note'));
         fill(bar, Object.values(this.buttons), IN_ROW);
 
         editor.connectObject('moved', () => this.sync(), this);
@@ -165,19 +166,19 @@ class NoteTools extends St.BoxLayout {
         switch (what) {
         case 'colour':
             return [
-                pick(letter('A'), 'Usual colour', () => editor.setStyle({c: undefined}), {on: () => !editor.now.style.c}),
-                ...TEXT_COLOURS.map(([name, colour]) => swatch(name, colour, () => editor.setStyle({c: colour}), () => editor.now.style.c === colour)),
+                pick(letter('A'), _('Usual colour'), () => editor.setStyle({c: undefined}), {on: () => !editor.now.style.c}),
+                ...TEXT_COLOURS.map(([name, colour]) => swatch(_(name), colour, () => editor.setStyle({c: colour}), () => editor.now.style.c === colour)),
             ];
         case 'size':
-            return TEXT_SIZES.map(([name, size]) => pick(letter(name, `font-size: ${Math.min(size, 1.5)}em;`), name,
+            return TEXT_SIZES.map(([name, size]) => pick(letter(_(name), `font-size: ${Math.min(size, 1.5)}em;`), _(name),
                 () => editor.setStyle({z: size === 1 ? undefined : size}), {on: () => (editor.now.style.z ?? 1) === size}));
         case 'look':
-            return Object.entries(TICK_LOOKS).map(([look, [name]]) => pick(tickPicture(look, LOOK_SIZE), name, () => {
+            return Object.entries(TICK_LOOKS).map(([look, [name]]) => pick(tickPicture(look, LOOK_SIZE), _(name), () => {
                 this._look = look;
                 editor.setLook(look);
             }, {on: () => editor.now.look === look}));
         case 'paper':
-            return NOTE_COLOURS.map(([name, colour]) => swatch(`${name[0].toUpperCase()}${name.slice(1)}`, colour,
+            return NOTE_COLOURS.map(([name, colour]) => swatch(_(`${name[0].toUpperCase()}${name.slice(1)}`), colour,
                 () => this._paper.set(name), () => this._paper.get() === name));
         default: {
             const change = (label, icon, run) => {
@@ -189,11 +190,11 @@ class NoteTools extends St.BoxLayout {
                 return made;
             };
             return [
-                change('Row', 'list-add', () => editor.addToTable('row')),
-                change('Column', 'list-add', () => editor.addToTable('column')),
-                change('Table', 'user-trash', () => editor.removeFromTable('table')),
-                change('Row', 'list-remove', () => editor.removeFromTable('row')),
-                change('Column', 'list-remove', () => editor.removeFromTable('column')),
+                change(_('Row'), 'list-add', () => editor.addToTable('row')),
+                change(_('Column'), 'list-add', () => editor.addToTable('column')),
+                change(_('Table'), 'user-trash', () => editor.removeFromTable('table')),
+                change(_('Row'), 'list-remove', () => editor.removeFromTable('row')),
+                change(_('Column'), 'list-remove', () => editor.removeFromTable('column')),
             ];
         }
         }

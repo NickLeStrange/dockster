@@ -103,10 +103,31 @@ export class Pen {
         this._finish(colour, y, y + h, options);
     }
 
+    /** Fills or outlines, or draws only inside of, the path that trace(cr) makes in a space 1 high. */
+    traced(trace, colour, options) {
+        this.cr.newPath();
+        trace(this.cr);
+        this._finish(colour, 0, 1, options);
+    }
+
+    clipped(trace, draw) {
+        this.cr.save();
+        this.cr.newPath();
+        trace(this.cr);
+        this.cr.clip();
+        draw();
+        this.cr.restore();
+    }
+
     /** A path as SVG writes it, of M, L, C, Q and Z with places from the corner. */
     path(text, colour, options) {
+        this.cr.newPath();
+        this._finish(colour, ...this.trace(text), options);
+    }
+
+    /** Only makes the path; returns how high its top and its bottom are. */
+    trace(text) {
         const {cr} = this, heights = [];
-        cr.newPath();
         for (const [, kind, places] of text.matchAll(/([MLCQZ])([^MLCQZ]*)/g)) {
             const n = places.trim().split(/[\s,]+/).filter(Boolean).map(Number);
             heights.push(...n.filter((_v, i) => i % 2));
@@ -123,7 +144,7 @@ export class Pen {
             if (kind === 'Z')
                 cr.closePath();
         }
-        this._finish(colour, Math.min(...heights), Math.max(...heights), options);
+        return [Math.min(...heights), Math.max(...heights)];
     }
 
     /** Through all of these places. */
@@ -247,6 +268,11 @@ export class Pen {
 export class Looks {
     constructor(looks) {
         this._looks = new Map(Object.entries(looks).map(([name, look]) => [name, typeof look === 'function' ? {aspect: 1, draw: look} : {aspect: 1, ...look}]));
+    }
+
+    /** These, and more of them. */
+    and(looks) {
+        return new this.constructor({...Object.fromEntries(this._looks), ...looks});
     }
 
     get names() {

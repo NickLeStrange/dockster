@@ -6,6 +6,7 @@
 import GnomeDesktop from 'gi://GnomeDesktop';
 
 import {nextTime} from '../shared/alarmTimes.js';
+import {_} from '../shared/language.js';
 import {dataFile} from '../shared/storage.js';
 import {Ringing, tell} from './ringing.js';
 import {Store} from './store.js';
@@ -93,14 +94,14 @@ export class Alarms {
     }
 
     _missed({name, at}) {
-        tell('Missed alarm', `${name || 'Alarm'}, ${this._clockText(new Date(at))}`);
+        tell(_('Missed alarm'), `${name || _('Alarm')}, ${this._clockText(new Date(at))}`);
     }
 
     _ring(alarm) {
         const minutes = this._settings.get_int('alarm-snooze');
         const ringing = new Ringing({
-            title: alarm.name || 'Alarm', body: this._clockText(new Date(alarm.at)), sound: alarm.sound, usual: 'sunrise', gradual: alarm.gradual,
-            seconds: RING_S, actions: [[`Snooze ${minutes} min`, () => this._snooze(alarm, minutes)]],
+            title: alarm.name || _('Alarm'), body: this._clockText(new Date(alarm.at)), sound: alarm.sound, usual: 'sunrise', gradual: alarm.gradual,
+            seconds: RING_S, actions: [[_('Snooze {minutes} min', {minutes}), () => this._snooze(alarm, minutes)]],
             ended: alone => {
                 this._ringing.delete(ringing);
                 if (alone)

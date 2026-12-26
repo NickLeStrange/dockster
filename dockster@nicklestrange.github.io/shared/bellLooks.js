@@ -8,7 +8,7 @@ import {Looks} from './pen.js';
 
 const WHITE = '#ffffff';
 
-const bell = (k = 1) => {
+export const bell = (k = 1) => {
     const n = (...v) => v.map(c => 0.5 + c * k).join(' ');
     return `M${n(-0.33, 0.21)} C${n(-0.24, 0.13)} ${n(-0.24, 0.04)} ${n(-0.24, -0.07)} C${n(-0.24, -0.24)} ${n(-0.13, -0.33)} ${n(0, -0.33)} ` +
         `C${n(0.13, -0.33)} ${n(0.24, -0.24)} ${n(0.24, -0.07)} C${n(0.24, 0.04)} ${n(0.24, 0.13)} ${n(0.33, 0.21)} Z`;
@@ -47,14 +47,15 @@ const oneColour = (draw, crossed = true) => (p, state, ink) => {
 };
 
 /** While it is quiet it is a little smaller, with a z or two beside it. */
-const sleeper = draw => (p, state, ink) => {
-    if (!state.quiet) {
-        draw(p, state, ink);
+export function snoozing(p, {quiet}, ink, draw) {
+    if (!quiet) {
+        draw();
         return;
     }
-    p.at(0.18, 0.18, {size: 0.82}, () => draw(p, state, ink));
+    p.at(0.18, 0.18, {size: 0.82}, draw);
     p.snooze(0.1, 0.26, 0.15, ink);
-};
+}
+const sleeper = draw => (p, state, ink) => snoozing(p, state, ink, () => draw(p, state, ink));
 
 export const BELLS = new Looks({
     line: oneColour((p, _state, ink) => {

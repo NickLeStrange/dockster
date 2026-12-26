@@ -11,7 +11,9 @@ import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {BACKGROUNDS, isTogether} from '../shared/backgroundLooks.js';
+import {isTogether} from '../shared/backgroundLooks.js';
+import {LOOKS} from '../shared/looks.js';
+import {_, N_, n_} from '../shared/language.js';
 import {ALL_BUTTONS} from './buttons.js';
 import {column, paragraph, scrolling} from './controls.js';
 import {LookPicture} from './lookPicture.js';
@@ -25,7 +27,7 @@ const ICON = 0.5, CELL = 0.7; // of the dock's icons
 const DRAWN_ON_SIDE = 0.84; // of an icon's height: a drawn one, on a dock at the side
 const IN_TILE = 4; // icons on the one that has them all behind it
 const [ROW_ICON, ROW_HEIGHT, LIST_ROWS] = [24, 44, 8];
-const NOTHING = 'No apps in the background';
+const NOTHING = N_('No apps in the background');
 
 const iconFor = (item, size) => new St.Icon({gicon: item.icon(Math.round(size * scaleFactor())), icon_size: size,
     x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
@@ -57,11 +59,12 @@ class AppsBubble extends DockBubble {
         this._menu = null;
         this.empty();
         const {items} = this._widget, frame = column('dockster-bubble-frame'), list = column('dockster-background-list');
-        frame.add_child(new St.Label({text: 'Running in the background', style_class: 'dockster-bubble-title'}));
+        frame.add_child(new St.Label({text: _('Running in the background'), style_class: 'dockster-bubble-title'}));
         this.rows = items.map(item => this._makeRow(item));
         this.rows.forEach(row => list.add_child(row));
         frame.add_child(items.length ? scrolling(list, {style: `max-height: ${Math.min(LIST_ROWS * ROW_HEIGHT, this.room[1] - 80)}px;`})
-            : paragraph('No apps run in the background now. Those that do, such as chat and cloud apps, show up here.', {style_class: 'dockster-stack-note'}));
+            : paragraph(_('No apps run in the background now. Those that do, such as chat and cloud apps, show up here.'),
+                {style_class: 'dockster-stack-note'}));
         this.box.add_child(frame);
     }
 
@@ -135,7 +138,7 @@ class BackgroundAppsWidget extends DockWidget {
         const {items} = this, over = this._over;
         if (over)
             return over.hint ? `${over.title}\n${over.hint}` : over.title;
-        return !items.length ? NOTHING : `${items.length} app${items.length > 1 ? 's' : ''} in the background`;
+        return !items.length ? _(NOTHING) : n_('1 app in the background', '{count} apps in the background', items.length);
     }
 
     makeContent() {
@@ -155,7 +158,7 @@ class BackgroundAppsWidget extends DockWidget {
         if (isSingle || !items.length) {
             this._cells.add_child(this._makeTile(size, items));
         } else {
-            const drawn = this._look !== 'icons', length = drawn ? BACKGROUNDS.get(this._look).aspect : CELL;
+            const drawn = this._look !== 'icons', length = drawn ? LOOKS['background-apps-look'].get(this._look).aspect : CELL;
             for (const [i, item] of items.entries()) {
                 const cell = new St.Widget({style_class: 'dockster-background-cell', layout_manager: new Clutter.BinLayout(),
                     width: Math.round(size * (vertical ? 1 : length)) * scale,
@@ -173,7 +176,7 @@ class BackgroundAppsWidget extends DockWidget {
 
     /** One of them in a look with a drawing for each. */
     _makeDrawn(item, index) {
-        const {vertical, iconSize, ink} = this.dock, look = BACKGROUNDS.get(this._look);
+        const {vertical, iconSize, ink} = this.dock, look = LOOKS['background-apps-look'].get(this._look);
         const picture = new LookPicture(vertical ? iconSize * DRAWN_ON_SIDE : iconSize, look, {ink, data: () => index,
             icons: [{place: look.icon, make: px => new St.Icon({gicon: item.icon(px * scaleFactor()), icon_size: px})}]});
         picture.set({x_expand: true, x_align: Clutter.ActorAlign.CENTER});
@@ -190,7 +193,7 @@ class BackgroundAppsWidget extends DockWidget {
         }
         if (isTogether(this._look) && this._look !== 'single') {
             tile.destroy();
-            const look = BACKGROUNDS.get(this._look);
+            const look = LOOKS['background-apps-look'].get(this._look);
             return new LookPicture(size, look, {ink: this.dock.ink, icons: items.slice(0, IN_TILE).map((item, i) =>
                 ({place: look.places[i], make: px => new St.Icon({gicon: item.icon(px * scale), icon_size: px})}))});
         }
@@ -327,7 +330,7 @@ class BackgroundAppsWidget extends DockWidget {
         if (item.menuPath)
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         else
-            menu.addAction(`Open ${item.title}`, () => item.activate(...global.get_pointer()));
+            menu.addAction(_('Open {name}', {name: item.title}), () => item.activate(...global.get_pointer()));
     }
 
     stop() {

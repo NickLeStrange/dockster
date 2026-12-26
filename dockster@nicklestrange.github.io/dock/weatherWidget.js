@@ -5,17 +5,18 @@
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 
+import {_, N_} from '../shared/language.js';
 import {BLANK, degrees} from '../shared/weather.js';
 import {WeatherBubble} from './weatherPanel.js';
 import {DockWidget, openApp} from './widget.js';
 
 const WEATHER_APP = 'org.gnome.Weather.desktop';
 const NOTHING = {
-    unset: 'Weather: click to choose a place',
-    looking: 'Weather: getting the forecast…',
-    off: 'Weather: location services are off',
-    lost: 'Weather: can’t find where you are',
-    offline: 'Weather: no forecast. Are you online?',
+    unset: N_('Weather: click to choose a place'),
+    looking: N_('Weather: getting the forecast…'),
+    off: N_('Weather: location services are off'),
+    lost: N_('Weather: can’t find where you are'),
+    offline: N_('Weather: no forecast. Are you online?'),
 };
 
 export const WeatherWidget = GObject.registerClass(
@@ -45,8 +46,9 @@ class WeatherWidget extends DockWidget {
     get labelText() {
         const {view} = this;
         if (!view)
-            return NOTHING[this.weather?.state] ?? '';
-        return `${view.place}: ${view.temp}${view.text ? `, ${view.text.toLowerCase()}` : ''}\nHighest ${degrees(view.high)}, lowest ${degrees(view.low)}`;
+            return _(NOTHING[this.weather?.state] ?? '');
+        return `${view.place}: ${view.temp}${view.text ? `, ${view.text}` : ''}\n${
+            _('Highest {high}, lowest {low}', {high: degrees(view.high), low: degrees(view.low)})}`;
     }
 
     get bubble() {
@@ -60,14 +62,14 @@ class WeatherWidget extends DockWidget {
 
     addMenuItems(menu) {
         if (this.weather.state !== 'unset') {
-            menu.addAction('Refresh', () => this.weather.update());
-            menu.addAction('Change Place…', () => {
+            menu.addAction(_('Refresh'), () => this.weather.update());
+            menu.addAction(_('Change Place…'), () => {
                 this._bubble ??= new WeatherBubble(this);
                 this._bubble.choosePlace();
             });
         }
         if (Shell.AppSystem.get_default().lookup_app(WEATHER_APP))
-            menu.addAction('Open Weather', () => openApp(WEATHER_APP));
+            menu.addAction(_('Open Weather'), () => openApp(WEATHER_APP));
     }
 
     stop() {

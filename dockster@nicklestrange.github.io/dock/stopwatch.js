@@ -6,6 +6,7 @@
 import GLib from 'gi://GLib';
 
 import {spanText} from '../shared/alarmTimes.js';
+import {_} from '../shared/language.js';
 import {Ringing} from './ringing.js';
 
 const RING_S = 60;
@@ -78,7 +79,7 @@ export class Stopwatch {
     _ring() {
         this._ringing?.stop();
         this._ringing = new Ringing({
-            title: 'Stopwatch', body: `You’ve reached ${spanText(this.goal)}.`,
+            title: _('Stopwatch'), body: _('You’ve reached {time}.', {time: spanText(this.goal)}),
             sound: this._settings.get_string('stopwatch-sound'), usual: 'chime', gradual: this._settings.get_boolean('stopwatch-gradual'),
             seconds: RING_S, ended: () => (this._ringing = null),
         });

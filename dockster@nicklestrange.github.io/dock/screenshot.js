@@ -11,6 +11,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
+import {_, languageTag} from '../shared/language.js';
 import {ScreenshotPicker} from './screenshotPicker.js';
 
 Gio._promisify(Shell.Screenshot.prototype, 'screenshot_stage_to_content');
@@ -142,17 +143,18 @@ export class Screenshots {
         const token = context.get_startup_notify_id(null, []);
         if (token)
             launcher.setenv('XDG_ACTIVATION_TOKEN', token, true); // to come to the front
-        launcher.spawnv(['gjs', '-m', tool('editor'), file.get_path()]);
+        launcher.spawnv(['gjs', '-m', tool('editor'), file.get_path(), languageTag().replace('-', '_')]);
         Main.overview.hide();
     }
 
     _tell(file) {
-        const source = new MessageTray.Source({title: 'Screenshots', iconName: 'camera-photo-symbolic'});
+        const source = new MessageTray.Source({title: _('Screenshots'), iconName: 'camera-photo-symbolic'});
         Main.messageTray.add(source);
-        const notification = new MessageTray.Notification({source, title: 'Screenshot taken', body: 'It’s in your Screenshots folder, and ready to paste.',
+        const notification = new MessageTray.Notification({source, title: _('Screenshot taken'),
+            body: _('It’s in your Screenshots folder, and ready to paste.'),
             gicon: new Gio.FileIcon({file})});
-        notification.addAction('Draw on It', () => this.edit(file));
-        notification.addAction('Show in Files', () => {
+        notification.addAction(_('Draw on It'), () => this.edit(file));
+        notification.addAction(_('Show in Files'), () => {
             Gio.AppInfo.get_default_for_type('inode/directory', false)?.launch([file], global.create_app_launch_context(0, -1));
             Main.overview.hide();
         });
@@ -163,7 +165,7 @@ export class Screenshots {
     _failed(e) {
         console.error(`dockster: no screenshot: ${e.message}\n${e.stack}`);
         this._picker?.close();
-        Main.notifyError('Couldn’t take the screenshot', e.message);
+        Main.notifyError(_('Couldn’t take the screenshot'), e.message);
     }
 
     stop() {

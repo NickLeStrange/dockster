@@ -7,7 +7,7 @@ import {Looks} from './pen.js';
 const WHITE = '#ffffff', RED = '#e01b24';
 
 /** The days of the month in a box. mark: draws round today, and may give its colour; past: draws on a day that has gone */
-function grid(p, {names, weeks, day}, [x, y, w, h], ink, {mark, past, today = WHITE, options, head = ink} = {}) {
+export function grid(p, {names, weeks, day}, [x, y, w, h], ink, {mark, past, today = WHITE, options, head = ink} = {}) {
     const [cw, ch] = [w / 7, h / (weeks.length + 1)], size = Math.min(cw * 0.62, ch * 0.62);
     names.forEach((name, i) => p.text(name.slice(0, 3), x + i * cw + cw * 0.1, y + ch * 0.25, cw * 0.8, size * 0.62, head, {weight: 600, alpha: 0.7,
         like: 'Wed', ...options}));

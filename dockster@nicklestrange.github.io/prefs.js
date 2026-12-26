@@ -6,6 +6,8 @@
 //
 // Dockster's settings window; its pages are in prefs/.
 
+import GLib from 'gi://GLib';
+
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {aboutPage} from './prefs/aboutPage.js';
@@ -15,16 +17,26 @@ import {dockPage} from './prefs/dockPage.js';
 import {keysPage} from './prefs/keysPage.js';
 import {lookPage} from './prefs/lookPage.js';
 import {widgetsPage} from './prefs/widgetsPage.js';
+import {languageTag, useLanguage} from './shared/language.js';
 
 export default class DocksterPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        window.add(dockPage(settings, window));
-        window.add(lookPage(settings));
-        window.add(widgetsPage(settings, window));
-        window.add(keysPage(settings, window));
-        window.add(appsPage(settings, window));
-        window.add(backupPage(settings, window));
-        window.add(aboutPage(this.metadata));
+        useLanguage(settings.get_string('language'));
+        const pages = [dockPage(settings, window), lookPage(settings), widgetsPage(settings, window), keysPage(settings, window),
+            appsPage(settings, window), backupPage(settings, window), aboutPage(this.metadata)];
+        pages.forEach(page => window.add(page));
+        // In another language all of it is made anew, with settings of its own, once the list it was chosen from has closed.
+        const shown = languageTag(), changed = settings.connect('changed::language', () => {
+            useLanguage(settings.get_string('language'));
+            if (languageTag() === shown)
+                return;
+            settings.disconnect(changed);
+            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                pages.forEach(page => window.remove(page));
+                this.fillPreferencesWindow(window);
+                return GLib.SOURCE_REMOVE;
+            });
+        });
     }
 }

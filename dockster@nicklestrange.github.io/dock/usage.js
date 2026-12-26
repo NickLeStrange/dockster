@@ -7,6 +7,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {_} from '../shared/language.js';
 import {childrenOf} from './files.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -84,7 +85,7 @@ class Cpu extends Source {
         const last = this._last;
         this._last = now;
         const fraction = last && now.total > last.total ? clamp((now.busy - last.busy) / (now.total - last.total)) : null;
-        return {fraction, text: percent(fraction), detail: `Processor: ${percent(fraction)} busy`};
+        return {fraction, text: percent(fraction), detail: _('Processor: {percent} busy', {percent: percent(fraction)})};
     }
 }
 
@@ -95,7 +96,7 @@ class Memory extends Source {
         return {
             fraction,
             text: percent(fraction),
-            detail: `Memory: ${GLib.format_size(total - available)} of ${GLib.format_size(total)} in use`,
+            detail: _('Memory: {used} of {total} in use', {used: GLib.format_size(total - available), total: GLib.format_size(total)}),
         };
     }
 }
@@ -116,12 +117,13 @@ class Disk extends Source {
             });
             const sum = key => each.reduce((a, d) => a + d[key], 0);
             fraction = clamp(Math.max(0, ...each.map(d => d.busy)));
-            traffic = `, reading ${rateText(sum('read'))}, writing ${rateText(sum('written'))}`;
+            traffic = _(', reading {read}, writing {written}', {read: rateText(sum('read')), written: rateText(sum('written'))});
         }
         const info = await Gio.File.new_for_path(GLib.get_home_dir())
             .query_filesystem_info_async('filesystem::size,filesystem::free', GLib.PRIORITY_LOW, cancellable);
         const [free, size] = ['free', 'size'].map(k => GLib.format_size(info.get_attribute_uint64(`filesystem::${k}`)));
-        return {fraction, text: percent(fraction), detail: `Disk: ${percent(fraction)} busy${traffic}. ${free} free of ${size}`};
+        return {fraction, text: percent(fraction), 
+            detail: _('Disk: {percent} busy{traffic}. {free} free of {size}', {percent: percent(fraction), traffic, free, size})};
     }
 }
 
@@ -132,11 +134,11 @@ class Network extends Source {
         this._last = now;
         this._at = at;
         if (!last)
-            return {fraction: null, text: '–', detail: 'Network'};
+            return {fraction: null, text: '–', detail: _('Network')};
         const [down, up] = ['received', 'sent'].map(k => Math.max(0, now[k] - last[k]) / (at - before));
         // From a few kB to hundreds of MB: each step of the meter is so many times as much, not so much more.
         const fraction = clamp(Math.log10(1 + (down + up) / 1e3) / Math.log10(1 + FAST / 1e3));
-        return {fraction, text: shortRate(down + up), detail: `Network: ${rateText(down)} down, ${rateText(up)} up`};
+        return {fraction, text: shortRate(down + up), detail: _('Network: {down} down, {up} up', {down: rateText(down), up: rateText(up)})};
     }
 }
 
@@ -165,7 +167,7 @@ class Gpu extends Source {
         const fraction = known.length ? clamp(Math.max(...known)) : null;
         const silent = !this._cards.length && !this._nvidia;
         return {fraction, text: percent(fraction),
-            detail: silent ? 'Graphics: this card doesn’t say how busy it is' : `Graphics: ${percent(fraction)} busy`};
+            detail: silent ? _('Graphics: this card doesn’t say how busy it is') : _('Graphics: {percent} busy', {percent: percent(fraction)})};
     }
 
     async _find(cancellable) {

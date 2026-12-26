@@ -5,6 +5,7 @@
 
 import {mix} from './colours.js';
 import {flipCard} from './digitalLooks.js';
+import {_, N_} from './language.js';
 import {Looks} from './pen.js';
 
 const WHITE = '#ffffff';
@@ -28,21 +29,25 @@ function skyAt(now) {
 }
 const isDark = now => now.getHours() < 7 || now.getHours() >= 19;
 
-const SMALL = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
-const PARTS = [["o'clock", 0], ['five past', 0], ['ten past', 0], ['a quarter past', 0], ['twenty past', 0], ['twenty-five past', 0], ['half past', 0],
-    ['twenty-five to', 1], ['twenty to', 1], ['a quarter to', 1], ['ten to', 1], ['five to', 1], ["o'clock", 1]];
+const SMALL = [N_('twelve'), N_('one'), N_('two'), N_('three'), N_('four'), N_('five'), N_('six'), N_('seven'), N_('eight'), N_('nine'), N_('ten'),
+    N_('eleven')];
+/** For each five minutes, line by line; a language may go by the hour there is or by the next. */
+const PARTS = [N_("{hour}\no'clock"), N_('five\npast\n{hour}'), N_('ten\npast\n{hour}'), N_('a quarter\npast\n{hour}'), N_('twenty\npast\n{hour}'),
+    N_('twenty-five\npast\n{hour}'), N_('half\npast\n{hour}'), N_('twenty-five\nto\n{next}'), N_('twenty\nto\n{next}'), N_('a quarter\nto\n{next}'),
+    N_('ten\nto\n{next}'), N_('five\nto\n{next}')];
 
-/** Such as ['a quarter', 'past', 'ten']. */
+/** The lines, those with the hour in them marked: [text, isHour]. */
 function inWords(now) {
-    const step = Math.round(now.getMinutes() / 5), [words, more] = PARTS[step], hour = SMALL[(now.getHours() + more) % 12];
-    return step % 12 ? [...words.split(/ (?=past$|to$)/), hour] : [hour, words];
+    const step = Math.round(now.getMinutes() / 5), hours = now.getHours() + (step === 12 ? 1 : 0);
+    const [hour, next] = [hours, hours + 1].map(h => _(SMALL[h % 12]));
+    return _(PARTS[step % 12]).split('\n').map(line => [line.replace('{hour}', hour).replace('{next}', next), /\{(hour|next)\}/.test(line)]);
 }
 
 /** What one may be up to at this time. */
 function activity(now) {
     const hour = now.getHours();
-    return [[5, 'SLEEP'], [9, 'BREAKFAST'], [12, 'COFFEE'], [14, 'LUNCH'], [17, 'TEA TIME'], [20, 'DINNER'], [23, 'SOFA'], [24,
-        'SLEEP']].find(([until]) => hour < until)[1];
+    return _([[5, N_('SLEEP')], [9, N_('BREAKFAST')], [12, N_('COFFEE')], [14, N_('LUNCH')], [17, N_('TEA TIME')], [20, N_('DINNER')], [23, N_('SOFA')], [24,
+        N_('SLEEP')]].find(([until]) => hour < until)[1]);
 }
 
 export const DESKTOP_CLOCKS = new Looks({
@@ -129,7 +134,7 @@ export const DESKTOP_CLOCKS = new Looks({
             p.box(0.03, 0.2, 1.64, 0.7, 0.05, ['#d9314a', '#8f1b33']);
             p.box(0.13, 0.29, 1.44, 0.52, 0.02, ['#fffaf0', '#f5e8cc']);
             p.path('M0.42 0.24 C0.42 0 1.28 0 1.28 0.24 Z', ['#ffd968', '#e8a51e']);
-            p.text('NOW SHOWING', 0.55, 0.1, 0.6, 0.09, '#8f1b33');
+            p.text(_('NOW SHOWING'), 0.55, 0.1, 0.6, 0.09, '#8f1b33');
             for (let i = 0; i < 16; i++) {
                 for (const y of [0.245, 0.855]) {
                     p.glow(0.1 + i * 0.1, y, 0.045, '#ffe58a', 0.7);
@@ -174,12 +179,12 @@ export const DESKTOP_CLOCKS = new Looks({
         draw(p, now) {
             p.box(0.02, 0.04, 2.16, 0.92, 0.06, ['#2b2f38', '#15181e']);
             p.box(0.02, 0.04, 2.16, 0.2, [0.06, 0.06, 0, 0], '#ffcf3f');
-            p.text('DEPARTURES', 0.12, 0.085, 0.9, 0.11, '#15181e', {left: true, weight: 800});
+            p.text(_('DEPARTURES'), 0.12, 0.085, 0.9, 0.11, '#15181e', {left: true, weight: 800});
             p.at(1.98, 0.14, {size: 0.17, turn: 0.125}, () =>
                 p.path('M0 -0.5 Q0.09 -0.4 0.08 -0.14 L0.5 0.14 L0.5 0.24 L0.08 0.1 L0.06 0.34 L0.18 0.44 L0.18 0.5 L0 0.45 L-0.18 0.5 L-0.18 0.44 ' +
                     'L-0.06 0.34 L-0.08 0.1 L-0.5 0.24 L-0.5 0.14 L-0.08 -0.14 Q-0.09 -0.4 0 -0.5 Z', '#15181e'));
-            const rows = [[`${now.hours}:${now.minutes}`, activity(now.now), 'BOARDING'], [now.half || '—', now.weekday.toUpperCase(), 'ON TIME'],
-                ['', now.day.toUpperCase(), 'GATE 1']];
+            const rows = [[`${now.hours}:${now.minutes}`, activity(now.now), _('BOARDING')], [now.half || '—', now.weekday.toUpperCase(), _('ON TIME')],
+                ['', now.day.toUpperCase(), _('GATE 1')]];
             rows.forEach(([a, b, c], i) => {
                 const y = 0.31 + i * 0.215;
                 p.box(0.08, y, 2.04, 0.17, 0.02, '#0c0e12');
@@ -194,9 +199,8 @@ export const DESKTOP_CLOCKS = new Looks({
         aspect: 1.25, size: 2.5,
         draw(p, now, ink) {
             const words = inWords(now.now), high = 0.68 / words.length;
-            p.text("It's", 0.06, 0.03, 1.1, 0.13, ink, {left: true, weight: 300, alpha: 0.85});
-            words.forEach((word, i) => p.text(word, 0.06, 0.2 + i * high, 1.13, high * 0.84,
-                i === words.length - 1 || words[1] === "o'clock" && !i ? '#ffb35c' : ink,
+            p.text(_("It's"), 0.06, 0.03, 1.1, 0.13, ink, {left: true, weight: 300, alpha: 0.85});
+            words.forEach(([word, isHour], i) => p.text(word, 0.06, 0.2 + i * high, 1.13, high * 0.84, isHour ? '#ffb35c' : ink,
                 {left: true, weight: 800, like: words.length > 2 ? 'twentylp' : "o'clock"}));
             p.text(`${now.weekday}, ${now.day}`, 0.06, 0.9, 1.1, 0.075, ink, {left: true, weight: 500, alpha: 0.85});
         },

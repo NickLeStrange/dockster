@@ -11,6 +11,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
 import {appPicture} from './appPictures.js';
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
 import {pipPicture} from './pipPicture.js';
@@ -60,12 +61,12 @@ class PreviewCard extends St.Button {
             header.add_child(button);
         };
         if (plays) {
-            add(pipPicture(14), 'Picture in picture', () => {
+            add(pipPicture(14), _('Picture in picture'), () => {
                 this._used();
                 pip.toggle(this._window);
             });
         }
-        add(new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}), 'Close window', () => {
+        add(new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}), _('Close window'), () => {
             this._window.delete(global.get_current_time());
             const closed = this._closed;
             this.destroy();
@@ -108,7 +109,7 @@ class PreviewCard extends St.Button {
         this.mediaButton.visible = Boolean(player);
         if (player) {
             this.mediaButton.child.icon_name = `media-playback-${player.playing ? 'pause' : 'start'}-symbolic`;
-            this.mediaButton.accessible_name = player.playing ? 'Pause' : 'Play';
+            this.mediaButton.accessible_name = player.playing ? _('Pause') : _('Play');
         }
     }
 

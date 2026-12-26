@@ -8,6 +8,7 @@ import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {_, n_} from '../shared/language.js';
 import {column, paragraph, tool} from './controls.js';
 import {NoticeList} from './noticeList.js';
 import {DockBubble} from './popup.js';
@@ -32,12 +33,12 @@ class NoticesBubble extends DockBubble {
         this.empty();
         const {notices} = this.dock.docks, frame = column('dockster-bubble-frame');
         const header = new St.BoxLayout({style: 'spacing: 10px;'});
-        header.add_child(new St.Label({text: 'Notifications', style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+        header.add_child(new St.Label({text: _('Notifications'), style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
         this.quiet = tool('notifications', '', () => this._widget.toggleQuiet());
         header.add_child(this.quiet);
         frame.add_child(header);
         this.list = new NoticeList(notices, null, {most: Math.min(ROWS, Math.floor((this.room[1] - 120) / 84)), opened: () => this.close()});
-        this._none = paragraph('Nothing new. Notifications from your apps show up here.', {style_class: 'dockster-stack-note'});
+        this._none = paragraph(_('Nothing new. Notifications from your apps show up here.'), {style_class: 'dockster-stack-note'});
         frame.add_child(this.list);
         frame.add_child(this._none);
         this.box.add_child(frame);
@@ -51,7 +52,7 @@ class NoticesBubble extends DockBubble {
         this._none.visible = !this.list.visible;
         const quiet = this._widget.isQuiet;
         this.quiet.child.icon_name = quiet ? 'notifications-disabled-symbolic' : 'preferences-system-notifications-symbolic';
-        this.quiet.accessible_name = quiet ? 'Do Not Disturb is on' : 'Do Not Disturb is off';
+        this.quiet.accessible_name = quiet ? _('Do Not Disturb is on') : _('Do Not Disturb is off');
     }
 }
 
@@ -82,7 +83,8 @@ class NotificationsWidget extends DockWidget {
 
     get labelText() {
         const count = this._count;
-        return `${count || 'No'} notification${count === 1 ? '' : 's'}${this.isQuiet ? '. Do Not Disturb is on' : ''}`;
+        return (count ? n_('1 notification', '{count} notifications', count) : _('No notifications')) +
+            (this.isQuiet ? `. ${_('Do Not Disturb is on')}` : '');
     }
 
     get lookKeys() {
@@ -94,7 +96,8 @@ class NotificationsWidget extends DockWidget {
     }
 
     get cardText() {
-        return {name: 'Notifications', detail: this.isQuiet ? 'Do Not Disturb' : `${this._count || 'None'} waiting`};
+        return {name: _('Notifications'), detail: this.isQuiet ? _('Do Not Disturb') : this._count ? n_('1 waiting', '{count} waiting', this._count)
+            : _('None waiting')};
     }
 
     makeFace(size, width) {
@@ -129,8 +132,8 @@ class NotificationsWidget extends DockWidget {
 
     addMenuItems(menu) {
         if (this._count)
-            menu.addAction('Clear All', () => this.dock.docks.notices.list().forEach(notification => notification.destroy()));
-        menu.addAction(this.isQuiet ? 'Turn Off Do Not Disturb' : 'Do Not Disturb', () => this.toggleQuiet());
+            menu.addAction(_('Clear All'), () => this.dock.docks.notices.list().forEach(notification => notification.destroy()));
+        menu.addAction(this.isQuiet ? _('Turn Off Do Not Disturb') : _('Do Not Disturb'), () => this.toggleQuiet());
     }
 
     stop() {

@@ -6,6 +6,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {chosenLanguage} from './language.js';
+
 const ZONES = '/usr/share/zoneinfo/zone.tab'; // the system's list: country, position, name
 const countries = new Map(); // time zone's name -> its country
 
@@ -29,5 +31,8 @@ export function guessedCountry() {
 /** The PC's own, as en-ZA, and what to use if that isn't known. */
 export function ownLocales() {
     const own = GLib.get_language_names_with_category('LC_TIME')[0].replace(/[.@].*/, '').replace('_', '-'), country = guessedCountry();
-    return country ? [`${own.split('-')[0]}-${country}`, own] : [own];
+    const [spoken, region] = own.split('-'), chosen = chosenLanguage(), place = country ?? region;
+    if (chosen)
+        return [`${chosen.split('-')[0]}${place ? `-${place}` : ''}`, chosen];
+    return country ? [`${spoken}-${country}`, own] : [own];
 }

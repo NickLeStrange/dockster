@@ -5,6 +5,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {_, N_} from '../shared/language.js';
+
 const PORTAL = 'org.freedesktop.portal.Desktop', REQUEST = 'org.freedesktop.portal.Request';
 let waiting = null; // stops listening for the answer
 
@@ -13,8 +15,8 @@ export function stopChoosing() {
     waiting?.();
 }
 
-const IMAGES = ['Images', [[1, 'image/*']]];
-const MUSIC = ['Music', [[1, 'audio/*'], ...['mp3', 'wav', 'ogg', 'flac'].map(kind => [0, `*.${kind}`])]];
+const IMAGES = [N_('Images'), [[1, 'image/*']]];
+const MUSIC = [N_('Music'), [[1, 'audio/*'], ...['mp3', 'wav', 'ogg', 'flac'].map(kind => [0, `*.${kind}`])]];
 
 /** Calls chosen(uri) once there is one, or failed(message) if there is no such window. */
 export const chooseImage = (title, chosen, failed) => chooseFile(title, IMAGES, chosen, failed);
@@ -22,7 +24,7 @@ export const chooseImage = (title, chosen, failed) => chooseFile(title, IMAGES, 
 /** The same; chosen(null) if the user chose none. */
 export const chooseMusic = (title, chosen, failed) => chooseFile(title, MUSIC, chosen, failed, () => chosen(null));
 
-function chooseFile(title, filter, chosen, failed, cancelled = () => {}) {
+function chooseFile(title, [name, kinds], chosen, failed, cancelled = () => {}) {
     stopChoosing();
     const bus = Gio.DBus.session, token = `dockster${GLib.random_int()}`;
     const path = `/org/freedesktop/portal/desktop/request/${bus.get_unique_name().slice(1).replaceAll('.', '_')}/${token}`;
@@ -41,7 +43,7 @@ function chooseFile(title, filter, chosen, failed, cancelled = () => {}) {
     const mine = waiting;
     const options = {
         handle_token: new GLib.Variant('s', token),
-        filters: new GLib.Variant('a(sa(us))', [filter]),
+        filters: new GLib.Variant('a(sa(us))', [[_(name), kinds]]),
     };
     bus.call(PORTAL, '/org/freedesktop/portal/desktop', 'org.freedesktop.portal.FileChooser', 'OpenFile',
         new GLib.Variant('(ssa{sv})', ['', title, options]), null, Gio.DBusCallFlags.NONE, -1, null, (_bus, result) => {

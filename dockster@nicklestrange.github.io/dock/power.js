@@ -9,6 +9,8 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
+import {_} from '../shared/language.js';
+
 /** Not SystemActions' own: that one is only there with several users, or with a hidden setting. */
 function logOut() {
     Gio.DBus.session.call('org.gnome.SessionManager', '/org/gnome/SessionManager', 'org.gnome.SessionManager', 'Logout',
@@ -16,7 +18,7 @@ function logOut() {
             try {
                 bus.call_finish(result);
             } catch (e) {
-                Main.notifyError('Could not log out', e.message);
+                Main.notifyError(_('Could not log out'), e.message);
             }
         });
 }
@@ -26,11 +28,11 @@ export function powerActions() {
     const system = SystemActions.getDefault();
     const lockdown = new Gio.Settings({schema_id: 'org.gnome.desktop.lockdown'});
     return [
-        {label: 'Lock', icon: 'system-lock-screen', allowed: () => system.canLockScreen, run: () => system.activateLockScreen()},
-        {label: 'Log Out…', icon: 'system-log-out', allowed: () => !lockdown.get_boolean('disable-log-out'), run: logOut},
-        {label: 'Suspend', icon: 'weather-clear-night', allowed: () => system.canSuspend, run: () => system.activateSuspend()},
-        {label: 'Restart…', icon: 'system-reboot', allowed: () => system.canRestart, run: () => system.activateRestart()},
-        {label: 'Shut Down…', icon: 'system-shutdown', allowed: () => system.canPowerOff, run: () => system.activatePowerOff()},
+        {label: _('Lock'), icon: 'system-lock-screen', allowed: () => system.canLockScreen, run: () => system.activateLockScreen()},
+        {label: _('Log Out…'), icon: 'system-log-out', allowed: () => !lockdown.get_boolean('disable-log-out'), run: logOut},
+        {label: _('Suspend'), icon: 'weather-clear-night', allowed: () => system.canSuspend, run: () => system.activateSuspend()},
+        {label: _('Restart…'), icon: 'system-reboot', allowed: () => system.canRestart, run: () => system.activateRestart()},
+        {label: _('Shut Down…'), icon: 'system-shutdown', allowed: () => system.canPowerOff, run: () => system.activatePowerOff()},
     ];
 }
 

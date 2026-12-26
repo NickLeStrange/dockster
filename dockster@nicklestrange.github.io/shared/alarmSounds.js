@@ -4,6 +4,8 @@
 
 import Gio from 'gi://Gio';
 
+import {_} from './language.js';
+
 export const ALARM_SOUNDS = [['sunrise', 'Sunrise'], ['bells', 'Bells'], ['marimba', 'Marimba'], ['digital', 'Digital'], ['classic', 'Classic']];
 export const STOPWATCH_SOUNDS = [['ding', 'Ding'], ['chime', 'Chime'], ['whistle', 'Whistle'], ['fanfare', 'Fanfare'], ['beeps', 'Beeps']];
 
@@ -12,7 +14,7 @@ const isOwn = sound => sound.includes('://');
 
 /** What it's called: one of the names above, or its file's. */
 export function soundName(sound) {
-    return isOwn(sound) ? Gio.File.new_for_uri(sound).get_basename() : NAMES.get(sound) ?? sound;
+    return isOwn(sound) ? Gio.File.new_for_uri(sound).get_basename() : _(NAMES.get(sound) ?? sound);
 }
 
 /** Its file; that of `usual` if it is gone. */

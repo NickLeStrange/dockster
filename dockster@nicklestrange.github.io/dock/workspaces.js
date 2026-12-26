@@ -13,7 +13,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Ornament} from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {WORKSPACES} from '../shared/workspaceLooks.js';
+import {_} from '../shared/language.js';
+import {LOOKS} from '../shared/looks.js';
 import {Face} from './face.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
@@ -26,7 +27,7 @@ const DRAWN_ON_SIDE = 0.8; // of an icon's height: a drawn one, on a dock at the
 const POP = 0.7; // what a drawn one grows from as it becomes the current one
 
 /** The plain ones. Sizes are parts of an icon's: [thickness, length, length of the current one], length along the dock; gap: between them. */
-const LOOKS = {
+const PLAIN = {
     dots: {size: [1 / 6, 1 / 6, 1 / 2], gap: 1 / 6, round: true},
     bars: {size: [0.6, 0.1, 0.2], gap: 0.12, round: true},
     numbers: {size: [0.58, 0.58, 0.58], gap: 0.1, text: i => `${i + 1}`},
@@ -56,8 +57,8 @@ class WorkspacesWidget extends DockWidget {
     get _look() {
         const name = this.settings.get_string('workspaces-look');
         if (this.dock.vertical && name === 'names')
-            return LOOKS.numbers; // no room for words on a side
-        return LOOKS[name] ?? {drawn: name};
+            return PLAIN.numbers; // no room for words on a side
+        return PLAIN[name] ?? {drawn: name};
     }
 
     get _active() {
@@ -66,7 +67,7 @@ class WorkspacesWidget extends DockWidget {
 
     get labelText() {
         const count = global.workspace_manager.n_workspaces, name = Meta.prefs_get_workspace_name(this._active);
-        return `${name} of ${count}`;
+        return _('{name} of {count}', {name, count});
     }
 
     refresh() {
@@ -101,8 +102,8 @@ class WorkspacesWidget extends DockWidget {
         const {vertical, iconSize} = this.dock, size = vertical ? iconSize * DRAWN_ON_SIDE : iconSize;
         const {workspace_manager: manager} = global;
         for (let index = 0; index < manager.n_workspaces; index++) {
-            const mark = new Face(size * WORKSPACES.get(name).aspect, size, (cr, w, h) =>
-                WORKSPACES.draw(cr, w, h, name, {index, count: manager.n_workspaces, current: index === this._active}, this.dock.ink));
+            const mark = new Face(size * LOOKS['workspaces-look'].get(name).aspect, size, (cr, w, h) =>
+                LOOKS['workspaces-look'].draw(cr, w, h, name, {index, count: manager.n_workspaces, current: index === this._active}, this.dock.ink));
             mark.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: vertical, y_expand: !vertical});
             mark.set_pivot_point(0.5, 0.5);
             this._marks.add_child(mark);
@@ -250,7 +251,7 @@ class WorkspacesWidget extends DockWidget {
         if (!app || !this.dock.windowsFor(app).length)
             return null;
         this._dropTo = this._dropIndex;
-        return `Move ${app.get_name()} to ${Meta.prefs_get_workspace_name(this._dropTo)}`;
+        return _('Move {name} to {place}', {name: app.get_name(), place: Meta.prefs_get_workspace_name(this._dropTo)});
     }
 
     dropApp(app) {

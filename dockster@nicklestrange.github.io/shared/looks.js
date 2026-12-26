@@ -16,12 +16,13 @@ import {DESKTOP_WEATHER} from './desktopWeather.js';
 import {DIGITAL} from './digitalLooks.js';
 import {METERS} from './meterLooks.js';
 import {STARTS} from './startLooks.js';
+import {themed} from './themeLooks.js';
 import {TRASHES} from './trashLooks.js';
 import {TRAYS} from './trayLooks.js';
 import {WEATHER} from './weatherLooks.js';
 import {WORKSPACES} from './workspaceLooks.js';
 
-export const LOOKS = {
+const OWN = {
     'digital-clock-look': DIGITAL,
     'analog-clock-look': ANALOG,
     'calendar-look': CALENDAR,
@@ -45,3 +46,7 @@ export const LOOKS = {
     'desktop-meter-look': DESKTOP_METERS,
     'desktop-card-look': DESKTOP_CARDS,
 };
+
+/** With those in all themes; the large meters have more of their own instead. */
+export const LOOKS = Object.fromEntries(Object.entries(OWN).map(([key, looks]) =>
+    [key, key === 'desktop-meter-look' ? looks : looks.and(themed(key))]));

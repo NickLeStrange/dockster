@@ -29,7 +29,8 @@ const keys = Object.keys(LOOKS), isLarge = key => key.startsWith('desktop-');
 check('each look is in the schema, drawn, and named', keys.filter(key => !same(choices(key), Object.keys(LOOK_NAMES[key])) ||
     !same(choices(key), [...isLarge(key) ? ['same'] : PLAIN[key] ?? [], ...LOOKS[key].names])));
 check('no two of a widget have the same name', keys.filter(key => new Set(Object.values(LOOK_NAMES[key])).size !== choices(key).length));
-check('twenty each, and ten larger ones', keys.filter(key => choices(key).length !== (isLarge(key) ? 11 : 20)));
+const howMany = key => key === 'desktop-meter-look' ? 41 : isLarge(key) ? 51 : 60;
+check('sixty each; ten larger ones and the themes; forty larger meters', keys.filter(key => choices(key).length !== howMany(key)));
 
 /** How large the file with a look's picture is: next to nothing, if it is empty. */
 function drawn(key, name) {

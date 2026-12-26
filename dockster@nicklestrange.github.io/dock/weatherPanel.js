@@ -7,6 +7,7 @@ import St from 'gi://St';
 
 import {findCities, forgetCities} from '../shared/cities.js';
 import {isLight} from '../shared/colours.js';
+import {_, N_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
 import {clockText, degrees} from '../shared/weather.js';
 import {drawScene, warmth} from '../shared/weatherSky.js';
@@ -21,11 +22,11 @@ const {CENTER, END, START} = Clutter.ActorAlign;
 const WIDTH = 380, SCENE = 158; // px of CSS
 const HOURS = 6, DAYS = 6;
 const PROBLEMS = {
-    off: ['find-location', 'Location services are off',
-        'No app may know where you are at the moment. You can change that in GNOME’s Settings, under Privacy, or choose a city instead.'],
-    lost: ['find-location', 'Can’t find where you are',
-        'GNOME’s location service has no answer. It works best with Wi-Fi switched on. You can also choose a city instead.'],
-    offline: ['network-offline', 'No forecast', 'It didn’t come. Check that you’re online. Dockster tries again every few minutes by itself.'],
+    off: ['find-location', N_('Location services are off'),
+        N_('No app may know where you are at the moment. You can change that in GNOME’s Settings, under Privacy, or choose a city instead.')],
+    lost: ['find-location', N_('Can’t find where you are'),
+        N_('GNOME’s location service has no answer. It works best with Wi-Fi switched on. You can also choose a city instead.')],
+    offline: ['network-offline', N_('No forecast'), N_('It didn’t come. Check that you’re online. Dockster tries again every few minutes by itself.')],
 };
 
 const row = (params = {}) => new St.BoxLayout({x_expand: true, ...params});
@@ -94,21 +95,21 @@ export class WeatherBubble extends DockBubble {
 
     _addChoice(frame) {
         const header = row();
-        header.add_child(label('Weather', 'dockster-bubble-title', {x_expand: true}));
+        header.add_child(label(_('Weather'), 'dockster-bubble-title', {x_expand: true}));
         if (this._weather.state !== 'unset') {
-            header.add_child(tool('go-previous', 'Back', () => {
+            header.add_child(tool('go-previous', _('Back'), () => {
                 this._choosing = false;
                 this._build();
             }));
         }
         frame.add_child(header);
-        frame.add_child(paragraph('Where should it be for? The forecast comes from the Norwegian Meteorological Institute, which is told the place.',
+        frame.add_child(paragraph(_('Where should it be for? The forecast comes from the Norwegian Meteorological Institute, which is told the place.'),
             {style_class: 'dockster-weather-note'}));
-        frame.add_child(button('Use My Location', 'find-location', () => {
+        frame.add_child(button(_('Use My Location'), 'find-location', () => {
             this._choosing = false;
             this._weather.useLocation();
         }, 'dockster-suggested'));
-        this.search = new St.Entry({hint_text: 'Or type the name of a city', can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
+        this.search = new St.Entry({hint_text: _('Or type the name of a city'), can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
         this.search.clutter_text.connect('text-changed', () => this._fillCities());
         this.search.clutter_text.connect('activate', () => this._found[0] && this._choose(this._found[0]));
         frame.add_child(this.search);
@@ -131,7 +132,7 @@ export class WeatherBubble extends DockBubble {
             this.cities.add_child(made);
         }
         if (typed && !this._found.length)
-            this.cities.add_child(paragraph('No city with that name. Try a larger one nearby.', {style_class: 'dockster-weather-note'}));
+            this.cities.add_child(paragraph(_('No city with that name. Try a larger one nearby.'), {style_class: 'dockster-weather-note'}));
     }
 
     _choose(city) {
@@ -142,16 +143,16 @@ export class WeatherBubble extends DockBubble {
 
     // ---- Nothing to show ----
 
-    _addProblem(frame, [icon, title, text] = ['weather-few-clouds', 'One moment…', 'Getting the forecast.']) {
+    _addProblem(frame, [icon, title, text] = ['weather-few-clouds', N_('One moment…'), N_('Getting the forecast.')]) {
         frame.add_child(new St.Bin({child: symbolic(icon, 48), x_align: CENTER}));
-        frame.add_child(label(title, 'dockster-unlock-title', {x_align: CENTER}));
-        frame.add_child(paragraph(text, {style_class: 'dockster-unlock-text'}));
+        frame.add_child(label(_(title), 'dockster-unlock-title', {x_align: CENTER}));
+        frame.add_child(paragraph(_(text), {style_class: 'dockster-unlock-text'}));
         const {state} = this._weather;
         if (state === 'off')
-            frame.add_child(button('Open Settings', null, () => this._open('gnome-privacy-panel.desktop'), 'dockster-suggested'));
+            frame.add_child(button(_('Open Settings'), null, () => this._open('gnome-privacy-panel.desktop'), 'dockster-suggested'));
         else if (state !== 'looking')
-            frame.add_child(button('Try Again', null, () => this._weather.update(), 'dockster-suggested'));
-        frame.add_child(button('Choose a City', null, () => this.choosePlace()));
+            frame.add_child(button(_('Try Again'), null, () => this._weather.update(), 'dockster-suggested'));
+        frame.add_child(button(_('Choose a City'), null, () => this.choosePlace()));
     }
 
     _open(id) {
@@ -167,7 +168,8 @@ export class WeatherBubble extends DockBubble {
         frame.add_child(this._makeHours(view.hours.slice(0, HOURS)));
         frame.add_child(this._makeDays(view.days.slice(0, DAYS)));
         const sun = report.sun && [report.sun.rise, report.sun.set].map(time => clockText(time, report, twelve)).join(' – ');
-        const facts = [['Feels like', Number.isFinite(view.feels) && degrees(view.feels)], ['Humidity', view.humidity], ['Wind', view.wind], ['Sun', sun]]
+        const facts = [[_('Feels like'), Number.isFinite(view.feels) && degrees(view.feels)], [_('Humidity'), view.humidity], [_('Wind'), view.wind],
+            [_('Sun'), sun]]
             .filter(([, value]) => value);
         const grid = row({style: 'spacing: 6px;'});
         grid.layout_manager.homogeneous = true;
@@ -180,9 +182,10 @@ export class WeatherBubble extends DockBubble {
         frame.add_child(grid);
         const updated = this.dock.docks.time.clockText(new Date(report.taken * 1000));
         const last = row({style: 'spacing: 4px;'});
-        last.add_child(paragraph(`${report.credit} Updated at ${updated}.`, {style_class: 'dockster-weather-credit', x_expand: true, y_align: CENTER}));
-        last.add_child(tool('view-refresh', 'Refresh', () => this._weather.update()));
-        last.add_child(tool('find-location', 'Change place', () => this.choosePlace()));
+        last.add_child(paragraph(`${report.credit} ${_('Updated at {time}.', {time: updated})}`, {style_class: 'dockster-weather-credit', x_expand: true,
+            y_align: CENTER}));
+        last.add_child(tool('view-refresh', _('Refresh'), () => this._weather.update()));
+        last.add_child(tool('find-location', _('Change place'), () => this.choosePlace()));
         frame.add_child(last);
     }
 
@@ -194,7 +197,7 @@ export class WeatherBubble extends DockBubble {
         texts.add_child(label(view.place, 'dockster-weather-place'));
         texts.add_child(label(view.temp, 'dockster-weather-now'));
         texts.add_child(label(view.text));
-        texts.add_child(label(`Highest ${degrees(view.high)}  Lowest ${degrees(view.low)}`));
+        texts.add_child(label(_('Highest {high}  Lowest {low}', {high: degrees(view.high), low: degrees(view.low)})));
         over.add_child(texts);
         scene.add_child(over);
         return scene;

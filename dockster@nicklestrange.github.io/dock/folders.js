@@ -14,6 +14,7 @@ import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {_} from '../shared/language.js';
 import {folderKey} from '../shared/layout.js';
 import {childrenOf} from './files.js';
 import {DockItem} from './item.js';
@@ -28,11 +29,11 @@ const ATTRIBUTES = 'standard::name,standard::display-name,standard::icon,standar
 
 /** The common folders the dock's menu offers: [label, path], those that exist. */
 export function commonFolders() {
-    const dirs = [['Home', GLib.get_home_dir()]];
-    for (const [label, dir] of [['Desktop', GLib.UserDirectory.DIRECTORY_DESKTOP],
-        ['Documents', GLib.UserDirectory.DIRECTORY_DOCUMENTS], ['Downloads', GLib.UserDirectory.DIRECTORY_DOWNLOAD],
-        ['Music', GLib.UserDirectory.DIRECTORY_MUSIC], ['Pictures', GLib.UserDirectory.DIRECTORY_PICTURES],
-        ['Videos', GLib.UserDirectory.DIRECTORY_VIDEOS]]) {
+    const dirs = [[_('Home'), GLib.get_home_dir()]];
+    for (const [label, dir] of [[_('Desktop'), GLib.UserDirectory.DIRECTORY_DESKTOP],
+        [_('Documents'), GLib.UserDirectory.DIRECTORY_DOCUMENTS], [_('Downloads'), GLib.UserDirectory.DIRECTORY_DOWNLOAD],
+        [_('Music'), GLib.UserDirectory.DIRECTORY_MUSIC], [_('Pictures'), GLib.UserDirectory.DIRECTORY_PICTURES],
+        [_('Videos'), GLib.UserDirectory.DIRECTORY_VIDEOS]]) {
         const path = GLib.get_user_special_dir(dir);
         if (path && path !== GLib.get_home_dir())
             dirs.push([label, path]);
@@ -94,7 +95,7 @@ class DockFolderIcon extends DockItem {
         if (cancellable.is_cancelled())
             return;
         this.missing = info?.get_file_type() !== Gio.FileType.DIRECTORY;
-        this.labelText = this.missing ? `${this.file.get_basename()} (not found)` : info.get_display_name();
+        this.labelText = this.missing ? _('{name} (not found)', {name: this.file.get_basename()}) : info.get_display_name();
         this.accessible_name = this.labelText;
         this.opacity = this.missing ? 128 : 255;
         const gicon = info?.get_icon();
@@ -121,7 +122,7 @@ class DockFolderIcon extends DockItem {
 
     makeMenu() {
         const menu = new DockPopup(this.dock, this.menuSource);
-        menu.addAction('Open in Files', () => launcher.open(this.file));
+        menu.addAction(_('Open in Files'), () => launcher.open(this.file));
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         addPlaces(menu, this.dock, this.placeKey);
         addRemoval(menu, this);
@@ -142,7 +143,7 @@ class FolderStack extends Stack {
         this._icon = icon;
         this._title = new St.Label({style_class: 'dockster-stack-title', x_expand: true,
             y_align: Clutter.ActorAlign.CENTER});
-        const openButton = new St.Button({style_class: 'button dockster-stack-open', label: 'Open in Files',
+        const openButton = new St.Button({style_class: 'button dockster-stack-open', label: _('Open in Files'),
             can_focus: true});
         openButton.connect('clicked', () => {
             this.close();
@@ -175,17 +176,17 @@ class FolderStack extends Stack {
             if (cancellable.is_cancelled())
                 return;
             entries = [];
-            this._note.text = this._icon.missing ? 'This folder can’t be found.' : `Can’t open this folder: ${e.message}`;
+            this._note.text = this._icon.missing ? _('This folder can’t be found.') : _('Can’t open this folder: {problem}', {problem: e.message});
             this._note.show();
         }
         if (cancellable.is_cancelled())
             return;
         if (!entries.length && !this._note.visible) {
-            this._note.text = 'This folder is empty.';
+            this._note.text = _('This folder is empty.');
             this._note.show();
         }
         if (entries.length >= MAX_ITEMS) {
-            this._note.text = `Showing the first ${MAX_ITEMS}: Open in Files for all of it.`;
+            this._note.text = _('Showing the first {count}: Open in Files for all of it.', {count: MAX_ITEMS});
             this._note.show();
         }
         this.fill(entries.map(({info, file}) => this._item(info, file)));

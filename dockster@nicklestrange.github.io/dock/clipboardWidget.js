@@ -11,6 +11,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_, N_, n_, dateText} from '../shared/language.js';
 import {button, column, paragraph, PasswordPane, scrolling, symbolic, tool} from './controls.js';
 import {nameOf, putBack} from './copyWatcher.js';
 import {DockBubble} from './popup.js';
@@ -20,20 +21,21 @@ import {DockWidget} from './widget.js';
 const [WIDTH, HEIGHT] = [420, 560];
 const AT_ONCE = 50; // rows
 const THUMBNAIL = 96;
-const KINDS = [['', 'All'], ['text', 'Text'], ['image', 'Images'], ['files', 'Files']];
+const KINDS = [['', N_('All')], ['text', N_('Text')], ['image', N_('Images')], ['files', N_('Files')]];
 
 /** How long ago, in a few words. */
 function ago(time) {
     const then = GLib.DateTime.new_from_unix_local(time), today = GLib.DateTime.new_now_local();
     const minutes = Math.floor(today.difference(then) / GLib.TIME_SPAN_MINUTE);
     if (minutes < 1)
-        return 'Just now';
+        return _('Just now');
     if (minutes < 60)
-        return `${minutes} min ago`;
+        return _('{minutes} min ago', {minutes});
     const day = d => d.format('%x');
     if (day(then) === day(today))
-        return `Today, ${then.format('%H:%M')}`;
-    return day(then) === day(today.add_days(-1)) ? `Yesterday, ${then.format('%H:%M')}` : then.format('%-d %B %Y, %H:%M');
+        return _('Today, {time}', {time: then.format('%H:%M')});
+    return day(then) === day(today.add_days(-1)) ? _('Yesterday, {time}', {time: then.format('%H:%M')})
+        : `${dateText(time * 1000, {dateStyle: 'long'})}, ${then.format('%H:%M')}`;
 }
 
 /** A folder, short: ~/Documents. */
@@ -42,21 +44,23 @@ function placeOf(uri) {
     const home = GLib.get_home_dir();
     if (!path)
         return folder.get_parse_name();
-    return path === home ? 'Home' : path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path;
+    return path === home ? _('Home') : path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path;
 }
 
 function describe(item) {
     if (item.kind !== 'files')
-        return item.kind === 'image' ? `Image, ${GLib.format_size(item.size ?? 0)}` : item.text.trim();
+        return item.kind === 'image' ? _('Image, {size}', {size: GLib.format_size(item.size ?? 0)}) : item.text.trim();
     const names = item.uris.map(nameOf);
-    return names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
+    return names.length > 3 ? _('{names} and {count} more', {names: names.slice(0, 3).join(', '), count: names.length - 3}) : names.join(', ');
 }
 
 /** From where to where. */
 function journey(item) {
     const from = [...new Set(item.uris.map(uri => Gio.File.new_for_uri(uri).get_parent()?.get_uri()).filter(Boolean))].map(placeOf);
-    const verb = item.action === 'move' ? 'Moved' : 'Copied';
-    return `${verb} from ${from.join(', ')}${item.to?.length ? ` to ${item.to.map(placeOf).join(', ')}` : ''}`;
+    const moved = item.action === 'move', values = {from: from.join(', '), to: item.to?.map(placeOf).join(', ')};
+    if (values.to)
+        return moved ? _('Moved from {from} to {to}', values) : _('Copied from {from} to {to}', values);
+    return moved ? _('Moved from {from}', values) : _('Copied from {from}', values);
 }
 
 const searchable = item => (item.kind === 'files' ? `${describe(item)} ${journey(item)}` : describe(item)).toLowerCase();
@@ -79,10 +83,11 @@ class CopyRow extends St.BoxLayout {
             y_align: Clutter.ActorAlign.CENTER});
         content.add_child(this._picture);
         content.add_child(words);
-        this.main = new St.Button({child: content, x_expand: true, can_focus: true, accessible_name: `Copy again: ${describe(item).slice(0, 80)}`});
+        this.main = new St.Button({child: content, x_expand: true, can_focus: true, accessible_name: _('Copy again: {what}',
+            {what: describe(item).slice(0, 80)})});
         this.main.connect('clicked', () => bubble.copy(item));
         this.add_child(this.main);
-        this.add_child(tool('window-close', 'Remove from the history', () => bubble.history.remove([item])));
+        this.add_child(tool('window-close', _('Remove from the history'), () => bubble.history.remove([item])));
         if (item.kind === 'image')
             this._load(bubble.history);
     }
@@ -171,10 +176,10 @@ class ClipboardBubble extends DockBubble {
         if (state === 'open')
             this._buildList(frame);
         else if (state === 'loading')
-            frame.add_child(new St.Label({text: 'One moment…', style_class: 'dockster-stack-note'}));
+            frame.add_child(new St.Label({text: _('One moment…'), style_class: 'dockster-stack-note'}));
         else if (state === 'missing')
-            frame.add_child(paragraph('A protected clipboard needs the program OpenSSL, which isn’t installed. Install the package “openssl”, or ' +
-                'choose an unprotected clipboard in the settings.', {style_class: 'dockster-unlock-text'}));
+            frame.add_child(paragraph(_('A protected clipboard needs the program OpenSSL, which isn’t installed. Install the package “openssl”, or ' +
+                'choose an unprotected clipboard in the settings.'), {style_class: 'dockster-unlock-text'}));
         else
             frame.add_child(this._pane = pane ?? this._askPassword(state));
     }
@@ -182,10 +187,10 @@ class ClipboardBubble extends DockBubble {
     _askPassword(state) {
         const fresh = state === 'new';
         return new PasswordPane({
-            icon: 'edit-paste', title: fresh ? 'Protect Your Clipboard' : 'Clipboard',
-            text: fresh ? 'What you copy will be encrypted, and only your login password opens it. Type the password you log in with.'
-                : 'Type your login password to see what you copied.',
-            hint: 'Login password', action: fresh ? 'Protect' : 'Unlock',
+            icon: 'edit-paste', title: fresh ? _('Protect Your Clipboard') : _('Clipboard'),
+            text: fresh ? _('What you copy will be encrypted, and only your login password opens it. Type the password you log in with.')
+                : _('Type your login password to see what you copied.'),
+            hint: _('Login password'), action: fresh ? _('Protect') : _('Unlock'),
             done: async password => {
                 const problem = await this.history.unlock(password);
                 if (problem !== 'changed')
@@ -201,12 +206,13 @@ class ClipboardBubble extends DockBubble {
 
     _askOld(password) {
         return new PasswordPane({
-            icon: 'edit-paste', title: 'Your Login Password Has Changed',
-            text: 'Your clipboard is still protected with the one you had before. Type that one once more. If you don’t know it, ' +
-                'you can start again with an empty clipboard.',
-            hint: 'Previous login password',
+            icon: 'edit-paste', title: _('Your Login Password Has Changed'),
+            text: _('Your clipboard is still protected with the one you had before. Type that one once more. If you don’t know it, ' +
+                'you can start again with an empty clipboard.'),
+            hint: _('Previous login password'),
             done: old => this.history.unlockWithOld(old, password),
-            other: {label: 'Start Again, Empty', run: () => this.history.startOver().catch(e => Main.notifyError('Couldn’t empty the clipboard', e.message))},
+            other: {label: _('Start Again, Empty'), run: () => this.history.startOver().catch(e => Main.notifyError(_('Couldn’t empty the clipboard'),
+                e.message))},
         });
     }
 
@@ -216,24 +222,24 @@ class ClipboardBubble extends DockBubble {
         frame.set_height(Math.min(HEIGHT, this.room[1]) * scaleFactor());
         const secure = this.dock.settings.get_boolean('clipboard-secure');
         const header = new St.BoxLayout({style: 'spacing: 6px;'});
-        header.add_child(new St.Label({text: 'Clipboard', style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
-        this._clear = button('Clear', 'user-trash', () => this._clearAll());
+        header.add_child(new St.Label({text: _('Clipboard'), style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+        this._clear = button(_('Clear'), 'user-trash', () => this._clearAll());
         header.add_child(this._clear);
         if (secure) {
-            header.add_child(tool('system-lock-screen', 'Lock', () => {
+            header.add_child(tool('system-lock-screen', _('Lock'), () => {
                 this.close();
                 this._stopWaiting();
                 this.history.lock();
             }));
         }
-        this._search = new St.Entry({hint_text: 'Search what you copied', can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
+        this._search = new St.Entry({hint_text: _('Search what you copied'), can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
         this._search.clutter_text.connect('text-changed', () => {
             this._shown = AT_ONCE;
             this._fill();
         });
         this._kinds = new St.BoxLayout({style: 'spacing: 6px;', x_expand: true, x_align: Clutter.ActorAlign.CENTER});
         for (const [kind, label] of KINDS) {
-            const chip = button(label, null, () => {
+            const chip = button(_(label), null, () => {
                 this._kind = kind;
                 this._shown = AT_ONCE;
                 this._fill();
@@ -257,18 +263,18 @@ class ClipboardBubble extends DockBubble {
         this._kinds.get_children().forEach(chip => toggleStyleClass(chip, 'dockster-suggested', chip.kind === this._kind));
         const found = this._found();
         this._sure = false;
-        this._clear.setLabel('Clear');
+        this._clear.setLabel(_('Clear'));
         this._clear.visible = found.length > 0;
         for (const item of found.slice(0, this._shown))
             this._list.add_child(new CopyRow(this, item));
         if (found.length > this._shown) {
-            this._list.add_child(button(`Show More (${found.length - this._shown})`, null, () => {
+            this._list.add_child(button(_('Show More ({count})', {count: found.length - this._shown}), null, () => {
                 this._shown += AT_ONCE;
                 this._fill();
             }));
         }
         if (!found.length) {
-            this._list.add_child(paragraph(this.history.items.length ? 'Nothing found' : 'Nothing here yet. What you copy from now on shows up here.',
+            this._list.add_child(paragraph(this.history.items.length ? _('Nothing found') : _('Nothing here yet. What you copy from now on shows up here.'),
                 {style_class: 'dockster-unlock-text'}));
         }
     }
@@ -281,7 +287,7 @@ class ClipboardBubble extends DockBubble {
             return;
         }
         this._sure = true;
-        this._clear.setLabel(`Really remove ${found.length === 1 ? 'it' : `all ${found.length}`}?`);
+        this._clear.setLabel(n_('Really remove it?', 'Really remove all {count}?', found.length));
     }
 
     async copy(item) {
@@ -290,7 +296,7 @@ class ClipboardBubble extends DockBubble {
             putBack(item, bytes);
             this.close();
         } catch (e) {
-            Main.notifyError('Couldn’t copy it again', e.message);
+            Main.notifyError(_('Couldn’t copy it again'), e.message);
         }
     }
 
@@ -312,11 +318,11 @@ class ClipboardWidget extends DockWidget {
     }
 
     get labelText() {
-        return 'Clipboard';
+        return _('Clipboard');
     }
 
     get cardText() {
-        return {name: 'Clipboard', detail: 'What you copied'};
+        return {name: _('Clipboard'), detail: _('What you copied')};
     }
 
     get lookKeys() {
@@ -341,7 +347,7 @@ class ClipboardWidget extends DockWidget {
     }
 
     addMenuItems(menu) {
-        menu.addAction('Show Clipboard', () => this.activate());
+        menu.addAction(_('Show Clipboard'), () => this.activate());
     }
 
     destroy() {

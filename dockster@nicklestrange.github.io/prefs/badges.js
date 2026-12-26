@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {badgeAspect, badgeHeight, badgesFor, badgeSpot, drawBadge} from '../shared/badges.js';
+import {_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
 import {BADGE_CONTENTS, BADGE_PLACES, BADGE_SHAPES} from './choices.js';
 import {colourRow} from './colours.js';
@@ -52,55 +53,55 @@ function whileOn(settings, key, rows, group) {
 }
 
 export function badgesGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: 'Notification badges',
-        description: 'A small mark on an app’s icon when it has notifications for you.'});
-    group.add(switchRow(settings, 'show-badges', 'Show notification badges',
-        'Counts what’s waiting in the list under the clock. It goes away when you clear them there, or when the app does.'));
-    const example = new Adw.ActionRow({title: 'What it looks like',
-        subtitle: 'An app with three notifications that’s playing a video, and the same app muted and paused.'});
+    const group = new Adw.PreferencesGroup({title: _('Notification badges'),
+        description: _('A small mark on an app’s icon when it has notifications for you.')});
+    group.add(switchRow(settings, 'show-badges', _('Show notification badges'),
+        _('Counts what’s waiting in the list under the clock. It goes away when you clear them there, or when the app does.')));
+    const example = new Adw.ActionRow({title: _('What it looks like'),
+        subtitle: _('An app with three notifications that’s playing a video, and the same app muted and paused.')});
     example.add_suffix(sample(settings, {count: 3, sound: 'on', media: 'playing'}));
     example.add_suffix(sample(settings, {count: 3, sound: 'silent', media: 'paused'}));
     group.add(example);
     whileOn(settings, 'show-badges', [
-        comboRow(settings, 'badge-content', 'What’s in it', 'What the badge tells you.', BADGE_CONTENTS),
-        comboRow(settings, 'badge-place', 'Place on the icon', 'Where the badge goes.', BADGE_PLACES),
-        comboRow(settings, 'badge-shape', 'Shape', 'What the badge looks like.', BADGE_SHAPES),
-        colourRow(settings, 'badge-colour', 'Badge colour', 'The badge’s colour. The number turns dark or light by itself, so you can read it.'),
+        comboRow(settings, 'badge-content', _('What’s in it'), _('What the badge tells you.'), BADGE_CONTENTS),
+        comboRow(settings, 'badge-place', _('Place on the icon'), _('Where the badge goes.'), BADGE_PLACES),
+        comboRow(settings, 'badge-shape', _('Shape'), _('What the badge looks like.'), BADGE_SHAPES),
+        colourRow(settings, 'badge-colour', _('Badge colour'), _('The badge’s colour. The number turns dark or light by itself, so you can read it.')),
     ], group);
-    group.add(switchRow(settings, 'show-notices', 'List them when you point at the app',
-        'Rest the pointer on an app to read its notifications. Click one to open it, or its cross to clear it.'));
-    group.add(sliderRow(settings, 'badge-size', 'Badge size',
-        'How big badges are next to the icon. This also counts for the speaker and the play button below.', {lower: 25, upper: 60, step: 1}));
+    group.add(switchRow(settings, 'show-notices', _('List them when you point at the app'),
+        _('Rest the pointer on an app to read its notifications. Click one to open it, or its cross to clear it.')));
+    group.add(sliderRow(settings, 'badge-size', _('Badge size'),
+        _('How big badges are next to the icon. This also counts for the speaker and the play button below.'), {lower: 25, upper: 60, step: 1}));
     return group;
 }
 
 export function soundGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: 'App sound', description: 'See which app is making sound, and turn it down or off from the dock.'});
-    group.add(switchRow(settings, 'show-sound', 'Show a speaker on apps that play sound',
-        'Click the speaker to mute the app: it gets a cross through it. Click it again to hear the app.'));
+    const group = new Adw.PreferencesGroup({title: _('App sound'), description: _('See which app is making sound, and turn it down or off from the dock.')});
+    group.add(switchRow(settings, 'show-sound', _('Show a speaker on apps that play sound'),
+        _('Click the speaker to mute the app: it gets a cross through it. Click it again to hear the app.')));
     whileOn(settings, 'show-sound', [
-        comboRow(settings, 'sound-place', 'Speaker’s place on the icon',
-            'Where the speaker goes. In the same place as the notification badge, they sit side by side, the badge first.', BADGE_PLACES),
-        comboRow(settings, 'sound-shape', 'Speaker’s shape', 'What’s behind the speaker.', BADGE_SHAPES),
-        colourRow(settings, 'sound-colour', 'Speaker’s colour', 'The colour behind the speaker.'),
+        comboRow(settings, 'sound-place', _('Speaker’s place on the icon'),
+            _('Where the speaker goes. In the same place as the notification badge, they sit side by side, the badge first.'), BADGE_PLACES),
+        comboRow(settings, 'sound-shape', _('Speaker’s shape'), _('What’s behind the speaker.'), BADGE_SHAPES),
+        colourRow(settings, 'sound-colour', _('Speaker’s colour'), _('The colour behind the speaker.')),
     ], group);
-    group.add(switchRow(settings, 'show-volume', 'Volume slider',
-        'Rest the pointer on an app that’s playing sound to turn it up or down. If it plays several sounds, each has its own slider.'));
-    whileOn(settings, 'show-volume', [switchRow(settings, 'volume-boost', 'Allow louder than 100%',
-        'The slider goes on to 150% and turns orange there. Good for quiet videos, but it can sound distorted ' +
-        'and be hard on your ears and speakers.')], group);
+    group.add(switchRow(settings, 'show-volume', _('Volume slider'),
+        _('Rest the pointer on an app that’s playing sound to turn it up or down. If it plays several sounds, each has its own slider.')));
+    whileOn(settings, 'show-volume', [switchRow(settings, 'volume-boost', _('Allow louder than 100%'),
+        _('The slider goes on to 150% and turns orange there. Good for quiet videos, but it can sound distorted ' +
+        'and be hard on your ears and speakers.'))], group);
     return group;
 }
 
 export function mediaGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: 'Play and pause', description: 'Pause music or a video from the dock, and let it go on again.'});
-    group.add(switchRow(settings, 'show-media', 'Show a play button on apps with music or video',
-        'Click it to pause, and click it again to go on. It’s also on the app’s window previews. It works with browsers and most players.'));
+    const group = new Adw.PreferencesGroup({title: _('Play and pause'), description: _('Pause music or a video from the dock, and let it go on again.')});
+    group.add(switchRow(settings, 'show-media', _('Show a play button on apps with music or video'),
+        _('Click it to pause, and click it again to go on. It’s also on the app’s window previews. It works with browsers and most players.')));
     whileOn(settings, 'show-media', [
-        comboRow(settings, 'media-place', 'Play button’s place on the icon',
-            'Where the button goes. In the same place as another badge, they sit side by side.', BADGE_PLACES),
-        comboRow(settings, 'media-shape', 'Play button’s shape', 'What’s behind the play or pause sign.', BADGE_SHAPES),
-        colourRow(settings, 'media-colour', 'Play button’s colour', 'The colour behind the sign.'),
+        comboRow(settings, 'media-place', _('Play button’s place on the icon'),
+            _('Where the button goes. In the same place as another badge, they sit side by side.'), BADGE_PLACES),
+        comboRow(settings, 'media-shape', _('Play button’s shape'), _('What’s behind the play or pause sign.'), BADGE_SHAPES),
+        colourRow(settings, 'media-colour', _('Play button’s colour'), _('The colour behind the sign.')),
     ], group);
     return group;
 }

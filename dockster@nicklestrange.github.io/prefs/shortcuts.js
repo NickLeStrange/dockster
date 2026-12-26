@@ -8,6 +8,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+import {_} from '../shared/language.js';
 import {iconButton, resetButton} from './rows.js';
 
 const GNOME = ['org.gnome.desktop.wm.keybindings', 'org.gnome.shell.keybindings', 'org.gnome.mutter.keybindings',
@@ -41,16 +42,20 @@ function usedByGnome(accelerator) {
     return null;
 }
 
-/** others: the rest of the dock's hotkeys, [key, title] */
+/** What else has the same hotkey, in words. others: the rest of the dock's, [key, title] */
 function conflict(settings, key, others, accelerator) {
     const own = others.find(([other]) => other !== key && settings.get_strv(other).some(a => same(a) === same(accelerator)));
-    return own ? `the dock, for “${own[1]}”` : usedByGnome(accelerator) && `GNOME, for “${usedByGnome(accelerator)}”`;
+    const name = own ? _(own[1]) : usedByGnome(accelerator);
+    if (!name)
+        return '';
+    return `\n⚠ ${own ? _('Also used by the dock, for “{name}”.', {name}) : _('Also used by GNOME, for “{name}”.', {name})} ${
+        _('Only one of them will work.')}`;
 }
 
 /** Waits for keys to be pressed. */
 function ask(window, title, done) {
-    const page = new Adw.StatusPage({icon_name: 'preferences-desktop-keyboard-symbolic', title: 'Press the new keys',
-        description: 'Hold Super (the Windows key), Ctrl or Alt, and press another key.\n\nBackspace: no hotkey. Escape: leave it as it is.'});
+    const page = new Adw.StatusPage({icon_name: 'preferences-desktop-keyboard-symbolic', title: _('Press the new keys'),
+        description: _('Hold Super (the Windows key), Ctrl or Alt, and press another key.\n\nBackspace: no hotkey. Escape: leave it as it is.')});
     const view = new Adw.ToolbarView({content: page});
     view.add_top_bar(new Adw.HeaderBar());
     const dialog = new Adw.Window({title, modal: true, transient_for: window, default_width: 420, default_height: 340, content: view});
@@ -70,7 +75,7 @@ function ask(window, title, done) {
                 done([Gtk.accelerator_name(key, mods)]);
                 dialog.close();
             } else if (mods & ~SHIFT_MASK || !mods) {
-                page.title = 'That doesn’t work alone';
+                page.title = _('That doesn’t work alone');
             }
         }
         return Gdk.EVENT_STOP;
@@ -81,21 +86,21 @@ function ask(window, title, done) {
     return dialog;
 }
 
-export function hotkeyRow(settings, window, key, title, help, all) {
-    const row = new Adw.ActionRow({title});
-    const change = new Gtk.Button({valign: Gtk.Align.CENTER, tooltip_text: 'Change it'});
+/** all: as HOTKEYS in choices.js, where the title and the help are from */
+export function hotkeyRow(settings, window, key, english, help, all) {
+    const title = _(english), row = new Adw.ActionRow({title});
+    const change = new Gtk.Button({valign: Gtk.Align.CENTER, tooltip_text: _('Change it')});
     change.connect('clicked', () => ask(window, title, accelerators => settings.set_strv(key, accelerators)));
-    const none = iconButton('edit-clear-symbolic', 'No hotkey', () => settings.set_strv(key, []));
+    const none = iconButton('edit-clear-symbolic', _('No hotkey'), () => settings.set_strv(key, []));
     const reset = resetButton(settings, key);
     [reset, none, change].forEach(button => row.add_suffix(button));
     row.activatable_widget = change;
     const sync = () => {
         const [accelerator] = settings.get_strv(key);
-        change.label = accelerator ? label(accelerator) : 'None';
+        change.label = accelerator ? label(accelerator) : _('None');
         none.visible = Boolean(accelerator);
         reset.visible = settings.get_user_value(key) !== null;
-        const other = accelerator && conflict(settings, key, all, accelerator);
-        row.subtitle = GLib.markup_escape_text(help + (other ? `\n⚠ Also used by ${other}. Only one of them will work.` : ''), -1);
+        row.subtitle = GLib.markup_escape_text(_(help) + (accelerator ? conflict(settings, key, all, accelerator) : ''), -1);
     };
     sync();
     all.forEach(([other]) => settings.connect(`changed::${other}`, sync));

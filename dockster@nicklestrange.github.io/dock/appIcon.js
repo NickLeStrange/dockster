@@ -15,6 +15,7 @@ import GObject from 'gi://GObject';
 import {appPicture} from './appPictures.js';
 import {activateApp} from './apps.js';
 import {ALL_BUTTONS} from './buttons.js';
+import {_} from '../shared/language.js';
 import {MOST_SHOWN} from '../shared/stackLooks.js';
 import {DockItem} from './item.js';
 import {AppMenu} from './menu.js';
@@ -96,7 +97,7 @@ class DockAppIcon extends DockItem {
         this._frame.showProgress(dock.progressOf(app), dock.markColours(app));
         this._frame.showBadges(this.window ? [] : dock.docks.windowGroups.withMembers([app]), app.get_name());
         if (!this.window)
-            this.accessible_name = windows.length ? `${app.get_name()} (running)` : app.get_name();
+            this.accessible_name = windows.length ? _('{name} (running)', {name: app.get_name()}) : app.get_name();
     }
 
     clicked(button) {

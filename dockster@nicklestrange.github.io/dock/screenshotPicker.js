@@ -10,15 +10,16 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_, N_} from '../shared/language.js';
 import {symbolic} from './controls.js';
 import {Face} from './face.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 
 const MODES = [
-    ['rectangle', 'Rectangle', 'selection-mode', 'Drag over what you want'],
-    ['window', 'Window', 'focus-windows', 'Click the window you want'],
-    ['screen', 'Full Screen', 'video-display', ''],
-    ['freeform', 'Freeform', 'document-edit', 'Draw around what you want'],
+    ['rectangle', N_('Rectangle'), 'selection-mode', N_('Drag over what you want')],
+    ['window', N_('Window'), 'focus-windows', N_('Click the window you want')],
+    ['screen', N_('Full Screen'), 'video-display', ''],
+    ['freeform', N_('Freeform'), 'document-edit', N_('Draw around what you want')],
 ];
 const LEAST = 5; // px: less is a click
 const POINT_GAP = 3; // px between two points of a line
@@ -28,7 +29,7 @@ class ScreenshotPicker extends St.Widget {
     /** content: the picture of the whole stage; picked(what), as in screenshot.js; closed() */
     constructor(content, settings, {picked, closed}) {
         const {width, height} = global.stage;
-        super({reactive: true, can_focus: true, x: 0, y: 0, width, height, accessible_name: 'Screenshot'});
+        super({reactive: true, can_focus: true, x: 0, y: 0, width, height, accessible_name: _('Screenshot')});
         Object.assign(this, {_settings: settings, _picked: picked, _closed: closed});
         this.add_child(new Clutter.Actor({content, width, height}));
         // Dark on the four sides of what is chosen
@@ -64,7 +65,7 @@ class ScreenshotPicker extends St.Widget {
         const add = (icon, name, clicked) => {
             const box = new St.BoxLayout({style: 'spacing: 8px;'});
             box.add_child(symbolic(icon));
-            if (name !== 'Close')
+            if (icon !== 'window-close')
                 box.add_child(new St.Label({text: name, y_align: Clutter.ActorAlign.CENTER}));
             const made = new St.Button({child: box, style_class: 'dockster-shot-button', can_focus: true, accessible_name: name});
             made.connect('clicked', clicked);
@@ -72,8 +73,8 @@ class ScreenshotPicker extends St.Widget {
             return made;
         };
         for (const [mode, name, icon] of MODES)
-            this._buttons.set(mode, add(icon, name, () => mode === 'screen' ? this._pick({rect: this._home}) : this._setMode(mode)));
-        this._buttons.set('close', add('window-close', 'Close', () => this.close()));
+            this._buttons.set(mode, add(icon, _(name), () => mode === 'screen' ? this._pick({rect: this._home}) : this._setMode(mode)));
+        this._buttons.set('close', add('window-close', _('Close'), () => this.close()));
         this._hint = new St.Label({style_class: 'dockster-label', x_align: Clutter.ActorAlign.CENTER});
         this._top = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style: 'spacing: 8px;', x_expand: true, y_expand: true,
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.START, margin_top: 24 * scaleFactor()});
@@ -93,7 +94,7 @@ class ScreenshotPicker extends St.Widget {
             toggleStyleClass(made, 'dockster-suggested', name === mode);
             made.checked = name === mode;
         });
-        this._hint.text = `${MODES.find(([name]) => name === mode)[3]}. Esc: never mind`;
+        this._hint.text = `${_(MODES.find(([name]) => name === mode)[3])}. ${_('Esc: never mind')}`;
         this._reset();
     }
 

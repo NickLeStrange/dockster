@@ -13,6 +13,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
+import {_} from '../shared/language.js';
 import {LookPicture} from './lookPicture.js';
 import {StandOff} from './standOff.js';
 import {scaleFactor} from './util.js';
@@ -49,7 +50,8 @@ class TrayWidget extends DockWidget {
 
     get labelText() {
         const {volume} = this;
-        return volume === null ? 'System' : `System. Volume: ${this._sink.is_muted ? 'muted' : `${Math.round(volume * 100)}%`}`;
+        return volume === null ? _('System') : 
+            this._sink.is_muted ? _('System. Volume: muted') : _('System. Volume: {volume}%', {volume: Math.round(volume * 100)});
     }
 
     // ---- Its icons ----

@@ -18,6 +18,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
 import {angleOf, nearness, pagesOf, RADIAL_ANIMATIONS, ringRadius, towards} from '../shared/radial.js';
 import {Backdrop} from './backdrop.js';
 import {RadialContents} from './radialContents.js';
@@ -41,7 +42,7 @@ export const Radial = GObject.registerClass({
     /** dock: the one whose things it has; mask, code: the hotkey's modifiers and key; held: it goes when they are let go */
     constructor(dock, {mask = 0, code = 0, held = false} = {}) {
         const m = dock.monitor;
-        super({name: 'docksterRadial', style_class: 'dockster-radial', reactive: true, can_focus: true, accessible_name: 'Radial dock',
+        super({name: 'docksterRadial', style_class: 'dockster-radial', reactive: true, can_focus: true, accessible_name: _('Radial dock'),
             layout_manager: new Clutter.FixedLayout(), x: m.x, y: m.y, width: m.width, height: m.height});
         this._dock = dock;
         this._settings = dock.settings;
@@ -102,7 +103,8 @@ export const Radial = GObject.registerClass({
         this.add_child(this._ring);
 
         const size = ARROW * scale, off = outer + ARROW_GAP * scale;
-        this.arrows = [['go-previous-symbolic', 'Back', -1, cx - off - size], ['go-next-symbolic', 'Next', 1, cx + off]].map(([icon_name, name, by, x]) => {
+        this.arrows = [['go-previous-symbolic', _('Back'), -1, cx - off - size], ['go-next-symbolic', _('Next'), 1,
+            cx + off]].map(([icon_name, name, by, x]) => {
             const button = new St.Button({style_class: 'dockster-radial-arrow', child: new St.Icon({icon_name, icon_size: 22}), can_focus: true,
                 accessible_name: name, x, y: cy - size / 2, width: size, height: size, visible: this._pages.length > 1});
             button.connect('clicked', () => this.turn(by));
@@ -147,7 +149,7 @@ export const Radial = GObject.registerClass({
             item.sync();
             return {item, n: i, angle: angleOf(i, keys.length), zoom: 0};
         });
-        this._title.text = page ? page.parts > 1 ? `${page.title}, ${page.part} of ${page.parts}` : page.title : 'Nothing to show yet';
+        this._title.text = page ? page.parts > 1 ? _('{title}, {part} of {parts}', page) : page.title : _('Nothing to show yet');
         this._dots.destroy_all_children();
         const dot = here => new St.Widget({style_class: `dockster-radial-dot${here ? ' dockster-radial-here' : ''}`});
         if (this._pages.length > 1)

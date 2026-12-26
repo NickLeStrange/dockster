@@ -11,6 +11,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {isOurs, removeAppImage} from '../shared/appImage.js';
+import {_} from '../shared/language.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 
@@ -71,41 +72,41 @@ async function addedPackages(cancellable) {
 export async function check(id, path, cancellable = null) {
     const no = (kind, reason) => ({removable: false, kind, reason});
     if (!DESKTOP_ID.test(id))
-        return no('unknown', 'not a valid app id');
+        return no('unknown', _('not a valid app id'));
     if (GLib.path_get_basename(path) !== id || !GLib.file_test(path, GLib.FileTest.IS_REGULAR))
-        return no('unknown', 'app file not found');
+        return no('unknown', _('app file not found'));
     const app = flatpakId(path);
     if (app) {
         if (!FLATPAK_ID.test(app))
-            return no('flatpak', 'unexpected Flatpak id');
+            return no('flatpak', _('unexpected Flatpak id'));
         const own = inside(path, GLib.build_filenamev([GLib.get_user_data_dir(), 'flatpak']));
         return {removable: true, kind: 'flatpak', app, installation: own ? 'user' : 'system'};
     }
     if (isOurs(path))
         return {removable: true, kind: 'appimage'};
     if (inside(path, GLib.get_home_dir()))
-        return no('user', 'a launcher in your home folder');
+        return no('user', _('a launcher in your home folder'));
     if (!GLib.find_program_in_path('rpm'))
-        return no('system', 'use your package manager');
+        return no('system', _('use your package manager'));
     const {ok, stdout} = await run(['rpm', '-qf', '--qf', '%{NAME}\n', realPath(path)], cancellable);
     const name = stdout.trim().split('\n')[0];
     if (!ok || !name)
-        return no('unknown', 'not from a package');
+        return no('unknown', _('not from a package'));
     if (!PACKAGE.test(name))
-        return no('unknown', 'unexpected package name');
+        return no('unknown', _('unexpected package name'));
     if ((await addedPackages(cancellable)).includes(name))
         return {removable: true, kind: 'package', package: name};
-    return no('system', 'part of the system');
+    return no('system', _('part of the system'));
 }
 
 /** Uninstalls it; says what to know afterwards, or throws with what went wrong. */
 export async function remove(id, path) {
     const info = await check(id, path);
     if (!info.removable)
-        throw new Error(`Can't uninstall: ${info.reason}`);
+        throw new Error(_('Can’t uninstall: {reason}', {reason: info.reason}));
     if (info.kind === 'appimage') {
         removeAppImage(path);
-        return 'The AppImage file is still where it was.';
+        return _('The AppImage file is still where it was.');
     }
     const argv = info.kind === 'flatpak'
         ? ['flatpak', 'uninstall', '--noninteractive', '-y', `--${info.installation}`, info.app]
@@ -113,8 +114,8 @@ export async function remove(id, path) {
     const {ok, stdout, stderr} = await run(argv, null);
     if (!ok) {
         const lines = (stderr.trim() || stdout.trim()).split('\n').filter(l => l.trim());
-        throw new Error(lines.at(-1) ?? `${argv[0]} failed`);
+        throw new Error(lines.at(-1) ?? _('{program} failed', {program: argv[0]}));
     }
-    return info.kind === 'flatpak' ? 'Its files and settings in your home folder were kept.'
-        : 'Restart to finish removing it.';
+    return info.kind === 'flatpak' ? _('Its files and settings in your home folder were kept.')
+        : _('Restart to finish removing it.');
 }

@@ -16,6 +16,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {canTakeOff, takeOff, undoable} from './contents.js';
 import {DockPopup} from './popup.js';
+import {_} from '../shared/language.js';
 import {SHOW_DESKTOP} from '../shared/layout.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
@@ -75,7 +76,7 @@ export class DragOff {
         const {app, dock} = source, key = source.placeKey ?? (source.inFolder ? app.get_id() : null);
         if (!key || app?.is_window_backed())
             return null;
-        return {key, dock, name: app?.get_name() ?? WIDGET_NAMES[source.key] ?? source.labelText, shape: source.desktopShape,
+        return {key, dock, name: app?.get_name() ?? (_(WIDGET_NAMES[source.key] ?? '') || source.labelText), shape: source.desktopShape,
             removable: canTakeOff(this._docks.settings, key)};
     }
 
@@ -88,10 +89,10 @@ export class DragOff {
         const setting = this._docks.settings.get_string('drag-off');
         const chosen = key === SHOW_DESKTOP && setting !== 'nothing' ? 'remove' : setting; // (it is of no use on the desktop)
         if (chosen === 'desktop' || chosen === 'ask' && !removable)
-            return [`Put ${name} on the desktop`, 'desktop'];
+            return [_('Put {name} on the desktop', {name}), 'desktop'];
         if (chosen === 'ask')
-            return [`Remove ${name}, or put it on the desktop`, 'ask'];
-        return chosen === 'remove' && removable ? [`Remove ${name} from the dock`, 'remove'] : [];
+            return [_('Remove {name}, or put it on the desktop', {name}), 'ask'];
+        return chosen === 'remove' && removable ? [_('Remove {name} from the dock', {name}), 'remove'] : [];
     }
 
     /** So near the dock that it may have been meant to go on it, or to stay. */
@@ -140,7 +141,7 @@ export class DragOff {
     _do(what, {key, name, shape}, spot) {
         const {settings, desktop} = this._docks;
         if (what === 'remove')
-            undoable(settings, key, `${name} is off the dock`, () => takeOff(settings, key));
+            undoable(settings, key, _('{name} is off the dock', {name}), () => takeOff(settings, key));
         else if (what === 'desktop')
             desktop.bring(key, spot, shape);
         else
@@ -155,9 +156,9 @@ export class DragOff {
         Main.layoutManager.setDummyCursorGeometry(x, y, 0, 0);
         const menu = this._menu = new DockPopup(dock, Main.layoutManager.dummyCursor, {alignment: 0});
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(thing.name));
-        menu.addAction('Remove from Dock', () => this._do('remove', thing, spot));
-        menu.addAction('Put on the Desktop', () => this._do('desktop', thing, spot));
-        menu.addAction('Cancel', () => {});
+        menu.addAction(_('Remove from Dock'), () => this._do('remove', thing, spot));
+        menu.addAction(_('Put on the Desktop'), () => this._do('desktop', thing, spot));
+        menu.addAction(_('Cancel'), () => {});
         menu.open();
     }
 

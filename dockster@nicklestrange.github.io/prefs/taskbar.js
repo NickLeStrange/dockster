@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+import {_, N_} from '../shared/language.js';
 import {areaOf, AREAS, FLY_OUT, IN_FLY_OUT, setArea, SHOW_APPS, SHOW_DESKTOP, taskbarKeys, widgetKey} from '../shared/layout.js';
 import {setTaskbar} from '../shared/modes.js';
 import {roundedBox} from '../shared/shapes.js';
@@ -15,7 +16,7 @@ import {TASKBAR_APPS, TASKBAR_START, TILE_LOOKS} from './choices.js';
 import {comboRow, switchRow, unlessLocked} from './rows.js';
 
 const PLACES = 'taskbar-places', ORDER = 'taskbar-order', START = 'show-start-menu';
-const PLACE_NAMES = [[AREAS[0], 'Left'], [AREAS[1], 'Middle'], [AREAS[2], 'Right'], [IN_FLY_OUT, 'In the fly-out']];
+const PLACE_NAMES = [[AREAS[0], N_('Left')], [AREAS[1], N_('Middle')], [AREAS[2], N_('Right')], [IN_FLY_OUT, N_('In the fly-out')]];
 const [WIDTH, HEIGHT, BAR, DOT, GAP] = [420, 96, 24, 14, 5]; // px of the picture
 const APPS = [[0.38, 0.55, 0.78], [0.35, 0.68, 0.47], [0.86, 0.6, 0.3], [0.66, 0.44, 0.72]];
 
@@ -61,8 +62,8 @@ function picture(settings) {
 
 /** Where a widget goes. */
 function placeRow(settings, key) {
-    const row = new Adw.ActionRow({title: WIDGET_NAMES[key]}), keyOf = widgetKey(key);
-    const menu = new Gtk.DropDown({model: Gtk.StringList.new(PLACE_NAMES.map(([, name]) => name)), valign: Gtk.Align.CENTER});
+    const row = new Adw.ActionRow({title: _(WIDGET_NAMES[key])}), keyOf = widgetKey(key);
+    const menu = new Gtk.DropDown({model: Gtk.StringList.new(PLACE_NAMES.map(([, name]) => _(name))), valign: Gtk.Align.CENTER});
     const sync = () => (menu.selected = PLACE_NAMES.findIndex(([at]) => at === areaOf(keyOf, read(settings), usual(settings))));
     sync();
     menu.connect('notify::selected', () => {
@@ -76,16 +77,16 @@ function placeRow(settings, key) {
 }
 
 function widgetsRow(settings) {
-    const row = new Adw.ExpanderRow({title: 'Where your widgets go'});
+    const row = new Adw.ExpanderRow({title: _('Where your widgets go')});
     let rows = [];
     const syncRows = () => rows.forEach(({sync}) => sync());
     const make = () => {
         rows.forEach(made => row.remove(made.row));
         rows = widgetsOn(settings).filter(key => key !== START).map(key => placeRow(settings, key));
         rows.forEach(made => row.add_row(made.row));
-        row.subtitle = 'Left, middle or right; or in the fly-out: a small arrow that opens to show the widgets you don’t need ' +
-            'all the time.' +
-            (rows.length ? '' : '\nYou have no widgets on the dock yet. Switch them on on the Widgets page.');
+        row.subtitle = _('Left, middle or right; or in the fly-out: a small arrow that opens to show the widgets you don’t need ' +
+            'all the time.') +
+            (rows.length ? '' : `\n${_('You have no widgets on the dock yet. Switch them on on the Widgets page.')}`);
     };
     make();
     Object.keys(WIDGET_NAMES).forEach(key => settings.connect(`changed::${key}`, make));
@@ -94,10 +95,10 @@ function widgetsRow(settings) {
 }
 
 function usualRow(settings) {
-    const row = new Adw.ActionRow({title: 'Arrangement',
-        subtitle: 'Drag anything along the taskbar to where you want it. This button puts everything back where it was ' +
-            'at first, with the notes, clipboard and camera in the fly-out.'});
-    const button = new Gtk.Button({label: 'Usual Places', valign: Gtk.Align.CENTER});
+    const row = new Adw.ActionRow({title: _('Arrangement'),
+        subtitle: _('Drag anything along the taskbar to where you want it. This button puts everything back where it was ' +
+            'at first, with the notes, clipboard and camera in the fly-out.')});
+    const button = new Gtk.Button({label: _('Usual Places'), valign: Gtk.Align.CENTER});
     button.connect('clicked', () => [PLACES, ORDER].forEach(key => settings.reset(key)));
     row.add_suffix(button);
     const sync = () => (button.sensitive = [PLACES, ORDER].some(key => settings.get_user_value(key)));
@@ -107,32 +108,32 @@ function usualRow(settings) {
 }
 
 function modeRow(settings) {
-    const row = new Adw.SwitchRow({title: 'Turn the dock into a taskbar',
-        subtitle: 'The dock and the taskbar each have their own widgets, look and top bar. Each comes back the way you left it.'});
+    const row = new Adw.SwitchRow({title: _('Turn the dock into a taskbar'),
+        subtitle: _('The dock and the taskbar each have their own widgets, look and top bar. Each comes back the way you left it.')});
     settings.bind('taskbar', row, 'active', Gio.SettingsBindFlags.GET);
     row.connect('notify::active', () => setTaskbar(settings, row.active));
     return row;
 }
 
 export function taskbarGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: 'Taskbar',
-        description: 'A bar along the whole edge of the screen, with your apps on the left and the clock on the right. ' +
-            'Everything on it works just as it does on the dock.'});
+    const group = new Adw.PreferencesGroup({title: _('Taskbar'),
+        description: _('A bar along the whole edge of the screen, with your apps on the left and the clock on the right. ' +
+            'Everything on it works just as it does on the dock.')});
     group.add(unlessLocked(settings, modeRow(settings)));
-    const tiles = switchRow(settings, 'taskbar-tiles', 'Highlight open apps', 'Puts a tile behind the icon of each app that’s open. ' +
-        'The one you’re using has the brightest. Off: no tiles, only the small marks.');
-    const tileLook = comboRow(settings, 'taskbar-tile-look', 'Highlight look', 'What those tiles look like.', TILE_LOOKS);
+    const tiles = switchRow(settings, 'taskbar-tiles', _('Highlight open apps'), _('Puts a tile behind the icon of each app that’s open. ' +
+        'The one you’re using has the brightest. Off: no tiles, only the small marks.'));
+    const tileLook = comboRow(settings, 'taskbar-tile-look', _('Highlight look'), _('What those tiles look like.'), TILE_LOOKS);
     settings.bind('taskbar-tiles', tileLook, 'sensitive', Gio.SettingsBindFlags.GET);
     const rows = [
         picture(settings),
-        comboRow(settings, 'taskbar-apps', 'Apps on the taskbar', 'Where your apps are.', TASKBAR_APPS),
-        comboRow(settings, 'taskbar-start', 'Start menu on the taskbar', 'Where the start menu and Show Apps are.', TASKBAR_START),
-        switchRow(settings, 'skinny-taskbar', 'Skinny taskbar', 'Makes the taskbar as thin as it can be, hardly thicker than its icons, all at once. ' +
-            'For a thinner one still, make the icons smaller with Icon size above.'),
+        comboRow(settings, 'taskbar-apps', _('Apps on the taskbar'), _('Where your apps are.'), TASKBAR_APPS),
+        comboRow(settings, 'taskbar-start', _('Start menu on the taskbar'), _('Where the start menu and Show Apps are.'), TASKBAR_START),
+        switchRow(settings, 'skinny-taskbar', _('Skinny taskbar'), _('Makes the taskbar as thin as it can be, hardly thicker than its icons, all at once. ' +
+            'For a thinner one still, make the icons smaller with Icon size above.')),
         tiles,
         tileLook,
-        unlessLocked(settings, switchRow(settings, 'taskbar-show-desktop', 'Show desktop button', 'A thin button at the far end of the taskbar. ' +
-            'Click it to put all your windows away and see your desktop, and click it again to bring them back.')),
+        unlessLocked(settings, switchRow(settings, 'taskbar-show-desktop', _('Show desktop button'), _('A thin button at the far end of the taskbar. ' +
+            'Click it to put all your windows away and see your desktop, and click it again to bring them back.'))),
         widgetsRow(settings),
         usualRow(settings),
     ];

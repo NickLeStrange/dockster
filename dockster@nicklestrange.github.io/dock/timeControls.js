@@ -11,6 +11,7 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {soundName} from '../shared/alarmSounds.js';
+import {_} from '../shared/language.js';
 import {column, symbolic} from './controls.js';
 import {SoundPlayer} from './soundPlayer.js';
 import {toggleStyleClass} from './util.js';
@@ -134,21 +135,21 @@ class SoundChoice extends St.BoxLayout {
         this._player = new SoundPlayer();
         const own = value.includes('://');
         this._listen = new St.Button({child: symbolic('media-playback-start'), style_class: 'dockster-round-button', can_focus: true,
-            accessible_name: 'Listen'});
+            accessible_name: _('Listen')});
         this._listen.connect('clicked', () => this._toggle());
-        this.add_child(line('Sound', this._listen));
+        this.add_child(line(_('Sound'), this._listen));
         const choose = sound => {
             this.value = sound;
             chosen(sound);
             if (this._player.playing)
                 this._play();
         };
-        this.chips = chips(sounds, sound => sound === this.value, choose, 'dockster-small-chip');
+        this.chips = chips(sounds.map(([sound, name]) => [sound, _(name)]), sound => sound === this.value, choose, 'dockster-small-chip');
         this.add_child(this.chips);
-        const name = new St.Label({text: own ? `♪ ${soundName(value)}` : 'My own music…'});
+        const name = new St.Label({text: own ? `♪ ${soundName(value)}` : _('My own music…')});
         name.clutter_text.ellipsize = Pango.EllipsizeMode.MIDDLE;
         this._file = new St.Button({style_class: 'button dockster-chip dockster-small-chip', can_focus: true, x_align: Clutter.ActorAlign.START,
-            child: name, accessible_name: 'Choose a music file'});
+            child: name, accessible_name: _('Choose a music file')});
         toggleStyleClass(this._file, 'dockster-suggested', own);
         this._file.connect('clicked', () => {
             this._stop();
@@ -165,13 +166,13 @@ class SoundChoice extends St.BoxLayout {
     _play() {
         this._player.play(this.value, this._usual, false);
         this._listen.child.icon_name = 'media-playback-stop-symbolic';
-        this._listen.accessible_name = 'Stop listening';
+        this._listen.accessible_name = _('Stop listening');
     }
 
     _stop() {
         this._player.stop();
         this._listen.child.icon_name = 'media-playback-start-symbolic';
-        this._listen.accessible_name = 'Listen';
+        this._listen.accessible_name = _('Listen');
     }
 
     _toggle() {

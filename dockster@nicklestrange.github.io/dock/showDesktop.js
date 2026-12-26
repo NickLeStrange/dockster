@@ -9,6 +9,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
 import {SHOW_DESKTOP} from '../shared/layout.js';
 import {DockItem} from './item.js';
 import {addPlaces, addRemoval} from './places.js';
@@ -72,7 +73,7 @@ export class ClearDesktop {
 export const ShowDesktopButton = GObject.registerClass(
 class ShowDesktopButton extends DockItem {
     constructor(dock) {
-        super(dock, {styleClass: 'dockster-show-desktop', name: 'Show desktop'});
+        super(dock, {styleClass: 'dockster-show-desktop', name: _('Show desktop')});
         this.refresh();
     }
 
@@ -81,7 +82,7 @@ class ShowDesktopButton extends DockItem {
     }
 
     get labelText() {
-        return this.dock.docks.clearDesktop.isClear ? 'Bring your windows back' : 'Show desktop';
+        return this.dock.docks.clearDesktop.isClear ? _('Bring your windows back') : _('Show desktop');
     }
 
     makePicture(size) {
@@ -127,7 +128,7 @@ class ShowDesktopButton extends DockItem {
     makeMenu() {
         const menu = new DockPopup(this.dock, this.menuSource);
         addPlaces(menu, this.dock, SHOW_DESKTOP);
-        menu.addAction('Taskbar Settings…', () => this.dock.openSettings());
+        menu.addAction(_('Taskbar Settings…'), () => this.dock.openSettings());
         addRemoval(menu, this);
         return menu;
     }

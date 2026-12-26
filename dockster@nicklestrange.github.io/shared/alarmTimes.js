@@ -6,9 +6,10 @@
 //   date: otherwise the day, 'YYYY-MM-DD', or '' for the next time it is that late
 //   at: when it rings next, in ms, or 0
 
+import {_, dateText, dayName} from './language.js';
+
 export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 const WORKDAYS = [1, 2, 3, 4, 5], WEEKEND = [0, 6];
-const NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const two = n => `${n}`.padStart(2, '0');
 export const dayText = date => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
@@ -34,16 +35,16 @@ const same = (a, b) => a.length === b.length && b.every(day => a.includes(day));
 /** How often, in words. */
 export function repeatText({repeat, days}) {
     if (repeat === 'once')
-        return 'Once, then removed';
+        return _('Once, then removed');
     if (repeat === 'keep')
-        return 'Once, then kept';
+        return _('Once, then kept');
     if (same(days, EVERY_DAY))
-        return 'Every day';
+        return _('Every day');
     if (same(days, WORKDAYS))
-        return 'Weekdays';
+        return _('Weekdays');
     if (same(days, WEEKEND))
-        return 'Weekends';
-    return [...WORKDAYS, 6, 0].filter(day => days.includes(day)).map(day => NAMES[day]).join(', ');
+        return _('Weekends');
+    return [...WORKDAYS, 6, 0].filter(day => days.includes(day)).map(day => dayName(day, 'short')).join(', ');
 }
 
 /** 'today', 'tomorrow', or the day. */
@@ -51,8 +52,8 @@ export function whenText(at, now) {
     const day = new Date(at), midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
     const ahead = Math.round((midnight(day) - midnight(now)) / 86400000);
     if (ahead < 2)
-        return ['today', 'tomorrow'][Math.max(0, ahead)];
-    return new Intl.DateTimeFormat('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}).format(day);
+        return ahead < 1 ? _('today') : _('tomorrow');
+    return dateText(day, {weekday: 'short', day: 'numeric', month: 'short'});
 }
 
 /** So many ms as '5:03' or '1:05:03'. */

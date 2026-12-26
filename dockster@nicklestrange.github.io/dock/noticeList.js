@@ -8,6 +8,7 @@ import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {_, dateText} from '../shared/language.js';
 import {button, column, paragraph, scrolling, tool} from './controls.js';
 import {scaleFactor} from './util.js';
 
@@ -27,10 +28,10 @@ function plainBody({body, useBodyMarkup}) {
 function agoText(datetime) {
     const minutes = Math.floor(GLib.DateTime.new_now_local().difference(datetime) / 60e6);
     if (minutes < 1)
-        return 'Just now';
+        return _('Just now');
     if (minutes < 60)
-        return `${minutes} min ago`;
-    return minutes < 1440 ? datetime.format('%H:%M') : datetime.format('%e %b, %H:%M').trim();
+        return _('{minutes} min ago', {minutes});
+    return minutes < 1440 ? datetime.format('%H:%M') : `${dateText(datetime.to_unix() * 1000, {day: 'numeric', month: 'short'})}, ${datetime.format('%H:%M')}`;
 }
 
 export const NoticeList = GObject.registerClass(
@@ -43,7 +44,7 @@ class NoticeList extends St.BoxLayout {
         this._most = most;
         this._opened = opened;
         this._rows = column('dockster-notices-rows');
-        this._clear = button('Clear All', null, () => this.clear(), 'dockster-notices-clear');
+        this._clear = button(_('Clear All'), null, () => this.clear(), 'dockster-notices-clear');
         this.add_child(scrolling(this._rows));
         this.add_child(this._clear);
         this.sync();
@@ -91,12 +92,13 @@ class NoticeList extends St.BoxLayout {
         if (gicon)
             box.add_child(new St.Icon({gicon, icon_size: 28, fallback_icon_name: 'dialog-information-symbolic', y_align: Clutter.ActorAlign.START}));
         box.add_child(text);
-        const open = new St.Button({child: box, style_class: 'dockster-notice', can_focus: true, x_expand: true, accessible_name: `Open: ${title}`});
+        const open = new St.Button({child: box, style_class: 'dockster-notice', can_focus: true, x_expand: true, accessible_name: _('Open: {name}',
+            {name: title})});
         open.connect('clicked', () => {
             this._opened(); // first: this goes with it
             this._notices.open(notification);
         });
-        const remove = tool('window-close', `Clear: ${title}`, () => notification.destroy());
+        const remove = tool('window-close', _('Clear: {name}', {name: title}), () => notification.destroy());
         remove.add_style_class_name('dockster-notice-clear');
         remove.y_align = Clutter.ActorAlign.START;
         const row = new St.BoxLayout({style_class: 'dockster-notice-row', width: 310 * scaleFactor()});

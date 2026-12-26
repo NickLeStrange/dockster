@@ -11,6 +11,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {_} from '../shared/language.js';
 import {column, scrolling, symbolic} from './controls.js';
 import {toggleStyleClass} from './util.js';
 
@@ -31,9 +32,9 @@ class NoteMenu extends PopupMenu.PopupMenu {
 export class TextMenu extends NoteMenu {
     constructor(owner, source, editor) {
         super(owner, source, 0);
-        const needSelection = [this.addAction('Cut', () => editor.cut()), this.addAction('Copy', () => editor.copy())];
-        this.addAction('Paste', () => editor.paste());
-        this.addAction('Select All', () => editor.selectAll());
+        const needSelection = [this.addAction(_('Cut'), () => editor.cut()), this.addAction(_('Copy'), () => editor.copy())];
+        this.addAction(_('Paste'), () => editor.paste());
+        this.addAction(_('Select All'), () => editor.selectAll());
         const click = new Clutter.ClickGesture({recognize_on_press: true, required_button: Clutter.BUTTON_SECONDARY});
         click.connect('recognize', () => {
             const {x: stageX, y: stageY} = click.get_coords_abs(), [, x] = source.transform_stage_point(stageX, 0);
@@ -61,12 +62,12 @@ export class FontMenu extends NoteMenu {
     /** chosen(name): undefined for the usual one */
     constructor(owner, source, chosen) {
         super(owner, source, 0.5);
-        this._search = new St.Entry({hint_text: 'Search fonts', can_focus: true, x_expand: true, primary_icon: symbolic('edit-find'),
+        this._search = new St.Entry({hint_text: _('Search fonts'), can_focus: true, x_expand: true, primary_icon: symbolic('edit-find'),
             style_class: 'dockster-note-font-search'});
         this._later = 0;
         this._list = column('dockster-note-fonts');
         this._rows = [undefined, ...fontNames(source)].map(name => {
-            const text = name ?? 'Usual font', label = new St.Label({text, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+            const text = name ?? _('Usual font'), label = new St.Label({text, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
             label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
             const sample = new St.Label({text: name ? 'Abc' : '', y_align: Clutter.ActorAlign.CENTER}), child = new St.BoxLayout({x_expand: true});
             child.add_child(label);

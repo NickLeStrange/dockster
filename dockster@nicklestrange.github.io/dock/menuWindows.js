@@ -9,6 +9,7 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {_, n_} from '../shared/language.js';
 import {group, OPENERS, setOpener, ungroup} from '../shared/windowGroups.js';
 import {confirm} from './confirm.js';
 import {workspaceCount} from './places.js';
@@ -21,7 +22,7 @@ export function windowsProvider(ctx) {
         return;
     for (const w of ctx.windows) {
         const title = w.get_title() || ctx.app.get_name();
-        ctx.addAction(w.minimized ? `${title} (minimised)` : title, () => Main.activateWindow(w));
+        ctx.addAction(w.minimized ? _('{name} (minimised)', {name: title}) : title, () => Main.activateWindow(w));
     }
 }
 
@@ -29,9 +30,9 @@ export function windowsProvider(ctx) {
 export function minimizeProvider(ctx) {
     const {windows} = ctx, there = windows.filter(window => !window.minimized && window.can_minimize());
     if (there.length) {
-        ctx.addAction(windows.length > 1 ? 'Minimise All Windows' : 'Minimise', () => there.forEach(window => window.minimize()));
+        ctx.addAction(windows.length > 1 ? _('Minimise All Windows') : _('Minimise'), () => there.forEach(window => window.minimize()));
     } else if (windows.length && windows.every(window => window.minimized)) {
-        ctx.addAction(windows.length > 1 ? 'Bring Back All Windows' : 'Bring Back', () => {
+        ctx.addAction(windows.length > 1 ? _('Bring Back All Windows') : _('Bring Back'), () => {
             [...windows].reverse().forEach(window => window.unminimize()); // the one used last ends up on top
             Main.activateWindow(windows[0]);
         });
@@ -43,7 +44,7 @@ export function groupProvider(ctx) {
     const {app, dock, windows} = ctx, {settings, docks: {windowGroups: groups}} = dock, id = app.get_id();
     if (dock.isDesktop || settings.get_boolean('locked'))
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem('Group Windows');
+    const list = new PopupMenu.PopupSubMenuMenuItem(_('Group Windows'));
     const add = (label, callback) => {
         const item = list.menu.addAction(label, () => {
             ctx.close();
@@ -54,18 +55,18 @@ export function groupProvider(ctx) {
     };
     if (!app.is_window_backed()) {
         const on = settings.get_strv(OPENERS).includes(id);
-        const item = add('Windows This App Opens', () => setOpener(settings, id, !on));
+        const item = add(_('Windows This App Opens'), () => setOpener(settings, id, !on));
         if (on)
             item.setOrnament(PopupMenu.Ornament.CHECK);
         for (const member of groups.membersOf(app))
-            add(`Ungroup ${member.get_name()}`, () => ungroup(settings, whoIsApp(member)));
+            add(_('Ungroup {name}', {name: member.get_name()}), () => ungroup(settings, whoIsApp(member)));
     }
     // An open app that isn't pinned can go under another.
     if (windows.length && !AppFavorites.getAppFavorites().isFavorite(id)) {
         const others = Shell.AppSystem.get_default().get_running().filter(other => other !== app && !other.is_window_backed() && !groups.hostOf(other) &&
             other.get_windows().some(window => !window.skip_taskbar));
         if (others.length)
-            list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Put under the icon of'));
+            list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Put under the icon of')));
         const putUnder = other => {
             const who = whoIsApp(app, windows[0]); // (now: it may only just have said what it is)
             if (who)
@@ -93,9 +94,9 @@ export function onTopProvider(ctx) {
         }
     };
     if (windows.length === 1) {
-        show(ctx.addAction('Keep on Top', () => toggle(windows[0])), windows[0], PopupMenu.Ornament.HIDDEN);
+        show(ctx.addAction(_('Keep on Top'), () => toggle(windows[0])), windows[0], PopupMenu.Ornament.HIDDEN);
     } else if (windows.length) {
-        const list = new PopupMenu.PopupSubMenuMenuItem('Keep on Top');
+        const list = new PopupMenu.PopupSubMenuMenuItem(_('Keep on Top'));
         for (const window of windows) {
             show(list.menu.addAction(window.get_title() || app.get_name(), () => {
                 ctx.close();
@@ -119,7 +120,7 @@ function windowsOrDisplays(ctx, label, displays, action) {
         if (display && windows.length > 1)
             list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(display.name));
         for (const window of windows) {
-            list.menu.addAction(windows.length > 1 ? window.get_title() || app.get_name() : `On ${display.name}`, () => {
+            list.menu.addAction(windows.length > 1 ? window.get_title() || app.get_name() : _('On {display}', {display: display.name}), () => {
                 ctx.close();
                 action(window, display?.index ?? null);
             });
@@ -134,14 +135,14 @@ export function pipProvider(ctx) {
     if (!windows.length || !pip.plays(app) && !windows.includes(pip.window))
         return;
     if (windows.includes(pip.window))
-        ctx.addAction('Close Picture in Picture', () => pip.close());
+        ctx.addAction(_('Close Picture in Picture'), () => pip.close());
     else
-        windowsOrDisplays(ctx, 'Picture in Picture', [], window => pip.open(window));
+        windowsOrDisplays(ctx, _('Picture in Picture'), [], window => pip.open(window));
 }
 
 export function centreProvider(ctx) {
     if (ctx.windows.length)
-        windowsOrDisplays(ctx, 'Centre Window', ctx.dock.docks.connected, centre);
+        windowsOrDisplays(ctx, _('Centre Window'), ctx.dock.docks.connected, centre);
 }
 
 /** All of its windows to one workspace. GNOME always has an empty one at the end, if it makes them as needed. */
@@ -149,7 +150,7 @@ export function workspaceProvider(ctx) {
     const {windows} = ctx, count = workspaceCount();
     if (!windows.length || count < 2)
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem('Move to Workspace');
+    const list = new PopupMenu.PopupSubMenuMenuItem(_('Move to Workspace'));
     for (let i = 0; i < count; i++) {
         const workspace = global.workspace_manager.get_workspace_by_index(i);
         const item = list.menu.addAction(Meta.prefs_get_workspace_name(i), () => {
@@ -166,7 +167,7 @@ export function workspaceProvider(ctx) {
 export function closeProvider(ctx) {
     const {app, dock, windows: [window], windows} = ctx;
     if (windows.length === 1 && dock.windowsFor(app).length > 1)
-        ctx.addAction('Close This Window', () => window.delete(global.get_current_time()));
+        ctx.addAction(_('Close This Window'), () => window.delete(global.get_current_time()));
 }
 
 export function quitProvider(ctx) {
@@ -174,7 +175,7 @@ export function quitProvider(ctx) {
         return;
     const {length} = ctx.dock.windowsFor(ctx.app);
     const apps = [ctx.app, ...ctx.dock.docks.windowGroups.membersOf(ctx.app)].filter(app => app.get_windows().length);
-    ctx.addAction(length > 1 ? `Quit ${length} Windows` : 'Quit', () => apps.forEach(app => app.request_quit()));
+    ctx.addAction(n_('Quit', 'Quit {count} Windows', length), () => apps.forEach(app => app.request_quit()));
 }
 
 /** Asks, then stops the app whether it wants to or not. signal: as in processes.js */
@@ -183,11 +184,11 @@ export function askToStop(app, signal) {
         return;
     const name = app.get_name(), others = sharedWith(app);
     confirm({
-        title: signal === KILL ? `Kill ${name}?` : `End ${name}’s process?`,
-        description: (signal === KILL ? `${name} stops at once, without a chance to save anything.`
-            : `${name} is told to stop, without asking you about anything that isn’t saved.`) +
-            (others.length ? `\n\nThis also closes ${others.join(', ')}, which runs in the same process.` : ''),
-        label: signal === KILL ? 'Kill' : 'End Process',
+        title: signal === KILL ? _('Kill {name}?', {name}) : _('End {name}’s process?', {name}),
+        description: (signal === KILL ? _('{name} stops at once, without a chance to save anything.', {name})
+            : _('{name} is told to stop, without asking you about anything that isn’t saved.', {name})) +
+            (others.length ? `\n\n${_('This also closes {names}, which runs in the same process.', {names: others.join(', ')})}` : ''),
+        label: signal === KILL ? _('Kill') : _('End Process'),
         action: () => stopApp(app, signal),
     });
 }
@@ -196,8 +197,8 @@ export function stopProvider(ctx) {
     const {app} = ctx;
     if (!processesOf(app).length)
         return;
-    const list = new PopupMenu.PopupSubMenuMenuItem('If It Won’t Quit');
-    for (const [label, signal] of [['End Process…', END], ['Kill…', KILL]]) {
+    const list = new PopupMenu.PopupSubMenuMenuItem(_('If It Won’t Quit'));
+    for (const [label, signal] of [[_('End Process…'), END], [_('Kill…'), KILL]]) {
         list.menu.addAction(label, () => {
             ctx.close();
             askToStop(app, signal);

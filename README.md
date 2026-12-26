@@ -247,25 +247,29 @@ Does it hang? Stop it from the same menu. [More about it](docs/guide.md#doing-mo
 *Widgets* are small extras for the dock: a calendar, clocks, the weather, a bin you can drop files on, your sound and Wi-Fi
 menu, and meters that show how hard your computer is working. Some are there from the start. Keep only the ones you want.
 
-Every widget has twenty looks, from plain to silly: a clock on a pizza, a calendar held by a bear, a monster for a bin.
+Every widget has sixty looks, from plain to silly: a clock on a pizza, a calendar held by a bear, a monster for a bin. Forty of them are
+themes that all widgets share, so a whole dock can match: techy, gaming, professional, epic, futuristic, cyberpunk, solarpunk, pride,
+furry and femboy. [See all themes](docs/guide.md#forty-themes-for-a-whole-dock)
+
+![The forty themes](docs/images/dock-themes.png)
 
 ![Widgets appearing on the dock one after another, then changing looks](docs/images/widgets.gif)
 
-![Choosing one of the twenty looks for the clock with hands](docs/images/settings-choose-analogue-clock-look.png)
+![Choosing a look for the clock with hands](docs/images/settings-choose-analogue-clock-look.png)
 
 ### Big widgets on your desktop
 
 Drag a widget onto your desktop and it can grow: a whole month, a cuckoo clock, an aquarium with the time in it, or the weather read by
-a cat on television. [More about larger widgets](docs/guide.md#larger-widgets-on-your-desktop)
+a cat on television. The meters can be a reactor, a boss battle or a neon skyline. [More about larger widgets](docs/guide.md#larger-widgets-on-your-desktop)
 
 ![Widgets with larger looks on the desktop](docs/images/dock-desktop-looks.png)
 
 ### See the weather
 
-The weather now, in twenty looks. Click it for the next hours and days. It can follow you when you travel, or stay with a city you choose.
+The weather now, in sixty looks. Click it for the next hours and days. It can follow you when you travel, or stay with a city you choose.
 It's off until you switch it on. [More about the weather](docs/guide.md#weather)
 
-![The weather widget's twenty looks](docs/images/dock-weather.png)
+![Twenty of the weather widget's looks](docs/images/dock-weather.png)
 
 ### Alarms and a stopwatch
 
@@ -301,7 +305,7 @@ One switch makes the dock or the taskbar skinny. Or set the room around and betw
 
 ### See what runs in the background
 Chat, music and cloud apps that keep going after you close them have their little icons on the dock, with their menus.
-Show them side by side, or together in a jam jar or a flying saucer: there are twenty ways. [More about background apps](docs/guide.md#background-apps)
+Show them side by side, or together in a jam jar or a flying saucer: there are sixty ways. [More about background apps](docs/guide.md#background-apps)
 
 ![Three apps' icons appearing on the taskbar by themselves, a click opening the menu of one, and then all of them behind one icon](docs/images/background.gif)
 
@@ -431,6 +435,10 @@ pixels, confetti, or a window that hops home.
 The dock itself has ten ways to go out of sight and come back.
 
 ![The dock going and coming back in five ways: glide, sink, step back, curtain and tilt](docs/images/hiding.gif)
+
+### In your language
+Dockster follows the language of your PC, or you choose one: Afrikaans, Brazilian Portuguese, Dutch, English, French, German, Italian,
+Japanese, Russian, Simplified Chinese or Spanish. [More about languages](docs/guide.md#dockster-in-your-language)
 
 ### And the little things
 

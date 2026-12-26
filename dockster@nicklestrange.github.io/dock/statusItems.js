@@ -8,6 +8,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
+import {_} from '../shared/language.js';
 import {ITEM_PATH, StatusWatcher, WATCHER, WATCHER_PATH} from './statusWatcher.js';
 
 const ITEM = 'org.kde.StatusNotifierItem';
@@ -98,7 +99,7 @@ class StatusItem {
 
     get title() {
         const {Title, ToolTip, Id} = this._now;
-        return [Title, ToolTip?.[2], Id].map(text => `${text ?? ''}`.trim()).find(Boolean) ?? 'Background app';
+        return [Title, ToolTip?.[2], Id].map(text => `${text ?? ''}`.trim()).find(Boolean) ?? _('Background app');
     }
 
     /** What more there is to say, such as “2 new messages”. */

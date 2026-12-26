@@ -6,6 +6,7 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {_} from '../shared/language.js';
 import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
 
@@ -19,7 +20,7 @@ class ScreenshotWidget extends DockWidget {
     }
 
     get labelText() {
-        return 'Take a screenshot';
+        return _('Take a screenshot');
     }
 
     get lookKeys() {
@@ -46,8 +47,8 @@ class ScreenshotWidget extends DockWidget {
 
     addMenuItems(menu) {
         const {screenshots} = this.dock.docks;
-        menu.addAction('Take a Screenshot', () => screenshots.start());
+        menu.addAction(_('Take a Screenshot'), () => screenshots.start());
         for (const seconds of DELAYS)
-            menu.addAction(`Take One in ${seconds} Seconds`, () => screenshots.start(seconds));
+            menu.addAction(_('Take One in {seconds} Seconds', {seconds}), () => screenshots.start(seconds));
     }
 });

@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {soundFile} from '../shared/alarmSounds.js';
+import {_} from '../shared/language.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'wait_async');
 
@@ -47,7 +48,7 @@ export class SoundPlayer {
 
     /** With what GNOME plays its own sounds with. */
     _playPlainly(file) {
-        const once = () => global.display.get_sound_player().play_from_file(file, 'Alarm', this._cancellable);
+        const once = () => global.display.get_sound_player().play_from_file(file, _('Alarm'), this._cancellable);
         this._cancellable = new Gio.Cancellable();
         once();
         this._againId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, AGAIN_S, () => {

@@ -6,6 +6,7 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
+import {_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
 import {STACK_LOOKS} from '../shared/stackLooks.js';
 import {STACK_CHOICES} from './choices.js';
@@ -43,20 +44,20 @@ function sample(settings, count) {
 }
 
 export function stacksGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: 'Apps with several windows',
-        description: 'If you open an app more than once, its windows can share one icon, like a stack of paper.'});
-    group.add(switchRow(settings, 'stack-windows', 'Stack an app’s windows',
-        'All windows of an app are under one icon. Rest the pointer on it to see them all. Off: every window has an icon of its own.'));
-    const example = new Adw.ActionRow({title: 'What a stack looks like', subtitle: 'An app with two windows, and one with four.'});
+    const group = new Adw.PreferencesGroup({title: _('Apps with several windows'),
+        description: _('If you open an app more than once, its windows can share one icon, like a stack of paper.')});
+    group.add(switchRow(settings, 'stack-windows', _('Stack an app’s windows'),
+        _('All windows of an app are under one icon. Rest the pointer on it to see them all. Off: every window has an icon of its own.')));
+    const example = new Adw.ActionRow({title: _('What a stack looks like'), subtitle: _('An app with two windows, and one with four.')});
     example.add_suffix(sample(settings, 2));
     example.add_suffix(sample(settings, 4));
-    const spread = switchRow(settings, 'stack-spread', 'Spread out when you stay on it',
-        'Keep the pointer on a stack, and it opens up into an icon for each window, in the same order as the pictures above them. ' +
-        'Click the one you want. Move away and it’s a stack again.');
-    const delay = sliderRow(settings, 'stack-spread-delay', 'Time before it spreads out',
-        'How much longer to stay on the stack after the pictures of its windows have appeared.',
+    const spread = switchRow(settings, 'stack-spread', _('Spread out when you stay on it'),
+        _('Keep the pointer on a stack, and it opens up into an icon for each window, in the same order as the pictures above them. ' +
+        'Click the one you want. Move away and it’s a stack again.'));
+    const delay = sliderRow(settings, 'stack-spread-delay', _('Time before it spreads out'),
+        _('How much longer to stay on the stack after the pictures of its windows have appeared.'),
         {lower: 0, upper: 3000, step: 100, format: ms => `${(ms / 1000).toFixed(1)} s`});
-    const look = comboRow(settings, 'stack-look', 'Look of a stack', 'How the icon shows that there are several windows.', STACK_CHOICES);
+    const look = comboRow(settings, 'stack-look', _('Look of a stack'), _('How the icon shows that there are several windows.'), STACK_CHOICES);
     for (const row of [example, look, spread, delay]) {
         settings.bind('stack-windows', row, 'sensitive', Gio.SettingsBindFlags.GET);
         group.add(row);

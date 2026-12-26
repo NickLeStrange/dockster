@@ -12,13 +12,14 @@ import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from '../shared/language.js';
 import {chosenFor, OPTIONS, splitOptions} from '../shared/perApp.js';
 import {terminalFor} from '../shared/terminals.js';
 import {realPath} from './uninstall.js';
 
 const NOT_ALLOWED = 127; // pkexec's answer
-// Leaves the terminal open, to read what the app said.
-const AND_WAIT = '"$@"; printf "\\n(It has ended. Press Enter to close this window.) "; read -r _';
+// Leaves the terminal open, to read what the app said. Its $0 is what it says then.
+const AND_WAIT = '"$@"; printf "\\n(%s) " "$0"; read -r _';
 
 function optionsFor(settings, app) {
     try {
@@ -59,7 +60,7 @@ export function launch(settings, app, {newWindow = false} = {}) {
             file.set_boolean('Desktop Entry', 'DBusActivatable', false); // that way options are lost
             GioUnix.DesktopAppInfo.new_from_keyfile(file).launch([], context());
         } catch (e) {
-            Main.notifyError(`Couldn’t start ${app.get_name()}`, e.message);
+            Main.notifyError(_('Couldn’t start {name}', {name: app.get_name()}), e.message);
         }
     } else if (newWindow && app.can_open_new_window()) {
         app.open_new_window(-1);
@@ -94,19 +95,20 @@ export function terminalCommand(settings, app, {admin = false} = {}) {
     if (!terminal || !command || admin && whyNotAsAdmin(app))
         return null;
     const words = admin ? adminCommand(settings, app) : [...command, ...optionsFor(settings, app)];
-    return [terminal.program, ...terminal.before, 'sh', '-c', AND_WAIT, 'sh', ...words];
+    return [terminal.program, ...terminal.before, 'sh', '-c', AND_WAIT, _('It has ended. Press Enter to close this window.'), ...words];
 }
 
 export function openInTerminal(settings, app, options) {
     const words = terminalCommand(settings, app, options);
     if (!words) {
-        Main.notifyError(`Couldn’t open ${app.get_name()} in a terminal`, 'There’s no terminal Dockster knows, or the app has no command of its own.');
+        Main.notifyError(_('Couldn’t open {name} in a terminal', {name: app.get_name()}),
+            _('There’s no terminal Dockster knows, or the app has no command of its own.'));
         return;
     }
     try {
         run(words);
     } catch (e) {
-        Main.notifyError(`Couldn’t open ${app.get_name()} in a terminal`, e.message);
+        Main.notifyError(_('Couldn’t open {name} in a terminal', {name: app.get_name()}), e.message);
     }
     Main.overview.hide();
 }
@@ -127,14 +129,14 @@ function changeable(path) {
 export function whyNotAsAdmin(app) {
     const command = commandOf(app), program = command && GLib.find_program_in_path(command[0]);
     if (!GLib.find_program_in_path('pkexec'))
-        return 'Your PC has no way to ask for the password (pkexec).';
+        return _('Your PC has no way to ask for the password (pkexec).');
     if (!program)
-        return 'It has no command of its own.';
+        return _('It has no command of its own.');
     if (['flatpak', 'snap'].includes(GLib.path_get_basename(realPath(program))))
-        return 'It runs in a sandbox of its own, which doesn’t work as administrator.';
+        return _('It runs in a sandbox of its own, which doesn’t work as administrator.');
     // What anyone could have changed isn't to be trusted with the whole PC.
     if ([program, ...command.slice(1).filter(word => GLib.path_is_absolute(word))].some(changeable))
-        return 'It’s in a place where other programs could have changed it, so it isn’t safe.';
+        return _('It’s in a place where other programs could have changed it, so it isn’t safe.');
     return null;
 }
 
@@ -145,7 +147,7 @@ function adminCommand(settings, app) {
 }
 
 export function openAsAdmin(settings, app) {
-    const problem = whyNotAsAdmin(app), title = `Couldn’t open ${app.get_name()} as administrator`;
+    const problem = whyNotAsAdmin(app), title = _('Couldn’t open {name} as administrator', {name: app.get_name()});
     if (problem) {
         Main.notifyError(title, problem);
         return;
@@ -155,7 +157,7 @@ export function openAsAdmin(settings, app) {
         process.wait_async(null, (_p, result) => {
             process.wait_finish(result);
             if (process.get_if_exited() && process.get_exit_status() === NOT_ALLOWED)
-                Main.notifyError(title, 'The password wasn’t right, or you aren’t an administrator of this PC.');
+                Main.notifyError(title, _('The password wasn’t right, or you aren’t an administrator of this PC.'));
         });
     } catch (e) {
         Main.notifyError(title, e.message);

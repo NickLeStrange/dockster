@@ -27,6 +27,7 @@ import {BUILTIN_PROVIDERS} from './dock/menu.js';
 import {cancelPending} from './dock/menuProperties.js';
 import {Timekeeper} from './dock/timekeeper.js';
 import {stopSettling} from './dock/windows.js';
+import {languageTag, useLanguage} from './shared/language.js';
 
 const API_VERSION = 1;
 
@@ -43,7 +44,10 @@ export default class DocksterExtension extends Extension {
     }
 
     enable() {
-        this._time = new Timekeeper(this.getSettings());
+        this._settings = this.getSettings();
+        useLanguage(this._settings.get_string('language'));
+        this._settings.connectObject('changed::language', () => this._changeLanguage(), this);
+        this._time = new Timekeeper(this._settings);
         Main.sessionMode.connectObject('updated', () => this._sync(), this);
         this._sync();
     }
@@ -52,13 +56,24 @@ export default class DocksterExtension extends Extension {
      * locked. All else is gone then, as it would be without that mode. */
     disable() {
         Main.sessionMode.disconnectObject(this);
+        this._settings.disconnectObject(this);
         this._stopDocks();
         this._time.stop();
-        this._time = null;
+        this._time = this._settings = null;
     }
 
     get time() {
         return this._time;
+    }
+
+    /** All that has words in it is made anew. */
+    _changeLanguage() {
+        const before = languageTag();
+        useLanguage(this._settings.get_string('language'));
+        if (languageTag() === before)
+            return; // (as when all settings are put back)
+        this._stopDocks();
+        this._sync();
     }
 
     _sync() {
