@@ -6,10 +6,15 @@ set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 UUIDS="'dockster-demo@nicklestrange.github.io'"
 if [ "$1" != inside ]; then
-    mkdir -p "$2"
+    mkdir -p "$2"; rm -f "$2"/*.png "$2/done"  # of an earlier time
     A11Y=/usr/share/defaults/at-spi2/accessibility.conf
     exec 9< <(sed 's|<busconfig>|&<apparmor mode="disabled"/>|' $A11Y)
-    exec bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /run --tmpfs /tmp --tmpfs /home --unshare-pid --unshare-net \
+    TOP=()  # all of this PC but its drives and the user's files, which a file manager would show
+    for dir in /*; do
+        case $dir in /dev|/proc|/run|/tmp|/home|/media|/mnt) continue ;; esac
+        if [ -L "$dir" ]; then TOP+=(--symlink "$(readlink "$dir")" "$dir"); else TOP+=(--ro-bind-try "$dir" "$dir"); fi
+    done
+    exec bwrap "${TOP[@]}" --dev /dev --proc /proc --tmpfs /run --tmpfs /tmp --tmpfs /home --unshare-pid --unshare-net \
         --die-with-parent --ro-bind "$SRC" /tmp/src --ro-bind-data 9 $A11Y --bind "$2" /tmp/out --chdir /tmp --clearenv \
         --setenv PATH /usr/bin:/bin --setenv LANG en_GB.UTF-8 --setenv DOCKSTER_SCENE "$1" bash /tmp/src/tests/record.sh inside
 fi

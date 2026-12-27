@@ -10,7 +10,7 @@ import {FILLS, MENU_MOTIONS, PANEL_MOTIONS, PANEL_STYLES} from './choices.js';
 import {colourRow, gradientRows} from './colours.js';
 import {panelPreview} from './motionPreview.js';
 import {withPreview} from './preview.js';
-import {comboRow, sliderRow, switchRow} from './rows.js';
+import {comboRow, distanceRow, sliderRow, switchRow} from './rows.js';
 
 const SPEED = () => _('How fast they play. 100% is normal, 200% is twice as fast, 50% is half as fast.');
 const RANGE = {lower: 25, upper: 300, step: 5, marks: [100]};
@@ -30,6 +30,8 @@ export function panelsGroup(settings) {
         MENU_MOTIONS), panelPreview(settings, 'menus')));
     const menuSpeed = sliderRow(settings, 'menus-speed', _('Speed of the dock menus'), SPEED(), RANGE);
     group.add(menuSpeed);
+    group.add(distanceRow(settings, 'panels-distance', _('Distance from the dock or taskbar'),
+        _('How far away everything opens, in pixels.'), 100));
     group.add(comboRow(settings, 'panels-style', _('Colours of the start menu and fly-outs'),
         _('What they’re painted with. Their text turns dark or light to suit.'), PANEL_STYLES));
     const style = () => settings.get_string('panels-style');

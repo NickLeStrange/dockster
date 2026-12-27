@@ -2598,5 +2598,7 @@
  "Largest zoom": "Grootste zoem",
  "It doesn’t go further than this.": "Dit gaan nie verder as dit nie.",
  "Zoom anywhere with the mouse wheel": "Zoem oral met die muiswiel",
- "Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.": "Hou die Super- en Ctrl-sleutel in, en draai die wiel. Super is die sleutel met die Windows-teken op die meeste sleutelborde. Dit werk ook sonder die knoppie op die dok."
+ "Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.": "Hou die Super- en Ctrl-sleutel in, en draai die wiel. Super is die sleutel met die Windows-teken op die meeste sleutelborde. Dit werk ook sonder die knoppie op die dok.",
+ "Distance from the dock or taskbar": "Afstand van die dok of taakbalk",
+ "How far away everything opens, in pixels.": "Hoe ver weg alles oopmaak, in pixels."
 }

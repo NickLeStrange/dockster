@@ -198,8 +198,8 @@
   color: #ffffff;
   font-size: 0.95em;
 }
-/* A folder's stack (stack.js): GNOME's popup bubble, with its arrow pointing at the folder's icon. */
-.dockster-stack { -arrow-rise: 10px; -arrow-base: 22px; }
+/* What opens from the dock with more in it than a menu (popup.js): the room it leaves to the edge of the screen. */
+.dockster-stack { -arrow-rise: 10px; }
 .dockster-stack .popup-menu-content { padding: 10px 8px 8px 8px; }
 .dockster-stack-header { spacing: 12px; padding: 0 8px 8px 8px; }
 .dockster-stack-title { font-weight: bold; }

@@ -14,8 +14,11 @@ import {silence, Spectrum} from '../shared/spectrum.js';
 Gio._promisify(Gio.InputStream.prototype, 'read_bytes_async');
 
 const COMMAND = 'pw-record';
-const RATE = 22050, SAMPLE = 2; // Hz; bytes
-const CHUNK = 8192;
+// `pw-record` hands over 4096 bytes at a time. At this rate that is every 23 ms: the bars get something new at each of
+// their beats, and don't stand still in between. Half as many samples are enough to work with.
+const RATE = 44100, SAMPLE = 4; // Hz; bytes
+const STEP = 2 * SAMPLE;
+const CHUNK = 4096;
 const IDLE_MS = 1500; // without being asked, until it stops
 const AGAIN_US = 1e6; // between two tries
 
@@ -32,7 +35,7 @@ const PROPERTIES = {
 };
 
 const commandFor = serial => [COMMAND, '--target', `${serial}`, '--raw', '--rate', `${RATE}`, '--channels', '1',
-    '--format', 's16', '--latency', '30ms', '-P', JSON.stringify(PROPERTIES), '-'];
+    '--format', 'f32', '--latency', '30ms', '-P', JSON.stringify(PROPERTIES), '-'];
 
 export class Listening {
     constructor(docks) {
@@ -103,7 +106,7 @@ export class Listening {
         const process = this._process = Gio.Subprocess.new(commandFor(serial),
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
         this._cancellable = new Gio.Cancellable();
-        this._spectrum = new Spectrum(RATE);
+        this._spectrum = new Spectrum(RATE / 2);
         this._read(process.get_stdout_pipe(), this._spectrum, this._cancellable).catch(e => {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 console.error(e);
@@ -114,17 +117,19 @@ export class Listening {
     }
 
     async _read(output, spectrum, cancellable) {
-        let odd = new Uint8Array(); // half a sample
+        let odd = new Uint8Array(); // less than two samples
         for (;;) {
-            const bytes = await output.read_bytes_async(CHUNK, GLib.PRIORITY_DEFAULT_IDLE, cancellable);
+            const bytes = await output.read_bytes_async(CHUNK, GLib.PRIORITY_DEFAULT, cancellable);
             if (!bytes.get_size())
                 return;
             const all = new Uint8Array(odd.length + bytes.get_size());
             all.set(odd);
             all.set(bytes.toArray(), odd.length);
-            const whole = all.length - all.length % SAMPLE;
+            const whole = all.length - all.length % STEP;
             odd = all.slice(whole);
-            spectrum.hear(new Int16Array(all.buffer, 0, whole / SAMPLE));
+            const samples = new Float32Array(all.buffer, 0, whole / SAMPLE);
+            spectrum.hear(Float32Array.from({length: samples.length / 2},
+                (_v, i) => (samples[2 * i] + samples[2 * i + 1]) / 2));
             spectrum.update();
         }
     }

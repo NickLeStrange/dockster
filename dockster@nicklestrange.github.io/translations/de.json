@@ -2598,5 +2598,7 @@
  "Largest zoom": "Stärkste Vergrößerung",
  "It doesn’t go further than this.": "Weiter geht es nicht.",
  "Zoom anywhere with the mouse wheel": "Überall mit dem Mausrad vergrößern",
- "Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.": "Halten Sie die Super- und die Strg-Taste gedrückt und drehen Sie das Rad. Super ist auf den meisten Tastaturen die Taste mit dem Windows-Zeichen. Das geht auch ohne den Knopf auf dem Dock."
+ "Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.": "Halten Sie die Super- und die Strg-Taste gedrückt und drehen Sie das Rad. Super ist auf den meisten Tastaturen die Taste mit dem Windows-Zeichen. Das geht auch ohne den Knopf auf dem Dock.",
+ "Distance from the dock or taskbar": "Abstand zum Dock oder zur Taskleiste",
+ "How far away everything opens, in pixels.": "Wie weit entfernt sich alles öffnet, in Pixeln."
 }

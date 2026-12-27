@@ -116,7 +116,7 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
     openDockMenu();
     await waitFor(() => poseOf(dockMenu._boxPointer) === REST && dockMenu._boxPointer.opacity === 255, 3000);
     await sleep(300);
-    const {actor} = dockMenu.skin, [x, y] = actor.get_transformed_position(), {width} = actor;
+    const actor = dockMenu.skin, [x, y] = actor.get_transformed_position(), {width} = actor;
     const [corner, inside] = [await colourAt(x + 1, y + 1), await colourAt(x + width / 2, y + 4)];
     check('a menu’s background is as round as its edge', inside[0] > 200 && inside[1] < 60 && !(corner[0] > 200 && corner[1] < 60), `${corner}; ${inside}`);
     await test._shot('panels-corners');
@@ -165,7 +165,7 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
         bubble.open(BoxPointer.PopupAnimation.NONE);
         await sleep(500);
         await test._shot(`panels-${name}`);
-        const said = [bubble.colour.join(), bubble.actor.has_style_class_name('dockster-panel-light'), Boolean(bubble.skin?.actor.mapped)];
+        const said = [bubble.colour.join(), bubble.actor.has_style_class_name('dockster-panel-light'), Boolean(bubble.skin?.mapped)];
         bubble.close(BoxPointer.PopupAnimation.NONE);
         await sleep(100);
         return said.join(' ');
@@ -211,7 +211,7 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
     app.openMenu();
     await sleep(500);
     const menu = dock.menuManager.activeMenu;
-    check('menus too', Boolean(menu?.skin?.actor.mapped), String(menu));
+    check('menus too', Boolean(menu?.skin?.mapped), String(menu));
     await test._shot('panels-menu');
     menu?.close(BoxPointer.PopupAnimation.NONE);
 

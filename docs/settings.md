@@ -320,6 +320,7 @@ How everything that opens from the dock [looks, and how it comes and goes](guide
 | Speed of the start menu and fly-outs | **100%** (25–300%) | 200% is twice as fast, 50% is half as fast |
 | Dock menu animation | **The same as the fly-outs**, The usual one, None, Fade, Slide, Grow, Pop, Bounce, Unroll, Unfold, Drift, Zoom, Swing, Spin | The same for the menus that open with a right-click |
 | Speed of the dock menus | **100%** (25–300%) | How fast those menus are. Appears once they have an animation of their own |
+| Distance from the dock or taskbar | **12** pixels (0–100) | How far away everything opens. At 0 it touches the dock |
 | Colours of the start menu and fly-outs | **The usual ones**, The same as the dock, Your own | *The usual ones*: those of your GNOME theme. *The same as the dock*: its colour or gradient, and its transparency. The colour and the gradient below appear with *Your own* |
 | Colour of the start menu and fly-outs | **Dark grey**, any colour | The colour of their background. Their text turns dark or light to suit |
 | Gradient of the start menu and fly-outs | **One colour**, Straight, Mirrored, Round, Diamond, Sweep, Stripes | Several colours instead of one, as for the dock |

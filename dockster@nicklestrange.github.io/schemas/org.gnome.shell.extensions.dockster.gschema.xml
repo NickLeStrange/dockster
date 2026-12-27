@@ -1296,6 +1296,11 @@
       <default>90</default>
       <summary>Which way that runs, in degrees: 0 to the right, 90 down</summary>
     </key>
+    <key name="panels-distance" type="i">
+      <range min="0" max="100"/>
+      <default>12</default>
+      <summary>How far from the dock everything opens that opens from it, px</summary>
+    </key>
     <key name="panels-transparency" type="i">
       <range min="0" max="100"/>
       <default>0</default>

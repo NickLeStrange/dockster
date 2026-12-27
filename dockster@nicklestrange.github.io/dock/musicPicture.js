@@ -26,7 +26,7 @@ export function soundFace(docks, width, height, draw) {
     const levels = () => (clock.time ? listening.levelsOf(current) : null) ?? silence();
     const face = new Face(width, height, (cr, w, h) => draw(cr, w, h, levels()));
     if (current?.playing)
-        clock.follow(face, () => face.queue_repaint(), {always: true});
+        clock.follow(face, () => face.queue_repaint(), {always: true, isSteady: true});
     return face;
 }
 

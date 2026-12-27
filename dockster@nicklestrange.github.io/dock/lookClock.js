@@ -21,6 +21,7 @@ const BEAT_MS = 24; // at least: each second frame of most screens
 const MANY = 8;
 const MUCH = 90000;
 const MANY_BEAT_MS = 40; // with more drawings, or px of them, each third: that takes the processor's time
+// (what moves with the sound keeps to each second: there it shows)
 const BATTERY_BEAT_MS = 80; // on battery, if the user wants to save it
 const LONGEST_MS = 100; // after a hitch, all goes on from where it was
 const LOOK_MS = 200; // between two looks at what can be seen
@@ -29,10 +30,12 @@ const SETTLE_MS = 100; // after a window moved, until it looks what can be seen 
 export class LookClock {
     constructor(docks) {
         this._docks = docks;
-        // actor -> {beat: what to do each time, always: also while others pause, isShort: soon over}
+        // actor -> {beat: what to do each time, always: also while others pause, isShort: soon over,
+        // isSteady: as often however much there is to draw}
         this._followers = new Map();
         this._time = 1;
         this._since = 0; // ms, since the last beat
+        this._sinceSteady = 0; // the same, for what is steady
         this._seen = null; // the actors that can be seen, or null: to be looked up
         this._sinceSeen = 0; // ms, since that
         this._beatMs = BEAT_MS;
@@ -69,11 +72,11 @@ export class LookClock {
 
     /**
      * beat() is called now and at each beat, as long as the actor is there, or until leave(). isShort: all stays
-     * smooth, also on battery
+     * smooth, also on battery; isSteady: however much else there is to draw
      */
-    follow(actor, beat, {always = false, isShort = false} = {}) {
+    follow(actor, beat, {always = false, isShort = false, isSteady = false} = {}) {
         const known = this._followers.get(actor);
-        this._followers.set(actor, {beat, always, isShort});
+        this._followers.set(actor, {beat, always, isShort, isSteady});
         if (known?.isShort !== isShort)
             this._seen = null;
         if (!known) {
@@ -117,22 +120,27 @@ export class LookClock {
     _frame() {
         const passed = Math.min(this._timeline.get_delta(), LONGEST_MS);
         this._since += passed;
-        if (this._since < this._beatMs)
-            return;
-        const pauses = this._pauses;
-        if (!pauses)
-            this._time += this._since / 1000;
-        this._sinceSeen += this._since;
-        this._since = 0;
-        if (!this._seen || this._sinceSeen >= LOOK_MS)
-            this._look();
-        const seen = this._seen;
+        this._sinceSteady += passed;
+        const isBeat = this._since >= this._beatMs;
+        const isSteadyBeat = this._sinceSteady >= (this._saves ? BATTERY_BEAT_MS : BEAT_MS);
+        if (isSteadyBeat)
+            this._sinceSteady = 0;
+        const pauses = isBeat && this._pauses;
+        if (isBeat) {
+            if (!pauses)
+                this._time += this._since / 1000;
+            this._sinceSeen += this._since;
+            this._since = 0;
+            if (!this._seen || this._sinceSeen >= LOOK_MS)
+                this._look();
+        }
+        const seen = this._seen ?? [];
         for (const actor of seen) {
             const follower = this._followers.get(actor); // (none: it has left)
-            if (follower && (follower.always || !pauses))
+            if (follower?.isSteady ? isSteadyBeat : follower && isBeat && (follower.always || !pauses))
                 follower.beat();
         }
-        if (!seen.length)
+        if (isBeat && !seen.length)
             this._rest();
     }
 
@@ -150,7 +158,7 @@ export class LookClock {
     /** On battery all is drawn less often, if that is wanted. */
     get _saves() {
         return this._battery.inUse && this._docks.settings.get_boolean('looks-save-battery') &&
-            !this._seen.some(actor => this._followers.get(actor).isShort);
+            !this._seen?.some(actor => this._followers.get(actor)?.isShort);
     }
 
     /** There is nothing to see: no frames are asked for, until something tells that this may be different. */

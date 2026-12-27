@@ -12,7 +12,7 @@ import {hand} from './desktop.js';
 
 const TEST = 'io.github.dockster.Test.desktop', OTHER = 'io.github.dockster.Other.desktop';
 const WIDGETS = ['show-start-menu', 'show-notifications', 'show-tray', 'show-digital-clock'];
-const CLEAR = 12; // px, as in standOff.js
+const CLEAR = 12; // px, as it comes
 
 const rectOf = actor => {
     const [x, y] = actor.get_transformed_position(), [width, height] = actor.get_transformed_size();
@@ -99,7 +99,9 @@ export async function trimChecks(test, dock, win, {sleep, waitFor}) {
         'an app’s menu': [() => dock.iconFor(TEST), item => item.openMenu(), item => item._menu],
         'a widget’s menu': [() => dock.widgetFor('show-digital-clock'), item => item.openMenu(), item => item._menu],
     };
-    for (const [bar, position, zoom] of [[false, 'bottom', false], [false, 'bottom', true], [true, 'bottom', true], [false, 'top', false], [true, 'left', false], [false, 'right', false]]) {
+    for (const [bar, position, zoom, chosen = CLEAR] of [[false, 'bottom', false], [false, 'bottom', true], [true, 'bottom', true], [false, 'top', false], [true, 'left', false], [false, 'right', false],
+        [false, 'bottom', false, 60], [true, 'bottom', false, 0], [false, 'left', false, 60]]) {
+        s.set_int('panels-distance', chosen);
         s.set_boolean('taskbar', bar);
         s.set_string('position', position);
         s.set_boolean('icon-zoom', zoom);
@@ -116,8 +118,8 @@ export async function trimChecks(test, dock, win, {sleep, waitFor}) {
                 gaps[name] = 'none';
                 continue;
             }
-            const box = menu._boxPointer, body = rectOf(menu.isBubble ? box.bin : box.bin.child), r = placement.shownRect();
-            gaps[name] = Math.round({bottom: r.y - body.bottom, top: body.y - r.y - r.height, left: body.x - r.x - r.width, right: r.x - body.right}[position] - (menu.isBubble ? box.get_theme_node().get_length('-arrow-border-width') : 0));
+            const box = menu._boxPointer, body = rectOf(box.bin.child), r = placement.shownRect();
+            gaps[name] = Math.round({bottom: r.y - body.bottom, top: body.y - r.y - r.height, left: body.x - r.x - r.width, right: r.x - body.right}[position]);
             if (!Number.isFinite(gaps[name]))
                 gaps[name] = JSON.stringify([body, r, menu.actor.mapped]);
             if (name === 'tray' || name === 'clock')
@@ -126,9 +128,26 @@ export async function trimChecks(test, dock, win, {sleep, waitFor}) {
             await sleep(150);
         }
         await away();
-        check(`everything opens as far from ${bar ? 'the taskbar' : 'the dock'} at the ${position}${zoom ? ', with zoom' : ''}`, Object.values(gaps).every(gap => Math.abs(gap - CLEAR) <= 1), JSON.stringify(gaps));
+        check(`everything opens as far from ${bar ? 'the taskbar' : 'the dock'} at the ${position}${zoom ? ', with zoom' : ''}, ${chosen} px`, Object.values(gaps).every(gap => Math.abs(gap - chosen) <= 1), JSON.stringify(gaps));
     }
-    ['position', 'icon-zoom'].forEach(key => s.reset(key));
+    ['position', 'icon-zoom', 'taskbar'].forEach(key => s.reset(key));
+    s.set_int('panels-distance', 60);
+    s.set_int('preview-delay', 50);
+    s.set_boolean('preview-focused-app', true);
+    await sleep(900);
+    const icon = dock.iconFor(TEST);
+    await mouse.move(...mouse.middle(icon), 6);
+    const shown = await waitFor(() => dock.previews._popup && dock.previews._popup !== dock.previews._label && dock.previews._popup, 3000);
+    await sleep(600);
+    const above = shown && Math.round(placement.shownRect().y - rectOf(shown).bottom);
+    check('window previews too', Math.abs(above - 60) <= 2, above);
+    await test._shot('trim-previews-far');
+    const [px, py] = mouse.middle(shown);
+    await mouse.move(px, py, 40);
+    await sleep(700);
+    check('and the pointer gets to them', dock.previews._popup === shown && shown.hover);
+    await away();
+    ['panels-distance', 'preview-delay', 'preview-focused-app'].forEach(key => s.reset(key));
 
     // ---- The show desktop button ----
     s.set_boolean('taskbar', true);

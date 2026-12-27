@@ -33,6 +33,7 @@ import {movingChecks} from './moving.js';
 import {accessChecks} from './access.js';
 import {magnifierChecks} from './magnifier.js';
 import {musicChecks} from './music.js';
+import {musicBarsChecks} from './musicBars.js';
 import {musicMoreChecks} from './musicMore.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
@@ -2190,12 +2191,10 @@ export default class DocksterTest extends Extension {
         const [bw, bh] = bubble.get_transformed_size();
         const [ix, iy] = icon.get_transformed_position();
         const [iw] = icon.get_transformed_size();
-        const rise = bubble.get_theme_node().get_length('-arrow-rise');
-        // Drawn, in the theme's menu colour (GNOME's theme leaves the arrow without one).
         const [hasArrowColour, arrowColour] = bubble.get_theme_node().lookup_color('-arrow-background-color', false);
-        this._check('the stack opens above the folder\'s icon, its arrow pointing down at it',
-            bubble.arrowSide === St.Side.BOTTOM && rise > 0 && hasArrowColour && arrowColour.alpha > 200 && by + bh <= iy + 2 && bx < ix + iw / 2 &&
-            bx + bw > ix + iw / 2, `bubble ${bx},${by} ${bw}x${bh}, icon ${ix},${iy} ${iw} wide, arrow rise ${rise}`);
+        this._check('the stack opens above the folder\'s icon, without an arrow',
+            bubble.arrowSide === St.Side.BOTTOM && !(hasArrowColour && arrowColour.alpha) && by + bh <= iy + 2 && bx < ix + iw / 2 &&
+            bx + bw > ix + iw / 2, `bubble ${bx},${by} ${bw}x${bh}, icon ${ix},${iy} ${iw} wide`);
         await this._shot('folder-stack');
         const labels = stack.items.map(i => i.itemLabel.text);
         const want = ['Alpha', 'beta', '2 notes.txt', '10 notes.txt', 'doc.pdf', 'f01.txt', 'f02.txt', 'f03.txt',
@@ -2439,6 +2438,8 @@ export default class DocksterTest extends Extension {
             await accessChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'magnifier') {
             await magnifierChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'music-bars') {
+            await musicBarsChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'music-more') {
             await musicMoreChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'music') {

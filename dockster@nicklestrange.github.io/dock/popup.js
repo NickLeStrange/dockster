@@ -13,9 +13,8 @@ import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {BubbleSkin} from './bubbleSkin.js';
 import {movePopup} from './panelMotion.js';
-import {mainColour, panelLook, setInk} from './panelSkin.js';
+import {mainColour, panelLook, PanelSkin, setInk, setUnblurred} from './panelSkin.js';
 import {setReading} from './reading.js';
 import {rectOf, StandOff} from './standOff.js';
 import {scaleFactor} from './util.js';
@@ -35,7 +34,7 @@ const mix = (from, to, part) => Math.round(from + (to - from) * part);
 
 export class DockPopup extends PopupMenu.PopupMenu {
     /**
-     * source: what the arrow points at; within: the open menu it belongs to, which stays open beside it; at: where it
+     * source: what it opens from; within: the open menu it belongs to, which stays open beside it; at: where it
      * opens then, {x, y, width, height}; over: as it, what it opens over, if that is only a part of the source
      */
     constructor(dock, source, {alignment = 0.5, styleClass = 'app-menu', within = null, at = null, over = null} = {}) {
@@ -44,7 +43,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
         this._within = within;
         this._at = at;
         this._overRect = over;
-        this._standOff = new StandOff(this._boxPointer, this.isBubble);
+        this._standOff = new StandOff(this._boxPointer);
         this.actor.add_style_class_name(styleClass);
         const {settings} = dock.docks;
         movePopup(this._boxPointer, settings, this.motionKind, this.isBubble);
@@ -109,14 +108,17 @@ export class DockPopup extends PopupMenu.PopupMenu {
             return;
         }
         this._setSkin(look);
-        this._paint(look, node);
+        this._content.set_style(look ? CLEAR : null);
     }
 
     /** What is behind it, or null: the theme's own. */
     _setSkin(look) {
         if (Boolean(look) !== Boolean(this._skin)) {
             this._skin?.destroy();
-            this._skin = look ? new BubbleSkin(this._boxPointer, this._content) : null;
+            this._skin = look ? new PanelSkin() : null;
+            if (look)
+                this._content.get_parent().insert_child_below(this._skin, this._content);
+            setUnblurred(this._content, Boolean(look));
         }
         this._skin?.setLook(look);
     }
@@ -126,10 +128,6 @@ export class DockPopup extends PopupMenu.PopupMenu {
         this._isStale = this.isOpen || this.actor.visible; // then once it has gone
         if (!this._isStale)
             this.actor.get_parent()?.remove_child(this.actor);
-    }
-
-    _paint(look) {
-        this._content.set_style(look ? CLEAR : null);
     }
 
     get skin() {
@@ -155,7 +153,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
         return 'menus';
     }
 
-    /** It draws its own background. */
+    /** It has whatever it likes in it, instead of menu items. */
     get isBubble() {
         return false;
     }
@@ -218,8 +216,9 @@ export class DockPopup extends PopupMenu.PopupMenu {
         const rect = placement.shownRect();
         const scale = scaleFactor();
         const panel = Main.layoutManager.panelBox.height + 24 * scale;
-        return [m.width - (vertical ? rect.width : 0) - 64 * scale,
-            m.height - (vertical ? 0 : rect.height) - panel - 48 * scale]
+        const away = this.dock.docks.settings.get_int('panels-distance') * scale;
+        return [m.width - (vertical ? rect.width + away : 0) - 52 * scale,
+            m.height - (vertical ? 0 : rect.height + away) - panel - 36 * scale]
             .map(v => Math.floor(v / scale));
     }
 }
@@ -244,21 +243,6 @@ export class DockBubble extends DockPopup {
     _limitHeight() {}
 
     _makeScroll() {}
-
-    /**
-     * GNOME's theme paints menus on their content box and leaves the bubble's arrow without a colour, so it doesn't
-     * show. The bubble is drawn whole instead: box and arrow, one shape.
-     */
-    _paint(look, node) {
-        const css = c => `rgba(${c.red}, ${c.green}, ${c.blue}, ${(c.alpha / 255).toFixed(3)})`;
-        const none = 'transparent';
-        const border = node.get_border_width(St.Side.TOP);
-        const radius = node.get_border_radius(St.Corner.TOPLEFT);
-        this.actor.set_style(`-arrow-background-color: ${look ? none : css(node.get_background_color())}; ` +
-            `-arrow-border-color: ${look ? none : css(node.get_border_color(St.Side.TOP))}; -arrow-border-width: ${border}px; ` +
-            `-arrow-border-radius: ${radius}px;`);
-        this._content.set_style(CLEAR);
-    }
 
     // GNOME opens a menu only if it has menu items.
     isEmpty() {

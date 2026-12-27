@@ -2598,5 +2598,7 @@
  "Largest zoom": "Zoom maximal",
  "It doesn’t go further than this.": "Il ne va pas plus loin.",
  "Zoom anywhere with the mouse wheel": "Zoomer partout avec la molette",
- "Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.": "Maintenez les touches Super et Ctrl, et tournez la molette. Super est la touche avec le signe Windows sur la plupart des claviers. Cela marche aussi sans le bouton sur le dock."
+ "Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.": "Maintenez les touches Super et Ctrl, et tournez la molette. Super est la touche avec le signe Windows sur la plupart des claviers. Cela marche aussi sans le bouton sur le dock.",
+ "Distance from the dock or taskbar": "Distance du dock ou de la barre des tâches",
+ "How far away everything opens, in pixels.": "À quelle distance tout s’ouvre, en pixels."
 }

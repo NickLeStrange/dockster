@@ -2586,5 +2586,7 @@
  "Largest zoom": "最大放大倍数",
  "It doesn’t go further than this.": "不会超过这个倍数。",
  "Zoom anywhere with the mouse wheel": "用鼠标滚轮随处缩放",
- "Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.": "按住 Super 和 Ctrl 键并滚动滚轮。在大多数键盘上，Super 是带有 Windows 标志的键。程序坞上没有该按钮也可以使用。"
+ "Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.": "按住 Super 和 Ctrl 键并滚动滚轮。在大多数键盘上，Super 是带有 Windows 标志的键。程序坞上没有该按钮也可以使用。",
+ "Distance from the dock or taskbar": "与程序坞或任务栏的距离",
+ "How far away everything opens, in pixels.": "所有内容打开时离它多远，以像素计。"
 }

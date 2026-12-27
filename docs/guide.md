@@ -988,6 +988,9 @@ settings' **Look** page, under **Start menu and fly-outs**.
 | **Swing** | Swings up on the dock's edge like a hatch |
 | **Spin** | Whirls out of its icon |
 
+**How far from the dock they open.** Raise *Distance from the dock or taskbar* for more air between them, or lower it to bring them closer. At 0
+they touch.
+
 **What colour they are.** *The usual ones* follow your GNOME theme. *The same as the dock* makes them match your dock. With *Your own* you
 pick a colour or a gradient, and how see-through it is. The text turns dark or light by itself, so you can always read it.
 

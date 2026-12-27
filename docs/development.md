@@ -54,7 +54,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `openClose.js`, `windowEffects.js` | The same for windows that open and close |
 | `flyingWindow.js`, `effectSums.js` | Drawing a window in the pieces of an effect; the sums all effects share |
 | `standOff.js` | How far everything that opens from the dock stays from it |
-| `panelSkin.js`, `bubbleSkin.js`, `panelMotion.js`, `desktopPanel.js` | The background of what opens from the dock, also for Blur my Shell; that with an arrow; how it comes and goes; what widgets on the desktop lie on |
+| `panelSkin.js`, `panelMotion.js`, `desktopPanel.js` | The background of what opens from the dock, also for Blur my Shell; how it comes and goes; what widgets on the desktop lie on |
 | `steady.js` | Keeps an animation from leaping ahead after a frame that took long, as the first ones after logging in do |
 | `glassTile.js`, `showDesktop.js` | What open apps stand on, on a taskbar; the button that shows all windows or puts them away |
 | `widgets.js`, `widget.js`, `lookPicture.js`, `ownLooks.js` | The list of widgets; what they have in common; the picture of a look, with icons in it; getting the looks that the user made |

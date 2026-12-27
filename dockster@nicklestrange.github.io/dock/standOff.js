@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How far what opens from the dock stays from it: all the same, whatever it is, whatever it opens from, and however
-// large the icon under the pointer is. GNOME puts a menu against an actor, so it gets one that is just far enough away.
+// How far what opens from the dock stays from it: as far as the user has chosen, whatever it is, wherever it opens,
+// and however large the icon under the pointer is. GNOME puts a menu against an actor, so it gets one that is just far
+// enough away.
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -9,8 +10,6 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {scaleFactor} from './util.js';
-
-const CLEAR = 12; // px between the dock's edge and what opens (a bubble's arrow is in between)
 
 /** The button that something is in, or null. */
 function buttonOf(actor) {
@@ -25,10 +24,9 @@ export function rectOf(actor) {
 }
 
 export class StandOff {
-    /** box: GNOME's box pointer of a menu; drawn: it draws its own background, with an arrow (popup.js) */
-    constructor(box, drawn = false) {
+    /** box: GNOME's box pointer of a menu */
+    constructor(box) {
         this._box = box;
-        this._drawn = drawn;
     }
 
     /** What there is around it that isn't seen: px between its edge on that side and what is drawn. */
@@ -39,8 +37,6 @@ export class StandOff {
             : (upright
                 ? [St.Side.TOP, St.Side.BOTTOM]
                 : [St.Side.LEFT, St.Side.RIGHT]).reduce((sum, s) => sum + node.get_margin(s), 0);
-        if (this._drawn)
-            return rise + own;
         const content = this.content ?? this._box.bin.child; // (menus of the dock say what theirs is)
         return rise + own + node.get_length('-arrow-border-width') + (content?.get_theme_node().get_margin(side) ?? 0);
     }
@@ -49,7 +45,8 @@ export class StandOff {
      * For a menu that has just been opened. dock: as a menu knows it; source: what it opens from; at: another place for
      * it, {x, y, width, height}; clear: px; over: as it, where along the dock's edge
      */
-    sync(dock, source, side, {alignment = 0.5, at = null, clear = CLEAR, over = null} = {}) {
+    sync(dock, source, side, {alignment = 0.5, at = null, over = null,
+        clear = dock.docks.settings.get_int('panels-distance')} = {}) {
         const button = buttonOf(source);
         if (!button && !at)
             return;

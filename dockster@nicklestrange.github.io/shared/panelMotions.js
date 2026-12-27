@@ -5,7 +5,7 @@
 //
 // Each is what differs from being there, before it has come. out: away from the dock, px; along: beside it, px; wide,
 // tall: its size; turn: in degrees, in the plane of the screen; lean: the same, out of it, about the dock's edge;
-// alpha. from: what stays where it is while it grows: the 'arrow' that points at its icon, the 'edge' at the dock, or
+// alpha. from: what stays where it is while it grows: the 'arrow', which is where its icon is, the 'edge' at the dock, or
 // its 'middle'. How it goes there: ease (see EASES); ms: how long at a speed of 100%.
 
 export const HERE = {out: 0, along: 0, wide: 1, tall: 1, turn: 0, lean: 0, alpha: 1};

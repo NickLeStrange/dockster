@@ -17,7 +17,7 @@ TITLES = {
     "desktop-panel-transparency": "Transparency of the panel", "desktop-blur": "Blur my Shell",
     "start-menu-animation": "Start menu animation", "panels-animation": "Fly-out animation", "panels-speed": "Speed of the start menu and fly-outs",
     "menus-animation": "Dock menu animation", "menus-speed": "Speed of the dock menus",
-    "panels-style": "Colours of the start menu and fly-outs", "panels-colour": "Colour of the start menu and fly-outs",
+    "panels-distance": "Distance from the dock or taskbar", "panels-style": "Colours of the start menu and fly-outs", "panels-colour": "Colour of the start menu and fly-outs",
     "panels-fill": "Gradient of the start menu and fly-outs", "panels-gradient-colours": "Gradient colours", "panels-gradient-angle": "Direction",
     "panels-transparency": "Transparency of the start menu and fly-outs", "panels-blur": "Blur my Shell",
     "position": "Position", "dock-alignment": "Alignment", "dock-free": "Free-floating dock", "dock-upright": "Upright",

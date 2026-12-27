@@ -31,7 +31,7 @@ import {panelLook, PanelSkin, setInk} from './panelSkin.js';
 import {PreviewCard} from './previewCard.js';
 import {setPlaced} from './reading.js';
 import {StackRow} from './stackRow.js';
-import {toggleStyleClass} from './util.js';
+import {scaleFactor, toggleStyleClass} from './util.js';
 import {VolumePanel} from './volumePanel.js';
 
 const PREVIEW_W = 220; // at 100 %
@@ -42,7 +42,7 @@ const CARD = 20;
 const TITLE = 36;
 const MAX_PREVIEWS = 24;
 const SMALLEST = 0.6; // of the size set: smaller than this in one row, they go in several
-const GAP = 8;
+const GAP = 8; // px to the edges of the screen, and between a name and the dock
 const MOST_NOTICES = 4; // the rest scrolls
 const LEAVE_DELAY_MS = 300;
 const FADE_MS = 120;
@@ -495,12 +495,18 @@ export class PreviewController {
         return box;
     }
 
+    /** How far from the dock they are: as all else that opens from it. */
+    get _away() {
+        return this.settings.get_int('panels-distance') * scaleFactor();
+    }
+
     /** How large the pictures can be, of 100 %, with so many beside each other in so many rows (columns, on a side). */
     _previewScale(count, rows) {
         const m = this._dock.monitor, {vertical} = this._dock;
         const [across, down] = vertical ? [rows, count] : [count, rows];
-        const [width, height] = [m.width - 4 * GAP - (vertical ? this._dock.width : 0),
-            m.height - Main.layoutManager.panelBox.height - 4 * GAP - (vertical ? 0 : this._dock.height)];
+        const [width, height] = [m.width - 3 * GAP - (vertical ? this._dock.width + this._away : GAP),
+            m.height - Main.layoutManager.panelBox.height - 3 * GAP -
+                (vertical ? GAP : this._dock.height + this._away)];
         const fits = [(width / across - CARD) / PREVIEW_W, (height / down - CARD - TITLE) / PREVIEW_H];
         // (in one row, only the way it runs matters)
         const room = rows > 1 ? Math.min(...fits) : fits[vertical ? 1 : 0];
@@ -543,20 +549,20 @@ export class PreviewController {
         const [ix, iy] = icon.get_transformed_position(), [iw, ih] = icon.get_transformed_size();
         const [dx, dy] = this._dock.get_transformed_position();
         const [dw, dh] = this._dock.get_transformed_size();
-        const [pw, ph] = [popup.width, popup.height];
+        const [pw, ph] = [popup.width, popup.height], away = popup === this._label ? GAP : this._away;
         let x, y;
         switch (this._dock.position) {
         case 'left':
-            x = dx + dw + GAP;
+            x = dx + dw + away;
             y = iy + ih / 2 - ph / 2;
             break;
         case 'right':
-            x = dx - pw - GAP;
+            x = dx - pw - away;
             y = iy + ih / 2 - ph / 2;
             break;
         default:
             x = ix + iw / 2 - pw / 2;
-            y = this._dock.position === 'top' ? dy + dh + GAP : dy - ph - GAP;
+            y = this._dock.position === 'top' ? dy + dh + away : dy - ph - away;
         }
         // Clear of the icon at its largest (zoom.js), whatever its size at the moment.
         const grown = (this._dock.iconZoomMax - 1) * (this._dock.vertical ? this._icon.width : this._icon.height);

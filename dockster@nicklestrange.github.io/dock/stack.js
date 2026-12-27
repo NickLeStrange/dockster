@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What fans out above a folder on the dock, of files (folders.js) or of apps (appGroups.js): GNOME's popup bubble, its
-// arrow pointing at the icon, with a header and a grid of icons with their names. `folder-items` of them show (10 by
-// default: 2 rows of 5; rows of up to 5), the rest a scroll away.
+// What fans out above a folder on the dock, of files (folders.js) or of apps (appGroups.js): a panel with a header
+// and a grid of icons with their names. `folder-items` of them show (10 by default: 2 rows of 5; rows of up to 5), the
+// rest a scroll away.
 
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
@@ -14,7 +14,7 @@ const COLUMNS = 5;
 export const ITEM_ICON = 48;
 
 export class Stack extends DockBubble {
-    /** source: what the arrow points at */
+    /** source: what it opens from */
     constructor(dock, source) {
         super(dock, source);
         this.header = new St.BoxLayout({style_class: 'dockster-stack-header'});

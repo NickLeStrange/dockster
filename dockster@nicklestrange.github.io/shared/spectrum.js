@@ -9,8 +9,8 @@ const BANDS = 24;
 const LOWEST = 45, HIGHEST = 9000; // Hz
 const RANGE = 36; // dB between nothing to see and all of it
 const QUIETEST = -58; // dB: what is softer than this doesn't count as loud, however soft all is
-const FORGETS = 0.12; // dB each time: how fast it gets used to softer music
-const RISES = 0.65, FALLS = 0.2; // how much of the way each time
+const FORGETS = 0.03; // dB each time: how fast it gets used to softer music
+const RISES = 0.45, FALLS = 0.1; // how much of the way each time, about 43 times a second
 const TREBLE = 0.5; // dB for each band: high sounds are softer, but not to ears
 
 export const silence = () => new Array(BANDS).fill(0);
@@ -36,10 +36,10 @@ export class Spectrum {
         this.levels = silence();
     }
 
-    /** Samples, -32768 to 32767. */
+    /** Samples, -1 to 1. */
     hear(samples) {
         for (const sample of samples) {
-            this._last[this._at] = sample / 32768;
+            this._last[this._at] = sample;
             this._at = (this._at + 1) % SIZE;
         }
     }
