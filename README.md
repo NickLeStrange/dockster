@@ -152,6 +152,17 @@ It's also on [Flathub](https://flathub.org/apps/com.mattjakeman.ExtensionManager
 
 ### 2. Get Dockster
 
+1. Copy this line, paste it into the Terminal, and press **Enter**. It downloads the newest Dockster and installs it, for you
+   only. The button at the right end of the line copies it.
+
+   ```bash
+   curl -fL https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip -o /tmp/dockster.zip || wget https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip -O /tmp/dockster.zip && gnome-extensions install --force /tmp/dockster.zip
+   ```
+2. **Log out and back in.** Your desktop only finds new extensions when you log in.
+
+<details>
+<summary><b>I'd rather download it myself</b></summary>
+
 1. **[Download dockster.zip](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip).** Don't open
    or unpack it.
 2. Paste this into the Terminal. It expects the file in your Downloads folder:
@@ -159,7 +170,8 @@ It's also on [Flathub](https://flathub.org/apps/com.mattjakeman.ExtensionManager
    ```bash
    gnome-extensions install --force ~/Downloads/dockster.zip
    ```
-3. **Log out and back in.** Your desktop only finds new extensions when you log in.
+3. **Log out and back in.**
+</details>
 
 ### 3. Switch it on
 
