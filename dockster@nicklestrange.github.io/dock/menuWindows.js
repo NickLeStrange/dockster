@@ -29,9 +29,11 @@ export function windowsProvider(ctx) {
 
 /** All of its windows away at once, or back. */
 export function minimizeProvider(ctx) {
-    const {windows} = ctx, there = windows.filter(window => !window.minimized && window.can_minimize());
+    const {windows} = ctx;
+    const there = windows.filter(window => !window.minimized && window.can_minimize());
     if (there.length) {
-        ctx.addAction(windows.length > 1 ? _('Minimise All Windows') : _('Minimise'), () => there.forEach(window => window.minimize()));
+        ctx.addAction(windows.length > 1 ? _('Minimise All Windows') : _('Minimise'),
+            () => there.forEach(window => window.minimize()));
     } else if (windows.length && windows.every(window => window.minimized)) {
         ctx.addAction(windows.length > 1 ? _('Bring Back All Windows') : _('Bring Back'), () => {
             [...windows].reverse().forEach(window => window.unminimize()); // the one used last ends up on top
@@ -42,7 +44,9 @@ export function minimizeProvider(ctx) {
 
 /** Which windows go under this icon (windowGroups.js). */
 export function groupProvider(ctx) {
-    const {app, dock, windows} = ctx, {settings, docks: {windowGroups: groups}} = dock, id = app.get_id();
+    const {app, dock, windows} = ctx;
+    const {settings, docks: {windowGroups: groups}} = dock;
+    const id = app.get_id();
     if (dock.isDesktop || settings.get_boolean('locked'))
         return;
     const list = subMenu(_('Group Windows'));
@@ -64,8 +68,9 @@ export function groupProvider(ctx) {
     }
     // An open app that isn't pinned can go under another.
     if (windows.length && !AppFavorites.getAppFavorites().isFavorite(id)) {
-        const others = Shell.AppSystem.get_default().get_running().filter(other => other !== app && !other.is_window_backed() && !groups.hostOf(other) &&
-            other.get_windows().some(window => !window.skip_taskbar));
+        const others = Shell.AppSystem.get_default().get_running()
+            .filter(other => other !== app && !other.is_window_backed() && !groups.hostOf(other) &&
+                other.get_windows().some(window => !window.skip_taskbar));
         if (others.length)
             list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Put under the icon of')));
         const putUnder = other => {
@@ -85,7 +90,8 @@ export function groupProvider(ctx) {
 /** Above all other windows, also when another is in use. */
 export function onTopProvider(ctx) {
     const {app, windows} = ctx;
-    const show = (item, window, otherwise) => item.setOrnament(window.is_above() ? PopupMenu.Ornament.CHECK : otherwise);
+    const show = (item, window, otherwise) =>
+        item.setOrnament(window.is_above() ? PopupMenu.Ornament.CHECK : otherwise);
     const toggle = window => {
         if (window.is_above()) {
             window.unmake_above();
@@ -121,7 +127,9 @@ function windowsOrDisplays(ctx, label, displays, action) {
         if (display && windows.length > 1)
             list.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(display.name));
         for (const window of windows) {
-            list.menu.addAction(windows.length > 1 ? window.get_title() || app.get_name() : _('On {display}', {display: display.name}), () => {
+            list.menu.addAction(windows.length > 1
+                ? window.get_title() || app.get_name()
+                : _('On {display}', {display: display.name}), () => {
                 ctx.close();
                 action(window, display?.index ?? null);
             });
@@ -188,7 +196,9 @@ export function askToStop(app, signal) {
         title: signal === KILL ? _('Kill {name}?', {name}) : _('End {name}’s process?', {name}),
         description: (signal === KILL ? _('{name} stops at once, without a chance to save anything.', {name})
             : _('{name} is told to stop, without asking you about anything that isn’t saved.', {name})) +
-            (others.length ? `\n\n${_('This also closes {names}, which runs in the same process.', {names: others.join(', ')})}` : ''),
+            (others.length
+                ? `\n\n${_('This also closes {names}, which runs in the same process.', {names: others.join(', ')})}`
+                : ''),
         label: signal === KILL ? _('Kill') : _('End Process'),
         action: () => stopApp(app, signal),
     });

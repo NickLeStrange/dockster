@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Drawing with Cairo in few words, for the widgets' looks. A picture is one unit high and `aspect` wide, and is fitted into
-// the room there is, so it is sharp at any size. The dock and the settings window both use it: nothing of either is in here.
+// Drawing with Cairo in few words, for the widgets' looks. A picture is one unit high and `aspect` wide, and is fitted
+// into the room there is, so it is sharp at any size. The dock and the settings window both use it: nothing of either
+// is in here.
 //
-// A colour is '#rrggbb', [r, g, b], or a list of those: from the top of the shape to its bottom. Options are alpha; line:
-// how thick, for an outline instead of a filled shape; turn: how far round its middle, in whole turns. Angles are in turns
-// too, clockwise from the top.
+// A colour is '#rrggbb', [r, g, b], or a list of those: from the top of the shape to its bottom. Options are alpha;
+// line: how thick, for an outline instead of a filled shape; turn: how far round its middle, in whole turns. Angles are
+// in turns too, clockwise from the top.
 //
-// The same looks can move: a pen may have a time, and sway(), goes(), pulse(), moving() and so on go by that. Without one these
-// change nothing, so a look that stands still is drawn as if they weren't there.
+// The same looks can move: a pen may have a time, and sway(), goes(), pulse(), moving() and so on go by that. Without
+// one these change nothing, so a look that stands still is drawn as if they weren't there.
 
 import Cairo from 'cairo';
 import Pango from 'gi://Pango';
@@ -45,24 +46,29 @@ function shapeOf(text, font, weight) {
         if (shapes.size >= MOST_SHAPES)
             shapes.clear();
         const cr = new Cairo.Context(new Cairo.ImageSurface(Cairo.Format.A8, 1, 1));
-        const layout = PangoCairo.create_layout(cr), description = Pango.FontDescription.from_string(font);
+        const layout = PangoCairo.create_layout(cr);
+        const description = Pango.FontDescription.from_string(font);
         description.set_weight(weight);
         description.set_absolute_size(100 * Pango.SCALE);
         layout.set_font_description(description);
         layout.set_text(text, -1);
         PangoCairo.layout_path(cr, layout);
-        const [{x, y, width, height}] = layout.get_pixel_extents(), colon = layout.index_to_pos(Math.max(0, text.indexOf(':')));
-        shapes.set(key, {path: cr.copyPath(), x, y, width, height, colon: [colon.x, colon.x + colon.width].map(v => v / Pango.SCALE)});
+        const [{x, y, width, height}] = layout.get_pixel_extents();
+        const colon = layout.index_to_pos(Math.max(0, text.indexOf(':')));
+        shapes.set(key,
+            {path: cr.copyPath(), x, y, width, height,
+                colon: [colon.x, colon.x + colon.width].map(v => v / Pango.SCALE)});
         cr.$dispose();
     }
     return shapes.get(key);
 }
 
 /**
- * As write(), for what moves. Letters usually keep to whole pixels, which is sharp, but moving ones would jump from one to the
- * next, and from one size to the next. So these are filled as shapes.
+ * As write(), for what moves. Letters usually keep to whole pixels, which is sharp, but moving ones would jump from one
+ * to the next, and from one size to the next. So these are filled as shapes.
  */
-function writeMoving(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text, font = 'Sans', left = false, colon = 1} = {}) {
+function writeMoving(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text, font = 'Sans',
+    left = false, colon = 1} = {}) {
     const own = shapeOf(text, font, weight), room = shapeOf(like, font, weight);
     if (!room.width || !own.width)
         return;
@@ -74,7 +80,8 @@ function writeMoving(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like =
         cr.fill();
     };
     cr.save();
-    cr.translate(x + (left ? 0 : (w - own.width * scale) / 2) - own.x * scale, y + (h - own.height * scale) / 2 - own.y * scale);
+    cr.translate(x + (left ? 0 : (w - own.width * scale) / 2) - own.x * scale,
+        y + (h - own.height * scale) / 2 - own.y * scale);
     cr.scale(scale, scale);
     if (colon < 1) { // (a time: each letter is one byte)
         const [from, to] = own.colon;
@@ -91,10 +98,14 @@ function writeMoving(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like =
     cr.restore();
 }
 
-/** Text as large as fits in the box, in its middle. like: a text to go by for the size, so that it stays the same; colon: how strong that is. */
+/**
+ * Text as large as fits in the box, in its middle. like: a text to go by for the size, so that it stays the same;
+ * colon: how strong that is.
+ */
 export function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like = text, font = 'Sans', left = false,
     colon = 1} = {}) {
-    const layout = PangoCairo.create_layout(cr), description = Pango.FontDescription.from_string(font);
+    const layout = PangoCairo.create_layout(cr);
+    const description = Pango.FontDescription.from_string(font);
     description.set_weight(weight);
     description.set_absolute_size(100 * Pango.SCALE);
     layout.set_font_description(description);
@@ -108,7 +119,8 @@ export function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like 
         return;
     const scale = Math.min(w / Math.max(room.width, own.width), h / Math.max(room.height, own.height));
     cr.save();
-    cr.translate(x + (left ? 0 : (w - own.width * scale) / 2) - own.x * scale, y + (h - own.height * scale) / 2 - own.y * scale);
+    cr.translate(x + (left ? 0 : (w - own.width * scale) / 2) - own.x * scale,
+        y + (h - own.height * scale) / 2 - own.y * scale);
     cr.scale(scale, scale);
     cr.setSourceRGBA(...rgb(ink).map(c => c / 255), alpha);
     PangoCairo.show_layout(cr, layout);
@@ -116,7 +128,8 @@ export function write(cr, text, x, y, w, h, ink, {alpha = 1, weight = 700, like 
 }
 
 /** Digits of five rows of three dots, as bits. */
-const DOTS = {0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71122', 8: '75757', 9: '75717', ':': '01010'};
+const DOTS = {0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71122',
+    8: '75757', 9: '75717', ':': '01010'};
 
 export class Pen {
     /** In what is w by h pixels; without a size, where the context is. time: in seconds, if it moves */
@@ -160,7 +173,10 @@ export class Pen {
         return this.time ? Math.min(1, at / 0.6, (1 - at) / 0.12) : 1;
     }
 
-    /** What goes from one place to another, and begins again out of sight: [how far, 0 to 1, how strong]. None of it if nothing moves. */
+    /**
+     * What goes from one place to another, and begins again out of sight: [how far, 0 to 1, how strong]. None of it if
+     * nothing moves.
+     */
     passing(seconds) {
         const at = this.goes(seconds);
         return [at, this.time && Math.min(1, at * 6, (1 - at) * 6)];
@@ -231,7 +247,8 @@ export class Pen {
         }
         cr.pushGroup();
         draw();
-        const drawn = cr.popGroup(), from = Math.min(-0.5, -1.6 * wide), x = from + this.goes(seconds) * (width + 1.1 - from);
+        const drawn = cr.popGroup(), from = Math.min(-0.5,
+            -1.6 * wide), x = from + this.goes(seconds) * (width + 1.1 - from);
         const light = new Cairo.LinearGradient(x - wide, 0, x + wide, wide);
         [0, alpha, 0].forEach((a, i) => light.addColorStopRGBA(i / 2, ...rgb(colour).map(v => v / 255), a));
         cr.setSource(drawn);
@@ -247,7 +264,8 @@ export class Pen {
         const {cr} = this;
         if (isList(colour)) {
             const shade = new Cairo.LinearGradient(0, top, 0, bottom);
-            colour.forEach((c, i) => shade.addColorStopRGBA(i / (colour.length - 1), ...rgb(c).map(v => v / 255), alpha));
+            colour.forEach((c, i) => shade.addColorStopRGBA(i / (colour.length - 1),
+                ...rgb(c).map(v => v / 255), alpha));
             cr.setSource(shade);
         } else {
             cr.setSourceRGBA(...rgb(colour).map(v => v / 255), alpha);
@@ -327,7 +345,8 @@ export class Pen {
                 cr.curveTo(...n.slice(i, i + 6));
             for (let i = 0; kind === 'Q' && i < n.length; i += 4) {
                 const [ax, ay] = cr.getCurrentPoint(), [bx, by, x, y] = n.slice(i, i + 4);
-                cr.curveTo(ax + (bx - ax) * 2 / 3, ay + (by - ay) * 2 / 3, x + (bx - x) * 2 / 3, y + (by - y) * 2 / 3, x, y);
+                cr.curveTo(ax + (bx - ax) * 2 / 3, ay + (by - ay) * 2 / 3, x + (bx - x) * 2 / 3, y + (by - y) * 2 / 3,
+                    x, y);
             }
             if (kind === 'Z')
                 cr.closePath();
@@ -341,7 +360,8 @@ export class Pen {
         points.forEach(point => this.cr.lineTo(...point));
         if (closed)
             this.cr.closePath();
-        this._finish(colour, Math.min(...points.map(p => p[1])), Math.max(...points.map(p => p[1])), {line, ...options});
+        this._finish(colour, Math.min(...points.map(p => p[1])), Math.max(...points.map(p => p[1])),
+            {line, ...options});
     }
 
     /** With straight sides. */
@@ -366,12 +386,14 @@ export class Pen {
 
     /** A star, or with an inner part near 1 a cog or a sun. */
     star(x, y, r, colour, {points = 5, inner = 0.45, ...options} = {}) {
-        this.shape(this.round(points * 2, i => i % 2 ? r * inner : r).map(([dx, dy]) => [x + dx, y + dy]), colour, options);
+        this.shape(this.round(points * 2, i => i % 2 ? r * inner : r).map(([dx, dy]) => [x + dx, y + dy]),
+            colour, options);
     }
 
     heart(x, y, s, colour, options) {
         const at = (dx, dy) => `${x + dx * s} ${y + dy * s}`;
-        this.path(`M${at(0, 0.45)} C${at(-0.75, 0)} ${at(-0.5, -0.62)} ${at(0, -0.22)} C${at(0.5, -0.62)} ${at(0.75, 0)} ${at(0, 0.45)} Z`, colour, options);
+        this.path(`M${at(0, 0.45)} C${at(-0.75, 0)} ${at(-0.5, -0.62)} ${at(0, -0.22)} C${at(0.5, -0.62)} ${at(0.75, 0)} ${at(0, 0.45)} Z`,
+            colour, options);
     }
 
     /** Places round a middle, the first at the top. r: how far, or how to get that for each */
@@ -450,7 +472,8 @@ export class Pen {
     snooze(x, y, s, colour) {
         for (const [dx, dy, size] of [[0, 0, 1], [0.75, -0.75, 0.7]])
             this.line([[-0.3, -0.35], [0.3, -0.35], [-0.3, 0.35], [0.3, 0.35]].map(([a, b]) =>
-                [x + (dx + a * size + 0.12 * this.sway(2.6, dx)) * s, y + (dy + b * size + 0.14 * this.sway(1.9, dx)) * s]),
+                [x + (dx + a * size + 0.12 * this.sway(2.6, dx)) * s,
+                    y + (dy + b * size + 0.14 * this.sway(1.9, dx)) * s]),
             s * 0.16 * size, colour, {alpha: this.pulse(3.2, -dx, 0.35)});
     }
 }
@@ -473,11 +496,13 @@ function rock(pen, {aspect, moves}, draw, index = 0) {
 export const indexOf = data => data?.index ?? (Number(data) || 0);
 
 /** All that a look draws, or only what is in `front` of its icons. */
-export const drawPart = (pen, look, data, ink, part = 'draw') => rock(pen, look, () => look[part](pen, data, ink), indexOf(data));
+export const drawPart = (pen, look, data, ink, part = 'draw') =>
+    rock(pen, look, () => look[part](pen, data, ink), indexOf(data));
 
 /**
- * Where an icon in a look is at that time: {x, y: its middle, turn, size: how much larger}. place: [x, y, size] as it stands
- * still; i: which of the look's icons. A look has `moves` if it rocks as a whole; floats(pen, i): how far an icon is off its place.
+ * Where an icon in a look is at that time: {x, y: its middle, turn, size: how much larger}. place: [x, y, size] as it
+ * stands still; i: which of the look's icons. A look has `moves` if it rocks as a whole; floats(pen, i): how far an
+ * icon is off its place.
  */
 export function placed(look, [left, top, own], i, time, index = 0) {
     const pen = new Pen(null, 0, 0, look.aspect, time), [dx, dy] = look.floats?.(pen, i) ?? [0, 0];
@@ -486,9 +511,11 @@ export function placed(look, [left, top, own], i, time, index = 0) {
         return {x, y, turn: 0, size: 1};
     const [ax, ay] = [look.moves.x ?? look.aspect / 2, look.moves.y ?? 0.5];
     const {over, up, turn, size} = pen.pose(phased(look.moves, index)), fit = fitOf(look.moves);
-    const [sin, cos] = [Math.sin(turn * TURN), Math.cos(turn * TURN)], [fromX, fromY] = [(x - ax) * size, (y - ay) * size];
+    const [sin, cos] = [Math.sin(turn * TURN), Math.cos(turn * TURN)];
+    const [fromX, fromY] = [(x - ax) * size, (y - ay) * size];
     const inRoom = (v, middle) => middle + (v - middle) * fit;
-    return {x: inRoom(ax + over + fromX * cos - fromY * sin, look.aspect / 2), y: inRoom(ay - up + fromX * sin + fromY * cos, 0.5), turn, size: size * fit};
+    return {x: inRoom(ax + over + fromX * cos - fromY * sin, look.aspect / 2),
+        y: inRoom(ay - up + fromX * sin + fromY * cos, 0.5), turn, size: size * fit};
 }
 
 /** The looks of one kind of widget: {name: how to draw it, or {aspect: how wide it is for its height, draw}}. */
@@ -497,7 +524,9 @@ export class Looks {
     static added = new Map();
 
     constructor(looks) {
-        this._looks = new Map(Object.entries(looks).map(([name, look]) => [name, typeof look === 'function' ? {aspect: 1, draw: look} : {aspect: 1, ...look}]));
+        this._looks = new Map(Object.entries(looks)
+            .map(([name, look]) =>
+                [name, typeof look === 'function' ? {aspect: 1, draw: look} : {aspect: 1, ...look}]));
     }
 
     /** These, and more of them. */

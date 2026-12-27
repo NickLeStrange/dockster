@@ -3,10 +3,11 @@
 // The order of what is on the dock, and where each thing shows, as data: only lists here, so the tests can check it on
 // its own.
 //
-// Everything has a key: an app's id, `group:…` for an app folder, `folder:…`, `widget:…`, 'show-apps'; and RUNNING, for
-// all running apps that aren't pinned, which stay together. The usual order is pinned apps, running apps, folders,
-// widgets, Show Apps; a taskbar also has SHOW_DESKTOP, last. Once something is dragged elsewhere the `dock-order` setting has the keys in the user's own order.
-// Pinned apps keep GNOME's order among themselves: the setting only says which places are theirs.
+// Everything has a key: an app's id, `group:…` for an app folder, `folder:…`, `drive:…`, `widget:…`, 'show-apps'; and
+// RUNNING, for all running apps that aren't pinned, which stay together. The usual order is pinned apps, running apps,
+// folders, drives, widgets, Show Apps; a taskbar also has SHOW_DESKTOP, last. Once something is dragged elsewhere the
+// `dock-order` setting has the keys in the user's own order. Pinned apps keep GNOME's order among themselves: the
+// setting only says which places are theirs.
 //
 // As a taskbar the dock has an order of its own (`taskbar-order`), and three areas: left, centre and right (from top to
 // bottom on a side of the screen). `taskbar-places` has the area of what isn't where it usually is, or that a widget is
@@ -18,18 +19,25 @@ export const FLY_OUT = 'fly-out'; // the arrow, with the widgets kept behind it
 export const SHOW_DESKTOP = 'show-desktop'; // the thin button at the end of a taskbar
 
 export const folderKey = uri => `folder:${uri}`;
+export const driveKey = uri => `drive:${uri}`;
 export const widgetKey = name => `widget:${name}`;
 
 /** Whether a widget (its setting) is on the dock, in the radial one or on the desktop. */
-export const widgetInUse = (settings, name) => settings.get_boolean(name) || settings.get_strv('radial-widgets').includes(name) ||
-    settings.get_value('desktop-items').deepUnpack().some(([key]) => key === widgetKey(name));
+export const widgetInUse = (settings, name) =>
+    settings.get_boolean(name) || settings.get_strv('radial-widgets').includes(name) ||
+        settings.get_value('desktop-items').deepUnpack().some(([key]) => key === widgetKey(name));
 
 /** Whether what has this key is a pinned app or app folder. */
 export function isPinnedKey(key) {
-    return ![RUNNING, SHOW_APPS, FLY_OUT, SHOW_DESKTOP].includes(key) && !key.startsWith('folder:') && !key.startsWith('widget:');
+    return ![RUNNING, SHOW_APPS, FLY_OUT, SHOW_DESKTOP].includes(key) && !/^(folder|drive|widget):/.test(key);
 }
 
-/** The keys (in their usual order) in the user's. What the user's order doesn't know goes after what it usually follows. */
+/** A drive is only on the dock while it is connected. */
+export const isDriveKey = key => key.startsWith('drive:');
+
+/**
+ * The keys (in their usual order) in the user's. What the user's order doesn't know goes after what it usually follows.
+ */
 export function arrange(usual, order) {
     if (!order.length)
         return usual;
@@ -65,7 +73,8 @@ export const IN_FLY_OUT = 'fly-out'; // instead of an area
 const START = widgetKey('show-start-menu');
 /** By the clock, in this order; other widgets come before them. */
 const BY_THE_CLOCK = [...['show-workspaces'].map(widgetKey), FLY_OUT,
-    ...['show-background-apps', 'show-notifications', 'show-tray', 'show-weather', 'show-digital-clock', 'show-analog-clock', 'show-calendar'].map(widgetKey),
+    ...['show-background-apps', 'show-notifications', 'show-tray', 'show-weather', 'show-digital-clock',
+        'show-analog-clock', 'show-calendar'].map(widgetKey),
     SHOW_DESKTOP];
 
 /** What opens the list of apps, which has a setting for its area. */
@@ -74,8 +83,10 @@ export const isStart = key => key === START || key === SHOW_APPS;
 /** Whether something can be kept in the fly-out: widgets, but for the start menu. */
 export const canFlyOut = key => key.startsWith('widget:') && key !== START;
 
-/** The keys as a taskbar usually has them: start menu, Show Apps, apps, folders, widgets, and at the end those by the clock and
- * the show desktop button. */
+/**
+ * The keys as a taskbar usually has them: start menu, Show Apps, apps, folders, widgets, and at the end those by the
+ * clock and the show desktop button.
+ */
 export function taskbarKeys(keys) {
     const has = key => keys.includes(key);
     const rest = keys.filter(key => !isStart(key) && !BY_THE_CLOCK.includes(key));
@@ -103,7 +114,8 @@ export function setArea(places, key, area, usual) {
 
 /** The widgets that are in a fly-out and switched on. bar: of the taskbar, or of the dock */
 export function flownOut(settings, bar) {
-    const keys = bar ? settings.get_value('taskbar-places').deepUnpack().filter(([, area]) => area === IN_FLY_OUT).map(([key]) => key)
+    const keys = bar ? settings.get_value('taskbar-places').deepUnpack().filter(([, area]) => area === IN_FLY_OUT)
+        .map(([key]) => key)
         : settings.get_strv('dock-fly-out');
     return keys.filter(key => canFlyOut(key) && settings.get_boolean(key.slice(widgetKey('').length)));
 }

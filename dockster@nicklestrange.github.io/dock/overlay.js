@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Keeps an actor right over (or under) another one beside it, such as badges on an icon. Unlike Clutter's own
-// BindConstraint it doesn't ask for a new layout each time the other does: what both are in is laid out then anyway, and
-// as the display's scale changes GNOME would warn about one that is asked for halfway.
+// BindConstraint it doesn't ask for a new layout each time the other does: what both are in is laid out then anyway,
+// and as the display's scale changes GNOME would warn about one that is asked for halfway.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';

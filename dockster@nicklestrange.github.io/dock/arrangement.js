@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The order of what is on a dock, and where each thing is: its area of the taskbar, the fly-out, or only some displays and
-// workspaces (shared/layout.js). A dock and a taskbar each have an order of their own.
+// The order of what is on a dock, and where each thing is: its area of the taskbar, the fly-out, or only some displays
+// and workspaces (shared/layout.js). A dock and a taskbar each have an order of their own.
 
 import GLib from 'gi://GLib';
 
@@ -43,12 +43,17 @@ export class Arrangement {
     /** What there is, by key, in the usual order of a dock. */
     _dockKeys(pinned) {
         const folders = this._settings.get_strv('folders').map(Layout.folderKey);
-        const widgets = WIDGETS.filter(([key]) => this._settings.get_boolean(key)).map(([key]) => Layout.widgetKey(key));
+        const drives = [...this._dock.docks.drives.mounts.keys()].map(Layout.driveKey);
+        const widgets = WIDGETS.filter(([key]) => this._settings.get_boolean(key))
+            .map(([key]) => Layout.widgetKey(key));
         // The start menu is where Show Apps is, and may be there instead of it.
         const start = Layout.widgetKey('show-start-menu');
         const ends = [...widgets.filter(key => key === start), Layout.SHOW_APPS];
-        const all = [...pinned.map(({key}) => key), Layout.RUNNING, ...folders, ...widgets.filter(key => key !== start),
-            Layout.FLY_OUT, ...this._dock.isTaskbar && this._settings.get_boolean('taskbar-show-desktop') ? [Layout.SHOW_DESKTOP] : []];
+        const all = [...pinned.map(({key}) => key), Layout.RUNNING, ...folders, ...drives,
+            ...widgets.filter(key => key !== start),
+            Layout.FLY_OUT, ...this._dock.isTaskbar && this._settings.get_boolean('taskbar-show-desktop')
+                ? [Layout.SHOW_DESKTOP]
+                : []];
         return this._settings.get_boolean('show-apps-first') ? [...ends, ...all] : [...all, ...ends];
     }
 
@@ -88,7 +93,9 @@ export class Arrangement {
         if (icon && !this.pinned.some(entry => entry.key === before)) {
             // Among the running apps, which stay together: before or after them all.
             const {order} = this;
-            before = icon === this._dock.runningIcons[0] ? Layout.RUNNING : order[order.indexOf(Layout.RUNNING) + 1] ?? null;
+            before = icon === this._dock.runningIcons[0]
+                ? Layout.RUNNING
+                : order[order.indexOf(Layout.RUNNING) + 1] ?? null;
         }
         const entries = this.pinned;
         const known = this.order;
@@ -99,7 +106,8 @@ export class Arrangement {
             this.pinned = group ? Pinned.placeGroup(entries, key, next) : Pinned.placeApp(entries, key, next);
         } else if (key.startsWith('folder:')) {
             const uris = this._settings.get_strv('folders');
-            this._settings.set_strv('folders', order.map(k => uris.find(uri => Layout.folderKey(uri) === k)).filter(Boolean));
+            this._settings.set_strv('folders',
+                order.map(k => uris.find(uri => Layout.folderKey(uri) === k)).filter(Boolean));
         }
         if (area && this._dock.isTaskbar || this.areaOf(key) === Layout.IN_FLY_OUT)
             this.setArea(key, area ?? 'right');
@@ -144,14 +152,16 @@ export class Arrangement {
             this._settings.set_strv('dock-fly-out', area === Layout.IN_FLY_OUT ? [...others, key] : others);
             return;
         }
-        this._settings.set_value('taskbar-places', new GLib.Variant('a(ss)', Layout.setArea(this._areaPlaces, key, area, this._usualAreas)));
+        this._settings.set_value('taskbar-places',
+            new GLib.Variant('a(ss)', Layout.setArea(this._areaPlaces, key, area, this._usualAreas)));
     }
 
     // ---- The fly-out (flyOut.js) ----
 
     /** One widget was dropped on another: a fly-out with both, where that one was. */
     makeFlyOut(onto, key) {
-        const area = this.areaOf(onto), order = this.order.filter(k => k !== Layout.FLY_OUT && k !== key);
+        const area = this.areaOf(onto);
+        const order = this.order.filter(k => k !== Layout.FLY_OUT && k !== key);
         order.splice(order.indexOf(onto), 1, Layout.FLY_OUT, onto, key);
         if (this._dock.isTaskbar)
             this.setArea(Layout.FLY_OUT, area);
@@ -161,7 +171,8 @@ export class Arrangement {
 
     /** Back on the dock, in place of the arrow: all that are in it. */
     emptyFlyOut() {
-        const keys = Layout.flownOut(this._settings, this._dock.isTaskbar), area = this.areaOf(Layout.FLY_OUT);
+        const keys = Layout.flownOut(this._settings, this._dock.isTaskbar);
+        const area = this.areaOf(Layout.FLY_OUT);
         const order = this.order.filter(k => !keys.includes(k));
         order.splice(order.indexOf(Layout.FLY_OUT), 0, ...this.order.filter(k => keys.includes(k)));
         if (this._dock.isTaskbar) {

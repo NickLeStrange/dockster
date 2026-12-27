@@ -86,7 +86,10 @@ export function extent(cr, drawing) {
     if (kind === 'text') {
         cr.selectFontFace('Sans', Cairo.FontSlant.NORMAL, Cairo.FontWeight.BOLD);
         cr.setFontSize(textSize(width));
-        const [[x, y]] = points, size = cr.textExtents(text), left = x + size.xBearing, top = y + size.yBearing;
+        const [[x, y]] = points;
+        const size = cr.textExtents(text);
+        const left = x + size.xBearing;
+        const top = y + size.yBearing;
         box = [left, top, left + size.width, top + size.height];
     } else {
         cr.setLineWidth(kind === 'highlighter' ? width * 4 : width);
@@ -110,7 +113,8 @@ export function touches(cr, drawing, x, y, near) {
         cr.selectFontFace('Sans', Cairo.FontSlant.NORMAL, Cairo.FontWeight.BOLD);
         cr.setFontSize(textSize(width));
         const [[left, base]] = points, size = textSize(width);
-        there = x >= left - near && x <= left + cr.textExtents(text).xAdvance + near && y <= base + size * 0.25 + near && y >= base - size - near;
+        there = x >= left - near && x <= left + cr.textExtents(text).xAdvance + near &&
+            y <= base + size * 0.25 + near && y >= base - size - near;
     } else {
         cr.setLineWidth((kind === 'highlighter' ? width * 4 : width) + 2 * near);
         cr.setLineCap(Cairo.LineCap.ROUND);

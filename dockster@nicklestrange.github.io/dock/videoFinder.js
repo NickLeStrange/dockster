@@ -38,10 +38,14 @@ export class VideoFinder {
     }
 
     async _look() {
-        const actor = this._window.get_compositor_private(), texture = actor?.paint_to_content(null)?.get_texture();
+        const actor = this._window.get_compositor_private();
+        const texture = actor?.paint_to_content(null)?.get_texture();
         if (texture) {
-            const frame = this._window.get_frame_rect(), buffer = this._window.get_buffer_rect(), scale = actor.get_resource_scale();
-            const area = [frame.x - buffer.x, frame.y - buffer.y, frame.width, frame.height].map(n => Math.round(n * scale));
+            const frame = this._window.get_frame_rect();
+            const buffer = this._window.get_buffer_rect();
+            const scale = actor.get_resource_scale();
+            const area = [frame.x - buffer.x, frame.y - buffer.y, frame.width,
+                frame.height].map(n => Math.round(n * scale));
             const stream = Gio.MemoryOutputStream.new_resizable(); // (it isn't to be had without one)
             const picture = await Shell.Screenshot.composite_to_stream(texture, ...area, scale, null, 0, 0, 1, stream);
             if (this._stopped)

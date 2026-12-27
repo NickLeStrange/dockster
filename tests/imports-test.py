@@ -37,6 +37,8 @@ for path, text in code.items():
 tests = "".join(p.read_text() for p in Path(__file__).parent.rglob("*.js"))
 bad += [f"{path.relative_to(ROOT)}: nothing else uses {n}" for path, names in exported.items() for n in names
         if (path, n) not in used and not re.search(rf"\b{n}\b", tests)]
-bad += [f"{path.relative_to(ROOT)}:{i}: longer than 160" for path, all_lines in lines.items() for i, line in enumerate(all_lines, 1) if len(line) > 160]
+TEXT = re.compile(r"'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`")  # texts for people stay in one piece, however long
+bad += [f"{path.relative_to(ROOT)}:{i}: longer than 120" for path, all_lines in lines.items() for i, line in enumerate(all_lines, 1)
+        if len(TEXT.sub("''", line)) > 120]
 print("\n".join(f"FAIL {b}" for b in bad) or "imports: all as they should be")
 sys.exit(bool(bad))

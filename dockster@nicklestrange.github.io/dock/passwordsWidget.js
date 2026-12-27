@@ -33,11 +33,13 @@ class PasswordsBubble extends DockBubble {
     }
 
     open(animate) {
-        this._page(frame => frame.add_child(new St.Label({text: _('One moment…'), style_class: 'dockster-stack-note'})));
+        this._page(frame =>
+            frame.add_child(new St.Label({text: _('One moment…'), style_class: 'dockster-stack-note'})));
         super.open(animate);
         this._begin().catch(e => {
             console.error(`dockster: the passwords: ${e.message}`);
-            this._page(frame => frame.add_child(paragraph(_('Your passwords can’t be read.'), {style_class: 'dockster-unlock-text'})));
+            this._page(frame =>
+                frame.add_child(paragraph(_('Your passwords can’t be read.'), {style_class: 'dockster-unlock-text'})));
         });
     }
 
@@ -75,11 +77,13 @@ class PasswordsBubble extends DockBubble {
         if (!this.isOpen)
             return;
         if (state === 'missing') {
-            this._page(frame => frame.add_child(paragraph(_('Keeping passwords safe needs the program OpenSSL, which isn’t installed. ' +
-                'Install the package “openssl” first.'), {style_class: 'dockster-unlock-text'})));
+            this._page(frame =>
+                frame.add_child(paragraph(_('Keeping passwords safe needs the program OpenSSL, which isn’t installed. ' +
+                    'Install the package “openssl” first.'), {style_class: 'dockster-unlock-text'})));
         } else if (state === 'new') {
             this._askLogin({
-                title: _('Keep Your Passwords Here'), action: _('Protect'),
+                title: _('Keep Your Passwords Here'),
+                action: _('Protect'),
                 text: _('They stay here for as long as you want, encrypted. Only your login password opens them: type the password you log in with.'),
             });
         } else {
@@ -89,7 +93,8 @@ class PasswordsBubble extends DockBubble {
 
     _askLogin(params, sure = false) {
         this._ask({
-            hint: _('Login password'), ...params,
+            hint: _('Login password'),
+            ...params,
             done: async password => {
                 const problem = await this._store.unlock(password, {sure});
                 if (!problem) {
@@ -112,7 +117,8 @@ class PasswordsBubble extends DockBubble {
 
     _askOld(password) {
         this._ask({
-            title: _('Your Login Password Has Changed'), hint: _('Previous login password'),
+            title: _('Your Login Password Has Changed'),
+            hint: _('Previous login password'),
             text: _('Your passwords are still locked with the one you had before. Type that one once more. From then on, the new one opens them.'),
             done: async old => {
                 const problem = await this._store.unlockWithOld(old, password);
@@ -126,7 +132,11 @@ class PasswordsBubble extends DockBubble {
 
     _forgotten() {
         this._page(frame => {
-            frame.add_child(new St.Label({text: _('Forgot the Previous One?'), style_class: 'dockster-unlock-title', x_align: Clutter.ActorAlign.CENTER}));
+            frame.add_child(new St.Label({
+                text: _('Forgot the Previous One?'),
+                style_class: 'dockster-unlock-title',
+                x_align: Clutter.ActorAlign.CENTER,
+            }));
             frame.add_child(paragraph(_('Without it, nobody can open what’s in here, and that includes Dockster. You can start again, but the passwords ' +
                 'you kept here are then gone for good.'), {style_class: 'dockster-unlock-text'}));
             const begin = () => this._begin().catch(e => console.error(`dockster: the passwords: ${e.message}`));
@@ -151,9 +161,19 @@ class PasswordsBubble extends DockBubble {
     showList() {
         this._page(frame => {
             const header = new St.BoxLayout({style: 'spacing: 6px;'});
-            header.add_child(new St.Label({text: _('Passwords'), style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+            header.add_child(new St.Label({
+                text: _('Passwords'),
+                style_class: 'dockster-bubble-title',
+                x_expand: true,
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
             header.add_child(button(_('Add'), 'list-add', () => this.edit(null), 'dockster-suggested'));
-            this.search = new St.Entry({hint_text: _('Search'), can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
+            this.search = new St.Entry({
+                hint_text: _('Search'),
+                can_focus: true,
+                x_expand: true,
+                primary_icon: symbolic('edit-find'),
+            });
             this.search.clutter_text.connect('text-changed', () => this._fill());
             this.list = column('dockster-start-list', {x_expand: true});
             for (const child of [header, this.search, scrolling(this.list, {x_expand: true})])
@@ -166,26 +186,41 @@ class PasswordsBubble extends DockBubble {
     _fill() {
         this.list.destroy_all_children();
         const words = this.search.text.trim().toLowerCase();
-        const found = this._store.items.filter(({title, notes, user, website}) => `${title} ${notes} ${user} ${website}`.toLowerCase().includes(words));
+        const found = this._store.items.filter(({title, notes, user, website}) =>
+            `${title} ${notes} ${user} ${website}`.toLowerCase().includes(words));
         for (const item of found) {
-            const row = new St.BoxLayout({style_class: 'dockster-copy', x_expand: true, reactive: true, track_hover: true});
+            const row = new St.BoxLayout({
+                style_class: 'dockster-copy',
+                x_expand: true,
+                reactive: true,
+                track_hover: true,
+            });
             const texts = column('', {x_expand: true});
-            for (const [text, style] of [[item.title, 'dockster-copy-text'], [item.notes, 'dockster-copy-note'], [item.user, 'dockster-copy-note']]) {
+            for (const [text, style] of [[item.title, 'dockster-copy-text'], [item.notes, 'dockster-copy-note'],
+                [item.user, 'dockster-copy-note']]) {
                 const label = new St.Label({text, style_class: style, visible: Boolean(text)});
                 label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
                 texts.add_child(label);
             }
-            const main = new St.Button({child: texts, x_expand: true, can_focus: true, accessible_name: _('Open {name}', {name: item.title})});
+            const main = new St.Button({
+                child: texts,
+                x_expand: true,
+                can_focus: true,
+                accessible_name: _('Open {name}', {name: item.title}),
+            });
             main.connect('clicked', () => this.edit(item));
             row.add_child(main);
             if (item.user)
-                row.add_child(tool('avatar-default', _('Copy the user name'), () => this._copy(item.user, _('User name'))));
+                row.add_child(tool('avatar-default', _('Copy the user name'),
+                    () => this._copy(item.user, _('User name'))));
             row.add_child(tool('edit-copy', _('Copy the password'), () => this._copy(item.password, _('Password'))));
             row.item = item;
             this.list.add_child(row);
         }
         if (!found.length) {
-            this.list.add_child(paragraph(this._store.items.length ? _('Nothing found') : _('No passwords yet. Choose “Add” to put in your first one.'),
+            this.list.add_child(paragraph(this._store.items.length
+                ? _('Nothing found')
+                : _('No passwords yet. Choose “Add” to put in your first one.'),
                 {style_class: 'dockster-unlock-text'}));
         }
     }
@@ -195,7 +230,8 @@ class PasswordsBubble extends DockBubble {
             return;
         this._store.copy(text);
         this.close();
-        Main.osdWindowManager.showOne(this.dock.monitorIndex, Gio.ThemedIcon.new('edit-copy-symbolic'), _('{what} copied', {what}));
+        Main.osdWindowManager.showOne(this.dock.monitorIndex, Gio.ThemedIcon.new('edit-copy-symbolic'),
+            _('{what} copied', {what}));
     }
 
     // ---- One of them ----
@@ -205,15 +241,25 @@ class PasswordsBubble extends DockBubble {
         this._page(frame => {
             const header = new St.BoxLayout({style: 'spacing: 6px;'});
             header.add_child(tool(arrow('go-previous'), _('Back'), () => this.showList()));
-            header.add_child(new St.Label({text: item ? _('Password') : _('New Password'), style_class: 'dockster-bubble-title', x_expand: true,
-                y_align: Clutter.ActorAlign.CENTER}));
+            header.add_child(new St.Label({
+                text: item ? _('Password') : _('New Password'),
+                style_class: 'dockster-bubble-title',
+                x_expand: true,
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
             frame.add_child(header);
             const fields = {};
             const field = (key, label, hint, ...tools) => {
                 frame.add_child(new St.Label({text: label, style_class: 'dockster-copy-note'}));
                 const row = new St.BoxLayout({style: 'spacing: 6px;'});
                 const Entry = key === 'password' ? St.PasswordEntry : St.Entry; // hidden until its eye is clicked
-                const entry = new Entry({text: item?.[key] ?? '', hint_text: hint, can_focus: true, x_expand: true, accessible_name: label});
+                const entry = new Entry({
+                    text: item?.[key] ?? '',
+                    hint_text: hint,
+                    can_focus: true,
+                    x_expand: true,
+                    accessible_name: label,
+                });
                 entry.clutter_text.connect('text-changed', () => this._typed(key));
                 entry.clutter_text.connect('activate', () => this.save());
                 row.add_child(entry);
@@ -223,9 +269,12 @@ class PasswordsBubble extends DockBubble {
             };
             field('title', _('What is it for?'), _('Such as a website or an app'));
             field('notes', _('Description'), _('Anything you want to remember about it'));
-            field('user', _('User name or email'), '', tool('edit-copy', _('Copy the user name'), () => this._copy(fields.user.text, _('User name'))));
-            const previous = tool('edit-undo', _('Copy the previous password'), () => this._copy(this._item.previous, _('Previous password')));
-            field('password', _('Password'), '', previous, tool('edit-copy', _('Copy the password'), () => this._copy(fields.password.text, _('Password'))));
+            field('user', _('User name or email'), '',
+                tool('edit-copy', _('Copy the user name'), () => this._copy(fields.user.text, _('User name'))));
+            const previous = tool('edit-undo', _('Copy the previous password'),
+                () => this._copy(this._item.previous, _('Previous password')));
+            field('password', _('Password'), '', previous,
+                tool('edit-copy', _('Copy the password'), () => this._copy(fields.password.text, _('Password'))));
             this.generate = button(_('Generate a Strong Password'), 'view-refresh', () => this._generate());
             frame.add_child(this.generate);
             field('website', _('Website'), '', tool('web-browser', _('Open the website'), () => {
@@ -309,7 +358,8 @@ class PasswordsBubble extends DockBubble {
 
     /** What is in the fields goes into the list, if there is enough of it. */
     _keep() {
-        const values = Object.fromEntries(Object.entries(this.fields).map(([key, entry]) => [key, key === 'password' ? entry.text : entry.text.trim()]));
+        const values = Object.fromEntries(Object.entries(this.fields)
+            .map(([key, entry]) => [key, key === 'password' ? entry.text : entry.text.trim()]));
         if (!values.title || !values.password || !this._store.isOpen)
             return false;
         if (!this._item) {
@@ -371,8 +421,13 @@ class PasswordsWidget extends DockWidget {
     makeFace(size, width) {
         if (this.look.name !== 'classic')
             return super.makeFace(size, width);
-        return new St.Bin({child: symbolic('dialog-password', Math.round(size * 0.56)), style_class: 'dockster-widget-tile dockster-passwords-tile',
-            style: `border-radius: ${Math.round(size * 0.22)}px;`, width: size * scaleFactor(), height: size * scaleFactor()});
+        return new St.Bin({
+            child: symbolic('dialog-password', Math.round(size * 0.56)),
+            style_class: 'dockster-widget-tile dockster-passwords-tile',
+            style: `border-radius: ${Math.round(size * 0.22)}px;`,
+            width: size * scaleFactor(),
+            height: size * scaleFactor(),
+        });
     }
 
     get bubble() {

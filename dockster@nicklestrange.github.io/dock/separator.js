@@ -72,7 +72,9 @@ class DockSeparator extends St.DrawingArea {
         this.setLook('line', false, false);
     }
 
-    /** style: as in the settings; vertical: on a dock on a side of the screen, where it lies flat; light: the dock is */
+    /**
+     * style: as in the settings; vertical: on a dock on a side of the screen, where it lies flat; light: the dock is
+     */
     setLook(style, vertical, light) {
         this._look = STYLES[style] ?? STYLES.line;
         this._flat = vertical;

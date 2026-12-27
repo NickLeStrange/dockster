@@ -6,6 +6,7 @@ import {AnalogClock, Calendar, DigitalClock} from './clocks.js';
 import {METERS} from './meters.js';
 import {ClipboardWidget} from './clipboardWidget.js';
 import {BackgroundAppsWidget} from './backgroundApps.js';
+import {MusicWidget} from './musicWidget.js';
 import {NotificationsWidget} from './notificationsWidget.js';
 import {NotesWidget} from './notes.js';
 import {PasswordsWidget} from './passwordsWidget.js';
@@ -17,14 +18,16 @@ import {WeatherWidget} from './weatherWidget.js';
 import {WorkspacesWidget} from './workspaces.js';
 
 /** The settings of what they look like. */
-export const WIDGET_LOOKS = new RegExp('^((background-apps|trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)-|' +
-    '(notifications|weather|notes|clipboard|passwords|screenshot|start-menu|desktop-\\w+)-look$|animated-looks$)');
+export const WIDGET_LOOKS =
+    new RegExp('^((background-apps|trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)-|' +
+        '(notifications|weather|notes|clipboard|passwords|screenshot|start-menu|desktop-\\w+)-look$|animated-looks$)');
 
 /** [the setting that switches it on, what it is] */
 export const WIDGETS = [
     ['show-start-menu', StartMenu],
     ['show-workspaces', WorkspacesWidget],
     ...METERS,
+    ['show-music', MusicWidget],
     ['show-notes', NotesWidget],
     ['show-clipboard', ClipboardWidget],
     ['show-passwords', PasswordsWidget],

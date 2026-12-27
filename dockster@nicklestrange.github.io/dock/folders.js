@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Folders on the dock. Pinned folders (the `folders` setting: file URIs, in order) come after the apps, before
-// Show Apps. Click one: its contents fan out above it (stack.js), with the system's icon for each file and
-// folder, folders first and then by name. Click an item to open it (a folder opens in Files). Right-click a folder for
-// Open in Files and Remove from Dock. Drop files on it to move or copy them there (fileDrops.js). Folders are added from
-// the dock's own menu (common folders, or any folder through the dock's settings).
+// Folders on the dock. Pinned folders (the `folders` setting: file URIs, in order) come after the apps, before Show
+// Apps. Click one: its contents fan out above it (stack.js), with the system's icon for each file and folder, folders
+// first and then by name. Click an item to open it (a folder opens in Files). Right-click a folder for Open in Files
+// and Remove from Dock. Drop files on it to move or copy them there (fileDrops.js). Folders are added from the dock's
+// own menu (common folders, or any folder through the dock's settings). Drives are on the dock the same way
+// (drives.js).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -31,7 +32,8 @@ const ATTRIBUTES = 'standard::name,standard::display-name,standard::icon,standar
 export function commonFolders() {
     const dirs = [[_('Home'), GLib.get_home_dir()]];
     for (const [label, dir] of [[_('Desktop'), GLib.UserDirectory.DIRECTORY_DESKTOP],
-        [_('Documents'), GLib.UserDirectory.DIRECTORY_DOCUMENTS], [_('Downloads'), GLib.UserDirectory.DIRECTORY_DOWNLOAD],
+        [_('Documents'), GLib.UserDirectory.DIRECTORY_DOCUMENTS],
+        [_('Downloads'), GLib.UserDirectory.DIRECTORY_DOWNLOAD],
         [_('Music'), GLib.UserDirectory.DIRECTORY_MUSIC], [_('Pictures'), GLib.UserDirectory.DIRECTORY_PICTURES],
         [_('Videos'), GLib.UserDirectory.DIRECTORY_VIDEOS]]) {
         const path = GLib.get_user_special_dir(dir);
@@ -70,7 +72,7 @@ class DockFolderIcon extends DockItem {
         // Made now: while another menu is open, this one opens when the pointer comes to the folder (popup.js).
         this._stack = new FolderStack(this);
         this._cancellable = new Gio.Cancellable();
-        this._look().catch(e => console.error(e));
+        this.look().catch(e => console.error(e));
     }
 
     get placeKey() {
@@ -88,17 +90,20 @@ class DockFolderIcon extends DockItem {
     }
 
     /** The folder's own icon and name (Documents, Downloads, … have their own), or that it is gone. */
-    async _look() {
+    async look() {
         const cancellable = this._cancellable;
         const info = await this.file.query_info_async('standard::icon,standard::display-name,standard::type',
             Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, cancellable).catch(() => null);
         if (cancellable.is_cancelled())
             return;
         this.missing = info?.get_file_type() !== Gio.FileType.DIRECTORY;
-        this.labelText = this.missing ? _('{name} (not found)', {name: this.file.get_basename()}) : info.get_display_name();
-        this.accessible_name = this.labelText;
         this.opacity = this.missing ? 128 : 255;
-        const gicon = info?.get_icon();
+        this.showAs(this.missing ? _('{name} (not found)', {name: this.file.get_basename()}) : info.get_display_name(),
+            info?.get_icon());
+    }
+
+    showAs(name, gicon) {
+        this.labelText = this.accessible_name = name;
         if (gicon) {
             this.gicon = gicon;
             for (const picture of this.image.pictures)
@@ -141,10 +146,16 @@ class FolderStack extends Stack {
     constructor(icon) {
         super(icon.dock, icon);
         this._icon = icon;
-        this._title = new St.Label({style_class: 'dockster-stack-title', x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER});
-        const openButton = new St.Button({style_class: 'button dockster-stack-open', label: _('Open in Files'),
-            can_focus: true});
+        this._title = new St.Label({
+            style_class: 'dockster-stack-title',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        const openButton = new St.Button({
+            style_class: 'button dockster-stack-open',
+            label: _('Open in Files'),
+            can_focus: true,
+        });
         openButton.connect('clicked', () => {
             this.close();
             launcher.open(icon.file);
@@ -176,7 +187,9 @@ class FolderStack extends Stack {
             if (cancellable.is_cancelled())
                 return;
             entries = [];
-            this._note.text = this._icon.missing ? _('This folder can’t be found.') : _('Can’t open this folder: {problem}', {problem: e.message});
+            this._note.text = this._icon.missing
+                ? _('This folder can’t be found.')
+                : _('Can’t open this folder: {problem}', {problem: e.message});
             this._note.show();
         }
         if (cancellable.is_cancelled())

@@ -17,7 +17,8 @@ export function processesOf(app) {
 /** The names of other apps that are open in the same process, and would go with it. */
 export function sharedWith(app) {
     const pids = processesOf(app);
-    return Shell.AppSystem.get_default().get_running().filter(other => other !== app && processesOf(other).some(pid => pids.includes(pid)))
+    return Shell.AppSystem.get_default().get_running()
+        .filter(other => other !== app && processesOf(other).some(pid => pids.includes(pid)))
         .map(other => other.get_name());
 }
 

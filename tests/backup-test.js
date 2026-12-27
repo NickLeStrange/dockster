@@ -62,14 +62,14 @@ const loop = new GLib.MainLoop(null, false);
         back.every((v, i) => v === image[i]) && back.length === image.length && !dataFile('passwords', 'vault.json').query_exists(null));
     check('a value that isn’t allowed, and a path that leads elsewhere, are left out', settings.get_user_value('hide-time') === null &&
         !dataFile('..', 'outside').query_exists(null) && !dataFile('..', 'x').query_exists(null));
-    check('backups go on there as before', hasPassword() && settings.get_string('backup-folder') === place.get_uri() && settings.get_int('data-restored') === 1);
+    check('backups go on there as before', await hasPassword() && settings.get_string('backup-folder') === place.get_uri() && settings.get_int('data-restored') === 1);
 
     const folder = file.get_parent();
     for (let i = 1; i <= 6; i++)
         await writeBackup(settings, folder.get_child(`Dockster 2020-01-0${i} 10.00.00.dockster`));
     await writeFile(folder.get_child('mine.txt'), encode('x'));
     const newest = await backUp(settings);
-    const kept = listBackups(settings).map(f => f.get_basename());
+    const kept = (await listBackups(settings)).map(f => f.get_basename());
     check('five are kept, the newest; other files are left alone', kept.length === 5 && kept[0] === newest.get_basename() && kept.at(-1).includes(kept.length === 5 ? '2020-01-0' : '') &&
         !kept.some(n => n.includes('2020-01-01')) && folder.get_child('mine.txt').query_exists(null), kept);
     settings.set_string('backup-folder', `${place.get_uri()}/gone`);

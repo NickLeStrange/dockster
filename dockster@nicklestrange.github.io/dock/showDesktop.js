@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The thin button at the end of the taskbar: a click shows all open windows in the overview or, if the user wants that instead,
-// puts all windows of the workspace away, and another one brings them back.
-// It fills the corner of the screen, so throwing the pointer there is enough.
+// The thin button at the end of the taskbar: a click shows all open windows in the overview or, if the user wants that
+// instead, puts all windows of the workspace away, and another one brings them back. It fills the corner of the screen,
+// so throwing the pointer there is enough.
 
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
@@ -28,13 +28,15 @@ export class ClearDesktop {
 
     get _open() {
         return global.workspace_manager.get_active_workspace().list_windows().filter(window =>
-            !window.minimized && !window.skip_taskbar && TYPES.includes(window.get_window_type()) && window.can_minimize());
+            !window.minimized && !window.skip_taskbar && TYPES.includes(window.get_window_type()) &&
+                window.can_minimize());
     }
 
     /** Those a click would bring back. */
     get _away() {
         const workspace = global.workspace_manager.get_active_workspace();
-        return (this._kept.get(workspace.index()) ?? []).filter(window => window.minimized && window.located_on_workspace(workspace));
+        return (this._kept.get(workspace.index()) ??
+            []).filter(window => window.minimized && window.located_on_workspace(workspace));
     }
 
     get isClear() {
@@ -56,7 +58,8 @@ export class ClearDesktop {
         const windows = global.display.sort_windows_by_stacking(open);
         this._kept.set(index, windows);
         for (const window of windows) {
-            window.connectObject('unmanaged', () => this._kept.forEach((list, i) => this._kept.set(i, list.filter(w => w !== window))), this);
+            window.connectObject('unmanaged',
+                () => this._kept.forEach((list, i) => this._kept.set(i, list.filter(w => w !== window))), this);
             window.minimize();
         }
     }
@@ -119,7 +122,9 @@ class ShowDesktopButton extends DockItem {
 
     /** Over the room around it, to the edge of the screen, and into the corner if it is at an end. */
     vfunc_allocate(box) {
-        const {dock} = this, items = dock.zoomItems, pad = side => dock.get_theme_node().get_padding(side);
+        const {dock} = this;
+        const items = dock.zoomItems;
+        const pad = side => dock.get_theme_node().get_padding(side);
         const [first, last] = [items[0] === this, items.at(-1) === this], {vertical} = dock;
         if (!vertical || first)
             box.y1 -= pad(St.Side.TOP);

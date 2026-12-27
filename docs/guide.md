@@ -96,11 +96,13 @@ GNOME's own bar at the top is hidden, as everything on it is down here. [Bring i
 | Do this | What happens |
 |---|---|
 | Click an app that's closed | It opens |
-| Click the app you're using | Its windows go into the dock |
+| Click the app you're using | Its windows go into the dock, or [something else you choose](#more-with-the-mouse) |
 | Click any other open app | Its windows come to the front |
 | Click an app with the mouse wheel | It opens another window, or [something else you choose](#the-middle-mouse-button) |
 | Turn the mouse wheel on an app that's playing sound | It gets louder or softer |
+| Drop a file on an app | The app opens it, [if it can](#opening-a-file-with-an-app) |
 | Rest the pointer on an icon | You see its windows, or its name |
+| Rest the pointer on one of those windows | You see [the window itself](#peeking-at-a-window) |
 | Stay on an app with several windows | It opens up into [an icon for each window](#stacks-of-windows) |
 | Click the speaker on an app | The app is muted, or you hear it again |
 | Click the play or pause sign on an app | Its music or video pauses, or goes on |
@@ -125,6 +127,7 @@ Right-click an app to see its open windows, whatever the app itself offers, and 
 | **Move to Workspace** | Send its windows to another [workspace](#words-explained) |
 | **Show On** | Choose which screens and workspaces it has an icon on |
 | **Open Tabs** | Go to one of your [browser's tabs](#browser-tabs) |
+| **Recent Files** | Open one of [the files you last opened with it](#recent-files) |
 | **Uninstall…** | Remove the app from your computer. It asks first. For an [AppImage](#appimages), only its place on the dock and in your apps goes |
 | **Quit** | Close all its windows |
 | **If It Won't Quit** | [Stop an app that hangs](#when-an-app-wont-quit) |
@@ -198,6 +201,13 @@ in any colour and as see-through as you like. With the *Blur my Shell* extension
 You can also make the widgets themselves see-through, with *Transparency of widgets*.
 
 You can't drop files on a folder or the trash on the desktop. That only works on the dock.
+
+### After you log in
+When you log in, you see your desktop straight away. GNOME itself may first show all your windows and a search box, called the
+*overview*. If you like that better, turn off *Go straight to the desktop*, on the settings' **Dock** page under **Behaviour**.
+
+Dockster then leaves it to your system. Some systems, such as Ubuntu, go straight to the desktop by themselves, and so can other
+extensions. In that case you won't see a difference.
 
 ### Dockster in your language
 Dockster speaks the language of your PC if it has it, and British English if not. It has Afrikaans, Arabic, Brazilian Portuguese,
@@ -313,6 +323,15 @@ It works however full your dock is: the panel lies over your other icons for a m
 
 **Going from an icon to its pictures?** Move straight there. If you cross another app's icon on the way, the pictures stay.
 
+### Peeking at a window
+Not sure which window is which? Rest the pointer on an app, and then on one of the small pictures. The window itself appears, at its full
+size and in its own place, also if you had put it away. Click the picture to go there. Move the pointer away, and everything is as it was.
+
+![Resting the pointer on the small picture of a window, which shows the window itself, then on another](images/peek.gif)
+
+You can switch it off with *Peek at a window*, on the settings' **Dock** page under **Window previews and stacks**. *Time before you peek*
+sets how long you stay on the picture first.
+
 ### Windows that don't stay with their app
 Some apps open a window that gets an icon of its own. Extension Manager is one: open an extension's settings from it, and they appear
 as a separate app. You can put such windows under one icon, and Dockster remembers it.
@@ -361,6 +380,17 @@ Drag a file from the Files app onto a folder on the dock. You're asked whether t
 - **Is the dock hidden?** Drag the file to the dock's edge of the screen, and the dock comes out.
 
 Pictures and links on a web page aren't files yet, so they can't be dropped here. Save them first.
+
+### USB sticks and drives
+Plug in a USB stick, and it appears on the dock.
+
+![A USB stick appearing on the dock, a click showing the pictures on it, then Eject in its menu](images/drives.gif)
+
+- **See what's on it:** click it. It opens like any other folder on the dock.
+- **Unplug it safely:** right-click it and choose **Eject**. Wait until you're told that it can be unplugged.
+- **Is it busy?** Then you're told that it couldn't be ejected. Close the files you opened from it, and try again.
+
+Would you like to see every drive, or none? Choose it with *USB sticks and drives*, on the settings' **Dock** page under **Folders**.
 
 ## Using the keyboard
 You can do almost everything on the dock without touching the mouse. The hotkeys below use the **Super** key. That's the key
@@ -428,7 +458,8 @@ Choose how the dock behaves with *Auto-hide*, on the settings' **Dock** page:
 
 **To bring a hidden dock back,** push the pointer against its edge of the screen. It stays for as long as the pointer is there.
 
-When an app or a video fills the whole screen, the dock is always hidden.
+When an app or a video fills the whole screen, the dock is hidden. Would you like to reach it there too? Turn on *Over full-screen apps too*,
+on the settings' **Dock** page. Then push the mouse against the dock's edge, and it comes out over the film or the game.
 
 ### Ten ways to go and come back
 Choose how the dock moves with *Hide animation*, just below *Auto-hide*. *Time to hide* and *Time to come back* set how fast.
@@ -454,6 +485,11 @@ If another screen is right beside that edge, the dock shrinks away instead of sl
 When a window fills the screen, the dock stretches from edge to edge, like a taskbar. When the window gets smaller again, it
 turns back into a dock. To stop that, turn off *Stretch when a window is maximised*. To always see the taskbar, set
 *Auto-hide* to **Never**. Would you like a taskbar all the time? See the next part.
+
+### When the dock gets full
+Do you have more apps open than fit on the screen? The icons get a little smaller, so that they all stay in view. Close a few, and they
+grow back to the size you chose. If you'd rather keep them the same size, turn off *Shrink to fit* on the settings' **Dock** page. They
+never get so small that you can't make them out, so with a very great many some may still not fit.
 
 ## Room around your icons
 You decide how much empty room there is on the dock or taskbar: around the icons, and between them.
@@ -715,6 +751,16 @@ the bottom. Apps that are open have a faint one. The app you're using glows, lik
 
 **Something quieter?** Set *Highlight look* to **Plain**, for a tile that's only a little lighter than the taskbar.
 
+### Window titles
+Would you like to read which window is which? On the settings' **Dock** page, under **Taskbar**, turn on *Window titles*. The name of an
+app's window is then beside its icon. When the taskbar fills up, the titles get narrower by themselves.
+
+![Titles appearing beside the icons on the taskbar, and getting narrower as more windows open](images/titles.gif)
+
+To see a title for each window, and not one for each app, also turn off *Stack an app's windows* under **Window previews and stacks**.
+
+A taskbar at the left or right of the screen has no room for titles, so it doesn't show them.
+
 ### The show desktop button
 At the far end of the taskbar, in the corner of the screen, is a thin button.
 
@@ -852,6 +898,35 @@ Open the settings' **Look** page and find **Appearance**.
 
 **Want a frosted-glass look?** That takes another extension, called *Blur my Shell*. Once it's installed and on, Dockster
 works with it by itself. How strong the blur is, you set in Blur my Shell.
+
+### One colour for everything
+GNOME has an accent colour: the one you choose in its settings, under **Appearance**, for buttons and switches. Dockster can use it too. On the
+settings' **Look** page:
+
+- **For the dock:** turn on *Use the accent colour*, under **Appearance**.
+- **For the marks under open apps:** set *Colour* to **Accent colour**, under **Running indicator**.
+- **For the icons:** see [below](#icons-in-one-colour).
+
+![The dock in three accent colours, then with a border, then its icons in black and white and in the accent colour](images/onecolour.gif)
+
+If you choose another accent colour in GNOME, they change with it.
+
+**A line around the dock.** Under **Appearance**, *Border* sets how thick it is, and *Border colour* what colour it has.
+
+### Icons in one colour
+Every app brings an icon in colours of its own. If you'd like a calmer dock, give them all the same look. On the settings' **Look** page,
+under **Icon colours**, choose one:
+
+| Choose | What the icons look like |
+|---|---|
+| **Their own colours** | The way they were made. This is how it starts out |
+| **Black and white** | Without any colour |
+| **Accent colour** | All in GNOME's accent colour |
+| **Your colour** | All in the colour you pick below it |
+
+![The settings for the icons' colours](images/settings-icon-colours.png)
+
+It works for apps and folders, on the dock and on your desktop. Widgets keep the colours of their own looks.
 
 ### The start menu and everything that opens
 The start menu, folders, the calendar, window previews and menus can have colours and movements of their own. You find it all on the
@@ -1080,6 +1155,14 @@ something to read, and little pictures such as a **Mailbox**, an **Owl** or a **
 - **Want some peace?** Click the small bell at the top of the list. That's *Do Not Disturb*: new notifications don't pop up, but
   they still wait for you in the list. Click it again to turn it off.
 
+### When an app needs you
+Sometimes an app has a question for you, or it has finished something. Its icon then wiggles now and then, until you go to it. If the dock
+is hidden, it comes out for a moment so that you see which app it is.
+
+Not every app asks for you like this. You can switch both off on the settings' **Dock** page, under **Apps that need you**.
+
+![The settings for apps that need you](images/settings-apps-that-need-you.png)
+
 ## Sound from your apps
 Is something making noise, and you don't know what? A small speaker appears on the icon of every app that's playing sound.
 
@@ -1138,7 +1221,7 @@ There's an even quicker way: put the pointer on the app and turn the mouse wheel
 
 ![Turning the wheel on a music app, which gets softer and louder](images/wheel.gif)
 
-You can switch that off with *Mouse wheel changes the volume*, on the settings' **Keys** page.
+The wheel can also [go through an app's windows](#more-with-the-mouse), or do nothing. You choose it with *Turning the wheel on an app*, on the settings' **Keys** page.
 
 ## Doing more with an app
 Right-click an app to find these.
@@ -1228,6 +1311,34 @@ the app, kill it, minimise it, mute it, hide its icon, open it in a terminal or 
 **Keys** page, under **Mouse**.
 
 ![The settings for the mouse](images/settings-mouse.png)
+
+### More with the mouse
+On the settings' **Keys** page, under **Mouse**, you can also choose what happens when you:
+
+| Do this | At first | You can also choose |
+|---|---|---|
+| Hold **Shift** and click an app | Its windows are put away | Anything the middle mouse button can do |
+| Hold **Ctrl** and click an app | It opens another window | The same |
+| Turn the wheel on an app | An app that's playing sound gets louder or softer | Go through its windows, or both |
+| Turn the wheel on an empty part of the dock | Nothing | Go to the next or previous workspace |
+
+What a normal click does on the app you're already using is on the **Dock** page, under **Behaviour**: put its windows away, go to its
+next window, show all its windows, or nothing.
+
+### Opening a file with an app
+Drag a file from the Files app onto an app on the dock, and let go. The app opens it. While you hold it there, a label says what
+will happen. If the app can't open files, the label says that instead.
+
+![Dragging a picture from Files onto Image Viewer on the dock, which opens it](images/onapp.gif)
+
+Your file stays where it is. Drop it on a [folder](#dropping-files-on-a-folder) instead to move or copy it.
+
+### Recent files
+Right-click an app and open **Recent Files**, for the files you last opened with it. Click one to open it again.
+
+- **Is it missing?** Then the app hasn't told your computer about any files, or you switched off *File History* in GNOME's settings, under
+  **Privacy**.
+- **Would you rather not have it?** Turn off *Recent files in the menu*, on the settings' **Dock** page under **Behaviour**.
 
 ## Window animations
 Windows can put on a little show: when they open, when you close them, and when you put them away in the dock. Choose each under
@@ -1440,6 +1551,7 @@ All your apps in one menu, with your picture, your folders and the power buttons
 - **Pin an app:** drag it onto the dock, or right-click it and choose **Pin to Dock**.
 - **Do more with an app:** right-click it. [Its menu](#an-apps-menu) opens beside it, and the start menu stays where it is.
 - **Spot what's new:** apps you've just installed say “New” until you open them.
+- **Find a file:** [type its name](#finding-files).
 - **Log out or switch off:** use the buttons at the bottom right.
 
 ![Right-clicking Calculator in the start menu to pin it and unpin it, while the start menu stays open](images/startmenu.gif)
@@ -1480,6 +1592,12 @@ to find. The menu stays that size, also after a restart.
 
 The logos belong to the projects they stand for. If you installed Dockster from extensions.gnome.org, only your own system's logo is
 there, and any picture you choose yourself.
+
+#### Finding files
+Type part of a file's name in the start menu. The files that match appear below the apps. Click one to open it.
+
+GNOME's Files app does the searching, in the places you chose in GNOME's settings under **Search**. If that app isn't on your computer,
+only apps are found. To search for apps only, turn off *Find files too*, on the settings' **Widgets** page under **Start menu**.
 
 ### Sticky notes
 Click the button, and your notes open in a window of their own. Your dock, your apps and your desktop all go on working beside it.
@@ -1589,6 +1707,22 @@ settings](settings.md#passwords).
 > [!IMPORTANT]
 > When you change your login password, Dockster asks for the old one once, and then the new one works. So don't forget the
 > old one until you've opened your passwords again: without it, nobody can open them, not even Dockster.
+
+### Music
+What's playing, on your dock: the cover, the song and who it's by. It works with music apps, videos and most browsers.
+
+Turn on *Show the music*, on the settings' **Widgets** page under **Music**. Then click it to:
+
+- **Pause,** or go on.
+- **Skip** to the next song, or go back to the one before.
+- **See how far it is.** Drag the line to go to another part of the song.
+
+![The song appearing on the dock, a click showing its cover, pausing it, and going to another part of it](images/nowplaying.gif)
+
+![The settings for the music](images/settings-music.png)
+
+Only want the cover? Set *Music on the dock shows* to **The cover**. A dock at the side of the screen always shows just that. What you can
+do depends on the app: some have no next song, or don't say how far they are.
 
 ### Trash
 Click the bin to see what's in it, or drop files on it to throw them away. To empty it, right-click it and choose **Empty

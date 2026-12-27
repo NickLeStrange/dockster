@@ -16,8 +16,16 @@ import {comboRow, withNow} from './rows.js';
 function chooseCity(window, picked) {
     const dialog = new Adw.Dialog({title: _('City'), content_width: 420, content_height: 480});
     const search = new Gtk.SearchEntry({placeholder_text: _('Name of a city'), hexpand: true});
-    const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'], valign: Gtk.Align.START, visible: false,
-        margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 12});
+    const list = new Gtk.ListBox({
+        selection_mode: Gtk.SelectionMode.NONE,
+        css_classes: ['boxed-list'],
+        valign: Gtk.Align.START,
+        visible: false,
+        margin_start: 12,
+        margin_end: 12,
+        margin_top: 6,
+        margin_bottom: 12,
+    });
     let found = [];
     const choose = index => {
         if (!found[index])
@@ -36,7 +44,11 @@ function chooseCity(window, picked) {
     });
     search.connect('activate', () => choose(0));
     list.connect('row-activated', (_l, row) => choose(row.get_index()));
-    const view = new Adw.ToolbarView({content: new Gtk.ScrolledWindow({child: list, hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true})});
+    const view = new Adw.ToolbarView({content: new Gtk.ScrolledWindow({
+        child: list,
+        hscrollbar_policy: Gtk.PolicyType.NEVER,
+        vexpand: true,
+    })});
     view.add_top_bar(new Adw.HeaderBar());
     view.add_top_bar(new Adw.Clamp({child: search, margin_start: 12, margin_end: 12, margin_bottom: 6}));
     dialog.child = view;
@@ -66,9 +78,11 @@ function cityRow(settings, window) {
 
 export function weatherRows(settings, window) {
     return [
-        lookRow(settings, 'weather-look', _('Weather look'), _('What the weather looks like on the dock.'), ['weather-unit']),
+        lookRow(settings, 'weather-look', _('Weather look'), _('What the weather looks like on the dock.'),
+            ['weather-unit']),
         comboRow(settings, 'weather-from', _('Weather for'),
-            _('Nothing is looked up until you choose. The forecast comes from the Norwegian Meteorological Institute, which is told the place.'), WEATHER_FROM),
+            _('Nothing is looked up until you choose. The forecast comes from the Norwegian Meteorological Institute, which is told the place.'),
+            WEATHER_FROM),
         cityRow(settings, window),
         comboRow(settings, 'weather-unit', _('Temperature in'), _('How temperatures are shown.'), WEATHER_UNITS),
     ];

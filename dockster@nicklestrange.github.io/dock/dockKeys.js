@@ -2,7 +2,8 @@
 //
 // The dock by keyboard: a hotkey puts a number or a letter on each thing on the dock, and pressing that uses it.
 //
-//   Held down, the keys are there for as long as the hotkey is; pressed shortly, until one is chosen, Escape, or a while.
+//   Held down, the keys are there for as long as the hotkey is; pressed shortly, until one is chosen, Escape is
+//   pressed, or a while has passed.
 //   A number acts when it is let go: with another key pressed meanwhile, that says what to do instead (mute, hide). The
 //   other way round works too: first M, then the number.
 //
@@ -68,7 +69,12 @@ export class DockKeys {
     open(dock, mask = 0) {
         dock.previews.close();
         dock.menuManager.activeMenu?.close();
-        this._veil = new St.Widget({reactive: true, can_focus: true, width: global.stage.width, height: global.stage.height});
+        this._veil = new St.Widget({
+            reactive: true,
+            can_focus: true,
+            width: global.stage.width,
+            height: global.stage.height,
+        });
         Main.uiGroup.add_child(this._veil);
         // Not the mode of menus: there GNOME's own Super+M and the like still work.
         this._grab = Main.pushModal(this._veil, {actionMode: Shell.ActionMode.SYSTEM_MODAL});
@@ -111,14 +117,18 @@ export class DockKeys {
     }
 
     _showHint() {
-        const [mute, hide] = ['dock-key-mute', 'dock-key-hide'].map(key => this._settings.get_string(key).toUpperCase());
+        const [mute, hide] = ['dock-key-mute',
+            'dock-key-hide'].map(key => this._settings.get_string(key).toUpperCase());
         this._hint = new St.Label({style_class: 'dockster-label dockster-keys-hint',
-            text: _('Number or letter: open it   ·   with {mute}: mute   ·   with {hide}: hide or show   ·   Esc: close', {mute, hide})});
+            text: _('Number or letter: open it   ·   with {mute}: mute   ·   with {hide}: hide or show   ·   Esc: close',
+                {mute, hide})});
         Main.uiGroup.add_child(this._hint);
         const {monitor: m, position} = this._dock, rect = this._dock.placement.shownRect();
         const [, , width, height] = this._hint.get_preferred_size(), gap = HINT_GAP * scaleFactor();
-        const x = {left: rect.x + rect.width + gap, right: rect.x - width - gap}[position] ?? m.x + (m.width - width) / 2;
-        const y = {bottom: rect.y - height - gap, top: rect.y + rect.height + gap}[position] ?? m.y + (m.height - height) / 2;
+        const x = {left: rect.x + rect.width + gap, right: rect.x - width - gap}[position] ??
+            m.x + (m.width - width) / 2;
+        const y = {bottom: rect.y - height - gap, top: rect.y + rect.height + gap}[position] ??
+            m.y + (m.height - height) / 2;
         this._hint.set_position(Math.round(x), Math.round(y));
     }
 

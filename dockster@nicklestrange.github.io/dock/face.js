@@ -9,7 +9,10 @@ import {scaleFactor} from './util.js';
 
 export const Face = GObject.registerClass(
 class Face extends St.DrawingArea {
-    /** draw(cr, width, height, time), these in pixels of the screen; clock: lookClock.js, if it moves: else its time is 0 */
+    /**
+     * draw(cr, width, height, time), these in pixels of the screen; clock: lookClock.js, if it moves: else its time is
+     * 0
+     */
     constructor(width, height, draw, clock = null) {
         super({width: width * scaleFactor(), height: height * scaleFactor()});
         this._draw = draw;

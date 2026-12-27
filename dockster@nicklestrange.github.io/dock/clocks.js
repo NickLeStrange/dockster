@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The widgets that go with the time: the clocks, which open the alarms and the stopwatch, and the calendar. How they look
-// is in shared/.
+// The widgets that go with the time: the clocks, which open the alarms and the stopwatch, and the calendar. How they
+// look is in shared/.
 
 import Gio from 'gi://Gio';
 import GnomeDesktop from 'gi://GnomeDesktop';
@@ -45,12 +45,17 @@ class TimeWidget extends DockWidget {
 
     get allData() {
         const {now} = this;
-        return {...dateWords(now, this.settings.get_string('calendar-region')), ...timeText(now, this._format), seconds: this.withSeconds};
+        return {
+            ...dateWords(now, this.settings.get_string('calendar-region')),
+            ...timeText(now, this._format),
+            seconds: this.withSeconds,
+        };
     }
 
     get _format() {
         const format = this.settings.get_string('digital-clock-format');
-        this._desktop ??= new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}); // (the clock ticks when it changes)
+        // (the clock ticks when it changes)
+        this._desktop ??= new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         return format !== 'system' ? format : this._desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
     }
 
@@ -74,9 +79,12 @@ class ClockWidget extends TimeWidget {
     /** The date, the next alarm, and the stopwatch if it runs. */
     get labelText() {
         const {time} = this.dock.docks, {alarms: {next}, stopwatch} = time;
-        return [super.labelText, next && _('Alarm {when} at {time}', {when: whenText(next.at, this.now), time: time.clockText(new Date(next.at))}) +
-            (next.name ? `: ${next.name}` : ''),
-            stopwatch.running && _('Stopwatch: {time}', {time: spanText(stopwatch.elapsed)})].filter(Boolean).join('\n');
+        return [super.labelText,
+            next && _('Alarm {when} at {time}',
+                {when: whenText(next.at, this.now), time: time.clockText(new Date(next.at))}) +
+                (next.name ? `: ${next.name}` : ''),
+            stopwatch.running && _('Stopwatch: {time}', {time: spanText(stopwatch.elapsed)})].filter(Boolean)
+            .join('\n');
     }
 
     get bubble() {
@@ -132,12 +140,15 @@ class DigitalClock extends ClockWidget {
     }
 
     get time() {
-        return {...timeText(this.now, this._format), date: numericDate(this.now, this.settings.get_string('calendar-region'))};
+        return {...timeText(this.now, this._format),
+            date: numericDate(this.now, this.settings.get_string('calendar-region'))};
     }
 
     lookData(onDesktop) {
         const {now} = this;
-        return onDesktop ? {...this.time, ...dayText(now, this.settings.get_string('calendar-region')), now} : this.time;
+        return onDesktop
+            ? {...this.time, ...dayText(now, this.settings.get_string('calendar-region')), now}
+            : this.time;
     }
 });
 

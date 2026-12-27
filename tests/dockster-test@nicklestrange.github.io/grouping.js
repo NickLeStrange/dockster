@@ -190,11 +190,11 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     await between();
     await test._shot('grouping-appimage-over');
     check('an AppImage dragged over the dock has a place there', preview.text === 'Pin “Some App” to the dock' && preview.target?.before === OTHER, `${preview.text} ${preview.target?.before}`);
-    await mouse.move(...mouse.middle(dock._folderIcons.get(folder.get_uri())), 12);
+    await mouse.move(...mouse.middle(dock.items.folders.get(folder.get_uri())), 12);
     await sleep(300);
     check('a folder takes it as any file', drops.icon?.file.equal(folder) && !preview.target, `${drops.label?.text} ${JSON.stringify(preview.target)}`);
     for (let i = 0; i < 4; i++)
-        await mouse.move(...mouse.middle(dock._folderIcons.get(folder.get_uri())), 2);
+        await mouse.move(...mouse.middle(dock.items.folders.get(folder.get_uri())), 2);
     check('and stays marked', drops.icon?.file.equal(folder) && !preview.target);
     await mouse.move(m.x + 800, m.y + 600, 12);
     await sleep(300);
@@ -221,7 +221,7 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     const watchId = global.stage.connect('after-paint', () => there.push(order().slice(0, order().indexOf(OTHER) + 1).length));
     await mouse.button('RELEASED');
     const favourites = () => global.settings.get_strv('favorite-apps');
-    const pending = await waitFor(() => dock._pending[0], 1000);
+    const pending = await waitFor(() => dock.items.pending[0], 1000);
     await sleep(600);
     await away();
     await test._shot('grouping-appimage-pending');
@@ -234,7 +234,7 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(300);
     global.stage.disconnect(watchId);
     const from = there.findIndex(count => count > Math.min(...there));
-    check('then its icon comes at once, with no gap', !dock._pending.length && new Set(there.slice(from)).size === 1, there.slice(from).join(' '));
+    check('then its icon comes at once, with no gap', !dock.items.pending.length && new Set(there.slice(from)).size === 1, there.slice(from).join(' '));
     await sleep(800);
     await away();
     const [, id] = favourites(), dropped = icon(id), info = dropped?.app.get_app_info();
@@ -247,10 +247,10 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
         !GLib.file_test('/tmp/it-ran', GLib.FileTest.EXISTS), info?.get_commandline());
     drops._appIsThere = () => Promise.reject(new Error('A made-up problem.'));
     const failing = drops._pin([Gio.File.new_for_path(path)], {before: null, area: null});
-    const had = dock._pending.length;
+    const had = dock.items.pending.length;
     await failing;
     await sleep(300);
-    check('if it can’t be added, that goes away', had === 1 && !dock._pending.length && dock.icons.length === 3, `${had} ${dock._pending.length}`);
+    check('if it can’t be added, that goes away', had === 1 && !dock.items.pending.length && dock.icons.length === 3, `${had} ${dock.items.pending.length}`);
     delete drops._appIsThere;
     await drops._pin(['Sly', 'broken-thing-2.1'].map(name => Gio.File.new_for_path(`${GLib.get_home_dir()}/${name}.AppImage`)), {before: null, area: null});
     await sleep(800);

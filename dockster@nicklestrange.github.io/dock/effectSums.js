@@ -32,16 +32,34 @@ export function strip(f, side, [x1, y1, x2, y2], from, to, look) {
     const [bx, by] = f.from(x2, y2);
     // Across the fall the whole window. The far side is the top for a dock at the bottom, the bottom for one at the
     // top, the right for a dock on the left, the left for one on the right.
-    const [s1, t1, s2, t2] = {top: [0, 1 - to, 1, 1 - from], left: [1 - to, 0, 1 - from, 1], right: [from, 0, to, 1]}[side] ?? [0, from, 1, to];
+    const [s1, t1, s2, t2] = {top: [0, 1 - to, 1, 1 - from], left: [1 - to, 0, 1 - from, 1],
+        right: [from, 0, to, 1]}[side] ?? [0, from, 1, to];
     return {
-        x1: Math.min(ax, bx), y1: Math.min(ay, by), x2: Math.max(ax, bx), y2: Math.max(ay, by), s1, t1, s2, t2, ...look,
+        x1: Math.min(ax, bx),
+        y1: Math.min(ay, by),
+        x2: Math.max(ax, bx),
+        y2: Math.max(ay, by),
+        s1,
+        t1,
+        s2,
+        t2,
+        ...look,
     };
 }
 
 /** The whole window as one piece, its middle at (x, y), k times its size. */
 export const whole = (rect, x, y, k, look) => ({
-    x1: x - rect.width * k / 2, y1: y - rect.height * k / 2, x2: x + rect.width * k / 2, y2: y + rect.height * k / 2,
-    s1: 0, t1: 0, s2: 1, t2: 1, brightness: 1, alpha: 1, ...look,
+    x1: x - rect.width * k / 2,
+    y1: y - rect.height * k / 2,
+    x2: x + rect.width * k / 2,
+    y2: y + rect.height * k / 2,
+    s1: 0,
+    t1: 0,
+    s2: 1,
+    t2: 1,
+    brightness: 1,
+    alpha: 1,
+    ...look,
 });
 export const middle = rect => [rect.x + rect.width / 2, rect.y + rect.height / 2];
 /** The size at which the window fits in the icon, times its own. */
@@ -57,10 +75,22 @@ export const PLAIN = [1, 1, 1];
 
 /** A speck of a colour, its middle at (x, y). */
 export const speck = (shape, x, y, width, height, colour, alpha, angle = 0) => ({
-    shape, colour, alpha, angle, brightness: 1, x1: x - width / 2, y1: y - height / 2, x2: x + width / 2, y2: y + height / 2,
-    s1: 0, t1: 0, s2: 1, t2: 1,
+    shape,
+    colour,
+    alpha,
+    angle,
+    brightness: 1,
+    x1: x - width / 2,
+    y1: y - height / 2,
+    x2: x + width / 2,
+    y2: y + height / 2,
+    s1: 0,
+    t1: 0,
+    s2: 1,
+    t2: 1,
 });
 
 /** A straight line of a colour, `thick` px. */
-export const bar = (x1, y1, x2, y2, thick, colour, alpha) => speck('box', (x1 + x2) / 2, (y1 + y2) / 2, Math.hypot(x2 - x1, y2 - y1), thick,
-    colour, alpha, Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI);
+export const bar = (x1, y1, x2, y2, thick, colour, alpha) =>
+    speck('box', (x1 + x2) / 2, (y1 + y2) / 2, Math.hypot(x2 - x1, y2 - y1), thick,
+        colour, alpha, Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI);

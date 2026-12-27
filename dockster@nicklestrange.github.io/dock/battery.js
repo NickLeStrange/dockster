@@ -11,19 +11,21 @@ export class Battery {
     constructor(changed) {
         this._proxy = null;
         this._cancellable = new Gio.Cancellable();
-        const {SYSTEM} = Gio.BusType, {DO_NOT_CONNECT_SIGNALS} = Gio.DBusProxyFlags; // (it still tells when a property changes)
-        Gio.DBusProxy.new_for_bus(SYSTEM, DO_NOT_CONNECT_SIGNALS, null, NAME, PATH, NAME, this._cancellable, (_source, result) => {
-            try {
-                this._proxy = Gio.DBusProxy.new_for_bus_finish(result);
-            } catch (e) {
-                if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                    console.debug(`dockster: can't ask about the battery: ${e.message}`);
-                return;
-            }
-            this._proxy.connectObject('g-properties-changed', changed, this);
-            if (this.inUse)
-                changed();
-        });
+        const {SYSTEM} = Gio.BusType;
+        const {DO_NOT_CONNECT_SIGNALS} = Gio.DBusProxyFlags; // (it still tells when a property changes)
+        Gio.DBusProxy.new_for_bus(SYSTEM, DO_NOT_CONNECT_SIGNALS, null, NAME, PATH, NAME, this._cancellable,
+            (_source, result) => {
+                try {
+                    this._proxy = Gio.DBusProxy.new_for_bus_finish(result);
+                } catch (e) {
+                    if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                        console.debug(`dockster: can't ask about the battery: ${e.message}`);
+                    return;
+                }
+                this._proxy.connectObject('g-properties-changed', changed, this);
+                if (this.inUse)
+                    changed();
+            });
     }
 
     get inUse() {

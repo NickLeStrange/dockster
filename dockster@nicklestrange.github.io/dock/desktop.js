@@ -3,8 +3,8 @@
 // What the user has put on the desktop: apps, app folders, folders, widgets and Show Apps, behind all windows. They are
 // the very same items as on the dock (item.js), in a DesktopArea for each display that answers to them as a dock does.
 //
-// The `desktop-items` setting has them, (key, display, x, y): the middle of its picture, from the display's corner. What
-// is in the app folders is in `desktop-groups`, as `app-groups` has it for the dock.
+// The `desktop-items` setting has them, (key, display, x, y): the middle of its picture, from the display's corner.
+// What is in the app folders is in `desktop-groups`, as `app-groups` has it for the dock.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -147,7 +147,9 @@ class DesktopArea extends St.Widget {
 
     /** Menus open beside an item, towards the middle: there they have the whole height of the display. */
     sideFor(actor) {
-        const [x] = actor.get_transformed_position(), [width] = actor.get_transformed_size(), m = this.monitor;
+        const [x] = actor.get_transformed_position();
+        const [width] = actor.get_transformed_size();
+        const m = this.monitor;
         return x + width / 2 < m.x + m.width / 2 ? St.Side.LEFT : St.Side.RIGHT;
     }
 
@@ -283,8 +285,10 @@ class DesktopArea extends St.Widget {
             item.opacity = 255;
             const above = (this.pictureSize(key)[1] / 2 + PADDING) * scale;
             const [, , width, height] = item.get_preferred_size();
-            const within = (at, size, start, length) => Math.round(Math.max(start, Math.min(at, start + length - size)));
-            item.set_position(within(x - width / 2, width, area.x - m.x, area.width), within(y - above, height, area.y - m.y, area.height));
+            const within = (at, size, start, length) =>
+                Math.round(Math.max(start, Math.min(at, start + length - size)));
+            item.set_position(within(x - width / 2, width, area.x - m.x, area.width),
+                within(y - above, height, area.y - m.y, area.height));
         }
     }
 
@@ -302,9 +306,12 @@ class DesktopArea extends St.Widget {
         } else if (key === 'app-icons') {
             icons.filter(icon => icon.app || icon.apps).forEach(icon => icon.setIconSize(this.iconSize));
             this.sync();
+        } else if (key.startsWith('icon-tint')) {
+            icons.forEach(icon => icon.syncTint());
         } else if (WIDGET_LOOKS.test(key)) {
             this.refreshWidgets();
-        } else if (key.startsWith('indicator-') || key.startsWith('stack-') || key === 'show-progress' || key === 'icon-motion') {
+        } else if (key.startsWith('indicator-') || key.startsWith('stack-') || key === 'show-progress' ||
+            key === 'icon-motion') {
             this.sync();
         } else if (key === 'desktop-widget-transparency' || key === 'desktop-blur' || key.startsWith('desktop-panel')) {
             this.items.forEach(item => item.syncPanel());
@@ -348,7 +355,8 @@ export class Desktop {
             'workareas-changed', () => this.queuePlace(),
             'notify::focus-window', () => this.sync(), this);
         Shell.AppSystem.get_default().connectObject('installed-changed', () => this._queueShow(), this);
-        St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor', () => this.syncDisplays(), this);
+        St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor',
+            () => this.syncDisplays(), this);
         this._settings.connectObject('changed', (_settings, key) => {
             if (key === 'desktop-items' || key === 'desktop-groups')
                 this._queueShow();
@@ -379,11 +387,17 @@ export class Desktop {
     // ---- The settings ----
 
     get _items() {
-        return this._settings.get_value('desktop-items').deepUnpack().map(([key, connector, x, y]) => ({key, connector, x, y}));
+        return this._settings.get_value('desktop-items').deepUnpack().map(([key, connector, x, y]) => ({
+            key,
+            connector,
+            x,
+            y,
+        }));
     }
 
     set _items(items) {
-        this._settings.set_value('desktop-items', new GLib.Variant(ITEMS_TYPE, items.map(i => [i.key, i.connector, i.x, i.y])));
+        this._settings.set_value('desktop-items',
+            new GLib.Variant(ITEMS_TYPE, items.map(i => [i.key, i.connector, i.x, i.y])));
         const groups = readGroups(this._settings, 'desktop-groups');
         const used = groups.filter(({id}) => items.some(i => i.key === groupKey(id)));
         if (used.length < groups.length)
@@ -399,7 +413,10 @@ export class Desktop {
         writeGroups(this._settings, 'desktop-groups', [...others, group]);
     }
 
-    /** Where something let go at this place (its middle, on the stage) goes: on the grid, and not onto another. shape: as DockWidget.desktopShape */
+    /**
+     * Where something let go at this place (its middle, on the stage) goes: on the grid, and not onto another. shape:
+     * as DockWidget.desktopShape
+     */
     _spot({x, y}, key, shape) {
         const {monitors, primaryIndex} = Main.layoutManager;
         const found = monitors.findIndex(m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height);
@@ -416,14 +433,16 @@ export class Desktop {
         for (let tries = 0; taken(sx, sy) && tries < 500; tries++) {
             sx += GRID;
             if (sx > m.width - width / 2)
-                [sx, sy] = [snap((width + room) / 2), (sy + snap(this._settings.get_int('desktop-icon-size') * scale + room)) % m.height];
+                [sx, sy] = [snap((width + room) / 2),
+                    (sy + snap(this._settings.get_int('desktop-icon-size') * scale + room)) % m.height];
         }
         return {connector, x: sx, y: sy};
     }
 
     /** px of its picture: of one that is here, or of what comes from the dock. */
     _sizeOf(key, {size, aspect} = {size: 1, aspect: 1}) {
-        const area = this._areas.find(a => a.itemFor(key)), side = this._settings.get_int('desktop-icon-size');
+        const area = this._areas.find(a => a.itemFor(key));
+        const side = this._settings.get_int('desktop-icon-size');
         if (area)
             return area.pictureSize(key);
         return [side * size * aspect, side * size];
@@ -524,7 +543,9 @@ export class Desktop {
         const items = this._items;
         for (const area of this._areas) {
             // Those of a display that isn't there are on the main one for the time being.
-            area.setItems(items.filter(({connector}) => (connected.includes(connector) ? connector : main) === area.connector));
+            area.setItems(items.filter(({connector}) => (connected.includes(connector)
+                ? connector
+                : main) === area.connector));
         }
         this._layer.visible = items.length > 0;
         this._restack();
@@ -568,7 +589,8 @@ export class Desktop {
 
     /** Everything listened to or waiting. */
     _stop() {
-        for (const source of [global.display, Shell.AppSystem.get_default(), St.ThemeContext.get_for_stage(global.stage), this._settings])
+        for (const source of [global.display, Shell.AppSystem.get_default(),
+            St.ThemeContext.get_for_stage(global.stage), this._settings])
             source.disconnectObject(this);
         for (const id of [this._showId, this._placeId]) {
             if (id)

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// In the overview the dock stands in for GNOME's own dash, on the primary display. The dash stays there, hidden, as high
-// as the dock, so that the overview leaves room for it; for a dock at the top the search box moves down. Without a dock
-// on that display GNOME's dash is as it always was.
+// In the overview the dock stands in for GNOME's own dash, on the primary display. The dash stays there, hidden, as
+// high as the dock, so that the overview leaves room for it; for a dock at the top the search box moves down. Without a
+// dock on that display GNOME's dash is as it always was.
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -28,10 +28,15 @@ export class OverviewDash {
         this._dash.set_height(dock.position !== 'bottom' ? 0 : dockHeight < 0 ? -1 : dockHeight + GAP);
     }
 
-    /** rect: the dock's, at the top, or null. The overview starts where the work area does, which may be below it already. */
+    /**
+     * rect: the dock's, at the top, or null. The overview starts where the work area does, which may be below it
+     * already.
+     */
     _leaveTop(rect) {
         const search = Main.overview.searchEntry?.get_parent();
-        const top = rect ? rect.y + rect.height - Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex).y : 0;
+        const top = rect
+            ? rect.y + rect.height - Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex).y
+            : 0;
         if (search)
             search.margin_top = Math.max(0, top);
     }
@@ -47,7 +52,8 @@ export class OverviewDash {
         } else {
             this._dash.set_height(-1);
             this._dash.show();
-            // What came while it was hidden has no picture yet, which GNOME needs for measuring: first all that is new, then those.
+            // What came while it was hidden has no picture yet, which GNOME needs for measuring: first all that is new,
+            // then those.
             this._dash._redisplay();
             for (const child of this._dash._box.get_children())
                 child.child?._delegate?.icon?.ensure_style();

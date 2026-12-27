@@ -21,7 +21,33 @@ export function minimise(windows) {
     return open.length > 0;
 }
 
-/** What a click on an app does: launch, minimise or restore it, or only these of its windows. Says which. */
+/** Goes to the next of these windows, or the one before, in the order they were opened. */
+export function cycleWindows(windows, by = 1) {
+    const inOrder = [...windows].sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence());
+    const now = inOrder.indexOf(global.display.focus_window);
+    Main.activateWindow(now < 0 ? windows[0] : inOrder.at((now + by) % inOrder.length));
+}
+
+/** The app is in use. Says what was done, or null: nothing. */
+function clickInUse(dock, app, windows) {
+    const {settings, previews} = dock, action = settings.get_string('click-in-use');
+    if (action === 'nothing')
+        return null;
+    if (windows.length === 1 || action === 'minimize')
+        return minimise(windows) ? 'minimize' : null;
+    const icon = dock.iconFor?.(app.get_id());
+    if (action === 'previews' && icon?.app === app && settings.get_boolean('show-previews')) {
+        previews.open(icon);
+        return 'previews';
+    }
+    cycleWindows(windows);
+    return 'cycle';
+}
+
+/**
+ * What a click on an app does: launch, minimise or restore it, or what else the user chose, or only these of its
+ * windows. Says which.
+ */
 export function activateApp(dock, app, windows = dock.windowsFor(app)) {
     if (!windows.length) {
         // Its windows may be on another display or workspace, and those kept apart: then it gets one here.
@@ -37,10 +63,9 @@ export function activateApp(dock, app, windows = dock.windowsFor(app)) {
         Main.activateWindow(windows[0]);
         return 'focus';
     }
-    if (dock.settings.get_boolean('click-minimizes') && windows.includes(global.display.focus_window) &&
-        minimise(windows)) {
-        return 'minimize';
-    }
+    const done = windows.includes(global.display.focus_window) ? clickInUse(dock, app, windows) : null;
+    if (done)
+        return done;
     // Oldest first, so that the stacking order is kept; then focus the most recent.
     for (const window of [...windows].reverse()) {
         if (window.minimized)

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Dragging icons on the dock: pinning apps from the app grid, putting whatever is on the dock in another order, putting
-// apps together in folders and widgets in the fly-out, and apps on the workspace switcher. dragPreview.js shows where it will go.
-// Files from other apps are another matter (fileDrops.js).
+// apps together in folders and widgets in the fly-out, and apps on the workspace switcher. dragPreview.js shows where
+// it will go. Files from other apps are another matter (fileDrops.js).
 
 import GLib from 'gi://GLib';
 
@@ -60,7 +60,10 @@ export class IconDrops {
         return Boolean(source.app) && this.canPlace(source) && !this._favourites.isFavorite(source.app.get_id());
     }
 
-    /** Whether what is dragged can go onto this icon: an app onto an app or an app folder, and what some take themselves. */
+    /**
+     * Whether what is dragged can go onto this icon: an app onto an app or an app folder, and what some take
+     * themselves.
+     */
     canCombine(source, icon) {
         if (icon.window || !icon.describeDrop)
             return false; // nothing goes onto a single window, or onto a line
@@ -68,7 +71,8 @@ export class IconDrops {
             return true;
         if (!source.app)
             return this._makesFlyOut(source, icon); // a folder doesn't go into another
-        return this.canPlace(source) && Boolean(icon.group || icon.app && !icon.app.is_window_backed() && icon.key !== source.app.get_id());
+        return this.canPlace(source) &&
+            Boolean(icon.group || icon.app && !icon.app.is_window_backed() && icon.key !== source.app.get_id());
     }
 
     /** One widget onto another, while there is no arrow to drop them on. */
@@ -98,8 +102,10 @@ export class IconDrops {
         if (!source.app)
             return _('Keep both in a fly-out');
         const name = source.app.get_name();
-        return icon.group ? _('Put {name} in “{folder}”', {name, folder: icon.group.name}) : _('New folder with {first} and {second}',
-            {first: icon.app.get_name(), second: name});
+        return icon.group
+            ? _('Put {name} in “{folder}”', {name, folder: icon.group.name})
+            : _('New folder with {first} and {second}',
+                {first: icon.app.get_name(), second: name});
     }
 
     _onDragMotion({source, targetActor}) {
@@ -131,7 +137,8 @@ export class IconDrops {
             return false;
         this._dragOver(source, x, y); // it may have moved since
         const {target} = this.preview, {app} = source, key = source.placeKey ?? app.get_id();
-        const {settings, docks: {desktop}} = this._dock, fromDesktop = Boolean(source.dock?.isDesktop);
+        const {settings, docks: {desktop}} = this._dock;
+        const fromDesktop = Boolean(source.dock?.isDesktop);
         // Later: changing what is pinned rebuilds the dock, which must not happen mid-drop.
         if (this._dropId)
             GLib.Source.remove(this._dropId);
@@ -172,8 +179,10 @@ export class IconDrops {
         dock.arrangement.pinned = Pinned.combine(dock.arrangement.pinned, app.get_id(), onto, made);
         if (!other)
             return null;
-        const folder = Pinned.groupKey(made.id), order = dock.settings.get_strv(dock.arrangement.orderKey);
-        dock.settings.set_strv(dock.arrangement.orderKey, order.map(k => k === onto ? folder : k)); // it is where that app was
+        const folder = Pinned.groupKey(made.id);
+        const order = dock.settings.get_strv(dock.arrangement.orderKey);
+        // it is where that app was
+        dock.settings.set_strv(dock.arrangement.orderKey, order.map(k => k === onto ? folder : k));
         if (dock.isTaskbar)
             dock.arrangement.setArea(folder, dock.arrangement.areaOf(onto));
         return folder;

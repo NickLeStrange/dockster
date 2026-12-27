@@ -27,11 +27,17 @@ const PROBLEMS = {
         N_('No app may know where you are at the moment. You can change that in GNOME’s Settings, under Privacy, or choose a city instead.')],
     lost: ['find-location', N_('Can’t find where you are'),
         N_('GNOME’s location service has no answer. It works best with Wi-Fi switched on. You can also choose a city instead.')],
-    offline: ['network-offline', N_('No forecast'), N_('It didn’t come. Check that you’re online. Dockster tries again every few minutes by itself.')],
+    offline: ['network-offline', N_('No forecast'),
+        N_('It didn’t come. Check that you’re online. Dockster tries again every few minutes by itself.')],
 };
 
 const row = (params = {}) => new St.BoxLayout({x_expand: true, ...params});
-const label = (text, styleClass = '', params = {}) => new St.Label({text, style_class: styleClass, y_align: CENTER, ...params});
+const label = (text, styleClass = '', params = {}) => new St.Label({
+    text,
+    style_class: styleClass,
+    y_align: CENTER,
+    ...params,
+});
 
 export class WeatherBubble extends DockBubble {
     constructor(widget) {
@@ -82,7 +88,8 @@ export class WeatherBubble extends DockBubble {
     _build() {
         this.empty();
         this.search = this.cities = null;
-        const {view} = this._widget, frame = column('dockster-bubble-frame', {width: WIDTH * scaleFactor()});
+        const {view} = this._widget;
+        const frame = column('dockster-bubble-frame', {width: WIDTH * scaleFactor()});
         this.box.add_child(frame);
         if (this._isChoosing)
             this._addChoice(frame);
@@ -110,7 +117,12 @@ export class WeatherBubble extends DockBubble {
             this._choosing = false;
             this._weather.useLocation();
         }, 'dockster-suggested'));
-        this.search = new St.Entry({hint_text: _('Or type the name of a city'), can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
+        this.search = new St.Entry({
+            hint_text: _('Or type the name of a city'),
+            can_focus: true,
+            x_expand: true,
+            primary_icon: symbolic('edit-find'),
+        });
         this.search.clutter_text.connect('text-changed', () => this._fillCities());
         this.search.clutter_text.connect('activate', () => this._found[0] && this._choose(this._found[0]));
         frame.add_child(this.search);
@@ -127,13 +139,20 @@ export class WeatherBubble extends DockBubble {
             const lines = column('', {x_expand: true, x_align: START});
             lines.add_child(new St.Label({text: city.name}));
             lines.add_child(new St.Label({text: city.where, style_class: 'dockster-copy-note'}));
-            const made = new St.Button({child: lines, style_class: 'dockster-copy', can_focus: true, x_expand: true, x_align: Clutter.ActorAlign.FILL,
-                accessible_name: `${city.name}, ${city.where}`});
+            const made = new St.Button({
+                child: lines,
+                style_class: 'dockster-copy',
+                can_focus: true,
+                x_expand: true,
+                x_align: Clutter.ActorAlign.FILL,
+                accessible_name: `${city.name}, ${city.where}`,
+            });
             made.connect('clicked', () => this._choose(city));
             this.cities.add_child(made);
         }
         if (typed && !this._found.length)
-            this.cities.add_child(paragraph(_('No city with that name. Try a larger one nearby.'), {style_class: 'dockster-weather-note'}));
+            this.cities.add_child(paragraph(_('No city with that name. Try a larger one nearby.'),
+                {style_class: 'dockster-weather-note'}));
     }
 
     _choose(city) {
@@ -150,7 +169,8 @@ export class WeatherBubble extends DockBubble {
         frame.add_child(paragraph(_(text), {style_class: 'dockster-unlock-text'}));
         const {state} = this._weather;
         if (state === 'off')
-            frame.add_child(button(_('Open Settings'), null, () => this._open('gnome-privacy-panel.desktop'), 'dockster-suggested'));
+            frame.add_child(button(_('Open Settings'), null, () => this._open('gnome-privacy-panel.desktop'),
+                'dockster-suggested'));
         else if (state !== 'looking')
             frame.add_child(button(_('Try Again'), null, () => this._weather.update(), 'dockster-suggested'));
         frame.add_child(button(_('Choose a City'), null, () => this.choosePlace()));
@@ -168,8 +188,10 @@ export class WeatherBubble extends DockBubble {
         frame.add_child(this._makeScene(view));
         frame.add_child(this._makeHours(view.hours.slice(0, HOURS)));
         frame.add_child(this._makeDays(view.days.slice(0, DAYS)));
-        const sun = report.sun && [report.sun.rise, report.sun.set].map(time => clockText(time, report, twelve)).join(' – ');
-        const facts = [[_('Feels like'), Number.isFinite(view.feels) && degrees(view.feels)], [_('Humidity'), view.humidity], [_('Wind'), view.wind],
+        const sun = report.sun &&
+            [report.sun.rise, report.sun.set].map(time => clockText(time, report, twelve)).join(' – ');
+        const facts = [[_('Feels like'), Number.isFinite(view.feels) && degrees(view.feels)],
+            [_('Humidity'), view.humidity], [_('Wind'), view.wind],
             [_('Sun'), sun]]
             .filter(([, value]) => value);
         const grid = row({style: 'spacing: 6px;'});
@@ -183,8 +205,11 @@ export class WeatherBubble extends DockBubble {
         frame.add_child(grid);
         const updated = this.dock.docks.time.clockText(new Date(report.taken * 1000));
         const last = row({style: 'spacing: 4px;'});
-        last.add_child(paragraph(`${report.credit} ${_('Updated at {time}.', {time: updated})}`, {style_class: 'dockster-weather-credit', x_expand: true,
-            y_align: CENTER}));
+        last.add_child(paragraph(`${report.credit} ${_('Updated at {time}.', {time: updated})}`, {
+            style_class: 'dockster-weather-credit',
+            x_expand: true,
+            y_align: CENTER,
+        }));
         last.add_child(tool('view-refresh', _('Refresh'), () => this._weather.update()));
         last.add_child(tool('find-location', _('Change place'), () => this.choosePlace()));
         frame.add_child(last);
@@ -194,7 +219,8 @@ export class WeatherBubble extends DockBubble {
     _makeScene(view) {
         const scene = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
         scene.add_child(new Face(WIDTH, SCENE, (cr, w, h) => drawScene(cr, w, h, view, h * 0.12)));
-        const over = row({style_class: 'dockster-weather-scene', y_expand: true}), texts = column('', {x_expand: true, y_align: CENTER});
+        const over = row({style_class: 'dockster-weather-scene', y_expand: true});
+        const texts = column('', {x_expand: true, y_align: CENTER});
         texts.add_child(label(view.place, 'dockster-weather-place'));
         texts.add_child(label(view.temp, 'dockster-weather-now'));
         texts.add_child(label(view.text));
@@ -229,7 +255,8 @@ export class WeatherBubble extends DockBubble {
     /** Each with a bar from its lowest to its highest, on the scale of all of them. */
     _makeDays(days) {
         const box = column('dockster-weather-part', {x_expand: true}), grey = this._isLight ? 0 : 1;
-        const coldest = Math.min(...days.map(day => day.coldest)), range = Math.max(1, Math.max(...days.map(day => day.warmest)) - coldest);
+        const coldest = Math.min(...days.map(day => day.coldest));
+        const range = Math.max(1, Math.max(...days.map(day => day.warmest)) - coldest);
         for (const day of days) {
             const line = row({style: 'spacing: 10px;'});
             line.add_child(label(day.name, '', {x_expand: true}));
@@ -239,7 +266,8 @@ export class WeatherBubble extends DockBubble {
                 roundedBox(cr, 0, 0, w, h, h / 2);
                 cr.setSourceRGBA(grey, grey, grey, 0.14);
                 cr.fill();
-                const from = (day.coldest - coldest) / range * w, to = Math.max(from + h, (day.warmest - coldest) / range * w);
+                const from = (day.coldest - coldest) / range * w;
+                const to = Math.max(from + h, (day.warmest - coldest) / range * w);
                 roundedBox(cr, Math.min(from, w - h), 0, to - from, h, h / 2);
                 cr.setSourceRGBA(...warmth((day.coldest + day.warmest) / 2).map(c => c / 255), 1);
                 cr.fill();

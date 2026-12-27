@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The looks of the fly-out's button, drawn with Cairo: on the dock, and in the settings window. Each is drawn round (0, 0)
-// in a box one unit high, in one colour.
+// The looks of the fly-out's button, drawn with Cairo: on the dock, and in the settings window. Each is drawn round (0,
+// 0) in a box one unit high, in one colour.
 
 import Cairo from 'cairo';
 

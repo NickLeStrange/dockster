@@ -26,7 +26,10 @@ export class DockMenu extends DockPopup {
         super(dock, Main.layoutManager.dummyCursor, {alignment: 0});
     }
 
-    /** Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, where the dock is, locking it, then Show Apps. */
+    /**
+     * Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, where the dock is, locking it, then
+     * Show Apps.
+     */
     rebuild() {
         this.removeAll();
         const apps = Shell.AppSystem.get_default();
@@ -35,7 +38,8 @@ export class DockMenu extends DockPopup {
         this._addApp(resources, _('Resource Manager'));
         const extensions = EXTENSION_MANAGERS.map(id => apps.lookup_app(id)).find(Boolean);
         this._addApp(extensions, _('Extension Manager'));
-        const own = this.dock.settings.get_strv('menu-apps').slice(0, MAX_MENU_APPS).map(id => apps.lookup_app(id)).filter(Boolean);
+        const own = this.dock.settings.get_strv('menu-apps').slice(0, MAX_MENU_APPS).map(id => apps.lookup_app(id))
+            .filter(Boolean);
         if (own.length)
             this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         own.forEach(app => this._addApp(app));
@@ -45,9 +49,11 @@ export class DockMenu extends DockPopup {
             this._addFolders();
         if (!locked && !this.dock.isTaskbar)
             this._addPlaces();
-        this.addAction(locked ? _('Unlock the Dock') : _('Lock the Dock'), () => settings.set_boolean('locked', !locked));
+        this.addAction(locked ? _('Unlock the Dock') : _('Lock the Dock'),
+            () => settings.set_boolean('locked', !locked));
         if (!locked)
-            this.addAction(this.dock.isTaskbar ? _('Turn into a Dock') : _('Turn into a Taskbar'), () => setTaskbar(settings, !this.dock.isTaskbar));
+            this.addAction(this.dock.isTaskbar ? _('Turn into a Dock') : _('Turn into a Taskbar'),
+                () => setTaskbar(settings, !this.dock.isTaskbar));
         this.addAction(_('Show Apps'), () => Main.overview.showApps());
         this.addAction(_('Dockster Settings…'), () => this.dock.openSettings());
     }
@@ -68,7 +74,9 @@ export class DockMenu extends DockPopup {
 
     /** Dock Position: each edge and where along it, or free; that where it is now is marked. */
     _addPlaces() {
-        const {settings} = this.dock, free = isFree(settings), {DOT, CHECK, NONE} = PopupMenu.Ornament;
+        const {settings} = this.dock;
+        const free = isFree(settings);
+        const {DOT, CHECK, NONE} = PopupMenu.Ornament;
         const sub = subMenu(_('Dock Position'));
         const add = (label, ornament, action) => sub.menu.addAction(label, action).setOrnament(ornament);
         add(_('Float Freely'), free ? CHECK : NONE, () => setFree(settings, !free));

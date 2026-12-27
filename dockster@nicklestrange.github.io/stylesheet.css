@@ -65,6 +65,9 @@
 .dockster .dockster-item.dockster-show-desktop { border-radius: 0; padding: 0 2px; border: 0 solid rgba(255, 255, 255, 0.3); border-left-width: 1px; }
 .dockster .dockster-item.dockster-show-desktop.dockster-lying { padding: 2px 0; border-left-width: 0; border-top-width: 1px; }
 .dockster-light .dockster-item.dockster-show-desktop { border-color: rgba(0, 0, 0, 0.3); }
+/* The title of a window, beside its icon on a taskbar (indicators.js) */
+.dockster-title { color: #ffffff; margin-left: 8px; padding-right: 4px; }
+.dockster-light .dockster-title { color: #282828; }
 .dockster-label {
   background-color: rgba(20, 20, 20, 0.92);
   color: #ffffff;
@@ -229,6 +232,9 @@
 .dockster-start-row-box { spacing: 10px; }
 .dockster-start-user { spacing: 8px; padding: 6px 0; }
 .dockster-start-name { font-weight: bold; font-size: 1.1em; }
+.dockster-start-files { spacing: 2px; }
+.dockster-start-heading { font-weight: bold; padding: 10px 10px 4px; }
+.dockster-start-where { font-size: 0.85em; opacity: 160; }
 .dockster-start-new { background-color: -st-accent-color; color: -st-accent-fg-color; border-radius: 99px; padding: 1px 8px; font-size: 0.8em; font-weight: bold; }
 .dockster-start-line { height: 1px; margin: 6px 8px; background-color: rgba(128, 128, 128, 0.3); }
 /* The dock by keyboard (dockKeys.js) */
@@ -285,6 +291,11 @@
 .dockster-passwords-tile { background-gradient-direction: vertical; background-gradient-start: #57c991; background-gradient-end: #1f7a4d; }
 .dockster-bubble-frame { spacing: 10px; padding: 4px; }
 .dockster-bubble-title { font-size: 1.3em; font-weight: bold; }
+/* What is playing (musicBubble.js). */
+.dockster-music { width: 280px; }
+.dockster-music-title { font-size: 1.15em; font-weight: bold; }
+.dockster-music-artist { opacity: 180; }
+.dockster-music-time { font-size: 0.85em; min-width: 34px; }
 .dockster-chip { border-radius: 99px; padding: 4px 14px; }
 .dockster-copy { border-radius: 12px; padding: 8px 10px; spacing: 4px; background-color: rgba(128, 128, 128, 0.12); }
 .dockster-copy:hover { background-color: rgba(128, 128, 128, 0.24); }

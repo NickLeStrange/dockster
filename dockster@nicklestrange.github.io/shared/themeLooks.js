@@ -27,13 +27,17 @@ function outline(cr, shape, w, by = 0) {
     const [right, bottom] = [w - by, 1 - by];
     if (shape === 'cut') {
         const c = 0.2;
-        [[by + c, by], [right, by], [right, bottom - c], [right - c, bottom], [by, bottom], [by, by + c]].forEach(point => cr.lineTo(...point));
+        [[by + c, by], [right, by], [right, bottom - c], [right - c, bottom], [by, bottom],
+            [by, by + c]].forEach(point => cr.lineTo(...point));
         cr.closePath();
     } else if (shape === 'pixel') {
         const s = 0.0625;
-        [[by + 2 * s, by], [right - 2 * s, by], [right - 2 * s, by + s], [right - s, by + s], [right - s, by + 2 * s], [right, by + 2 * s],
-            [right, bottom - 2 * s], [right - s, bottom - 2 * s], [right - s, bottom - s], [right - 2 * s, bottom - s], [right - 2 * s, bottom],
-            [by + 2 * s, bottom], [by + 2 * s, bottom - s], [by + s, bottom - s], [by + s, bottom - 2 * s], [by, bottom - 2 * s], [by, by + 2 * s],
+        [[by + 2 * s, by], [right - 2 * s, by], [right - 2 * s, by + s], [right - s, by + s], [right - s, by + 2 * s],
+            [right, by + 2 * s],
+            [right, bottom - 2 * s], [right - s, bottom - 2 * s], [right - s, bottom - s], [right - 2 * s, bottom - s],
+            [right - 2 * s, bottom],
+            [by + 2 * s, bottom], [by + 2 * s, bottom - s], [by + s, bottom - s], [by + s, bottom - 2 * s],
+            [by, bottom - 2 * s], [by, by + 2 * s],
             [by + s, by + 2 * s], [by + s, by + s], [by + 2 * s, by + s]].forEach(point => cr.lineTo(...point));
         cr.closePath();
     } else {
@@ -42,7 +46,10 @@ function outline(cr, shape, w, by = 0) {
     }
 }
 
-/** A tile of a theme in a box; returns the box there is for what goes on it, [x, y, w, h]. veil: what is behind that, if anything */
+/**
+ * A tile of a theme in a box; returns the box there is for what goes on it, [x, y, w, h]. veil: what is behind that, if
+ * anything
+ */
 function plate(p, theme, x, y, w, h, {shape = theme.shape, veil = theme.veil} = {}) {
     const top = theme.over ? h * theme.top : 0, high = h - top, wide = w / high;
     p.at(x, y + top, {size: high}, () => {
@@ -68,10 +75,12 @@ function plate(p, theme, x, y, w, h, {shape = theme.shape, veil = theme.veil} = 
 const calm = theme => theme.veil ?? (theme.light ? [WHITE, 0.62] : ['#0b0d16', 0.6]);
 
 /** A part of a box, all in parts of its height from its edges. */
-const inner = ([x, y, w, h], side, top = side, bottom = top) => [x + side * h, y + top * h, w - 2 * side * h, h * (1 - top - bottom)];
+const inner = ([x, y, w, h], side, top = side, bottom = top) =>
+    [x + side * h, y + top * h, w - 2 * side * h, h * (1 - top - bottom)];
 
 function write(p, {font, weight = 700, ghosts}, text, [x, y, w, h], colour, options) {
-    ghosts?.forEach((ghost, i) => p.text(text, x + (i ? 1 : -1) * h * 0.05, y, w, h, ghost, {font, weight, ...options}));
+    ghosts?.forEach((ghost, i) => p.text(text, x + (i ? 1 : -1) * h * 0.05, y, w, h, ghost,
+        {font, weight, ...options}));
     p.text(text, x, y, w, h, colour, {font, weight, ...options});
 }
 
@@ -79,7 +88,8 @@ function write(p, {font, weight = 700, ghosts}, text, [x, y, w, h], colour, opti
 function mark(p, theme, x, y, size, colour, {alpha = 1} = {}) {
     const {cr} = p;
     cr.pushGroup();
-    p.at(x, y, {size: size * (1 + 0.09 * p.sway(1.9, -x * 0.4)), turn: 0.01 * p.sway(3.1, x)}, () => theme.mark(p, colour));
+    p.at(x, y, {size: size * (1 + 0.09 * p.sway(1.9, -x * 0.4)), turn: 0.01 * p.sway(3.1, x)},
+        () => theme.mark(p, colour));
     cr.popGroupToSource();
     cr.paintWithAlpha(alpha);
 }
@@ -87,7 +97,9 @@ function mark(p, theme, x, y, size, colour, {alpha = 1} = {}) {
 function clockTime(p, theme, {hours, minutes, half}, [x, y, w, h], colour) {
     const side = half ? w * 0.22 : 0, room = w - side;
     if (theme.digits === 'dots') {
-        const text = `${hours}:${minutes}`, wide = [...text].reduce((sum, c) => sum + (c === ':' ? 2 : 4), -1), cell = Math.min(room / wide, h / 5);
+        const text = `${hours}:${minutes}`;
+        const wide = [...text].reduce((sum, c) => sum + (c === ':' ? 2 : 4), -1);
+        const cell = Math.min(room / wide, h / 5);
         p.dots(text, x + (room - wide * cell) / 2, y + (h - 5 * cell) / 2, cell, colour);
     } else {
         write(p, theme, `${hours}:${minutes}`, [x, y, room, h], colour, {like: '08:08', colon: colon(p)});
@@ -101,7 +113,9 @@ const isSquare = ({shape}) => typeof shape === 'string' || shape <= 0.12;
 /** A dial round (0.5, 0.5), or on a square tile. numbers: of the hours too */
 function dial(p, theme, now, numbers) {
     const box = plate(p, theme, 0.02, 0.02, 0.96, 0.96, {shape: isSquare(theme) ? theme.shape : 0.5, veil: null});
-    const [x, y, , size] = box, r = size / 2, middle = theme.over && theme.top > 0.1 ? size / 2 * 1.02 : r;
+    const [x, y, , size] = box;
+    const r = size / 2;
+    const middle = theme.over && theme.top > 0.1 ? size / 2 * 1.02 : r;
     p.at(x + 0.48, y + middle, {size: r}, () => {
         if (theme.veil)
             p.disc(0, 0, 0.74, theme.veil[0], {alpha: Math.max(0.8, theme.veil[1])});
@@ -110,7 +124,8 @@ function dial(p, theme, now, numbers) {
         const far = theme.veil ? 0.62 : numbers ? 0.76 : 0.8;
         p.round(12, far).forEach(([dx, dy], i) => {
             if (numbers && !theme.veil)
-                write(p, theme, i || 12, [dx - 0.13, dy - 0.085, 0.26, 0.17], i % 3 ? theme.ink : theme.accent, {like: '8'});
+                write(p, theme, i || 12, [dx - 0.13, dy - 0.085, 0.26, 0.17], i % 3 ? theme.ink : theme.accent,
+                    {like: '8'});
             else if (i % 3)
                 p.disc(dx, dy, 0.03, theme.ink);
             else
@@ -135,20 +150,24 @@ const GAUGES = {
     marks(p, theme, [x, y, w, h], fraction, colour) {
         for (let i = 0; i < 5; i++) {
             const isFull = i < Math.round(fraction * 5);
-            mark(p, theme, x + (i + 0.5) * w / 5, y + h / 2, Math.min(w / 5, h * 1.35), isFull ? colour : theme.ink, {alpha: isFull ? 1 : 0.25});
+            mark(p, theme, x + (i + 0.5) * w / 5, y + h / 2, Math.min(w / 5, h * 1.35), isFull ? colour : theme.ink,
+                {alpha: isFull ? 1 : 0.25});
         }
     },
 };
 
 function meter(p, theme, data) {
-    const box = plate(p, theme, 0.03, 0.03, 0.94, 0.94), fraction = Math.min(1, data.fraction ?? 0), colour = own({...data, colour: theme.accent});
+    const box = plate(p, theme, 0.03, 0.03, 0.94, 0.94);
+    const fraction = Math.min(1, data.fraction ?? 0);
+    const colour = own({...data, colour: theme.accent});
     const [x, y, w, h] = box, value = {like: '88%'}, title = {like: 'CPU', alpha: 0.9};
     if (theme.gauge === 'ring') {
         const [cx, cy, r] = [x + w / 2, y + h / 2, h * 0.335];
         p.arc(cx, cy, r, 0, 1, h * 0.075, theme.ink, {alpha: 0.2});
         if (fraction > 0.005)
             p.arc(cx, cy, r, 0, fraction, h * 0.075, colour);
-        const [far, strong] = p.passing(2.6), angle = fraction * far * 2 * Math.PI; // a light runs to where it is
+        const [far, strong] = p.passing(2.6);
+        const angle = fraction * far * 2 * Math.PI; // a light runs to where it is
         if (strong)
             p.disc(cx + r * Math.sin(angle), cy - r * Math.cos(angle), h * 0.05, theme.ink, {alpha: strong});
         write(p, theme, data.text, [cx - r * 0.72, cy - h * 0.13, r * 1.44, h * 0.2], theme.ink, value);
@@ -214,7 +233,8 @@ const signed = sign => theme => ({
 const MADE = {
     'digital-clock-look': theme => ({
         aspect: WIDE,
-        draw: (p, now) => clockTime(p, theme, now, inner(plate(p, theme, 0.03, 0.09, WIDE - 0.06, 0.82), 0.24, 0.28), theme.ink),
+        draw: (p, now) => clockTime(p, theme, now,
+            inner(plate(p, theme, 0.03, 0.09, WIDE - 0.06, 0.82), 0.24, 0.28), theme.ink),
     }),
     'analog-clock-look': theme => (p, now) => dial(p, theme, now, false),
     'calendar-look': theme => (p, text) => {
@@ -231,10 +251,12 @@ const MADE = {
         },
     }),
     'meter-look': theme => (p, data) => meter(p, theme, data),
-    'notifications-look': theme => (p, state, ink) => snoozing(p, state, ink, () => ringing(p, state, () => drawBell(p, theme, state))),
+    'notifications-look': theme =>
+        (p, state, ink) => snoozing(p, state, ink, () => ringing(p, state, () => drawBell(p, theme, state))),
     'trash-look': theme => (p, state) => drawTrash(p, theme, state),
     'tray-look': theme => ({
-        aspect: WIDE, colour: theme.ink, places: [0.47, 0.875, 1.28].map(x => [x - 0.16, middleOf(theme, 0.09, 0.82) - 0.16, 0.32]),
+        aspect: WIDE, colour: theme.ink, places: [0.47, 0.875,
+            1.28].map(x => [x - 0.16, middleOf(theme, 0.09, 0.82) - 0.16, 0.32]),
         draw: p => plate(p, theme, 0.03, 0.09, WIDE - 0.06, 0.82),
     }),
     'start-menu-look': theme => ({
@@ -266,27 +288,32 @@ const MADE = {
         draw(p, now) {
             const [x, y, w, h] = inner(plate(p, theme, 0.02, 0.02, 2.06, 0.96), 0.3, 0.2);
             clockTime(p, theme, now, [x, y, w, h * 0.62], theme.ink);
-            write(p, theme, `${now.weekday}, ${now.day}`, [x, y + h * 0.8, w, h * 0.19], theme.accent, {weight: 600, like: 'Wednesday, 28 September'});
+            write(p, theme, `${now.weekday}, ${now.day}`, [x, y + h * 0.8, w, h * 0.19], theme.accent,
+                {weight: 600, like: 'Wednesday, 28 September'});
         },
     }),
     'desktop-analog-look': theme => ({size: 3, draw: (p, now) => dial(p, theme, now, true)}),
     'desktop-calendar-look': theme => ({
         aspect: 1.2, size: 3.3,
         draw(p, month) {
-            const [x, y, w, h] = inner(plate(p, theme, 0.02, 0.02, 1.16, 0.96, {veil: calm(theme)}), 0.17, 0.16), {ink, accent, font} = theme;
+            const [x, y, w, h] = inner(plate(p, theme, 0.02, 0.02, 1.16, 0.96, {veil: calm(theme)}), 0.17, 0.16);
+            const {ink, accent, font} = theme;
             write(p, theme, `${month.month} ${month.year}`, [x, y, w, h * 0.12], accent, {like: 'September 2028'});
-            grid(p, month, [x, y + h * 0.14, w, h * 0.86], ink, {options: {font}, today: contrastTo(accent), mark: (cx, cy, r) => p.disc(cx, cy, r, accent)});
+            grid(p, month, [x, y + h * 0.14, w, h * 0.86], ink,
+                {options: {font}, today: contrastTo(accent), mark: (cx, cy, r) => p.disc(cx, cy, r, accent)});
         },
     }),
     'desktop-weather-look': theme => ({
         aspect: 1.75, size: 2.8,
         draw(p, view) {
-            const [x, y, w, h] = inner(plate(p, theme, 0.02, 0.02, 1.71, 0.96, {veil: calm(theme)}), 0.2, 0.17), {ink, accent} = theme,
-                light = Boolean(theme.light);
+            const [x, y, w, h] = inner(plate(p, theme, 0.02, 0.02, 1.71, 0.96, {veil: calm(theme)}), 0.2, 0.17);
+            const {ink, accent} = theme;
+            const light = Boolean(theme.light);
             drawSign(p.cr, {...view, time: p.time}, x, y, h * 0.52, palette(light));
             write(p, theme, view.temp, [x + h * 0.58, y + h * 0.04, h * 0.6, h * 0.36], ink, {left: true, like: '28°'});
             write(p, theme, view.place, [x + h * 1.2, y + h * 0.08, w - h * 1.2, h * 0.13], accent, {like: 'Londong'});
-            write(p, theme, highLow(view), [x + h * 1.2, y + h * 0.27, w - h * 1.2, h * 0.11], ink, {like: '↑28°  ↓28°'});
+            write(p, theme, highLow(view), [x + h * 1.2, y + h * 0.27, w - h * 1.2, h * 0.11], ink,
+                {like: '↑28°  ↓28°'});
             hoursRow(p, view, x, y + h * 0.56, w, h * 0.44, 6, 2, ink, light);
         },
     }),
@@ -300,4 +327,5 @@ const MADE = {
 };
 
 /** A widget's looks in all themes, by the setting that chooses its look. */
-export const themed = key => Object.fromEntries(Object.entries(THEMES).map(([name, theme]) => [name, MADE[key](theme)]));
+export const themed = key =>
+    Object.fromEntries(Object.entries(THEMES).map(([name, theme]) => [name, MADE[key](theme)]));

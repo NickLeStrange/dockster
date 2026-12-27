@@ -18,11 +18,14 @@ export function solidGroup(settings) {
     const colour = colourRow(settings, 'solid-colour', _('Solid colour'), _('The colour the dock turns into.'));
     const rows = [
         near,
-        comboRow(settings, 'solid-fill', _('What it turns into'), _('The colours of the dock near a window.'), SOLID_FILLS),
+        comboRow(settings, 'solid-fill', _('What it turns into'), _('The colours of the dock near a window.'),
+            SOLID_FILLS),
         colour,
-        sliderRow(settings, 'solid-opacity', _('How solid'), _('At 100% nothing shows through. Lower lets a little of the window through.'),
+        sliderRow(settings, 'solid-opacity', _('How solid'),
+            _('At 100% nothing shows through. Lower lets a little of the window through.'),
             {lower: 0, upper: 100, step: 5}),
-        sliderRow(settings, 'solid-time', _('Time to change'), _('How long the dock takes to fade from one look to the other. Shorter is faster.'),
+        sliderRow(settings, 'solid-time', _('Time to change'),
+            _('How long the dock takes to fade from one look to the other. Shorter is faster.'),
             {lower: 0, upper: 2000, step: 50, marks: [300], format: ms => `${(ms / 1000).toFixed(2)} s`}),
     ];
     group.add(comboRow(settings, 'solid-when', _('Turn solid when'),

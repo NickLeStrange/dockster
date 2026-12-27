@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Where a dock can be: at an edge of the screen, at one of its ends or in the middle, or free, wherever the user dragged it.
-// None of it is for a taskbar, but which edge.
+// Where a dock can be: at an edge of the screen, at one of its ends or in the middle, or free, wherever the user
+// dragged it. None of it is for a taskbar, but which edge.
 
 import {N_} from './language.js';
 
 /** [edge, where along it, what that is called], in the order of the menu. */
 export const PLACES = [
-    ['bottom', 'start', N_('Bottom Left')], ['bottom', 'centre', N_('Bottom Middle')], ['bottom', 'end', N_('Bottom Right')],
+    ['bottom', 'start', N_('Bottom Left')], ['bottom', 'centre', N_('Bottom Middle')],
+    ['bottom', 'end', N_('Bottom Right')],
     ['top', 'start', N_('Top Left')], ['top', 'centre', N_('Top Middle')], ['top', 'end', N_('Top Right')],
-    ['left', 'start', N_('Left Side, Top')], ['left', 'centre', N_('Left Side, Middle')], ['left', 'end', N_('Left Side, Bottom')],
-    ['right', 'start', N_('Right Side, Top')], ['right', 'centre', N_('Right Side, Middle')], ['right', 'end', N_('Right Side, Bottom')],
+    ['left', 'start', N_('Left Side, Top')], ['left', 'centre', N_('Left Side, Middle')],
+    ['left', 'end', N_('Left Side, Bottom')],
+    ['right', 'start', N_('Right Side, Top')], ['right', 'centre', N_('Right Side, Middle')],
+    ['right', 'end', N_('Right Side, Bottom')],
 ];
 const ALONG = {start: 0.05, centre: 0.5, end: 0.95}; // of the room there is, for one that was never dragged
 const NEAR = 0.12, FAR = 0.88;
@@ -43,7 +46,8 @@ export function freePlace(settings, connector) {
     const own = settings.get_value('dock-places').lookup_value(connector, null)?.deepUnpack();
     if (own?.every(Number.isFinite))
         return own.map(part => Math.max(0, Math.min(1, part)));
-    const edge = settings.get_string('position'), along = ALONG[settings.get_string('dock-alignment')];
+    const edge = settings.get_string('position');
+    const along = ALONG[settings.get_string('dock-alignment')];
     const across = edge === 'top' || edge === 'left' ? NEAR : FAR;
     return isUpright(edge) ? [across, along] : [along, across];
 }

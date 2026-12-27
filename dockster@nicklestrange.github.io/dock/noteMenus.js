@@ -39,12 +39,14 @@ class NoteMenu extends PopupMenu.PopupMenu {
 export class TextMenu extends NoteMenu {
     constructor(owner, source, editor) {
         super(owner, source, 0);
-        const needSelection = [this.addAction(_('Cut'), () => editor.cut()), this.addAction(_('Copy'), () => editor.copy())];
+        const needSelection = [this.addAction(_('Cut'), () => editor.cut()),
+            this.addAction(_('Copy'), () => editor.copy())];
         this.addAction(_('Paste'), () => editor.paste());
         this.addAction(_('Select All'), () => editor.selectAll());
         const click = new Clutter.ClickGesture({recognize_on_press: true, required_button: Clutter.BUTTON_SECONDARY});
         click.connect('recognize', () => {
-            const {x: stageX, y: stageY} = click.get_coords_abs(), [, x] = source.transform_stage_point(stageX, 0);
+            const {x: stageX, y: stageY} = click.get_coords_abs();
+            const [, x] = source.transform_stage_point(stageX, 0);
             if (!editor.hasSelection)
                 editor.pressedAt(stageX, stageY);
             needSelection.forEach(item => item.setSensitive(editor.hasSelection));
@@ -69,17 +71,29 @@ export class FontMenu extends NoteMenu {
     /** chosen(name): undefined for the usual one */
     constructor(owner, source, chosen) {
         super(owner, source, 0.5);
-        this._search = new St.Entry({hint_text: _('Search fonts'), can_focus: true, x_expand: true, primary_icon: symbolic('edit-find'),
-            style_class: 'dockster-note-font-search'});
+        this._search = new St.Entry({
+            hint_text: _('Search fonts'),
+            can_focus: true,
+            x_expand: true,
+            primary_icon: symbolic('edit-find'),
+            style_class: 'dockster-note-font-search',
+        });
         this._later = 0;
         this._list = column('dockster-note-fonts');
         this._rows = [undefined, ...fontNames(source)].map(name => {
-            const text = name ?? _('Usual font'), label = new St.Label({text, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+            const text = name ?? _('Usual font');
+            const label = new St.Label({text, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
             label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-            const sample = new St.Label({text: name ? 'Abc' : '', y_align: Clutter.ActorAlign.CENTER}), child = new St.BoxLayout({x_expand: true});
+            const sample = new St.Label({text: name ? 'Abc' : '', y_align: Clutter.ActorAlign.CENTER});
+            const child = new St.BoxLayout({x_expand: true});
             child.add_child(label);
             child.add_child(sample);
-            const row = new St.Button({style_class: 'dockster-start-row', child, can_focus: true, accessible_name: text});
+            const row = new St.Button({
+                style_class: 'dockster-start-row',
+                child,
+                can_focus: true,
+                accessible_name: text,
+            });
             row.connect('clicked', () => {
                 this.close();
                 chosen(name);
@@ -91,7 +105,8 @@ export class FontMenu extends NoteMenu {
         this.box.add_child(this._search);
         this.box.add_child(this._scroll);
         this._search.clutter_text.connect('text-changed', () => this._filter());
-        this._search.clutter_text.connect('activate', () => this._rows.find(({row}) => row.visible)?.row.emit('clicked', 0));
+        this._search.clutter_text.connect('activate',
+            () => this._rows.find(({row}) => row.visible)?.row.emit('clicked', 0));
         for (const signal of ['notify::value', 'changed'])
             this._scroll.vadjustment.connect(signal, () => this._queueShow());
         this.actor.connect('destroy', () => this._laters.remove(this._later));
@@ -133,7 +148,8 @@ export class FontMenu extends NoteMenu {
     _show() {
         const {value, page_size: page} = this._scroll.vadjustment;
         for (const font of this._rows) {
-            if (font.shown || !font.name || !font.row.visible || font.row.y > value + 1.5 * page || font.row.y + font.row.height < value)
+            if (font.shown || !font.name || !font.row.visible || font.row.y > value + 1.5 * page ||
+                font.row.y + font.row.height < value)
                 continue;
             font.shown = true;
             font.sample.set_style(`font-family: "${font.name.replaceAll('"', '')}"; font-size: 1.2em;`);

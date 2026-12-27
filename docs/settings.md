@@ -47,10 +47,12 @@ This is what it has for a dock that floats freely:
 | Usual place | A button | Shows while the dock floats freely. Puts it near the edge you chose, in case you lost it |
 | Auto-hide | **Never**, Smart, Dodge, Always | When it gets out of the way. [What each one does](guide.md#hiding-the-dock) |
 | Dodge distance | **10** pixels (0–300) | For *Dodge*: how near a window may come before the dock hides. A pixel is one of the tiny dots your screen is made of. 0: only when they touch |
+| Over full-screen apps too | **Off**, on | On: push the mouse against the dock's edge to see it over a film, a game or anything else that fills the whole screen. Off: it stays away there |
 | Hide animation | **Slide and fade**, Slide, Fade, Shrink, Bounce, Glide, Sink, Step back, Curtain, Tilt | How the dock goes out of sight and comes back. [What each one looks like](guide.md#ten-ways-to-go-and-come-back) |
 | Time to hide | **0.20** seconds (0–2) | How long it takes to go out of sight |
 | Time to come back | **0.20** seconds (0–2) | How long it takes to appear again |
 | Icon size | **48** (24–96) | How big the icons are, in pixels. The dock grows and shrinks with them |
+| Shrink to fit | **On**, off | On: the icons get [smaller when there are too many](guide.md#when-the-dock-gets-full) for your screen, and bigger again when there's room. Off: some may not fit |
 | Float above the edge | **On**, off | On: a small gap between the dock and the edge of the screen. Off: the dock sits right against the edge, with square corners there |
 | Stretch when a window is maximised | **On**, off | On: the dock becomes a [taskbar](guide.md#stretching-when-a-window-fills-the-screen) while a window fills the screen |
 | Show running apps that aren't pinned | **On**, off | Off: only pinned apps are shown, running or not |
@@ -85,6 +87,8 @@ A bar along the whole edge of the screen instead of a dock. [More about it](guid
 | Skinny taskbar | **Off**, on | On: the taskbar is as thin as it can be, hardly thicker than its icons |
 | Highlight open apps | **Off**, on | On: apps that are open [stand on a tile](guide.md#open-apps-light-up). Off: only the small marks show it |
 | Highlight look | **Coloured glass**, Plain | *Coloured glass* takes on the colour of the app's icon, and glows for the app you're using. *Plain* is a little lighter than the taskbar |
+| Window titles | **Off**, on | On: the [name of an app's window](guide.md#window-titles) is beside its icon. Not on a taskbar at a side of the screen. Icons don't zoom while this is on |
+| Width of the titles | **140** pixels (60–300) | How much room each title gets. They get narrower by themselves when the taskbar is full |
 | Show desktop button | **On**, off | A [thin button](guide.md#the-show-desktop-button) at the far end of the taskbar |
 | Clicking that button | **Shows the overview**, Shows the desktop | *Shows the overview*: all your open windows side by side, to pick one. *Shows the desktop*: puts all windows away. Another click takes you back |
 | Where your widgets go | **Right**, Left, Middle, In the fly-out | A choice for each widget on your dock. The [fly-out](guide.md#widgets-behind-the-arrow) keeps them behind a small arrow. Dragging a widget there changes this too |
@@ -176,10 +180,22 @@ What happens when you click, or rest the pointer on something.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Click to minimise | **On**, off | On: clicking the app you're using puts its windows away. Off: that does nothing |
+| Clicking the app you're using | **Minimise**, Next window, Show its windows, Nothing | *Minimise*: puts its windows away; click again to bring them back. *Next window*: goes to its next window. *Show its windows*: small pictures of them, to pick one |
 | Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
 | Hover delay | **0.90 seconds** (0–2) | How long the pointer rests on an icon before anything appears |
 | Browser tabs in the menu | **Off**, on | Lists a browser's open tabs in its right-click menu. See [Browser tabs](guide.md#browser-tabs) |
+| Recent files in the menu | **On**, off | On: an app's right-click menu has [the files you last opened with it](guide.md#recent-files) |
+| Go straight to the desktop | **On**, off | On: you see your desktop as soon as you log in. Off: Dockster leaves it to GNOME, which may first show all your windows and a search box. [More about it](guide.md#after-you-log-in) |
+
+### Apps that need you
+An app can ask you to look at it. [What you see then](guide.md#when-an-app-needs-you)
+
+![The Apps that need you section](images/settings-apps-that-need-you.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Wiggle the icon | **On**, off | The app's icon wiggles now and then until you go to it. It stays still if animations are off in GNOME's own settings |
+| Show a hidden dock | **On**, off | If the dock is out of sight, it comes out for a moment so that you see which app it is |
 
 ### Window previews and stacks
 What you see when you rest the pointer on an open app, and what happens when you open an app more than once. See
@@ -192,6 +208,8 @@ What you see when you rest the pointer on an open app, and what happens when you
 | Window previews on hover | **On**, off | On: resting the pointer on an app shows its windows. Off: only its name |
 | Preview size | **150%** (50–250%) | How big the previews are. If there are many, they shrink so that they all fit |
 | Previews for the focused app too | **On**, off | On: you also get previews for the app you're using right now. A stack of windows always has them |
+| Peek at a window | **On**, off | On: rest the pointer on one of those pictures to [see the window itself](guide.md#peeking-at-a-window), at its full size and in its place. Move away and everything is as it was |
+| Time before you peek | **0.50** seconds (0–2) | How long to stay on the picture first |
 | Stack an app's windows | **On**, off | On: all windows of an app share one icon. Off: each window has an icon of its own |
 | Look of a stack | **Staggered**, Fanned, Cards, Grid, Just the icon | How the icon shows that there are several windows |
 | How it spreads out | **Slide**, Spring, Pop, Deal, Fan, Flip, Drop, Roll, Leap, Rise, Swirl | How the icons come out of the stack, and go back into it. [What each one looks like](guide.md#stacks-of-windows) |
@@ -228,6 +246,7 @@ The [ordinary folders](guide.md#folders-on-the-dock) on your dock.
 |---|---|---|
 | Items shown before scrolling | **10** (1–60) | How many files or apps a folder shows at once, in rows of up to five |
 | Dropping files on a folder | **Ask each time**, Move, Copy | What happens to [files you drop](guide.md#dropping-files-on-a-folder) on a folder on the dock |
+| USB sticks and drives | **Those you can unplug**, None, All | Which [drives show on the dock](guide.md#usb-sticks-and-drives) while they're plugged in. *All* also has those inside your computer and on your network |
 | Add Folder… | any folder | Pins it to the dock. Each pinned folder is listed here, with a button to remove it |
 
 ### Dock menu
@@ -257,6 +276,7 @@ Colours, corners, dividers, and icons that grow.
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Dock colour | **Dark grey**, any colour | The colour of the background. How strong it is depends on *Transparency*. On a light colour, Show Apps, the separators and plain marks turn dark so you can see them. The arrow beside it goes back to dark grey |
+| Use the accent colour | **Off**, on | On: the dock has the accent colour you chose in GNOME's settings, and changes along with it. *Dock colour* waits meanwhile |
 | Gradient | **One colour**, Straight, Mirrored, Round, Diamond, Sweep, Stripes | Several colours instead of one. See [Colours and gradients](guide.md#colours-and-gradients) |
 | Gradient colours | **Red to yellow**, two to six of your own | Click a colour to change it. **+** adds one, **−** removes the last. *Ready-made colours* below it has eight to start from |
 | Direction | **0**° (0–360) | Which way the colours run: 0° to the right, 90° down. Not for *Round* and *Diamond* |
@@ -265,6 +285,8 @@ Colours, corners, dividers, and icons that grow.
 | Transparency | **12%** (0–100%) | 0% is solid, 100% has no background at all. Only while *Transparent background* is on |
 | Blur my Shell | **On**, off | Works with the separate *Blur my Shell* extension, if you have it, for a [frosted-glass look](guide.md#colours-and-gradients). With the dock on a side and against the edge, it can only round all four corners |
 | Rounded corners | **50%** (0–100%) | 0% is square, and at 100% the ends of the dock are half circles. Where the dock touches the edge of the screen, its corners stay square |
+| Border | **0** pixels (0–8) | How thick the line around the dock is. 0: no line |
+| Border colour | **White**, any colour | The colour of that line |
 | Separators | **On**, off | The dividers between your pinned apps, other open apps and folders |
 | Separator before other open apps | **On**, off | The divider between your pinned apps and the apps that are only there because they're open. Off: they stand next to each other |
 | Separator style | **Dots**, Thin line, Faded line, Double line, Short bar | What they look like |
@@ -292,6 +314,16 @@ How everything that opens from the dock [looks, and how it comes and goes](guide
 | Blur my Shell | **On**, off | If you have the *Blur my Shell* extension, they get the look you chose for popups there, once they're see-through |
 
 With a gradient you also get *Gradient colours* and *Direction*, [as for the dock](#appearance). It starts out running from top to bottom.
+
+### Icon colours
+Give all your apps and folders [the same look](guide.md#icons-in-one-colour), on the dock and on your desktop. Widgets keep their own colours.
+
+![The Icon colours section](images/settings-icon-colours.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Colours of icons | **Their own colours**, Black and white, Accent colour, Your colour | *Accent colour*: the one you chose in GNOME's settings |
+| Your icon colour | **Blue**, any colour | Used when *Colours of icons* is *Your colour* |
 
 ### Moving icons
 What an icon does while its app starts, when you point at it, and all the time. [What they all look like](guide.md#moving-icons)
@@ -331,7 +363,7 @@ The [marks](guide.md#marks-under-the-icons) that show which apps are open.
 |---|---|---|
 | Style | **Pill**, Dots, Squares, Diamonds, Rings, Dashes, Line, Segments, Outline, Highlight, Glow, Light bar, Frosted tile, Corner dot, Fading line, Neon tube, Brackets, Underglow, Window count, Arc, Paw prints, Hearts, Stars, Little flames, Sprout, Equaliser, Sound wave, Hungry dots, Googly eyes, Caterpillar | What the marks look like. The moving picture beside it shows the one you've chosen |
 | Side of the icon | **Bottom**, Top, Left, Right | Where they are. Marks that go around the icon, or on it, don't use this |
-| Colour | **Icon's own**, Your colour, Your gradient, Off | Off: plain white, or dark grey on a light dock |
+| Colour | **Icon's own**, Your colour, Accent colour, Your gradient, Off | Off: plain white, or dark grey on a light dock |
 | Your colour | **Blue**, any colour | Used when *Colour* is *Your colour* |
 | Marks' gradient | **Red to yellow**, two to six of your own | Used when *Colour* is *Your gradient*. The colours follow each other along the marks |
 | When an app opens | **None**, Grow, Pop, Drop, Rise, Slide, Spin, Unroll, Flash | How its [marks appear](guide.md#marks-under-the-icons) |
@@ -418,6 +450,7 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 | Your picture | **On**, off | The picture you log in with, at the top |
 | Your name | **On**, off | Your name, at the top |
 | Point out new apps | **On**, off | Marks apps you've just installed as “New” until you open them |
+| Find files too | **On**, off | On: when you type, [files with that name](guide.md#finding-files) show below the apps. Off: only apps |
 | Categories | **On**, off | A list of kinds of apps, such as Games. Off: only the full list |
 | Choose categories | **all of them**, any | Turn off kinds you don't want listed. Searching still finds those apps |
 | Size | **1028 × 620**, any | Drag the open menu's edges or corners to change it. **Usual Size** goes back |
@@ -429,6 +462,16 @@ arrow](guide.md#widgets-behind-the-arrow). When you drag a widget into the fly-o
 |---|---|---|
 | Show sticky notes | **On**, off | All your notes under one button, which shows the colours of the first four. Off: those on the desktop are hidden too |
 | Sticky notes look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Happy note, Notebook, Pencil, Cork board, Scroll, Paper plane, Typewriter, Cat, Bright idea, Octopus, Toast, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like. *Classic* shows the colours of your notes |
+
+### Music
+What's playing, in a music app, a video or your browser. [How to use it](guide.md#music)
+
+![The Music section](images/settings-music.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the music | **Off**, on | Click it for the song, its cover and how far it is, and to pause, skip or go back |
+| Music on the dock shows | **Cover and title**, The cover | A dock at the side of the screen only has room for the cover |
 
 ### Clipboard
 ![The Clipboard section](images/settings-clipboard.png)
@@ -618,12 +661,17 @@ What you can press once the dock shows its numbers.
 | Key to hide an icon | **H**, any letter | Hold a number and press this to hide that icon, or show it again |
 
 ### Mouse
+More you can do with the mouse on the dock. [What there is](guide.md#more-with-the-mouse)
+
 ![The Mouse section](images/settings-mouse.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Middle click | **New window**, Quit, Kill, Minimise, Mute, Hide icon, Open in a terminal, Open as administrator, Nothing | What pressing the mouse wheel on an app does |
-| Mouse wheel changes the volume | **On**, off | Turning the wheel on an app that's playing sound makes it louder or softer |
+| Shift and click | **Minimise**, New window, Quit, Kill, Mute, Hide icon, Open in a terminal, Open as administrator, Nothing | What clicking an app does while you hold Shift |
+| Ctrl and click | **New window**, Quit, Kill, Minimise, Mute, Hide icon, Open in a terminal, Open as administrator, Nothing | What clicking an app does while you hold Ctrl |
+| Turning the wheel on an app | **Volume**, Windows, Both, Nothing | *Volume*: an app that's playing sound gets louder or softer. *Windows*: goes through the app's windows, one by one. *Both*: the volume if it's playing sound, its windows if not |
+| Turning the wheel on the dock | **Off**, on | On: turn the wheel on an empty part of the dock to go to the next or previous workspace |
 
 ## The Apps page
 What you've changed for single apps. You can do all of it by right-clicking an app too. [More about that](guide.md#doing-more-with-an-app)

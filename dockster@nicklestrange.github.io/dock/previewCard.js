@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The preview of one window (previews.js): a live picture of it, under its title. A click switches to the window; a middle
-// click or the × closes it. A bar shows what its app is busy with (progress.js), and music or a video has a button to pause it.
+// The preview of one window (previews.js): a live picture of it, under its title. A click switches to the window; a
+// middle click or the × closes it. A bar shows what its app is busy with (progress.js), and music or a video has a
+// button to pause it.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -25,8 +26,14 @@ class PreviewCard extends St.Button {
     /** size: [width, height] of the picture; withIcon: its app's, as there are other apps' too;
      * pointedAt(over): the pointer came or went; used(): the window was switched to; closed(): it was closed */
     constructor(dock, app, window, size, {withIcon, pointedAt, used, closed}) {
-        super({style_class: 'dockster-preview', reactive: true, can_focus: true, track_hover: true, button_mask: PRIMARY_AND_MIDDLE,
-            accessible_name: window.get_title() ?? ''});
+        super({
+            style_class: 'dockster-preview',
+            reactive: true,
+            can_focus: true,
+            track_hover: true,
+            button_mask: PRIMARY_AND_MIDDLE,
+            accessible_name: window.get_title() ?? '',
+        });
         Object.assign(this, {_dock: dock, _app: app, _window: window, _used: used, _closed: closed});
         [this._width] = size;
         const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style: 'spacing: 6px;'});
@@ -52,8 +59,10 @@ class PreviewCard extends St.Button {
         const header = new St.BoxLayout({style_class: 'dockster-preview-header', x_expand: true});
         if (withIcon)
             header.add_child(appPicture(this._dock.settings, this._app, APP_ICON));
-        const title = new St.Label({style_class: 'dockster-preview-title', text: this._window.get_title() ?? '', x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER, width: this._width - CLOSE_ROOM - (withIcon ? ICON_ROOM : 0) - (plays ? PIP_ROOM : 0)});
+        const title = new St.Label({style_class: 'dockster-preview-title', text: this._window.get_title() ?? '',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+            width: this._width - CLOSE_ROOM - (withIcon ? ICON_ROOM : 0) - (plays ? PIP_ROOM : 0)});
         title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         header.add_child(title);
         const add = (child, name, clicked) => {
@@ -85,14 +94,27 @@ class PreviewCard extends St.Button {
         const frame = new St.Widget({width, height, layout_manager: new Clutter.BinLayout(), y_expand: false});
         const source = this._window.get_compositor_private();
         if (source) {
-            const [w, h] = [Math.max(source.width, 1), Math.max(source.height, 1)], scale = Math.min(width / w, height / h, 1);
-            frame.add_child(new Clutter.Clone({source, width: Math.round(w * scale), height: Math.round(h * scale),
-                x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER}));
+            const [w, h] = [Math.max(source.width, 1), Math.max(source.height, 1)];
+            const scale = Math.min(width / w, height / h, 1);
+            frame.add_child(new Clutter.Clone({
+                source,
+                width: Math.round(w * scale),
+                height: Math.round(h * scale),
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
         }
         this.bar = new ProgressBar();
         frame.add_child(this.bar);
-        this.mediaButton = new St.Button({style_class: 'dockster-preview-media', child: new St.Icon({icon_size: 18}), can_focus: true,
-            x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END});
+        this.mediaButton = new St.Button({
+            style_class: 'dockster-preview-media',
+            child: new St.Icon({icon_size: 18}),
+            can_focus: true,
+            x_expand: true,
+            y_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.END,
+        });
         this.mediaButton.connect('clicked', () => this._player?.playPause());
         frame.add_child(this.mediaButton);
         if (this._window.minimized)
@@ -120,7 +142,10 @@ class PreviewCard extends St.Button {
     }
 
     syncProgress() {
-        this.bar.setState(this._dock.progressOf(this._app), {width: this._width, colours: this._dock.markColours(this._app, false),
-            track: 'rgba(0, 0, 0, 0.6)'});
+        this.bar.setState(this._dock.progressOf(this._app), {
+            width: this._width,
+            colours: this._dock.markColours(this._app, false),
+            track: 'rgba(0, 0, 0, 0.6)',
+        });
     }
 });

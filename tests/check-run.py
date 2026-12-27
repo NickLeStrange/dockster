@@ -130,9 +130,12 @@ add("the installer removes it again, and only it",
 # its icons (without a name) as the display's scale changes.
 GNOME = re.compile(r"colord|experimental feature|Tried to ping window|accountsservice|Set global engine|clutter_input_focus_set_\w+: assertion|"
                    r"update stage views actor unnamed \[ClutterActor\]")
+# The part "keys" chooses a picture that isn't there. The dock tries it before the disk has answered; GNOME says so, once.
+missing = next((i for i, s in enumerate(log.splitlines()) if "Could not load a pixbuf from icon theme" in s), None) if any(
+    "or GNOME’s own if it is gone" in c["name"] for c in data["checks"]) else None
 lines, errors = log.splitlines(), []
 for i, s in enumerate(lines):
-    if not GNOME.search(s) and re.search(r"JS ERROR|-CRITICAL|(Clutter|St|Gjs|mutter|GLib(-GObject)?)-WARNING|uncatchable|Unhandled promise|not in the stage|dockster.*[Ee]rror", s):
+    if i != missing and not GNOME.search(s) and re.search(r"JS ERROR|-CRITICAL|(Clutter|St|Gjs|mutter|GLib(-GObject)?)-WARNING|uncatchable|Unhandled promise|not in the stage|dockster.*[Ee]rror", s):
         inner = next((t for t in lines[i + 1:i + 4] if t.startswith("#0") or "@file:" in t), "")
         if "blur-my-shell@aunetx" not in inner:
             errors.append(f"{s[:200]} {inner[-90:]}")

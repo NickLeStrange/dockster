@@ -31,8 +31,17 @@ export const NoteField = GObject.registerClass({
     Signals: {'edited': {}, 'moved': {}},
 }, class NoteField extends Clutter.Text {
     constructor(content) {
-        super({text: content.text, editable: true, selectable: true, reactive: true, activatable: false, x_expand: true,
-            line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR, cursor_size: 2});
+        super({
+            text: content.text,
+            editable: true,
+            selectable: true,
+            reactive: true,
+            activatable: false,
+            x_expand: true,
+            line_wrap: true,
+            line_wrap_mode: Pango.WrapMode.WORD_CHAR,
+            cursor_size: 2,
+        });
         this.set_cursor_type(Clutter.CursorType.TEXT);
         this._letters = letters(content.text);
         this._styles = stylesOf(content);
@@ -94,7 +103,8 @@ export const NoteField = GObject.registerClass({
     _typed() {
         if (this._setting)
             return;
-        const now = letters(this.text), cursor = this.cursor_position < 0 ? now.length : this.cursor_position;
+        const now = letters(this.text);
+        const cursor = this.cursor_position < 0 ? now.length : this.cursor_position;
         const [from, gone, added] = changeBetween(this._letters, now, now.length - cursor);
         if (!gone && !added)
             return;

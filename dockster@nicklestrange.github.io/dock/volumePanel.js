@@ -14,7 +14,9 @@ import {_} from '../shared/language.js';
 import {LOUDEST} from './sounds.js';
 
 export function iconFor(volume, silent) {
-    const level = silent ? 'muted' : volume > 1 ? 'overamplified' : ['low', 'medium', 'high'][Math.min(2, Math.floor(volume * 3))];
+    const level = silent
+        ? 'muted'
+        : volume > 1 ? 'overamplified' : ['low', 'medium', 'high'][Math.min(2, Math.floor(volume * 3))];
     return `audio-volume-${level}-symbolic`;
 }
 
@@ -58,7 +60,8 @@ class VolumeRow extends St.BoxLayout {
 
     /** Several keep their loudness beside each other. */
     _set(value) {
-        const from = this._from ?? this._volumes(), most = Math.max(...from.map(([, volume]) => volume));
+        const from = this._from ?? this._volumes();
+        const most = Math.max(...from.map(([, volume]) => volume));
         for (const [sound, volume] of from) {
             if (volume || !most) // one that is muted stays so
                 sound.volume = most ? volume / most * value : value;
@@ -142,7 +145,8 @@ class VolumePanel extends St.BoxLayout {
         all.forEach((sound, i) => {
             const same = all.filter(other => other.title === sound.title && other.app === sound.app).length > 1;
             const title = `${sound.title}${same ? ` (${i + 1})` : ''}`;
-            this._rows.get(sound).sync(several ? this._apps.length > 1 ? `${sound.app.get_name()}: ${title}` : title : null);
+            this._rows.get(sound)
+                .sync(several ? this._apps.length > 1 ? `${sound.app.get_name()}: ${title}` : title : null);
         });
     }
 });

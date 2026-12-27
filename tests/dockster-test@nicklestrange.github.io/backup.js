@@ -28,11 +28,12 @@ export async function backupChecks(test, dock, {sleep, waitFor}) {
     const {title} = backups.notification;
     backups.notification.activate();
     await sleep(200);
-    test._check('later changes, also of notes, ask whether to make one', title === 'Your dock has changed' && !B.listBackups(s).length, title);
+    test._check('later changes, also of notes, ask whether to make one', title === 'Your dock has changed' && !(await B.listBackups(s)).length, title);
     s.set_string('backup-when', 'auto');
-    const made = await waitFor(() => B.listBackups(s).length === 1, 8000);
+    const made = await waitFor(() => !s.get_boolean('backup-due'), 8000);
     await sleep(1500);
-    test._check('or it is made by itself, once', made && B.listBackups(s).length === 1 && !s.get_boolean('backup-due'), B.listBackups(s).length);
+    const copies = await B.listBackups(s);
+    test._check('or it is made by itself, once', made && copies.length === 1 && !s.get_boolean('backup-due'), copies.length);
 
     s.set_string('backup-when', 'off');
     s.set_int('icon-size', 64);
@@ -40,7 +41,7 @@ export async function backupChecks(test, dock, {sleep, waitFor}) {
     docks.notes.items = [];
     docks.notes.changed();
     await sleep(900);
-    const [file] = B.listBackups(s);
+    const [file] = await B.listBackups(s);
     await B.restore(s, await B.readBackup(file, 'made up backup'));
     const back = await waitFor(() => docks.notes.items[0]?.title === 'From the backup', 3000);
     await sleep(900);

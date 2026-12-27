@@ -9,7 +9,9 @@ const TRIES = 12; // a browser that is asked for the first time takes a moment
 const LEAST = 0.002; // of the window: less is no move
 
 export class VideoFollower {
-    /** video: a BrowserVideo; moved(box): in parts of the window's frame. Nothing is told of a browser that doesn't say. */
+    /**
+     * video: a BrowserVideo; moved(box): in parts of the window's frame. Nothing is told of a browser that doesn't say.
+     */
     constructor(video, window, moved) {
         this._moved = moved;
         this._box = null;

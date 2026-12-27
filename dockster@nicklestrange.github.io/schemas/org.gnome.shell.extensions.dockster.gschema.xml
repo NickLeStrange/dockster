@@ -89,6 +89,15 @@
       <default>48</default>
       <summary>Icon size in pixels</summary>
     </key>
+    <key name="icon-tint" type="s">
+      <choices><choice value="none"/><choice value="grey"/><choice value="accent"/><choice value="colour"/></choices>
+      <default>'none'</default>
+      <summary>What is done to the colours of icons</summary>
+    </key>
+    <key name="icon-tint-colour" type="s">
+      <default>'#3584e4'</default>
+      <summary>The colour they get</summary>
+    </key>
     <key name="padding-top" type="i">
       <range min="0" max="40"/>
       <default>6</default>
@@ -160,6 +169,15 @@
       <summary>What that tile looks like</summary>
       <description>glass: clear, taking on the main colour of the app's icon towards its lower edge. plain: a little lighter than the taskbar.</description>
     </key>
+    <key name="taskbar-titles" type="b">
+      <default>false</default>
+      <summary>The title of an open window is beside its icon on the taskbar</summary>
+    </key>
+    <key name="taskbar-title-width" type="i">
+      <range min="60" max="300"/>
+      <default>140</default>
+      <summary>How wide those titles are at most, in pixels</summary>
+    </key>
     <key name="show-desktop-opens" type="s">
       <choices>
         <choice value='overview'/>
@@ -222,6 +240,10 @@
       <summary>Colour of the background, #rrggbb</summary>
       <description>Set by the user, it also goes over a blur of Blur my Shell's.</description>
     </key>
+    <key name="dock-accent" type="b">
+      <default>false</default>
+      <summary>The dock has GNOME's accent colour instead of its own</summary>
+    </key>
     <key name="dock-fill" type="s">
       <choices><choice value="solid"/><choice value="linear"/><choice value="reflected"/><choice value="radial"/><choice value="diamond"/><choice value="sweep"/><choice value="bands"/></choices>
       <default>'solid'</default>
@@ -248,7 +270,7 @@
       <description>Not used by the styles around the icon.</description>
     </key>
     <key name="indicator-colour" type="s">
-      <choices><choice value="app"/><choice value="custom"/><choice value="gradient"/><choice value="off"/></choices>
+      <choices><choice value="app"/><choice value="accent"/><choice value="custom"/><choice value="gradient"/><choice value="off"/></choices>
       <default>'app'</default>
       <summary>Colour of the marks</summary>
       <description>app: the most used colour of the app's icon. custom: indicator-custom-colour. gradient: indicator-gradient-colours. off: white, or dark on a light dock.</description>
@@ -465,9 +487,25 @@
       <default>'new-window'</default>
       <summary>What a middle click on an app does</summary>
     </key>
-    <key name="scroll-volume" type="b">
-      <default>true</default>
-      <summary>The wheel over an app that plays sound changes its volume</summary>
+    <key name="shift-click" type="s">
+      <choices><choice value="new-window"/><choice value="quit"/><choice value="kill"/><choice value="minimize"/><choice value="mute"/><choice value="hide"/><choice value="terminal"/><choice value="administrator"/><choice value="nothing"/></choices>
+      <default>'minimize'</default>
+      <summary>What a click on an app does while Shift is held</summary>
+    </key>
+    <key name="ctrl-click" type="s">
+      <choices><choice value="new-window"/><choice value="quit"/><choice value="kill"/><choice value="minimize"/><choice value="mute"/><choice value="hide"/><choice value="terminal"/><choice value="administrator"/><choice value="nothing"/></choices>
+      <default>'new-window'</default>
+      <summary>What a click on an app does while Ctrl is held</summary>
+    </key>
+    <key name="wheel-on-app" type="s">
+      <choices><choice value="volume"/><choice value="windows"/><choice value="both"/><choice value="nothing"/></choices>
+      <default>'volume'</default>
+      <summary>What the wheel over an app does</summary>
+      <description>volume: of an app that plays sound. windows: goes through its windows. both: the volume while it plays sound, else its windows.</description>
+    </key>
+    <key name="wheel-on-dock" type="b">
+      <default>false</default>
+      <summary>The wheel over the dock goes to the next workspace</summary>
     </key>
     <key name="start-menu-icon" type="s">
       <default>''</default>
@@ -543,6 +581,26 @@
     <key name="locked" type="b">
       <default>false</default>
       <summary>Nothing on the dock or the desktop can be moved, added or removed</summary>
+    </key>
+    <key name="skip-overview" type="b">
+      <default>true</default>
+      <summary>Start at the desktop after logging in, not in the overview</summary>
+    </key>
+    <key name="attention-motion" type="b">
+      <default>true</default>
+      <summary>The icon of an app moves while one of its windows asks for attention</summary>
+    </key>
+    <key name="attention-reveal" type="b">
+      <default>true</default>
+      <summary>A hidden dock comes out for a moment when a window asks for attention</summary>
+    </key>
+    <key name="over-fullscreen" type="b">
+      <default>false</default>
+      <summary>The dock can be brought out over a fullscreen window</summary>
+    </key>
+    <key name="fit-icons" type="b">
+      <default>true</default>
+      <summary>Icons get smaller when the dock is longer than the screen</summary>
     </key>
     <key name="drag-off" type="s">
       <choices>
@@ -915,6 +973,15 @@
       <default>50</default>
       <summary>How round the dock's corners are, in percent (0 = square, 100 = its ends are half circles)</summary>
     </key>
+    <key name="border-width" type="i">
+      <range min="0" max="8"/>
+      <default>0</default>
+      <summary>How thick the border around the dock is, in pixels</summary>
+    </key>
+    <key name="border-colour" type="s">
+      <default>'#ffffff'</default>
+      <summary>The colour of that border</summary>
+    </key>
     <key name="separators" type="b">
       <default>true</default>
       <summary>Show separators between pinned apps, running apps and folders</summary>
@@ -1025,6 +1092,15 @@
       <default>150</default>
       <summary>Size of the window previews, in percent</summary>
       <description>They are made smaller when they wouldn't all fit on the screen.</description>
+    </key>
+    <key name="peek" type="b">
+      <default>true</default>
+      <summary>Pointing at a preview shows the window itself, without the others</summary>
+    </key>
+    <key name="peek-delay" type="i">
+      <range min="0" max="2000"/>
+      <default>500</default>
+      <summary>How long the pointer rests on a preview before that, in milliseconds</summary>
     </key>
     <key name="show-labels" type="b">
       <default>true</default>
@@ -1288,6 +1364,10 @@
       <summary>Resource manager in the dock's menu</summary>
       <description>Desktop file id of the app that right-clicking an empty part of the dock offers for watching the system's resources.</description>
     </key>
+    <key name="show-recent-files" type="b">
+      <default>true</default>
+      <summary>The files opened last with an app are in its menu</summary>
+    </key>
     <key name="app-groups" type="a(ssas)">
       <default>[]</default>
       <summary>App folders on the dock</summary>
@@ -1308,6 +1388,12 @@
       <default>10</default>
       <summary>Items a folder's stack shows before scrolling</summary>
       <description>In rows of up to five; the rest of the folder is a scroll away.</description>
+    </key>
+    <key name="show-drives" type="s">
+      <choices><choice value="none"/><choice value="removable"/><choice value="all"/></choices>
+      <default>'removable'</default>
+      <summary>Which connected drives are on the dock</summary>
+      <description>removable: those that can be taken out, such as USB sticks. all: also other disks and network folders.</description>
     </key>
     <key name="minimize-effect" type="s">
       <choices><choice value="black-hole"/><choice value="magic-lamp"/><choice value="scale"/><choice value="spin"/><choice value="fold"/><choice value="shatter"/><choice value="flames"/><choice value="water"/><choice value="pixels"/><choice value="confetti"/><choice value="fairy-dust"/><choice value="hop"/><choice value="jelly"/><choice value="stunt"/><choice value="television"/><choice value="slices"/><choice value="gnome"/></choices>
@@ -1379,9 +1465,11 @@
       <default>100</default>
       <summary>How big the movements of the window effects are, in percent</summary>
     </key>
-    <key name="click-minimizes" type="b">
-      <default>true</default>
-      <summary>Clicking the focused app minimises it; clicking again restores it</summary>
+    <key name="click-in-use" type="s">
+      <choices><choice value="minimize"/><choice value="cycle"/><choice value="previews"/><choice value="nothing"/></choices>
+      <default>'minimize'</default>
+      <summary>What a click on the app in use does</summary>
+      <description>With several windows: put them away, go to the next one, or show their previews. With only one, all but nothing put it away.</description>
     </key>
     <!-- Widgets (widgets.js) -->
     <key name="start-menu-size" type="(ii)">
@@ -1407,6 +1495,10 @@
     <key name="start-menu-categories" type="b">
       <default>true</default>
       <summary>The start menu has a list of categories</summary>
+    </key>
+    <key name="start-menu-files" type="b">
+      <default>true</default>
+      <summary>Typing in the start menu finds files too</summary>
     </key>
     <key name="start-menu-hidden-categories" type="as">
       <default>[]</default>
@@ -1773,6 +1865,15 @@
     <key name="show-calendar" type="b">
       <default>false</default>
       <summary>Have a calendar on the dock</summary>
+    </key>
+    <key name="show-music" type="b">
+      <default>false</default>
+      <summary>What is playing is on the dock</summary>
+    </key>
+    <key name="music-shows" type="s">
+      <choices><choice value="cover"/><choice value="cover-title"/></choices>
+      <default>'cover-title'</default>
+      <summary>What the music widget shows</summary>
     </key>
     <key name="calendar-shows" type="s">
       <choices>

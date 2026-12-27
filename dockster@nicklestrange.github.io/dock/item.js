@@ -11,8 +11,9 @@ import {PRIMARY_AND_SECONDARY} from './buttons.js';
 import {GlassTile} from './glassTile.js';
 import {IconImage} from './iconImage.js';
 import {IconMotion} from './iconMotion.js';
+import {syncTint} from './iconTint.js';
 import {IconFrame} from './indicators.js';
-import {scrollVolume} from './scrollVolume.js';
+import {AppWheel} from './wheel.js';
 
 export const DockItem = GObject.registerClass(
 class DockItem extends St.Button {
@@ -27,6 +28,7 @@ class DockItem extends St.Button {
         this.dock = dock;
         this._delegate = this; // drag source: GNOME's dash and app grid read `source.app`
         this.image = new IconImage(size => this.makePicture(size));
+        this.syncTint();
         this._frame = new IconFrame(dock, this.makeContent());
         this.set_child(this._frame);
         this.connect('clicked', (_button, button) => {
@@ -36,7 +38,7 @@ class DockItem extends St.Button {
         if (draggable)
             dock.iconDrops.makeDraggable(this, () => this.menu?.close());
         this.connect('popup-menu', () => this.openMenu());
-        this.connect('scroll-event', (_a, event) => scrollVolume(dock, this.apps ?? (this.app ? [this.app] : []), event));
+        this._wheel = new AppWheel(this);
         this._hoverId = this.connect('notify::hover', () => {
             dock.previews.hoverChanged(this);
             dock.hoverMotion?.hoverChanged(this);
@@ -51,6 +53,12 @@ class DockItem extends St.Button {
     /** It opens something, such as an app or a folder: no widget. */
     get isLauncher() {
         return true;
+    }
+
+    /** Widgets keep their colours. */
+    syncTint() {
+        if (this.isLauncher)
+            syncTint(this.image, this.dock.settings);
     }
 
     /** What is in its frame. */
@@ -134,7 +142,12 @@ class DockItem extends St.Button {
         super.vfunc_allocate(box);
         const {x1, y1} = this.frame.get_allocation_box();
         for (const under of [this._tile, this._ground])
-            under?.allocate(new Clutter.ActorBox({x1: -x1, y1: -y1, x2: box.get_width() - x1, y2: box.get_height() - y1}));
+            under?.allocate(new Clutter.ActorBox({
+                x1: -x1,
+                y1: -y1,
+                x2: box.get_width() - x1,
+                y2: box.get_height() - y1,
+            }));
     }
 
     /** Its marks and progress. */

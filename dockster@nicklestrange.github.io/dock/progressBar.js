@@ -19,8 +19,14 @@ export const ProgressBar = GObject.registerClass(
 class ProgressBar extends St.Widget {
     /** At the bottom of its parent. */
     constructor() {
-        super({visible: false, clip_to_allocation: true, layout_manager: new Clutter.FixedLayout(),
-            x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END, y_expand: true});
+        super({
+            visible: false,
+            clip_to_allocation: true,
+            layout_manager: new Clutter.FixedLayout(),
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.END,
+            y_expand: true,
+        });
         this._fill = new St.Widget();
         this.add_child(this._fill);
         this._state = null;
@@ -45,7 +51,10 @@ class ProgressBar extends St.Widget {
         return this._state;
     }
 
-    /** width: in pixels of the screen; colours: [r, g, b], several for a gradient; track: of what isn't filled yet, in CSS */
+    /**
+     * width: in pixels of the screen; colours: [r, g, b], several for a gradient; track: of what isn't filled yet, in
+     * CSS
+     */
     setState(state, {width, colours, track}) {
         const look = `${width} ${colours.join()} ${track}`;
         if (state === this._state && look === this._look)

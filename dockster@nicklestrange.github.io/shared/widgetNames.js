@@ -10,6 +10,7 @@ export const WIDGET_NAMES = {
     'show-disk': 'Disk Meter',
     'show-gpu': 'Graphics Card Meter',
     'show-network': 'Network Meter',
+    'show-music': 'Music',
     'show-notes': 'Sticky Notes',
     'show-clipboard': 'Clipboard',
     'show-passwords': 'Passwords',

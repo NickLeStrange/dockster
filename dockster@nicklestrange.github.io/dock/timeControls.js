@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What the alarms' and the stopwatch's panes are made of (clockPanel.js): numbers to set, one-of-several, on and off, and
-// choosing a sound.
+// What the alarms' and the stopwatch's panes are made of (clockPanel.js): numbers to set, one-of-several, on and off,
+// and choosing a sound.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -26,18 +26,29 @@ class NumberBox extends St.BoxLayout {
         super({orientation: Clutter.Orientation.VERTICAL, style_class: 'dockster-number', reactive: true});
         Object.assign(this, {_from: from, _to: to, _changed: changed});
         const step = (icon, by, what) => {
-            const made = new St.Button({child: symbolic(icon, 14), style_class: 'dockster-number-step', can_focus: true, x_expand: true,
-                accessible_name: `${name}: ${what}`});
+            const made = new St.Button({
+                child: symbolic(icon, 14),
+                style_class: 'dockster-number-step',
+                can_focus: true,
+                x_expand: true,
+                accessible_name: `${name}: ${what}`,
+            });
             made.connect('clicked', () => this._set(this.value + by));
             return made;
         };
         this._name = name;
-        this._entry = new St.Button({style_class: 'dockster-number-entry', can_focus: true, x_align: CENTER, label: ''});
+        this._entry = new St.Button({
+            style_class: 'dockster-number-entry',
+            can_focus: true,
+            x_align: CENTER,
+            label: '',
+        });
         this._entry.connect('clicked', () => this._entry.grab_key_focus());
         this._entry.connect('key-focus-in', () => (this._typed = ''));
         this._entry.connect('key-press-event', (_e, event) => this._onKey(event));
         this.connect('scroll-event', (_a, event) => {
-            const by = {[Clutter.ScrollDirection.UP]: 1, [Clutter.ScrollDirection.DOWN]: -1}[event.get_scroll_direction()];
+            const by = {[Clutter.ScrollDirection.UP]: 1,
+                [Clutter.ScrollDirection.DOWN]: -1}[event.get_scroll_direction()];
             if (by)
                 this._set(this.value + by);
             return Clutter.EVENT_STOP;
@@ -50,7 +61,8 @@ class NumberBox extends St.BoxLayout {
     }
 
     _onKey(event) {
-        const by = {[Clutter.KEY_Up]: 1, [Clutter.KEY_Down]: -1}[event.get_key_symbol()], figure = event.get_key_unicode();
+        const by = {[Clutter.KEY_Up]: 1, [Clutter.KEY_Down]: -1}[event.get_key_symbol()];
+        const figure = event.get_key_unicode();
         if (by) {
             this._set(this.value + by);
         } else if (/^[0-9]$/.test(figure)) {
@@ -81,7 +93,10 @@ class NumberBox extends St.BoxLayout {
     }
 });
 
-/** Buttons of which some are chosen. choices: [[value, name]]; isOn(value); clicked(value). They follow isOn() after a click. */
+/**
+ * Buttons of which some are chosen. choices: [[value, name]]; isOn(value); clicked(value). They follow isOn() after a
+ * click.
+ */
 export function chips(choices, isOn, clicked, styleClass = '') {
     const box = new St.BoxLayout({style: 'spacing: 6px;'});
     let there = true; // a click may have made what they are in anew
@@ -92,7 +107,12 @@ export function chips(choices, isOn, clicked, styleClass = '') {
         chip.checked = on;
     });
     for (const [value, name] of choices) {
-        const chip = new St.Button({label: name, style_class: `button dockster-chip ${styleClass}`, can_focus: true, accessible_name: name});
+        const chip = new St.Button({
+            label: name,
+            style_class: `button dockster-chip ${styleClass}`,
+            can_focus: true,
+            accessible_name: name,
+        });
         chip.value = value;
         chip.connect('clicked', () => {
             clicked(value);
@@ -107,7 +127,13 @@ export function chips(choices, isOn, clicked, styleClass = '') {
 
 export function onOff(name, on, toggled) {
     const mark = new PopupMenu.Switch(on);
-    const made = new St.Button({child: mark, can_focus: true, accessible_name: name, y_align: CENTER, style_class: 'dockster-switch'});
+    const made = new St.Button({
+        child: mark,
+        can_focus: true,
+        accessible_name: name,
+        y_align: CENTER,
+        style_class: 'dockster-switch',
+    });
     mark.reactive = false; // the button is
     made.connect('clicked', () => {
         mark.toggle();
@@ -134,8 +160,12 @@ class SoundChoice extends St.BoxLayout {
         this._usual = usual;
         this._player = new SoundPlayer();
         const own = value.includes('://');
-        this._listen = new St.Button({child: symbolic('media-playback-start'), style_class: 'dockster-round-button', can_focus: true,
-            accessible_name: _('Listen')});
+        this._listen = new St.Button({
+            child: symbolic('media-playback-start'),
+            style_class: 'dockster-round-button',
+            can_focus: true,
+            accessible_name: _('Listen'),
+        });
         this._listen.connect('clicked', () => this._toggle());
         this.add_child(line(_('Sound'), this._listen));
         const choose = sound => {
@@ -144,12 +174,18 @@ class SoundChoice extends St.BoxLayout {
             if (this._player.playing)
                 this._play();
         };
-        this.chips = chips(sounds.map(([sound, name]) => [sound, _(name)]), sound => sound === this.value, choose, 'dockster-small-chip');
+        this.chips = chips(sounds.map(([sound, name]) => [sound, _(name)]), sound => sound === this.value, choose,
+            'dockster-small-chip');
         this.add_child(this.chips);
         const name = new St.Label({text: own ? `♪ ${soundName(value)}` : _('My own music…')});
         name.clutter_text.ellipsize = Pango.EllipsizeMode.MIDDLE;
-        this._file = new St.Button({style_class: 'button dockster-chip dockster-small-chip', can_focus: true, x_align: Clutter.ActorAlign.START,
-            child: name, accessible_name: _('Choose a music file')});
+        this._file = new St.Button({
+            style_class: 'button dockster-chip dockster-small-chip',
+            can_focus: true,
+            x_align: Clutter.ActorAlign.START,
+            child: name,
+            accessible_name: _('Choose a music file'),
+        });
         toggleStyleClass(this._file, 'dockster-suggested', own);
         this._file.connect('clicked', () => {
             this._stop();

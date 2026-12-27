@@ -37,7 +37,9 @@ function named(made, name) {
         label = new St.Label({style_class: 'dockster-label', text: name});
         Main.uiGroup.add_child(label);
         Shell.util_set_hidden_from_pick(label, true);
-        const [x, y] = made.get_transformed_position(), [, width] = label.get_preferred_width(-1), [, height] = label.get_preferred_height(-1);
+        const [x, y] = made.get_transformed_position();
+        const [, width] = label.get_preferred_width(-1);
+        const [, height] = label.get_preferred_height(-1);
         const left = Math.max(0, Math.min(x + made.width / 2 - width / 2, global.stage.width - width));
         label.set({translation_x: Math.round(left), translation_y: Math.round(y - height - LABEL_GAP * scaleFactor())});
     });
@@ -47,13 +49,23 @@ function named(made, name) {
 }
 
 function toolButton(child, name, clicked) {
-    const made = new St.Button({style_class: 'dockster-note-tool', can_focus: true, track_hover: true, y_align: Clutter.ActorAlign.CENTER,
-        child: typeof child === 'string' ? symbolic(child) : child});
+    const made = new St.Button({
+        style_class: 'dockster-note-tool',
+        can_focus: true,
+        track_hover: true,
+        y_align: Clutter.ActorAlign.CENTER,
+        child: typeof child === 'string' ? symbolic(child) : child,
+    });
     made.connect('clicked', clicked);
     return named(made, name);
 }
 
-const letter = (text, style = '') => new St.Label({text, style_class: 'dockster-note-letter', style, y_align: Clutter.ActorAlign.CENTER});
+const letter = (text, style = '') => new St.Label({
+    text,
+    style_class: 'dockster-note-letter',
+    style,
+    y_align: Clutter.ActorAlign.CENTER,
+});
 
 /** Shows these, some to a row; at most `most`. */
 function fill(box, children, most) {
@@ -87,7 +99,8 @@ class NoteTools extends St.BoxLayout {
             this._choose(null);
             editor.setKind(key);
         });
-        const choice = (key, child, name) => this._add(key, child, name, () => this._choose(this._choosing === key ? null : key));
+        const choice = (key, child, name) =>
+            this._add(key, child, name, () => this._choose(this._choosing === key ? null : key));
         style('b', 'format-text-bold', _('Bold'));
         style('i', 'format-text-italic', _('Italic'));
         style('u', 'format-text-underline', _('Underline'));
@@ -153,7 +166,14 @@ class NoteTools extends St.BoxLayout {
     _choices(what) {
         const {_editor: editor} = this;
         const pick = (child, name, run, {styleClass = 'dockster-note-tool', style = '', on = () => false} = {}) => {
-            const made = new St.Button({child, style_class: styleClass, style, can_focus: true, track_hover: true, y_align: Clutter.ActorAlign.CENTER});
+            const made = new St.Button({
+                child,
+                style_class: styleClass,
+                style,
+                can_focus: true,
+                track_hover: true,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
             made.connect('clicked', () => {
                 run();
                 this.sync();
@@ -162,21 +182,30 @@ class NoteTools extends St.BoxLayout {
             made.isOn = on;
             return named(made, name);
         };
-        const swatch = (name, colour, run, on) => pick(null, name, run, {styleClass: 'dockster-note-swatch', style: `background-color: ${colour};`, on});
+        const swatch = (name, colour, run, on) => pick(null, name, run, {
+            styleClass: 'dockster-note-swatch',
+            style: `background-color: ${colour};`,
+            on,
+        });
         switch (what) {
         case 'colour':
             return [
-                pick(letter('A'), _('Usual colour'), () => editor.setStyle({c: undefined}), {on: () => !editor.now.style.c}),
-                ...TEXT_COLOURS.map(([name, colour]) => swatch(_(name), colour, () => editor.setStyle({c: colour}), () => editor.now.style.c === colour)),
+                pick(letter('A'), _('Usual colour'), () => editor.setStyle({c: undefined}),
+                    {on: () => !editor.now.style.c}),
+                ...TEXT_COLOURS.map(([name, colour]) =>
+                    swatch(_(name), colour, () => editor.setStyle({c: colour}), () => editor.now.style.c === colour)),
             ];
         case 'size':
-            return TEXT_SIZES.map(([name, size]) => pick(letter(_(name), `font-size: ${Math.min(size, 1.5)}em;`), _(name),
-                () => editor.setStyle({z: size === 1 ? undefined : size}), {on: () => (editor.now.style.z ?? 1) === size}));
+            return TEXT_SIZES.map(([name, size]) =>
+                pick(letter(_(name), `font-size: ${Math.min(size, 1.5)}em;`), _(name),
+                    () => editor.setStyle({z: size === 1 ? undefined : size}),
+                    {on: () => (editor.now.style.z ?? 1) === size}));
         case 'look':
-            return Object.entries(TICK_LOOKS).map(([look, [name]]) => pick(tickPicture(look, LOOK_SIZE), _(name), () => {
-                this._look = look;
-                editor.setLook(look);
-            }, {on: () => editor.now.look === look}));
+            return Object.entries(TICK_LOOKS)
+                .map(([look, [name]]) => pick(tickPicture(look, LOOK_SIZE), _(name), () => {
+                    this._look = look;
+                    editor.setLook(look);
+                }, {on: () => editor.now.look === look}));
         case 'paper':
             return NOTE_COLOURS.map(([name, colour]) => swatch(_(`${name[0].toUpperCase()}${name.slice(1)}`), colour,
                 () => this._paper.set(name), () => this._paper.get() === name));
@@ -209,7 +238,8 @@ class NoteTools extends St.BoxLayout {
             return;
         }
         for (const [key, made] of Object.entries(this.buttons)) {
-            const on = {b: style.b, i: style.i, u: style.u, s: style.s, font: style.f}[key] ?? (kind === key || this._choosing === key);
+            const on = {b: style.b, i: style.i, u: style.u, s: style.s, font: style.f}[key] ??
+                (kind === key || this._choosing === key);
             toggleStyleClass(made, 'dockster-note-tool-on', Boolean(on));
         }
         for (const key of ['check', 'bullet', 'number'])
@@ -217,7 +247,9 @@ class NoteTools extends St.BoxLayout {
         this._usable(this.buttons.undo, this._editor.canUndo);
         this._letter.set_style(style.c ? `color: ${style.c};` : null);
         for (const choice of this.choices)
-            toggleStyleClass(choice, choice.child instanceof St.Widget ? 'dockster-note-tool-on' : 'dockster-note-swatch-chosen', choice.isOn());
+            toggleStyleClass(choice,
+                choice.child instanceof St.Widget ? 'dockster-note-tool-on' : 'dockster-note-swatch-chosen',
+                choice.isOn());
     }
 
     _usable(made, on) {

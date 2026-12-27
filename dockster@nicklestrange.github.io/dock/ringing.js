@@ -14,7 +14,12 @@ import {SoundPlayer} from './soundPlayer.js';
 export function tell(title, body) {
     const source = new MessageTray.Source({title: _('Alarms'), iconName: 'alarm-symbolic'});
     Main.messageTray.add(source);
-    source.addNotification(new MessageTray.Notification({source, title, body, privacyScope: MessageTray.PrivacyScope.SYSTEM}));
+    source.addNotification(new MessageTray.Notification({
+        source,
+        title,
+        body,
+        privacyScope: MessageTray.PrivacyScope.SYSTEM,
+    }));
 }
 
 export class Ringing {
@@ -25,8 +30,14 @@ export class Ringing {
         this._player.play(sound, usual, gradual);
         const source = new MessageTray.Source({title: _('Alarms'), iconName: 'alarm-symbolic'});
         Main.messageTray.add(source);
-        this.notification = new MessageTray.Notification({source, title, body, iconName: 'alarm-symbolic',
-            urgency: MessageTray.Urgency.CRITICAL, privacyScope: MessageTray.PrivacyScope.SYSTEM});
+        this.notification = new MessageTray.Notification({
+            source,
+            title,
+            body,
+            iconName: 'alarm-symbolic',
+            urgency: MessageTray.Urgency.CRITICAL,
+            privacyScope: MessageTray.PrivacyScope.SYSTEM,
+        });
         this.notification.addAction(_('Stop'), () => {});
         actions.forEach(([label, callback]) => this.notification.addAction(label, callback));
         this.notification.connect('destroy', () => {

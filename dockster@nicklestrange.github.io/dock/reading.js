@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Which way things go: from right to left in Arabic and the like, whatever the rest of the PC is in. What is read (menus,
-// panels, notes) follows Dockster's language. What has its place on the screen (the dock, the desktop) never turns round:
-// there the user says what is on the left.
+// Which way things go: from right to left in Arabic and the like, whatever the rest of the PC is in. What is read
+// (menus, panels, notes) follows Dockster's language. What has its place on the screen (the dock, the desktop) never
+// turns round: there the user says what is on the left.
 //
 // In Clutter what is added to an actor takes over its direction. So these come after it is added itself.
 
@@ -32,7 +32,8 @@ export function keepPlaced(row) {
 
 /** An align that means the left or right of the screen, also in what goes from right to left. */
 export function keepSide(actor, x_align) {
-    const {START, END} = Clutter.ActorAlign, other = {[START]: END, [END]: START}[x_align] ?? x_align;
+    const {START, END} = Clutter.ActorAlign;
+    const other = {[START]: END, [END]: START}[x_align] ?? x_align;
     const sync = () => (actor.x_align = actor.text_direction === RTL ? other : x_align);
     actor.connect('notify::text-direction', sync);
     sync();
@@ -41,7 +42,10 @@ export function keepSide(actor, x_align) {
 const OPPOSITE = {'go-previous': 'go-next', 'media-seek-backward': 'media-seek-forward', 'pan-start': 'pan-end'};
 Object.entries(OPPOSITE).forEach(([a, b]) => (OPPOSITE[b] = a));
 
-/** The icon `name`, an arrow, that points the right way. GNOME turns them round by the language of the PC, not by where they are. */
+/**
+ * The icon `name`, an arrow, that points the right way. GNOME turns them round by the language of the PC, not by where
+ * they are.
+ */
 export const arrow = (name, turned = isRightToLeft()) => turned === (Clutter.get_default_text_direction() === RTL)
     ? name : OPPOSITE[name] ?? name;
 

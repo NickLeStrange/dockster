@@ -106,8 +106,10 @@ export function separate(entries, key) {
 }
 
 const KINDS = [
-    ['Game', N_('Games')], ['Development', N_('Development')], ['Graphics', N_('Graphics')], ['AudioVideo', N_('Music and Video')],
-    ['Audio', N_('Music')], ['Video', N_('Video')], ['Office', N_('Office')], ['Education', N_('Education')], ['Science', N_('Science')],
+    ['Game', N_('Games')], ['Development', N_('Development')], ['Graphics', N_('Graphics')],
+    ['AudioVideo', N_('Music and Video')],
+    ['Audio', N_('Music')], ['Video', N_('Video')], ['Office', N_('Office')], ['Education', N_('Education')],
+    ['Science', N_('Science')],
     ['Network', N_('Internet')], ['Settings', N_('Settings')], ['System', N_('System')], ['Utility', N_('Utilities')],
 ];
 

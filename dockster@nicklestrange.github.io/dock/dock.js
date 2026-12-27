@@ -5,7 +5,7 @@
 //
 // What is on it: pinned apps (GNOME favourites, shared with the app grid) and app folders, running apps that aren't
 // pinned, folders, widgets and Show Apps, in that order or the user's own (shared/layout.js). Each part of what it does
-// is a module of its own; this one puts the contents together and passes on what the settings say.
+// is a module of its own; this one holds them together and passes on what the settings say.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -17,54 +17,40 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {cssColour, parseColour} from '../shared/colours.js';
 import {isUpright} from '../shared/dockPlace.js';
-import * as Layout from '../shared/layout.js';
-import {ownIcon} from '../shared/perApp.js';
-import {AppGroupIcon} from './appGroups.js';
-import {DockAppIcon} from './appIcon.js';
+import {followAccent} from './accent.js';
 import {Arrangement} from './arrangement.js';
 import {AutoHide} from './autohide.js';
+import {DockColours} from './dockColours.js';
+import {DockItems} from './dockItems.js';
 import {DockMenu} from './dockMenu.js';
 import {settingChanged} from './dockSettings.js';
+import {DockWindows} from './dockWindows.js';
 import {FileDrops} from './fileDrops.js';
+import {Fit} from './fit.js';
 import {FlyOut} from './flyOut.js';
 import {FreeDock} from './freeDock.js';
-import {DockFolderIcon} from './folders.js';
-import {appColour, iconColour} from './iconColour.js';
 import {IconDrops} from './iconDrops.js';
 import {HoverMotion} from './hoverMotion.js';
 import {isAround} from './indicators.js';
 import * as Pinned from './pinned.js';
-import {coloursOf, DockLook} from './look.js';
+import {DockLook} from './look.js';
 import {PendingApp} from './pendingApp.js';
 import {Placement} from './placement.js';
 import {PreviewController} from './previews.js';
-import {DockSeparator} from './separator.js';
 import {setPlaced} from './reading.js';
 import {ShowAppsButton} from './showApps.js';
 import {ShowDesktopButton} from './showDesktop.js';
 import {SolidBackground} from './solid.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
-import {DockWidget} from './widget.js';
+import {scrollWorkspaces} from './wheel.js';
 import {WindowIcons} from './windowIcons.js';
-import {WIDGETS} from './widgets.js';
 import {IconZoom} from './zoom.js';
 
-const [LIGHT, DARK] = [[255, 255, 255], [40, 40, 40]]; // marks without a colour, on a dark dock and a light one
-const ZOOM_PIVOTS = {bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}; // icons grow away from the dock's edge
+// icons grow away from the dock's edge
+const ZOOM_PIVOTS = {bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]};
 const ITEM_PADDING = 4; // px either side of an icon, as in the stylesheet
 const MARK_SIDES = ['top', 'left', 'right', 'around']; // those the stylesheet makes room for; the bottom has it already
-
-/** Destroys those of the map that aren't wanted any more. */
-function dropOthers(icons, wanted, drop) {
-    for (const [key, icon] of icons) {
-        if (!wanted.has(key)) {
-            icons.delete(key);
-            drop(icon);
-        }
-    }
-}
 
 export const Dock = GObject.registerClass(
 class Dockster extends St.BoxLayout {
@@ -76,14 +62,12 @@ class Dockster extends St.BoxLayout {
         this._index = index;
         this._appSystem = Shell.AppSystem.get_default();
         this._favourites = AppFavorites.getAppFavorites();
-        this._icons = new Map(); // app id -> DockAppIcon
-        this._groupIcons = new Map(); // key (pinned.js) -> AppGroupIcon
-        this._folderIcons = new Map(); // folder URI -> DockFolderIcon
-        this._pending = []; // PendingApps
-        this._widgets = new Map(); // the setting that switches it on -> DockWidget
-        this._running = []; // the icons of running apps that aren't pinned, in order
+        this.items = new DockItems(this);
+        this.windows = new DockWindows(this);
+        this.colours = new DockColours(this);
         this.arrangement = new Arrangement(this);
         this.look = new DockLook(this, () => this._onLightChanged());
+        this.fit = new Fit(this);
         this.keysShown = false; // dockKeys.js: what is hidden shows too
 
         this.free = new FreeDock(this); // (first: which edge it is at depends on it)
@@ -95,11 +79,9 @@ class Dockster extends St.BoxLayout {
         this.showApps = new ShowAppsButton(this);
         this.flyOut = new FlyOut(this); // the arrow, with the widgets kept behind it
         this.showDesktop = new ShowDesktopButton(this);
-        // Before the running apps, the folders and the widgets.
-        [this._runningSeparator, this._folderSeparator, this._widgetSeparator] = [1, 2, 3].map(() => new DockSeparator());
 
         // Space for windows is reserved by an actor of its own (placement.js), not by the dock itself.
-        Main.layoutManager.addChrome(this, {trackFullscreen: true});
+        Main.layoutManager.addChrome(this, {trackFullscreen: !this.settings.get_boolean('over-fullscreen')});
         setPlaced(this);
         this.placement = new Placement(this);
         this.solid = new SolidBackground(this, () => this.look.sync());
@@ -130,6 +112,7 @@ class Dockster extends St.BoxLayout {
             this.dockMenu.openAt(...event.get_coords());
             return Clutter.EVENT_STOP;
         });
+        this.connect('scroll-event', (_actor, event) => scrollWorkspaces(this.settings, event));
         this._appSystem.connectObject(
             'installed-changed', () => this.queueRedisplay(),
             'app-state-changed', (_system, app) => {
@@ -138,19 +121,47 @@ class Dockster extends St.BoxLayout {
             }, this);
         this._favourites.connectObject('changed', () => this.queueRedisplay(), this);
         global.display.connectObject('notify::focus-window', () => this._syncFocus(), this);
-        St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor', () => this.resizeIcons(), this);
+        St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor',
+            () => this.resizeIcons(), this);
+        followAccent(() => {
+            this.look.sync();
+            this.syncMarks();
+            this.syncTints();
+        }, this);
         this.settings.connectObject('changed', (_settings, key) => settingChanged(this, key), this);
+    }
+
+    /**
+     * GNOME hides it while a window is fullscreen, unless the user wants to be able to bring it out then (autohide.js).
+     */
+    syncFullscreen() {
+        const over = this.settings.get_boolean('over-fullscreen');
+        Main.layoutManager.untrackChrome(this);
+        this.visible = over || !this.monitor?.inFullscreen;
+        Main.layoutManager.trackChrome(this, {trackFullscreen: !over});
+        this.autohide.onGeometryChanged();
     }
 
     // ---- What it is like ----
 
+    /** px; smaller than the user's choice if there are too many to fit. */
     get iconSize() {
-        return this.settings.get_int('icon-size');
+        return this.fit.iconSize;
+    }
+
+    /** px of the window's title beside the icon of an open app, or 0: a taskbar can have these. */
+    get titleWidth() {
+        return this.fit.titleWidth;
+    }
+
+    /** Icons grow under the pointer; beside titles there is no room for that. */
+    get zooms() {
+        return this.settings.get_boolean('icon-zoom') && !this.titleWidth;
     }
 
     /** How large icons can get, times their size: 1 with the zoom off. */
     get iconZoomMax() {
-        return this.settings.get_boolean('icon-zoom') ? this.settings.get_int('icon-zoom-size') / 100 : 1;
+        return this.zooms ? this.settings.get_int('icon-zoom-size') / 100 : 1;
     }
 
     /** Hardly thicker than its icons. */
@@ -160,7 +171,8 @@ class Dockster extends St.BoxLayout {
 
     /** The room between two icons: some of it is on them, for their highlight, the rest between them, px. */
     get spacing() {
-        const all = this.settings.get_int('item-spacing'), on = Math.min(ITEM_PADDING, Math.floor(all / 2));
+        const all = this.settings.get_int('item-spacing');
+        const on = Math.min(ITEM_PADDING, Math.floor(all / 2));
         return {on, between: all - 2 * on};
     }
 
@@ -233,24 +245,25 @@ class Dockster extends St.BoxLayout {
     // ---- What is on it ----
 
     get icons() {
-        return [...this._icons.values()];
+        return [...this.items.apps.values()];
     }
 
     /** Those of running apps that aren't pinned, in order. */
     get runningIcons() {
-        return this._running;
+        return this.items.running;
     }
 
     get groupIcons() {
-        return [...this._groupIcons.values()];
+        return [...this.items.groups.values()];
     }
 
+    /** Drives work as folders do. */
     get folderIcons() {
-        return [...this._folderIcons.values()];
+        return [...this.items.folders.values(), ...this.items.drives.values()];
     }
 
     get widgets() {
-        return [...this._widgets.values()];
+        return [...this.items.widgets.values()];
     }
 
     /** Those with marks and progress. */
@@ -279,10 +292,6 @@ class Dockster extends St.BoxLayout {
         return this.zoomItems.filter(item => (item.placeKey || item.window) && item !== this.showDesktop);
     }
 
-    get _separators() {
-        return [this._runningSeparator, this._folderSeparator, this._widgetSeparator];
-    }
-
     /** What moves when the icons zoom: everything shown on the dock but the taskbar's spacers. */
     get zoomItems() {
         return this.get_children().filter(child => child.visible && !this.placement.spacers.includes(child));
@@ -290,12 +299,13 @@ class Dockster extends St.BoxLayout {
 
     /** What files can be dropped on (fileDrops.js). */
     get dropTargets() {
-        return [...this.folderIcons, ...this.widgets.filter(widget => widget.isTrash && widget.dock === this)];
+        return [...this.folderIcons, ...this.icons, ...this.windowIcons.all,
+            ...this.widgets.filter(widget => widget.isTrash && widget.dock === this)];
     }
 
     /** The app's icon, or that of the folder it is in. */
     iconFor(appId) {
-        return this._icons.get(appId) ?? this.groupWith(appId);
+        return this.items.apps.get(appId) ?? this.groupWith(appId);
     }
 
     /** The icon of the app folder this app is in, or null. */
@@ -304,39 +314,11 @@ class Dockster extends St.BoxLayout {
     }
 
     widgetFor(key) {
-        return this._widgets.get(key) ?? null;
+        return this.items.widgets.get(key) ?? null;
     }
 
-    /** An app's windows that belong on this dock, most recently used first, with those of apps that go with it
-     * (windowGroups.js). */
     windowsFor(app) {
-        const members = this.docks.windowGroups.membersOf(app).filter(other => this._hostOf(other) === app.get_id());
-        if (!members.length)
-            return this._ownWindows(app);
-        const rank = window => [window.located_on_workspace(global.workspace_manager.get_active_workspace()), !window.minimized, window.get_user_time()];
-        return [app, ...members].flatMap(one => this._ownWindows(one)).sort((a, b) => {
-            const [ranks, others] = [rank(a), rank(b)], i = ranks.findIndex((value, n) => value !== others[n]);
-            return i < 0 ? 0 : others[i] - ranks[i];
-        });
-    }
-
-    /** Whose icon has this app's windows, by its id, or null: its own. The other one has to be there. */
-    _hostOf(app) {
-        const id = this.docks.windowGroups.hostOf(app), host = id && this._appSystem.lookup_app(id);
-        if (!host)
-            return null;
-        const pinned = this.arrangement.pinned.find(entry => entry.key === id || entry.group?.apps.includes(id));
-        if (pinned && this._favourites.isFavorite(id))
-            return this.arrangement.showsHere(pinned.key) ? id : null;
-        return this._ownWindows(host).length && this.arrangement.showsHere(id) ? id : null;
-    }
-
-    /** Only its own: no skip-taskbar windows, nor, if the settings say so, those of other displays or workspaces. */
-    _ownWindows(app) {
-        const ownDisplay = this.settings.get_boolean('isolate-displays');
-        const ownWorkspace = this.settings.get_boolean('isolate-workspaces') && global.workspace_manager.get_active_workspace();
-        return app.get_windows().filter(window => !window.skip_taskbar && (!ownDisplay || window.get_monitor() === this._index) &&
-            (!ownWorkspace || window.located_on_workspace(ownWorkspace)));
+        return this.windows.of(app);
     }
 
     /** An app has opened or closed one: with icons for them all, there is one more or less. */
@@ -385,42 +367,24 @@ class Dockster extends St.BoxLayout {
         this.refreshWidgets();
     }
 
-    /** What is drawn straight on the dock, [r, g, b]. */
     get ink() {
-        return this.isLight ? DARK : LIGHT;
+        return this.colours.ink;
     }
 
-    /** Behind a bar of progress. */
     get trackColour() {
-        return cssColour(this.ink, 0.25);
+        return this.colours.trackColour;
     }
 
-    /** The colours of the marks of an app's windows (indicators.js) and of its progress; or of a folder's, by its icon.
-     * One, or several for a gradient. light: what they are on is, if not the dock. */
-    markColours(of, light = this.isLight) {
-        switch (this.settings.get_string('indicator-colour')) {
-        case 'app':
-            return [this._iconColour(of, light)];
-        case 'custom':
-            return [parseColour(this.settings.get_string('indicator-custom-colour')) ?? this.ink];
-        case 'gradient':
-            return coloursOf(this.settings, 'indicator-gradient-colours');
-        default:
-            return [light ? DARK : LIGHT];
-        }
+    markColours(of, light) {
+        return this.colours.marks(of, light);
     }
 
-    /** The main colour of an item's picture, for what is drawn around it. */
     colourOf(item) {
-        const of = item.app ?? item.apps?.[0];
-        return of ? this._iconColour(of, this.isLight) : this.ink;
+        return this.colours.of(item);
     }
 
-    _iconColour(of, light) {
-        if (!(of instanceof Shell.App))
-            return iconColour(of, light);
-        const own = ownIcon(this.settings, of.get_id());
-        return own ? iconColour(own, light) : appColour(of, light);
+    tileColour(app) {
+        return this.colours.tile(app);
     }
 
     // ---- Settings ----
@@ -460,13 +424,15 @@ class Dockster extends St.BoxLayout {
     syncZoomSetting() {
         this.zoom.reset();
         this.hoverMotion.sync();
-        // The highlight behind the icon under the pointer would grow out of the dock with it; the zoom shows which it is.
-        toggleStyleClass(this, 'dockster-zooms', this.settings.get_boolean('icon-zoom'));
+        // The highlight behind the icon under the pointer would grow out of the dock with it; the zoom shows which it
+        // is.
+        toggleStyleClass(this, 'dockster-zooms', this.zooms);
     }
 
     /** What there always is a picture of, on the dock or not. */
     get _allItems() {
-        return [...this._markedIcons, ...this._pending, ...this.widgets, this.showApps, this.flyOut, this.showDesktop];
+        return [...this._markedIcons, ...this.items.pending, ...this.widgets, this.showApps, this.flyOut,
+            this.showDesktop];
     }
 
     _syncZoomPivots() {
@@ -480,6 +446,11 @@ class Dockster extends St.BoxLayout {
         this.syncMarks(); // as long as the icons are wide
     }
 
+    syncTitles() {
+        this.appIcons.forEach(icon => icon.sync());
+        this.placement.queueUpdate();
+    }
+
     /** A tile behind the icons of open apps. */
     syncTiles() {
         toggleStyleClass(this, 'dockster-taskbar', this.isTaskbar);
@@ -487,11 +458,9 @@ class Dockster extends St.BoxLayout {
             this.settings.get_string('taskbar-tile-look') === 'plain');
     }
 
-    /** What the tile of an open app is lit with (glassTile.js), or null: it has none, or a plain one. */
-    tileColour(app) {
-        const {settings} = this;
-        return this.isTaskbar && settings.get_boolean('taskbar-tiles') && settings.get_string('taskbar-tile-look') === 'glass'
-            ? this._iconColour(app, this.isLight) : null;
+    /** The colours of icons. */
+    syncTints() {
+        this._allItems.forEach(item => item.syncTint());
     }
 
     syncSpacing() {
@@ -501,7 +470,7 @@ class Dockster extends St.BoxLayout {
     }
 
     syncSeparators() {
-        for (const separator of this._separators)
+        for (const separator of this.items.separators)
             separator.setLook(this.settings.get_string('separator-style'), this.vertical, this.isLight);
     }
 
@@ -574,7 +543,8 @@ class Dockster extends St.BoxLayout {
 
     /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use, or an app is being added. */
     get busy() {
-        return this.menuOpen || this.previews.isOpen || this.dragging || this.keysShown || this._pending.length > 0 || this.free.moving;
+        return this.menuOpen || this.previews.isOpen || this.dragging || this.keysShown ||
+            this.items.pending.length > 0 || this.free.moving;
     }
 
     // ---- Apps that are being added ----
@@ -582,7 +552,7 @@ class Dockster extends St.BoxLayout {
     /** Something to see in an app's place until finishPending(). place: as in pendingApp.js */
     addPending(name, place) {
         const item = new PendingApp(this, name, place);
-        this._pending.push(item);
+        this.items.pending.push(item);
         this.queueRedisplay();
         return item;
     }
@@ -591,21 +561,6 @@ class Dockster extends St.BoxLayout {
     finishPending(item) {
         item.isDone = true;
         this.queueRedisplay();
-    }
-
-    /** Puts them where arrangement.place() will put the apps. area: of the taskbar, or null */
-    _withPending(items, running, area) {
-        const result = [...items];
-        for (const item of this._pending.filter(({place}) => !area || place.area === area)) {
-            const before = result.find(other => other.placeKey && other.placeKey === item.place.before);
-            let at = before ? result.indexOf(before) : result.length;
-            if (before !== running[0] && running.includes(before)) // those stay together
-                at = result.findLastIndex(other => running.some(({app}) => app === other.app)) + 1;
-            else if (this._separators.includes(result[at - 1]))
-                at--;
-            result.splice(at, 0, item);
-        }
-        return result;
     }
 
     // ---- Putting the contents together ----
@@ -620,7 +575,7 @@ class Dockster extends St.BoxLayout {
     }
 
     redisplay() {
-        const contents = this._syncContents();
+        const contents = this.items.sync();
         // Only touch the actor tree when the order changed (removing an icon would close its open menu).
         const current = this.get_children();
         if (current.length !== contents.length || current.some((child, i) => child !== contents[i])) {
@@ -647,117 +602,6 @@ class Dockster extends St.BoxLayout {
         this.placement.queueUpdate();
     }
 
-    /** Makes the icons that are missing and removes those that have to go. Returns all that is on the dock, in order. */
-    _syncContents() {
-        const {pinned, running, beside} = this._syncPinnedAndRunning();
-        this._pending.filter(({isDone}) => isDone).forEach(item => this._remove(item));
-        this._pending = this._pending.filter(({isDone}) => !isDone);
-        const byKey = new Map([...pinned, ...this._syncFolders(), ...this._syncWidgets()].map(icon => [icon.placeKey, icon]));
-        const replaced = this.settings.get_boolean('show-start-menu') && this.settings.get_boolean('start-menu-replaces');
-        if (this.settings.get_boolean('show-apps') && !replaced && this.arrangement.showsHere(Layout.SHOW_APPS))
-            byKey.set(Layout.SHOW_APPS, this.showApps);
-        this._running = running;
-        const inFlyOut = this.widgets.filter(widget => widget.dock === this.flyOut.host);
-        const {order} = this.arrangement;
-        this.flyOut.setWidgets(order.map(key => inFlyOut.find(widget => widget.placeKey === key)).filter(Boolean));
-        inFlyOut.forEach(widget => byKey.delete(widget.placeKey));
-        if (inFlyOut.length)
-            byKey.set(Layout.FLY_OUT, this.flyOut);
-        byKey.set(Layout.SHOW_DESKTOP, this.showDesktop); // (in the order only on a taskbar)
-        const lay = (keys, area = null) => {
-            const items = keys.flatMap(key => key === Layout.RUNNING ? running : byKey.get(key) ?? []);
-            return this._withPending(this._withSeparators(items, running).flatMap(item => [item, ...beside.get(item.app) ?? []]), running, area);
-        };
-        const [before, after] = this.placement.spacers;
-        if (!this.isTaskbar)
-            return [before, ...this.free.on && !this.settings.get_boolean('locked') ? [this.free.handle] : [], ...lay(order), after];
-        const [left, centre, right] = this.arrangement.orderInAreas.map((keys, i) => lay(keys, Layout.AREAS[i]));
-        const seen = new Set(); // a line can only be in one place
-        const once = items => items.filter(item => !seen.has(item) && seen.add(item));
-        return [...once(left), before, ...once(centre), after, ...once(right)];
-    }
-
-    /** A line on either side of the running apps, the folders and the widgets, for those that are together. */
-    _withSeparators(items, running) {
-        if (!this.settings.get_boolean('separators'))
-            return items;
-        const sections = [...this.settings.get_boolean('separator-running') ? [[this._runningSeparator, icon => running.includes(icon)]] : [],
-            [this._folderSeparator, icon => icon instanceof DockFolderIcon],
-            [this._widgetSeparator, icon => icon === this.flyOut || icon instanceof DockWidget && icon.key !== 'show-start-menu']];
-        const at = new Map(); // before which item -> which line
-        for (const [separator, belongs] of sections) {
-            const first = items.findIndex(belongs), last = items.findLastIndex(belongs);
-            const together = items.slice(first, last + 1).every(belongs);
-            if (first > 0 && together)
-                at.set(items[first], separator);
-        }
-        return items.flatMap(item => at.has(item) ? [at.get(item), item] : [item]);
-    }
-
-    _remove(icon) {
-        this.previews.forget(icon);
-        this.fileDrops.forget(icon);
-        icon.destroy();
-    }
-
-    _syncPinnedAndRunning() {
-        const installed = new Map(this._favourites.getFavorites().map(app => [app.get_id(), app]));
-        const pinned = this.arrangement.pinned.map(entry => ({
-            entry,
-            apps: (entry.group?.apps ?? [entry.app]).map(id => installed.get(id)).filter(Boolean),
-        })).filter(({entry, apps}) => apps.length && this.arrangement.showsHere(entry.key));
-        const running = this.settings.get_boolean('show-running')
-            ? this._appSystem.get_running().filter(app => !installed.has(app.get_id()) && this._ownWindows(app).length && !this._hostOf(app) &&
-                this.arrangement.showsHere(app.get_id())) : [];
-
-        const single = [...pinned.filter(({entry}) => !entry.group).map(({apps}) => apps[0]), ...running];
-        dropOthers(this._icons, new Set(single.map(app => app.get_id())), icon => this._remove(icon));
-        for (const app of single) {
-            const icon = this._icons.get(app.get_id());
-            if (!icon)
-                this._icons.set(app.get_id(), new DockAppIcon(this, app));
-            else if (icon.app !== app)
-                icon.setApp(app);
-        }
-
-        const groups = pinned.filter(({entry}) => entry.group);
-        dropOthers(this._groupIcons, new Set(groups.map(({entry}) => entry.key)), icon => this._remove(icon));
-        for (const {entry, apps} of groups) {
-            const icon = this._groupIcons.get(entry.key);
-            if (icon)
-                icon.update(entry, apps);
-            else
-                this._groupIcons.set(entry.key, new AppGroupIcon(this, entry, apps));
-        }
-        return {
-            pinned: pinned.map(({entry: {key}}) => this._groupIcons.get(key) ?? this._icons.get(key)),
-            running: running.map(app => this._icons.get(app.get_id())),
-            beside: this.windowIcons.sync(single, icon => this._remove(icon)),
-        };
-    }
-
-    _syncFolders() {
-        const wanted = new Set(this.settings.get_strv('folders').filter(uri => this.arrangement.showsHere(Layout.folderKey(uri))));
-        dropOthers(this._folderIcons, wanted, icon => this._remove(icon));
-        return [...wanted].map(uri => {
-            if (!this._folderIcons.has(uri))
-                this._folderIcons.set(uri, new DockFolderIcon(this, uri));
-            return this._folderIcons.get(uri);
-        });
-    }
-
-    _syncWidgets() {
-        const wanted = WIDGETS.filter(([key]) => this.settings.get_boolean(key) && this.arrangement.showsHere(Layout.widgetKey(key)));
-        const hostOf = key => this.arrangement.areaOf(Layout.widgetKey(key)) === Layout.IN_FLY_OUT ? this.flyOut.host : this;
-        const stay = wanted.filter(([key]) => this._widgets.get(key)?.dock === hostOf(key));
-        dropOthers(this._widgets, new Set(stay.map(([key]) => key)), widget => this._remove(widget));
-        return wanted.map(([key, Widget]) => {
-            if (!this._widgets.has(key))
-                this._widgets.set(key, new Widget(hostOf(key), key));
-            return this._widgets.get(key);
-        });
-    }
-
     // ---- The end ----
 
     /** Everything that is going on or listened to; not the actors: GNOME may be destroying them. */
@@ -776,7 +620,8 @@ class Dockster extends St.BoxLayout {
             GLib.Source.remove(this._redisplayId);
             this._redisplayId = null;
         }
-        for (const source of [St.ThemeContext.get_for_stage(global.stage), this._appSystem, this._favourites, global.display,
+        for (const source of [St.Settings.get(), St.ThemeContext.get_for_stage(global.stage), this._appSystem,
+            this._favourites, global.display,
             this.settings])
             source.disconnectObject(this);
     }
@@ -787,7 +632,7 @@ class Dockster extends St.BoxLayout {
         this.iconDrops.destroy();
         this.previews.close();
         // Each with its menu; and the separators, which may not be on the dock.
-        for (const child of [...this._allItems, ...this._separators])
+        for (const child of [...this._allItems, ...this.items.separators])
             child.destroy();
         this.autohide.destroy();
         this.free.destroy();

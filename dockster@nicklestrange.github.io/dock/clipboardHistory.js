@@ -90,7 +90,9 @@ export class ClipboardHistory {
 
     // ---- The lock ----
 
-    /** Returns what is wrong, or null; 'changed' if this is the login password now, but wasn't when the vault was made. */
+    /**
+     * Returns what is wrong, or null; 'changed' if this is the login password now, but wasn't when the vault was made.
+     */
     async unlock(password) {
         const vault = this._vault;
         if (!vault) {
@@ -250,7 +252,8 @@ export class ClipboardHistory {
 
     async _load() {
         const vault = this._secure ? this._vault : null;
-        const store = new Store(this._file('index'), vault ? {toBytes: b => vault.seal(b), fromBytes: b => vault.open(b)} : {});
+        const store = new Store(this._file('index'),
+            vault ? {toBytes: b => vault.seal(b), fromBytes: b => vault.open(b)} : {});
         await store.load();
         if (!this._settings || vault !== this._vault)
             return;
@@ -334,7 +337,8 @@ export class ClipboardHistory {
         } else if (this._vault) {
             const vault = this._vault;
             await this._storeImage(item);
-            await writeFile(folder.resolve_relative_path(`new/${item.id}`), await vault.seal(encode(JSON.stringify(item))));
+            await writeFile(folder.resolve_relative_path(`new/${item.id}`),
+                await vault.seal(encode(JSON.stringify(item))));
         } else if (this._state === 'new' && !this._waiting.some(({id}) => id === item.id)) {
             this._waiting.unshift(item); // until there is a password to protect it with
             this._waiting.splice(100);
@@ -354,7 +358,8 @@ export class ClipboardHistory {
     _prune() {
         if (!this._store)
             return;
-        const hours = this._settings.get_int('clipboard-keep-hours'), most = this._settings.get_int('clipboard-max-items');
+        const hours = this._settings.get_int('clipboard-keep-hours');
+        const most = this._settings.get_int('clipboard-max-items');
         const oldest = hours ? now() - hours * HOUR_S : 0;
         const gone = this._store.items.filter((item, i) => item.time < oldest || (most && i >= most));
         if (gone.length)

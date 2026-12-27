@@ -5,7 +5,8 @@
 //
 // Apps can tell in two ways, and those that use neither show nothing:
 //   - com.canonical.Unity.LauncherEntry: a signal on the session bus with how far a task is (browsers' downloads, and
-//     others), and how many unread messages there are. Several apps only send it when somebody owns the name com.canonical.Unity.
+//     others), and how many unread messages there are. Several apps only send it when somebody owns the name
+//     com.canonical.Unity.
 //   - "busy", which GTK apps can set (g_application_mark_busy); GNOME Shell keeps it for each app.
 //
 // GNOME's Files says nothing of what it was asked to copy or move by a drop on the dock (fileDrops.js), so that is
@@ -49,11 +50,14 @@ class FileJob {
         this.state = null;
     }
 
-    /** Before they are sent. What there is a file for already can't be told from what arrives: Files asks about those. */
+    /**
+     * Before they are sent. What there is a file for already can't be told from what arrives: Files asks about those.
+     */
     async prepare() {
         const all = this._files.map(file => ({file, target: this._folder.get_child(file.get_basename())}));
         const there = await Promise.all(all.map(({target}) =>
-            target.query_info_async('standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, GLib.PRIORITY_DEFAULT, this._cancellable)
+            target.query_info_async('standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, GLib.PRIORITY_DEFAULT,
+                this._cancellable)
                 .then(() => true, () => false)));
         this._coming = all.filter((_f, i) => !there[i]);
     }
@@ -115,7 +119,8 @@ export class ProgressWatcher {
         this._jobs = new Map(); // FileJob -> its folder's URI
         const bus = this._bus = Gio.DBus.session;
         this._subscription = bus.signal_subscribe(null, `${NAME}.LauncherEntry`, 'Update', null, null,
-            Gio.DBusSignalFlags.NONE, (_bus, sender, _path, _interface, _signal, params) => this._onUpdate(sender, params));
+            Gio.DBusSignalFlags.NONE, (_bus, sender, _path, _interface, _signal, params) =>
+                this._onUpdate(sender, params));
         this._nameId = bus.own_name(NAME, Gio.BusNameOwnerFlags.ALLOW_REPLACEMENT, null, null);
     }
 
@@ -171,7 +176,8 @@ export class ProgressWatcher {
         const id = uri.replace(/^application:\/\//, '');
         this._entries.set(key, {sender, appId: id, props});
         if (!this._senders.has(sender)) {
-            this._senders.set(sender, Gio.bus_watch_name_on_connection(this._bus, sender, Gio.BusNameWatcherFlags.NONE, null,
+            this._senders.set(sender, Gio.bus_watch_name_on_connection(this._bus, sender,
+                Gio.BusNameWatcherFlags.NONE, null,
                 () => this._forget(sender)));
         }
         if (!Shell.AppSystem.get_default().lookup_app(id))
@@ -181,7 +187,8 @@ export class ProgressWatcher {
 
     /** Some give another name than their desktop file's: go by whose process it is. */
     _findApp(sender, key) {
-        this._bus.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'GetConnectionUnixProcessID',
+        this._bus.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+            'GetConnectionUnixProcessID',
             new GLib.Variant('(s)', [sender]), null, Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
                 let pid;
                 try {

@@ -22,7 +22,8 @@ export class SoundPlayer {
     /** sound, usual: as in alarmSounds.js, the second for when the first is no good */
     play(sound, usual, gradual) {
         this.stop();
-        this._start(soundFile(sound, usual), usual, gradual).catch(e => console.warn(`dockster: can't play ${sound}: ${e.message}`));
+        this._start(soundFile(sound, usual), usual,
+            gradual).catch(e => console.warn(`dockster: can't play ${sound}: ${e.message}`));
     }
 
     async _start(file, usual, gradual) {

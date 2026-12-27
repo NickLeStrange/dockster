@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// In an app's menu (menu.js): ways to open the app, its icon, its place on the dock, and removing it.
+// In an app's menu (menu.js): ways to open the app and its latest files, its icon, its place on the dock, and removing
+// it.
 
+import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
@@ -14,9 +16,11 @@ import {openNewWindow} from './apps.js';
 import {chooseImage} from './chooseImage.js';
 import {askOptions, confirm} from './confirm.js';
 import {toggleHidden} from './hiddenIcons.js';
+import {launcher} from './launcher.js';
 import {commandOf, openAsAdmin, openInTerminal, terminalCommand, whyNotAsAdmin} from './launching.js';
 import {addPlaces, addRemoval} from './places.js';
 import {subMenu} from './reading.js';
+import {recentFiles} from './recentFiles.js';
 import * as Uninstall from './uninstall.js';
 
 /** Which displays and workspaces the app's icon is on. */
@@ -52,6 +56,28 @@ export function launchProvider(ctx) {
     }
 }
 
+/** The files opened last with it: a list that shows once they are known, if there are any. */
+export function recentProvider(ctx) {
+    const {app, dock: {settings}} = ctx;
+    if (app.is_window_backed() || !settings.get_boolean('show-recent-files'))
+        return;
+    const list = subMenu(_('Recent Files')), cancellable = new Gio.Cancellable();
+    list.visible = false;
+    list.connect('destroy', () => cancellable.cancel());
+    ctx.addItem(list);
+    recentFiles(app, cancellable).then(files => {
+        if (!files.length || cancellable.is_cancelled())
+            return;
+        for (const file of files) {
+            list.menu.addAction(file.get_basename(), () => {
+                ctx.close();
+                launcher.openWith(app, [file]);
+            });
+        }
+        list.visible = true;
+    }).catch(e => console.warn(`dockster: recent files: ${e.message}`));
+}
+
 /** In a terminal, as administrator, or with the user's own options. Not for what has no launcher. */
 export function waysProvider(ctx) {
     const {app, dock: {settings}} = ctx, command = commandOf(app);
@@ -81,8 +107,9 @@ export function iconProvider(ctx) {
     const {app, dock: {settings}} = ctx, id = app.get_id(), name = app.get_name();
     if (app.is_window_backed())
         return;
-    ctx.addAction(_('Change Icon…'), () => chooseImage(_('Icon for {name}', {name}), uri => choose(settings, ICONS, id, uri),
-        message => Main.notifyError(_('Couldn’t show your images'), message)));
+    ctx.addAction(_('Change Icon…'),
+        () => chooseImage(_('Icon for {name}', {name}), uri => choose(settings, ICONS, id, uri),
+            message => Main.notifyError(_('Couldn’t show your images'), message)));
     if (chosenFor(settings, ICONS)[id])
         ctx.addAction(_('Use Its Own Icon'), () => choose(settings, ICONS, id, ''));
 }
@@ -141,9 +168,12 @@ function confirmUninstall(app, args, info) {
     const name = app.get_name();
     confirm({
         title: _('Uninstall {name}?', {name}),
-        description: info.kind === 'flatpak' ? _('{name} will be removed. Your files and its settings are kept.', {name})
-            : info.kind === 'appimage' ? _('{name} will be gone from the dock and your apps. The AppImage file stays where it is.', {name})
-            : _('{name} (package “{package}”) will be removed from the system. The change takes effect after you restart.', {name, package: info.package}),
+        description: info.kind === 'flatpak'
+            ? _('{name} will be removed. Your files and its settings are kept.', {name})
+            : info.kind === 'appimage'
+                ? _('{name} will be gone from the dock and your apps. The AppImage file stays where it is.', {name})
+            : _('{name} (package “{package}”) will be removed from the system. The change takes effect after you restart.',
+                {name, package: info.package}),
         label: _('Uninstall {name}', {name}),
         action: () => uninstall(app, args),
     });

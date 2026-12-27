@@ -41,8 +41,14 @@ export function askOptions({name, command, value, done}) {
         description: _('Extra words {name} is given each time Dockster starts it. Many apps have some, such as “--help”. ' +
             'They’re also known as command line arguments. Leave it empty for none.', {name}),
     }));
-    const entry = new St.Entry({text: value, hint_text: _('For example: --new-window'), can_focus: true, x_expand: true,
-        style_class: 'dockster-options-entry', accessible_name: _('Start options')});
+    const entry = new St.Entry({
+        text: value,
+        hint_text: _('For example: --new-window'),
+        can_focus: true,
+        x_expand: true,
+        style_class: 'dockster-options-entry',
+        accessible_name: _('Start options'),
+    });
     const preview = paragraph('', {style_class: 'dockster-options-preview'});
     dialog.contentLayout.add_child(entry);
     dialog.contentLayout.add_child(preview);
@@ -54,7 +60,8 @@ export function askOptions({name, command, value, done}) {
             return _('A quotation mark is missing.');
         }
     };
-    const sync = () => (preview.text = problem() ?? _('It will start with:  {command}', {command: `${command} ${entry.text.trim()}`}));
+    const sync = () => (preview.text = problem() ??
+        _('It will start with:  {command}', {command: `${command} ${entry.text.trim()}`}));
     entry.clutter_text.connect('text-changed', sync);
     sync();
     const save = () => {

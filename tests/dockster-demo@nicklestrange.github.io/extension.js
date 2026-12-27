@@ -209,7 +209,7 @@ export default class DocksterDemo extends Extension {
     async _pinFolder(name) {
         const uri = Gio.File.new_for_path(`${HOME}/${name}`).get_uri();
         this.dock.pinFolder(uri);
-        return waitFor(() => this.dock._folderIcons.get(uri));
+        return waitFor(() => this.dock.items.folders.get(uri));
     }
 
     _menuItem(menu, label) {
@@ -754,6 +754,156 @@ export default class DocksterDemo extends Extension {
             this.settings.set_string('indicator-style', style);
             await sleep(900);
         }
+    }
+
+    /** Resting on a window's preview shows the window itself. */
+    async _peek() {
+        await this._open(PIN.calculator, {x: 760, y: 330, width: 320, height: 380});
+        await this._open(PIN.files, {x: 250, y: 330, width: 460, height: 300}, [`file://${HOME}/Holiday`]);
+        await this._open(PIN.editor, {x: 300, y: 340, width: 680, height: 340}, [`file://${HOME}/Documents/Ideas.txt`]);
+        this._start({width: 900, height: 520});
+        await sleep(600);
+        const {previews} = this.dock;
+        for (const id of [PIN.files, PIN.calculator]) {
+            await this._reach(this._icon(id));
+            await sleep(1500);
+            await waitFor(() => previews._cards.size);
+            await this._reach([...previews._cards.values()][0], 400);
+            await sleep(1900);
+        }
+        await this._move([640, 420], 700);
+        await sleep(900);
+    }
+
+    /** A USB stick is put in, looked at and ejected: a folder stands in for it. */
+    async _drives() {
+        const location = Gio.File.new_for_path(`${HOME}/Holiday`), {drives} = this.dock.docks, monitor = drives._monitor;
+        let there = [];
+        const stick = {
+            name: 'USB stick', get_name: () => 'USB stick', get_icon: () => new Gio.ThemedIcon({name: 'drive-removable-media'}),
+            get_default_location: () => location, get_drive: () => null, can_eject: () => true, can_unmount: () => true,
+            is_shadowed: () => false,
+            eject_with_operation: () => {
+                there = [];
+                this.dock.queueRedisplay();
+                return Promise.resolve(true);
+            },
+        };
+        drives._monitor = {get_mounts: () => there, disconnectObject: () => monitor.disconnectObject(drives)};
+        Main.messageTray.bannerBlocked = false;
+        this._start();
+        await sleep(900);
+        there = [stick];
+        this.dock.queueRedisplay();
+        const [icon] = await waitFor(() => this.dock.items.drives.size && [...this.dock.items.drives.values()]);
+        await sleep(1300);
+        await this._click(icon);
+        await sleep(1900);
+        await this._press(Clutter.KEY_Escape);
+        await sleep(500);
+        await this._click(icon, Clutter.BUTTON_SECONDARY);
+        const menu = await waitFor(() => this.dock.menuManager.activeMenu);
+        await sleep(700);
+        await this._click(await this._menuItem(menu, 'Eject'));
+        await this._move([640, 480], 700);
+        await sleep(1700);
+        drives._monitor = monitor;
+    }
+
+    /** The names of windows on a taskbar, which get narrower as it fills up. */
+    async _titles() {
+        await this._taskbarProps();
+        this.settings.set_boolean('taskbar', true);
+        await this._open(PIN.editor, {x: 330, y: 330, width: 560, height: 300}, [`file://${HOME}/Documents/Ideas.txt`]);
+        await sleep(900);
+        this._start({width: 1280, height: 300});
+        await sleep(900);
+        this.settings.set_boolean('stack-windows', false);
+        this.settings.set_boolean('taskbar-titles', true);
+        await sleep(1700);
+        for (const name of ['Holiday', 'Pictures', 'Documents', 'Downloads']) {
+            Shell.AppSystem.get_default().lookup_app(PIN.files).get_app_info().launch_uris([`file://${HOME}/${name}`], null);
+            await sleep(1200);
+        }
+        await sleep(1300);
+    }
+
+    /** What is playing: its place on the dock, and what opens from it. */
+    async _nowplaying() {
+        const VIDEO = 'io.github.dockster.Video.desktop', {players} = this.dock.docks;
+        const window = await this._open(VIDEO, {x: 240, y: 90, width: 800, height: 520});
+        await waitFor(() => players.current?.playing);
+        this.settings.set_boolean('icon-zoom', false);
+        window.minimize();
+        await sleep(1500);
+        this._start();
+        await sleep(600);
+        this.settings.set_boolean('show-music', true);
+        const widget = await waitFor(() => this.dock.widgetFor('show-music'));
+        await sleep(1300);
+        await this._click(widget);
+        const {bubble} = widget;
+        await waitFor(() => bubble?.isOpen);
+        await sleep(1500);
+        await this._click(bubble.play);
+        await sleep(1000);
+        await this._click(bubble.play);
+        await sleep(700);
+        const [x, y] = bubble.slider.get_transformed_position(), [w, h] = bubble.slider.get_transformed_size();
+        await this._move([x + w * 0.1, y + h / 2]);
+        await this._button('PRESSED');
+        await this._move([x + w * 0.7, y + h / 2], 900);
+        await this._button('RELEASED');
+        await sleep(1500);
+    }
+
+    /** The accent colour, and icons in one colour. */
+    async _onecolour() {
+        const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        await this._open(PIN.editor, {x: 330, y: 200, width: 620, height: 350}, [`file://${HOME}/Documents/Ideas.txt`]);
+        this._captionX = 224;
+        this._captionY = 640;
+        this._start({...VIEW, height: 200});
+        await sleep(700);
+        const show = async (caption, key, value, ms = 1300) => {
+            this._caption([caption]);
+            if (typeof value === 'string')
+                this.settings.set_string(key, value);
+            else if (typeof value === 'number')
+                this.settings.set_int(key, value);
+            else
+                this.settings.set_boolean(key, value);
+            await sleep(ms);
+        };
+        await show('Accent colour', 'dock-accent', true);
+        for (const accent of ['purple', 'green']) {
+            desktop.set_string('accent-color', accent);
+            await sleep(1000);
+        }
+        await show('A border', 'border-width', 3);
+        this.settings.reset('dock-accent');
+        await show('Black and white', 'icon-tint', 'grey');
+        await show('Icons in the accent colour', 'icon-tint', 'accent');
+    }
+
+    /** A file is dropped on an app, which opens it. */
+    async _onapp() {
+        this.settings.set_boolean('icon-zoom', false);
+        const window = await this._open(PIN.files, {x: 260, y: 315, width: 760, height: 370}, [`file://${HOME}/Holiday`]);
+        await sleep(1500);
+        const {x, y} = window.get_frame_rect(), app = Shell.AppSystem.get_default().lookup_app(PIN.pictures);
+        this._start();
+        await this._move([x + 285, y + 125], 700); // the first picture
+        await sleep(300);
+        await this._button('PRESSED');
+        await this._move([this._at[0] + 25, this._at[1] + 40], 350);
+        await this._move(centre(this._icon(PIN.pictures)), 1200);
+        await sleep(1300);
+        await this._button('RELEASED');
+        const [opened] = await waitFor(() => app.get_windows().length && app.get_windows());
+        await sleep(300);
+        opened.move_resize_frame(false, 340, 320, 600, 360);
+        await sleep(1800);
     }
 
     /** As an app sends one. */

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // A stack of windows spread out: a panel over the dock itself, with an icon for each in the order of the previews
-// (previews.js), and its name if that is wanted. The icons come out of the stack on the dock, and go back into it; the dock stays as it is, however full.
+// (previews.js), and its name if that is wanted. The icons come out of the stack on the dock, and go back into it; the
+// dock stays as it is, however full.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -21,7 +22,8 @@ import {DockWindowIcon} from './windowIcons.js';
 
 const AROUND = 12; // px beside each icon, at most
 const [EDGE, GAP] = [6, 8]; // px at either end, and to the edge of the screen
-const NAME = 110, LEAST_NAME = 48; // px of CSS: how wide a name is, and with less room there are none
+const NAME = 110;
+const LEAST_NAME = 48; // px of CSS: how wide a name is, and with less room there are none
 const BESIDE = 4; // px on either side of icons with names
 const [ON_LIGHT, ON_DARK] = [[40, 40, 40], [255, 255, 255]];
 
@@ -62,7 +64,11 @@ const RowIcon = GObject.registerClass(
 class RowIcon extends DockWindowIcon {
     /** Its name goes with it, so wide: under it, or beside it on the side of a screen. */
     addName(width, isBeside) {
-        this._name = new St.Label({text: this.labelText, style_class: 'dockster-window-name', y_align: Clutter.ActorAlign.CENTER});
+        this._name = new St.Label({
+            text: this.labelText,
+            style_class: 'dockster-window-name',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         this._name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         this._name.set_style(`width: ${width}px;${isBeside ? '' : ' text-align: center;'}`);
         const {frame} = this;
@@ -86,9 +92,11 @@ class RowIcon extends DockWindowIcon {
 
     /** The middle of its picture in its place, wherever that is drawn at the moment. */
     get middle() {
-        const at = this.get_transformed_position(), boxes = [this._both, this.frame].filter(Boolean).map(actor => actor.get_allocation_box());
+        const at = this.get_transformed_position();
+        const boxes = [this._both, this.frame].filter(Boolean).map(actor => actor.get_allocation_box());
         const {width, height} = this.frame;
-        return [at[0] + boxes.reduce((sum, box) => sum + box.x1, width / 2), at[1] + boxes.reduce((sum, box) => sum + box.y1, height / 2)];
+        return [at[0] + boxes.reduce((sum, box) => sum + box.x1, width / 2),
+            at[1] + boxes.reduce((sum, box) => sum + box.y1, height / 2)];
     }
 
     activate() {
@@ -105,7 +113,10 @@ class RowIcon extends DockWindowIcon {
 
 export const StackRow = GObject.registerClass(
 class StackRow extends St.Widget {
-    /** stack: the icon it comes from; theme: {colour, radius} of panels; does: {pointedAt(window or null), used(), emptied()} */
+    /**
+     * stack: the icon it comes from; theme: {colour, radius} of panels; does: {pointedAt(window or null), used(),
+     * emptied()}
+     */
     constructor(dock, stack, windows, theme, {pointedAt, used, emptied}) {
         super({layout_manager: new Clutter.FixedLayout(), reactive: true, track_hover: true});
         const {vertical, monitor: m} = dock, panelBox = Main.layoutManager.panelBox.height;
@@ -114,19 +125,29 @@ class StackRow extends St.Widget {
         this._stack = stack;
         this._progress = 0; // 0: in the stack, 1: all out
         // Nothing of the dock shows through it.
-        const look = {...theme, gradient: null, isChosen: false, ...panelLook(dock.docks, theme), opacity: 1, blur: false};
+        const look = {
+            ...theme,
+            gradient: null,
+            isChosen: false,
+            ...panelLook(dock.docks, theme),
+            opacity: 1,
+            blur: false,
+        };
         this._skin = new PanelSkin();
         this._skin.setLook(look);
         setInk(this, look, theme);
         this.add_child(this._skin);
         this._start = vertical ? m.y + panelBox + GAP : m.x + GAP;
         this._room = (vertical ? m.height - panelBox : m.width) - 2 * GAP;
-        const most = Math.floor((this._room - 2 * EDGE) / windows.length / scaleFactor()) - AROUND, size = Math.min(dock.iconSize, most);
+        const most = Math.floor((this._room - 2 * EDGE) / windows.length / scaleFactor()) - AROUND;
+        const size = Math.min(dock.iconSize, most);
         const host = new RowHost(dock, size, isLight(mainColour(look)) ? ON_LIGHT : ON_DARK, {
             used: icon => icon && used(), // (without one: its menu opens)
             hovered: icon => pointedAt(icon.hover ? icon.window : null),
         });
-        this._box = new St.BoxLayout({orientation: vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL});
+        this._box = new St.BoxLayout({orientation: vertical
+            ? Clutter.Orientation.VERTICAL
+            : Clutter.Orientation.HORIZONTAL});
         this.add_child(this._box);
         this._icons = windows.map(window => new RowIcon(host, stack.app, window));
         const nameWidth = vertical ? NAME : Math.min(NAME, most);
@@ -189,13 +210,19 @@ class StackRow extends St.Widget {
 
     /** Right over the dock and as thick, or thicker for the names, with the stack in the middle if there is room. */
     _layOut() {
-        const {vertical, placement} = this._dock, dock = placement.shownRect(), [axis, across] = vertical ? [1, 0] : [0, 1];
-        const own = [this._box.get_preferred_width(-1)[1], this._box.get_preferred_height(-1)[1]], size = [dock.width, dock.height];
+        const {vertical, placement} = this._dock;
+        const dock = placement.shownRect();
+        const [axis, across] = vertical ? [1, 0] : [0, 1];
+        const own = [this._box.get_preferred_width(-1)[1], this._box.get_preferred_height(-1)[1]];
+        const size = [dock.width, dock.height];
         size[axis] = own[axis] + 2 * EDGE;
-        this._beyond = this._icons.some(icon => icon.nameLabel) ? Math.max(0, own[across] + 2 * BESIDE - size[across]) : 0;
+        this._beyond = this._icons.some(icon => icon.nameLabel)
+            ? Math.max(0, own[across] + 2 * BESIDE - size[across])
+            : 0;
         size[across] += this._beyond;
         const at = [dock.x, dock.y], middle = this._whereStack().middle[axis];
-        at[axis] = Math.round(Math.max(this._start, Math.min(middle - size[axis] / 2, this._start + this._room - size[axis])));
+        at[axis] = Math.round(Math.max(this._start,
+            Math.min(middle - size[axis] / 2, this._start + this._room - size[axis])));
         if (['bottom', 'right'].includes(this._dock.position))
             at[across] -= this._beyond;
         this.set_position(...at);
@@ -209,8 +236,12 @@ class StackRow extends St.Widget {
     /** part: how much of its length it has by now. It grows out of the stack. */
     _growSkin(part) {
         this._part = part;
-        const axis = this._dock.vertical ? 1 : 0, home = this._whereStack(), stack = home.size[axis];
-        const from = home.middle[axis] - this.get_position()[axis] - stack / 2, size = this.get_size(), at = [0, 0];
+        const axis = this._dock.vertical ? 1 : 0;
+        const home = this._whereStack();
+        const stack = home.size[axis];
+        const from = home.middle[axis] - this.get_position()[axis] - stack / 2;
+        const size = this.get_size();
+        const at = [0, 0];
         size[axis] = Math.round(stack + (size[axis] - stack) * part);
         at[axis] = Math.round(from * (1 - part));
         this._skin.set_position(...at);
@@ -219,7 +250,8 @@ class StackRow extends St.Widget {
     }
 
     _move(to, done) {
-        const from = this._progress, spread = spreadNamed(this._dock.settings.get_string('stack-spread-effect'));
+        const from = this._progress;
+        const spread = spreadNamed(this._dock.settings.get_string('stack-spread-effect'));
         this._stopMoving();
         if (!animates()) {
             this._place(spread, to);
@@ -229,7 +261,8 @@ class StackRow extends St.Widget {
         this._place(spread, from);
         this._timeline = new Clutter.Timeline({actor: this, duration: Math.max(1, spread.ms * Math.abs(to - from))});
         keepSteady(this._timeline);
-        this._timeline.connect('new-frame', timeline => this._place(spread, from + (to - from) * timeline.get_progress()));
+        this._timeline.connect('new-frame',
+            timeline => this._place(spread, from + (to - from) * timeline.get_progress()));
         this._timeline.connect('completed', () => {
             this._stopMoving();
             this._place(spread, to);
@@ -246,10 +279,14 @@ class StackRow extends St.Widget {
     _place(spread, progress) {
         this._progress = progress;
         this._growSkin(poseAt(spread, progress, 0, this._icons.length).room);
-        const {vertical, position} = this._dock, outwards = position === 'bottom' || position === 'right' ? -1 : 1, from = this._whereStack().middle;
+        const {vertical, position} = this._dock;
+        const outwards = position === 'bottom' || position === 'right' ? -1 : 1;
+        const from = this._whereStack().middle;
         this._icons.forEach((icon, i) => {
-            const {back, out, turn, size, wide, alpha} = poseAt(spread, progress, i, this._icons.length), at = icon.middle;
-            const [x, y] = from.map((v, axis) => back ? (v - at[axis]) * back : 0), away = outwards * out * icon.frame.height;
+            const {back, out, turn, size, wide, alpha} = poseAt(spread, progress, i, this._icons.length);
+            const at = icon.middle;
+            const [x, y] = from.map((v, axis) => back ? (v - at[axis]) * back : 0);
+            const away = outwards * out * icon.frame.height;
             const isPlaced = progress === 1 || icon.has_allocation() && [x, y].every(Number.isFinite);
             icon.opacity = isPlaced ? 255 * alpha : 0;
             icon.nameLabel?.set_opacity(255 * progress ** 3); // (once its icon is nearly there)

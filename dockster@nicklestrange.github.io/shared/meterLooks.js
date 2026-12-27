@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How the meters look. Each draws {name, text, fraction (0 to 1, or null if not known), history (of fractions), colour, alarm},
-// and textOf(a fraction), if it isn't in percent; isLong: the name has a temperature after it; isHot: that is nearly too high.
+// How the meters look. Each draws {name, text, fraction (0 to 1, or null if not known), history (of fractions), colour,
+// alarm}, and textOf(a fraction), if it isn't in percent; isLong: the name has a temperature after it; isHot: that is
+// nearly too high.
 
 import {mix} from './colours.js';
 import {Looks} from './pen.js';
@@ -17,7 +18,10 @@ const darker = colour => mix(colour, [0, 0, 0], 0.25);
 const label = (p, {name}, ink) => p.text(name, 0.05, 0.84, 0.9, 0.15, ink, {alpha: 0.85, like: 'CPU'});
 const value = (p, {text}, x, y, w, h, colour, options) => p.text(text, x, y, w, h, colour, {like: '88%', ...options});
 
-/** The name on the larger looks. With a temperature after it, it gets more room in the small places; tight: there is none. */
+/**
+ * The name on the larger looks. With a temperature after it, it gets more room in the small places; tight: there is
+ * none.
+ */
 export function name(p, {name: text, isLong}, x, y, w, h, colour = WHITE, {tight = false, ...options} = {}) {
     const more = isLong && !tight && !options.left && w < 0.5 ? w * 0.3 : 0;
     p.text(text, x - more, y, w + 2 * more, h, colour, {like: 'DISK', ...options});
@@ -27,13 +31,16 @@ export function name(p, {name: text, isLong}, x, y, w, h, colour = WHITE, {tight
 export function graph(p, history, x, y, w, h, colour, options) {
     const step = w / (HISTORY - 1), first = HISTORY - history.length;
     if (history.length > 1) {
-        p.shape([[x + first * step, y + h], ...history.map((f, i) => [x + (first + i) * step, y + h * (1 - f * 0.94)]), [x + w, y + h]],
+        p.shape([[x + first * step, y + h], ...history.map((f, i) => [x + (first + i) * step, y + h * (1 - f * 0.94)]),
+            [x + w, y + h]],
             colour, options);
     }
 }
 
 /** The last values with small waves on them, if things move. */
-export const wavy = (p, history) => p.time ? history.map((f, i) => Math.max(0, f + 0.035 * p.sway(1.6, i * 0.13))) : history;
+export const wavy = (p, history) => p.time
+    ? history.map((f, i) => Math.max(0, f + 0.035 * p.sway(1.6, i * 0.13)))
+    : history;
 
 /** A look with the name under it: draw(p, how full, its colour, the meter, ink) */
 const named = draw => (p, meter, ink) => {
@@ -70,7 +77,8 @@ export const METERS = new Looks({
         if (fraction > 0.005)
             p.arc(0.5, 0.4, 0.35, 0, fraction, 0.085, colour);
         if (p.time) // a light runs to where it is
-            p.arc(0.5, 0.4, 0.35, fraction * p.goes(2.4) * 0.97, fraction * p.goes(2.4), 0.085, WHITE, {alpha: 0.75 * p.passing(2.4)[1]});
+            p.arc(0.5, 0.4, 0.35, fraction * p.goes(2.4) * 0.97, fraction * p.goes(2.4), 0.085, WHITE,
+                {alpha: 0.75 * p.passing(2.4)[1]});
         value(p, meter, 0.262, 0.274, 0.476, 0.252, ink);
     }),
     bar(p, meter, ink) {
@@ -78,7 +86,8 @@ export const METERS = new Looks({
         value(p, meter, 0.06, 0.4, 0.88, 0.26, ink);
         p.box(0.06, 0.77, 0.88, 0.13, 0.065, ink, {alpha: 0.2});
         if (meter.fraction !== null)
-            p.glint(() => p.box(0.06, 0.77, Math.max(0.13, 0.88 * meter.fraction), 0.13, 0.065, own(meter)), {seconds: 2, alpha: 0.9, wide: 0.3});
+            p.glint(() => p.box(0.06, 0.77, Math.max(0.13, 0.88 * meter.fraction), 0.13, 0.065, own(meter)),
+                {seconds: 2, alpha: 0.9, wide: 0.3});
     },
     graph(p, meter, ink) {
         p.box(0.03, 0.06, 0.94, 0.88, 0.14, ink, {alpha: 0.14});
@@ -92,12 +101,15 @@ export const METERS = new Looks({
     speedometer: named((p, fraction, colour, meter) => {
         p.disc(0.5, 0.43, 0.4, ['#2b2f3a', '#171a21']);
         for (let i = 0; i <= 8; i++) {
-            const c = ['#35c98a', '#35c98a', '#35c98a', '#9bd04a', '#ffd15c', '#ffb52e', '#ff8a3d', '#ff5a5f', '#ff5a5f'][i];
-            p.at(0.5, 0.43, {turn: -0.36 + i * 0.09}, () => p.box(-0.02, -0.36, 0.04, 0.085, 0.015, c, {alpha: p.pulse(1.8, -i / 9, 0.45)}));
+            const c = ['#35c98a', '#35c98a', '#35c98a', '#9bd04a', '#ffd15c', '#ffb52e', '#ff8a3d', '#ff5a5f',
+                '#ff5a5f'][i];
+            p.at(0.5, 0.43, {turn: -0.36 + i * 0.09},
+                () => p.box(-0.02, -0.36, 0.04, 0.085, 0.015, c, {alpha: p.pulse(1.8, -i / 9, 0.45)}));
         }
         value(p, meter, 0.36, 0.6, 0.28, 0.15, WHITE);
-        p.at(0.5, 0.43, {turn: -0.36 + 0.72 * fraction + 0.012 * p.sway(0.5) + 0.02 * p.sway(1.9)}, () => p.shape([[-0.028, 0.05], [0, -0.27], [0.028, 0.05]],
-            colour));
+        p.at(0.5, 0.43, {turn: -0.36 + 0.72 * fraction + 0.012 * p.sway(0.5) + 0.02 * p.sway(1.9)},
+            () => p.shape([[-0.028, 0.05], [0, -0.27], [0.028, 0.05]],
+                colour));
         p.disc(0.5, 0.43, 0.05, WHITE);
     }),
     thermometer: named((p, fraction, colour, meter, ink) => {
@@ -106,7 +118,9 @@ export const METERS = new Looks({
         p.disc(0.285, 0.66, 0.105, colour);
         const high = 0.5 * fraction + (fraction && 0.018 * p.sway(1.7));
         p.box(0.247, 0.59 - high, 0.076, high + 0.08, 0.035, colour);
-        p.stream(3, 2, (at, strong, i) => p.disc(0.285 + 0.02 * p.sway(1, i / 3), 0.68 - at * (0.1 + high), 0.015, WHITE, {alpha: strong * 0.7}));
+        p.stream(3, 2,
+            (at, strong, i) => p.disc(0.285 + 0.02 * p.sway(1, i / 3), 0.68 - at * (0.1 + high), 0.015, WHITE,
+                {alpha: strong * 0.7}));
         for (let i = 0; i < 5; i++)
             p.line([[0.42, 0.1 + i * 0.12], [i % 2 ? 0.47 : 0.52, 0.1 + i * 0.12]], 0.025, ink, {alpha: 0.6});
         value(p, meter, 0.52, 0.56, 0.44, 0.2, ink);
@@ -115,19 +129,23 @@ export const METERS = new Looks({
         p.box(0.03, 0.18, 0.84, 0.46, 0.1, ink, {line: 0.045, alpha: 0.75});
         p.box(0.9, 0.32, 0.07, 0.18, 0.03, ink, {alpha: 0.75});
         for (let i = 0; i < 5; i++)
-            p.box(0.085 + i * 0.149, 0.235, 0.128, 0.35, 0.04, fraction > i / 5 + 0.01 ? [lighter(colour), colour] : ink,
+            p.box(0.085 + i * 0.149, 0.235, 0.128, 0.35, 0.04,
+                fraction > i / 5 + 0.01 ? [lighter(colour), colour] : ink,
                 {alpha: fraction > i / 5 + 0.01 ? p.pulse(1.8, -i / 5, 0.55) : 0.1});
         value(p, meter, 0.2, 0.31, 0.5, 0.2, WHITE);
     }),
     /** A wizard's bottle. */
     potion: named((p, fraction, colour, meter) => {
-        const flask = 'M0.4 0.14 L0.4 0.28 C0.2 0.34 0.14 0.5 0.18 0.62 C0.22 0.76 0.34 0.8 0.5 0.8 C0.66 0.8 0.78 0.76 0.82 0.62 C0.86 0.5 0.8 0.34 ' +
+        const flask =
+            'M0.4 0.14 L0.4 0.28 C0.2 0.34 0.14 0.5 0.18 0.62 C0.22 0.76 0.34 0.8 0.5 0.8 C0.66 0.8 0.78 0.76 0.82 0.62 C0.86 0.5 0.8 0.34 ' +
             '0.6 0.28 L0.6 0.14 Z';
         p.path(flask, WHITE, {alpha: 0.2});
         filled(p, flask, 0.8, 0.3, fraction, [lighter(colour), colour]);
-        p.stream(7, 2.2, (at, strong, i) => p.disc(0.3 + i * 0.382 % 0.4 + 0.02 * p.sway(1.3, i / 4), 0.76 - at * (0.5 * fraction + 0.12),
-            0.014 + i % 3 * 0.009,
-            WHITE, {alpha: strong * 0.7}));
+        p.stream(7, 2.2,
+            (at, strong, i) => p.disc(0.3 + i * 0.382 % 0.4 + 0.02 * p.sway(1.3, i / 4),
+                0.76 - at * (0.5 * fraction + 0.12),
+                0.014 + i % 3 * 0.009,
+                WHITE, {alpha: strong * 0.7}));
         for (const [x, y, r] of [[0.32, 0.68, 0.03], [0.63, 0.6, 0.04], [0.45, 0.73, 0.025]])
             p.disc(x, y, r, WHITE, {alpha: fraction > (0.8 - y) * 2 ? 0.5 : 0});
         p.path(flask, WHITE, {line: 0.03, alpha: 0.85});
@@ -136,7 +154,8 @@ export const METERS = new Looks({
     }),
     lights: named((p, fraction, _colour, meter, ink) => {
         for (let i = 0; i < 10; i++) {
-            const c = i < 6 ? '#35d07f' : i < 8 ? '#ffd15c' : '#ff5a5f', lit = fraction > i / 10 + 0.01;
+            const c = i < 6 ? '#35d07f' : i < 8 ? '#ffd15c' : '#ff5a5f';
+            const lit = fraction > i / 10 + 0.01;
             const hops = p.time && Math.abs(fraction * 10 - i - 0.5 + 1.6 * p.sway(0.9)) < 0.6; // the top one dances
             p.box(0.1, 0.74 - i * 0.076, 0.32, 0.055, 0.018, c, {alpha: hops ? 0.7 : lit ? 1 : 0.18});
         }
@@ -144,16 +163,22 @@ export const METERS = new Looks({
     }),
     /** Blocks that fall into place, as in the old game. */
     blocks: named((p, fraction, _colour, meter) => {
-        const colours = ['#ff5a5f', '#ffb52e', '#35c98a', '#4a9dff', '#a06bff'], count = Math.round(fraction * 40);
+        const colours = ['#ff5a5f', '#ffb52e', '#35c98a', '#4a9dff', '#a06bff'];
+        const count = Math.round(fraction * 40);
         p.box(0.08, 0.02, 0.84, 0.79, 0.05, '#12151d');
         for (let i = 0; i < count; i++) {
-            const x = 0.12 + i % 5 * 0.153, y = 0.7 - Math.floor(i / 5) * 0.09, c = colours[(Math.floor(i / 5) * 2 + Math.floor(i % 5 / 2)) % 5];
+            const x = 0.12 + i % 5 * 0.153;
+            const y = 0.7 - Math.floor(i / 5) * 0.09;
+            const c = colours[(Math.floor(i / 5) * 2 + Math.floor(i % 5 / 2)) % 5];
             p.box(x, y, 0.143, 0.08, 0.015, c);
             p.box(x + 0.015, y + 0.01, 0.11, 0.018, 0.009, WHITE, {alpha: 0.4});
         }
         if (p.time && count < 40) { // the next one falls
-            const x = 0.12 + count % 5 * 0.153, to = 0.7 - Math.floor(count / 5) * 0.09, [at, strong] = p.passing(1.6);
-            p.box(x, 0.04 + (to - 0.04) * at, 0.143, 0.08, 0.015, colours[Math.floor(p.time / 1.6) % 5], {alpha: strong});
+            const x = 0.12 + count % 5 * 0.153;
+            const to = 0.7 - Math.floor(count / 5) * 0.09;
+            const [at, strong] = p.passing(1.6);
+            p.box(x, 0.04 + (to - 0.04) * at, 0.143, 0.08, 0.015, colours[Math.floor(p.time / 1.6) % 5],
+                {alpha: strong});
         }
         p.box(0.27, 0.07, 0.46, 0.2, 0.05, '#12151d', {alpha: 0.75});
         value(p, meter, 0.3, 0.09, 0.4, 0.16, WHITE);
@@ -168,11 +193,13 @@ export const METERS = new Looks({
         p.arc(0.75, 0.48, 0.13, 0, 0.5, 0.07, '#e8ecf3');
         const mug = 'M0.12 0.26 L0.72 0.26 L0.72 0.62 Q0.72 0.8 0.56 0.8 L0.28 0.8 Q0.12 0.8 0.12 0.62 Z';
         p.path(mug, [WHITE, '#d5dbe6']);
-        filled(p, 'M0.17 0.31 L0.67 0.31 L0.67 0.6 Q0.67 0.75 0.54 0.75 L0.3 0.75 Q0.17 0.75 0.17 0.6 Z', 0.75, 0.31, fraction, ['#9a6238', '#5e3517']);
+        filled(p, 'M0.17 0.31 L0.67 0.31 L0.67 0.6 Q0.67 0.75 0.54 0.75 L0.3 0.75 Q0.17 0.75 0.17 0.6 Z', 0.75, 0.31,
+            fraction, ['#9a6238', '#5e3517']);
         value(p, meter, 0.21, 0.44, 0.42, 0.19, fraction > 0.5 ? WHITE : '#5e3517');
     }),
     heart: named((p, fraction, colour, meter) => {
-        const heart = 'M0.5 0.8 C-0.06 0.44 0.06 0.02 0.3 0.04 C0.42 0.05 0.48 0.13 0.5 0.19 C0.52 0.13 0.58 0.05 0.7 0.04 C0.94 0.02 1.06 0.44 0.5 0.8 Z';
+        const heart =
+            'M0.5 0.8 C-0.06 0.44 0.06 0.02 0.3 0.04 C0.42 0.05 0.48 0.13 0.5 0.19 C0.52 0.13 0.58 0.05 0.7 0.04 C0.94 0.02 1.06 0.44 0.5 0.8 Z';
         p.path(heart, WHITE, {alpha: 0.18});
         filled(p, heart, 0.8, 0.04, fraction, [lighter(colour), colour]);
         p.path(heart, lighter(colour), {line: 0.03});
@@ -184,7 +211,8 @@ export const METERS = new Looks({
         p.path(`M0.42 0.78 Q0.58 0.78 ${0.54 + 0.06 * p.sway(1.4)} 0.62`, '#c9ccd8', {line: 0.06});
         p.box(0.12, top + 0.06, 0.3, 0.76 - top, 0.13, ['#f4f5fa', '#d5d8e4']);
         for (const side of [-1, 1])
-            p.shape([[0.27 + side * 0.16, top - 0.03], [0.27 + side * 0.17, top + 0.13], [0.27 + side * 0.03, top + 0.05]], '#f4f5fa');
+            p.shape([[0.27 + side * 0.16, top - 0.03], [0.27 + side * 0.17, top + 0.13],
+                [0.27 + side * 0.03, top + 0.05]], '#f4f5fa');
         p.oval(0.27, top + 0.13, 0.18, 0.12, '#f4f5fa');
         p.face(0.27, top + 0.12, 0.24);
         for (const x of [0.18, 0.36])
@@ -199,7 +227,8 @@ export const METERS = new Looks({
         p.path(`M0.2 ${y + 0.2} Q0.27 ${y + 0.36 + 0.16 * fraction} 0.27 ${y + 0.4 + 0.12 * fraction + flame} Q0.27 ${y + 0.36} 0.34 ${y + 0.2} Z`,
             ['#ffe066', '#ff6b3d']);
         for (const side of [-1, 1])
-            p.shape([[0.27 + side * 0.08, y + 0.05], [0.27 + side * 0.19, y + 0.24], [0.27 + side * 0.08, y + 0.2]], '#ff5a5f');
+            p.shape([[0.27 + side * 0.08, y + 0.05], [0.27 + side * 0.19, y + 0.24], [0.27 + side * 0.08, y + 0.2]],
+                '#ff5a5f');
         p.path(`M0.27 ${y - 0.14} C0.41 ${y - 0.02} 0.39 ${y + 0.12} 0.35 ${y + 0.23} L0.19 ${y + 0.23} C0.15 ${y + 0.12} 0.13 ${y - 0.02} 0.27 ` +
             `${y - 0.14} Z`, [WHITE, '#c7cfdd']);
         p.disc(0.27, y + 0.04, 0.055, '#4a9dff');
@@ -220,9 +249,11 @@ export const METERS = new Looks({
         p.path(bowl, WHITE, {alpha: 0.18});
         filled(p, bowl, 0.8, 0.1, Math.max(0.3, fraction), ['#7fd6ff', '#2f8fe0']);
         const y = 0.66 - 0.36 * Math.max(0.1, fraction) * 0.6;
-        p.stream(4, 2.4, (at, strong, i) => p.disc(0.55 + 0.03 * p.sway(1.2, i / 3) + i * 0.06, 0.74 - at * 0.4 * Math.max(0.3, fraction),
-            0.016 + i % 2 * 0.01, WHITE,
-            {line: 0.01, alpha: strong * 0.9}));
+        p.stream(4, 2.4,
+            (at, strong, i) => p.disc(0.55 + 0.03 * p.sway(1.2, i / 3) + i * 0.06,
+                0.74 - at * 0.4 * Math.max(0.3, fraction),
+                0.016 + i % 2 * 0.01, WHITE,
+                {line: 0.01, alpha: strong * 0.9}));
         p.moving(0.4, y, {over: 0.09, up: 0.012, seconds: 4}, () => {
             const tail = 0.04 * p.sway(0.5);
             p.shape([[0.3, y], [0.16, y - 0.07 + tail], [0.16, y + 0.07 + tail]], '#ff8a2b');
@@ -249,7 +280,8 @@ export const METERS = new Looks({
         p.twinkle([[0.1, 0.12], [0.9, 0.2], [0.08, 0.66], [0.93, 0.62], [0.84, 0.05]], 0.07, '#ffe9a8');
         p.disc(0.5, 0.41, r + 0.03 * p.goes(2.6), '#fff0c0', {line: 0.012, alpha: 0.5 * p.passing(2.6)[1]});
         value(p, meter, 0.29, 0.31, 0.42, 0.2, colour === RED ? '#e01b24' : WHITE);
-        value(p, meter, 0.285, 0.305, 0.42, 0.2, colour === RED ? '#e01b24' : '#3b3560', {alpha: fraction > 0.6 ? 1 : 0});
+        value(p, meter, 0.285, 0.305, 0.42, 0.2, colour === RED ? '#e01b24' : '#3b3560',
+            {alpha: fraction > 0.6 ? 1 : 0});
     }),
     /** What is left is what is free. */
     pizza: named((p, fraction, _colour, meter, ink) => {
@@ -263,8 +295,10 @@ export const METERS = new Looks({
             const [[dx, dy]] = [[Math.sin((from + to) * Math.PI) * 0.24, -Math.cos((from + to) * Math.PI) * 0.24]];
             p.disc(0.5 + dx, 0.41 + dy, 0.045, '#d2402c');
         }
-        p.stream(4, 2.4, (at, strong, i) => p.disc(0.26 + i * 0.16 + 0.03 * p.sway(1.5, i / 3), 0.35 - at * 0.3, 0.02 + at * 0.04, WHITE,
-            {alpha: strong * 0.35}));
+        p.stream(4, 2.4,
+            (at, strong, i) => p.disc(0.26 + i * 0.16 + 0.03 * p.sway(1.5, i / 3), 0.35 - at * 0.3,
+                0.02 + at * 0.04, WHITE,
+                {alpha: strong * 0.35}));
         p.box(0.28, 0.3, 0.44, 0.22, 0.11, '#2b1a10', {alpha: 0.75});
         value(p, meter, 0.33, 0.335, 0.34, 0.15, WHITE);
     }),
@@ -282,18 +316,22 @@ export const METERS = new Looks({
     }),
     /** The hotter, the angrier. */
     mood: named((p, fraction, _colour, meter, ink) => {
-        const colour = fraction < 0.5 ? mix([88, 205, 120], [255, 209, 72], fraction * 2) : mix([255, 209, 72], [240, 70, 60], fraction * 2 - 1);
-        p.at(0.5 + 0.012 * fraction * p.sway(0.13), 0.31, {size: 0.9, turn: 0.02 * p.sway(2)}, () => p.at(-0.5, -0.34, {}, () => {
-            p.disc(0.5, 0.34, 0.32, [lighter(colour), darker(colour)]);
-            for (const side of [-1, 1]) {
-                p.oval(0.5 + side * 0.12, 0.3, 0.04, p.now(3.1, 0.17) ? 0.008 : 0.055, '#2b2320');
-                p.line([[0.5 + side * 0.2, 0.2 - 0.05 * fraction], [0.5 + side * 0.06, 0.19 + 0.06 * fraction]], 0.028, '#2b2320',
-                    {alpha: fraction > 0.4 ? 1 : 0});
-            }
-            p.path(`M0.38 0.46 Q0.5 ${0.58 - 0.22 * fraction} 0.62 0.46`, '#2b2320', {line: 0.035});
-            if (fraction >= HIGH)
-                [0.22, 0.78].forEach(x => p.oval(x, 0.14, 0.03, 0.05, '#8fd3ff'));
-        }));
+        const colour = fraction < 0.5
+            ? mix([88, 205, 120], [255, 209, 72], fraction * 2)
+            : mix([255, 209, 72], [240, 70, 60], fraction * 2 - 1);
+        p.at(0.5 + 0.012 * fraction * p.sway(0.13), 0.31, {size: 0.9, turn: 0.02 * p.sway(2)},
+            () => p.at(-0.5, -0.34, {}, () => {
+                p.disc(0.5, 0.34, 0.32, [lighter(colour), darker(colour)]);
+                for (const side of [-1, 1]) {
+                    p.oval(0.5 + side * 0.12, 0.3, 0.04, p.now(3.1, 0.17) ? 0.008 : 0.055, '#2b2320');
+                    p.line([[0.5 + side * 0.2, 0.2 - 0.05 * fraction], [0.5 + side * 0.06, 0.19 + 0.06 * fraction]],
+                        0.028, '#2b2320',
+                        {alpha: fraction > 0.4 ? 1 : 0});
+                }
+                p.path(`M0.38 0.46 Q0.5 ${0.58 - 0.22 * fraction} 0.62 0.46`, '#2b2320', {line: 0.035});
+                if (fraction >= HIGH)
+                    [0.22, 0.78].forEach(x => p.oval(x, 0.14, 0.03, 0.05, '#8fd3ff'));
+            }));
         value(p, meter, 0.25, 0.64, 0.5, 0.16, ink);
     }),
     circuit: named((p, fraction, colour, meter) => {
@@ -302,7 +340,8 @@ export const METERS = new Looks({
             for (const [a, b] of [[[at, 0.03], [at, 0.79]], [[0.11, at - 0.09], [0.89, at - 0.09]]])
                 p.line([a, b], 0.035, '#c9a24a');
             p.stream(1, 1.8, far => { // what goes through it
-                const [down, over] = [0.23, 0.41].map(own => (far + i * own) % 1), alpha = on => Math.min(1, on * 6, (1 - on) * 6);
+                const [down, over] = [0.23, 0.41].map(own => (far + i * own) % 1);
+                const alpha = on => Math.min(1, on * 6, (1 - on) * 6);
                 p.disc(at, 0.03 + 0.76 * down, 0.028, '#fff3b0', {alpha: alpha(down)});
                 p.disc(0.11 + 0.78 * over, at - 0.09, 0.028, '#fff3b0', {alpha: alpha(over)});
             });

@@ -9,7 +9,8 @@
 import GLib from 'gi://GLib';
 
 import {_} from './language.js';
-import {decode, decrypt, decryptWith, encode, encrypt, encryptFor, join, lock, makeKeys, randomKey, signature, unlock} from './openssl.js';
+import {decode, decrypt, decryptWith, encode, encrypt, encryptFor, join, lock, makeKeys, randomKey, signature,
+    unlock} from './openssl.js';
 
 const MAGIC = encode('DOCKSTER1');
 const SIGNATURE = 64;
@@ -70,7 +71,8 @@ export class Vault {
         })();
         const {key, sealed} = await this._sealing;
         const content = await encrypt(key, bytes);
-        return join(MAGIC, Uint8Array.of(sealed.length >> 8, sealed.length & 0xff), sealed, encode(signature(key, content)), content);
+        return join(MAGIC, Uint8Array.of(sealed.length >> 8, sealed.length & 0xff), sealed,
+            encode(signature(key, content)), content);
     }
 
     async open(bytes) {

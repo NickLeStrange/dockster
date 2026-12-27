@@ -38,21 +38,33 @@ export const NoteBoard = GObject.registerClass({
         this._header = new St.BoxLayout({style_class: 'dockster-notes-header', reactive: true});
         this._header.set_cursor_type(Clutter.CursorType.GRAB);
         this.moveBy(this._header);
-        this._title = new St.Label({style_class: 'dockster-notes-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this._title = new St.Label({
+            style_class: 'dockster-notes-title',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         this._back = button('', 'go-up', () => stickies.bringBack(this._notes.items.filter(note => note.desktop)));
         this._add = button(_('New Note'), 'list-add', () => stickies.add(), 'dockster-suggested');
         this._select = button(_('Select'), 'object-select', () => this._setSelecting(!this._selecting));
         this._all = button(_('Select All'), null, () => this.cards.forEach(card => (card.selected = true)));
-        this._delete = button(_('Delete'), 'user-trash', () => stickies.remove(this.cards.filter(c => c.selected).map(c => c.note)), 'dockster-destructive');
-        for (const child of [this._title, this._back, this._all, this._delete, this._select, this._add, tool('window-close', _('Close'), () => this.close())])
+        this._delete = button(_('Delete'), 'user-trash',
+            () => stickies.remove(this.cards.filter(c => c.selected).map(c => c.note)), 'dockster-destructive');
+        for (const child of [this._title, this._back, this._all, this._delete, this._select, this._add,
+            tool('window-close', _('Close'), () => this.close())])
             this._header.add_child(child);
 
         this._grid = new St.Widget({layout_manager: new Clutter.FixedLayout()});
-        this._empty = column('dockster-notes-empty', {x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
+        this._empty = column('dockster-notes-empty', {
+            x_expand: true,
+            y_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         this._emptyTitle = new St.Label({style_class: 'dockster-notes-title', x_align: Clutter.ActorAlign.CENTER});
         this._empty.add_child(symbolic('document-edit', 64));
         this._empty.add_child(this._emptyTitle);
-        this._empty.add_child(new St.Label({text: _('Choose “New Note” to write one.'), x_align: Clutter.ActorAlign.CENTER}));
+        this._empty.add_child(new St.Label({text: _('Choose “New Note” to write one.'),
+            x_align: Clutter.ActorAlign.CENTER}));
         const list = column('', {x_expand: true});
         list.add_child(this._grid);
         this._scroll = scrolling(list, {x_expand: true});
@@ -79,7 +91,9 @@ export const NoteBoard = GObject.registerClass({
 
     /** The notes have changed: a card for each that is here. */
     sync() {
-        const all = this._notes.items, here = all.filter(note => !note.desktop), away = all.length - here.length;
+        const all = this._notes.items;
+        const here = all.filter(note => !note.desktop);
+        const away = all.length - here.length;
         const gone = this.cards.filter(card => !here.includes(card.note));
         if (gone.some(card => holdsFocus(card)))
             this.grab_key_focus(); // a card that goes while it is being typed in confuses GNOME's input method
@@ -106,8 +120,11 @@ export const NoteBoard = GObject.registerClass({
     _arrange() {
         if (!this.get_stage())
             return;
-        const scale = scaleFactor(), [least, height] = NOTE_SIZE.map(size => size * scale), gap = GAP * scale;
-        const room = this.width - 2 * PADDING * scale, inRow = Math.max(1, Math.floor((room + gap) / (least + gap)));
+        const scale = scaleFactor();
+        const [least, height] = NOTE_SIZE.map(size => size * scale);
+        const gap = GAP * scale;
+        const room = this.width - 2 * PADDING * scale;
+        const inRow = Math.max(1, Math.floor((room + gap) / (least + gap)));
         const width = Math.floor((room + gap) / inRow) - gap, {cards} = this;
         cards.forEach((card, i) => {
             card.set_position(i % inRow * (width + gap), Math.floor(i / inRow) * (height + gap));
@@ -125,7 +142,8 @@ export const NoteBoard = GObject.registerClass({
     }
 
     _syncButtons() {
-        const selecting = this._selecting, count = selecting ? this.cards.filter(card => card.selected).length : 0;
+        const selecting = this._selecting;
+        const count = selecting ? this.cards.filter(card => card.selected).length : 0;
         this._add.visible = !selecting;
         this._back.visible = !selecting && this._notes.items.some(note => note.desktop);
         this._select.visible = this.cards.length > 0;
@@ -154,7 +172,8 @@ export const NoteBoard = GObject.registerClass({
     /** In the same colours as what opens from the dock. */
     _matchPanels() {
         const node = this.panel.get_theme_node(), {red, green, blue} = node.get_background_color();
-        const theme = {colour: [red, green, blue], radius: Math.round(node.get_border_radius(St.Corner.TOPLEFT) / scaleFactor())};
+        const theme = {colour: [red, green, blue],
+            radius: Math.round(node.get_border_radius(St.Corner.TOPLEFT) / scaleFactor())};
         const look = panelLook(this._stickies.docks, theme);
         setInk(this, look, theme);
         if (!look)

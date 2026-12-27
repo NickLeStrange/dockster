@@ -6,13 +6,14 @@
 //                and comes back when they move, minimise or close.
 //   dodge:       the same, but already when a window comes nearer than a distance of the user's choice.
 //   autohide:    hidden unless revealed.
-// How it goes and comes back is the user's choice too (ANIMATIONS), and how long that takes.
-// A hotkey puts it away or brings it out until it is pressed again (put()), whatever the mode; what reveals a hidden dock
-// still does so for a moment.
-// Every hiding mode reveals the dock when the pointer pushes against its screen edge (a pressure barrier, like
-// the hot corner) or hovers over its hidden edge strip, and keeps it up while the pointer, a menu, a preview or a
+// How it goes and comes back is the user's choice too (hideAnimations.js), and how long that takes. A hotkey puts it
+// away or brings it out until it is pressed again (put()), whatever the mode; what reveals a hidden dock still does so
+// for a moment. Every hiding mode reveals the dock when the pointer pushes against its screen edge (a pressure barrier,
+// like the hot corner) or hovers over its hidden edge strip, and keeps it up while the pointer, a menu, a preview or a
 // drag is on it. The dock itself moves under the pointer as it comes (and floats a few px off the edge), so that the
-// pointer "left" it doesn't count until it is really elsewhere (_syncHeld). In the overview it is always shown; in fullscreen it is hidden (layout manager).
+// pointer "left" it doesn't count until it is really elsewhere (_syncHeld). In the overview it is always shown. While a
+// window is fullscreen GNOME takes it away; with the `over-fullscreen` setting on, pushing against its edge brings it
+// out.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -22,6 +23,7 @@ import Shell from 'gi://Shell';
 import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {ANIMATIONS, REST} from './hideAnimations.js';
 import {easeSteadily} from './steady.js';
 import {WindowWatch} from './windowWatch.js';
 
@@ -29,29 +31,12 @@ const HIDE_DELAY_MS = 500;
 const DODGE_DELAY_MS = 80; // it is asked to get out of the way
 const CHECK_DELAY_MS = 100;
 const LATE_CHECK_MS = 400;
+const REVEAL_MS = 2000; // how long it stays out if the pointer doesn't come
 const PRESSURE_THRESHOLD = 100; // px of pointer push, as the hot corner uses
 const PRESSURE_TIMEOUT_MS = 1000;
-const SHRUNK = 0.6;
 const EDGE_STRIP_PX = 1; // visible part when hidden: hovering it reveals the dock too
 
-/** slides: it goes off its edge, or that part of the way, else it fades where it is; fades: meanwhile; shape: what else becomes
- * of it, for a dock at that edge; centred: round its middle, not its edge; away, back: how it moves */
-const {EASE_IN_QUAD, EASE_OUT_QUAD, EASE_OUT_BACK, EASE_IN_BACK, EASE_IN_OUT_CUBIC, EASE_OUT_QUINT, EASE_IN_CUBIC, EASE_OUT_CUBIC} = Clutter.AnimationMode;
-const REST = {translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1, rotation_angle_x: 0, rotation_angle_y: 0, opacity: 255};
-const isUpright = edge => edge === 'left' || edge === 'right';
-const TILTED = {bottom: {rotation_angle_x: 80}, top: {rotation_angle_x: -80}, left: {rotation_angle_y: 80}, right: {rotation_angle_y: -80}};
-const ANIMATIONS = {
-    slide: {slides: 1},
-    'slide-fade': {slides: 1, fades: true},
-    fade: {fades: true},
-    shrink: {shape: () => ({scale_x: SHRUNK, scale_y: SHRUNK}), fades: true},
-    bounce: {slides: 1, away: EASE_IN_BACK, back: EASE_OUT_BACK},
-    glide: {slides: 1, away: EASE_IN_OUT_CUBIC, back: EASE_OUT_QUINT},
-    sink: {slides: 0.45, fades: true, away: EASE_IN_OUT_CUBIC, back: EASE_OUT_CUBIC},
-    recede: {shape: () => ({scale_x: 0.93, scale_y: 0.93}), centred: true, fades: true, away: EASE_IN_OUT_CUBIC, back: EASE_OUT_CUBIC},
-    curtain: {shape: edge => isUpright(edge) ? {scale_y: 0.02} : {scale_x: 0.02}, fades: true, away: EASE_IN_CUBIC, back: EASE_OUT_QUINT},
-    tilt: {shape: edge => TILTED[edge], fades: true, away: EASE_IN_CUBIC, back: EASE_OUT_CUBIC},
-};
+const {EASE_IN_QUAD, EASE_OUT_QUAD} = Clutter.AnimationMode;
 
 export class AutoHide {
     constructor(dock) {
@@ -72,6 +57,7 @@ export class AutoHide {
         Main.overview.connectObject(
             'showing', () => this.update(),
             'hidden', () => this.queueCheck(), this);
+        global.display.connectObject('in-fullscreen-changed', () => this.onGeometryChanged(), this);
     }
 
     get mode() {
@@ -87,8 +73,10 @@ export class AutoHide {
         return this._shown || Boolean(this._moving);
     }
 
-    /** With the radial dock, this one can be out of sight ('edge': it still comes to the pointer; 'never': only when the
-     * user asks for it with a hotkey). */
+    /**
+     * With the radial dock, this one can be out of sight ('edge': it still comes to the pointer; 'never': only when the
+     * user asks for it with a hotkey).
+     */
     syncRadial() {
         if (this._radialOnly || this._only)
             this.put(!this._radialOnly);
@@ -101,6 +89,11 @@ export class AutoHide {
     /** Not even the overview or the pointer bring it. */
     get _gone() {
         return this._only && this._dock.settings.get_string('radial-dock') === 'never';
+    }
+
+    /** A window fills its display, and it may come out over that. */
+    get _isOverFullscreen() {
+        return this._dock.settings.get_boolean('over-fullscreen') && Boolean(this._dock.monitor?.inFullscreen);
     }
 
     onGeometryChanged() {
@@ -124,7 +117,8 @@ export class AutoHide {
     /** Is any window on the active workspace over the dock's shown rectangle, or, to dodge, nearer than it may be? */
     windowOverlaps() {
         const {placement, monitorIndex, settings} = this._dock, shown = placement.shownRect();
-        return Boolean(shown) && this._watch.overlaps(monitorIndex, shown, this.mode === 'dodge' ? settings.get_int('dodge-distance') : 0);
+        return Boolean(shown) &&
+            this._watch.overlaps(monitorIndex, shown, this.mode === 'dodge' ? settings.get_int('dodge-distance') : 0);
     }
 
     /** Is the pointer where the dock is when shown, or between that and its edge of the screen? */
@@ -133,8 +127,10 @@ export class AutoHide {
         if (!rect || !m)
             return false;
         const [x, y] = global.get_pointer();
-        const left = position === 'left' ? m.x : rect.x, right = position === 'right' ? m.x + m.width : rect.x + rect.width;
-        const top = position === 'top' ? placement.topEdge : rect.y, bottom = position === 'bottom' ? m.y + m.height : rect.y + rect.height;
+        const left = position === 'left' ? m.x : rect.x;
+        const right = position === 'right' ? m.x + m.width : rect.x + rect.width;
+        const top = position === 'top' ? placement.topEdge : rect.y;
+        const bottom = position === 'bottom' ? m.y + m.height : rect.y + rect.height;
         return x >= left && x < right && y >= top && y < bottom;
     }
 
@@ -154,6 +150,8 @@ export class AutoHide {
             return true;
         if (this._dock.busy || this._revealed || !this._leaving && (this._dock.hover || this._held))
             return true;
+        if (this._isOverFullscreen)
+            return false;
         return this._put ? this._put === 'out' : !this._only && this._wantedByMode();
     }
 
@@ -219,12 +217,13 @@ export class AutoHide {
             this._show();
         } else if (this._shown && !this._hideId) {
             // A short delay so the dock doesn't flicker when a window brushes past it.
-            this._hideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this.mode === 'dodge' ? DODGE_DELAY_MS : HIDE_DELAY_MS, () => {
-                this._hideId = 0;
-                if (!this.wantShown())
-                    this._hide();
-                return GLib.SOURCE_REMOVE;
-            });
+            this._hideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT,
+                this.mode === 'dodge' ? DODGE_DELAY_MS : HIDE_DELAY_MS, () => {
+                    this._hideId = 0;
+                    if (!this.wantShown())
+                        this._hide();
+                    return GLib.SOURCE_REMOVE;
+                });
         }
     }
 
@@ -240,23 +239,26 @@ export class AutoHide {
     get _animation() {
         const chosen = ANIMATIONS[this._dock.settings.get_string('hide-animation')] ?? ANIMATIONS.slide;
         // Off its edge there may be another display, where it must not turn up. A free one has a long way to go there.
-        return chosen.slides && (this._hasNeighbour || this._dock.free.on) ? {...ANIMATIONS.shrink, fades: Boolean(chosen.fades)} : chosen;
+        return chosen.slides && (this._hasNeighbour || this._dock.free.on)
+            ? {...ANIMATIONS.shrink, fades: Boolean(chosen.fades)}
+            : chosen;
     }
 
     /** Something is on the other side of the dock's edge: another display, or GNOME's top bar. */
     get _hasNeighbour() {
         const {monitor: m, position, placement} = this._dock;
-        return position === 'top' && placement.topEdge > m.y || Main.layoutManager.monitors.some(other => other !== m && {
-            left: other.x + other.width === m.x && other.y < m.y + m.height && m.y < other.y + other.height,
-            right: other.x === m.x + m.width && other.y < m.y + m.height && m.y < other.y + other.height,
-            top: other.y + other.height === m.y && other.x < m.x + m.width && m.x < other.x + other.width,
-            bottom: other.y === m.y + m.height && other.x < m.x + m.width && m.x < other.x + other.width,
-        }[position]);
+        return position === 'top' && placement.topEdge > m.y ||
+            Main.layoutManager.monitors.some(other => other !== m && {
+                left: other.x + other.width === m.x && other.y < m.y + m.height && m.y < other.y + other.height,
+                right: other.x === m.x + m.width && other.y < m.y + m.height && m.y < other.y + other.height,
+                top: other.y + other.height === m.y && other.x < m.x + m.width && m.x < other.x + other.width,
+                bottom: other.y === m.y + m.height && other.x < m.x + m.width && m.x < other.x + other.width,
+            }[position]);
     }
 
     /** px of it that stay in view when it is hidden. */
     get _edge() {
-        return this._gone ? 0 : EDGE_STRIP_PX;
+        return this._gone || this._isOverFullscreen ? 0 : EDGE_STRIP_PX;
     }
 
     /** How far to its edge of the screen, leaving `strip` px of it in view. */
@@ -320,12 +322,20 @@ export class AutoHide {
     /** Where an animation takes it. */
     _awayState({slides = 0, shape, fades}) {
         const {translation_x: x, translation_y: y} = this._hiddenState;
-        return {...REST, translation_x: x * slides, translation_y: y * slides, ...shape?.(this._dock.position), opacity: fades ? 0 : 255};
+        return {
+            ...REST,
+            translation_x: x * slides,
+            translation_y: y * slides,
+            ...shape?.(this._dock.position),
+            opacity: fades ? 0 : 255,
+        };
     }
 
     /** What it does is towards its edge. */
     _setPivot(centred = false) {
-        this._dock.set_pivot_point(...centred ? [0.5, 0.5] : {bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}[this._dock.position]);
+        this._dock.set_pivot_point(...centred
+            ? [0.5, 0.5]
+            : {bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}[this._dock.position]);
     }
 
     _move(to, time, mode) {
@@ -350,16 +360,27 @@ export class AutoHide {
         });
     }
 
-    /** Reveal on request (edge pressure, keyboard). Stays until the pointer has been over the dock and left. */
-    reveal() {
+    /**
+     * By itself, for a moment, such as for a window that asks for attention. Not over a film, nor if the user never
+     * wants it.
+     */
+    comeOut(ms) {
+        if (!this._gone && !this._dock.monitor?.inFullscreen && !this._shown)
+            this.reveal(ms);
+    }
+
+    /**
+     * Reveal on request (edge pressure, keyboard). Stays until the pointer has been over the dock and left; if it never
+     * comes, for so many ms.
+     */
+    reveal(ms = REVEAL_MS) {
         this._revealed = true;
         this._revealedHovered = false;
         this._held = this._pointerAtDock();
         this.update();
-        // If the pointer never reaches the dock, drop the reveal after a while.
         if (this._revealTimeoutId)
             GLib.Source.remove(this._revealTimeoutId);
-        this._revealTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 2000, () => {
+        this._revealTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
             this._revealTimeoutId = 0;
             if (!this._revealedHovered) {
                 this._revealed = false;
@@ -387,7 +408,7 @@ export class AutoHide {
 
     _setupBarrier() {
         this._removeBarrier();
-        if (this._gone || this.mode === 'fixed' && !this.away)
+        if (this._gone || this.mode === 'fixed' && !this.away && !this._isOverFullscreen)
             return;
         const r = this._dock.placement.shownRect();
         const m = this._dock.monitor;
@@ -447,6 +468,7 @@ export class AutoHide {
         this._watch = null; // nothing is checked after this
         this._removeBarrier();
         Main.overview.disconnectObject(this);
+        global.display.disconnectObject(this);
     }
 
     destroy() {

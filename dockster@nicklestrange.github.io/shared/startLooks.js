@@ -43,7 +43,8 @@ export const STARTS = new Looks({
         icon: middle(0.46),
         draw(p) {
             p.disc(0.5, 0.5, 0.35, ['#ff9a8a', '#a045b8']);
-            p.oval(0.5, 0.56, 0.49, 0.14 + 0.03 * p.sway(3.4), '#ffe08a', {turn: -0.04 + 0.02 * p.sway(5), line: 0.045});
+            p.oval(0.5, 0.56, 0.49, 0.14 + 0.03 * p.sway(3.4), '#ffe08a',
+                {turn: -0.04 + 0.02 * p.sway(5), line: 0.045});
             p.within(0.1, 0.1, 0.8, 0.42, 0, () => p.disc(0.5, 0.5, 0.35, ['#ff9a8a', '#a045b8']));
             p.star(0.14, 0.18, 0.06 * p.pulse(1.7, 0, 0.3), '#ffe9a8');
             p.star(0.88, 0.86, 0.05 * p.pulse(1.7, 0.5, 0.3), '#ffe9a8');
@@ -63,9 +64,12 @@ export const STARTS = new Looks({
     shield: {
         icon: middle(0.5, 0.46),
         draw(p) {
-            p.path('M0.5 0.02 Q0.7 0.12 0.92 0.12 C0.95 0.6 0.78 0.86 0.5 0.99 C0.22 0.86 0.05 0.6 0.08 0.12 Q0.3 0.12 0.5 0.02 Z', ['#ffe58a', '#d9921d']);
-            p.path('M0.5 0.09 Q0.68 0.18 0.85 0.19 C0.87 0.58 0.73 0.8 0.5 0.91 C0.27 0.8 0.13 0.58 0.15 0.19 Q0.32 0.18 0.5 0.09 Z', ['#3f7fd9', '#1f3f8a']);
-            p.clipped(() => p.trace('M0.5 0.02 Q0.7 0.12 0.92 0.12 C0.95 0.6 0.78 0.86 0.5 0.99 C0.22 0.86 0.05 0.6 0.08 0.12 Q0.3 0.12 0.5 0.02 Z'),
+            p.path('M0.5 0.02 Q0.7 0.12 0.92 0.12 C0.95 0.6 0.78 0.86 0.5 0.99 C0.22 0.86 0.05 0.6 0.08 0.12 Q0.3 0.12 0.5 0.02 Z',
+                ['#ffe58a', '#d9921d']);
+            p.path('M0.5 0.09 Q0.68 0.18 0.85 0.19 C0.87 0.58 0.73 0.8 0.5 0.91 C0.27 0.8 0.13 0.58 0.15 0.19 Q0.32 0.18 0.5 0.09 Z',
+                ['#3f7fd9', '#1f3f8a']);
+            p.clipped(() =>
+                p.trace('M0.5 0.02 Q0.7 0.12 0.92 0.12 C0.95 0.6 0.78 0.86 0.5 0.99 C0.22 0.86 0.05 0.6 0.08 0.12 Q0.3 0.12 0.5 0.02 Z'),
                 () => p.time && p.box(p.goes(3) * 2.4 - 0.6, -0.2, 0.16, 1.4, 0, WHITE, {turn: 0.06, alpha: 0.4}));
         },
     },
@@ -85,7 +89,9 @@ export const STARTS = new Looks({
         icon: middle(0.4), colour: '#7a4b0c',
         draw(p) {
             p.turning(0.5, 0.5, 14, () =>
-                p.round(8, 0.31).forEach(([dx, dy], i) => p.oval(0.5 + dx, 0.5 + dy, 0.13, 0.18, i % 2 ? '#c79bff' : '#b07df5', {turn: i / 8})));
+                p.round(8,
+                    0.31).forEach(([dx, dy], i) => p.oval(0.5 + dx, 0.5 + dy, 0.13, 0.18, i % 2 ? '#c79bff' : '#b07df5',
+                        {turn: i / 8})));
             p.disc(0.5, 0.5, 0.25, ['#ffe58a', '#f7b61c']);
         },
     },
@@ -104,7 +110,8 @@ export const STARTS = new Looks({
             p.box(0.05, 0.19, 0.9, 0.73, 0.14, ['#ff9a6b', '#e0564c']);
             p.box(0.14, 0.28, 0.72, 0.55, 0.12, ['#2a4a5c', '#16242e']);
             p.within(0.14, 0.28, 0.72, 0.55, 0.12, () => { // the picture runs
-                p.stream(3, 2.2, (at, strong) => p.box(0.14, 0.22 + at * 0.6, 0.72, 0.05, 0, '#7af0ff', {alpha: strong * 0.35}));
+                p.stream(3, 2.2,
+                    (at, strong) => p.box(0.14, 0.22 + at * 0.6, 0.72, 0.05, 0, '#7af0ff', {alpha: strong * 0.35}));
                 if (p.now(4.1, 0.25))
                     p.box(0.14, 0.28, 0.72, 0.55, 0, WHITE, {alpha: 0.25});
             });
@@ -125,14 +132,16 @@ export const STARTS = new Looks({
     sun: {
         icon: middle(0.42), colour: '#8a4b0c',
         draw(p) {
-            p.turning(0.5, 0.5, 9, () => p.star(0.5, 0.5, 0.49, '#ffb52e', {points: 12, inner: 0.74 + 0.03 * p.sway(1.6)}));
+            p.turning(0.5, 0.5, 9,
+                () => p.star(0.5, 0.5, 0.49, '#ffb52e', {points: 12, inner: 0.74 + 0.03 * p.sway(1.6)}));
             p.disc(0.5, 0.5, 0.34, ['#ffe97a', '#ffc93d']);
         },
     },
     saucer: {
         icon: middle(0.34, 0.28),
         draw(p) {
-            p.shape([[0.36, 0.6], [0.64, 0.6], [0.86, 0.98], [0.14, 0.98]], ['#b6ffb0', '#6fe08a'], {alpha: 0.45 * p.pulse(1.6, 0, 0.4)});
+            p.shape([[0.36, 0.6], [0.64, 0.6], [0.86, 0.98], [0.14, 0.98]], ['#b6ffb0', '#6fe08a'],
+                {alpha: 0.45 * p.pulse(1.6, 0, 0.4)});
             p.path('M0.24 0.48 C0.22 0 0.78 0 0.76 0.48 Z', '#8fdcff', {alpha: 0.55});
             p.oval(0.5, 0.53, 0.48, 0.14, ['#dfe6f0', '#7e8a9d']);
             for (const [i, c] of ['#ffd15c', '#ff6b81', '#5cc8ff', '#ff6b81', '#ffd15c'].entries())
@@ -141,13 +150,15 @@ export const STARTS = new Looks({
     },
     heart: {
         icon: middle(0.42, 0.45),
-        draw: p => p.path('M0.5 0.95 C-0.12 0.52 0 0.04 0.28 0.06 C0.4 0.07 0.47 0.15 0.5 0.22 C0.53 0.15 0.6 0.07 0.72 0.06 C1 0.04 1.12 0.52 0.5 ' +
-            '0.95 Z', ['#ff8fa3', '#e0355a']),
+        draw: p =>
+            p.path('M0.5 0.95 C-0.12 0.52 0 0.04 0.28 0.06 C0.4 0.07 0.47 0.15 0.5 0.22 C0.53 0.15 0.6 0.07 0.72 0.06 C1 0.04 1.12 0.52 0.5 ' +
+                '0.95 Z', ['#ff8fa3', '#e0355a']),
     },
     jelly: {
         icon: middle(0.4, 0.35),
         draw(p) {
-            p.path('M0.06 0.94 C0.04 0.3 0.16 0.04 0.5 0.04 C0.84 0.04 0.96 0.3 0.94 0.94 Q0.5 1.02 0.06 0.94 Z', ['#8ff0b8', '#2fae7a'], {alpha: 0.92});
+            p.path('M0.06 0.94 C0.04 0.3 0.16 0.04 0.5 0.04 C0.84 0.04 0.96 0.3 0.94 0.94 Q0.5 1.02 0.06 0.94 Z',
+                ['#8ff0b8', '#2fae7a'], {alpha: 0.92});
             p.oval(0.22, 0.3, 0.045, 0.11, WHITE, {alpha: 0.7, turn: 0.06});
             p.face(0.5, 0.72, 0.42);
         },
@@ -181,8 +192,11 @@ export const STARTS = new Looks({
         },
     },
 }).rocking({
-    plain: {size: 0.06, seconds: 2.4}, tile: {size: 0.05, seconds: 2.4}, cookie: {turn: 0.018, seconds: 2.4}, paw: {y: 0.95, turn: 0.022, seconds: 1.5},
+    plain: {size: 0.06, seconds: 2.4}, tile: {size: 0.05, seconds: 2.4}, cookie: {turn: 0.018, seconds: 2.4},
+    paw: {y: 0.95, turn: 0.022, seconds: 1.5},
         cloud: {over: 0.03, seconds: 3.6},
-    balloon: {up: 0.03, turn: 0.012, seconds: 3}, saucer: {up: 0.025, over: 0.025, seconds: 2.8}, heart: {size: 0.05, seconds: 1.1},
-    jelly: {y: 0.98, turn: 0.012, size: 0.02, seconds: 1.2}, lilypad: {up: 0.02, turn: 0.01, seconds: 2.8}, egg: {turn: 0.012, size: 0.015, seconds: 1.4},
+    balloon: {up: 0.03, turn: 0.012, seconds: 3}, saucer: {up: 0.025, over: 0.025, seconds: 2.8},
+    heart: {size: 0.05, seconds: 1.1},
+    jelly: {y: 0.98, turn: 0.012, size: 0.02, seconds: 1.2}, lilypad: {up: 0.02, turn: 0.01, seconds: 2.8},
+    egg: {turn: 0.012, size: 0.015, seconds: 1.4},
 });

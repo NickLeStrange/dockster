@@ -23,7 +23,9 @@ import {scaleFactor} from './util.js';
 const CLEAR = 'background-color: transparent; border-color: transparent; box-shadow: none;';
 const BESIDE = 2; // px between a menu in a menu and where it was asked for
 
-/** Where a menu for a row of an open menu goes: at the pointer, level with the row; from the keyboard, in its middle. */
+/**
+ * Where a menu for a row of an open menu goes: at the pointer, level with the row; from the keyboard, in its middle.
+ */
 export function besidePointer(row) {
     const {x, y, width} = rectOf(row), [pointer] = global.get_pointer();
     return {x: row.hover ? pointer : x + width / 2, y, width: 1, height: 1};
@@ -32,8 +34,10 @@ export function besidePointer(row) {
 const mix = (from, to, part) => Math.round(from + (to - from) * part);
 
 export class DockPopup extends PopupMenu.PopupMenu {
-    /** source: what the arrow points at; within: the open menu it belongs to, which stays open beside it; at: where it opens
-     * then, {x, y, width, height}; over: as it, what it opens over, if that is only a part of the source */
+    /**
+     * source: what the arrow points at; within: the open menu it belongs to, which stays open beside it; at: where it
+     * opens then, {x, y, width, height}; over: as it, what it opens over, if that is only a part of the source
+     */
     constructor(dock, source, {alignment = 0.5, styleClass = 'app-menu', within = null, at = null, over = null} = {}) {
         super(source, alignment, within ? St.Side.LEFT : dock.side);
         this.dock = dock;
@@ -44,18 +48,21 @@ export class DockPopup extends PopupMenu.PopupMenu {
         this.actor.add_style_class_name(styleClass);
         const {settings} = dock.docks;
         movePopup(this._boxPointer, settings, this.motionKind, this.isBubble);
-        this._settingsId = settings.connect('changed', (_s, key) => /^(panels-|transparen)/.test(key) && this._forget());
+        this._settingsId = settings.connect('changed',
+            (_s, key) => /^(panels-|transparen)/.test(key) && this._forget());
         this.actor.connect('notify::visible', () => this._isStale && !this.actor.visible && this._forget());
         // At logout GNOME only takes away what is there.
         this._logoutId = Main.uiGroup.connect('destroy', () => this.actor.get_parent() || this.actor.destroy());
         this._makeScroll();
         this._content = this._boxPointer.bin.child;
         this._boxPointer.bin.child = null;
-        const layers = new St.Widget({layout_manager: new Clutter.BinLayout()}); // the content, and behind it what it is painted with
+        // the content, and behind it what it is painted with
+        const layers = new St.Widget({layout_manager: new Clutter.BinLayout()});
         layers.add_child(this._content);
         this._boxPointer.bin.child = layers;
         this._standOff.content = this._content;
-        this._themeProbe = new St.Widget({style_class: 'popup-menu-content', visible: false}); // says how the theme has menus
+        // says how the theme has menus
+        this._themeProbe = new St.Widget({style_class: 'popup-menu-content', visible: false});
         this.actor.add_child(this._themeProbe);
         this._add();
         this.actor.hide();
@@ -66,7 +73,8 @@ export class DockPopup extends PopupMenu.PopupMenu {
 
     open(animate = BoxPointer.PopupAnimation.FULL) {
         if (!this._within)
-            this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor); // the dock may be on another edge since
+            // the dock may be on another edge since
+            this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor);
         this._limitHeight();
         if (!this.isOpen) {
             if (!this.actor.get_parent())
@@ -84,8 +92,10 @@ export class DockPopup extends PopupMenu.PopupMenu {
 
     /** Each time it opens, as the theme can change too: in the user's colours or the theme's. */
     _matchLook() {
-        const node = this._themeProbe.get_theme_node(), {red, green, blue} = node.get_background_color();
-        const theme = {colour: [red, green, blue], radius: Math.round(node.get_border_radius(St.Corner.TOPLEFT) / scaleFactor())};
+        const node = this._themeProbe.get_theme_node();
+        const {red, green, blue} = node.get_background_color();
+        const theme = {colour: [red, green, blue],
+            radius: Math.round(node.get_border_radius(St.Corner.TOPLEFT) / scaleFactor())};
         const look = panelLook(this.dock.docks, theme);
         this._colour = look ? mainColour(look) : theme.colour;
         setInk(this.actor, look, theme);
@@ -129,7 +139,8 @@ export class DockPopup extends PopupMenu.PopupMenu {
     /** On top of another menu, which has the same colours: a little lighter, with an edge and a shadow. */
     _standOut() {
         const [red, green, blue] = this._colour, dark = red + green + blue < 384;
-        const colour = this._colour.map(c => mix(c, 255, dark ? 0.1 : 1)), edge = dark ? '255, 255, 255, 0.3' : '0, 0, 0, 0.28';
+        const colour = this._colour.map(c => mix(c, 255, dark ? 0.1 : 1));
+        const edge = dark ? '255, 255, 255, 0.3' : '0, 0, 0, 0.28';
         this._content.set_style(`background-color: rgb(${colour.join(', ')}); border: 1px solid rgba(${edge}); ` +
             'box-shadow: 0 8px 28px 4px rgba(0, 0, 0, 0.55);');
     }
@@ -162,10 +173,18 @@ export class DockPopup extends PopupMenu.PopupMenu {
 
     /** All in it scrolls once it is longer than the screen has room for, as when something in it is unfolded. */
     _makeScroll() {
-        this._scroll = new St.ScrollView({hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true});
+        this._scroll = new St.ScrollView({
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+        });
         this.box.remove_style_class_name('popup-menu-content'); // (that is the look around it, which stays put)
-        this._boxPointer.bin.set_child(new St.Bin({style_class: 'popup-menu-content', child: this._scroll,
-            x_align: Clutter.ActorAlign.FILL, y_align: Clutter.ActorAlign.FILL}));
+        this._boxPointer.bin.set_child(new St.Bin({
+            style_class: 'popup-menu-content',
+            child: this._scroll,
+            x_align: Clutter.ActorAlign.FILL,
+            y_align: Clutter.ActorAlign.FILL,
+        }));
         this._scroll.set_child(this.box);
         this._scroll.vadjustment.connect('changed', () => {
             const unfolded = this._openedSubMenu;
@@ -190,9 +209,12 @@ export class DockPopup extends PopupMenu.PopupMenu {
 
     /** The most room there is for it: [width, height] in px of CSS. */
     get room() {
-        const {monitor: m, vertical, placement} = this.dock, rect = placement.shownRect(), scale = scaleFactor();
+        const {monitor: m, vertical, placement} = this.dock;
+        const rect = placement.shownRect();
+        const scale = scaleFactor();
         const panel = Main.layoutManager.panelBox.height + 24 * scale;
-        return [m.width - (vertical ? rect.width : 0) - 64 * scale, m.height - (vertical ? 0 : rect.height) - panel - 48 * scale]
+        return [m.width - (vertical ? rect.width : 0) - 64 * scale,
+            m.height - (vertical ? 0 : rect.height) - panel - 48 * scale]
             .map(v => Math.floor(v / scale));
     }
 }
@@ -218,11 +240,15 @@ export class DockBubble extends DockPopup {
 
     _makeScroll() {}
 
-    /** GNOME's theme paints menus on their content box and leaves the bubble's arrow without a colour, so it doesn't show. The
-     * bubble is drawn whole instead: box and arrow, one shape. */
+    /**
+     * GNOME's theme paints menus on their content box and leaves the bubble's arrow without a colour, so it doesn't
+     * show. The bubble is drawn whole instead: box and arrow, one shape.
+     */
     _paint(look, node) {
         const css = c => `rgba(${c.red}, ${c.green}, ${c.blue}, ${(c.alpha / 255).toFixed(3)})`;
-        const none = 'transparent', border = node.get_border_width(St.Side.TOP), radius = node.get_border_radius(St.Corner.TOPLEFT);
+        const none = 'transparent';
+        const border = node.get_border_width(St.Side.TOP);
+        const radius = node.get_border_radius(St.Corner.TOPLEFT);
         this.actor.set_style(`-arrow-background-color: ${look ? none : css(node.get_background_color())}; ` +
             `-arrow-border-color: ${look ? none : css(node.get_border_color(St.Side.TOP))}; -arrow-border-width: ${border}px; ` +
             `-arrow-border-radius: ${radius}px;`);

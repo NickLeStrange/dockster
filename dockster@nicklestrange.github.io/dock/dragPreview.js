@@ -8,7 +8,8 @@
 // count from. What the pointer is on is decided from where the icons are going, not from where they are at the moment,
 // and an icon that moves aside leaves the pointer over the gap it has made, so nothing flickers.
 //
-// On a taskbar only the area moves that it leaves or goes to: the left one from its left end, the right one from its right.
+// On a taskbar only the area moves that it leaves or goes to: the left one from its left end, the right one from its
+// right.
 
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
@@ -57,8 +58,10 @@ export function labelBeside(dock, text, middle) {
         left: [dock.x + dock.width + LABEL_GAP * 2, dock.y + middle - height / 2],
         right: [dock.x - width - LABEL_GAP * 2, dock.y + middle - height / 2],
     }[dock.position];
-    // Not its position: on GNOME 51 it would still be laid out if it goes before the next frame, as it does when the drag moves on.
-    label.set({translation_x: Math.round(Math.max(m.x, Math.min(x, m.x + m.width - width))), translation_y: Math.round(y)});
+    // Not its position: on GNOME 51 it would still be laid out if it goes before the next frame, as it does when the
+    // drag moves on.
+    label.set({translation_x: Math.round(Math.max(m.x, Math.min(x, m.x + m.width - width))),
+        translation_y: Math.round(y)});
     return label;
 }
 
@@ -67,7 +70,8 @@ export class DragPreview {
         this._dock = dock;
         this._source = null;
         this._index = null; // where it goes among the others; null: nowhere yet (it stays where it is)
-        this._after = false; // the gap is right after the one before it, not before the next (there may be a line between)
+        // the gap is right after the one before it, not before the next (there may be a line between)
+        this._after = false;
         this._area = 1; // which of the dock's areas the gap is in (placement.js)
         this._onto = null; // the icon it goes onto
         this._frame = null;
@@ -78,8 +82,10 @@ export class DragPreview {
         return this._source !== null;
     }
 
-    /** Where it would go now: {onto: key, taker: the icon if it does something of its own with it}, {before: key or null
-     * for the end, area: of the taskbar}, or null: nowhere. */
+    /**
+     * Where it would go now: {onto: key, taker: the icon if it does something of its own with it}, {before: key or null
+     * for the end, area: of the taskbar}, or null: nowhere.
+     */
     get target() {
         if (this._onto)
             return {onto: this._onto.placeKey, taker: this._onto.describeDrop(this._source) ? this._onto : null};
@@ -117,7 +123,9 @@ export class DragPreview {
 
     /** Where something this long would be in an area with nothing in it. */
     _emptyStart(area, length) {
-        const dock = this._dock, node = dock.get_theme_node(), whole = dock.vertical ? dock.height : dock.width;
+        const dock = this._dock;
+        const node = dock.get_theme_node();
+        const whole = dock.vertical ? dock.height : dock.width;
         const [first, last] = dock.vertical ? [St.Side.TOP, St.Side.BOTTOM] : [St.Side.LEFT, St.Side.RIGHT];
         return [node.get_padding(first), (whole - length) / 2, whole - node.get_padding(last) - length][area];
     }
@@ -164,20 +172,26 @@ export class DragPreview {
         return {...measured, shifts, gap: start, grown: own < 0 ? step / 2 : 0};
     }
 
-    /** On a taskbar, over none of what is on it: in the area that is nearest, after what is before the pointer there. */
+    /**
+     * On a taskbar, over none of what is on it: in the area that is nearest, after what is before the pointer there.
+     */
     _nearestArea(along, {boxes, shifts, gap, step, areas}) {
         if (gap !== null && along >= gap && along < gap + step)
             return null; // it is where the gap is already
         const others = this._others();
         const ends = areas.map((items, area) => {
-            const there = boxes.map((box, i) => ({...box, shift: shifts[i]})).filter(({item}) => items.includes(item) && !this._isOwn(item));
+            const there = boxes.map((box, i) => ({...box, shift: shifts[i]}))
+                .filter(({item}) => items.includes(item) && !this._isOwn(item));
             const middle = this._emptyStart(area, 0);
-            return there.length ? [there[0].start + there[0].shift, there.at(-1).end + there.at(-1).shift] : [middle, middle];
+            return there.length
+                ? [there[0].start + there[0].shift, there.at(-1).end + there.at(-1).shift]
+                : [middle, middle];
         });
         const distances = ends.map(([start, end]) => Math.max(start - along, along - end, 0));
         const area = distances.indexOf(Math.min(...distances));
         const before = others.filter(item => areas.slice(0, area).some(items => items.includes(item))).length;
-        const passed = boxes.filter(({item, end}, i) => areas[area].includes(item) && others.includes(item) && end + shifts[i] <= along).length;
+        const passed = boxes.filter(({item, end}, i) =>
+            areas[area].includes(item) && others.includes(item) && end + shifts[i] <= along).length;
         return {area, index: before + passed, after: passed > 0};
     }
 
@@ -215,7 +229,8 @@ export class DragPreview {
         if (!this._dock.iconDrops.canPlace(source))
             index = null;
         const text = onto ? this._dock.iconDrops.describeCombining(source, onto) : this.text;
-        if (index !== this._index || after !== this._after || area !== this._area || onto !== this._onto || text !== this.text || !this._shown) {
+        if (index !== this._index || after !== this._after || area !== this._area || onto !== this._onto ||
+            text !== this.text || !this._shown) {
             this._index = index;
             this._after = after;
             this._area = area;
@@ -270,8 +285,11 @@ export class DragPreview {
         const dock = this._dock;
         const {boxes, shifts, gap, grown, step, spacing} = this._arrange();
         const along = dock.vertical ? 'translation_y' : 'translation_x';
-        boxes.forEach(({item}, i) => item.ease({[along]: shifts[i], duration: MOVE_MS,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD}));
+        boxes.forEach(({item}, i) => item.ease({
+            [along]: shifts[i],
+            duration: MOVE_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        }));
         dock.look.setSpread(grown, grown);
         this._shown = true;
 
@@ -289,7 +307,9 @@ export class DragPreview {
                 dock.look.backdrop.boxActor.add_child(this._frame);
                 this._frame.set_position(place.x, place.y);
             }
-            this._frame.set_size(...dock.vertical ? [like.x2 - like.x1, step - spacing] : [step - spacing, like.y2 - like.y1]);
+            this._frame.set_size(...dock.vertical
+                ? [like.x2 - like.x1, step - spacing]
+                : [step - spacing, like.y2 - like.y1]);
             this._frame.ease({...place, opacity: 255, duration: MOVE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         }
         const text = this._onto ? dock.iconDrops.describeCombining(this._source, this._onto)
@@ -306,7 +326,8 @@ export class DragPreview {
             return;
         const {boxes, shifts, step} = this._arrange();
         const i = boxes.findIndex(b => b.item === icon);
-        this._label = labelBeside(this._dock, text, icon ? (boxes[i].start + boxes[i].end) / 2 + shifts[i] : gap + step / 2);
+        this._label = labelBeside(this._dock, text,
+            icon ? (boxes[i].start + boxes[i].end) / 2 + shifts[i] : gap + step / 2);
     }
 
     /** The drag is over. Dropped, the dock is as it was shown already: straight there. Else everything goes back. */
@@ -324,7 +345,12 @@ export class DragPreview {
             item.remove_transition('translation-x');
             item.remove_transition('translation-y');
             if (animate) {
-                item.ease({translation_x: 0, translation_y: 0, duration: MOVE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+                item.ease({
+                    translation_x: 0,
+                    translation_y: 0,
+                    duration: MOVE_MS,
+                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
             } else {
                 item.set({translation_x: 0, translation_y: 0});
                 item.remove_transition('scale-x');

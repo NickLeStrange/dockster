@@ -9,7 +9,8 @@ function sheet(p, x, y, w, h, colour = WHITE, turn = 0) {
     p.at(x + w / 2, y + h / 2, {turn}, () => {
         p.box(-w / 2, -h / 2, w, h, w * 0.07, colour);
         for (let i = 0; i < 3; i++)
-            p.line([[-w * 0.3, -h * 0.22 + i * h * 0.2], [w * (i === 2 ? 0.05 : 0.3), -h * 0.22 + i * h * 0.2]], w * 0.06, '#a3afc0');
+            p.line([[-w * 0.3, -h * 0.22 + i * h * 0.2], [w * (i === 2 ? 0.05 : 0.3), -h * 0.22 + i * h * 0.2]],
+                w * 0.06, '#a3afc0');
     });
 }
 
@@ -27,14 +28,17 @@ export const CLIPBOARDS = {
     scissors(p) {
         for (const [turn, side] of [[0.07, 1], [-0.07, -1]]) {
             p.at(0.5, 0.52, {turn: turn * (1 - 0.7 * Math.max(0, p.sway(0.9)))}, () => {
-                p.path(`M${-0.05 * side} 0.06 L${-0.045 * side} -0.36 Q0 -0.52 ${0.05 * side} -0.4 L${0.05 * side} 0.06 Z`, [WHITE, '#a3afc0']);
+                p.path(`M${-0.05 * side} 0.06 L${-0.045 * side} -0.36 Q0 -0.52 ${0.05 * side} -0.4 L${0.05 * side} 0.06 Z`,
+                    [WHITE, '#a3afc0']);
                 p.line([[0, 0.04], [0, 0.18]], 0.08, '#ff5a7a');
                 p.oval(side * 0.02, 0.29, 0.1, 0.125, '#ff5a7a', {line: 0.075});
             });
         }
         p.disc(0.5, 0.52, 0.035, '#5d6a7e');
-        p.stream(3, 1.4, (at, strong, i) => p.box(0.3 + i * 0.2, 0.05 + at * 0.5, 0.05, 0.05, 0.005, ['#ffe97a', '#8fe0ff', '#ffb0c4'][i], {turn: at,
-            alpha: strong}));
+        p.stream(3, 1.4,
+            (at, strong, i) => p.box(0.3 + i * 0.2, 0.05 + at * 0.5, 0.05, 0.05, 0.005,
+                ['#ffe97a', '#8fe0ff', '#ffb0c4'][i], {turn: at,
+                    alpha: strong}));
     },
     glue(p) {
         p.path('M0.08 0.93 Q0.22 0.78 0.4 0.9 Q0.58 0.99 0.92 0.88 L0.92 0.95 L0.08 0.95 Z', '#e9f3ff');
@@ -47,15 +51,18 @@ export const CLIPBOARDS = {
     },
     paperclip(p) {
         p.at(0.5, 0.5, {turn: 0.06}, () => {
-            p.path('M0.15 -0.18 L0.15 0.24 C0.15 0.44 -0.15 0.44 -0.15 0.24 L-0.15 -0.26 C-0.15 -0.5 0.25 -0.52 0.25 -0.26 L0.25 0.26', '#8fa3bf',
+            p.path('M0.15 -0.18 L0.15 0.24 C0.15 0.44 -0.15 0.44 -0.15 0.24 L-0.15 -0.26 C-0.15 -0.5 0.25 -0.52 0.25 -0.26 L0.25 0.26',
+                '#8fa3bf',
                 {line: 0.075});
-            p.path('M0.15 -0.18 L0.15 0.24 C0.15 0.44 -0.15 0.44 -0.15 0.24 L-0.15 -0.26 C-0.15 -0.5 0.25 -0.52 0.25 -0.26 L0.25 0.26', '#dbe5f2',
+            p.path('M0.15 -0.18 L0.15 0.24 C0.15 0.44 -0.15 0.44 -0.15 0.24 L-0.15 -0.26 C-0.15 -0.5 0.25 -0.52 0.25 -0.26 L0.25 0.26',
+                '#dbe5f2',
                 {line: 0.03});
         });
         for (const x of [0.36, 0.6]) {
             p.disc(x, 0.36, 0.12, WHITE);
             p.disc(x, 0.36, 0.12, '#5d6a7e', {line: 0.018});
-            p.disc(x + 0.03 + 0.04 * p.sway(2.6), 0.39 - 0.03 * Math.abs(p.sway(2.6)), p.now(3.1, 0.17) ? 0.01 : 0.055, '#23262e');
+            p.disc(x + 0.03 + 0.04 * p.sway(2.6), 0.39 - 0.03 * Math.abs(p.sway(2.6)), p.now(3.1, 0.17) ? 0.01 : 0.055,
+                '#23262e');
         }
         p.line([[0.25, 0.17], [0.42, 0.2]], 0.035, '#5d6a7e');
         p.line([[0.54, 0.18], [0.7, 0.13]], 0.035, '#5d6a7e');
@@ -82,13 +89,15 @@ export const CLIPBOARDS = {
     crab(p) {
         for (const side of [-1, 1]) {
             for (const y of [0.66, 0.76])
-                p.line([[0.5 + side * 0.24, y], [0.5 + side * 0.4, y + 0.04], [0.5 + side * 0.42, y + 0.14]], 0.045, '#d9483f');
+                p.line([[0.5 + side * 0.24, y], [0.5 + side * 0.4, y + 0.04], [0.5 + side * 0.42, y + 0.14]], 0.045,
+                    '#d9483f');
             p.line([[0.5 + side * 0.27, 0.56], [0.5 + side * 0.36, 0.4]], 0.065, '#e8574c');
-            p.at(0.5 + side * 0.37, 0.28 - 0.03 * p.sway(1.8, side / 4), {turn: side * (0.03 + 0.03 * p.sway(1.8))}, () => {
-                const open = 0.05 * Math.abs(p.sway(0.7));
-                p.disc(0, 0, 0.13, '#ff6f61');
-                p.shape([[-0.04 - open, -0.15], [0.06 + open, -0.15], [0, 0.02]], '#23262e', {alpha: 0.35});
-            });
+            p.at(0.5 + side * 0.37, 0.28 - 0.03 * p.sway(1.8, side / 4),
+                {turn: side * (0.03 + 0.03 * p.sway(1.8))}, () => {
+                    const open = 0.05 * Math.abs(p.sway(0.7));
+                    p.disc(0, 0, 0.13, '#ff6f61');
+                    p.shape([[-0.04 - open, -0.15], [0.06 + open, -0.15], [0, 0.02]], '#23262e', {alpha: 0.35});
+                });
             p.line([[0.5 + side * 0.09, 0.5], [0.5 + side * 0.1, 0.36]], 0.035, '#e8574c');
             p.disc(0.5 + side * 0.1, 0.34, 0.06, WHITE);
             p.disc(0.5 + side * 0.09 + 0.02 * p.sway(2.4), 0.34, 0.03, '#23262e');
@@ -115,7 +124,8 @@ export const CLIPBOARDS = {
     /** It keeps everything for later. */
     squirrel(p) {
         p.moving(0.66, 0.9, {turn: 0.02, seconds: 1.4}, () =>
-            p.path('M0.66 0.92 C1.04 0.8 0.98 0.46 0.86 0.34 C0.98 0.1 0.6 0 0.6 0.26 C0.6 0.44 0.74 0.52 0.66 0.92 Z', ['#e8894a', '#b85c23']));
+            p.path('M0.66 0.92 C1.04 0.8 0.98 0.46 0.86 0.34 C0.98 0.1 0.6 0 0.6 0.26 C0.6 0.44 0.74 0.52 0.66 0.92 Z',
+                ['#e8894a', '#b85c23']));
         p.oval(0.48, 0.72, 0.22, 0.23, ['#e08040', '#c4652a']);
         p.oval(0.42, 0.74, 0.13, 0.16, '#ffe3c0');
         for (const x of [0.28, 0.48])
@@ -136,15 +146,18 @@ export const CLIPBOARDS = {
             p.disc(x, 0.44, 0.025, c, {alpha: p.pulse(1.2, -x * 3, 0.3)});
         p.box(0.58, 0.41, 0.24, 0.08, 0.02, '#7fd6ff');
         p.box(0.2, 0.57, 0.6, 0.05, 0.02, '#23262e');
-        const at = p.time ? p.goes(3) : 0.7, down = 0.36 * Math.min(1, at * 1.6) + 0.45 * Math.max(0, at * 6 - 5); // out it comes, and away
+        const at = p.time ? p.goes(3) : 0.7;
+        const down = 0.36 * Math.min(1, at * 1.6) + 0.45 * Math.max(0, at * 6 - 5); // out it comes, and away
         p.within(0.24, 0.6, 0.52, 0.4, 0, () => sheet(p, 0.27, 0.2 + down, 0.46, 0.4));
         if (p.time) // the light under the lid
             p.box(0.14 + 0.6 * Math.abs(p.sway(2.6)), 0.355, 0.12, 0.025, 0.012, '#c9ffe0');
     },
     magnet(p) {
         for (const [x, y, turn] of [[0.2, 0.18, -0.06], [0.5, 0.1, 0.02], [0.8, 0.2, 0.07]])
-            p.moving(x, y, {up: 0.05, turn: 0.03, seconds: 1.4, phase: x}, () => sheet(p, x - 0.1, y - 0.1, 0.2, 0.24, WHITE, turn));
-        p.stream(3, 1.2, (at, strong) => p.arc(0.5, 0.42, 0.45 - at * 0.3, -0.12, 0.12, 0.018, '#8fe0ff', {alpha: strong * 0.7}));
+            p.moving(x, y, {up: 0.05, turn: 0.03, seconds: 1.4, phase: x},
+                () => sheet(p, x - 0.1, y - 0.1, 0.2, 0.24, WHITE, turn));
+        p.stream(3, 1.2,
+            (at, strong) => p.arc(0.5, 0.42, 0.45 - at * 0.3, -0.12, 0.12, 0.018, '#8fe0ff', {alpha: strong * 0.7}));
         p.path('M0.26 0.42 L0.26 0.58 C0.26 0.9 0.74 0.9 0.74 0.58 L0.74 0.42', '#e8464f', {line: 0.17});
         for (const x of [0.26, 0.74])
             p.box(x - 0.09, 0.33, 0.18, 0.14, 0.02, [WHITE, '#b4bfce']);

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Makes a bubble (popup.js) as large as the user drags it, by the edges and corners that aren't at the dock. Over them the
-// pointer changes, and a corner has a few lines to show that it can be. A double click gives it its usual size back.
+// Makes a bubble (popup.js) as large as the user drags it, by the edges and corners that aren't at the dock. Over them
+// the pointer changes, and a corner has a few lines to show that it can be. A double click gives it its usual size
+// back.
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -18,12 +19,14 @@ const DOUBLE_MS = 400;
 
 /** name: [which way it goes, across and down: -1, 0 or 1; the pointer] */
 export const GRIPS = {
-    left: [-1, 0, CursorType.EW_RESIZE], right: [1, 0, CursorType.EW_RESIZE], top: [0, -1, CursorType.NS_RESIZE], bottom: [0, 1, CursorType.NS_RESIZE],
+    left: [-1, 0, CursorType.EW_RESIZE], right: [1, 0, CursorType.EW_RESIZE], top: [0, -1, CursorType.NS_RESIZE],
+    bottom: [0, 1, CursorType.NS_RESIZE],
     'top-left': [-1, -1, CursorType.NWSE_RESIZE], 'top-right': [1, -1, CursorType.NESW_RESIZE],
     'bottom-left': [-1, 1, CursorType.NESW_RESIZE], 'bottom-right': [1, 1, CursorType.NWSE_RESIZE],
 }; // (the corners last: they are over the edges)
 const AT_DOCK = {bottom: 1, top: -1, left: -1, right: 1}; // the way to the dock
-const LINES = {bottom: 'top-right', top: 'bottom-right', left: 'bottom-right', right: 'bottom-left'}; // which corner has them
+// which corner has them
+const LINES = {bottom: 'top-right', top: 'bottom-right', left: 'bottom-right', right: 'bottom-left'};
 
 export const align = way => ({'-1': START, 0: FILL, 1: END})[way];
 
@@ -57,8 +60,14 @@ export class ResizeGrips {
             if ((across ? dx : dy) === AT_DOCK[position])
                 continue;
             const corner = dx && dy, size = (corner ? CORNER : THICK) * scale;
-            const grip = new St.Widget({reactive: true, x_expand: true, y_expand: true, y_align: align(dy),
-                translation_x: dx * OUT * scale, translation_y: dy * OUT * scale});
+            const grip = new St.Widget({
+                reactive: true,
+                x_expand: true,
+                y_expand: true,
+                y_align: align(dy),
+                translation_x: dx * OUT * scale,
+                translation_y: dy * OUT * scale,
+            });
             keepSide(grip, align(dx));
             if (dx)
                 grip.width = size;
@@ -76,9 +85,14 @@ export class ResizeGrips {
     }
 
     _addLines(grip, dx, dy, size) {
-        const lines = new St.DrawingArea({width: size, height: size, style: `color: ${cssColour([128, 128, 128], 0.9)};`});
+        const lines = new St.DrawingArea({
+            width: size,
+            height: size,
+            style: `color: ${cssColour([128, 128, 128], 0.9)};`,
+        });
         lines.connect('repaint', () => {
-            const cr = lines.get_context(), {red, green, blue, alpha} = lines.get_theme_node().get_foreground_color();
+            const cr = lines.get_context();
+            const {red, green, blue, alpha} = lines.get_theme_node().get_foreground_color();
             cr.setSourceRGBA(red / 255, green / 255, blue / 255, alpha / 255);
             cr.setLineWidth(1.5 * size / CORNER);
             const corner = [dx > 0 ? size : 0, dy > 0 ? size : 0];
@@ -94,7 +108,8 @@ export class ResizeGrips {
 
     /** Where the bubble is, on the screen. */
     get _box() {
-        const [x, y] = this._over.get_transformed_position(), [width, height] = this._over.get_transformed_size();
+        const [x, y] = this._over.get_transformed_position();
+        const [width, height] = this._over.get_transformed_size();
         return {start: [x, y], size: [width, height]};
     }
 
@@ -120,7 +135,9 @@ export class ResizeGrips {
         if (!drag)
             return Clutter.EVENT_PROPAGATE;
         const {start, size} = this._box, at = event.get_coords();
-        const source = this._bubble.sourceActor, [sx, sy] = source.get_transformed_position(), [sw, sh] = source.get_transformed_size();
+        const source = this._bubble.sourceActor;
+        const [sx, sy] = source.get_transformed_position();
+        const [sw, sh] = source.get_transformed_size();
         const middle = [sx + sw / 2, sy + sh / 2];
         const next = size.map((length, i) => {
             const way = drag.ways[i];
@@ -128,7 +145,8 @@ export class ResizeGrips {
                 return length;
             const more = way * (at[i] - drag.off[i] - (way > 0 ? start[i] + length : start[i]));
             // In the middle over what it points at, it grows on both sides at once; at the screen's edge on one.
-            const along = i === (this._position === 'left' || this._position === 'right' ? 1 : 0), centred = Math.abs(start[i] + length / 2 - middle[i]) < 2;
+            const along = i === (this._position === 'left' || this._position === 'right' ? 1 : 0);
+            const centred = Math.abs(start[i] + length / 2 - middle[i]) < 2;
             return length + more * (along && centred ? 2 : 1);
         });
         drag.moved = true;

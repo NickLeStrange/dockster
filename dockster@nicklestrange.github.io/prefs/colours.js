@@ -103,12 +103,23 @@ export function gradientRow(settings, key, title, subtitle) {
 
 /** Ready-made gradients: click one to use its colours. */
 export function presetsRow(settings, key) {
-    const row = new Adw.ActionRow({title: _('Ready-made colours'), subtitle: _('Click one to use it. You can change its colours above.')});
-    const grid = new Gtk.Grid({column_spacing: 6, row_spacing: 6, margin_top: 8, margin_bottom: 8, valign: Gtk.Align.CENTER});
+    const row = new Adw.ActionRow({title: _('Ready-made colours'),
+        subtitle: _('Click one to use it. You can change its colours above.')});
+    const grid = new Gtk.Grid({
+        column_spacing: 6,
+        row_spacing: 6,
+        margin_top: 8,
+        margin_bottom: 8,
+        valign: Gtk.Align.CENTER,
+    });
     PRESETS.forEach(([english, colours], i) => {
         const name = _(english);
         const gradient = {style: 'linear', angle: 0, colours: colours.map(parseColour)};
-        const button = new Gtk.Button({child: sample({width: 44, height: 24}, () => gradient), tooltip_text: name, css_classes: ['flat']});
+        const button = new Gtk.Button({
+            child: sample({width: 44, height: 24}, () => gradient),
+            tooltip_text: name,
+            css_classes: ['flat'],
+        });
         button.update_property([Gtk.AccessibleProperty.LABEL], [name]);
         button.connect('clicked', () => settings.set_strv(key, colours));
         grid.attach(button, i % 4, Math.floor(i / 4), 1, 1);
@@ -129,13 +140,17 @@ function gradientSample(settings, {fill, colours, angle}) {
     return area;
 }
 
-/** The rows of a gradient, which show while there is one. keys: {fill, colours, angle}; shown(): whether they can show at all.
- * sync(): that may have changed */
+/**
+ * The rows of a gradient, which show while there is one. keys: {fill, colours, angle}; shown(): whether they can show
+ * at all. sync(): that may have changed
+ */
 export function gradientRows(settings, keys, shown = () => true) {
     const {fill, colours, angle} = keys;
-    const sampleRow = new Adw.ActionRow({title: _('Your gradient'), subtitle: _('What it looks like without transparency.')});
+    const sampleRow = new Adw.ActionRow({title: _('Your gradient'),
+        subtitle: _('What it looks like without transparency.')});
     sampleRow.add_suffix(gradientSample(settings, keys));
-    const way = sliderRow(settings, angle, _('Direction'), _('Which way the colours run. 0° is to the right, 90° is down.'),
+    const way = sliderRow(settings, angle, _('Direction'),
+        _('Which way the colours run. 0° is to the right, 90° is down.'),
         {lower: 0, upper: 360, step: 15, marks: [90, 180, 270], format: value => `${Math.round(value)}°`});
     const rows = [
         sampleRow,

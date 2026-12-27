@@ -28,11 +28,36 @@ export function powerActions() {
     const system = SystemActions.getDefault();
     const lockdown = new Gio.Settings({schema_id: 'org.gnome.desktop.lockdown'});
     return [
-        {label: _('Lock'), icon: 'system-lock-screen', allowed: () => system.canLockScreen, run: () => system.activateLockScreen()},
-        {label: _('Log Out…'), icon: 'system-log-out', allowed: () => !lockdown.get_boolean('disable-log-out'), run: logOut},
-        {label: _('Suspend'), icon: 'weather-clear-night', allowed: () => system.canSuspend, run: () => system.activateSuspend()},
-        {label: _('Restart…'), icon: 'system-reboot', allowed: () => system.canRestart, run: () => system.activateRestart()},
-        {label: _('Shut Down…'), icon: 'system-shutdown', allowed: () => system.canPowerOff, run: () => system.activatePowerOff()},
+        {
+            label: _('Lock'),
+            icon: 'system-lock-screen',
+            allowed: () => system.canLockScreen,
+            run: () => system.activateLockScreen(),
+        },
+        {
+            label: _('Log Out…'),
+            icon: 'system-log-out',
+            allowed: () => !lockdown.get_boolean('disable-log-out'),
+            run: logOut,
+        },
+        {
+            label: _('Suspend'),
+            icon: 'weather-clear-night',
+            allowed: () => system.canSuspend,
+            run: () => system.activateSuspend(),
+        },
+        {
+            label: _('Restart…'),
+            icon: 'system-reboot',
+            allowed: () => system.canRestart,
+            run: () => system.activateRestart(),
+        },
+        {
+            label: _('Shut Down…'),
+            icon: 'system-shutdown',
+            allowed: () => system.canPowerOff,
+            run: () => system.activatePowerOff(),
+        },
     ];
 }
 

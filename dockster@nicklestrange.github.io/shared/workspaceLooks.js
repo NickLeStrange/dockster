@@ -41,9 +41,11 @@ export const WORKSPACES = new Looks({
             p.disc(0.31, 0.5, r, c, {alpha: current ? 1 : 0.75});
             p.oval(0.31 - r * 0.3, 0.5 - r * 0.35, r * 0.3, r * 0.2, WHITE, {alpha: 0.45});
             if (index % 3 === 1)
-                p.oval(0.31, 0.5, r * 1.32, r * (0.38 + 0.12 * p.sway(3)), '#ffe9b8', {turn: -0.05 + 0.03 * p.sway(4), line: 0.03});
+                p.oval(0.31, 0.5, r * 1.32, r * (0.38 + 0.12 * p.sway(3)), '#ffe9b8',
+                    {turn: -0.05 + 0.03 * p.sway(4), line: 0.03});
             else
-                p.disc(0.31 + r * (0.35 - 0.8 * p.goes(5)), 0.5 + r * 0.3, r * 0.22, DARK, {alpha: 0.2 * Math.min(1, 5 - 5 * p.goes(5))});
+                p.disc(0.31 + r * (0.35 - 0.8 * p.goes(5)), 0.5 + r * 0.3, r * 0.22, DARK,
+                    {alpha: 0.2 * Math.min(1, 5 - 5 * p.goes(5))});
             if (p.time && current) // its moon
                 p.disc(0.31 + 0.28 * Math.sin(p.time * 2), 0.5 + 0.08 * Math.cos(p.time * 2), 0.035, WHITE);
         },
@@ -53,12 +55,15 @@ export const WORKSPACES = new Looks({
         draw(p, {index, current}) {
             const s = current ? 0.58 : 0.44, n = index % 6 + 1;
             const all = {tl: [-1, -1], tr: [1, -1], ml: [-1, 0], mr: [1, 0], bl: [-1, 1], br: [1, 1], c: [0, 0]};
-            const spots = [['c'], ['tl', 'br'], ['tl', 'c', 'br'], ['tl', 'tr', 'bl', 'br'], ['tl', 'tr', 'c', 'bl', 'br'], ['tl', 'tr', 'ml', 'mr',
-                'bl', 'br']][n - 1];
+            const spots = [['c'], ['tl', 'br'], ['tl', 'c', 'br'], ['tl', 'tr', 'bl', 'br'],
+                ['tl', 'tr', 'c', 'bl', 'br'], ['tl', 'tr', 'ml', 'mr',
+                    'bl', 'br']][n - 1];
             const since = p.goes(3.6) * 3.6; // the current one is thrown now and then
             p.at(0.33, 0.5, {turn: (current ? -0.025 : 0) + (current && since < 0.6 ? since / 0.6 : 0)}, () => {
-                p.box(-s / 2, -s / 2, s, s, s * 0.2, current ? ['#ff7d92', '#d9435c'] : [WHITE, '#d5dce6'], {alpha: current ? 1 : 0.8});
-                spots.forEach(name => p.disc(all[name][0] * s * 0.26, all[name][1] * s * 0.26, s * 0.085, current ? WHITE : '#3a3f4b'));
+                p.box(-s / 2, -s / 2, s, s, s * 0.2, current ? ['#ff7d92', '#d9435c'] : [WHITE, '#d5dce6'],
+                    {alpha: current ? 1 : 0.8});
+                spots.forEach(name => p.disc(all[name][0] * s * 0.26, all[name][1] * s * 0.26, s * 0.085,
+                    current ? WHITE : '#3a3f4b'));
             });
         },
     },
@@ -130,13 +135,17 @@ export const WORKSPACES = new Looks({
                 p.at(x, 0.8, {turn: p.goes(1.3)}, () => p.time && p.line([[-0.07, 0], [0.07, 0]], 0.018, '#d5dce6'));
             }
             if (last)
-                p.stream(3, 1.6, (at, strong) => p.disc(0.55 - at * 0.35, 0.12 - at * 0.05, 0.03 + at * 0.03, WHITE, {alpha: strong * 0.8}));
+                p.stream(3, 1.6,
+                    (at, strong) => p.disc(0.55 - at * 0.35, 0.12 - at * 0.05, 0.03 + at * 0.03, WHITE,
+                        {alpha: strong * 0.8}));
         },
     },
     bulbs: {
         aspect: 0.5,
         draw(p, {index, current}) {
-            const c = own(index), dip = 0.17 + (index % 2 ? 0.05 : 0), lit = current ? 1 : 0.4 + (p.time && 0.4 * (1 + p.sway(1.8, -index / 4)) / 2);
+            const c = own(index), dip = 0.17 + (index % 2 ? 0.05 : 0), lit = current
+                ? 1
+                : 0.4 + (p.time && 0.4 * (1 + p.sway(1.8, -index / 4)) / 2);
             p.path(`M0 0.15 Q0.25 ${dip + 0.06} 0.5 0.15`, '#4fae64', {line: 0.03});
             if (current)
                 p.glow(0.25, 0.55, 0.3, c, 0.85);
@@ -151,7 +160,8 @@ export const WORKSPACES = new Looks({
         draw(p, {index, current}) {
             const shell = [WHITE, ['#ffe6d1', '#dff0ff', '#e6f7d9'][index % 3]];
             if (!current) {
-                p.moving(0.3, 0.79, {turn: 0.02 * (p.goes(3, index / 3) < 0.4), seconds: 0.4}, () => { // something wants out
+                // something wants out
+                p.moving(0.3, 0.79, {turn: 0.02 * (p.goes(3, index / 3) < 0.4), seconds: 0.4}, () => {
                     p.oval(0.3, 0.55, 0.18, 0.24, shell);
                     for (const [x, y] of [[0.23, 0.48], [0.35, 0.58], [0.27, 0.68]])
                         p.disc(x, y, 0.022, own(index), {alpha: 0.8});
@@ -164,7 +174,8 @@ export const WORKSPACES = new Looks({
                 p.face(0.3, 0.4, 0.3, {mouth: 'none'});
                 p.shape([[0.26, 0.44], [0.34, 0.44], [0.3, 0.51 + 0.02 * p.sway(0.5)]], '#ff8a2b');
             });
-            p.path('M0.06 0.55 L0.14 0.64 L0.22 0.55 L0.3 0.64 L0.38 0.55 L0.46 0.64 L0.54 0.55 C0.54 0.98 0.06 0.98 0.06 0.55 Z', shell);
+            p.path('M0.06 0.55 L0.14 0.64 L0.22 0.55 L0.3 0.64 L0.38 0.55 L0.46 0.64 L0.54 0.55 C0.54 0.98 0.06 0.98 0.06 0.55 Z',
+                shell);
         },
     },
     sweets: {
@@ -172,8 +183,9 @@ export const WORKSPACES = new Looks({
         draw(p, {index, current}) {
             const c = own(index), r = current ? 0.2 : 0.14, alpha = current ? 1 : 0.65;
             for (const side of [-1, 1])
-                p.shape([[0.37 + side * r * 0.8, 0.5], [0.37 + side * r * 1.75, 0.5 - r * 0.7], [0.37 + side * r * 1.5, 0.5], [0.37 + side * r * 1.75,
-                    0.5 + r * 0.7]], c, {alpha});
+                p.shape([[0.37 + side * r * 0.8, 0.5], [0.37 + side * r * 1.75, 0.5 - r * 0.7],
+                    [0.37 + side * r * 1.5, 0.5], [0.37 + side * r * 1.75,
+                        0.5 + r * 0.7]], c, {alpha});
             p.disc(0.37, 0.5, r, c, {alpha});
             for (let i = 0; i < 3; i++)
                 p.arc(0.37 + (i - 1) * r * 0.55, 0.5, r * 0.6, 0.12, 0.38, r * 0.18, WHITE, {alpha: 0.7});
@@ -184,7 +196,8 @@ export const WORKSPACES = new Looks({
         draw(p, {index, current}) {
             const c = own(index);
             p.at(0.3, current ? 0.48 : 0.54, {size: current ? 0.62 : 0.46}, () => {
-                p.path('M-0.4 0.45 L-0.4 -0.05 C-0.4 -0.6 0.4 -0.6 0.4 -0.05 L0.4 0.45 L0.27 0.32 L0.13 0.45 L0 0.32 L-0.13 0.45 L-0.27 0.32 Z', c,
+                p.path('M-0.4 0.45 L-0.4 -0.05 C-0.4 -0.6 0.4 -0.6 0.4 -0.05 L0.4 0.45 L0.27 0.32 L0.13 0.45 L0 0.32 L-0.13 0.45 L-0.27 0.32 Z',
+                    c,
                     {alpha: current ? 1 : 0.6});
                 for (const x of [-0.16, 0.16]) {
                     p.oval(x, -0.1, 0.11, 0.14, WHITE);
@@ -197,13 +210,18 @@ export const WORKSPACES = new Looks({
     houses: {
         aspect: 0.68,
         draw(p, {index, current}) {
-            const wall = ['#ffe3c0', '#d9ecff', '#ffd6de', '#e0f5d3'][index % 4], roof = own(index), alpha = current ? 1 : 0.72;
+            const wall = ['#ffe3c0', '#d9ecff', '#ffd6de', '#e0f5d3'][index % 4];
+            const roof = own(index);
+            const alpha = current ? 1 : 0.72;
             p.box(0.44, 0.2, 0.08, 0.2, 0, '#a86a4a', {alpha});
             if (current)
-                (p.time ? [] : [[0.5, 0.13, 0.045], [0.55, 0.06, 0.035]]).forEach(([x, y, r]) => p.disc(x, y, r, WHITE, {alpha: 0.85}));
+                (p.time ? [] : [[0.5, 0.13, 0.045], [0.55, 0.06, 0.035]]).forEach(([x, y, r]) =>
+                    p.disc(x, y, r, WHITE, {alpha: 0.85}));
             if (current)
-                p.stream(3, 2.4, (at, strong) => p.disc(0.48 + at * 0.1 + 0.02 * p.sway(1.5), 0.18 - at * 0.14, 0.025 + at * 0.03, WHITE,
-                    {alpha: strong * 0.85}));
+                p.stream(3, 2.4,
+                    (at, strong) => p.disc(0.48 + at * 0.1 + 0.02 * p.sway(1.5), 0.18 - at * 0.14, 0.025 + at * 0.03,
+                        WHITE,
+                        {alpha: strong * 0.85}));
             p.box(0.11, 0.45, 0.46, 0.41, 0.02, wall, {alpha});
             p.shape([[0.03, 0.48], [0.34, 0.17], [0.65, 0.48]], roof, {alpha});
             if (current)
@@ -238,13 +256,17 @@ export const WORKSPACES = new Looks({
             }
             p.box(0.09, 0.24, 0.52, 0.52, 0.11, current ? WHITE : c, {line: 0.024,
                 alpha: current ? p.flicker(index / 3) : 0.55 * p.pulse(2.4, -index / 5, 0.5)});
-            p.text(index + 1, 0.2, 0.35, 0.3, 0.3, current ? WHITE : c, {weight: 400, alpha: current ? 1 : 0.7, like: '8'});
+            p.text(index + 1, 0.2, 0.35, 0.3, 0.3, current ? WHITE : c,
+                {weight: 400, alpha: current ? 1 : 0.7, like: '8'});
         },
     },
 }).rocking({
-    paws: {size: 0.07, seconds: 1.2, each: -0.3}, planets: {up: 0.02, seconds: 3, each: -0.25}, dice: {turn: 0.01, seconds: 1.6, each: -0.3},
-    lilypads: {up: 0.02, turn: 0.008, seconds: 2.4, each: -0.25}, train: {up: 0.008, seconds: 0.5, each: -0.4}, bulbs: {y: 0.15, turn: 0.012, seconds: 2.2,
+    paws: {size: 0.07, seconds: 1.2, each: -0.3}, planets: {up: 0.02, seconds: 3, each: -0.25},
+    dice: {turn: 0.01, seconds: 1.6, each: -0.3},
+    lilypads: {up: 0.02, turn: 0.008, seconds: 2.4, each: -0.25}, train: {up: 0.008, seconds: 0.5, each: -0.4},
+    bulbs: {y: 0.15, turn: 0.012, seconds: 2.2,
         each: -0.3},
-    sweets: {turn: 0.03, seconds: 1.6, each: -0.25}, ghosts: {up: 0.05, seconds: 2, each: -0.25}, flowers: {y: 0.9, turn: 0.018, seconds: 2.4, each: -0.2},
+    sweets: {turn: 0.03, seconds: 1.6, each: -0.25}, ghosts: {up: 0.05, seconds: 2, each: -0.25},
+    flowers: {y: 0.9, turn: 0.018, seconds: 2.4, each: -0.2},
     houses: {y: 0.86, size: 0.015, seconds: 1.8, each: -0.3},
 });

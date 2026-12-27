@@ -23,7 +23,10 @@ import {isRightToLeft, languageTag, useLanguage} from './shared/language.js';
 
 let usual = null; // GTK's direction, which is one for all windows
 
-/** The window goes from right to left in Arabic and the like, whatever the PC is in; until it closes, as others may use GTK after it. */
+/**
+ * The window goes from right to left in Arabic and the like, whatever the PC is in; until it closes, as others may use
+ * GTK after it.
+ */
 function setDirection(window) {
     if (usual === null) {
         usual = Gtk.Widget.get_default_direction();
@@ -44,11 +47,14 @@ export default class DocksterPreferences extends ExtensionPreferences {
         window.modal = false; // or it can't be minimised, and the show desktop button leaves it
         setDirection(window);
         await loadLooks();
-        const pages = [dockPage(settings, window), lookPage(settings), widgetsPage(settings, window), keysPage(settings, window),
+        const pages = [dockPage(settings, window), lookPage(settings), widgetsPage(settings, window),
+            keysPage(settings, window),
             appsPage(settings, window), backupPage(settings, window), aboutPage(this.metadata)];
         pages.forEach(page => window.add(page));
-        // In another language all of it is made anew, with settings of its own, once the list it was chosen from has closed.
-        const shown = languageTag(), changed = settings.connect('changed::language', () => {
+        // In another language all of it is made anew, with settings of its own, once the list it was chosen from has
+        // closed.
+        const shown = languageTag();
+        const changed = settings.connect('changed::language', () => {
             useLanguage(settings.get_string('language'));
             if (languageTag() === shown)
                 return;

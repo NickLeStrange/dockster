@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// One beat for all that moves by itself: the widgets' looks, and the marks and icons of apps. It goes by the frames of the
-// screen, so nothing holds it up and each step is as long as the last. Only what can be seen gets it: nothing on a hidden dock,
-// behind a fullscreen window, or on the desktop behind any other. With nothing to see no clock runs at all, until a dock comes
-// back or a window makes room. Everything stands still if animations are off, or while the computer saves power.
+// One beat for all that moves by itself: the widgets' looks, and the marks and icons of apps. It goes by the frames of
+// the screen, so nothing holds it up and each step is as long as the last. Only what can be seen gets it: nothing on a
+// hidden dock, behind a fullscreen window, or on the desktop behind any other. With nothing to see no clock runs at
+// all, until a dock comes back or a window makes room. Everything stands still if animations are off, or while the
+// computer saves power.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -17,7 +18,9 @@ import {animates} from './util.js';
 import {WindowWatch} from './windowWatch.js';
 
 const BEAT_MS = 24; // at least: each second frame of most screens
-const MANY = 8, MUCH = 90000, MANY_BEAT_MS = 40; // with more drawings, or px of them, each third: that takes the processor's time
+const MANY = 8;
+const MUCH = 90000;
+const MANY_BEAT_MS = 40; // with more drawings, or px of them, each third: that takes the processor's time
 const BATTERY_BEAT_MS = 80; // on battery, if the user wants to save it
 const LONGEST_MS = 100; // after a hitch, all goes on from where it was
 const LOOK_MS = 200; // between two looks at what can be seen
@@ -26,7 +29,8 @@ const SETTLE_MS = 100; // after a window moved, until it looks what can be seen 
 export class LookClock {
     constructor(docks) {
         this._docks = docks;
-        this._followers = new Map(); // actor -> {beat: what to do each time, always: also while others pause, isShort: soon over}
+        // actor -> {beat: what to do each time, always: also while others pause, isShort: soon over}
+        this._followers = new Map();
         this._time = 1;
         this._since = 0; // ms, since the last beat
         this._seen = null; // the actors that can be seen, or null: to be looked up
@@ -59,18 +63,22 @@ export class LookClock {
 
     /** If that is wanted: the pointer is on a dock, or on something on the desktop. */
     get _pauses() {
-        return this._docks.settings.get_boolean('looks-pause') && (this._docks.all.some(dock => dock.hover) || Boolean(this._docks.desktop?.pointedAt));
+        return this._docks.settings.get_boolean('looks-pause') &&
+            (this._docks.all.some(dock => dock.hover) || Boolean(this._docks.desktop?.pointedAt));
     }
 
-    /** beat() is called now and at each beat, as long as the actor is there, or until leave(). isShort: all stays smooth, also
-     * on battery */
+    /**
+     * beat() is called now and at each beat, as long as the actor is there, or until leave(). isShort: all stays
+     * smooth, also on battery
+     */
     follow(actor, beat, {always = false, isShort = false} = {}) {
         const known = this._followers.get(actor);
         this._followers.set(actor, {beat, always, isShort});
         if (known?.isShort !== isShort)
             this._seen = null;
         if (!known) {
-            actor.connectObject('notify::mapped', () => this.wake(), 'destroy', () => this._followers.delete(actor), this);
+            actor.connectObject('notify::mapped', () => this.wake(), 'destroy',
+                () => this._followers.delete(actor), this);
         }
         beat();
         this._start();
@@ -131,7 +139,9 @@ export class LookClock {
     /** What can be seen, and how much there is to draw. */
     _look() {
         this._sinceSeen = 0;
-        this._seen = this._allowed ? [...this._followers.keys()].filter(actor => actor.mapped && this._isSeen(actor)) : [];
+        this._seen = this._allowed
+            ? [...this._followers.keys()].filter(actor => actor.mapped && this._isSeen(actor))
+            : [];
         const drawn = this._seen.filter(actor => actor instanceof St.DrawingArea);
         const much = drawn.length > MANY || drawn.reduce((px, {width, height}) => px + width * height, 0) > MUCH;
         this._beatMs = this._saves ? BATTERY_BEAT_MS : much ? MANY_BEAT_MS : BEAT_MS;
@@ -177,13 +187,20 @@ export class LookClock {
 
     /** One window is over all of it. */
     _isCovered(actor) {
-        const [x, y] = actor.get_transformed_position(), [width, height] = actor.get_transformed_size();
+        const [x, y] = actor.get_transformed_position();
+        const [width, height] = actor.get_transformed_size();
         if (![x, y, width, height].every(Number.isFinite))
             return false; // it has no place yet: the next look tells
-        const place = new Mtk.Rectangle({x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height)});
+        const place = new Mtk.Rectangle({
+            x: Math.round(x),
+            y: Math.round(y),
+            width: Math.round(width),
+            height: Math.round(height),
+        });
         // (the window of an extension with icons on the desktop is as large as the screen, and behind all of this)
-        return global.workspace_manager.get_active_workspace().list_windows().some(window => !window.minimized && window.showing_on_its_workspace() &&
-            window.get_window_type() !== Meta.WindowType.DESKTOP && window.get_frame_rect().contains_rect(place));
+        return global.workspace_manager.get_active_workspace().list_windows()
+            .some(window => !window.minimized && window.showing_on_its_workspace() &&
+                window.get_window_type() !== Meta.WindowType.DESKTOP && window.get_frame_rect().contains_rect(place));
     }
 
     stop() {

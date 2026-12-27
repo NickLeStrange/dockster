@@ -8,10 +8,13 @@ import GLib from 'gi://GLib';
 import {childrenOf, readText} from './files.js';
 
 const SENSORS = '/sys/class/hwmon';
-/** chips: the names of those that measure it; labels: which of a chip's values, the best first; limit: the °C that are too
- * hot, if the chip doesn't say; every: seconds between two looks, as a drive can't rest while it is asked */
+/**
+ * chips: the names of those that measure it; labels: which of a chip's values, the best first; limit: the °C that are
+ * too hot, if the chip doesn't say; every: seconds between two looks, as a drive can't rest while it is asked
+ */
 const PARTS = {
-    cpu: {chips: /^(coretemp|k10temp|zenpower|cpu_thermal|cpu\d*_thermal)$/, labels: [/^Package/, /^Tdie/, /^Tctl/], limit: 100, every: 0},
+    cpu: {chips: /^(coretemp|k10temp|zenpower|cpu_thermal|cpu\d*_thermal)$/, labels: [/^Package/, /^Tdie/, /^Tctl/],
+        limit: 100, every: 0},
     disk: {chips: /^(nvme|drivetemp)$/, labels: [/^Composite/], limit: 80, every: 30},
     gpu: {chips: /^(amdgpu|radeon|nouveau|i915|xe)$/, labels: [/^edge/, /^pkg/], limit: 100, every: 0},
 };
@@ -61,7 +64,8 @@ export class Thermometer {
             const dir = `${SENSORS}/${chip}`, name = await textIn(`${dir}/name`, cancellable);
             if (!chips.test(name))
                 continue;
-            const numbers = (await namesIn(dir, cancellable)).map(file => file.match(/^temp(\d+)_input$/)?.[1]).filter(Boolean);
+            const numbers = (await namesIn(dir, cancellable)).map(file => file.match(/^temp(\d+)_input$/)?.[1])
+                .filter(Boolean);
             const values = await Promise.all(numbers.map(async number =>
                 ({number: Number(number), label: await textIn(`${dir}/temp${number}_label`, cancellable)})));
             const best = bestOf(values, labels);

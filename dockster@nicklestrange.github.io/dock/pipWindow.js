@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The picture of a window that floats over everything (pip.js): what is in it, moving it, making it larger or smaller by
-// its edges, filling the screen, and choosing which part of the window shows. It is as wide for its height as what shows.
+// The picture of a window that floats over everything (pip.js): what is in it, moving it, making it larger or smaller
+// by its edges, filling the screen, and choosing which part of the window shows. It is as wide for its height as what
+// shows.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -12,7 +13,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {_} from '../shared/language.js';
 import {PipControls} from './pipControls.js';
-import {notches} from './scrollVolume.js';
+import {notches} from './wheel.js';
 import {scaleFactor} from './util.js';
 
 const EDGE = 12; // px: how thick an edge is to the pointer
@@ -20,15 +21,23 @@ const SMALLEST = 180; // px wide
 const DOUBLE_MS = 400; // apart, two clicks are one
 const MOVED = 4; // px, or it was only a click
 const FULL_MS = 260, RESHAPE_MS = 220;
-const LEAVE_MS = 250, STILL_MS = 2500; // until the controls go: the pointer has gone, or on a full screen keeps still
+const LEAVE_MS = 250;
+const STILL_MS = 2500; // until the controls go: the pointer has gone, or on a full screen keeps still
 const VOLUME_STEP = 0.05;
 const WHOLE = {x: 0, y: 0, width: 1, height: 1};
 const {CursorType, EventType} = Clutter;
-const CURSORS = {'-1,0': CursorType.EW_RESIZE, '1,0': CursorType.EW_RESIZE, '0,-1': CursorType.NS_RESIZE, '0,1': CursorType.NS_RESIZE,
-    '-1,-1': CursorType.NWSE_RESIZE, '1,1': CursorType.NWSE_RESIZE, '1,-1': CursorType.NESW_RESIZE, '-1,1': CursorType.NESW_RESIZE};
+const CURSORS = {'-1,0': CursorType.EW_RESIZE, '1,0': CursorType.EW_RESIZE, '0,-1': CursorType.NS_RESIZE,
+    '0,1': CursorType.NS_RESIZE,
+    '-1,-1': CursorType.NWSE_RESIZE, '1,1': CursorType.NWSE_RESIZE, '1,-1': CursorType.NESW_RESIZE,
+    '-1,1': CursorType.NESW_RESIZE};
 
 const clamp = (value, least, most) => Math.max(least, Math.min(value, Math.max(least, most)));
-const allocated = (actor, x, y, width, height) => actor.allocate(new Clutter.ActorBox({x1: x, y1: y, x2: x + width, y2: y + height}));
+const allocated = (actor, x, y, width, height) => actor.allocate(new Clutter.ActorBox({
+    x1: x,
+    y1: y,
+    x2: x + width,
+    y2: y + height,
+}));
 
 /** Part of a window, as large as it is made. */
 const PipPicture = GObject.registerClass(
@@ -43,9 +52,16 @@ class PipPicture extends St.Widget {
 
     /** What shows, in px of the window with its shadow. */
     get part() {
-        const frame = this._window.get_frame_rect(), buffer = this._window.get_buffer_rect(), crop = this.crop ?? WHOLE;
-        return {x: frame.x - buffer.x + crop.x * frame.width, y: frame.y - buffer.y + crop.y * frame.height,
-            width: Math.max(1, crop.width * frame.width), height: Math.max(1, crop.height * frame.height), buffer};
+        const frame = this._window.get_frame_rect();
+        const buffer = this._window.get_buffer_rect();
+        const crop = this.crop ?? WHOLE;
+        return {
+            x: frame.x - buffer.x + crop.x * frame.width,
+            y: frame.y - buffer.y + crop.y * frame.height,
+            width: Math.max(1, crop.width * frame.width),
+            height: Math.max(1, crop.height * frame.height),
+            buffer,
+        };
     }
 
     vfunc_allocate(box) {
@@ -59,15 +75,24 @@ export const PipWindow = GObject.registerClass(
 class PipWindow extends St.Widget {
     /** does, player, sounds: as in pipControls.js; moved(rect): the user has put it there */
     constructor(window, settings, {does, player, sounds, moved}) {
-        super({style_class: 'dockster-pip', reactive: true, track_hover: true, accessible_name: _('Picture in picture: {name}',
-            {name: window.get_title() ?? ''})});
+        super({
+            style_class: 'dockster-pip',
+            reactive: true,
+            track_hover: true,
+            accessible_name: _('Picture in picture: {name}',
+                {name: window.get_title() ?? ''}),
+        });
         this._moved = moved;
         this._drag = null;
         this._before = null; // where it was, while it fills the screen
         this._choosing = false; // which part shows
         this.picture = new PipPicture(window);
         this.add_child(this.picture);
-        this.controls = new PipControls(settings, {player, sounds, does: {...does, full: () => this.toggleFull(), crop: () => this.choose()}});
+        this.controls = new PipControls(settings, {
+            player,
+            sounds,
+            does: {...does, full: () => this.toggleFull(), crop: () => this.choose()},
+        });
         this.add_child(this.controls);
         this.connect('notify::hover', () => this._syncControls());
         this.connect('destroy', () => this._stop());
@@ -113,7 +138,8 @@ class PipWindow extends St.Widget {
         const {aspect} = this, m = this._monitorAt(x + width / 2, y + width / aspect / 2);
         width = Math.round(clamp(width, SMALLEST * scaleFactor(), Math.min(m.width, m.height * aspect)));
         const height = Math.round(width / aspect);
-        this._goTo({x: Math.round(clamp(x, m.x, m.x + m.width - width)), y: Math.round(clamp(y, m.y, m.y + m.height - height)), width, height}, ms);
+        this._goTo({x: Math.round(clamp(x, m.x, m.x + m.width - width)),
+            y: Math.round(clamp(y, m.y, m.y + m.height - height)), width, height}, ms);
     }
 
     _goTo(rect, ms) {
@@ -125,12 +151,16 @@ class PipWindow extends St.Widget {
             this.set(rect);
     }
 
-    /** What shows has another shape, or the screen has: its middle stays where it is, and what is at the bottom stays there. */
+    /**
+     * What shows has another shape, or the screen has: its middle stays where it is, and what is at the bottom stays
+     * there.
+     */
     reshape(ms = RESHAPE_MS) {
         this.queue_relayout();
         this.picture.queue_relayout();
         if (this._before) {
-            const {x, y, width, height} = this._before, m = this._monitorAt(x + width / 2, y + height / 2);
+            const {x, y, width, height} = this._before;
+            const m = this._monitorAt(x + width / 2, y + height / 2);
             this._goTo({x: m.x, y: m.y, width: m.width, height: m.height}, 0);
             return;
         }
@@ -179,7 +209,8 @@ class PipWindow extends St.Widget {
     _edgesAt(x, y) {
         if (this.isFull)
             return [0, 0];
-        const thick = EDGE * scaleFactor(), way = (at, start, length) => at < start + thick ? -1 : at >= start + length - thick ? 1 : 0;
+        const thick = EDGE * scaleFactor();
+        const way = (at, start, length) => at < start + thick ? -1 : at >= start + length - thick ? 1 : 0;
         return [way(x, this.x, this.width), way(y, this.y, this.height)];
     }
 
@@ -222,7 +253,9 @@ class PipWindow extends St.Widget {
     _motion(event) {
         const [x, y] = event.get_coords(), drag = this._drag;
         if (!drag) {
-            this.set_cursor_type(this._choosing ? CursorType.CROSSHAIR : CURSORS[this._edgesAt(x, y)] ?? CursorType.DEFAULT);
+            this.set_cursor_type(this._choosing
+                ? CursorType.CROSSHAIR
+                : CURSORS[this._edgesAt(x, y)] ?? CursorType.DEFAULT);
             if (this.isFull)
                 this._syncControls();
             return Clutter.EVENT_PROPAGATE;
@@ -242,11 +275,19 @@ class PipWindow extends St.Widget {
 
     /** What is opposite of the edge or corner that moves stays where it is. */
     _resize({rect, edges: [across, down]}, [dx, dy]) {
-        const {aspect} = this, m = this._monitorAt(rect.x + rect.width / 2, rect.y + rect.height / 2);
-        const room = [across < 0 ? rect.x + rect.width - m.x : m.x + m.width - rect.x, down < 0 ? rect.y + rect.height - m.y : m.y + m.height - rect.y];
-        const wanted = Math.max(...[across && rect.width + across * dx, down && (rect.height + down * dy) * aspect].filter(Boolean));
-        const width = clamp(wanted, SMALLEST * scaleFactor(), Math.min(room[0], room[1] * aspect)), height = width / aspect;
-        this.put({x: across < 0 ? rect.x + rect.width - width : rect.x, y: down < 0 ? rect.y + rect.height - height : rect.y, width});
+        const {aspect} = this;
+        const m = this._monitorAt(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        const room = [across < 0 ? rect.x + rect.width - m.x : m.x + m.width - rect.x,
+            down < 0 ? rect.y + rect.height - m.y : m.y + m.height - rect.y];
+        const wanted = Math.max(...[across && rect.width + across * dx,
+            down && (rect.height + down * dy) * aspect].filter(Boolean));
+        const width = clamp(wanted, SMALLEST * scaleFactor(), Math.min(room[0], room[1] * aspect));
+        const height = width / aspect;
+        this.put({
+            x: across < 0 ? rect.x + rect.width - width : rect.x,
+            y: down < 0 ? rect.y + rect.height - height : rect.y,
+            width,
+        });
     }
 
     _released() {
@@ -277,7 +318,12 @@ class PipWindow extends St.Widget {
         this.picture.crop = null;
         this.reshape();
         this._area = new St.Widget({style_class: 'dockster-pip-area', visible: false});
-        this._tip = new St.Label({style_class: 'dockster-pip-hint', text: _('Drag over the part you want to see'), x: 8 * scaleFactor(), y: 8 * scaleFactor()});
+        this._tip = new St.Label({
+            style_class: 'dockster-pip-hint',
+            text: _('Drag over the part you want to see'),
+            x: 8 * scaleFactor(),
+            y: 8 * scaleFactor(),
+        });
         this.add_child(this._area);
         this.add_child(this._tip);
     }
@@ -285,7 +331,8 @@ class PipWindow extends St.Widget {
     /** The box between two points, within the picture: [x, y, width, height] in its own px. */
     _boxIn(from, to) {
         const [px, py] = this.picture.get_transformed_position(), {width, height} = this.picture;
-        const [xs, ys] = [[from[0], to[0]].map(x => clamp(x - px, 0, width)), [from[1], to[1]].map(y => clamp(y - py, 0, height))];
+        const [xs, ys] = [[from[0], to[0]].map(x => clamp(x - px, 0, width)),
+            [from[1], to[1]].map(y => clamp(y - py, 0, height))];
         return [Math.min(...xs), Math.min(...ys), Math.abs(xs[0] - xs[1]), Math.abs(ys[0] - ys[1])];
     }
 

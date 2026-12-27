@@ -172,10 +172,10 @@ export async function soundChecks(test, dock, win, {sleep, waitFor}) {
     await test._shot('sound-wheel');
     await wheel('UP', 1);
     const some = song.volume;
-    s.set_boolean('scroll-volume', false);
+    s.set_string('wheel-on-app', 'nothing');
     await wheel('UP', 3);
     const same = song.volume;
-    s.reset('scroll-volume');
+    s.reset('wheel-on-app');
     check('the wheel over the icon changes the volume, a notch at a time', Math.abs(up - 0.7) < 0.02 && Math.abs(boosted - 1.05) < 0.02, `${up} ${boosted}`);
     check('down to none, and up from there; or not at all', none && Math.abs(some - 0.05) < 0.02 && same === some, `${none} ${some} ${same}`);
     song.volume = 1;

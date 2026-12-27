@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How a running app is marked on its icon, in the style, place and colour of the settings. Most styles put small marks beside
-// the icon, on any side of it, one per window (up to 4); some are drawn around it. The simple ones are here, the others in
-// shared/indicatorLooks.js. The app in use has longer and stronger marks. While an app is busy with a task (progress.js), a bar
-// under the icon shows it, in place of marks that are there. Over the icon are its badges (badges.js).
+// How a running app is marked on its icon, in the style, place and colour of the settings. Most styles put small marks
+// beside the icon, on any side of it, one per window (up to 4); some are drawn around it. The simple ones are here, the
+// others in shared/indicatorLooks.js. The app in use has longer and stronger marks. While an app is busy with a task
+// (progress.js), a bar under the icon shows it, in place of marks that are there. Over the icon are its badges
+// (badges.js).
 
 import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {cssColour, cssFill} from '../shared/colours.js';
@@ -38,15 +40,19 @@ const share = (size, count) => (size - (count - 1) * GAP) / count;
  * A look gets the colours along the mark, one or more, and which way they run.
  */
 const STYLES = {
-    dots: {length: () => 5, focused: () => 12, thickness: 5, look: (c, way) => `${cssFill(c, 1, way)} border-radius: 3px;`},
-    squares: {length: () => 5, focused: () => 12, thickness: 5, look: (c, way) => `${cssFill(c, 1, way)} border-radius: 1px;`},
+    dots: {length: () => 5, focused: () => 12, thickness: 5,
+        look: (c, way) => `${cssFill(c, 1, way)} border-radius: 3px;`},
+    squares: {length: () => 5, focused: () => 12, thickness: 5,
+        look: (c, way) => `${cssFill(c, 1, way)} border-radius: 1px;`},
     diamonds: {length: () => 4, focused: () => 5, thickness: 4, turned: true, look: (c, way) => cssFill(c, 1, way)},
     rings: {length: () => 5, focused: () => 12, thickness: 5, border: 1,
         look: c => `border: 1px solid ${cssColour(c[0])}; border-radius: 3px;`},
-    dashes: {length: () => 8, focused: () => 14, thickness: 3, look: (c, way) => `${cssFill(c, 1, way)} border-radius: 2px;`},
+    dashes: {length: () => 8, focused: () => 14, thickness: 3,
+        look: (c, way) => `${cssFill(c, 1, way)} border-radius: 2px;`},
     line: {one: true, length: size => size * 0.35, focused: size => size * 0.7, thickness: 3,
         look: (c, way) => `${cssFill(c, 1, way)} border-radius: 2px;`},
-    segments: {length: share, focused: share, thickness: 3, look: (c, way) => `${cssFill(c, 1, way)} border-radius: 1px;`},
+    segments: {length: share, focused: share, thickness: 3,
+        look: (c, way) => `${cssFill(c, 1, way)} border-radius: 1px;`},
     outline: {around: 3, look: c => c.length > 1 ? '' : `border: ${OUTLINE}px solid ${cssColour(c[0])};`},
     highlight: {around: 3, look: (c, focused) => cssFill(c, focused ? 0.6 : 0.4)},
     glow: {around: 0, look: (c, focused) => `${cssFill(c, 0.35)} ` +
@@ -81,7 +87,10 @@ class GradientOutline extends St.DrawingArea {
 /** An icon's picture with its marks. */
 export const IconFrame = GObject.registerClass(
 class IconFrame extends St.BoxLayout {
-    /** size: () => the icon's size; zoom: () => how large it gets; side: where the marks go, if not where the settings say */
+    /**
+     * size: () => the icon's size; zoom: () => how large it gets; side: where the marks go, if not where the settings
+     * say
+     */
     constructor(dock, picture, {size = () => dock.iconSize, zoom = () => dock.iconZoomMax, side = null} = {}) {
         super();
         this._dock = dock;
@@ -91,8 +100,12 @@ class IconFrame extends St.BoxLayout {
         this._halo = new St.Widget({visible: false, layout_manager: new Clutter.BinLayout()});
         this._haloPlace = new Overlay(picture);
         this._halo.add_constraint(this._haloPlace);
-        const middle = this._middle = new St.Widget({layout_manager: new Clutter.BinLayout(),
-            x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, y_expand: false});
+        const middle = this._middle = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            y_expand: false,
+        });
         this._picture = picture;
         this._windows = [];
         middle.add_child(this._halo);
@@ -101,11 +114,21 @@ class IconFrame extends St.BoxLayout {
         middle.add_child(this.progress);
         this.badges = new Badges(dock.settings, picture);
         middle.add_child(this.badges);
-        this._key = new St.Label({visible: false, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
+        this._key = new St.Label({
+            visible: false,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         middle.add_child(this._key);
-        this.marks = new St.BoxLayout({style_class: 'dockster-marks',
-            x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
-        this.add_child(middle);
+        this.marks = new St.BoxLayout({
+            style_class: 'dockster-marks',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        // with the title
+        this._row = new St.BoxLayout({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
+        this._row.add_child(middle);
+        this.add_child(this._row);
         this.add_child(this.marks);
         this._idle = new IdleMotion(dock, this, middle);
     }
@@ -113,6 +136,26 @@ class IconFrame extends St.BoxLayout {
     /** The icon's image, or what a widget has there. */
     get picture() {
         return this._picture;
+    }
+
+    /** The title of its window, beside it and `width` px wide; '': none. */
+    setTitle(text, width) {
+        if (!text) {
+            this._title?.destroy();
+            this._title = null;
+            return;
+        }
+        if (!this._title) {
+            this._title = new St.Label({style_class: 'dockster-title', y_align: Clutter.ActorAlign.CENTER});
+            this._title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+            this._row.add_child(this._title);
+        }
+        this._title.text = text;
+        this._title.width = width * scaleFactor();
+    }
+
+    get hasTitle() {
+        return Boolean(this._title);
     }
 
     /** Something as large as the picture, and `room` px more on each side, right over it or under it. */
@@ -137,8 +180,13 @@ class IconFrame extends St.BoxLayout {
         this._windows = windows;
         const {isAround: around, side} = this._showMarks(windows);
         const drawn = this._drawn ? [this._drawn] : around ? [this._halo] : this.marks.get_children();
-        this._idle.sync({marks: windows.length ? drawn : [], around, side, movesIcon: this.get_parent()?.isLauncher ?? false,
-            openedAt: this._dock.docks.launchMotion.openedAt(windows.map(({app}) => app))});
+        this._idle.sync({
+            marks: windows.length ? drawn : [],
+            around,
+            side,
+            movesIcon: this.get_parent()?.isLauncher ?? false,
+            openedAt: this._dock.docks.launchMotion.openedAt(windows.map(({app}) => app)),
+        });
     }
 
     /** Whether the marks are also for this one. */
@@ -149,16 +197,18 @@ class IconFrame extends St.BoxLayout {
     /** Returns where they are. */
     _showMarks(windows) {
         const {settings} = this._dock;
-        const name = settings.get_string('indicator-style'), style = STYLES[name] ?? drawnLook(name), isDrawn = !(name in STYLES);
+        const name = settings.get_string('indicator-style'), style = STYLES[name] ??
+            drawnLook(name), isDrawn = !(name in STYLES);
         const side = this._side ?? settings.get_string('indicator-side');
         const upright = side === 'left' || side === 'right';
         this.orientation = upright ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL;
         this.marks.orientation = upright ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
         if (side === 'top' || side === 'left')
-            this.set_child_below_sibling(this.marks, this._middle);
+            this.set_child_below_sibling(this.marks, this._row);
         else
-            this.set_child_above_sibling(this.marks, this._middle);
-        this.marks.set_style(style.high ? `${upright ? 'width' : 'height'}: ${style.high}px;` : null); // (all have the same room)
+            this.set_child_above_sibling(this.marks, this._row);
+        // (all have the same room)
+        this.marks.set_style(style.high ? `${upright ? 'width' : 'height'}: ${style.high}px;` : null);
         this.marks.visible = !('around' in style);
         this._under = side === 'bottom' && this.marks.visible;
         if (this._drawn && !(isDrawn && this._drawn.look === style && this._drawnSide === side && windows.length)) {
@@ -202,13 +252,16 @@ class IconFrame extends St.BoxLayout {
         }
         if (!look.around)
             this._drawn.setLength(size);
-        const onTile = this._inkOnTile(focused), colours = (onTile && look.glows ? [WHITE] : onTile) ?? this._dock.markColours(focused ?? windows[0].app);
+        const onTile = this._inkOnTile(focused);
+        const colours = (onTile && look.glows ? [WHITE] : onTile) ?? this._dock.markColours(focused ?? windows[0].app);
         this._drawn.setState({count: windows.length, on: windows.findIndex(({app}) => app === focused), colours, ink});
     }
 
     /** On its own glowing tile the icon's colour would be lost: what to use instead, or null. */
     _inkOnTile(focused) {
-        const ink = focused && this._dock.settings.get_string('indicator-colour') === 'app' ? this.get_parent()?.tile?.ink : null;
+        const ink = focused && this._dock.settings.get_string('indicator-colour') === 'app'
+            ? this.get_parent()?.tile?.ink
+            : null;
         return ink ? [ink] : null;
     }
 
@@ -226,13 +279,15 @@ class IconFrame extends St.BoxLayout {
     showBadges(apps, name) {
         const {docks} = this._dock;
         this.badges.setState({...docks.badgesOf(apps), name,
-            toggles: {sound: () => docks.sounds.toggle(apps), media: () => docks.players.toggle(apps)}}, this._size(), this._zoom());
+            toggles: {sound: () => docks.sounds.toggle(apps), media: () => docks.players.toggle(apps)}}, this._size(),
+            this._zoom());
     }
 
     _showBeside(style, windows, focused, upright) {
         const size = this._size();
         // The focused app's first: with more than fit, they are among those shown.
-        const shown = [...windows].sort((a, b) => (b.app === focused) - (a.app === focused)).slice(0, style.one ? 1 : MAX_MARKS);
+        const shown = [...windows].sort((a, b) => (b.app === focused) - (a.app === focused)).slice(0,
+            style.one ? 1 : MAX_MARKS);
         // In their own order, as long as all of them fit.
         const marks = windows.length <= shown.length ? windows : shown;
         const lengths = marks.map(({app}) => (app === focused ? style.focused : style.length)(size, marks.length));

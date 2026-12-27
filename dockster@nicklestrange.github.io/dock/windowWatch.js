@@ -6,7 +6,8 @@
 import Meta from 'gi://Meta';
 
 const {WindowType} = Meta;
-const COUNTED = new Set([WindowType.NORMAL, WindowType.DIALOG, WindowType.MODAL_DIALOG, WindowType.UTILITY, WindowType.TOOLBAR,
+const COUNTED = new Set([WindowType.NORMAL, WindowType.DIALOG, WindowType.MODAL_DIALOG,
+    WindowType.UTILITY, WindowType.TOOLBAR,
     WindowType.SPLASHSCREEN]);
 
 function overlap(a, b) {
@@ -20,9 +21,10 @@ export class WindowWatch {
         this._windows = new Map(); // window -> its signals
         global.display.connectObject('restacked', changed, 'window-created', changed, 'grab-op-end', changed, this);
         global.workspace_manager.connectObject('active-workspace-changed', changed, this);
-        // At the start of a (un)maximise: the window's new size arrives later (Wayland: when the app has drawn it). Each
-        // window's own size-changed catches it as well (follow()).
-        global.window_manager.connectObject('minimize', changed, 'unminimize', changed, 'map', changed, 'destroy', changed,
+        // At the start of a (un)maximise: the window's new size arrives later (Wayland: when the app has drawn it).
+        // Each window's own size-changed catches it as well (follow()).
+        global.window_manager.connectObject('minimize', changed, 'unminimize', changed, 'map', changed,
+            'destroy', changed,
             'size-change', resizing, this);
     }
 

@@ -10,6 +10,7 @@ import sys
 import wave
 from pathlib import Path
 
+import cairo
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -18,12 +19,15 @@ from gi.repository import Gio, GLib, Gtk  # noqa: E402
 ID, TITLE, SIZE, AT = "io.github.dockster.Video", "The Sea", (480, 270), (60, 90)
 XML = """<node><interface name="org.mpris.MediaPlayer2"><property name="Identity" type="s" access="read"/>
 <property name="DesktopEntry" type="s" access="read"/></interface>
-<interface name="org.mpris.MediaPlayer2.Player"><method name="PlayPause"/><method name="Seek"><arg type="x" direction="in"/></method>
+<interface name="org.mpris.MediaPlayer2.Player"><method name="PlayPause"/><method name="Next"/><method name="Previous"/>
+<method name="SetPosition"><arg type="o" direction="in"/><arg type="x" direction="in"/></method><method name="Seek"><arg type="x" direction="in"/></method>
 <property name="PlaybackStatus" type="s" access="read"/><property name="Metadata" type="a{sv}" access="read"/>
-<property name="CanSeek" type="b" access="read"/></interface></node>"""
+<property name="CanSeek" type="b" access="read"/><property name="Position" type="x" access="read"/>
+<property name="CanGoNext" type="b" access="read"/><property name="CanGoPrevious" type="b" access="read"/></interface></node>"""
 app = Gtk.Application(application_id=ID)
 NAME = sys.argv[2] if len(sys.argv) > 2 else "Test Video"
-state = {"playing": True, "time": 0.0, "frames": 0}
+state = {"playing": True, "time": 0.0, "frames": 0, "title": TITLE}
+LENGTH, COVER = 240, "/tmp/cover.png"
 
 
 def log(text):
@@ -87,11 +91,27 @@ def handle(_bus, _sender, _path, _iface, method, params, invocation):
     log(f"{method} {' '.join(map(str, params.unpack()))}".strip())
     if method == "PlayPause":
         state["playing"] = not state["playing"]
-        app.get_dbus_connection().emit_signal(None, "/org/mpris/MediaPlayer2", "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                                              GLib.Variant("(sa{sv}as)", ("org.mpris.MediaPlayer2.Player", {"PlaybackStatus": status()}, [])))
+        tell({"PlaybackStatus": status()})
     elif method == "Seek":
         state["time"] += params.unpack()[0] / 1e6
+    elif method == "SetPosition":
+        state["time"] = params.unpack()[1] / 1e6
+    elif method == "Next":
+        state.update(title="The Shore", time=0.0)
+        tell({"Metadata": metadata()})
     invocation.return_value(None)
+
+
+def tell(changed):
+    app.get_dbus_connection().emit_signal(None, "/org/mpris/MediaPlayer2", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                                          GLib.Variant("(sa{sv}as)", ("org.mpris.MediaPlayer2.Player", changed, [])))
+
+
+def metadata():
+    return GLib.Variant("a{sv}", {
+        "xesam:title": GLib.Variant("s", state["title"]), "xesam:artist": GLib.Variant("as", ["The Waves"]),
+        "xesam:album": GLib.Variant("s", "On the Shore"), "mpris:length": GLib.Variant("x", LENGTH * 10**6),
+        "mpris:artUrl": GLib.Variant("s", f"file://{COVER}"), "mpris:trackid": GLib.Variant("o", "/song/1")})
 
 
 def status():
@@ -100,10 +120,14 @@ def status():
 
 def value(_bus, _sender, _path, _iface, name):
     return {"Identity": GLib.Variant("s", "Test Video"), "DesktopEntry": GLib.Variant("s", ID), "PlaybackStatus": status(),
-            "CanSeek": GLib.Variant("b", True), "Metadata": GLib.Variant("a{sv}", {"xesam:title": GLib.Variant("s", TITLE)})}[name]
+            "CanSeek": GLib.Variant("b", True), "CanGoNext": GLib.Variant("b", True), "CanGoPrevious": GLib.Variant("b", False),
+            "Position": GLib.Variant("x", int(state["time"] * 1e6)), "Metadata": metadata()}[name]
 
 
 def startup(_app):
+    cover = cairo.ImageSurface(cairo.FORMAT_ARGB32, 300, 300)
+    draw(None, cairo.Context(cover), 300, 300)
+    cover.write_to_png(COVER)
     bus = app.get_dbus_connection()
     for interface in Gio.DBusNodeInfo.new_for_xml(XML).interfaces:
         bus.register_object("/org/mpris/MediaPlayer2", interface, handle, value, None)

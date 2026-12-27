@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // How busy the computer is, from what Linux says about itself in /proc and /sys. One class for each thing that can be
-// measured; read() gives {fraction: 0..1 or null, text: short, detail: in words, heat: as in temperature.js, if it knows}.
-// Most compare with the time before, so the first one has no fraction yet.
+// measured; read() gives {fraction: 0..1 or null, text: short, detail: in words, heat: as in temperature.js, if it
+// knows}. Most compare with the time before, so the first one has no fraction yet.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -14,7 +14,8 @@ Gio._promisify(Gio.File.prototype, 'query_filesystem_info_async');
 Gio._promisify(Gio.DataInputStream.prototype, 'read_line_async', 'read_line_finish_utf8');
 
 const DISK = /^(sd[a-z]+|hd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)$/; // whole drives, not their parts
-const VIRTUAL = /^(lo|veth|virbr|vnet|vmnet|docker|podman|br-|cni|tun|tap|wg|tailscale|zt)/; // their traffic is counted elsewhere
+// their traffic is counted elsewhere
+const VIRTUAL = /^(lo|veth|virbr|vnet|vmnet|docker|podman|br-|cni|tun|tap|wg|tailscale|zt)/;
 const SECTOR = 512;
 const FAST = 125e6; // bytes a second that fill the network's meter: 1 Gbit/s
 
@@ -76,8 +77,14 @@ class Cpu extends Source {
         const now = parseCpu(await readText('/proc/stat', cancellable));
         const last = this._last;
         this._last = now;
-        const fraction = last && now.total > last.total ? clamp((now.busy - last.busy) / (now.total - last.total)) : null;
-        return {fraction, text: percent(fraction), detail: _('Processor: {percent} busy', {percent: percent(fraction)})};
+        const fraction = last && now.total > last.total
+            ? clamp((now.busy - last.busy) / (now.total - last.total))
+            : null;
+        return {
+            fraction,
+            text: percent(fraction),
+            detail: _('Processor: {percent} busy', {percent: percent(fraction)}),
+        };
     }
 }
 
@@ -88,7 +95,8 @@ class Memory extends Source {
         return {
             fraction,
             text: percent(fraction),
-            detail: _('Memory: {used} of {total} in use', {used: GLib.format_size(total - available), total: GLib.format_size(total)}),
+            detail: _('Memory: {used} of {total} in use',
+                {used: GLib.format_size(total - available), total: GLib.format_size(total)}),
         };
     }
 }
@@ -105,17 +113,30 @@ class Disk extends Source {
             const time = at - before;
             const each = [...now].filter(([name]) => last.has(name)).map(([name, disk]) => {
                 const old = last.get(name);
-                return {busy: (disk.busy - old.busy) / 1000 / time, read: (disk.read - old.read) / time, written: (disk.written - old.written) / time};
+                return {
+                    busy: (disk.busy - old.busy) / 1000 / time,
+                    read: (disk.read - old.read) / time,
+                    written: (disk.written - old.written) / time,
+                };
             });
             const sum = key => each.reduce((a, d) => a + d[key], 0);
             fraction = clamp(Math.max(0, ...each.map(d => d.busy)));
-            traffic = _(', reading {read}, writing {written}', {read: rateText(sum('read')), written: rateText(sum('written'))});
+            traffic = _(', reading {read}, writing {written}',
+                {read: rateText(sum('read')), written: rateText(sum('written'))});
         }
         const info = await Gio.File.new_for_path(GLib.get_home_dir())
             .query_filesystem_info_async('filesystem::size,filesystem::free', GLib.PRIORITY_LOW, cancellable);
         const [free, size] = ['free', 'size'].map(k => GLib.format_size(info.get_attribute_uint64(`filesystem::${k}`)));
-        return {fraction, text: percent(fraction), 
-            detail: _('Disk: {percent} busy{traffic}. {free} free of {size}', {percent: percent(fraction), traffic, free, size})};
+        return {
+            fraction,
+            text: percent(fraction),
+            detail: _('Disk: {percent} busy{traffic}. {free} free of {size}', {
+                percent: percent(fraction),
+                traffic,
+                free,
+                size,
+            }),
+        };
     }
 }
 
@@ -130,7 +151,11 @@ class Network extends Source {
         const [down, up] = ['received', 'sent'].map(k => Math.max(0, now[k] - last[k]) / (at - before));
         // From a few kB to hundreds of MB: each step of the meter is so many times as much, not so much more.
         const fraction = clamp(Math.log10(1 + (down + up) / 1e3) / Math.log10(1 + FAST / 1e3));
-        return {fraction, text: shortRate(down + up), detail: _('Network: {down} down, {up} up', {down: rateText(down), up: rateText(up)})};
+        return {
+            fraction,
+            text: shortRate(down + up),
+            detail: _('Network: {down} down, {up} up', {down: rateText(down), up: rateText(up)}),
+        };
     }
 }
 
@@ -158,8 +183,14 @@ class Gpu extends Source {
         const known = all.filter(Number.isFinite);
         const fraction = known.length ? clamp(Math.max(...known)) : null;
         const silent = !this._cards.length && !this._nvidia;
-        return {fraction, text: percent(fraction), heat: this._nvidia && this._nvidiaHeat,
-            detail: silent ? _('Graphics: this card doesn’t say how busy it is') : _('Graphics: {percent} busy', {percent: percent(fraction)})};
+        return {
+            fraction,
+            text: percent(fraction),
+            heat: this._nvidia && this._nvidiaHeat,
+            detail: silent
+                ? _('Graphics: this card doesn’t say how busy it is')
+                : _('Graphics: {percent} busy', {percent: percent(fraction)}),
+        };
     }
 
     async _find(cancellable) {
@@ -182,13 +213,15 @@ class Gpu extends Source {
                 }
             }
         }
-        if (GLib.file_test('/proc/driver/nvidia/version', GLib.FileTest.EXISTS) && GLib.find_program_in_path('nvidia-smi'))
+        if (GLib.file_test('/proc/driver/nvidia/version', GLib.FileTest.EXISTS) &&
+            GLib.find_program_in_path('nvidia-smi'))
             this._followNvidia(cancellable).catch(() => {});
         return cards;
     }
 
     async _followNvidia(cancellable) {
-        this._nvidia = Gio.Subprocess.new(['nvidia-smi', '--query-gpu=utilization.gpu,temperature.gpu', '--format=csv,noheader,nounits', '-l', '2'],
+        this._nvidia = Gio.Subprocess.new(['nvidia-smi', '--query-gpu=utilization.gpu,temperature.gpu',
+            '--format=csv,noheader,nounits', '-l', '2'],
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
         const lines = new Gio.DataInputStream({base_stream: this._nvidia.get_stdout_pipe()});
         for (;;) {

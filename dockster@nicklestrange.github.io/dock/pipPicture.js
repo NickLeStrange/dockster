@@ -11,7 +11,9 @@ import {scaleFactor} from './util.js';
 export function pipPicture(size) {
     const px = size * scaleFactor(), area = new St.DrawingArea({width: px, height: px});
     area.connect('repaint', () => {
-        const cr = area.get_context(), {red, green, blue, alpha} = area.get_theme_node().get_foreground_color(), u = px / 16;
+        const cr = area.get_context();
+        const {red, green, blue, alpha} = area.get_theme_node().get_foreground_color();
+        const u = px / 16;
         cr.setSourceRGBA(red / 255, green / 255, blue / 255, alpha / 255);
         cr.setLineWidth(1.8 * u);
         roundedBox(cr, u, 2.5 * u, 14 * u, 11 * u, 2 * u);

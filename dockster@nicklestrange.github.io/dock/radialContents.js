@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What is on the radial dock (radial.js): the dock's own apps and folders, in the dock's order, and the widgets chosen for it.
+// What is on the radial dock (radial.js): the dock's own apps and folders, in the dock's order, and the widgets chosen
+// for it.
 
 import Shell from 'gi://Shell';
 
@@ -24,14 +25,17 @@ export class RadialContents {
 
     /** In the dock's own order: pinned with folders, open apps, and widgets. */
     get sections() {
-        const {_dock: dock, _settings: settings} = this, keys = dock.arrangement.order.filter(key => key !== RUNNING && dock.arrangement.showsHere(key));
+        const {_dock: dock, _settings: settings} = this;
+        const keys = dock.arrangement.order.filter(key => key !== RUNNING && dock.arrangement.showsHere(key));
         // Widgets are there or not whatever the dock has.
-        const ways = [[START, 'radial-start-menu'], [SHOW_APPS, 'radial-show-apps']].filter(([, on]) => settings.get_boolean(on)).map(([key]) => key);
+        const ways = [[START, 'radial-start-menu'],
+            [SHOW_APPS, 'radial-show-apps']].filter(([, on]) => settings.get_boolean(on)).map(([key]) => key);
         const wanted = settings.get_strv('radial-widgets').map(widgetKey);
         const widgets = [...new Set([...dock.arrangement.order, ...WIDGETS.map(([name]) => widgetKey(name))])];
         const pinned = new Set(dock.arrangement.pinned.map(({key}) => key));
         return [
-            {title: _('Pinned'), keys: keys.filter(key => folderUri(key) || pinned.has(key) && this._appsOf(key).length)},
+            {title: _('Pinned'),
+                keys: keys.filter(key => folderUri(key) || pinned.has(key) && this._appsOf(key).length)},
             {title: _('open apps|Open'), keys: dock.runningIcons.map(icon => icon.key)},
             {title: _('Widgets'), keys: [...ways, ...widgets.filter(key => wanted.includes(key) && key !== START)]},
         ];
@@ -53,7 +57,8 @@ export class RadialContents {
         if (widget)
             return _(widget);
         return this._dock.arrangement.pinned.find(entry => entry.key === key)?.group?.name ??
-            this._appsOf(key)[0]?.get_name() ?? this._dock.runningIcons.find(icon => icon.key === key)?.app.get_name() ?? '';
+            this._appsOf(key)[0]?.get_name() ??
+            this._dock.runningIcons.find(icon => icon.key === key)?.app.get_name() ?? '';
     }
 
     make(key, host) {
@@ -65,7 +70,8 @@ export class RadialContents {
             const Widget = WIDGETS.find(([name]) => name === widgetSetting(key))[1];
             return new Widget(host, widgetSetting(key));
         }
-        const entry = this._dock.arrangement.pinned.find(({key: k}) => k === key), apps = this._appsOf(key);
+        const entry = this._dock.arrangement.pinned.find(({key: k}) => k === key);
+        const apps = this._appsOf(key);
         return entry?.group ? new AppGroupIcon(host, entry, apps)
             : new DockAppIcon(host, apps[0] ?? this._dock.runningIcons.find(icon => icon.key === key).app);
     }

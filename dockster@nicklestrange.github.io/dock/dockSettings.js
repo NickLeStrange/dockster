@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What a dock does when a setting changes. Several may change at once (restoring the defaults), so nothing here measures the
-// dock or remakes its icons there and then: that is queued, and done once.
+// What a dock does when a setting changes. Several may change at once (restoring the defaults), so nothing here
+// measures the dock or remakes its icons there and then: that is queued, and done once.
 
 import {WIDGET_LOOKS, WIDGETS} from './widgets.js';
 
@@ -27,15 +27,20 @@ const CHANGES = [
     [['dock-alignment'], place],
     [['locked'], contents],
     [['hide-mode', 'dodge-distance', 'hide-animation', 'corner-roundness'], place],
+    [['over-fullscreen'], dock => dock.syncFullscreen()],
     [['radial-dock'], dock => dock.autohide.syncRadial()],
     [['icon-size'], dock => dock.resizeIcons()],
+    [['fit-icons'], place],
+    [['icon-tint', 'icon-tint-colour'], dock => dock.syncTints()],
     [['icon-zoom', 'icon-zoom-size'], dock => {
         dock.syncZoomSetting();
         dock.resizeIcons();
     }],
     [['hover-effect'], dock => dock.hoverMotion.sync()],
-    [['show-running', 'show-apps', 'show-apps-first', 'start-menu-replaces', 'isolate-displays', 'isolate-workspaces', 'item-places', 'hidden-icons',
-        'dock-order', 'dock-fly-out', 'taskbar-order', 'taskbar-places', 'taskbar-apps', 'taskbar-start', 'taskbar-show-desktop', 'folders',
+    [['show-running', 'show-apps', 'show-apps-first', 'start-menu-replaces', 'isolate-displays', 'isolate-workspaces',
+        'item-places', 'hidden-icons',
+        'dock-order', 'dock-fly-out', 'taskbar-order', 'taskbar-places', 'taskbar-apps', 'taskbar-start',
+        'taskbar-show-desktop', 'folders', 'show-drives',
         'app-groups', 'separators', 'separator-running'], contents],
     [['show-apps-image'], dock => {
         dock.showApps.setIconSize(dock.iconSize);
@@ -56,7 +61,8 @@ const CHANGES = [
         look(dock);
         place(dock);
     }],
-    [['padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'item-spacing', 'skinny-dock', 'skinny-taskbar'], spacing],
+    [['padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'item-spacing', 'skinny-dock',
+        'skinny-taskbar'], spacing],
     [['fly-out-look'], dock => dock.flyOut.refresh()],
     [['taskbar'], dock => {
         dock.syncTiles();
@@ -64,12 +70,19 @@ const CHANGES = [
         contents(dock);
         check(dock);
     }],
+    [['taskbar-titles', 'taskbar-title-width'], dock => {
+        dock.syncZoomSetting();
+        dock.syncTitles();
+        dock.resizeIcons();
+    }],
     [['taskbar-tiles', 'taskbar-tile-look'], dock => {
         dock.syncTiles();
         marks(dock);
     }],
     [['stretch', 'solid-when', 'solid-distance'], check],
-    [['transparent', 'transparency', 'dock-colour', 'dock-fill', 'gradient-colours', 'gradient-angle', 'solid-fill', 'solid-colour', 'solid-opacity'], look],
+    [['transparent', 'transparency', 'dock-colour', 'dock-accent', 'dock-fill', 'gradient-colours', 'gradient-angle',
+        'border-width', 'border-colour',
+        'solid-fill', 'solid-colour', 'solid-opacity'], look],
     [['show-progress'], dock => dock.syncProgress()],
     [['blur-my-shell'], dock => {
         dock.look.makeBackdrop();

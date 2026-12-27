@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Moves one icon as shared/iconEffects.js says: while its app starts (launchMotion.js) and while the pointer is on it
-// (hoverMotion.js); starting goes first. Only the picture moves: nothing is laid out, and what is clicked stays put. Once all is
-// still, nothing runs, and everything that was drawn for it is gone.
+// (hoverMotion.js); starting goes first. Only the picture moves: nothing is laid out, and what is clicked stays put.
+// Once all is still, nothing runs, and everything that was drawn for it is gone.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -91,6 +91,14 @@ export class IconMotion {
         this._run();
     }
 
+    /** One round of an effect, unless its app is starting. */
+    once(effect) {
+        if (this._launch)
+            return;
+        this.launch(effect);
+        this.finish(false);
+    }
+
     /** It is there (opened), or it took too long: ends well. */
     finish(opened) {
         const {_launch: launch} = this;
@@ -162,8 +170,11 @@ export class IconMotion {
     }
 
     _pointerNow() {
-        const {picture} = this._item.frame, [x, y] = picture.get_parent().get_transformed_position(), [px, py] = global.get_pointer();
-        const box = picture.get_allocation_box(), [w, h] = [box.get_width() || 1, box.get_height() || 1];
+        const {picture} = this._item.frame;
+        const [x, y] = picture.get_parent().get_transformed_position();
+        const [px, py] = global.get_pointer();
+        const box = picture.get_allocation_box();
+        const [w, h] = [box.get_width() || 1, box.get_height() || 1];
         return [(px - x - box.x1) / w, (py - y - box.y1) / h].map(v => Math.max(-0.5, Math.min(0.5, v - 0.5)));
     }
 
@@ -186,7 +197,10 @@ export class IconMotion {
 
     /** Returns whether there is more to come. */
     _launchFrame(dt) {
-        const launch = this._launch, {effect} = launch, t = seconds() - launch.since, isOver = launch.until !== null && t >= launch.until;
+        const launch = this._launch;
+        const {effect} = launch;
+        const t = seconds() - launch.since;
+        const isOver = launch.until !== null && t >= launch.until;
         if (isOver && effect.finale && launch.opened) {
             const f = launch.finale += dt / effect.finale;
             this._show(effect, {t, p: 0, round: 0, on: 1, f});
@@ -206,11 +220,13 @@ export class IconMotion {
             this._hover = null;
             return false;
         }
-        const now = effect.follows && hover.wanted ? this._pointerNow() : this._pointer, lag = Math.exp(-dt / POINTER_LAG_S);
+        const now = effect.follows && hover.wanted ? this._pointerNow() : this._pointer;
+        const lag = Math.exp(-dt / POINTER_LAG_S);
         this._pointer = now.map((v, i) => v + (this._pointer[i] - v) * lag);
         const glide = hover.from ? 1 - smooth(Math.min(1, t / GLIDE_S)) : 0;
         this._show(effect, {t, p: 0, round: 0, on: smooth(hover.amount)}, glide);
-        const isStill = hover.wanted && hover.amount === 1 && !glide && t > (effect.lasts ?? 0) && now.every((v, i) => Math.abs(v - this._pointer[i]) < 0.004);
+        const isStill = hover.wanted && hover.amount === 1 && !glide && t > (effect.lasts ?? 0) &&
+            now.every((v, i) => Math.abs(v - this._pointer[i]) < 0.004);
         return !isStill;
     }
 
@@ -224,8 +240,10 @@ export class IconMotion {
             }
         }
         if (this._layers.ground) {
-            const {offset, scale} = this._hover?.from ?? {offset: 0, scale: 1}, way = dock.vertical ? 'y' : 'x';
-            this._layers.ground.set({[`translation_${way}`]: offset * glide, [`scale_${way}`]: 1 + (scale - 1) * glide});
+            const {offset, scale} = this._hover?.from ?? {offset: 0, scale: 1};
+            const way = dock.vertical ? 'y' : 'x';
+            this._layers.ground.set({[`translation_${way}`]: offset * glide,
+                [`scale_${way}`]: 1 + (scale - 1) * glide});
         }
         this._setPose(poseOf(effect, this._now));
     }
@@ -259,21 +277,34 @@ export class IconMotion {
         this._setLight(isStill ? 0 : pose.bright);
         if (isStill) {
             if (this._isMoved) {
-                image.set({translation_x: 0, translation_y: 0, scale_x: 1, scale_y: 1, rotation_angle_z: 0, opacity: 255});
+                image.set({
+                    translation_x: 0,
+                    translation_y: 0,
+                    scale_x: 1,
+                    scale_y: 1,
+                    rotation_angle_z: 0,
+                    opacity: 255,
+                });
                 image.set_transform(null);
             }
             this._isMoved = false;
             return;
         }
         this._isMoved = true;
-        const size = image.height, {position, vertical} = dock, back = {top: TOP, left: TOP}[position] ?? BASE;
-        const pivot = {base: vertical ? [back, MIDDLE] : [MIDDLE, back], top: [MIDDLE, TOP], middle: [MIDDLE, MIDDLE]}[pose.from];
+        const size = image.height;
+        const {position, vertical} = dock;
+        const back = {top: TOP, left: TOP}[position] ?? BASE;
+        const pivot = {base: vertical ? [back, MIDDLE] : [MIDDLE, back], top: [MIDDLE, TOP],
+            middle: [MIDDLE, MIDDLE]}[pose.from];
         const out = pose.out * ({top: 1, left: 1}[position] ?? -1);
         image.set_pivot_point(...pivot);
         image.set({
-            translation_x: (pose.x + (vertical ? out : pose.along)) * size, translation_y: (pose.y + (vertical ? pose.along : out)) * size,
-            scale_x: vertical ? pose.tall : pose.wide, scale_y: vertical ? pose.wide : pose.tall,
-            rotation_angle_z: pose.turn, opacity: pose.spread > 0 ? 0 : Math.round(255 * pose.alpha),
+            translation_x: (pose.x + (vertical ? out : pose.along)) * size,
+            translation_y: (pose.y + (vertical ? pose.along : out)) * size,
+            scale_x: vertical ? pose.tall : pose.wide,
+            scale_y: vertical ? pose.wide : pose.tall,
+            rotation_angle_z: pose.turn,
+            opacity: pose.spread > 0 ? 0 : Math.round(255 * pose.alpha),
         });
         image.set_transform(pose.tilt ? tilted(pose.tilt, size, pose.wide) : null);
     }
@@ -295,16 +326,24 @@ export class IconMotion {
 
     /** More pictures of it, for what one can't do: a streak of light, part of it grey, in pieces, or mirrored. */
     _setCopies(pose) {
-        const kind = !pose ? null : pose.glint !== null ? 'glint' : pose.grey > 0 ? 'grey' : pose.spread > 0 ? 'pieces' : pose.mirror > 0 ? 'mirror' : null;
+        const kind = !pose
+            ? null
+            : pose.glint !== null
+                ? 'glint'
+                : pose.grey > 0 ? 'grey' : pose.spread > 0 ? 'pieces' : pose.mirror > 0 ? 'mirror' : null;
         if (kind !== this._copies?.kind) {
             this._copies?.actors.forEach(copy => copy.destroy());
-            this._copies = kind && {kind, actors: Array.from({length: kind === 'pieces' ? 4 : 1}, () => this._makeCopy(kind))};
+            this._copies = kind &&
+                {kind, actors: Array.from({length: kind === 'pieces' ? 4 : 1}, () => this._makeCopy(kind))};
         }
         if (!kind)
             return;
-        const {image, dock} = this._item, [w, h] = [image.width, image.height], [first] = this._copies.actors;
+        const {image, dock} = this._item;
+        const [w, h] = [image.width, image.height];
+        const [first] = this._copies.actors;
         if (kind === 'glint') {
-            const from = Math.max(0, (pose.glint - GLINT / 2) * w), to = Math.min(w, (pose.glint + GLINT / 2) * w);
+            const from = Math.max(0, (pose.glint - GLINT / 2) * w);
+            const to = Math.min(w, (pose.glint + GLINT / 2) * w);
             first.visible = to > from;
             first.set_clip(from, 0, Math.max(1, to - from), h);
         } else if (kind === 'grey') {
@@ -312,15 +351,18 @@ export class IconMotion {
             first.visible = pose.fill < 1;
             first.set_clip(0, 0, w, Math.max(1, h * (1 - pose.fill)));
         } else if (kind === 'mirror') {
-            first.set({opacity: Math.round(90 * pose.mirror), translation_y: h * (1 - 2 * pose.out) * (dock.position === 'top' ? -1 : 1) * pose.tall});
+            first.set({opacity: Math.round(90 * pose.mirror),
+                translation_y: h * (1 - 2 * pose.out) * (dock.position === 'top' ? -1 : 1) * pose.tall});
             first.set_pivot_point(0.5, 0.5);
             first.set_scale(pose.wide, -pose.tall);
             first.set_clip(0, h * 0.7, w, h * 0.3);
         } else {
             this._copies.actors.forEach((copy, i) => {
-                const [right, down] = [i % 2, Math.floor(i / 2)], angle = Math.atan2(down - 0.5, right - 0.5) + pose.spread * 1.3;
+                const [right, down] = [i % 2, Math.floor(i / 2)];
+                const angle = Math.atan2(down - 0.5, right - 0.5) + pose.spread * 1.3;
                 copy.set_clip(right * w / 2, down * h / 2, w / 2, h / 2);
-                copy.set({translation_x: Math.cos(angle) * pose.spread * w * 0.5, translation_y: Math.sin(angle) * pose.spread * h * 0.5});
+                copy.set({translation_x: Math.cos(angle) * pose.spread * w * 0.5,
+                    translation_y: Math.sin(angle) * pose.spread * h * 0.5});
                 copy.set_pivot_point(0.25 + right / 2, 0.25 + down / 2);
                 copy.rotation_angle_z = pose.spread * 100 * (i % 2 ? 1 : -1);
             });

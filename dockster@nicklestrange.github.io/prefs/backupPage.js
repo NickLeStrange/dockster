@@ -7,7 +7,8 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {backUp, COPIES, hasPassword, listBackups, readBackup, restore, setPassword, writeBackup} from '../shared/backup.js';
+import {backUp, COPIES, hasPassword, listBackups, readBackup, restore, setPassword,
+    writeBackup} from '../shared/backup.js';
 import {_, dateText} from '../shared/language.js';
 import {canEncrypt} from '../shared/openssl.js';
 import {WrongPassword} from '../shared/vault.js';
@@ -34,7 +35,8 @@ function buttonRow(title, subtitle, label, clicked) {
 function askPassword(window, {heading, body, repeat = false, action, destructive = false, tryIt}) {
     const dialog = new Adw.AlertDialog({heading, body, close_response: 'cancel', default_response: 'go'});
     const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
-    const entry = new Adw.PasswordEntryRow({title: repeat ? _('New backup password') : _('Backup password'), activates_default: true});
+    const entry = new Adw.PasswordEntryRow({title: repeat ? _('New backup password') : _('Backup password'),
+        activates_default: true});
     const second = new Adw.PasswordEntryRow({title: _('The same again'), activates_default: true});
     list.append(entry);
     if (repeat)
@@ -46,11 +48,15 @@ function askPassword(window, {heading, body, repeat = false, action, destructive
     dialog.extra_child = box;
     dialog.add_response('cancel', _('Cancel'));
     dialog.add_response('go', action);
-    dialog.set_response_appearance('go', destructive ? Adw.ResponseAppearance.DESTRUCTIVE : Adw.ResponseAppearance.SUGGESTED);
+    dialog.set_response_appearance('go',
+        destructive ? Adw.ResponseAppearance.DESTRUCTIVE : Adw.ResponseAppearance.SUGGESTED);
     const sync = () => {
-        const short = repeat && [...entry.text].length < SHORTEST, differs = repeat && entry.text !== second.text;
+        const short = repeat && [...entry.text].length < SHORTEST;
+        const differs = repeat && entry.text !== second.text;
         dialog.set_response_enabled('go', entry.text.length > 0 && !short && !differs);
-        problem.label = short ? _('Use at least {count} characters.', {count: SHORTEST}) : _('The two aren’t the same.');
+        problem.label = short
+            ? _('Use at least {count} characters.', {count: SHORTEST})
+            : _('The two aren’t the same.');
         problem.visible = repeat && entry.text.length > 0 && (short || (differs && second.text.length > 0));
     };
     entry.connect('changed', sync);
@@ -96,13 +102,16 @@ export function backupPage(settings, window) {
     page.add(group);
 
     const place = buttonRow(_('Where to keep it'), '', _('Choose…'), button => busy(button, async () => {
-        const folder = await new Gtk.FileDialog({title: _('Where to Keep Backups'), modal: true}).select_folder(window, null);
+        const folder = await new Gtk.FileDialog({title: _('Where to Keep Backups'), modal: true}).select_folder(window,
+            null);
         settings.set_string('backup-folder', folder.get_uri());
     }));
     const password = buttonRow(_('Backup password'), '', _('Set…'), () => choosePassword());
-    const when = comboRow(settings, 'backup-when', _('When your dock changes'), _('What Dockster does about a minute after you change something.'),
+    const when = comboRow(settings, 'backup-when', _('When your dock changes'),
+        _('What Dockster does about a minute after you change something.'),
         BACKUP_TIMES);
-    const now = buttonRow(_('Back up now'), _('The newest {count} backups are kept; then the oldest makes room.', {count: COPIES}), _('Back Up'),
+    const now = buttonRow(_('Back up now'),
+        _('The newest {count} backups are kept; then the oldest makes room.', {count: COPIES}), _('Back Up'),
         button => busy(button, async () => {
         await backUp(settings);
         say(_('Your dock is backed up'));
@@ -115,26 +124,33 @@ export function backupPage(settings, window) {
     page.add(copies);
     let rows = [];
 
-    const move = new Adw.PreferencesGroup({title: _('Export and import'), description: _('For a single file, to take with you or put on another PC.')});
-    const exportRow = buttonRow(_('Export'), _('Saves a backup wherever you like. It’s protected with your backup password.'), _('Export…'),
+    const move = new Adw.PreferencesGroup({title: _('Export and import'),
+        description: _('For a single file, to take with you or put on another PC.')});
+    const exportRow = buttonRow(_('Export'),
+        _('Saves a backup wherever you like. It’s protected with your backup password.'), _('Export…'),
         button => busy(button, async () => {
-        const file = await new Gtk.FileDialog({title: _('Export Your Dock'), initial_name: _('My dock.dockster'), modal: true}).save(window, null);
+        const file = await new Gtk.FileDialog({title: _('Export Your Dock'), initial_name: _('My dock.dockster'),
+            modal: true}).save(window, null);
         await writeBackup(settings, file);
         say(_('Your dock is exported'));
     }));
-    const importRow = buttonRow(_('Import'), _('Brings a dock back from a file.'), _('Import…'), button => busy(button, async () => {
-        const filter = new Gtk.FileFilter({name: _('Dockster backups')});
-        filter.add_pattern('*.dockster');
-        const file = await new Gtk.FileDialog({title: _('Import a Dock'), default_filter: filter, modal: true}).open(window, null);
-        bringBack(file);
-    }));
+    const importRow = buttonRow(_('Import'), _('Brings a dock back from a file.'), _('Import…'),
+        button => busy(button, async () => {
+            const filter = new Gtk.FileFilter({name: _('Dockster backups')});
+            filter.add_pattern('*.dockster');
+            const file = await new Gtk.FileDialog({title: _('Import a Dock'), default_filter: filter,
+                modal: true}).open(window, null);
+            bringBack(file);
+        }));
     move.add(exportRow);
     move.add(importRow);
     page.add(move);
 
     function choosePassword() {
         askPassword(window, {
-            heading: _('Set a Backup Password'), repeat: true, action: _('Set Password'),
+            heading: _('Set a Backup Password'),
+            repeat: true,
+            action: _('Set Password'),
             body: _('You’ll need it to bring a backup back. Nobody can recover it, so write it down somewhere safe. ' +
                 'Backups you already have keep the password they were made with.'),
             tryIt: async text => {
@@ -151,7 +167,9 @@ export function backupPage(settings, window) {
 
     function bringBack(file, problem = '') {
         askPassword(window, {
-            heading: _('Bring This Dock Back?'), action: _('Bring Back'), destructive: true,
+            heading: _('Bring This Dock Back?'),
+            action: _('Bring Back'),
+            destructive: true,
             body: problem + _('Your dock, notes, clipboard history and passwords are replaced by those in the backup.'),
             tryIt: async text => {
                 try {
@@ -169,9 +187,12 @@ export function backupPage(settings, window) {
         });
     }
 
-    function sync() {
-        const folder = settings.get_string('backup-folder'), set = hasPassword(), able = canEncrypt();
-        place.subtitle = folder ? _('A folder called “Dockster Backups” in {folder}', {folder: Gio.File.new_for_uri(folder).get_parse_name()})
+    async function look() {
+        const folder = settings.get_string('backup-folder');
+        const [set, backups] = await Promise.all([hasPassword(), listBackups(settings)]);
+        const able = canEncrypt();
+        place.subtitle = folder ? _('A folder called “Dockster Backups” in {folder}',
+            {folder: Gio.File.new_for_uri(folder).get_parse_name()})
             : _('Pick a folder, best on another drive or one that’s synced to the cloud.');
         password.subtitle = !able ? _('This needs the program OpenSSL. Install the package “openssl” first.')
             : set ? _('Set. Without it, nobody can read your backups.') : _('Protects your backups. You need one before the first backup.');
@@ -180,11 +201,12 @@ export function backupPage(settings, window) {
         now.sensitive = Boolean(folder) && set && able;
         exportRow.sensitive = set && able;
         rows.forEach(row => copies.remove(row));
-        rows = listBackups(settings).map(file => buttonRow(readable(file), _('Your whole dock, as it was at that moment.'), _('Bring Back…'),
-            () => bringBack(file)));
+        rows = backups.map(file => buttonRow(readable(file), _('Your whole dock, as it was at that moment.'),
+            _('Bring Back…'), () => bringBack(file)));
         copies.visible = rows.length > 0;
         rows.forEach(row => copies.add(row));
     }
+    const sync = () => look().catch(failed);
     sync();
     settings.connect('changed::backup-folder', sync);
     window.connect('notify::is-active', () => {

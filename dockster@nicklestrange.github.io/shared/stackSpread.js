@@ -3,8 +3,10 @@
 // How a stack splits into an icon for each window, and goes back (stackRow.js; the settings window shows the same).
 //
 // at(p, i, count) is what the i-th icon is like, p from 0 (in the stack) to 1 (in its place, in the row over the dock):
-//   back: how much of its way it still is from there, 1 to 0; out: how far from the screen's edge, in icons; turn: in whole
-//   turns; size; wide: its width only; alpha. What is left out is as in its place.
+//   back: how much of its way it still is from there, 1 to 0;
+//   out: how far from the screen's edge, in icons;
+//   turn: in whole turns; size; wide: its width only; alpha.
+// What is left out is as in its place.
 
 const {PI, abs, cos, exp, max, min, sin} = Math;
 const within = v => min(1, max(0, v));
@@ -29,7 +31,8 @@ const SPREADS = {
     }},
     fan: {ms: 600, at(p, i, count) {
         const open = sin(within(p) * PI);
-        return {back: 1 - soft(p), out: 0.45 * open * (1 - i / count * 0.6), turn: 0.09 * (i + 1) * open, alpha: appears(p, 0.15)};
+        return {back: 1 - soft(p), out: 0.45 * open * (1 - i / count * 0.6), turn: 0.09 * (i + 1) * open,
+            alpha: appears(p, 0.15)};
     }},
     flip: {ms: 640, at(p, i, count) {
         const own = inTurn(p, i, count);
@@ -37,7 +40,9 @@ const SPREADS = {
     }},
     drop: {ms: 760, at(p, i, count) {
         const own = inTurn(p, i, count, 0.7), falls = own < 0.45;
-        return {out: falls ? 1.5 * (1 - (own / 0.45) ** 2) : 0.32 * abs(sin((own - 0.45) / 0.55 * 2 * PI)) * (1 - own) * 1.6, alpha: appears(own)};
+        return {out: falls
+            ? 1.5 * (1 - (own / 0.45) ** 2)
+            : 0.32 * abs(sin((own - 0.45) / 0.55 * 2 * PI)) * (1 - own) * 1.6, alpha: appears(own)};
     }},
     roll: {ms: 640, at(p, i) {
         const own = soft(p);
@@ -45,7 +50,8 @@ const SPREADS = {
     }},
     leap: {ms: 720, at(p, i, count) {
         const own = inTurn(p, i, count, 0.65);
-        return {back: 1 - own, out: 0.85 * sin(own * PI), size: 1 - 0.12 * abs(sin(own * 2 * PI)), alpha: appears(own, 0.1)};
+        return {back: 1 - own, out: 0.85 * sin(own * PI), size: 1 - 0.12 * abs(sin(own * 2 * PI)),
+            alpha: appears(own, 0.1)};
     }},
     rise: {ms: 600, at(p, i, count) {
         const own = inTurn(p, i, count);
@@ -53,7 +59,8 @@ const SPREADS = {
     }},
     swirl: {ms: 700, at(p) {
         const left = 1 - soft(p), round = (1 - left) * 1.6 * PI;
-        return {back: left * cos(round), out: 1.1 * left * sin(round), turn: -left, size: 1 - 0.6 * left, alpha: appears(p, 0.3)};
+        return {back: left * cos(round), out: 1.1 * left * sin(round), turn: -left, size: 1 - 0.6 * left,
+            alpha: appears(p, 0.3)};
     }},
 };
 
@@ -61,4 +68,5 @@ const SPREADS = {
 export const spreadNamed = name => SPREADS[name] ?? SPREADS.slide;
 
 /** An icon on its way, with all that at() left out. room: how much of its own the row has by then, 0 to 1. */
-export const poseAt = (spread, p, i, count) => ({back: 0, out: 0, turn: 0, size: 1, wide: 1, ...spread.at(p, i, count), room: slowing(p)});
+export const poseAt = (spread, p, i, count) => ({back: 0, out: 0, turn: 0, size: 1, wide: 1,
+    ...spread.at(p, i, count), room: slowing(p)});

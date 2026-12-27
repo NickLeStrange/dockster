@@ -12,8 +12,10 @@ import GLib from 'gi://GLib';
 const ENGLISH = 'en_GB';
 /** [its file, its name], by name. */
 export const LANGUAGES = [
-    ['af', 'Afrikaans'], ['de', 'Deutsch'], [ENGLISH, 'English (UK)'], ['es', 'Español'], ['fr', 'Français'], ['it', 'Italiano'],
-    ['nl', 'Nederlands'], ['pt_BR', 'Português (Brasil)'], ['ru', 'Русский'], ['he', 'עברית'], ['ar', 'العربية'], ['ur', 'اردو'],
+    ['af', 'Afrikaans'], ['de', 'Deutsch'], [ENGLISH, 'English (UK)'], ['es', 'Español'],
+    ['fr', 'Français'], ['it', 'Italiano'],
+    ['nl', 'Nederlands'], ['pt_BR', 'Português (Brasil)'], ['ru', 'Русский'], ['he', 'עברית'],
+    ['ar', 'العربية'], ['ur', 'اردو'],
     ['fa', 'فارسی'], ['ja', '日本語'], ['zh_CN', '简体中文'],
 ];
 const RIGHT_TO_LEFT = ['he', 'ar', 'ur', 'fa'];
@@ -69,10 +71,15 @@ export const chosenLanguage = () => chosen ? languageTag() : null;
 export const isSystemLanguage = () => kindOf(language) === systemKind();
 
 /** Persian has figures of its own. */
-const said = value => language === 'fa' && typeof value === 'number' ? `${value}`.replace(/\d/g, figure => '۰۱۲۳۴۵۶۷۸۹'[figure]) : value;
+const said = value => language === 'fa' && typeof value === 'number'
+    ? `${value}`.replace(/\d/g, figure => '۰۱۲۳۴۵۶۷۸۹'[figure])
+    : value;
 const fill = (text, values) => values ? text.replace(/\{(\w+)\}/g, (all, name) => said(values[name]) ?? all) : text;
 
-/** In the user's language, with {name} for values.name. "place|Text" is for a text that means something else in another place. */
+/**
+ * In the user's language, with {name} for values.name. "place|Text" is for a text that means something else in another
+ * place.
+ */
 export const _ = (text, values) => fill(texts[text] ?? text.slice(text.indexOf('|') + 1), values);
 
 /** Marks a text that is translated where it is shown: it is made before the language is known. */

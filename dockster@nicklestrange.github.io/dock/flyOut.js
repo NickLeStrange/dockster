@@ -2,10 +2,10 @@
 //
 // The fly-out: an arrow (or another small mark, shared/arrowLooks.js), with the widgets that aren't needed all the time
 // kept behind it. A click fans them out, as an app folder does its apps (stack.js). They are the very same widgets, so
-// every click and turn of the wheel does what it does on the dock; what they open points at the arrow, in place of the fly-
-// out. The arrow is there while a widget is (`taskbar-places`, or `dock-fly-out` on a dock): dropped on another widget, on
-// the arrow, or put in from its menu or the settings. Out again it is dragged; the last one that is left goes back by
-// itself (docks.js).
+// every click and turn of the wheel does what it does on the dock; what they open points at the arrow, in place of the
+// fly- out. The arrow is there while a widget is (`taskbar-places`, or `dock-fly-out` on a dock): dropped on another
+// widget, on the arrow, or put in from its menu or the settings. Out again it is dragged; the last one that is left
+// goes back by itself (docks.js).
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -106,7 +106,11 @@ class FlyOutStack extends Stack {
     constructor(flyOut) {
         super(flyOut.dock, flyOut);
         this._flyOut = flyOut;
-        this._title = new St.Label({style_class: 'dockster-stack-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this._title = new St.Label({
+            style_class: 'dockster-stack-title',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         this._title.clutter_text.set({line_wrap: true, ellipsize: Pango.EllipsizeMode.NONE});
         this.header.add_child(this._title);
     }
@@ -127,13 +131,15 @@ class FlyOutStack extends Stack {
 
     /** Room for the longest title, so that nothing moves away from the pointer when it says something else. */
     _makeRoom() {
-        const title = this._title, all = [null, ...this._flyOut.widgets].map(widget => this._titleFor(widget));
+        const title = this._title;
+        const all = [null, ...this._flyOut.widgets].map(widget => this._titleFor(widget));
         const most = measure => Math.max(...all.map(text => {
             title.text = text;
             return measure();
         }));
         title.set_size(-1, -1);
-        const width = Math.min(TITLE * scaleFactor(), Math.ceil(most(() => title.get_preferred_width(-1)[1]) * 1.1)); // (numbers get longer)
+        // (numbers get longer)
+        const width = Math.min(TITLE * scaleFactor(), Math.ceil(most(() => title.get_preferred_width(-1)[1]) * 1.1));
         title.set_size(width, most(() => title.get_preferred_height(width)[1]));
     }
 
@@ -154,11 +160,13 @@ class FlyOutStack extends Stack {
             widgets.forEach(widget => widget.refresh());
         }
         this.fill(widgets.map(widget => {
-            const cell = new St.BoxLayout({style_class: 'dockster-fly-out-item', orientation: Clutter.Orientation.VERTICAL});
+            const cell = new St.BoxLayout({style_class: 'dockster-fly-out-item',
+                orientation: Clutter.Orientation.VERTICAL});
             widget.x_align = Clutter.ActorAlign.CENTER;
             cell.add_child(widget);
             const label = itemLabel(_(WIDGET_NAMES[widget.key]));
-            [label.y_expand, label.y_align] = [true, Clutter.ActorAlign.END]; // the names on one line, however tall the widgets
+            // the names on one line, however tall the widgets
+            [label.y_expand, label.y_align] = [true, Clutter.ActorAlign.END];
             cell.add_child(label);
             return cell;
         }));
@@ -216,11 +224,15 @@ class FlyOut extends DockItem {
     }
 
     makePicture(size) {
-        const {vertical, position, ink, settings} = this.dock, aspect = vertical ? 1 : ASPECT, look = settings.get_string('fly-out-look');
+        const {vertical, position, ink, settings} = this.dock;
+        const aspect = vertical ? 1 : ASPECT;
+        const look = settings.get_string('fly-out-look');
         if (look !== 'arrow')
-            return new Face(size * aspect, size, (cr, width, height) => drawArrow(cr, width, height, look, ink, position));
+            return new Face(size * aspect, size,
+                (cr, width, height) => drawArrow(cr, width, height, look, ink, position));
         const scale = scaleFactor();
-        const icon = new St.Icon({icon_name: `${arrow(ARROWS[position], false)}-symbolic`, icon_size: Math.round(size * 0.4)});
+        const icon = new St.Icon({icon_name: `${arrow(ARROWS[position], false)}-symbolic`,
+            icon_size: Math.round(size * 0.4)});
         icon.set_size(size * aspect * scale, size * scale);
         return icon;
     }
@@ -240,7 +252,8 @@ class FlyOut extends DockItem {
     makeMenu() {
         const {dock} = this, menu = new DockPopup(dock, this.menuSource);
         if (!dock.settings.get_boolean('locked'))
-            menu.addAction(dock.isTaskbar ? _('Put All Back on the Taskbar') : _('Put All Back on the Dock'), () => dock.arrangement.emptyFlyOut());
+            menu.addAction(dock.isTaskbar ? _('Put All Back on the Taskbar') : _('Put All Back on the Dock'),
+                () => dock.arrangement.emptyFlyOut());
         addPlaces(menu, dock, FLY_OUT);
         if (!menu.isEmpty())
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());

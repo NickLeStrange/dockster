@@ -79,9 +79,13 @@ export class Stopwatch {
     _ring() {
         this._ringing?.stop();
         this._ringing = new Ringing({
-            title: _('Stopwatch'), body: _('You’ve reached {time}.', {time: spanText(this.goal)}),
-            sound: this._settings.get_string('stopwatch-sound'), usual: 'chime', gradual: this._settings.get_boolean('stopwatch-gradual'),
-            seconds: RING_S, ended: () => (this._ringing = null),
+            title: _('Stopwatch'),
+            body: _('You’ve reached {time}.', {time: spanText(this.goal)}),
+            sound: this._settings.get_string('stopwatch-sound'),
+            usual: 'chime',
+            gradual: this._settings.get_boolean('stopwatch-gradual'),
+            seconds: RING_S,
+            ended: () => (this._ringing = null),
         });
     }
 

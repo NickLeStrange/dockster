@@ -24,7 +24,10 @@ class Badges extends St.Widget {
         this.add_constraint(new Overlay(picture));
     }
 
-    /** state: {count, sound, media, name, toggles: {sound(), media()}}, the last for clicks on those; size of the icon, and how large it gets */
+    /**
+     * state: {count, sound, media, name, toggles: {sound(), media()}}, the last for clicks on those; size of the icon,
+     * and how large it gets
+     */
     setState(state, size, zoom) {
         const places = badgesFor(this._settings, state);
         const look = JSON.stringify([places, this._settings.get_int('badge-size'), size, zoom, scaleFactor()]);
@@ -62,13 +65,18 @@ class Badges extends St.Widget {
 
     _make(badge, height, zoom, name) {
         badge.aspect = badgeAspect(badge.shape, typeof badge.what === 'string' ? badge.what : '');
-        const image = new IconImage(size => new Face(size * badge.aspect, size, (cr, w, h) => drawBadge(cr, w, h, badge)));
+        const image = new IconImage(size =>
+            new Face(size * badge.aspect, size, (cr, w, h) => drawBadge(cr, w, h, badge)));
         image.setSize(height, zoom, badge.aspect);
         this._images.push(image);
         if (badge.kind === 'badge')
             return image;
-        const button = new St.Button({style_class: 'dockster-sound', child: image, button_mask: ALL_BUTTONS,
-            accessible_name: `${badge.does} ${name}`});
+        const button = new St.Button({
+            style_class: 'dockster-sound',
+            child: image,
+            button_mask: ALL_BUTTONS,
+            accessible_name: `${badge.does} ${name}`,
+        });
         button.connect('clicked', (_b, which) => {
             if (which === Clutter.BUTTON_PRIMARY)
                 this._toggles[badge.kind]();

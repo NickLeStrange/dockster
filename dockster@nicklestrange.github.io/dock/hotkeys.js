@@ -20,7 +20,8 @@ export class Hotkeys {
         this._settings = docks.settings;
         this.dockKeys = new DockKeys(docks);
         this._actions = {
-            'key-dock': [NORMAL | OVERVIEW | SYSTEM_MODAL, mask => this._toggleKeys(mask)], // (its own mode, to close them)
+            // (its own mode, to close them)
+            'key-dock': [NORMAL | OVERVIEW | SYSTEM_MODAL, mask => this._toggleKeys(mask)],
             'key-toggle-dock': [NORMAL, () => this._toggleDocks()],
             'key-apps': [NORMAL | OVERVIEW | POPUP, () => this.openApps()],
             'key-settings': [NORMAL | OVERVIEW, () => docks.openSettings()],

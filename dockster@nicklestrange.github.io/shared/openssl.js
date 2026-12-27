@@ -41,7 +41,8 @@ const withPassword = (password, bytes) => join(encode(`${password}\n`), bytes);
 
 /** With a password a person made up. */
 export const lock = (password, bytes) => openssl([...CIPHER, '-iter', `${ROUNDS}`], withPassword(password, bytes));
-export const unlock = (password, bytes) => openssl([...CIPHER, '-iter', `${ROUNDS}`, '-d'], withPassword(password, bytes));
+export const unlock = (password, bytes) =>
+    openssl([...CIPHER, '-iter', `${ROUNDS}`, '-d'], withPassword(password, bytes));
 
 /** With a random key (randomKey), which can't be guessed. */
 export const encrypt = (key, bytes) => openssl([...CIPHER, '-iter', '1'], withPassword(key, bytes));
@@ -61,11 +62,13 @@ export function randomKey() {
 }
 
 /** What proves that the bytes are as they were (hexadecimal, 64 letters). */
-export const signature = (key, bytes) => GLib.compute_hmac_for_bytes(GLib.ChecksumType.SHA256, new GLib.Bytes(encode(key)), new GLib.Bytes(bytes));
+export const signature = (key, bytes) =>
+    GLib.compute_hmac_for_bytes(GLib.ChecksumType.SHA256, new GLib.Bytes(encode(key)), new GLib.Bytes(bytes));
 
 /** A pair of keys: anyone with the public one can encrypt, only the private one decrypts. */
 export async function makeKeys() {
-    const secret = await openssl(['genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:3072', '-outform', 'PEM'], new Uint8Array());
+    const secret = await openssl(['genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:3072', '-outform',
+        'PEM'], new Uint8Array());
     return {secret: decode(secret), open: decode(await openssl(['pkey', '-pubout'], secret))};
 }
 

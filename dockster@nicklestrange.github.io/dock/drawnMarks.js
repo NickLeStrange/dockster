@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The marks of an app's windows that are drawn (shared/indicatorLooks.js), beside its icon or around it. They change softly when
-// the app comes in use. Those that move do so only for the app in use, on the clock of all that moves
+// The marks of an app's windows that are drawn (shared/indicatorLooks.js), beside its icon or around it. They change
+// softly when the app comes in use. Those that move do so only for the app in use, on the clock of all that moves
 // (lookClock.js).
 
 import Clutter from 'gi://Clutter';
@@ -62,7 +62,8 @@ class DrawnMarks extends St.DrawingArea {
     }
 
     _sync() {
-        const {moves, follows} = this.look, wanted = this.mapped && animates() && Boolean(follows || moves && this._now?.on >= 0);
+        const {moves, follows} = this.look;
+        const wanted = this.mapped && animates() && Boolean(follows || moves && this._now?.on >= 0);
         if (wanted !== this.moving) {
             this._moves = wanted;
             if (wanted)
@@ -82,7 +83,9 @@ class DrawnMarks extends St.DrawingArea {
     }
 
     _pointer() {
-        const [x, y] = this.get_transformed_position(), [w, h] = this.get_transformed_size(), [px, py] = global.get_pointer();
+        const [x, y] = this.get_transformed_position();
+        const [w, h] = this.get_transformed_size();
+        const [px, py] = global.get_pointer();
         return Number.isFinite(x) ? [px - x - w / 2, py - y - h / 2] : [0, 0];
     }
 

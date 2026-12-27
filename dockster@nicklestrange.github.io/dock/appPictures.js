@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import {ownIcon} from '../shared/perApp.js';
+import {ownPicture} from './ownPictures.js';
 import {scaleFactor} from './util.js';
 
 const EDITOR = 'io.github.nicklestrange.dockster.Screenshot'; // also in tools/editor.js
@@ -14,7 +15,8 @@ const EDITOR = 'io.github.nicklestrange.dockster.Screenshot'; // also in tools/e
 const isEditor = app => app.is_window_backed() && app.get_windows()[0]?.get_wm_class() === EDITOR;
 
 export function appPicture(settings, app, size) {
-    const gicon = ownIcon(settings, app.get_id()) ?? (isEditor(app) ? new Gio.ThemedIcon({names: ['applets-screenshooter', 'camera-photo-symbolic']}) : null);
+    const gicon = ownIcon(settings, app.get_id(), ownPicture) ??
+        (isEditor(app) ? new Gio.ThemedIcon({names: ['applets-screenshooter', 'camera-photo-symbolic']}) : null);
     if (!gicon)
         return app.create_icon_texture(size);
     const icon = new St.Icon({gicon, icon_size: size});

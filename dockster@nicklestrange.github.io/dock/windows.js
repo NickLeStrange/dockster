@@ -41,7 +41,9 @@ export function stopSettling() {
     settling.forEach(stop => stop());
 }
 
-/** To the middle of a display, clear of the top bar and a dock that windows keep clear of. index: null: the one it is on */
+/**
+ * To the middle of a display, clear of the top bar and a dock that windows keep clear of. index: null: the one it is on
+ */
 export function centre(window, index = null) {
     if (window.minimized)
         window.unminimize();
@@ -53,7 +55,8 @@ export function centre(window, index = null) {
     const area = window.get_work_area_for_monitor(index ?? window.get_monitor());
     const place = () => {
         const {x, y, width, height} = window.get_frame_rect();
-        const [toX, toY] = [area.x + Math.max(0, Math.round((area.width - width) / 2)), area.y + Math.max(0, Math.round((area.height - height) / 2))];
+        const [toX, toY] = [area.x + Math.max(0, Math.round((area.width - width) / 2)),
+            area.y + Math.max(0, Math.round((area.height - height) / 2))];
         if (x !== toX || y !== toY)
             window.move_frame(true, toX, toY);
     };

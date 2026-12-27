@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The apps that run in the background and have an icon to show for it (StatusNotifierItem), as whoever collects them on the
-// session bus knows them: another extension, or Dockster itself (statusWatcher.js). Followed only while a widget shows them.
+// The apps that run in the background and have an icon to show for it (StatusNotifierItem), as whoever collects them on
+// the session bus knows them: another extension, or Dockster itself (statusWatcher.js). Followed only while a widget
+// shows them.
 
 import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
@@ -20,13 +21,14 @@ const FALLBACK = 'application-x-executable-symbolic';
 /** Asks an app something: resolves to what it says, unpacked one level, or rejects. */
 export function ask(name, path, iface, method, args = null, cancellable = null) {
     return new Promise((resolve, reject) => {
-        Gio.DBus.session.call(name, path, iface, method, args, null, Gio.DBusCallFlags.NO_AUTO_START, -1, cancellable, (bus, result) => {
-            try {
-                resolve(bus.call_finish(result).deepUnpack());
-            } catch (e) {
-                reject(e);
-            }
-        });
+        Gio.DBus.session.call(name, path, iface, method, args, null, Gio.DBusCallFlags.NO_AUTO_START, -1, cancellable,
+            (bus, result) => {
+                try {
+                    resolve(bus.call_finish(result).deepUnpack());
+                } catch (e) {
+                    reject(e);
+                }
+            });
     });
 }
 
@@ -35,14 +37,16 @@ function iconOf([width, height, bytes]) {
     const pixels = new Uint8Array(width * height * 4);
     for (let i = 0; i < pixels.length; i += 4)
         [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]] = [bytes[i + 1], bytes[i + 2], bytes[i + 3], bytes[i]];
-    const pixbuf = GdkPixbuf.Pixbuf.new_from_bytes(new GLib.Bytes(pixels), GdkPixbuf.Colorspace.RGB, true, 8, width, height, width * 4);
+    const pixbuf = GdkPixbuf.Pixbuf.new_from_bytes(new GLib.Bytes(pixels), GdkPixbuf.Colorspace.RGB, true, 8, width,
+        height, width * 4);
     const [, png] = pixbuf.save_to_bufferv('png', [], []);
     return new Gio.BytesIcon({bytes: new GLib.Bytes(png)});
 }
 
 /** The smallest picture that is large enough, else the largest. */
 function pictureFor(pictures, size) {
-    const usable = (pictures ?? []).filter(([w, h, bytes]) => w > 0 && h > 0 && w <= MOST_PX && h <= MOST_PX && bytes.length >= w * h * 4)
+    const usable = (pictures ??
+        []).filter(([w, h, bytes]) => w > 0 && h > 0 && w <= MOST_PX && h <= MOST_PX && bytes.length >= w * h * 4)
         .sort((a, b) => a[0] - b[0]);
     const best = usable.find(([w]) => w >= size) ?? usable.at(-1);
     return best ? iconOf(best) : null;
@@ -63,7 +67,8 @@ class StatusItem {
         this._cancellable = new Gio.Cancellable();
         const bus = Gio.DBus.session;
         this._signalIds = [[ITEM, null], [PROPERTIES, 'PropertiesChanged']].map(([iface, signal]) =>
-            bus.signal_subscribe(this.name, iface, signal, this.path, null, Gio.DBusSignalFlags.NONE, () => this._queue()));
+            bus.signal_subscribe(this.name, iface, signal, this.path, null, Gio.DBusSignalFlags.NONE,
+                () => this._queue()));
         this._read();
     }
 
@@ -77,8 +82,10 @@ class StatusItem {
 
     async _read() {
         try {
-            const [values] = await ask(this.name, this.path, PROPERTIES, 'GetAll', new GLib.Variant('(s)', [ITEM]), this._cancellable);
-            this._now = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.recursiveUnpack()]));
+            const [values] = await ask(this.name, this.path, PROPERTIES, 'GetAll', new GLib.Variant('(s)', [ITEM]),
+                this._cancellable);
+            this._now = Object.fromEntries(Object.entries(values)
+                .map(([key, value]) => [key, value.recursiveUnpack()]));
             this._icons = new Map();
             this.isKnown = true;
             this._changed();
@@ -122,9 +129,12 @@ class StatusItem {
 
     _makeIcon(size) {
         const now = this._now, urgent = this.isUrgent && (now.AttentionIconName || now.AttentionIconPixmap?.length);
-        const [name, pictures] = urgent ? [now.AttentionIconName, now.AttentionIconPixmap] : [now.IconName, now.IconPixmap];
+        const [name, pictures] = urgent
+            ? [now.AttentionIconName, now.AttentionIconPixmap]
+            : [now.IconName, now.IconPixmap];
         try {
-            return this._named(name, size) ?? pictureFor(pictures, size) ?? new Gio.ThemedIcon({name: name || FALLBACK});
+            return this._named(name, size) ?? pictureFor(pictures, size) ??
+                new Gio.ThemedIcon({name: name || FALLBACK});
         } catch (e) {
             console.debug(`dockster: no icon for ${this.id}: ${e.message}`);
             return new Gio.ThemedIcon({name: FALLBACK});
@@ -136,7 +146,9 @@ class StatusItem {
         if (!name)
             return null;
         if (name.startsWith('/'))
-            return GLib.file_test(name, GLib.FileTest.EXISTS) ? new Gio.FileIcon({file: Gio.File.new_for_path(name)}) : null;
+            return GLib.file_test(name, GLib.FileTest.EXISTS)
+                ? new Gio.FileIcon({file: Gio.File.new_for_path(name)})
+                : null;
         const own = this._now.IconThemePath, theme = new St.IconTheme();
         if (own) {
             theme.prepend_search_path(own);
@@ -212,10 +224,13 @@ export class StatusItems {
     _start() {
         const bus = Gio.DBus.session;
         this._watcher = new StatusWatcher();
-        this._signalIds = [['StatusNotifierItemRegistered', id => this._add(id)], ['StatusNotifierItemUnregistered', id => this._remove(id)]]
-            .map(([signal, then]) => bus.signal_subscribe(WATCHER, WATCHER, signal, WATCHER_PATH, null, Gio.DBusSignalFlags.NONE,
+        this._signalIds = [['StatusNotifierItemRegistered', id => this._add(id)],
+            ['StatusNotifierItemUnregistered', id => this._remove(id)]]
+            .map(([signal, then]) => bus.signal_subscribe(WATCHER, WATCHER, signal, WATCHER_PATH, null,
+                Gio.DBusSignalFlags.NONE,
                 (_bus, _sender, _path, _iface, _signal, args) => then(args.deepUnpack()[0])));
-        this._watchId = bus.watch_name(WATCHER, Gio.BusNameWatcherFlags.NONE, () => this._readAll(), () => this._clear());
+        this._watchId = bus.watch_name(WATCHER, Gio.BusNameWatcherFlags.NONE, () => this._readAll(),
+            () => this._clear());
     }
 
     async _readAll() {

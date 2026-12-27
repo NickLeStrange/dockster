@@ -14,8 +14,10 @@ export class CopyTargets {
     constructor() {
         this._monitors = new Map(); // folder's URI -> monitor
         this._folders = [];
-        this._watchId = Gio.DBus.session.watch_name(NAME, Gio.BusNameWatcherFlags.NONE, () => this._ask(), () => this._show([]));
-        this._signalId = Gio.DBus.session.signal_subscribe(null, 'org.freedesktop.DBus.Properties', 'PropertiesChanged', PATH, NAME,
+        this._watchId = Gio.DBus.session.watch_name(NAME, Gio.BusNameWatcherFlags.NONE, () => this._ask(),
+            () => this._show([]));
+        this._signalId = Gio.DBus.session.signal_subscribe(null, 'org.freedesktop.DBus.Properties',
+            'PropertiesChanged', PATH, NAME,
             Gio.DBusSignalFlags.NONE, (_bus, _sender, _path, _iface, _signal, args) => {
                 const {OpenLocations: open} = args.get_child_value(1).deepUnpack();
                 if (open)
@@ -26,7 +28,8 @@ export class CopyTargets {
     }
 
     _ask() {
-        Gio.DBus.session.call(NAME, PATH, 'org.freedesktop.DBus.Properties', 'Get', new GLib.Variant('(ss)', [NAME, 'OpenLocations']),
+        Gio.DBus.session.call(NAME, PATH, 'org.freedesktop.DBus.Properties', 'Get',
+            new GLib.Variant('(ss)', [NAME, 'OpenLocations']),
             null, Gio.DBusCallFlags.NO_AUTO_START, -1, null, (bus, result) => {
                 try {
                     this._show(bus.call_finish(result).deepUnpack()[0].deepUnpack());
@@ -65,7 +68,9 @@ export class CopyTargets {
     }
 
     _sync() {
-        const wanted = new Set(this._found ? this._folders.map(uri => Gio.File.new_for_uri(uri).get_uri()).filter(uri => !this._from.has(uri)) : []);
+        const wanted = new Set(this._found
+            ? this._folders.map(uri => Gio.File.new_for_uri(uri).get_uri()).filter(uri => !this._from.has(uri))
+            : []);
         for (const [uri, monitor] of this._monitors) {
             if (!wanted.has(uri)) {
                 monitor.cancel();

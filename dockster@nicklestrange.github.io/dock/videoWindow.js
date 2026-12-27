@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The little window a browser has taken a video out into, looked after as Dockster's own picture in picture (pip.js): over
-// other windows, on every workspace, where the user left it, and not among the browser's windows on the dock.
+// The little window a browser has taken a video out into, looked after as Dockster's own picture in picture (pip.js):
+// over other windows, on every workspace, where the user left it, and not among the browser's windows on the dock.
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -43,9 +43,13 @@ export class VideoWindow {
             return;
         const {width: w, height: h} = this.window.get_frame_rect();
         const {x, y, width} = this._place(w / h), height = width * h / w;
-        const {monitors, primaryMonitor} = Main.layoutManager, middle = [x + width / 2, y + height / 2];
-        const m = monitors.find(at => middle[0] >= at.x && middle[0] < at.x + at.width && middle[1] >= at.y && middle[1] < at.y + at.height) ?? primaryMonitor;
-        this.window.move_resize_frame(false, ...[clamp(x, m.x, m.x + m.width - width), clamp(y, m.y, m.y + m.height - height), width, height].map(Math.round));
+        const {monitors, primaryMonitor} = Main.layoutManager;
+        const middle = [x + width / 2, y + height / 2];
+        const m = monitors.find(at => middle[0] >= at.x && middle[0] < at.x + at.width && middle[1] >= at.y &&
+            middle[1] < at.y + at.height) ?? primaryMonitor;
+        this.window.move_resize_frame(false,
+            ...[clamp(x, m.x, m.x + m.width - width), clamp(y, m.y, m.y + m.height - height), width,
+                height].map(Math.round));
     }
 
     /** It stays, as any other window. */

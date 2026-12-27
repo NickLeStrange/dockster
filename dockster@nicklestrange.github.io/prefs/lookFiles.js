@@ -8,7 +8,8 @@ import GLib from 'gi://GLib';
 import {_} from '../shared/language.js';
 import {encode} from '../shared/openssl.js';
 import {
-    chooseOwn, chosenOwn, forgetLook, kindOf, loadLook, LOOK_FILE, lookFolder, ownLook, ownName, pictureIn, readLook, readyLook,
+    chooseOwn, chosenOwn, forgetLook, kindOf, loadLook, LOOK_FILE, lookFolder, ownLook, ownName,
+    pictureIn, readLook, readyLook,
 } from '../shared/ownLooks.js';
 import {dataFile, writeFile} from '../shared/storage.js';
 import {makePicture} from './ownPictures.js';
@@ -17,7 +18,8 @@ const known = new Set(); // their ids
 
 export const newId = () => GLib.uuid_string_random();
 const namesIn = folder => folder.query_exists(null)
-    ? [...folder.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null)].map(info => info.get_name()) : [];
+    ? [...folder.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null)].map(info =>
+        info.get_name()) : [];
 
 /** Before anything that shows them. */
 export async function loadLooks() {
@@ -61,7 +63,9 @@ export function removeLook(settings, id) {
     removeFolder(lookFolder(id));
 }
 
-/** One that somebody made; returns its id, or throws an Error that says what is wrong. key: the setting it is meant for */
+/**
+ * One that somebody made; returns its id, or throws an Error that says what is wrong. key: the setting it is meant for
+ */
 export async function importLook(from, key) {
     let told;
     try {
@@ -80,7 +84,8 @@ export async function importLook(from, key) {
             const missing = files.find(file => !file.query_exists(null));
             if (missing)
                 throw new Error(_('There is no “{name}” in that folder.', {name: missing.get_basename()}));
-            const {picture, frames, columns, seconds} = makePicture(files, folder, `picture-${i}.png`, {isSheet: part.frames > 1});
+            const {picture, frames, columns, seconds} = makePicture(files, folder, `picture-${i}.png`,
+                {isSheet: part.frames > 1});
             Object.assign(part, {picture}, frames > 1 && {frames, columns, seconds: part.seconds ?? seconds});
         }
         if (readyLook(told, pictureIn(folder)).kind !== kindOf(key))

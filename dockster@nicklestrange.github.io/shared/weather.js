@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The weather as plain data: what is read from GNOME's weather library, and what the looks (weatherLooks.js) show of it.
+// The weather as plain data: what is read from GNOME's weather library, and what the looks (weatherLooks.js) show of
+// it.
 //
-// A report: {place, zone (GLib.TimeZone), entries (one for each hour, later on each six hours), sun: {rise, set} or null,
-// credit, taken}. Times are in seconds since 1970. An entry: {time, kind, day, value, celsius, text, humidity, wind, feels}.
+// A report: {place, zone (GLib.TimeZone), entries (one for each hour, later on each six hours), sun: {rise, set} or
+// null, credit, taken}. Times are in seconds since 1970. An entry: {time, kind, day, value, celsius, text, humidity,
+// wind, feels}.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -14,7 +16,8 @@ import {guessedCountry} from './region.js';
 
 const DAY_S = 86400, NOON = 13;
 const {CENTIGRADE, FAHRENHEIT} = GWeather.TemperatureUnit, {KPH, MPH} = GWeather.SpeedUnit;
-const IN_FAHRENHEIT = ['US', 'BS', 'BZ', 'FM', 'KY', 'LR', 'MH', 'PW'], IN_MILES = [...IN_FAHRENHEIT, 'GB', 'MM'];
+const IN_FAHRENHEIT = ['US', 'BS', 'BZ', 'FM', 'KY', 'LR', 'MH', 'PW'];
+const IN_MILES = [...IN_FAHRENHEIT, 'GB', 'MM'];
 
 /** For the setting `weather-unit`: {temperature, speed}. What GNOME's library goes by is the region, as for dates. */
 function unitsFor(setting) {
@@ -30,17 +33,21 @@ function unitsFor(setting) {
 
 /** A temperature in the unit that setting stands for: {value, sign}. */
 export function inUnit(celsius, setting) {
-    return unitsFor(setting).temperature === FAHRENHEIT ? {value: celsius * 1.8 + 32, sign: '°F'} : {value: celsius, sign: '°C'};
+    return unitsFor(setting).temperature === FAHRENHEIT
+        ? {value: celsius * 1.8 + 32, sign: '°F'}
+        : {value: celsius, sign: '°C'};
 }
 
 /** What of the names of GNOME's icons means which kind of weather; the first that fits. */
 const KINDS = [
-    ['storm', 'storm'], ['tornado', 'wind'], ['windy', 'wind'], ['snow', 'snow'], ['fog', 'fog'], ['showers-scattered', 'showers'],
+    ['storm', 'storm'], ['tornado', 'wind'], ['windy', 'wind'], ['snow', 'snow'], ['fog', 'fog'],
+    ['showers-scattered', 'showers'],
     ['showers', 'rain'], ['few-clouds', 'partly'], ['overcast', 'cloudy'], ['severe', 'storm'], ['clear', 'clear'],
 ];
 /** For when GNOME's library speaks another language. */
 const KIND_NAMES = {
-    storm: N_('Thunderstorm'), wind: N_('Windy'), snow: N_('Snow'), fog: N_('Fog'), showers: N_('Showers'), rain: N_('Rain'), partly: N_('Partly cloudy'),
+    storm: N_('Thunderstorm'), wind: N_('Windy'), snow: N_('Snow'), fog: N_('Fog'), showers: N_('Showers'),
+    rain: N_('Rain'), partly: N_('Partly cloudy'),
     cloudy: N_('Cloudy'), clear: N_('Clear sky'),
 };
 const kindOf = icon => KINDS.find(([part]) => icon?.includes(part))?.[1] ?? 'cloudy';
@@ -56,7 +63,9 @@ function windText(info, speed) {
     const [there, value, direction] = info.get_value_wind(speed);
     if (!isSystemLanguage())
         return there ? `${Math.round(value)} ${GWeather.SpeedUnit.to_string(speed)}` : '';
-    return there ? `${GWeather.WindDirection.to_string(direction)} / ${Math.round(value)} ${GWeather.SpeedUnit.to_string(speed)}` : '';
+    return there
+        ? `${GWeather.WindDirection.to_string(direction)} / ${Math.round(value)} ${GWeather.SpeedUnit.to_string(speed)}`
+        : '';
 }
 
 function readEntry(info, {temperature, speed}) {
@@ -68,13 +77,18 @@ function readEntry(info, {temperature, speed}) {
         value: number(info.get_value_temp(temperature)),
         celsius: number(info.get_value_temp(CENTIGRADE)),
         feels: number(info.get_value_apparent(temperature)),
-        text: isSystemLanguage() ? known(info.get_conditions()) || known(info.get_sky()) : _(KIND_NAMES[kindOf(info.get_icon_name())]),
+        text: isSystemLanguage()
+            ? known(info.get_conditions()) || known(info.get_sky())
+            : _(KIND_NAMES[kindOf(info.get_icon_name())]),
         humidity: known(info.get_humidity()),
         wind: windText(info, speed),
     };
 }
 
-/** info: a GWeather.Info that has its forecast; unit: as the setting `weather-unit`. Returns a report, or null if there is nothing in it. */
+/**
+ * info: a GWeather.Info that has its forecast; unit: as the setting `weather-unit`. Returns a report, or null if there
+ * is nothing in it.
+ */
 export function readReport(info, unit, taken) {
     const units = unitsFor(unit);
     const entries = info.get_forecast_list().map(entry => readEntry(entry, units))
@@ -110,15 +124,18 @@ export function clockText(time, report, twelve) {
 const hourText = (time, report, twelve) => inZone(time, report).format(twelve ? '%-I %p' : '%H:00');
 
 function daysOf(report, now) {
-    const days = Map.groupBy(report.entries, ({time}) => dayOf(time, report)), today = dayOf(now, report);
+    const days = Map.groupBy(report.entries, ({time}) => dayOf(time, report));
+    const today = dayOf(now, report);
     return [...days].filter(([day]) => day >= today).map(([day, entries]) => {
-        const date = inZone(entries[0].time, report), fromNoon = ({time}) => Math.abs(inZone(time, report).get_hour() - NOON);
+        const date = inZone(entries[0].time, report);
+        const fromNoon = ({time}) => Math.abs(inZone(time, report).get_hour() - NOON);
         const weekday = date.get_day_of_week() % 7;
         const values = entries.map(({value}) => value), celsius = entries.map(e => e.celsius);
         return {
             name: day === today ? _('Today') : dayName(weekday, 'long'), short: dayName(weekday, 'short'),
             kind: entries.toSorted((a, b) => fromNoon(a) - fromNoon(b))[0].kind,
-            high: Math.max(...values), low: Math.min(...values), warmest: Math.max(...celsius), coldest: Math.min(...celsius),
+            high: Math.max(...values), low: Math.min(...values), warmest: Math.max(...celsius),
+            coldest: Math.min(...celsius),
         };
     });
 }
@@ -129,29 +146,37 @@ function wayOf({rise, set}, now) {
     return since <= length ? {up: true, way: since / length} : {up: false, way: (since - length) / (DAY_S - length)};
 }
 
-/** What there is to see at a moment: its entry with {hours, days, sun, high, low, place}. Goes on with what was forecast. */
+/**
+ * What there is to see at a moment: its entry with {hours, days, sun, high, low, place}. Goes on with what was
+ * forecast.
+ */
 export function viewOf(report, now, twelve = false) {
     const at = Math.max(0, report.entries.findLastIndex(({time}) => time <= now));
     const days = daysOf(report, now), [today] = days;
     return {
         ...report.entries[at], place: report.place, days,
         temp: degrees(report.entries[at].value), high: today?.high ?? NaN, low: today?.low ?? NaN,
-        hours: report.entries.slice(at).map((entry, i) => ({...entry, name: i ? hourText(entry.time, report, twelve) : _('Now')})),
+        hours: report.entries.slice(at)
+            .map((entry, i) => ({...entry, name: i ? hourText(entry.time, report, twelve) : _('Now')})),
         sun: report.sun && wayOf(report.sun, now),
     };
 }
 
 /** To draw while nothing is known. */
-export const BLANK = {kind: 'partly', day: true, temp: '–', value: NaN, celsius: NaN, high: NaN, low: NaN, hours: [], days: [], sun: null, place: '', text: ''};
+export const BLANK = {kind: 'partly', day: true, temp: '–', value: NaN, celsius: NaN, high: NaN, low: NaN, hours: [],
+    days: [], sun: null, place: '', text: ''};
 
 /** A day like any, for the pictures in the settings window. */
 export function sampleView(unit) {
     const fahrenheit = unitsFor(unit).temperature === FAHRENHEIT;
     const start = 1782208800, kinds = ['partly', 'clear', 'rain']; // 10:00 on a day in June
     const entries = Array.from({length: 72}, (_v, i) => {
-        const hour = (10 + i) % 24, celsius = 19 - 6 * Math.cos((hour - 3) / 12 * Math.PI) - Math.floor(i / 24);
-        return {time: start + i * 3600, kind: kinds[Math.floor((10 + i) / 24)] ?? 'rain', day: hour > 5 && hour < 21, celsius,
+        const hour = (10 + i) % 24;
+        const celsius = 19 - 6 * Math.cos((hour - 3) / 12 * Math.PI) - Math.floor(i / 24);
+        return {time: start + i * 3600, kind: kinds[Math.floor((10 + i) / 24)] ?? 'rain',
+            day: hour > 5 && hour < 21, celsius,
             value: fahrenheit ? celsius * 1.8 + 32 : celsius, text: _('Partly cloudy')};
     });
-    return viewOf({place: _('London'), zone: GLib.TimeZone.new_utc(), entries, sun: {rise: start - 5 * 3600, set: start + 10 * 3600}}, start + 60);
+    return viewOf({place: _('London'), zone: GLib.TimeZone.new_utc(), entries,
+        sun: {rise: start - 5 * 3600, set: start + 10 * 3600}}, start + 60);
 }

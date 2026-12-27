@@ -120,21 +120,26 @@ export function drawBadge(cr, w, h, {shape, colour, what}) {
     cr.restore();
 }
 
-/** What the settings say, for {count, sound: 'on', 'silent' or null, media: 'playing', 'paused' or null}: the badges by where they go,
- * [[place, [{kind, shape, colour, what}]]]. In the same place the notifications come first. */
+/**
+ * What the settings say, for {count, sound: 'on', 'silent' or null, media: 'playing', 'paused' or null}: the badges by
+ * where they go, [[place, [{kind, shape, colour, what}]]]. In the same place the notifications come first.
+ */
 export function badgesFor(settings, {count, sound, media}) {
     const badges = [];
     if (count > 0) {
         badges.push({kind: 'badge', what: settings.get_string('badge-content') === 'number' ? countText(count) : ''});
     }
     if (sound)
-        badges.push({kind: 'sound', what: {silent: sound === 'silent'}, does: sound === 'silent' ? _('Unmute') : _('Mute')});
+        badges.push({kind: 'sound', what: {silent: sound === 'silent'},
+            does: sound === 'silent' ? _('Unmute') : _('Mute')});
     if (media)
-        badges.push({kind: 'media', what: {paused: media === 'paused'}, does: media === 'paused' ? _('Play') : _('Pause')});
+        badges.push({kind: 'media', what: {paused: media === 'paused'},
+            does: media === 'paused' ? _('Play') : _('Pause')});
     const places = new Map();
     for (const badge of badges) {
         const read = name => settings.get_string(`${badge.kind}-${name}`);
-        const colour = parseColour(read('colour')) ?? parseColour(settings.get_default_value(`${badge.kind}-colour`).unpack());
+        const colour = parseColour(read('colour')) ??
+            parseColour(settings.get_default_value(`${badge.kind}-colour`).unpack());
         const place = read('place');
         places.set(place, [...places.get(place) ?? [], {...badge, shape: read('shape'), colour}]);
     }

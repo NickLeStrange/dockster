@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The first time something shows after logging in, drawing it can take long. An animation goes on from where it was then,
-// instead of jumping to where it would have been by the clock: its start would never be seen.
+// The first time something shows after logging in, drawing it can take long. An animation goes on from where it was
+// then, instead of jumping to where it would have been by the clock: its start would never be seen.
 
 const LONGEST_FRAME_MS = 50;
 const [SMOOTH_MS, SETTLING_FRAMES, SETTLING_MS] = [34, 4, 1000];
 
-/** timeline: a Clutter.Timeline or transition; to be called before anything else follows its frames. settles: it waits at its
- * start until the frames come smoothly, at least so many of them, but not for ever */
+/**
+ * timeline: a Clutter.Timeline or transition; to be called before anything else follows its frames. settles: it waits
+ * at its start until the frames come smoothly, at least so many of them, but not for ever
+ */
 export function keepSteady(timeline, {settles = false} = {}) {
     let last = 0, frames = 0, waited = 0;
     timeline.connect('new-frame', (_timeline, now) => {

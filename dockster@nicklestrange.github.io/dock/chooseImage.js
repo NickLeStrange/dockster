@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Asking for an image, or for music: the desktop's own window for choosing files, which GNOME Shell can only get through the portal.
+// Asking for an image, or for music: the desktop's own window for choosing files, which GNOME Shell can only get
+// through the portal.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -27,15 +28,17 @@ export const chooseMusic = (title, chosen, failed) => chooseFile(title, MUSIC, c
 function chooseFile(title, [name, kinds], chosen, failed, cancelled = () => {}) {
     stopChoosing();
     const bus = Gio.DBus.session, token = `dockster${GLib.random_int()}`;
-    const path = `/org/freedesktop/portal/desktop/request/${bus.get_unique_name().slice(1).replaceAll('.', '_')}/${token}`;
-    const id = bus.signal_subscribe(PORTAL, REQUEST, 'Response', path, null, Gio.DBusSignalFlags.NONE, (_c, _s, _p, _i, _n, answer) => {
-        stopChoosing();
-        const [response, {uris}] = answer.recursiveUnpack();
-        if (response === 0 && uris?.length)
-            chosen(uris[0]);
-        else
-            cancelled();
-    });
+    const path =
+        `/org/freedesktop/portal/desktop/request/${bus.get_unique_name().slice(1).replaceAll('.', '_')}/${token}`;
+    const id = bus.signal_subscribe(PORTAL, REQUEST, 'Response', path, null, Gio.DBusSignalFlags.NONE,
+        (_c, _s, _p, _i, _n, answer) => {
+            stopChoosing();
+            const [response, {uris}] = answer.recursiveUnpack();
+            if (response === 0 && uris?.length)
+                chosen(uris[0]);
+            else
+                cancelled();
+        });
     waiting = () => {
         waiting = null;
         bus.signal_unsubscribe(id);

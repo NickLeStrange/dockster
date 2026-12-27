@@ -17,7 +17,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {canTakeOff, takeOff, undoable} from './contents.js';
 import {DockPopup} from './popup.js';
 import {_} from '../shared/language.js';
-import {SHOW_DESKTOP} from '../shared/layout.js';
+import {isDriveKey, SHOW_DESKTOP} from '../shared/layout.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const LABEL_OFFSET = 24; // px from the pointer
@@ -71,12 +71,16 @@ export class DragOff {
         this._catcher = null;
     }
 
-    /** What is dragged, or null if it can't leave: what comes from the start menu, and apps GNOME only knows by a window. */
+    /**
+     * What is dragged, or null if it can't leave: what comes from the start menu, apps GNOME only knows by a window,
+     * and drives.
+     */
     _describe(source) {
         const {app, dock} = source, key = source.placeKey ?? (source.inFolder ? app.get_id() : null);
-        if (!key || app?.is_window_backed())
+        if (!key || app?.is_window_backed() || isDriveKey(key))
             return null;
-        return {key, dock, name: app?.get_name() ?? (_(WIDGET_NAMES[source.key] ?? '') || source.labelText), shape: source.desktopShape,
+        return {key, dock, name: app?.get_name() ?? (_(WIDGET_NAMES[source.key] ?? '') || source.labelText),
+            shape: source.desktopShape,
             removable: canTakeOff(this._docks.settings, key)};
     }
 
@@ -87,7 +91,8 @@ export class DragOff {
         if (this._docks.all.some(d => this._isNear(d, x, y)))
             return [];
         const setting = this._docks.settings.get_string('drag-off');
-        const chosen = key === SHOW_DESKTOP && setting !== 'nothing' ? 'remove' : setting; // (it is of no use on the desktop)
+        // (it is of no use on the desktop)
+        const chosen = key === SHOW_DESKTOP && setting !== 'nothing' ? 'remove' : setting;
         if (chosen === 'desktop' || chosen === 'ask' && !removable)
             return [_('Put {name} on the desktop', {name}), 'desktop'];
         if (chosen === 'ask')
@@ -125,7 +130,8 @@ export class DragOff {
         const [, what] = this._outcome(thing, x, y);
         if (!what)
             return false;
-        const [left, top] = actor.get_transformed_position(), [width, height] = actor.get_transformed_size();
+        const [left, top] = actor.get_transformed_position();
+        const [width, height] = actor.get_transformed_size();
         const spot = {x: left + width / 2, y: top + height / 2};
         // Later: it changes what is on the dock, and what was dragged may go with that.
         this._forget();

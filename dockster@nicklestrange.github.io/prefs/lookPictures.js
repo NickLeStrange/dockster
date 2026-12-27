@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Pictures of the widgets' looks for the settings window: the dock's own drawings (shared/looks.js), with something to show.
-// Where the dock has icons in a look, these have a simple sign.
+// Pictures of the widgets' looks for the settings window: the dock's own drawings (shared/looks.js), with something to
+// show. Where the dock has icons in a look, these have a simple sign.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -18,26 +18,34 @@ import {PLAIN_MOVES} from '../shared/workspaceLooks.js';
 
 const LIGHT = [255, 255, 255];
 const APPS = ['#e8574c', '#3f7fd9', '#38a355', '#8a5ad1']; // stand for apps' icons
-const METER = {name: 'CPU', text: '42%', fraction: 0.42, colour: [53, 132, 228], history: Array.from({length: 30}, (_v, i) => 0.4 + 0.25 * Math.sin(i / 4))};
+const METER = {name: 'CPU', text: '42%', fraction: 0.42, colour: [53, 132, 228],
+    history: Array.from({length: 30}, (_v, i) => 0.4 + 0.25 * Math.sin(i / 4))};
 const SHOWN_WORKSPACES = 3;
 const MANY = 2; // apps side by side
 /** What a look for the desktop is of: the same as on the dock. */
 export const ON_DOCK = {
-    'desktop-digital-look': 'digital-clock-look', 'desktop-analog-look': 'analog-clock-look', 'desktop-calendar-look': 'calendar-look',
-    'desktop-weather-look': 'weather-look', 'desktop-meter-look': 'meter-look', 'desktop-card-look': 'notifications-look',
+    'desktop-digital-look': 'digital-clock-look', 'desktop-analog-look': 'analog-clock-look',
+    'desktop-calendar-look': 'calendar-look',
+    'desktop-weather-look': 'weather-look', 'desktop-meter-look': 'meter-look',
+    'desktop-card-look': 'notifications-look',
 };
 
 /** The workspace switcher's plain looks, [aspect of one, how to draw it]: the dock makes those of actors. */
 const PLAIN_WORKSPACES = {
-    dots: [0.5, (p, {current}) => p.box(current ? 0.02 : 0.15, 0.4, current ? 0.46 : 0.2, 0.2, 0.1, '#ffffff', {alpha: current ? 1 : 0.45})],
-    bars: [0.28, (p, {current}) => p.box(current ? 0.04 : 0.09, 0.2, current ? 0.2 : 0.1, 0.6, 0.05, '#ffffff', {alpha: current ? 1 : 0.45})],
+    dots: [0.5,
+        (p, {current}) => p.box(current ? 0.02 : 0.15, 0.4, current ? 0.46 : 0.2, 0.2, 0.1, '#ffffff',
+            {alpha: current ? 1 : 0.45})],
+    bars: [0.28,
+        (p, {current}) => p.box(current ? 0.04 : 0.09, 0.2, current ? 0.2 : 0.1, 0.6, 0.05, '#ffffff',
+            {alpha: current ? 1 : 0.45})],
     numbers: [0.7, (p, {index, current}) => {
         p.box(0.05, 0.2, 0.6, 0.6, 0.12, current ? '#3584e4' : '#ffffff', {alpha: current ? 1 : 0.18});
         p.text(index + 1, 0.05, 0.33, 0.6, 0.34, '#ffffff');
     }],
     names: [1.15, (p, {index, current}) => {
         p.box(0.05, 0.2, 1.05, 0.6, 0.12, current ? '#3584e4' : '#ffffff', {alpha: current ? 1 : 0.18});
-        p.text([_('workspace|Work'), _('workspace|Mail'), _('workspace|Play')][index], 0.12, 0.35, 0.91, 0.3, '#ffffff', {like: 'Work'});
+        p.text([_('workspace|Work'), _('workspace|Mail'), _('workspace|Play')][index], 0.12, 0.35, 0.91, 0.3, '#ffffff',
+            {like: 'Work'});
     }],
     screens: [1.1, (p, {index, current}) => {
         p.box(0.04, 0.2, 1.02, 0.6, 0.1, current ? '#3584e4' : '#ffffff', {alpha: current ? 1 : 0.18});
@@ -70,7 +78,9 @@ const TRAY_SIGNS = {
 };
 const TRAY_ICONS = [TRAY_SIGNS.network, TRAY_SIGNS.volume, TRAY_SIGNS.battery];
 
-/** Where the dock has an icon, the i-th of a look: draws that, one by one. index: which of several looks side by side */
+/**
+ * Where the dock has an icon, the i-th of a look: draws that, one by one. index: which of several looks side by side
+ */
 function inside(p, look, place, draw, i = 0, index = 0) {
     const {x, y, turn, size} = placed(look, place, i, p.time, index);
     p.at(x, y, {size: place[2] * size, turn}, () => p.at(-0.5, -0.5, {}, draw));
@@ -100,7 +110,8 @@ function drawStart(p, look) {
 }
 
 function drawBackground(p, look) {
-    const app = (place, i, index) => inside(p, look, place, () => p.box(0, 0, 1, 1, 0.25, APPS[(i + index) % APPS.length]), i, index);
+    const app = (place, i, index) => inside(p, look, place,
+        () => p.box(0, 0, 1, 1, 0.25, APPS[(i + index) % APPS.length]), i, index);
     const front = index => look.front && drawPart(p, look, index, LIGHT, 'front');
     if (look.places) {
         drawPart(p, look, 0, LIGHT);
@@ -120,7 +131,8 @@ function drawBackground(p, look) {
 function drawWorkspaces(p, name) {
     const look = workspaceLook(name);
     for (let index = 0; index < SHOWN_WORKSPACES; index++)
-        p.at(index * look.aspect, 0, {}, () => drawPart(p, look, {index, count: SHOWN_WORKSPACES, current: index === 1}, LIGHT));
+        p.at(index * look.aspect, 0, {},
+            () => drawPart(p, look, {index, count: SHOWN_WORKSPACES, current: index === 1}, LIGHT));
 }
 
 function workspaceLook(name) {
@@ -142,7 +154,8 @@ const DATA = {
         return {...timeText(now, timeFormat(settings)), ...dayText(now, region), date: numericDate(now, region), now};
     },
     'analog-clock-look': settings => ({time: new Date(), seconds: settings.get_boolean('analog-clock-seconds')}),
-    'calendar-look': settings => pageText(new Date(), settings.get_string('calendar-shows'), settings.get_string('calendar-region')),
+    'calendar-look': settings => pageText(new Date(), settings.get_string('calendar-shows'),
+        settings.get_string('calendar-region')),
     'desktop-calendar-look': settings => monthPage(new Date(), settings.get_string('calendar-region')),
     'weather-look': settings => sampleView(settings.get_string('weather-unit')),
     'meter-look': () => METER,
@@ -152,11 +165,15 @@ const DATA = {
 };
 
 /** The look a setting has when its value is `name`: {key, name}. */
-const shown = (settings, key, name) => name === 'same' ? {key: ON_DOCK[key], name: lookName(settings, ON_DOCK[key])} : {key, name};
+const shown = (settings, key, name) => name === 'same'
+    ? {key: ON_DOCK[key], name: lookName(settings, ON_DOCK[key])}
+    : {key, name};
 
 /** With as many beside each other as it is shown with. */
 const lookWidth = (key, {aspect}, name = '') =>
-    aspect * (key === 'workspaces-look' ? SHOWN_WORKSPACES : key === 'background-apps-look' && !isTogether(name) ? MANY : 1);
+    aspect * (key === 'workspaces-look'
+        ? SHOWN_WORKSPACES
+        : key === 'background-apps-look' && !isTogether(name) ? MANY : 1);
 
 /** How wide a look's picture is for its height. */
 export function lookAspect(settings, wantedKey, wantedName) {
@@ -173,14 +190,21 @@ export function sampleData(settings, key) {
     case 'digital-clock-look': case 'analog-clock-look': case 'desktop-digital-look': case 'desktop-analog-look':
     case 'calendar-look': case 'desktop-calendar-look': {
         const now = new Date();
-        return [{...dateWords(now, settings.get_string('calendar-region')), ...timeText(now, timeFormat(settings)), seconds: true}];
+        return [{
+            ...dateWords(now, settings.get_string('calendar-region')),
+            ...timeText(now, timeFormat(settings)),
+            seconds: true,
+        }];
     }
     case 'notifications-look':
         return [{waiting: false, quiet: false}, {waiting: true, quiet: false}, {waiting: false, quiet: true}];
     case 'trash-look':
         return ['items', 'empty', 'full'];
     default:
-        return [DATA[key]?.(settings) ?? (key === 'desktop-meter-look' ? METER : key === 'desktop-weather-look' ? DATA['weather-look'](settings) : {})];
+        return [DATA[key]?.(settings) ??
+            (key === 'desktop-meter-look'
+                ? METER
+                : key === 'desktop-weather-look' ? DATA['weather-look'](settings) : {})];
     }
 }
 
@@ -207,14 +231,18 @@ export function drawReady(cr, w, h, settings, key, look, time, data) {
 
 /** time: in seconds, if it moves; data: what it shows, if not what is usual */
 export function drawLook(cr, w, h, settings, wantedKey, wantedName, time = 0, data = null) {
-    const {key, name} = shown(settings, wantedKey, wantedName), looks = LOOKS[key], look = key === 'workspaces-look' ? name : looks.get(name);
-    const special = {'workspaces-look': drawWorkspaces, 'tray-look': drawTray, 'start-menu-look': drawStart, 'background-apps-look': drawBackground}[key];
+    const {key, name} = shown(settings, wantedKey, wantedName);
+    const looks = LOOKS[key];
+    const look = key === 'workspaces-look' ? name : looks.get(name);
+    const special = {'workspaces-look': drawWorkspaces, 'tray-look': drawTray, 'start-menu-look': drawStart,
+        'background-apps-look': drawBackground}[key];
     if (special) {
         special(new Pen(cr, w, h, lookAspect(settings, wantedKey, wantedName), time), look);
         return;
     }
     cr.save();
-    looks.draw(cr, w, h, name, data ?? (ownId(name) ? sampleData(settings, key).at(-1) : dataFor(settings, key, time > 0)), LIGHT, time);
+    looks.draw(cr, w, h, name,
+        data ?? (ownId(name) ? sampleData(settings, key).at(-1) : dataFor(settings, key, time > 0)), LIGHT, time);
     cr.restore();
     if (key === 'desktop-card-look') {
         const bell = 'notifications-look', bellTime = isAnimated(settings, bell) ? time : 0;

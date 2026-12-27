@@ -4,8 +4,8 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 //
-// A dock for GNOME. The modules in dock/ run in GNOME Shell, those in prefs/ in the settings window, and those in shared/ in
-// both; dock/docks.js makes a dock for each display that has one, and dock/dock.js puts it together.
+// A dock for GNOME. The modules in dock/ run in GNOME Shell, those in prefs/ in the settings window, and those in
+// shared/ in both; dock/docks.js makes a dock for each display that has one, and dock/dock.js puts it together.
 //
 // Extending the dock from another extension:
 //
@@ -23,8 +23,10 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Docks} from './dock/docks.js';
 import {stopChoosing} from './dock/chooseImage.js';
 import {clearColours} from './dock/iconColour.js';
+import {LoginView} from './dock/loginView.js';
 import {BUILTIN_PROVIDERS} from './dock/menu.js';
 import {cancelPending} from './dock/menuProperties.js';
+import {forgetOwnPictures} from './dock/ownPictures.js';
 import {Timekeeper} from './dock/timekeeper.js';
 import {stopSettling} from './dock/windows.js';
 import {languageTag, useLanguage} from './shared/language.js';
@@ -47,6 +49,7 @@ export default class DocksterExtension extends Extension {
         this._settings = this.getSettings();
         useLanguage(this._settings.get_string('language'));
         this._settings.connectObject('changed::language', () => this._changeLanguage(), this);
+        this._loginView = new LoginView(this._settings);
         this._time = new Timekeeper(this._settings);
         Main.sessionMode.connectObject('updated', () => this._sync(), this);
         this._sync();
@@ -58,8 +61,9 @@ export default class DocksterExtension extends Extension {
         Main.sessionMode.disconnectObject(this);
         this._settings.disconnectObject(this);
         this._stopDocks();
+        this._loginView.stop();
         this._time.stop();
-        this._time = this._settings = null;
+        this._loginView = this._time = this._settings = null;
     }
 
     get time() {
@@ -92,6 +96,7 @@ export default class DocksterExtension extends Extension {
         stopChoosing();
         stopSettling();
         clearColours();
+        forgetOwnPictures();
     }
 
     menuProviders() {

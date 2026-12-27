@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A row to choose one of a widget's looks: with a picture of the one there is, and all of them to pick from in a dialog, on one
-// page as they stand still and on another as they move.
+// A row to choose one of a widget's looks: with a picture of the one there is, and all of them to pick from in a
+// dialog, on one page as they stand still and on another as they move.
 
 import Adw from 'gi://Adw';
 import GLib from 'gi://GLib';
@@ -35,12 +35,26 @@ const titleOf = (key, name) => ownLook(name)?.name ?? _(LOOK_NAMES[key][name]);
 
 /** own: the buttons for one of the user's own */
 function lookButton(settings, key, name, animated, own = []) {
-    const size = key.startsWith('desktop-') ? LARGER : 1, [width, height] = [PICTURE_WIDTH, PICTURE_HEIGHT].map(px => Math.round(px * size));
+    const size = key.startsWith('desktop-') ? LARGER : 1;
+    const [width, height] = [PICTURE_WIDTH, PICTURE_HEIGHT].map(px => Math.round(px * size));
     const picture = new Gtk.DrawingArea({content_width: width, content_height: height});
-    picture.set_draw_func(drawOnDock((cr, w, h) => drawFitting(cr, w, h, settings, key, name, animated ? pictureTime() : 0)));
-    const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 6, margin_top: 6, margin_bottom: 6, margin_start: 6, margin_end: 6});
+    picture.set_draw_func(drawOnDock((cr, w, h) =>
+        drawFitting(cr, w, h, settings, key, name, animated ? pictureTime() : 0)));
+    const box = new Gtk.Box({
+        orientation: Gtk.Orientation.VERTICAL,
+        spacing: 6,
+        margin_top: 6,
+        margin_bottom: 6,
+        margin_start: 6,
+        margin_end: 6,
+    });
     box.append(picture);
-    box.append(new Gtk.Label({label: titleOf(key, name), ellipsize: Pango.EllipsizeMode.END, max_width_chars: 16, css_classes: ['caption']}));
+    box.append(new Gtk.Label({
+        label: titleOf(key, name),
+        ellipsize: Pango.EllipsizeMode.END,
+        max_width_chars: 16,
+        css_classes: ['caption'],
+    }));
     if (own.length) {
         const buttons = new Gtk.Box({halign: Gtk.Align.CENTER});
         own.forEach(button => buttons.append(button));
@@ -51,25 +65,42 @@ function lookButton(settings, key, name, animated, own = []) {
     return button;
 }
 
-/** All looks, still or moving. chosen(name): one was clicked; ownButtons(id): what can be done with one of the user's own */
+/**
+ * All looks, still or moving. chosen(name): one was clicked; ownButtons(id): what can be done with one of the user's
+ * own
+ */
 function looksPage(settings, key, animated, chosen, ownButtons) {
-    const grid = new Gtk.FlowBox({min_children_per_line: 2, max_children_per_line: 5, valign: Gtk.Align.START,
+    const grid = new Gtk.FlowBox({
+        min_children_per_line: 2,
+        max_children_per_line: 5,
+        valign: Gtk.Align.START,
         activate_on_single_click: true,
-        margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 18, row_spacing: 6, column_spacing: 6});
-    const names = Object.keys(LOOK_NAMES[key]).filter(name => name !== SAME || lookMoves(settings, key, SAME) === animated);
+        margin_start: 12,
+        margin_end: 12,
+        margin_top: 6,
+        margin_bottom: 18,
+        row_spacing: 6,
+        column_spacing: 6,
+    });
+    const names = Object.keys(LOOK_NAMES[key])
+        .filter(name => name !== SAME || lookMoves(settings, key, SAME) === animated);
     const buttons = [];
     const fill = () => {
         grid.remove_all();
         const own = ownNames(key).filter(name => ownLook(name).isMoving === animated);
-        buttons.splice(0, buttons.length, ...own.map(name => lookButton(settings, key, name, animated, ownButtons(ownId(name)))),
+        buttons.splice(0, buttons.length,
+            ...own.map(name => lookButton(settings, key, name, animated, ownButtons(ownId(name)))),
             ...names.map(name => lookButton(settings, key, name, animated)));
         buttons.forEach(button => grid.append(button));
     };
     fill();
     grid.connect('child-activated', (_g, {name}) => chosen(name));
-    /** The chosen one is marked, if it is on this page, and no other: going to one with the keyboard would mark that. */
+    /**
+     * The chosen one is marked, if it is on this page, and no other: going to one with the keyboard would mark that.
+     */
     const mark = () => {
-        const name = lookName(settings, key), now = lookMoves(settings, key, name) === animated ? buttons.find(button => button.name === name) : null;
+        const name = lookName(settings, key);
+        const now = lookMoves(settings, key, name) === animated ? buttons.find(button => button.name === name) : null;
         if (now && !now.is_selected())
             grid.select_child(now);
         else if (!now && grid.get_selected_children().length)
@@ -87,7 +118,8 @@ function looksPage(settings, key, animated, chosen, ownButtons) {
         whileShown(grid, () => buttons.filter(isInView).forEach(({picture}) => picture.queue_draw()));
     const page = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
     if (animated) {
-        const banner = new Adw.Banner({title: _('Animations are turned off in your computer’s settings, so these stand still for now.')});
+        const banner =
+            new Adw.Banner({title: _('Animations are turned off in your computer’s settings, so these stand still for now.')});
         Gtk.Settings.get_default().bind_property('gtk-enable-animations', banner, 'revealed',
             GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.INVERT_BOOLEAN);
         page.append(banner);
@@ -104,19 +136,27 @@ class LookDialog {
 
     present(title, parent) {
         const stack = this._stack = new Adw.ViewStack();
-        for (const [animated, name, icon] of [[false, _('Still'), 'media-playback-pause-symbolic'], [true, _('Animated'), 'media-playback-start-symbolic']]) {
-            this._pages.set(animated, looksPage(this._settings, this._key, animated, chosen => this._choose(chosen, animated), id => this._ownButtons(id)));
+        for (const [animated, name, icon] of [[false, _('Still'), 'media-playback-pause-symbolic'],
+            [true, _('Animated'), 'media-playback-start-symbolic']]) {
+            this._pages.set(animated, looksPage(this._settings, this._key, animated,
+                chosen => this._choose(chosen, animated), id => this._ownButtons(id)));
             stack.add_titled_with_icon(this._pages.get(animated).page, `${animated}`, name, icon);
         }
         this._toasts = new Adw.ToastOverlay({child: stack});
         const view = new Adw.ToolbarView({content: this._toasts}), header = new Adw.HeaderBar();
-        const add = new Gtk.Button({child: new Adw.ButtonContent({icon_name: 'list-add-symbolic', label: _('Make your own')})});
+        const add = new Gtk.Button({child: new Adw.ButtonContent({icon_name: 'list-add-symbolic',
+            label: _('Make your own')})});
         add.connect('clicked', () => makeLook(this._settings, this._key, add, id => this._added(id)));
         header.pack_start(add);
         header.pack_start(iconButton('folder-open-symbolic', _('Open a look from a folder'), () =>
             openLook(this._key, stack, id => this._added(id), problem => this._tell(problem))));
         view.add_top_bar(header);
-        view.add_top_bar(new Adw.ViewSwitcher({stack, policy: Adw.ViewSwitcherPolicy.WIDE, halign: Gtk.Align.CENTER, margin_bottom: 6}));
+        view.add_top_bar(new Adw.ViewSwitcher({
+            stack,
+            policy: Adw.ViewSwitcherPolicy.WIDE,
+            halign: Gtk.Align.CENTER,
+            margin_bottom: 6,
+        }));
         const now = this._show();
         this._dialog = new Adw.Dialog({title, child: view, content_width: 720, content_height: 560, focus_widget: now});
         this._dialog.present(parent);
@@ -160,7 +200,8 @@ class LookDialog {
 
     _ownButtons(id) {
         const change = iconButton('document-edit-symbolic', _('Change this look'), () =>
-            changeLook(this._settings, this._key, id, change, made => this._added(made, id)).catch(e => this._tell(e.message)));
+            changeLook(this._settings, this._key, id, change, made => this._added(made, id))
+                .catch(e => this._tell(e.message)));
         change.visible = false;
         canChange(id).then(can => (change.visible = can)).catch(e => console.warn(`dockster: ${e.message}`));
         const give = iconButton('document-save-symbolic', _('Save a copy in a folder, to give to others'), () =>
@@ -189,7 +230,9 @@ class LookDialog {
 
 /** also: other settings its picture shows */
 export function lookRow(settings, key, title, help, also = []) {
-    const row = new Adw.ActionRow({title, activatable: true}), name = () => lookName(settings, key), moves = () => lookMoves(settings, key, name());
+    const row = new Adw.ActionRow({title, activatable: true});
+    const name = () => lookName(settings, key);
+    const moves = () => lookMoves(settings, key, name());
     const aspect = () => lookAspect(settings, key, name());
     row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
     row.connect('activated', () => new LookDialog(settings, key).present(title, row));
@@ -201,5 +244,6 @@ export function lookRow(settings, key, title, help, also = []) {
     const keys = [key, 'animated-looks', 'own-looks', ...ON_DOCK[key] ? [ON_DOCK[key]] : []];
     keys.forEach(changed => settings.connect(`changed::${changed}`, sync));
     return withPreview(row, preview(settings, [...keys, ...also],
-        (cr, w, h) => drawFitting(cr, w, h, settings, key, name(), moves() ? pictureTime() : 0), aspect, WIDEST, moves));
+        (cr, w, h) => drawFitting(cr, w, h, settings, key, name(), moves() ? pictureTime() : 0),
+        aspect, WIDEST, moves));
 }

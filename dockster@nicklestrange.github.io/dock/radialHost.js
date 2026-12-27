@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// For what is on the radial dock (radial.js), its dock: the very same icons and widgets as on the real one, which it asks
-// for whatever isn't its own.
+// For what is on the radial dock (radial.js), its dock: the very same icons and widgets as on the real one, which it
+// asks for whatever isn't its own.
 
 import St from 'gi://St';
 
@@ -45,7 +45,9 @@ export class RadialHost {
 
     /** Menus open beside an icon, towards the middle of the screen. */
     sideFor(actor) {
-        const [x] = actor.get_transformed_position(), [width] = actor.get_transformed_size(), m = this.monitor;
+        const [x] = actor.get_transformed_position();
+        const [width] = actor.get_transformed_size();
+        const m = this.monitor;
         return x + width / 2 < m.x + m.width / 2 ? St.Side.RIGHT : St.Side.LEFT;
     }
 

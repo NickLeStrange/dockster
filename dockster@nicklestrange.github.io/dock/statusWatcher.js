@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Where apps that run in the background report the icon they would like to have (StatusNotifierWatcher, which apps look for
-// on the session bus). There can only be one: if another extension has it, or wants it later, that one gets it, and
+// Where apps that run in the background report the icon they would like to have (StatusNotifierWatcher, which apps look
+// for on the session bus). There can only be one: if another extension has it, or wants it later, that one gets it, and
 // statusItems.js follows it just as well.
 
 import Gio from 'gi://Gio';
@@ -85,18 +85,19 @@ export class StatusWatcher {
     _giveWay() {
         if (!this.owned)
             return;
-        this._bus.call(...BUS, 'ListQueuedOwners', new GLib.Variant('(s)', [WATCHER]), null, Gio.DBusCallFlags.NONE, -1, this._cancellable, (bus, result) => {
-            try {
-                if (bus.call_finish(result).deepUnpack()[0].length < 2)
-                    return;
-            } catch {
-                return; // it is nobody's, or we are going
-            }
-            Gio.bus_unown_name(this._nameId);
-            this.owned = false;
-            this._clear();
-            this._own();
-        });
+        this._bus.call(...BUS, 'ListQueuedOwners', new GLib.Variant('(s)', [WATCHER]), null, Gio.DBusCallFlags.NONE, -1,
+            this._cancellable, (bus, result) => {
+                try {
+                    if (bus.call_finish(result).deepUnpack()[0].length < 2)
+                        return;
+                } catch {
+                    return; // it is nobody's, or we are going
+                }
+                Gio.bus_unown_name(this._nameId);
+                this.owned = false;
+                this._clear();
+                this._own();
+            });
     }
 
     _clear() {
@@ -125,7 +126,8 @@ export class StatusWatcher {
             invocation.return_dbus_error('org.freedesktop.DBus.Error.InvalidArgs', 'Neither a name nor a path');
             return;
         }
-        const [name, path] = isPath ? [invocation.get_sender(), service] : [service, ITEM_PATH], id = `${name}@${path}`;
+        const [name, path] = isPath ? [invocation.get_sender(), service] : [service, ITEM_PATH];
+        const id = `${name}@${path}`;
         if (!this._items.has(id)) {
             this._items.set(id, this._bus.watch_name(name, Gio.BusNameWatcherFlags.NONE, null, () => this._remove(id)));
             this._tell('StatusNotifierItemRegistered', id);
@@ -148,7 +150,8 @@ export class StatusWatcher {
 
     _tell(signal, id) {
         this._object.emit_signal(signal, new GLib.Variant('(s)', [id]));
-        this._object.emit_property_changed('RegisteredStatusNotifierItems', new GLib.Variant('as', this.RegisteredStatusNotifierItems));
+        this._object.emit_property_changed('RegisteredStatusNotifierItems',
+            new GLib.Variant('as', this.RegisteredStatusNotifierItems));
     }
 
     stop() {

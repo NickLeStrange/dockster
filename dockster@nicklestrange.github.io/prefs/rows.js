@@ -11,12 +11,15 @@ import {_} from '../shared/language.js';
 /** An explanation, and under it what there is now. */
 export const withNow = (help, now) => `${help}\n${_('Now: {what}', {what: now})}`;
 
-/** A list of choices: [value (a text, a number, or on and off), name, what it does]. Under its title: what the setting is for, then what
- * the choice made does. */
+/**
+ * A list of choices: [value (a text, a number, or on and off), name, what it does]. Under its title: what the setting
+ * is for, then what the choice made does.
+ */
 export function comboRow(settings, key, title, help, choices) {
     // (Adw.ComboRow cuts its choice short beside a long explanation)
     const row = new Adw.ActionRow({title});
-    const menu = new Gtk.DropDown({model: Gtk.StringList.new(choices.map(([, name]) => _(name))), valign: Gtk.Align.CENTER});
+    const menu = new Gtk.DropDown({model: Gtk.StringList.new(choices.map(([, name]) => _(name))),
+        valign: Gtk.Align.CENTER});
     row.add_suffix(menu);
     row.activatable_widget = menu;
     const type = {number: 'int', boolean: 'boolean', string: 'string'}[typeof choices[0][0]];
@@ -64,7 +67,11 @@ export function sliderRow(settings, key, title, subtitle, {lower, upper, step, m
 
 /** A distance in pixels. */
 export function distanceRow(settings, key, title, subtitle) {
-    const row = new Adw.SpinRow({title, subtitle, adjustment: new Gtk.Adjustment({lower: 0, upper: 300, step_increment: 1, page_increment: 10})});
+    const row = new Adw.SpinRow({
+        title,
+        subtitle,
+        adjustment: new Gtk.Adjustment({lower: 0, upper: 300, step_increment: 1, page_increment: 10}),
+    });
     settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
     return row;
 }
@@ -77,7 +84,8 @@ export function unlessLocked(settings, widget) {
 
 /** Across the top of a page while the dock is locked. */
 export function lockedBanner(settings) {
-    const banner = new Adw.Banner({title: _('The dock is locked, so you can’t add or remove anything.'), button_label: _('Unlock')});
+    const banner = new Adw.Banner({title: _('The dock is locked, so you can’t add or remove anything.'),
+        button_label: _('Unlock')});
     settings.bind('locked', banner, 'revealed', Gio.SettingsBindFlags.GET);
     banner.connect('button-clicked', () => settings.set_boolean('locked', false));
     return banner;
@@ -85,7 +93,12 @@ export function lockedBanner(settings) {
 
 /** A button without a frame. */
 export function iconButton(icon, tooltip, clicked) {
-    const button = new Gtk.Button({icon_name: icon, tooltip_text: tooltip, valign: Gtk.Align.CENTER, css_classes: ['flat']});
+    const button = new Gtk.Button({
+        icon_name: icon,
+        tooltip_text: tooltip,
+        valign: Gtk.Align.CENTER,
+        css_classes: ['flat'],
+    });
     button.connect('clicked', clicked);
     return button;
 }

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A dock that isn't at an edge of the screen: the user drags it by its handle, or any other empty part of it, and it stays there.
-// What opens from it, and where it hides, goes by the edge it is nearest to. In the overview it is at that edge.
+// A dock that isn't at an edge of the screen: the user drags it by its handle, or any other empty part of it, and it
+// stays there. What opens from it, and where it hides, goes by the edge it is nearest to. In the overview it is at that
+// edge.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -31,7 +32,9 @@ class DocksterHandle extends St.DrawingArea {
     }
 
     vfunc_repaint() {
-        const cr = this.get_context(), [w, h] = this.get_surface_size(), scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const cr = this.get_context();
+        const [w, h] = this.get_surface_size();
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const ink = this._dock.isLight ? 0 : 1, {vertical} = this._dock;
         cr.setSourceRGBA(ink, ink, ink, 0.5);
         for (const along of [-0.5, 0.5]) {
@@ -105,14 +108,18 @@ export class FreeDock {
     rect(atEdge) {
         const {width, height} = atEdge, room = this._room(width, height), off = this._offEdge.value;
         const [across, down] = this._at ?? freePlace(this._settings, this._dock.connector);
-        const x = Math.round(room.x + room.across * across), y = Math.round(room.y + room.down * down);
+        const x = Math.round(room.x + room.across * across);
+        const y = Math.round(room.y + room.down * down);
         const mix = (from, to) => Math.round(from + (to - from) * off);
         return {...atEdge, x: this.vertical ? mix(atEdge.x, x) : x, y: this.vertical ? y : mix(atEdge.y, y)};
     }
 
     _goTo(value) {
-        this._offEdge.ease(value, {duration: this.on ? MOVE_MS : 0, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onStopped: () => this.on && this._dock.placement.update({settled: true})});
+        this._offEdge.ease(value, {
+            duration: this.on ? MOVE_MS : 0,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onStopped: () => this.on && this._dock.placement.update({settled: true}),
+        });
     }
 
     _keep() {
@@ -120,7 +127,9 @@ export class FreeDock {
         this.moving = false;
         this._at = null;
         if (at && connector)
-            this._settings.set_value('dock-places', new GLib.Variant('a{s(dd)}', {...this._settings.get_value('dock-places').deepUnpack(), [connector]: at}));
+            this._settings.set_value('dock-places',
+                new GLib.Variant('a{s(dd)}',
+                    {...this._settings.get_value('dock-places').deepUnpack(), [connector]: at}));
         this._dock.placement.queueUpdate();
         this._dock.autohide.queueCheck();
     }

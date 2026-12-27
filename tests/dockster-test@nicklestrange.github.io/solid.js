@@ -133,13 +133,13 @@ export async function solidChecks(test, dock, win, {sleep, waitFor}) {
     // ---- The line before apps that aren't pinned ----
     const line = () => {
         const all = dock.zoomItems, at = all.indexOf(dock.iconFor(TEST));
-        return all[at - 1] === dock._runningSeparator;
+        return all[at - 1] === dock.items._separators.running;
     };
     await sleep(500);
     const there = line();
     s.set_boolean('separator-running', false);
     await sleep(300);
-    check('the line before open apps can be left out', there && !line() && !dock.contains(dock._runningSeparator));
+    check('the line before open apps can be left out', there && !line() && !dock.contains(dock.items._separators.running));
     s.reset('separator-running');
 
     // ---- All windows away ----

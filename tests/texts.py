@@ -74,7 +74,7 @@ if __name__ == "__main__":
         sys.exit()
     languages = sys.argv[1:] or sorted(path.stem for path in (CODE / "translations").glob("*.json"))
     bad = [problem for language in languages for problem in problems(language, every)]
-    offered = set(re.findall(r"\['(\w+)', '", (CODE / "shared/language.js").read_text()))
+    offered = set(re.findall(r"\['(\w+)',\s*'", (CODE / "shared/language.js").read_text()))
     bad += [f"shared/language.js doesn't have {language}" for language in languages if language not in offered]
     bad += [f"no translation {language}" for language in offered - {path.stem for path in (CODE / "translations").glob("*.json")}]
     print("\n".join(f"FAIL {problem}" for problem in bad) or f"PASS {len(every)} texts, in {len(languages)} translations")

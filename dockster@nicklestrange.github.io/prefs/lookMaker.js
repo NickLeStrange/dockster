@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The dialog to make a look of one's own for a widget: a picture that may move, a background, texts, hands or a level, and how
-// they move, with a picture of it all at the top. Somebody else's look can be opened from its folder.
+// The dialog to make a look of one's own for a widget: a picture that may move, a background, texts, hands or a level,
+// and how they move, with a picture of it all at the top. Somebody else's look can be opened from its folder.
 
 import Adw from 'gi://Adw';
 import Cairo from 'cairo';
@@ -21,7 +21,8 @@ import {drawOnDock, pictureTime, whileShown} from './preview.js';
 import {iconButton} from './rows.js';
 
 const MOVE_NAMES = {
-    none: N_('Stands still'), sway: N_('Swings'), float: N_('Floats'), slide: N_('Slides'), breathe: N_('Breathes'), shake: N_('Shakes'), spin: N_('Spins'),
+    none: N_('Stands still'), sway: N_('Swings'), float: N_('Floats'), slide: N_('Slides'), breathe: N_('Breathes'),
+    shake: N_('Shakes'), spin: N_('Spins'),
     blink: N_('Blinks'),
 };
 const LEVEL_NAMES = {none: N_('None'), bar: N_('Bar'), column: N_('Column'), ring: N_('Ring')};
@@ -33,8 +34,11 @@ const copyOf = made => JSON.parse(JSON.stringify(made));
 /** names: {value: English name} */
 function choiceRow(title, subtitle, names, value, chosen) {
     const row = new Adw.ActionRow({title, subtitle}), values = Object.keys(names);
-    const menu = new Gtk.DropDown({model: Gtk.StringList.new(Object.values(names).map(name => _(name))), valign: Gtk.Align.CENTER,
-        selected: Math.max(0, values.indexOf(value))});
+    const menu = new Gtk.DropDown({
+        model: Gtk.StringList.new(Object.values(names).map(name => _(name))),
+        valign: Gtk.Align.CENTER,
+        selected: Math.max(0, values.indexOf(value)),
+    });
     menu.connect('notify::selected', () => chosen(values[menu.selected]));
     row.add_suffix(menu);
     row.activatable_widget = menu;
@@ -56,7 +60,8 @@ function colourRow(title, subtitle, value, chosen) {
 }
 
 function pickFiles(parent, title, picked) {
-    const images = new Gtk.FileFilter({name: _('Images')}), filters = new Gio.ListStore({item_type: Gtk.FileFilter});
+    const images = new Gtk.FileFilter({name: _('Images')});
+    const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
     images.add_mime_type('image/*');
     filters.append(images);
     const dialog = new Gtk.FileDialog({title, modal: true, filters});
@@ -96,7 +101,12 @@ class LookMaker {
 
     present(parent) {
         this._window = parent.get_root();
-        this._area = new Gtk.DrawingArea({content_height: PREVIEW_HEIGHT, halign: Gtk.Align.CENTER, margin_top: 6, margin_bottom: 12});
+        this._area = new Gtk.DrawingArea({
+            content_height: PREVIEW_HEIGHT,
+            halign: Gtk.Align.CENTER,
+            margin_top: 6,
+            margin_bottom: 12,
+        });
         this._area.set_draw_func(drawOnDock((cr, w, h) => {
             if (this._look)
                 drawReady(cr, w, h, this._settings, this._key, this._look, pictureTime(), this._sample);
@@ -104,14 +114,20 @@ class LookMaker {
         whileShown(this._area, () => this._area.queue_draw());
         this._page = new Adw.PreferencesPage();
         this._toasts = new Adw.ToastOverlay({child: this._page});
-        const cancel = new Gtk.Button({label: _('Cancel')}), save = new Gtk.Button({label: _('Save'), css_classes: ['suggested-action']});
+        const cancel = new Gtk.Button({label: _('Cancel')});
+        const save = new Gtk.Button({label: _('Save'), css_classes: ['suggested-action']});
         const header = new Adw.HeaderBar({show_start_title_buttons: false, show_end_title_buttons: false});
         header.pack_start(cancel);
         header.pack_end(save);
         const view = new Adw.ToolbarView({content: this._toasts});
         view.add_top_bar(header);
         view.add_top_bar(this._area);
-        this._dialog = new Adw.Dialog({title: _('Your own look'), child: view, content_width: 620, content_height: 720});
+        this._dialog = new Adw.Dialog({
+            title: _('Your own look'),
+            child: view,
+            content_width: 620,
+            content_height: 720,
+        });
         cancel.connect('clicked', () => this._dialog.close());
         save.connect('clicked', () => this._save());
         this._dialog.connect('closed', () => !this._isKept && removeFolder(this._folder));
@@ -153,7 +169,8 @@ class LookMaker {
     }
 
     _fill() {
-        const groups = [this._general(), this._pictureGroup(), this._backgroundGroup(), ...this._textGroups(), this._handsGroup(), this._levelGroup(),
+        const groups = [this._general(), this._pictureGroup(), this._backgroundGroup(), ...this._textGroups(),
+            this._handsGroup(), this._levelGroup(),
             this._iconGroup()];
         groups.filter(Boolean).forEach(group => this._page.add(group));
     }
@@ -163,21 +180,33 @@ class LookMaker {
         const name = new Adw.EntryRow({title: _('Name of the look'), text: made.name});
         name.connect('changed', () => (made.name = name.text));
         group.add(name);
-        this._width = numberRow(_('Width'), _('For its height: 1 is square, 2 is twice as wide as high.'), {lower: 0.5, upper: 4, step: 0.05, digits: 2},
+        this._width = numberRow(_('Width'), _('For its height: 1 is square, 2 is twice as wide as high.'), {
+            lower: 0.5,
+            upper: 4,
+            step: 0.05,
+            digits: 2,
+        },
             made.width, value => this._set('width', value));
         group.add(this._width);
         if (this._key.startsWith('desktop-')) {
-            group.add(numberRow(_('Height on the desktop'), _('As a number of icons, one above the other.'), {lower: 1, upper: 8, step: 0.1, digits: 1},
+            group.add(numberRow(_('Height on the desktop'), _('As a number of icons, one above the other.'), {
+                lower: 1,
+                upper: 8,
+                step: 0.1,
+                digits: 1,
+            },
                 made.height, value => this._set('height', value)));
         }
         return group;
     }
 
     _pictureGroup() {
-        const group = new Adw.PreferencesGroup({title: _('Pictures'), description: _('PNG, JPEG, SVG or WebP, or a GIF that moves. Choose several at once to ' +
-            'show them one after the other, by their names. Square and see-through ones of 256 by 256 pixels look best.')});
+        const group = new Adw.PreferencesGroup({title: _('Pictures'),
+            description: _('PNG, JPEG, SVG or WebP, or a GIF that moves. Choose several at once to ' +
+                'show them one after the other, by their names. Square and see-through ones of 256 by 256 pixels look best.')});
         const states = statesOf(this._made.kind);
-        this._pictureRows(group, 'main', _('Picture'), states.length ? _('Shows whenever none of those below does.') : '');
+        this._pictureRows(group, 'main', _('Picture'),
+            states.length ? _('Shows whenever none of those below does.') : '');
         states.forEach(state => this._pictureRows(group, state, _(STATE_NAMES[state]), ''));
         return group;
     }
@@ -195,7 +224,12 @@ class LookMaker {
             pictures[state].move = value;
             this.changed();
         });
-        const pace = numberRow(_('Seconds for all pictures'), _('How long it takes until they begin again.'), {lower: 0.1, upper: 60, step: 0.1, digits: 1},
+        const pace = numberRow(_('Seconds for all pictures'), _('How long it takes until they begin again.'), {
+            lower: 0.1,
+            upper: 60,
+            step: 0.1,
+            digits: 1,
+        },
             pictures[state]?.seconds ?? 1, value => {
                 if (pictures[state])
                     pictures[state].seconds = value;
@@ -208,7 +242,8 @@ class LookMaker {
         };
         choose.connect('clicked', () => pickFiles(this._window, title, files => {
             try {
-                const sorted = files.sort((a, b) => a.get_basename().localeCompare(b.get_basename(), undefined, {numeric: true}));
+                const sorted = files.sort((a, b) =>
+                    a.get_basename().localeCompare(b.get_basename(), undefined, {numeric: true}));
                 const {aspect, ...picture} = makePicture(sorted, this._folder, `picture-${this._pictures++}.png`);
                 const isFirst = !Object.keys(pictures).length;
                 pictures[state] = {move: pictures[state]?.move ?? 'none', ...picture};
@@ -230,9 +265,15 @@ class LookMaker {
 
     _backgroundGroup() {
         const made = this._made, group = new Adw.PreferencesGroup({title: _('Background')});
-        const toggle = new Adw.SwitchRow({title: _('Tile'), subtitle: _('A tile in one colour, behind everything.'), active: Boolean(made.background)});
-        const colour = colourRow(_('Colour of the tile'), '', made.background || '#26262b', value => this._set('background', value));
-        const round = numberRow(_('Rounded corners'), _('0 is square, 100 is round.'), {lower: 0, upper: 100, step: 5}, made.round,
+        const toggle = new Adw.SwitchRow({
+            title: _('Tile'),
+            subtitle: _('A tile in one colour, behind everything.'),
+            active: Boolean(made.background),
+        });
+        const colour = colourRow(_('Colour of the tile'), '', made.background || '#26262b',
+            value => this._set('background', value));
+        const round = numberRow(_('Rounded corners'), _('0 is square, 100 is round.'),
+            {lower: 0, upper: 100, step: 5}, made.round,
             value => this._set('round', value));
         const sync = () => [colour, round].forEach(row => (row.visible = toggle.active));
         toggle.connect('notify::active', () => {
@@ -245,23 +286,31 @@ class LookMaker {
     }
 
     _textGroups() {
-        const fields = fieldsOf(this._made.kind), names = {'': N_('Nothing'), ...Object.fromEntries(fields.map(field => [field, FIELD_NAMES[field]]))};
+        const fields = fieldsOf(this._made.kind);
+        const names = {'': N_('Nothing'), ...Object.fromEntries(fields.map(field => [field, FIELD_NAMES[field]]))};
         return !fields.length ? [] : this._made.texts.map((text, i) => {
-            const group = new Adw.PreferencesGroup({title: i ? _('Second text') : _('Text')}), set = what => value => {
+            const group = new Adw.PreferencesGroup({title: i ? _('Second text') : _('Text')});
+            const set = what => value => {
                 text[what] = value;
                 this.changed();
             };
-            const font = new Adw.ActionRow({title: _('Font')}), button = new Gtk.FontDialogButton({dialog: new Gtk.FontDialog(), level: Gtk.FontLevel.FAMILY,
-                valign: Gtk.Align.CENTER});
+            const font = new Adw.ActionRow({title: _('Font')});
+            const button = new Gtk.FontDialogButton({
+                dialog: new Gtk.FontDialog(),
+                level: Gtk.FontLevel.FAMILY,
+                valign: Gtk.Align.CENTER,
+            });
             if (text.font)
                 button.font_desc = Pango.FontDescription.from_string(text.font);
             button.connect('notify::font-desc', () => set('font')(button.font_desc.get_family()));
             font.add_suffix(button);
             const rows = [
                 colourRow(_('Colour of the text'), '', text.colour, set('colour')), font,
-                numberRow(_('Size'), _('Of the whole height, in %. It gets smaller if it doesn’t fit.'), {lower: 5, upper: 100, step: 5}, text.size,
+                numberRow(_('Size'), _('Of the whole height, in %. It gets smaller if it doesn’t fit.'),
+                    {lower: 5, upper: 100, step: 5}, text.size,
                     set('size')),
-                numberRow(_('How far down'), _('0 is at the top, 100 at the bottom.'), {lower: 0, upper: 100, step: 5}, text.at, set('at')),
+                numberRow(_('How far down'), _('0 is at the top, 100 at the bottom.'), {lower: 0, upper: 100, step: 5},
+                    text.at, set('at')),
                 choiceRow(_('How it moves'), '', MOVE_NAMES, text.move, set('move')),
             ];
             const sync = () => rows.forEach(row => (row.visible = Boolean(text.field)));
@@ -280,9 +329,13 @@ class LookMaker {
         if (made.kind !== 'clock')
             return null;
         const group = new Adw.PreferencesGroup({title: _('Hands')});
-        const toggle = new Adw.SwitchRow({title: _('Hands of a clock'), subtitle: _('A second hand is there as well while the clock with hands shows seconds.'),
-            active: made.hands});
-        const colour = colourRow(_('Colour of the hands'), '', made.handColour, value => this._set('handColour', value));
+        const toggle = new Adw.SwitchRow({
+            title: _('Hands of a clock'),
+            subtitle: _('A second hand is there as well while the clock with hands shows seconds.'),
+            active: made.hands,
+        });
+        const colour = colourRow(_('Colour of the hands'), '', made.handColour,
+            value => this._set('handColour', value));
         toggle.connect('notify::active', () => {
             this._set('hands', toggle.active);
             colour.visible = toggle.active;
@@ -297,7 +350,8 @@ class LookMaker {
         if (made.kind !== 'meter')
             return null;
         const group = new Adw.PreferencesGroup({title: _('Level')});
-        const colour = colourRow(_('Colour of the level'), '', made.levelColour, value => this._set('levelColour', value));
+        const colour = colourRow(_('Colour of the level'), '', made.levelColour,
+            value => this._set('levelColour', value));
         const sync = () => (colour.visible = made.level !== 'none');
         group.add(choiceRow(_('Shape'), _('Shows how full it is.'), LEVEL_NAMES, made.level, value => {
             this._set('level', value);
@@ -313,7 +367,12 @@ class LookMaker {
         if (!made.iconSize)
             return null;
         const group = new Adw.PreferencesGroup({title: _('Icon')});
-        group.add(numberRow(_('Size of the icon'), _('The widget puts its own icon on your look. In % of the height.'), {lower: 10, upper: 100, step: 5},
+        group.add(numberRow(_('Size of the icon'),
+            _('The widget puts its own icon on your look. In % of the height.'), {
+                lower: 10,
+                upper: 100,
+                step: 5,
+            },
             made.iconSize, value => this._set('iconSize', value)));
         return group;
     }
@@ -356,14 +415,16 @@ export const canChange = async id => Boolean((await readLook(lookFolder(id)))?.m
 
 /** done(id): the changed one, which takes the place of the other */
 export async function changeLook(settings, key, id, parent, done) {
-    const {made} = await readLook(lookFolder(id)), maker = new LookMaker(settings, key, {...startOf(key), ...copyOf(made)}, done);
+    const {made} = await readLook(lookFolder(id));
+    const maker = new LookMaker(settings, key, {...startOf(key), ...copyOf(made)}, done);
     maker.takePictures(lookFolder(id));
     maker.present(parent);
 }
 
 /** done(id): it is there; failed(problem) */
 export function openLook(key, parent, done, failed) {
-    pickFolder(parent.get_root(), _('Open a look: choose its folder'), folder => importLook(folder, key).then(done, e => failed(e.message)));
+    pickFolder(parent.get_root(), _('Open a look: choose its folder'),
+        folder => importLook(folder, key).then(done, e => failed(e.message)));
 }
 
 export function giveLook(id, parent, done, failed) {

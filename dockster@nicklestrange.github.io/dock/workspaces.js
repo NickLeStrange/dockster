@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The workspace switcher: a mark for each workspace, in the look chosen in the settings. A click shows them all, in GNOME's
-// overview; scrolling goes to the next, and its menu to any of them. An app dropped on one moves its windows there (iconDrops.js).
+// The workspace switcher: a mark for each workspace, in the look chosen in the settings. A click shows them all, in
+// GNOME's overview; scrolling goes to the next, and its menu to any of them. An app dropped on one moves its windows
+// there (iconDrops.js).
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -30,7 +31,10 @@ const FADED = 115; // opacity of those that aren't the current one
 const DRAWN_ON_SIDE = 0.8; // of an icon's height: a drawn one, on a dock at the side
 const POP = 0.7; // what a drawn one grows from as it becomes the current one
 
-/** The plain ones. Sizes are parts of an icon's: [thickness, length, length of the current one], length along the dock; gap: between them. */
+/**
+ * The plain ones. Sizes are parts of an icon's: [thickness, length, length of the current one], length along the dock;
+ * gap: between them.
+ */
 const PLAIN = {
     dots: {size: [1 / 6, 1 / 6, 1 / 2], gap: 1 / 6, round: true},
     bars: {size: [0.6, 0.1, 0.2], gap: 0.12, round: true},
@@ -48,7 +52,8 @@ class WorkspacesWidget extends DockWidget {
             'notify::n-workspaces', () => this.refresh(),
             'workspaces-reordered', () => this._sync(),
             'active-workspace-changed', () => this._sync(), this);
-        global.display.connectObject('restacked', () => this._queueScreens(), 'grab-op-end', () => this._queueScreens(), this);
+        global.display.connectObject('restacked', () => this._queueScreens(), 'grab-op-end',
+            () => this._queueScreens(), this);
         this.connect('scroll-event', (_a, event) => Main.wm.handleWorkspaceScroll(event));
         this.refresh();
     }
@@ -73,7 +78,8 @@ class WorkspacesWidget extends DockWidget {
     }
 
     get labelText() {
-        const count = global.workspace_manager.n_workspaces, name = Meta.prefs_get_workspace_name(this._active);
+        const count = global.workspace_manager.n_workspaces;
+        const name = Meta.prefs_get_workspace_name(this._active);
         return _('{name} of {count}', {name, count});
     }
 
@@ -93,10 +99,16 @@ class WorkspacesWidget extends DockWidget {
         this._lengths = lengths.map(length => length && px(length));
         this._thickness = px(thick);
         for (let i = 0; i < (look.one ? 1 : global.workspace_manager.n_workspaces); i++) {
-            const mark = new St.Widget({style_class: look.text || look.screen ? 'dockster-workspace-tile' : 'dockster-workspace',
-                layout_manager: new Clutter.BinLayout(), clip_to_allocation: Boolean(look.screen),
+            const mark = new St.Widget({
+                style_class: look.text || look.screen ? 'dockster-workspace-tile' : 'dockster-workspace',
+                layout_manager: new Clutter.BinLayout(),
+                clip_to_allocation: Boolean(look.screen),
                 style: `border-radius: ${look.round ? iconSize : Math.round(iconSize * 0.12)}px;`,
-                x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: vertical, y_expand: !vertical});
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+                x_expand: vertical,
+                y_expand: !vertical,
+            });
             if (look.text)
                 mark.add_child(this._makeLabel(look, iconSize));
             this._marks.add_child(mark);
@@ -107,13 +119,20 @@ class WorkspacesWidget extends DockWidget {
 
     /** One of the drawn looks (shared/workspaceLooks.js). */
     _addDrawn(name) {
-        const {vertical, iconSize} = this.dock, size = vertical ? iconSize * DRAWN_ON_SIDE : iconSize;
+        const {vertical, iconSize} = this.dock;
+        const size = vertical ? iconSize * DRAWN_ON_SIDE : iconSize;
         const {workspace_manager: manager} = global;
         for (let index = 0; index < manager.n_workspaces; index++) {
             const mark = new Face(size * LOOKS[LOOK].get(name).aspect, size, (cr, w, h, time) =>
-                LOOKS[LOOK].draw(cr, w, h, name, {index, count: manager.n_workspaces, current: index === this._active}, this.dock.ink, time),
+                LOOKS[LOOK].draw(cr, w, h, name, {index, count: manager.n_workspaces, current: index === this._active},
+                    this.dock.ink, time),
             this.clockFor(LOOK));
-            mark.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: vertical, y_expand: !vertical});
+            mark.set({
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+                x_expand: vertical,
+                y_expand: !vertical,
+            });
             mark.set_pivot_point(0.5, 0.5);
             this._marks.add_child(mark);
         }
@@ -125,7 +144,12 @@ class WorkspacesWidget extends DockWidget {
         marks.forEach(mark => mark.queue_repaint());
         if (this._shown !== active && marks[active]) {
             marks[active].set_scale(POP, POP);
-            marks[active].ease({scale_x: 1, scale_y: 1, duration: CHANGE_MS, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+            marks[active].ease({
+                scale_x: 1,
+                scale_y: 1,
+                duration: CHANGE_MS,
+                mode: Clutter.AnimationMode.EASE_OUT_BACK,
+            });
         }
         this._shown = active;
         this.syncLabel();
@@ -133,7 +157,8 @@ class WorkspacesWidget extends DockWidget {
 
     _makeLabel(look, iconSize) {
         const label = new St.Label({x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER, style: `font-size: ${Math.round(iconSize * (look.one ? 0.46 : 0.28))}px; ` +
+            y_align: Clutter.ActorAlign.CENTER,
+            style: `font-size: ${Math.round(iconSize * (look.one ? 0.46 : 0.28))}px; ` +
                 `font-weight: bold; padding: 0 ${look.size[1] ? 0 : Math.round(iconSize * 0.16)}px;`});
         label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         return label;
@@ -157,7 +182,13 @@ class WorkspacesWidget extends DockWidget {
                 return;
             }
             const [width, height] = vertical ? [this._thickness, size] : [size, this._thickness];
-            mark.ease({width, height, opacity, duration: animate ? CHANGE_MS : 0, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            mark.ease({
+                width,
+                height,
+                opacity,
+                duration: animate ? CHANGE_MS : 0,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
         });
         this._drawScreens();
         this.syncLabel();
@@ -168,7 +199,9 @@ class WorkspacesWidget extends DockWidget {
         if (this._look.screen) {
             const m = this.dock.monitor ?? {width: 16, height: 9};
             // On a side of the screen it is the width there is room for.
-            return Math.round(this._thickness * (this.dock.vertical ? m.height / m.width : Math.min(2.4, m.width / m.height)));
+            return Math.round(this._thickness * (this.dock.vertical
+                ? m.height / m.width
+                : Math.min(2.4, m.width / m.height)));
         }
         return this._lengths[current ? 1 : 0];
     }
@@ -189,13 +222,16 @@ class WorkspacesWidget extends DockWidget {
         const m = this.dock.monitor;
         if (!this._look.screen || !m)
             return;
-        const [width, height] = this.dock.vertical ? [this._thickness, this._sizeOf()] : [this._sizeOf(), this._thickness];
+        const [width, height] = this.dock.vertical
+            ? [this._thickness, this._sizeOf()]
+            : [this._sizeOf(), this._thickness];
         this._marks.get_children().forEach((mark, i) => {
             mark.destroy_all_children();
             const screen = new St.Widget({layout_manager: new Clutter.FixedLayout(), x_expand: true, y_expand: true});
             mark.add_child(screen);
             const workspace = global.workspace_manager.get_workspace_by_index(i);
-            const windows = (workspace?.list_windows() ?? []).filter(window => !window.skip_taskbar && !window.minimized &&
+            const windows = (workspace?.list_windows() ??
+                []).filter(window => !window.skip_taskbar && !window.minimized &&
                 window.get_monitor() === this.dock.monitorIndex);
             for (const window of global.display.sort_windows_by_stacking(windows)) {
                 const r = window.get_frame_rect();
@@ -233,7 +269,8 @@ class WorkspacesWidget extends DockWidget {
     get _nearest() {
         const pointer = global.get_pointer(), along = this.dock.vertical ? 1 : 0;
         const distances = this._marks.get_children().map(mark => {
-            const at = mark.get_transformed_position()[along], length = mark.get_transformed_size()[along];
+            const at = mark.get_transformed_position()[along];
+            const length = mark.get_transformed_size()[along];
             return Math.abs(at + length / 2 - pointer[along]);
         });
         return distances.indexOf(Math.min(...distances));

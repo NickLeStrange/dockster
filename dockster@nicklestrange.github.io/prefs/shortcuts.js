@@ -35,7 +35,8 @@ function usedByGnome(accelerator) {
             continue;
         const settings = new Gio.Settings({settings_schema: schema});
         for (const key of schema.list_keys()) {
-            if (schema.get_key(key).get_value_type().dup_string() === 'as' && settings.get_strv(key).some(a => same(a) === wanted))
+            if (schema.get_key(key).get_value_type().dup_string() === 'as' &&
+                settings.get_strv(key).some(a => same(a) === wanted))
                 return schema.get_key(key).get_summary() || key;
         }
     }
@@ -44,7 +45,8 @@ function usedByGnome(accelerator) {
 
 /** What else has the same hotkey, in words. others: the rest of the dock's, [key, title] */
 function conflict(settings, key, others, accelerator) {
-    const own = others.find(([other]) => other !== key && settings.get_strv(other).some(a => same(a) === same(accelerator)));
+    const own = others.find(([other]) =>
+        other !== key && settings.get_strv(other).some(a => same(a) === same(accelerator)));
     const name = own ? _(own[1]) : usedByGnome(accelerator);
     if (!name)
         return '';
@@ -54,11 +56,21 @@ function conflict(settings, key, others, accelerator) {
 
 /** Waits for keys to be pressed. */
 function ask(window, title, done) {
-    const page = new Adw.StatusPage({icon_name: 'preferences-desktop-keyboard-symbolic', title: _('Press the new keys'),
-        description: _('Hold Super (the Windows key), Ctrl or Alt, and press another key.\n\nBackspace: no hotkey. Escape: leave it as it is.')});
+    const page = new Adw.StatusPage({
+        icon_name: 'preferences-desktop-keyboard-symbolic',
+        title: _('Press the new keys'),
+        description: _('Hold Super (the Windows key), Ctrl or Alt, and press another key.\n\nBackspace: no hotkey. Escape: leave it as it is.'),
+    });
     const view = new Adw.ToolbarView({content: page});
     view.add_top_bar(new Adw.HeaderBar());
-    const dialog = new Adw.Window({title, modal: true, transient_for: window, default_width: 420, default_height: 340, content: view});
+    const dialog = new Adw.Window({
+        title,
+        modal: true,
+        transient_for: window,
+        default_width: 420,
+        default_height: 340,
+        content: view,
+    });
     const keys = new Gtk.EventControllerKey({propagation_phase: Gtk.PropagationPhase.CAPTURE});
     keys.connect('key-pressed', (_c, keyval, _code, state) => {
         const mods = state & Gtk.accelerator_get_default_mod_mask();
@@ -100,7 +112,8 @@ export function hotkeyRow(settings, window, key, english, help, all) {
         change.label = accelerator ? label(accelerator) : _('None');
         none.visible = Boolean(accelerator);
         reset.visible = settings.get_user_value(key) !== null;
-        row.subtitle = GLib.markup_escape_text(_(help) + (accelerator ? conflict(settings, key, all, accelerator) : ''), -1);
+        row.subtitle = GLib.markup_escape_text(_(help) + (accelerator ? conflict(settings, key, all, accelerator) : ''),
+            -1);
     };
     sync();
     all.forEach(([other]) => settings.connect(`changed::${other}`, sync));

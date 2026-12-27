@@ -95,8 +95,12 @@ export class PipeWire {
             playing: node.state === 'running',
             ids: [boxed, props['application.id'], client['application.id']],
             // (in a sandbox processes have other numbers)
-            pid: boxed ? 0 : Number(props['application.process.id'] ?? client['application.process.id'] ?? client['pipewire.sec.pid'] ?? 0),
-            names: [props['application.name'], props['application.process.binary'], props['application.icon-name'], client['application.name']],
+            pid: boxed
+                ? 0
+                : Number(props['application.process.id'] ?? client['application.process.id'] ??
+                    client['pipewire.sec.pid'] ?? 0),
+            names: [props['application.name'], props['application.process.binary'], props['application.icon-name'],
+                client['application.name']],
         };
     }
 

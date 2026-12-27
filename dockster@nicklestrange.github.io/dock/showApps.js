@@ -3,7 +3,6 @@
 // Show Apps: opens the app grid, or closes the overview when the grid is showing. Right click: lock, log out, suspend,
 // restart, shut down.
 
-import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -13,6 +12,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {_} from '../shared/language.js';
 import {SHOW_APPS} from '../shared/layout.js';
 import {DockItem} from './item.js';
+import {ownPicture} from './ownPictures.js';
 import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
 import {followPower, powerActions} from './power.js';
@@ -38,17 +38,15 @@ class ShowAppsButton extends DockItem {
 
     /** The user's own image if one is chosen (and still there), else GNOME's grid of dots. */
     makePicture(size) {
-        const file = this.customImage;
-        const icon = file ? new St.Icon({gicon: new Gio.FileIcon({file}), icon_size: size})
+        const gicon = this.customPicture;
+        const icon = gicon ? new St.Icon({gicon, icon_size: size})
             : new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: Math.round(size * GRID_SIZE)});
         icon.set_size(size * scaleFactor(), size * scaleFactor());
         return icon;
     }
 
-    get customImage() {
-        const uri = this.dock.settings.get_string('show-apps-image');
-        const file = uri ? Gio.File.new_for_uri(uri) : null;
-        return file?.query_exists(null) ? file : null;
+    get customPicture() {
+        return ownPicture(this.dock.settings.get_string('show-apps-image'));
     }
 
     makeMenu() {

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Where things pop up: GNOME's notifications (setting `notifications-at`), its pop-ups for the volume, brightness and so on
-// (`system-popups-at`), and what apps pop up themselves, as far as they say that is what it is. They stay clear of the
-// dock. With the settings as they came, GNOME's are where they always were, but for a volume pop-up that a dock at the
-// bottom would cover: that is just above it.
+// Where things pop up: GNOME's notifications (setting `notifications-at`), its pop-ups for the volume, brightness and
+// so on (`system-popups-at`), and what apps pop up themselves, as far as they say that is what it is. They stay clear
+// of the dock. With the settings as they came, GNOME's are where they always were, but for a volume pop-up that a dock
+// at the bottom would cover: that is just above it.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -23,7 +23,9 @@ const USUAL = 'top';
 const [SLIDE, SLIDE_MS] = [24, 200]; // px and time a notification at the bottom takes to come and go
 const SETTLE_MS = 120; // an app may put its own somewhere right after opening it
 
-/** 'bottom-left' -> [START, END]. An actor from right to left has its start on the right: a PC in Arabic and the like. */
+/**
+ * 'bottom-left' -> [START, END]. An actor from right to left has its start on the right: a PC in Arabic and the like.
+ */
 function alignsOf(place, {text_direction: direction} = {}) {
     const [left, right] = direction === Clutter.TextDirection.RTL ? [END, START] : [START, END];
     const [first, second] = place === 'centre' ? ['centre'] : place.split('-');
@@ -39,13 +41,16 @@ export class PopupPlaces {
         this._bin.connectObject('destroy', () => (this._bin = null), this);
         this._toasts = new Set(); // windows that say they are notifications
         this._injections = new InjectionManager();
-        const place = () => this._placeBanner(), come = isNew => this._comeUpwards(isNew), leave = () => this._leave();
-        this._injections.overrideMethod(MessageTray.prototype, '_updateShowingNotification', original => function (...args) {
-            const isNew = !this._bannerBin.opacity;
-            place();
-            original.call(this, ...args);
-            come(isNew);
-        });
+        const place = () => this._placeBanner();
+        const come = isNew => this._comeUpwards(isNew);
+        const leave = () => this._leave();
+        this._injections.overrideMethod(MessageTray.prototype, '_updateShowingNotification',
+            original => function (...args) {
+                const isNew = !this._bannerBin.opacity;
+                place();
+                original.call(this, ...args);
+                come(isNew);
+            });
         this._injections.overrideMethod(MessageTray.prototype, '_hideNotification', original => function (...args) {
             original.call(this, ...args);
             leave();
@@ -63,7 +68,9 @@ export class PopupPlaces {
 
     /** px the dock takes of this display, from each edge. */
     _taken(index, {evenHidden}) {
-        const dock = this._docks.on(index), rect = dock?.placement.shownRect(), m = Main.layoutManager.monitors[index];
+        const dock = this._docks.on(index);
+        const rect = dock?.placement.shownRect();
+        const m = Main.layoutManager.monitors[index];
         const taken = {left: 0, right: 0, top: 0, bottom: 0};
         if (rect && m && !dock.free.on && (evenHidden || dock.autohide.shown)) {
             taken[dock.position] = GAP * scaleFactor() + {
@@ -92,7 +99,8 @@ export class PopupPlaces {
             bin.style = null;
             return;
         }
-        // GNOME keeps them within the work area, if the top bar is there, and that may be without the dock's part already.
+        // GNOME keeps them within the work area, if the top bar is there, and that may be without the dock's part
+        // already.
         const area = panelBox.visible ? Main.layoutManager.getWorkAreaForMonitor(primaryIndex) : m;
         const taken = this._taken(primaryIndex, {evenHidden: true}); // (a hidden dock may come out under the pointer)
         // In its style: GNOME reads the margins from there again when it is pointed at, and it would jump.
@@ -105,7 +113,10 @@ export class PopupPlaces {
         bin.style = `margin: ${margins.map(px => `${Math.max(0, px) / scaleFactor()}px`).join(' ')};`;
     }
 
-    /** At the bottom it comes from below, where GNOME has it come from above; isNew: it isn't there yet, not even in part. */
+    /**
+     * At the bottom it comes from below, where GNOME has it come from above; isNew: it isn't there yet, not even in
+     * part.
+     */
     _comeUpwards(isNew) {
         const bin = this._bin, atBottom = bin?.y_align === END;
         if (!bin)
@@ -120,9 +131,14 @@ export class PopupPlaces {
         const fade = this._bin?.get_transition('opacity');
         if (!fade)
             return; // gone at once
-        fade.set_progress_mode(Clutter.AnimationMode.EASE_OUT_QUAD); // GNOME's goes past 0, which is nearly 255 again: a flash
+        // GNOME's goes past 0, which is nearly 255 again: a flash
+        fade.set_progress_mode(Clutter.AnimationMode.EASE_OUT_QUAD);
         if (this._bin.y_align === END)
-            this._bin.ease({translation_y: SLIDE * scaleFactor(), duration: SLIDE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            this._bin.ease({
+                translation_y: SLIDE * scaleFactor(),
+                duration: SLIDE_MS,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
     }
 
     // ---- GNOME's pop-ups ----
@@ -139,7 +155,9 @@ export class PopupPlaces {
     }
 
     _placeOsd(osd) {
-        const index = osd._monitorIndex, taken = this._taken(index, {evenHidden: false}), edge = EDGE * scaleFactor();
+        const index = osd._monitorIndex;
+        const taken = this._taken(index, {evenHidden: false});
+        const edge = EDGE * scaleFactor();
         const place = this._settings.get_string('system-popups-at');
         [osd.x_align, osd.y_align] = alignsOf(place, osd);
         const own = osd._hbox.get_theme_node().get_margin(St.Side.BOTTOM); // the theme keeps it off the bottom
@@ -176,15 +194,21 @@ export class PopupPlaces {
         });
     }
 
-    /** One beside the other, from the edge towards the middle. Where the app has them, if notifications are where GNOME has them. */
+    /**
+     * One beside the other, from the edge towards the middle. Where the app has them, if notifications are where GNOME
+     * has them.
+     */
     _placeToasts() {
-        const place = this._settings.get_string('notifications-at'), index = Main.layoutManager.primaryIndex;
+        const place = this._settings.get_string('notifications-at');
+        const index = Main.layoutManager.primaryIndex;
         const m = Main.layoutManager.primaryMonitor, edge = EDGE * scaleFactor();
         if (place === USUAL || !m)
             return;
         const [across, down] = alignsOf(place), taken = this._taken(index, {evenHidden: true});
         const [left, right] = [m.x + Math.max(edge, taken.left), m.x + m.width - Math.max(edge, taken.right)];
-        let y = down === START ? m.y + Math.max(this._top(index) + edge, taken.top) : m.y + m.height - Math.max(edge, taken.bottom);
+        let y = down === START
+            ? m.y + Math.max(this._top(index) + edge, taken.top)
+            : m.y + m.height - Math.max(edge, taken.bottom);
         for (const window of this._toasts) {
             const {x: nowX, y: nowY, width, height} = window.get_frame_rect();
             const x = {[START]: left, [CENTER]: m.x + (m.width - width) / 2, [END]: right - width}[across];

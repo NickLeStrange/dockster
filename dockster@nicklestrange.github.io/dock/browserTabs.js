@@ -52,7 +52,9 @@ export class BrowserTabs {
         ]);
         // Most take a click on the tab; GTK's own tabs are chosen in their list.
         const go = actions > 0 ? () => bus.press(tab)
-            : listDoes.includes('org.a11y.atspi.Selection') ? () => bus.call(list, 'Selection', 'SelectChild', new GLib.Variant('(i)', [index])) : null;
+            : listDoes.includes('org.a11y.atspi.Selection')
+                ? () => bus.call(list, 'Selection', 'SelectChild', new GLib.Variant('(i)', [index]))
+                : null;
         return {
             title: tabTitle(name),
             selected,

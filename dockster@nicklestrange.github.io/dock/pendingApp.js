@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Holds the place of an app that was dropped on the dock and isn't ready yet (fileDrops.js): a dim icon with a throbber. It is
-// in no setting, and goes when the app's own icon comes, or can't.
+// Holds the place of an app that was dropped on the dock and isn't ready yet (fileDrops.js): a dim icon with a
+// throbber. It is in no setting, and goes when the app's own icon comes, or can't.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -39,7 +39,12 @@ class PendingApp extends DockItem {
         const picture = new St.Widget({layout_manager: new Clutter.BinLayout()});
         picture.add_child(new St.Icon({icon_name: 'application-x-executable', icon_size: size, opacity: DIM}));
         const throbber = new Spinner(Math.round(size * THROBBER));
-        throbber.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER, x_expand: true, y_expand: true});
+        throbber.set({
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            x_expand: true,
+            y_expand: true,
+        });
         throbber.play();
         picture.add_child(throbber);
         return picture;

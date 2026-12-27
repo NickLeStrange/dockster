@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Keeps the forecast up to date for the weather widgets, with GNOME's own library: it asks the Norwegian Meteorological
-// Institute, as GNOME's clock and Weather app do. Only while a widget is there, and only once the user has said for where:
-// where they are, as GNOME's location service has it (to the nearest city), or a city of their choice.
+// Institute, as GNOME's clock and Weather app do. Only while a widget is there, and only once the user has said for
+// where: where they are, as GNOME's location service has it (to the nearest city), or a city of their choice.
 
 import Geoclue from 'gi://Geoclue';
 import Gio from 'gi://Gio';
@@ -17,7 +17,8 @@ const TICK_S = 300; // what is shown goes on with the time
 const FRESH_S = 1800, RETRY_S = 300; // how soon to ask again: after a forecast; after none came
 const LOCATE_S = 40, ANSWER_S = 40; // how long to wait
 const MOVED_M = 5000; // from so far on it is another place
-const CONTACT = 'https://github.com/NickLeStrange/dockster'; // whose program asks: the institute wants to know, of every one
+// whose program asks: the institute wants to know, of every one
+const CONTACT = 'https://github.com/NickLeStrange/dockster';
 const now = () => GLib.DateTime.new_now_utc().to_unix();
 
 /** Resolves to the first answer of start(done), or to null after some seconds or when it is cancelled. */
@@ -87,7 +88,9 @@ class Whereabouts {
 /** The forecast for a place: {name ('' for the nearest city's), coords}. A report, or null if none came. */
 async function askForecast({name, coords}, unit, cancellable) {
     const info = new GWeather.Info({
-        application_id: 'io.github.nicklestrange.dockster', contact_info: CONTACT, enabled_providers: GWeather.Provider.MET_NO,
+        application_id: 'io.github.nicklestrange.dockster',
+        contact_info: CONTACT,
+        enabled_providers: GWeather.Provider.MET_NO,
         location: GWeather.Location.new_detached(name, null, ...coords),
     });
     let id = 0;
@@ -124,8 +127,10 @@ export class Weather {
 
     // ---- What there is to show ----
 
-    /** 'unset': they haven't said for where; 'looking'; 'off': location services are; 'lost': where they are can't be found;
-     * 'offline': no forecast came; 'ready'. An older forecast still counts. */
+    /**
+     * 'unset': they haven't said for where; 'looking'; 'off': location services are; 'lost': where they are can't be
+     * found; 'offline': no forecast came; 'ready'. An older forecast still counts.
+     */
     get state() {
         if (this._from === 'ask')
             return 'unset';
@@ -170,9 +175,11 @@ export class Weather {
         this._location = new Gio.Settings({schema_id: 'org.gnome.system.location'});
         this._location.connectObject('changed::enabled', () => this._from === 'here' && this._startAnew(), this);
         const anew = () => this._startAnew();
-        this._settings.connectObject('changed::weather-from', anew, 'changed::weather-city', anew, 'changed::weather-unit', anew, this);
+        this._settings.connectObject('changed::weather-from', anew, 'changed::weather-city', anew,
+            'changed::weather-unit', anew, this);
         this._network = Gio.NetworkMonitor.get_default();
-        this._network.connectObject('notify::network-available', () => this._network.network_available && this._updateIfOld(), this);
+        this._network.connectObject('notify::network-available',
+            () => this._network.network_available && this._updateIfOld(), this);
         if (this._reportFor !== this._wanted)
             this._report = null;
         this._tickId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, TICK_S, () => {
@@ -188,7 +195,8 @@ export class Weather {
 
     /** What a report has to be for. */
     get _wanted() {
-        return ['weather-from', 'weather-city', 'weather-unit'].map(key => this._settings.get_value(key).print(false)).join();
+        return ['weather-from', 'weather-city',
+            'weather-unit'].map(key => this._settings.get_value(key).print(false)).join();
     }
 
     /** For elsewhere, or otherwise: what there was no longer counts. */

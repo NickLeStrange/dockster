@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // What is drawn behind the dock's icons: its background, in the colour or gradient, transparency and corner radius of
-// the moment. An actor of its own, under the dock, so it can grow with the zoomed icons (zoom.js) without laying the dock
-// out again, and so Blur my Shell can blur behind it.
+// the moment. An actor of its own, under the dock, so it can grow with the zoomed icons (zoom.js) without laying the
+// dock out again, and so Blur my Shell can blur behind it.
 //
 // Blur my Shell blurs the docks it knows by their actors' names and shape. One of them is a container named
 // DhruvaContainer holding a `boxActor` (what is on the dock) and a `bgActor` (its background, whose size and corner
@@ -22,6 +22,7 @@ import {scaleFactor} from './util.js';
 
 const BLUR_NAME = 'DhruvaContainer'; // the name Blur my Shell looks for
 const PLAIN_NAME = 'docksterBackdrop';
+const SIDES = ['top', 'right', 'bottom', 'left'];
 
 /** Fills what it is in with a gradient. */
 export const GradientFill = GObject.registerClass(
@@ -64,7 +65,8 @@ export const Backdrop = GObject.registerClass({
 
     /** A blur goes first: cleaning up, Blur my Shell still wants the others. */
     destroy() {
-        this.get_children().filter(child => child !== this.bgActor && child !== this.boxActor).forEach(blur => blur.destroy());
+        this.get_children().filter(child => child !== this.bgActor && child !== this.boxActor)
+            .forEach(blur => blur.destroy());
         super.destroy();
     }
 
@@ -88,16 +90,20 @@ export const Backdrop = GObject.registerClass({
         const box = this._boxIn(this._rect);
         this.bgActor.set(box);
         this._tint?.set(box);
+        this._border?.set(box);
         this._fill?.set_size(box.width, box.height);
     }
 
-    /** colour: [r, g, b]; gradient: as gradients.js has them, or null; opacity: 0..1; tint: the same, of the colour over
-     * a blur; radius: of the corners, px; edge: the screen edge it sits against (square there), or null */
-    setLook({colour, gradient, opacity, tint, radius, edge}) {
+    /**
+     * colour: [r, g, b]; gradient: as gradients.js has them, or null; opacity: 0..1; tint: the same, of the colour over
+     * a blur; radius: of the corners, px; edge: the screen edge it sits against (square there), or null; border:
+     * {width, colour, sides}, or null
+     */
+    setLook({colour, gradient, opacity, tint, radius, edge, border = null}) {
         const square = {bottom: [2, 3], top: [0, 1], left: [0, 3], right: [1, 2]}[edge] ?? [];
         const radii = [0, 1, 2, 3].map(corner => square.includes(corner) ? 0 : radius);
-        const style = alpha => `background-color: ${cssColour(colour, alpha)}; ` +
-            `border-radius: ${radii.map(r => `${r.toFixed(1)}px`).join(' ')};`;
+        const corners = `border-radius: ${radii.map(r => `${r.toFixed(1)}px`).join(' ')};`;
+        const style = alpha => `background-color: ${cssColour(colour, alpha)}; ${corners}`;
         if (tint && !this._tint) {
             this._tint = new St.Widget({name: 'docksterTint'});
             this.boxActor.insert_child_at_index(this._tint, 0);
@@ -110,7 +116,24 @@ export const Backdrop = GObject.registerClass({
         this._tint?.set_style(style(gradient ? 0 : tint));
         this.bgActor.set_style(style(gradient ? 0 : opacity));
         this._setGradient(gradient, tint || opacity, radii);
+        this._setBorder(border, corners);
         this._layOut();
+    }
+
+    /** Over all else, so that a blur or a gradient is inside it. */
+    _setBorder(border, corners) {
+        if (!border) {
+            this._border?.destroy();
+            this._border = null;
+            return;
+        }
+        if (!this._border) {
+            this._border = new St.Widget({name: 'docksterBorder'});
+            this.boxActor.add_child(this._border);
+        }
+        const {width, colour, sides = SIDES} = border;
+        const widths = SIDES.map(side => `border-${side}-width: ${sides.includes(side) ? width : 0}px;`);
+        this._border.set_style(`border: 0 solid ${cssColour(colour)}; ${widths.join(' ')} ${corners}`);
     }
 
     _setGradient(gradient, alpha, radii) {
@@ -170,6 +193,11 @@ class DockBackdrop extends Backdrop {
 
     _boxIn({width, height}) {
         const [start, end] = this._spread;
-        return this._dock.vertical ? {x: 0, y: -start, width, height: height + start + end} : {x: -start, y: 0, width: width + start + end, height};
+        return this._dock.vertical ? {x: 0, y: -start, width, height: height + start + end} : {
+            x: -start,
+            y: 0,
+            width: width + start + end,
+            height,
+        };
     }
 });

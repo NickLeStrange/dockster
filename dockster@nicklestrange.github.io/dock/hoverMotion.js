@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What the icons of a dock do while the pointer is on them (shared/iconEffects.js). Not with the zoom, which has its own way of
-// showing that (zoom.js).
+// What the icons of a dock do while the pointer is on them (shared/iconEffects.js). Not with the zoom, which has its
+// own way of showing that (zoom.js).
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -28,8 +28,8 @@ export class HoverMotion {
     /** The setting changed: nothing is left of what was. */
     sync() {
         this.stop();
-        const {settings} = this._dock;
-        this._effect = animates() && !settings.get_boolean('icon-zoom') ? hoverEffect(settings.get_string('hover-effect')) : null;
+        const {settings, zooms} = this._dock;
+        this._effect = animates() && !zooms ? hoverEffect(settings.get_string('hover-effect')) : null;
         // The plain highlight stays, unless the effect draws something in its place.
         toggleStyleClass(this._dock, 'dockster-own-hover', Boolean(this._effect?.ground));
     }

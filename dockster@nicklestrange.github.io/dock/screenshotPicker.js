@@ -56,7 +56,8 @@ class ScreenshotPicker extends St.Widget {
     /** Where the pointer is. */
     get _monitor() {
         const [x, y] = global.get_pointer();
-        return Main.layoutManager.monitors.find(m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height) ?? Main.layoutManager.primaryMonitor;
+        return Main.layoutManager.monitors.find(m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height) ??
+            Main.layoutManager.primaryMonitor;
     }
 
     _makeBar() {
@@ -68,17 +69,30 @@ class ScreenshotPicker extends St.Widget {
             box.add_child(symbolic(icon));
             if (icon !== 'window-close')
                 box.add_child(new St.Label({text: name, y_align: Clutter.ActorAlign.CENTER}));
-            const made = new St.Button({child: box, style_class: 'dockster-shot-button', can_focus: true, accessible_name: name});
+            const made = new St.Button({
+                child: box,
+                style_class: 'dockster-shot-button',
+                can_focus: true,
+                accessible_name: name,
+            });
             made.connect('clicked', clicked);
             bar.add_child(made);
             return made;
         };
         for (const [mode, name, icon] of MODES)
-            this._buttons.set(mode, add(icon, _(name), () => mode === 'screen' ? this._pick({rect: this._home}) : this._setMode(mode)));
+            this._buttons.set(mode,
+                add(icon, _(name), () => mode === 'screen' ? this._pick({rect: this._home}) : this._setMode(mode)));
         this._buttons.set('close', add('window-close', _('Close'), () => this.close()));
         this._hint = new St.Label({style_class: 'dockster-label', x_align: Clutter.ActorAlign.CENTER});
-        this._top = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style: 'spacing: 8px;', x_expand: true, y_expand: true,
-            x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.START, margin_top: 24 * scaleFactor()});
+        this._top = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style: 'spacing: 8px;',
+            x_expand: true,
+            y_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.START,
+            margin_top: 24 * scaleFactor(),
+        });
         this._top.add_child(bar);
         this._top.add_child(this._hint);
         this._home = this._monitor;
@@ -109,8 +123,10 @@ class ScreenshotPicker extends St.Widget {
 
     /** Bright: this rectangle, or nothing. */
     _choose(rect) {
-        const [w, h] = [this.width, this.height], {x, y, width, height} = rect ?? {x: 0, y: 0, width: 0, height: 0};
-        [[0, 0, w, y], [0, y + height, w, h - y - height], [0, y, x, height], [x + width, y, w - x - width, height]].forEach(([left, top, wide, high], i) =>
+        const [w, h] = [this.width, this.height];
+        const {x, y, width, height} = rect ?? {x: 0, y: 0, width: 0, height: 0};
+        [[0, 0, w, y], [0, y + height, w, h - y - height], [0, y, x, height],
+            [x + width, y, w - x - width, height]].forEach(([left, top, wide, high], i) =>
             this._shades[i].set({x: left, y: top, width: Math.max(0, wide), height: Math.max(0, high)}));
         this._frame.visible = Boolean(rect);
         this._frame.set({x, y, width, height});
@@ -123,7 +139,8 @@ class ScreenshotPicker extends St.Widget {
 
     /** The one on top there. */
     _windowAt(x, y) {
-        const windows = global.display.sort_windows_by_stacking(global.workspace_manager.get_active_workspace().list_windows()
+        const windows = global.display.sort_windows_by_stacking(global.workspace_manager.get_active_workspace()
+            .list_windows()
             .filter(w => w.showing_on_its_workspace() && !w.minimized && !w.is_hidden() && w.get_compositor_private()));
         return windows.reverse().find(w => {
             const r = w.get_frame_rect();
@@ -194,7 +211,8 @@ class ScreenshotPicker extends St.Widget {
             const window = this._windowAt(...at);
             what = window && {window};
         } else {
-            const xs = path?.map(p => p[0]) ?? [this._from[0], at[0]], ys = path?.map(p => p[1]) ?? [this._from[1], at[1]];
+            const xs = path?.map(p => p[0]) ?? [this._from[0], at[0]];
+            const ys = path?.map(p => p[1]) ?? [this._from[1], at[1]];
             const rect = this._between([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]);
             if (rect.width >= LEAST && rect.height >= LEAST)
                 what = path ? {rect, path} : {rect};
@@ -232,10 +250,12 @@ class ScreenshotPicker extends St.Widget {
         // Tab goes through the buttons; the first press of it to the one in use.
         this.grab_key_focus();
         this.connect('captured-event', (_a, event) => {
-            if (event.type() !== Clutter.EventType.KEY_PRESS || ![Clutter.KEY_Tab, Clutter.KEY_ISO_Left_Tab].includes(event.get_key_symbol()))
+            if (event.type() !== Clutter.EventType.KEY_PRESS ||
+                ![Clutter.KEY_Tab, Clutter.KEY_ISO_Left_Tab].includes(event.get_key_symbol()))
                 return Clutter.EVENT_PROPAGATE;
             const back = event.get_key_symbol() === Clutter.KEY_ISO_Left_Tab;
-            this.navigate_focus(global.stage.get_key_focus(), back ? St.DirectionType.TAB_BACKWARD : St.DirectionType.TAB_FORWARD, true);
+            this.navigate_focus(global.stage.get_key_focus(),
+                back ? St.DirectionType.TAB_BACKWARD : St.DirectionType.TAB_FORWARD, true);
             return Clutter.EVENT_STOP;
         });
     }

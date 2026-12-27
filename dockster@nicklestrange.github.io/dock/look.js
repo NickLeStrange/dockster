@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How a dock's background looks, from the settings, the windows near it (solid.js) and Blur my Shell; backdrop.js draws it.
+// How a dock's background looks, from the settings, the windows near it (solid.js) and Blur my Shell; backdrop.js draws
+// it.
 
 import {isLight, parseColour} from '../shared/colours.js';
 import {average} from '../shared/gradients.js';
+import {accentColour} from './accent.js';
 import {DockBackdrop} from './backdrop.js';
 
 /** A setting's list of colours: at least two, whatever it says. */
@@ -26,7 +28,11 @@ export class DockLook {
         const style = this._settings.get_string('dock-fill');
         if (style === 'solid')
             return null;
-        return {style, angle: this._settings.get_int('gradient-angle'), colours: coloursOf(this._settings, 'gradient-colours')};
+        return {
+            style,
+            angle: this._settings.get_int('gradient-angle'),
+            colours: coloursOf(this._settings, 'gradient-colours'),
+        };
     }
 
     /** The background's opacity, 0..1, as set. */
@@ -34,11 +40,25 @@ export class DockLook {
         return this._settings.get_boolean('transparent') ? 1 - this._settings.get_int('transparency') / 100 : 1;
     }
 
-    /** How it looks as set, away from windows (solid.js); the radial dock looks like it too. chosen: the user picked that */
+    /**
+     * How it looks as set, away from windows (solid.js); the radial dock looks like it too. chosen: the user picked
+     * that
+     */
     get background() {
-        const colour = parseColour(this._settings.get_string('dock-colour')) ?? parseColour(this._settings.get_default_value('dock-colour').unpack());
-        const gradient = this._gradient, chosen = Boolean(gradient) || this._settings.get_user_value('dock-colour') !== null;
+        const gradient = this._gradient, isAccent = this._settings.get_boolean('dock-accent');
+        const colour = isAccent ? accentColour()
+            : parseColour(this._settings.get_string('dock-colour')) ??
+                parseColour(this._settings.get_default_value('dock-colour').unpack());
+        const chosen = Boolean(gradient) || isAccent || this._settings.get_user_value('dock-colour') !== null;
         return {colour, gradient, opacity: this._opacity, chosen};
+    }
+
+    /** {width, colour}, or null. */
+    get border() {
+        const width = this._settings.get_int('border-width');
+        return width
+            ? {width, colour: parseColour(this._settings.get_string('border-colour')) ?? [255, 255, 255]}
+            : null;
     }
 
     makeBackdrop() {
@@ -55,7 +75,8 @@ export class DockLook {
 
     sync() {
         // Nothing of ours over a blur that is the background itself, unless the user has chosen it.
-        const {blurred, _dock: {placement, solid: {progress}}} = this, {colour, gradient, opacity, chosen} = this._dock.solid.blend(this.background);
+        const {blurred, _dock: {placement, solid: {progress}}} = this;
+        const {colour, gradient, opacity, chosen} = this._dock.solid.blend(this.background);
         this.backdrop.setLook({
             colour,
             gradient: blurred && !chosen && !progress ? null : gradient,
@@ -64,6 +85,7 @@ export class DockLook {
             tint: !blurred ? 0 : chosen ? opacity : this._settings.get_int('solid-opacity') / 100 * progress,
             radius: placement.cornerRadius,
             edge: placement.stuckEdge,
+            border: this.border && {...this.border, sides: placement.borderSides},
         });
         const light = isLight(gradient ? average(gradient.colours) : colour) && (chosen || !blurred || progress > 0.5);
         if (light === this.isLight)

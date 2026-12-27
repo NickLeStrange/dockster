@@ -2,8 +2,8 @@
 //
 // How the analogue clock looks. The faces are drawn round (0, 0), in a circle of radius 1.
 //
-// Each has face(p, ink), all but the hands, and hands: their colour, or how to draw them: hands(p, hour, minute, ink), given how far
-// round each is (0 to 1).
+// Each has face(p, ink), all but the hands, and hands: their colour, or how to draw them: hands(p, hour, minute, ink),
+// given how far round each is (0 to 1).
 
 import {Looks} from './pen.js';
 
@@ -15,7 +15,8 @@ const hand = (p, turn, from, to, line, colour) => p.line([way(turn, from), way(t
 /** A light that runs round the rim, if things move. */
 function runner(p, r, line, colour, seconds = 6) {
     for (let i = 0; p.time && i < 8; i++)
-        p.arc(0, 0, r, p.goes(seconds) - (i + 1) * 0.022, p.goes(seconds) - i * 0.022, line, colour, {alpha: 0.9 * (1 - i / 8)});
+        p.arc(0, 0, r, p.goes(seconds) - (i + 1) * 0.022, p.goes(seconds) - i * 0.022, line, colour,
+            {alpha: 0.9 * (1 - i / 8)});
 }
 
 /** A bar without round ends. */
@@ -95,7 +96,8 @@ const FACES = {
             p.disc(0, 0.08, 0.7, '#eef0f7');
             for (const side of [-1, 1]) {
                 for (const dy of [0.36, 0.48])
-                    p.line([[side * 0.62, dy], [side * 0.98, dy + (dy - 0.42) * 0.8 + 0.06 * p.sway(1.3)]], 0.03, '#d5d8e4');
+                    p.line([[side * 0.62, dy], [side * 0.98, dy + (dy - 0.42) * 0.8 + 0.06 * p.sway(1.3)]], 0.03,
+                        '#d5d8e4');
             }
             ticks(p, 4, 0.5, 0.58, 0.05, '#9aa0b5');
             p.face(0, 0.36, 0.55, {mouth: 'smile'});
@@ -140,8 +142,10 @@ const FACES = {
             }
             for (const i of [1, 3, 5, 7, 9, 11])
                 p.oval(...way(i / 12 + round, 0.6), 0.1, 0.045, '#4f9a3a', {turn: i / 12 + round});
-            p.stream(5, 2.6, (at, strong, i) => p.disc(-0.5 + i * 0.25 + 0.05 * p.sway(1.4, i / 3), -0.1 - at * 0.8, 0.05 + 0.08 * at, WHITE,
-                {alpha: strong * 0.3}));
+            p.stream(5, 2.6,
+                (at, strong, i) => p.disc(-0.5 + i * 0.25 + 0.05 * p.sway(1.4, i / 3), -0.1 - at * 0.8,
+                    0.05 + 0.08 * at, WHITE,
+                    {alpha: strong * 0.3}));
         },
         hands: '#6b3315',
     },
@@ -152,15 +156,18 @@ const FACES = {
             p.disc(0, 0, 0.86, '#e8f6d6');
             p.disc(0, 0, 0.78, ['#ff6b70', '#f04a55']);
             for (let i = 0; i < 12; i++)
-                p.oval(...way(i / 12 + 0.012 * p.sway(1.6, i / 4), 0.62 + 0.03 * p.sway(2, i / 3)), 0.04, 0.075, '#3a1e1e', {turn: i / 12});
-            p.stream(3, 2.8, (at, strong, i) => p.oval(-0.35 + i * 0.35, 0.3 + at * 0.6, 0.035, 0.055, '#ff9da2', {alpha: strong}));
+                p.oval(...way(i / 12 + 0.012 * p.sway(1.6, i / 4), 0.62 + 0.03 * p.sway(2, i / 3)), 0.04, 0.075,
+                    '#3a1e1e', {turn: i / 12});
+            p.stream(3, 2.8,
+                (at, strong, i) => p.oval(-0.35 + i * 0.35, 0.3 + at * 0.6, 0.035, 0.055, '#ff9da2', {alpha: strong}));
         },
         hands: WHITE,
     },
     sunflower: {
         face(p) {
             for (let i = 0; i < 24; i++)
-                p.oval(...way(i / 24 + (i % 2 ? 0.007 : -0.007) * p.sway(4), i % 2 ? 0.76 : 0.7), 0.12, 0.25, i % 2 ? '#f5a91d' : '#ffcf3d', {turn: i / 24});
+                p.oval(...way(i / 24 + (i % 2 ? 0.007 : -0.007) * p.sway(4), i % 2 ? 0.76 : 0.7), 0.12, 0.25,
+                    i % 2 ? '#f5a91d' : '#ffcf3d', {turn: i / 24});
             p.disc(0, 0, 0.62, ['#8a5527', '#5d3513']);
             for (let i = 0; i < 40; i++)
                 p.disc(...way(i * 0.382, 0.09 * Math.sqrt(i)), 0.025, '#b67b3c');
@@ -187,8 +194,9 @@ const FACES = {
             p.disc(0, 0, 0.84, '#ff8fc0');
             for (let i = 0; i < 36; i++) {
                 const [x, y] = way(i * 0.382 + p.goes(20), 0.42 + (i * 0.618 % 1) * 0.36);
-                p.at(x, y, {turn: i * 0.27 + p.goes(6, i / 4) * Math.sign(p.time)}, () => p.line([[-0.045, 0], [0.045, 0]], 0.045,
-                    ['#ffffff', '#ffe066', '#7be0ff', '#9b6bff'][i % 4]));
+                p.at(x, y, {turn: i * 0.27 + p.goes(6, i / 4) * Math.sign(p.time)},
+                    () => p.line([[-0.045, 0], [0.045, 0]], 0.045,
+                        ['#ffffff', '#ffe066', '#7be0ff', '#9b6bff'][i % 4]));
             }
             p.disc(0, 0, 0.28, '#c98a42');
             p.disc(0, 0.03, 0.24, '#5b3317');
@@ -201,7 +209,8 @@ const FACES = {
                 '0.94 C-0.62 1 -0.9 0.6 -0.86 0.3 Z', [WHITE, '#e9edf2']);
             const wobble = 0.03 * p.sway(1.1);
             p.oval(0, 0, 0.5 + wobble, 0.5 - wobble, ['#ffd23f', '#ff9f1c']);
-            p.stream(6, 1.3, (at, strong, i) => p.disc(...way(i * 0.382, 0.72), 0.02 + 0.05 * at, '#dfe6ef', {alpha: strong}));
+            p.stream(6, 1.3,
+                (at, strong, i) => p.disc(...way(i * 0.382, 0.72), 0.02 + 0.05 * at, '#dfe6ef', {alpha: strong}));
             p.oval(-0.17 + wobble, -0.22, 0.14, 0.09, WHITE, {alpha: 0.7, turn: -0.1});
             ticks(p, 12, 0.66, 0.74, 0.045, '#b9c0cb');
         },
@@ -226,12 +235,14 @@ const FACES = {
             p.line([[-0.86, 0], [0.86, 0]], 0.02, '#2f9e5b', {alpha: 0.6});
             p.line([[0, -0.86], [0, 0.86]], 0.02, '#2f9e5b', {alpha: 0.6});
             for (let i = 0; p.time && i < 14; i++)
-                p.slice(0, 0, 0.86, p.goes(4) - (i + 1) * 0.015, p.goes(4) - i * 0.015, '#5dff9a', {alpha: 0.3 * (1 - i / 14)});
+                p.slice(0, 0, 0.86, p.goes(4) - (i + 1) * 0.015, p.goes(4) - i * 0.015, '#5dff9a',
+                    {alpha: 0.3 * (1 - i / 14)});
             p.disc(0, 0, 0.94, '#5a6b62', {line: 0.07});
         },
         hands(p, hour, minute) {
             for (let i = 0; i < 12; i++)
-                p.slice(0, 0, 0.86, minute - (i + 1) * 0.016, minute - i * 0.016, '#5dff9a', {alpha: 0.42 * (1 - i / 12)});
+                p.slice(0, 0, 0.86, minute - (i + 1) * 0.016, minute - i * 0.016, '#5dff9a',
+                    {alpha: 0.42 * (1 - i / 12)});
             hand(p, minute, 0, 0.86, 0.045, '#a8ffc8');
             const [x, y] = way(hour, 0.58);
             p.glow(x, y, 0.26, '#ffdf5d', 0.7);
@@ -241,7 +252,8 @@ const FACES = {
     clockwork: {
         face(p) {
             p.disc(0, 0, 0.96, ['#4a3826', '#2c2015']);
-            for (const [x, y, r, colour, points, goes] of [[-0.3, -0.26, 0.5, '#c9913f', 12, 1], [0.44, 0.1, 0.38, '#a56e2b', 10, -1.2],
+            for (const [x, y, r, colour, points, goes] of [[-0.3, -0.26, 0.5, '#c9913f', 12, 1],
+                [0.44, 0.1, 0.38, '#a56e2b', 10, -1.2],
                 [-0.12, 0.52, 0.32, '#dcb15f', 9, -1.33]]) {
                 const round = p.goes(9 / Math.abs(goes)) * Math.sign(goes);
                 p.at(x, y, {turn: round}, () => p.star(0, 0, r, colour, {points, inner: 0.82}));
@@ -262,7 +274,8 @@ const FACES = {
             for (let i = 0; i < 12; i++)
                 p.star(...way(i / 12, 0.78), i % 3 ? 0.05 : 0.1, '#ffe9a8');
             for (let i = 0; i < 14; i++)
-                p.disc(...way(i * 0.382, 0.2 + (i * 0.618 % 1) * 0.45), 0.014, WHITE, {alpha: 0.7 * p.pulse(2.2, i * 0.3, 0.2)});
+                p.disc(...way(i * 0.382, 0.2 + (i * 0.618 % 1) * 0.45), 0.014, WHITE,
+                    {alpha: 0.7 * p.pulse(2.2, i * 0.3, 0.2)});
             p.twinkle(p.round(12, 0.78), 0.16);
             if (p.now(5, 0.6)) { // a shooting star
                 const at = p.goes(5) * 5 / 0.6;
@@ -285,7 +298,8 @@ const FACES = {
             p.disc(0, 0, 0.96, ['#ffd92e', '#f2b705']);
             p.disc(0, 0, 0.86, '#fffbe0');
             for (let i = 0; i < 12; i++)
-                p.slice(...way((i + 0.5) / 12 + p.goes(40), 0.09), 0.7, i / 12 + 0.012 + p.goes(40), (i + 1) / 12 - 0.012 + p.goes(40), '#ffe45c');
+                p.slice(...way((i + 0.5) / 12 + p.goes(40), 0.09), 0.7, i / 12 + 0.012 + p.goes(40),
+                    (i + 1) / 12 - 0.012 + p.goes(40), '#ffe45c');
             runner(p, 0.91, 0.06, WHITE, 5);
         },
         hands: '#3d7a2f',
@@ -300,7 +314,8 @@ const FACES = {
                 p.disc(side * 0.15, -0.8, 0.06, WHITE);
             p.disc(0, 0.12, 0.82, ['#ff5148', '#d3261f']);
             p.line([[0, -0.68], [0, 0.93]], 0.04, '#23232b');
-            for (const [x, y, r] of [[-0.42, -0.2, 0.14], [0.42, -0.2, 0.14], [-0.5, 0.35, 0.13], [0.5, 0.35, 0.13], [-0.24, 0.66, 0.1], [0.24, 0.66, 0.1]])
+            for (const [x, y, r] of [[-0.42, -0.2, 0.14], [0.42, -0.2, 0.14], [-0.5, 0.35, 0.13], [0.5, 0.35, 0.13],
+                [-0.24, 0.66, 0.1], [0.24, 0.66, 0.1]])
                 p.disc(x, y, r, '#23232b');
         },
         hands: '#fff4e0',
@@ -326,7 +341,8 @@ const FACES = {
 /** On p, round (0, 0). time: a Date; seconds: with a hand for them */
 export function drawHands(p, hands, {time, seconds}, ink) {
     const second = (time.getSeconds() + (p.time ? time.getMilliseconds() / 1000 : 0)) / 60; // it glides, or ticks
-    const minute = (time.getMinutes() + (seconds ? time.getSeconds() / 60 : 0)) / 60, hour = (time.getHours() % 12 + minute) / 12;
+    const minute = (time.getMinutes() + (seconds ? time.getSeconds() / 60 : 0)) / 60;
+    const hour = (time.getHours() % 12 + minute) / 12;
     if (typeof hands === 'function') {
         hands(p, hour, minute, ink);
     } else {
@@ -341,8 +357,10 @@ export function drawHands(p, hands, {time, seconds}, ink) {
     }
 }
 
-export const ANALOG = new Looks(Object.fromEntries(Object.entries(FACES).map(([name, {face, hands}]) => [name, (p, now, ink) => p.at(0.5, 0.5,
-    {size: 0.5}, () => {
-    face(p, ink);
-    drawHands(p, hands, now, ink);
-})]))).rocking({cat: {turn: 0.006, seconds: 3.4}, ladybird: {turn: 0.015, seconds: 2.4}, panda: {turn: 0.01}, sunflower: {turn: 0.01, seconds: 5}});
+export const ANALOG = new Looks(Object.fromEntries(Object.entries(FACES)
+    .map(([name, {face, hands}]) => [name, (p, now, ink) => p.at(0.5, 0.5,
+        {size: 0.5}, () => {
+        face(p, ink);
+        drawHands(p, hands, now, ink);
+    })]))).rocking({cat: {turn: 0.006, seconds: 3.4}, ladybird: {turn: 0.015, seconds: 2.4}, panda: {turn: 0.01},
+        sunflower: {turn: 0.01, seconds: 5}});

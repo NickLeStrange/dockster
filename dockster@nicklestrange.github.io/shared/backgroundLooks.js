@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How the apps that run in the background are shown. Side by side: one drawing for each app, `aspect` wide, with its icon at
-// `icon` [x, y, size]. Or all together: `places` for the first of them, with `front` drawn over the icons.
+// How the apps that run in the background are shown. Side by side: one drawing for each app, `aspect` wide, with its
+// icon at `icon` [x, y, size]. Or all together: `places` for the first of them, with `front` drawn over the icons.
 
 import {Looks} from './pen.js';
 
@@ -108,7 +108,8 @@ const SIDE_BY_SIDE = {
 };
 
 /** The icons in it bob one after the other: how far each is off its place. */
-const bobbing = (up, seconds = 2.4, over = 0) => (p, i) => [over * p.sway(seconds * 1.4, i * 0.3), up * p.sway(seconds, -i * 0.25)];
+const bobbing = (up, seconds = 2.4, over = 0) =>
+    (p, i) => [over * p.sway(seconds * 1.4, i * 0.3), up * p.sway(seconds, -i * 0.25)];
 
 const TOGETHER = {
     single: {
@@ -136,14 +137,17 @@ const TOGETHER = {
         floats: bobbing(0.03, 2.6, 0.05),
         places: [at(0.34, 0.6, 0.25), at(0.66, 0.54, 0.25), at(0.47, 0.8, 0.22), at(0.5, 0.36, 0.2)],
         draw(p) {
-            p.path('M0.26 0.08 C-0.06 0.24 -0.02 0.94 0.32 0.94 L0.68 0.94 C1.02 0.94 1.06 0.24 0.74 0.08 Z', '#dff4ff', {alpha: 0.3});
+            p.path('M0.26 0.08 C-0.06 0.24 -0.02 0.94 0.32 0.94 L0.68 0.94 C1.02 0.94 1.06 0.24 0.74 0.08 Z', '#dff4ff',
+                {alpha: 0.3});
             const wave = p.time ? 0.06 * p.sway(1.8) : 0.06;
             p.path(`M0.12 0.28 C-0.02 0.5 0.02 0.94 0.32 0.94 L0.68 0.94 C0.98 0.94 1.02 0.5 0.88 0.28 Q0.7 ${0.28 + wave} 0.5 0.28 Q0.3 ` +
                 `${0.28 - wave} 0.12 0.28 Z`,
                 ['#6fd0ff', '#2f86d8'], {alpha: 0.8});
         },
         front(p) {
-            p.stream(6, 2.6, (at, strong, i) => p.disc(0.2 + i * 0.382 % 0.62, 0.86 - at * 0.52, 0.014 + i % 3 * 0.006, WHITE, {alpha: strong * 0.8}));
+            p.stream(6, 2.6,
+                (at, strong, i) => p.disc(0.2 + i * 0.382 % 0.62, 0.86 - at * 0.52, 0.014 + i % 3 * 0.006, WHITE,
+                    {alpha: strong * 0.8}));
             for (const [x, y, r] of [[0.2, 0.42, 0.025], [0.24, 0.35, 0.018], [0.82, 0.38, 0.022]])
                 p.disc(x, y, r, WHITE, {alpha: 0.8});
             p.path('M0.13 0.44 Q0.12 0.62 0.2 0.75', WHITE, {line: 0.03, alpha: 0.6});
@@ -159,7 +163,8 @@ const TOGETHER = {
             for (let row = 0; row < 3; row++) {
                 for (let c = 0; c < 6; c++) {
                     const half = 0.4 - row * 0.03;
-                    p.box(0.5 - half + c * half / 3 + 0.01, 0.62 + row * 0.108, half / 3 - 0.02, 0.085, 0.025, (row + c) % 2 ? '#f0c98a' : '#d59f56');
+                    p.box(0.5 - half + c * half / 3 + 0.01, 0.62 + row * 0.108, half / 3 - 0.02, 0.085, 0.025,
+                        (row + c) % 2 ? '#f0c98a' : '#d59f56');
                 }
             }
             p.box(0.03, 0.52, 0.94, 0.09, 0.045, ['#e6b56d', '#b97f3a']);
@@ -170,7 +175,8 @@ const TOGETHER = {
         floats: bobbing(0.05, 2.4, 0.015), moves: {over: 0.02, turn: 0.006, seconds: 3},
         places: [at(0.5, 0.56, 0.24), at(0.34, 0.76, 0.24), at(0.64, 0.79, 0.24), at(0.5, 0.24, 0.2)],
         draw(p) {
-            p.shape([[0.34, 0.42], [0.66, 0.42], [0.94, 0.98], [0.06, 0.98]], ['#d2ffc9', '#6fe08a'], {alpha: 0.5 * p.pulse(1.8, 0, 0.55)});
+            p.shape([[0.34, 0.42], [0.66, 0.42], [0.94, 0.98], [0.06, 0.98]], ['#d2ffc9', '#6fe08a'],
+                {alpha: 0.5 * p.pulse(1.8, 0, 0.55)});
             p.path('M0.28 0.32 C0.26 0 0.74 0 0.72 0.32 Z', '#8fdcff', {alpha: 0.6});
         },
         front(p) {
@@ -237,8 +243,11 @@ const TOGETHER = {
         },
         front(p) {
             p.within(0.08, 0.02, 0.84, 0.84, 0.42, () => p.stream(14, 3.4, (at, strong, i) =>
-                p.disc(0.12 + i * 0.382 % 0.76 + 0.04 * p.sway(2.4, i / 5), 0.04 + at * 0.76, 0.012 + i % 3 * 0.004, WHITE, {alpha: strong})));
-            for (const [x, y] of p.time ? [] : [[0.24, 0.3], [0.38, 0.17], [0.62, 0.14], [0.76, 0.34], [0.85, 0.5], [0.16, 0.48]])
+                p.disc(0.12 + i * 0.382 % 0.76 + 0.04 * p.sway(2.4, i / 5), 0.04 + at * 0.76, 0.012 + i % 3 * 0.004,
+                    WHITE, {alpha: strong})));
+            for (const [x, y] of p.time
+                ? []
+                : [[0.24, 0.3], [0.38, 0.17], [0.62, 0.14], [0.76, 0.34], [0.85, 0.5], [0.16, 0.48]])
                 p.disc(x, y, 0.018, WHITE);
             p.disc(0.5, 0.44, 0.42, WHITE, {line: 0.022, alpha: 0.8});
             p.path('M0.2 0.79 L0.8 0.79 L0.87 0.97 L0.13 0.97 Z', ['#b57a42', '#7e4f25']);
@@ -250,12 +259,14 @@ const TOGETHER = {
         places: [at(0.3, 0.36, 0.28), at(0.62, 0.36, 0.28), at(0.46, 0.25, 0.3), at(0.46, 0.68, 0.22)],
         draw(p) {
             p.stream(4, 2.4, (at, strong, i) =>
-                p.disc(0.24 + i * 0.15 + 0.04 * p.sway(1.8, i / 3), 0.4 - at * 0.34, 0.03 + at * 0.05, WHITE, {alpha: strong * 0.3}));
+                p.disc(0.24 + i * 0.15 + 0.04 * p.sway(1.8, i / 3), 0.4 - at * 0.34, 0.03 + at * 0.05, WHITE,
+                    {alpha: strong * 0.3}));
             p.arc(0.81, 0.6, 0.13, 0, 0.5, 0.06, '#e6ebf5');
             p.oval(0.46, 0.48, 0.4, 0.09, '#b8743a');
         },
         front(p) {
-            p.path('M0.06 0.47 Q0.46 0.61 0.86 0.47 C0.86 0.8 0.68 0.9 0.46 0.9 C0.24 0.9 0.06 0.8 0.06 0.47 Z', [WHITE, '#d9e0ee']);
+            p.path('M0.06 0.47 Q0.46 0.61 0.86 0.47 C0.86 0.8 0.68 0.9 0.46 0.9 C0.24 0.9 0.06 0.8 0.06 0.47 Z',
+                [WHITE, '#d9e0ee']);
             p.path('M0.07 0.54 Q0.46 0.68 0.85 0.54', '#ff9bbd', {line: 0.025});
             p.oval(0.46, 0.93, 0.43, 0.045, '#eef2f9');
         },

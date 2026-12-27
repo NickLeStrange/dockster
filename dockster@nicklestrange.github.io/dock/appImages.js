@@ -3,35 +3,38 @@
 // AppImages: apps that are a single file, with no place in the system. Dropped on the dock (fileDrops.js), one gets a
 // launcher in ~/.local/share/applications, so that it is an app like any other, and is pinned.
 //
-// Its name and picture come from inside the file: a program, and then a squashfs image, which unsquashfs reads if the PC
-// has it. The file itself isn't run for that. Without them, it goes by its file's name, and looks like an unknown file.
+// Its name and picture come from inside the file: a program, and then a squashfs image, which unsquashfs reads if the
+// PC has it. The file itself isn't run for that. Without them, it goes by its file's name, and looks like an unknown
+// file.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import {HEADER, imageOffset, launchers, linkedPath, nameFrom, PREFIX} from '../shared/appImage.js';
-import {dataFile} from '../shared/storage.js';
+import {dataFile, filesIn, infoOf, makeFolder, readFile, removeFile, setMode,
+    writeFile} from '../shared/storage.js';
 
 const ENTRY = 'Desktop Entry', MARK = 'X-Dockster-AppImage';
 const MOST_BYTES = 8 * 1024 * 1024; // of a picture
 const MOST_LINKS = 4;
 const SLOW_S = 20;
-const UNKNOWN = ['unknown', 'application-octet-stream', 'application-x-generic', 'text-x-generic', 'application-x-executable'];
+const UNKNOWN = ['unknown', 'application-octet-stream', 'application-x-generic', 'text-x-generic',
+    'application-x-executable'];
 const {REGULAR, SYMBOLIC_LINK} = Gio.FileType;
 
 Gio._promisify(Gio.File.prototype, 'read_async');
+Gio._promisify(Gio.File.prototype, 'query_info_async');
 Gio._promisify(Gio.InputStream.prototype, 'read_bytes_async');
 Gio._promisify(Gio.Subprocess.prototype, 'wait_async');
 
 export const isAppImage = file => /\.appimage$/i.test(file.get_basename() ?? '') && Boolean(file.get_path());
 
-const typeOf = file => file.query_file_type(Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
-
 /** Takes these out of the image into a new folder in `within`; which there are is seen after. */
 async function unpack(path, offset, names, within) {
     const folder = within.get_child(`${GLib.uuid_string_random()}`);
-    const process = Gio.Subprocess.new(['unsquashfs', '-no-progress', '-no-xattrs', '-d', folder.get_path(), '-o', `${offset}`, path, ...names],
+    const process = Gio.Subprocess.new(['unsquashfs', '-no-progress', '-no-xattrs', '-d', folder.get_path(), '-o',
+        `${offset}`, path, ...names],
         Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
     let slowId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, SLOW_S, () => {
         slowId = 0;
@@ -47,26 +50,17 @@ async function unpack(path, offset, names, within) {
     return folder;
 }
 
-function childrenOf(folder) {
-    if (!folder.query_exists(null))
-        return [];
-    const found = [];
-    const all = folder.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
-    for (let info = all.next_file(null); info; info = all.next_file(null))
-        found.push(folder.get_child(info.get_name()));
-    all.close(null);
-    return found;
-}
-
 /** The file itself, if this one in the image is a link to it. */
 async function follow(path, offset, folder, name, within) {
     for (let i = 0; i <= MOST_LINKS && name; i++) {
-        const file = folder.resolve_relative_path(name), type = typeOf(file);
+        const file = folder.resolve_relative_path(name);
+        const info = await infoOf(file, 'standard::type,standard::symlink-target');
+        const type = info?.get_file_type();
         if (type === REGULAR)
             return file;
         if (type !== SYMBOLIC_LINK)
             return null;
-        name = linkedPath(name, GLib.file_read_link(file.get_path()));
+        name = linkedPath(name, info.get_symlink_target());
         if (name) // (names are patterns to unsquashfs)
             folder = await unpack(path, offset, [name.replace(/[\\*?[\]]/g, '\\$&')], within);
     }
@@ -81,7 +75,10 @@ function kindOf(bytes) {
     return /<svg[\s>]/i.test(start) ? 'svg' : null;
 }
 
-/** What the file says about itself: {name, categories, comment, windowClass, args, picture: {bytes, kind}}, as far as it does. */
+/**
+ * What the file says about itself: {name, categories, comment, windowClass, args, picture: {bytes, kind}}, as far as it
+ * does.
+ */
 async function look(file, within) {
     const path = file.get_path();
     const stream = await file.read_async(GLib.PRIORITY_DEFAULT, null);
@@ -95,13 +92,14 @@ async function look(file, within) {
     if (new TextDecoder().decode(magic.toArray()) !== 'hsqs' || !GLib.find_program_in_path('unsquashfs'))
         return {};
     const folder = await unpack(path, offset, ['*.desktop', '.DirIcon', '*.png', '*.svg'], within);
-    const names = childrenOf(folder).map(child => child.get_basename());
+    const names = (await filesIn(folder)).map(child => child.get_basename());
     const about = {};
-    const entry = names.find(name => name.endsWith('.desktop')), entryFile = entry && await follow(path, offset, folder, entry, within);
+    const entry = names.find(name => name.endsWith('.desktop'));
+    const entryFile = entry && await follow(path, offset, folder, entry, within);
     let icon = null;
     if (entryFile) {
         const keys = new GLib.KeyFile();
-        keys.load_from_file(entryFile.get_path(), GLib.KeyFileFlags.NONE);
+        keys.load_from_bytes(new GLib.Bytes(await readFile(entryFile)), GLib.KeyFileFlags.NONE);
         const read = (key, get = 'get_string') => {
             try {
                 return get === 'get_string' ? keys.get_string(ENTRY, key) : keys.get_locale_string(ENTRY, key, null);
@@ -109,30 +107,37 @@ async function look(file, within) {
                 return '';
             }
         };
-        Object.assign(about, {name: read('Name', 'locale'), comment: read('Comment', 'locale'), categories: read('Categories'),
-            windowClass: read('StartupWMClass')});
+        Object.assign(about, {
+            name: read('Name', 'locale'),
+            comment: read('Comment', 'locale'),
+            categories: read('Categories'),
+            windowClass: read('StartupWMClass'),
+        });
         icon = read('Icon');
         try {
             about.args = GLib.shell_parse_argv(read('Exec'))[1].slice(1);
         } catch {} // it has none, or none that can be read
     }
-    for (const name of [`${icon}.svg`, `${icon}.png`, '.DirIcon', ...names.filter(n => /\.(svg|png)$/.test(n))].filter(n => names.includes(n))) {
+    for (const name of [`${icon}.svg`, `${icon}.png`, '.DirIcon',
+        ...names.filter(n => /\.(svg|png)$/.test(n))].filter(n => names.includes(n))) {
         const picture = await follow(path, offset, folder, name, within);
-        if (!picture || picture.query_info('standard::size', Gio.FileQueryInfoFlags.NONE, null).get_size() > MOST_BYTES)
+        if (!picture || (await infoOf(picture, 'standard::size')).get_size() > MOST_BYTES)
             continue;
-        const [, bytes] = picture.load_contents(null), kind = kindOf(bytes);
+        const bytes = await readFile(picture), kind = kindOf(bytes);
         if (kind)
             return {...about, picture: {bytes, kind}};
     }
     return about;
 }
 
-function deleteAll(file) {
-    if (typeOf(file) === Gio.FileType.DIRECTORY) {
-        file.set_attribute_uint32('unix::mode', 0o700, Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null); // (as the image had it)
-        childrenOf(file).forEach(deleteAll);
+async function deleteAll(file) {
+    const info = await infoOf(file);
+    if (info?.get_file_type() === Gio.FileType.DIRECTORY) {
+        await setMode(file, 0o700); // (it has that of the image)
+        for (const child of await filesIn(file))
+            await deleteAll(child);
     }
-    file.delete(null);
+    await removeFile(file);
 }
 
 /** Makes it an app of the user's; says its id. */
@@ -148,31 +153,39 @@ export async function addAppImage(file) {
             return {};
         });
     } finally {
-        deleteAll(within);
+        await deleteAll(within);
     }
     let icon = UNKNOWN.find(name => new St.IconTheme().has_icon(name)) ?? UNKNOWN.at(-1);
     if (about.picture) {
         const picture = dataFile('appimages', `${stem}.${about.picture.kind}`);
-        GLib.mkdir_with_parents(picture.get_parent().get_path(), 0o700);
-        picture.replace_contents(about.picture.bytes, null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+        await writeFile(picture, about.picture.bytes);
         icon = picture.get_path();
     }
     // A file from the web can't be started until it is allowed to.
-    const mode = file.query_info('unix::mode', Gio.FileQueryInfoFlags.NONE, null).get_attribute_uint32('unix::mode');
+    const info = await file.query_info_async('unix::mode', Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null);
+    const mode = info.get_attribute_uint32('unix::mode');
     if (!(mode & 0o100))
-        file.set_attribute_uint32('unix::mode', mode & 0o7777 | 0o100, Gio.FileQueryInfoFlags.NONE, null);
+        await setMode(file, mode & 0o7777 | 0o100);
 
     const words = [path, ...about.args?.length ? about.args : ['%U']]
         .map(word => /^%[a-zA-Z]$/.test(word) ? word : GLib.shell_quote(word).replaceAll('%', '%%'));
     const keys = new GLib.KeyFile();
-    const values = {Type: 'Application', Name: about.name || nameFrom(file.get_basename()), Comment: about.comment, Exec: words.join(' '), Icon: icon,
-        Categories: about.categories, StartupWMClass: about.windowClass, [MARK]: path};
+    const values = {
+        Type: 'Application',
+        Name: about.name || nameFrom(file.get_basename()),
+        Comment: about.comment,
+        Exec: words.join(' '),
+        Icon: icon,
+        Categories: about.categories,
+        StartupWMClass: about.windowClass,
+        [MARK]: path,
+    };
     for (const [key, value] of Object.entries(values)) {
         if (value)
             keys.set_string(ENTRY, key, value);
     }
     const id = `${stem}.desktop`, launcher = launchers().get_child(id);
-    GLib.mkdir_with_parents(launchers().get_path(), 0o755);
-    launcher.replace_contents(new TextEncoder().encode(keys.to_data()[0]), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+    await makeFolder(launchers());
+    await writeFile(launcher, new TextEncoder().encode(keys.to_data()[0]));
     return id;
 }

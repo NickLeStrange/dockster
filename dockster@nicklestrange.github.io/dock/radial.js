@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The radial dock: a ring in the middle of the screen, there only while it is wanted. A hotkey brings it: for as long as
-// that is held, or until it is pressed again, Escape, or something is chosen. A page at a time, it has what is pinned,
-// what else is open, and the widgets (shared/radial.js); the arrows on its sides go from one to the next. By keyboard, the
-// arrow keys go round it and past its sides to the next page, letters find something by its name, Enter uses it.
+// The radial dock: a ring in the middle of the screen, there only while it is wanted. A hotkey brings it: for as long
+// as that is held, or until it is pressed again, Escape, or something is chosen. A page at a time, it has what is
+// pinned, what else is open, and the widgets (shared/radial.js); the arrows on its sides go from one to the next. By
+// keyboard, the arrow keys go round it and past its sides to the next page, letters find something by its name, Enter
+// uses it.
 //
 // Its background is an actor of its own under it, as the dock's is, for Blur my Shell to blur behind it (backdrop.js).
 //
@@ -24,7 +25,7 @@ import {Backdrop} from './backdrop.js';
 import {RadialContents} from './radialContents.js';
 import {RadialHost} from './radialHost.js';
 import {arrow, setPlaced} from './reading.js';
-import {notches} from './scrollVolume.js';
+import {notches} from './wheel.js';
 import {reducedMotion, scaleFactor, toggleStyleClass} from './util.js';
 
 const PAGE_S = 0.26; // from one page to the next
@@ -40,11 +41,23 @@ const plain = text => text.toLocaleLowerCase();
 export const Radial = GObject.registerClass({
     Signals: {'closed': {}},
 }, class Radial extends St.Widget {
-    /** dock: the one whose things it has; mask, code: the hotkey's modifiers and key; held: it goes when they are let go */
+    /**
+     * dock: the one whose things it has; mask, code: the hotkey's modifiers and key; held: it goes when they are let go
+     */
     constructor(dock, {mask = 0, code = 0, held = false} = {}) {
         const m = dock.monitor;
-        super({name: 'docksterRadial', style_class: 'dockster-radial', reactive: true, can_focus: true, accessible_name: _('Radial dock'),
-            layout_manager: new Clutter.FixedLayout(), x: m.x, y: m.y, width: m.width, height: m.height});
+        super({
+            name: 'docksterRadial',
+            style_class: 'dockster-radial',
+            reactive: true,
+            can_focus: true,
+            accessible_name: _('Radial dock'),
+            layout_manager: new Clutter.FixedLayout(),
+            x: m.x,
+            y: m.y,
+            width: m.width,
+            height: m.height,
+        });
         this._dock = dock;
         this._settings = dock.settings;
         this._mask = mask;
@@ -74,40 +87,64 @@ export const Radial = GObject.registerClass({
 
     /** As large as is set, or as fits on the screen. */
     _measure() {
-        const scale = scaleFactor(), {width, height} = this, most = Math.max(4, ...this._pages.map(({keys}) => keys.length));
+        const scale = scaleFactor();
+        const {width, height} = this;
+        const most = Math.max(4, ...this._pages.map(({keys}) => keys.length));
         const zoom = this._zooms ? (this._dock.iconZoomMax - 1) * 0.5 : 0;
         const sizes = size => {
             const length = (size + 18) * scale, radius = ringRadius(most, length);
             return {size, length, radius, outer: radius + length * (0.72 + zoom)};
         };
-        const fits = ({outer}) => outer * 2 + MARGIN * 2 * scale <= height && (outer + (ARROW + ARROW_GAP * 2) * scale) * 2 <= width;
+        const fits = ({outer}) => outer * 2 + MARGIN * 2 * scale <= height &&
+            (outer + (ARROW + ARROW_GAP * 2) * scale) * 2 <= width;
         let found = sizes(this._settings.get_int('radial-icon-size'));
         while (!fits(found) && found.size > 24)
             found = sizes(found.size - 2);
-        [this._iconSize, this._length, this._radius, this._outer] = [found.size, found.length, found.radius, found.outer];
+        [this._iconSize, this._length, this._radius, this._outer] = [found.size, found.length, found.radius,
+            found.outer];
     }
 
     _build() {
         const scale = scaleFactor(), [cx, cy] = this._middle, {_outer: outer} = this;
         this._text = new St.BoxLayout({style_class: 'dockster-radial-text', orientation: Clutter.Orientation.VERTICAL});
         this._name = new St.Label({style_class: 'dockster-radial-name', x_align: Clutter.ActorAlign.CENTER});
-        this._name.clutter_text.set({line_wrap: true, line_alignment: Pango.Alignment.CENTER, ellipsize: Pango.EllipsizeMode.END});
+        this._name.clutter_text.set({
+            line_wrap: true,
+            line_alignment: Pango.Alignment.CENTER,
+            ellipsize: Pango.EllipsizeMode.END,
+        });
         this._title = new St.Label({style_class: 'dockster-radial-title', x_align: Clutter.ActorAlign.CENTER});
         this._dots = new St.BoxLayout({style_class: 'dockster-radial-dots', x_align: Clutter.ActorAlign.CENTER});
         [this._name, this._title, this._dots].forEach(child => this._text.add_child(child));
         this.add_child(this._text);
 
-        this._ring = new St.Widget({style_class: 'dockster-radial-ring', layout_manager: new Clutter.FixedLayout(),
-            width: this.width, height: this.height});
+        this._ring = new St.Widget({
+            style_class: 'dockster-radial-ring',
+            layout_manager: new Clutter.FixedLayout(),
+            width: this.width,
+            height: this.height,
+        });
         toggleStyleClass(this._ring, 'dockster-zooms', this._zooms);
         toggleStyleClass(this, 'dockster-light', this._dock.isLight);
         this.add_child(this._ring);
 
         const size = ARROW * scale, off = outer + ARROW_GAP * scale;
-        this.arrows = [[`${arrow('go-previous', false)}-symbolic`, _('Back'), -1, cx - off - size], [`${arrow('go-next', false)}-symbolic`, _('Next'), 1,
-            cx + off]].map(([icon_name, name, by, x]) => {
-            const button = new St.Button({style_class: 'dockster-radial-arrow', child: new St.Icon({icon_name, icon_size: 22}), can_focus: true,
-                accessible_name: name, x, y: cy - size / 2, width: size, height: size, visible: this._pages.length > 1});
+        const arrows = [
+            ['go-previous', _('Back'), -1, cx - off - size],
+            ['go-next', _('Next'), 1, cx + off],
+        ];
+        this.arrows = arrows.map(([icon, name, by, x]) => {
+            const button = new St.Button({
+                style_class: 'dockster-radial-arrow',
+                child: new St.Icon({icon_name: `${arrow(icon, false)}-symbolic`, icon_size: 22}),
+                can_focus: true,
+                accessible_name: name,
+                x,
+                y: cy - size / 2,
+                width: size,
+                height: size,
+                visible: this._pages.length > 1,
+            });
             button.connect('clicked', () => this.turn(by));
             this.add_child(button);
             return button;
@@ -116,23 +153,38 @@ export const Radial = GObject.registerClass({
 
     /** Under it: the screen a little darker, and its disc. */
     _makeBackground() {
-        const {x, y, width, height} = this, [cx, cy] = this._middle, size = Math.round(this._outer) * 2;
+        const {x, y, width, height} = this;
+        const [cx, cy] = this._middle;
+        const size = Math.round(this._outer) * 2;
         this._veil = new St.Widget({style_class: 'dockster-radial-veil', x, y, width, height, opacity: 0});
         this._disc = new Backdrop({blurrable: this._settings.get_boolean('radial-blur')});
         this._disc.set_pivot_point(0.5, 0.5);
         this._disc.bgActor.add_style_class_name('dockster-radial-disc');
         for (const actor of [this._veil, this._disc])
             this.get_parent().insert_child_below(actor, this);
-        this._disc.setRect({x: Math.round(x + cx - size / 2), y: Math.round(y + cy - size / 2), width: size, height: size});
+        this._disc.setRect({
+            x: Math.round(x + cx - size / 2),
+            y: Math.round(y + cy - size / 2),
+            width: size,
+            height: size,
+        });
         this._disc.connectObject('blurred-changed', () => this._syncDisc(), this);
         this._syncDisc();
     }
 
     /** As the dock's: blurred, only a colour the user has chosen goes over it (DockLook.sync). */
     _syncDisc() {
-        const {colour, gradient, opacity, chosen} = this._dock.look.background, {blurred} = this._disc;
-        this._disc.setLook({colour, gradient: blurred && !chosen ? null : gradient, opacity: blurred ? 0 : Math.max(FAINTEST, opacity),
-            tint: blurred && chosen ? opacity : 0, radius: this._outer / scaleFactor(), edge: null});
+        const {colour, gradient, opacity, chosen} = this._dock.look.background;
+        const {blurred} = this._disc;
+        this._disc.setLook({
+            colour,
+            gradient: blurred && !chosen ? null : gradient,
+            opacity: blurred ? 0 : Math.max(FAINTEST, opacity),
+            tint: blurred && chosen ? opacity : 0,
+            radius: this._outer / scaleFactor(),
+            edge: null,
+            border: this._dock.look.border,
+        });
     }
 
     get backdrop() {
@@ -150,7 +202,9 @@ export const Radial = GObject.registerClass({
             item.sync();
             return {item, n: i, angle: angleOf(i, keys.length), zoom: 0};
         });
-        this._title.text = page ? page.parts > 1 ? _('{title}, {part} of {parts}', page) : page.title : _('Nothing to show yet');
+        this._title.text = page
+            ? page.parts > 1 ? _('{title}, {part} of {parts}', page) : page.title
+            : _('Nothing to show yet');
         this._dots.destroy_all_children();
         const dot = here => new St.Widget({style_class: `dockster-radial-dot${here ? ' dockster-radial-here' : ''}`});
         if (this._pages.length > 1)
@@ -391,12 +445,18 @@ export const Radial = GObject.registerClass({
 
     /** Says whether anything still changes. */
     _followPointer(dt) {
-        const [x, y] = global.get_pointer(), [cx, cy] = this._middle, wanted = this._zooms && this.isOpen && !this._host.menuManager.activeMenu;
+        const [x, y] = global.get_pointer();
+        const [cx, cy] = this._middle;
+        const wanted = this._zooms && this.isOpen && !this._host.menuManager.activeMenu;
         const near = Math.exp(-dt / ZOOM_S);
         let moving = false;
         for (const entry of this._items) {
             const chosen = this._byKeys && entry.item === global.stage.key_focus;
-            const to = !wanted ? 0 : this._byKeys ? Number(chosen) : nearness(x - this.x - cx, y - this.y - cy, entry.angle, this._radius, this._length);
+            const to = !wanted
+                ? 0
+                : this._byKeys
+                    ? Number(chosen)
+                    : nearness(x - this.x - cx, y - this.y - cy, entry.angle, this._radius, this._length);
             const next = to + (entry.zoom - to) * near;
             moving ||= Math.abs(to - next) > 0.002;
             entry.zoom = Math.abs(to - next) > 0.002 ? next : to;
@@ -422,15 +482,19 @@ export const Radial = GObject.registerClass({
     }
 
     _place({item, n, angle, zoom}, count, {turn, alpha}) {
-        const [cx, cy] = this._middle, state = this._animation.at(this._come, n, count), at = angle + state.turn + turn;
+        const [cx, cy] = this._middle;
+        const state = this._animation.at(this._come, n, count);
+        const at = angle + state.turn + turn;
         const more = 1 + (this._dock.iconZoomMax - 1) * zoom; // (outwards too, as there is room)
         const r = this._radius * state.r + (more - 1) * this._length * 0.32;
         const [, , width, height] = item.get_preferred_size();
-        item.set_position(Math.round(cx + r * Math.cos(at) - width / 2), Math.round(cy + r * Math.sin(at) - height / 2));
+        item.set_position(Math.round(cx + r * Math.cos(at) - width / 2),
+            Math.round(cy + r * Math.sin(at) - height / 2));
         item.opacity = Math.round(255 * state.alpha * alpha);
         item.setZoom(more);
         if (state.scale !== 1 || state.stretch !== 1) {
-            const along = 1 + (state.stretch - 1) * Math.abs(Math.cos(at)), down = 1 + (state.stretch - 1) * Math.abs(Math.sin(at));
+            const along = 1 + (state.stretch - 1) * Math.abs(Math.cos(at));
+            const down = 1 + (state.stretch - 1) * Math.abs(Math.sin(at));
             item.set_scale(more * state.scale * along / down, more * state.scale * down / along);
         }
     }
@@ -457,7 +521,9 @@ export const Radial = GObject.registerClass({
 
     /** Beside it: it goes. */
     _pressed(event) {
-        const target = global.stage.get_event_actor(event), [x, y] = event.get_coords(), [cx, cy] = this._middle;
+        const target = global.stage.get_event_actor(event);
+        const [x, y] = event.get_coords();
+        const [cx, cy] = this._middle;
         if (target !== this || Math.hypot(x - this.x - cx, y - this.y - cy) < this._outer)
             return Clutter.EVENT_PROPAGATE;
         this.close();
@@ -484,7 +550,9 @@ export const Radial = GObject.registerClass({
     }
 
     _keyPressed(event) {
-        const {items} = this, symbol = event.get_key_symbol(), control = event.get_state() & Clutter.ModifierType.CONTROL_MASK;
+        const {items} = this;
+        const symbol = event.get_key_symbol();
+        const control = event.get_state() & Clutter.ModifierType.CONTROL_MASK;
         switch (symbol) {
         case Clutter.KEY_Escape:
             this.close();
@@ -569,8 +637,13 @@ export const Radial = GObject.registerClass({
         const letter = plain(event.get_key_unicode() ?? '');
         if (!/[\p{L}\p{N}]/u.test(letter))
             return false;
-        const all = this._pages.flatMap(({keys}, page) => keys.map((key, n) => ({page, n, name: plain(this._contents.nameOf(key))})));
-        const from = all.findIndex(({page, n}) => page === this._page && n === (this._at ?? 0)) + (this._at === null ? 0 : 1);
+        const all = this._pages.flatMap(({keys}, page) => keys.map((key, n) => ({
+            page,
+            n,
+            name: plain(this._contents.nameOf(key)),
+        })));
+        const from = all.findIndex(({page, n}) => page === this._page && n === (this._at ?? 0)) +
+            (this._at === null ? 0 : 1);
         const found = [...all.slice(from), ...all.slice(0, from)].find(({name}) => name.startsWith(letter));
         if (!found)
             return false;

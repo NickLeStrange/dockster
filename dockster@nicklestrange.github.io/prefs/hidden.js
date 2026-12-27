@@ -34,15 +34,18 @@ function describe(settings, key) {
     if (key.startsWith('folder:'))
         return named(decodeURIComponent(key.split('/').at(-1)), 'folder');
     if (key.startsWith('widget:'))
-        return named(_('{name} (widget)', {name: _(WIDGET_NAMES[key.slice('widget:'.length)] ?? key)}), 'applications-utilities-symbolic');
+        return named(_('{name} (widget)', {name: _(WIDGET_NAMES[key.slice('widget:'.length)] ?? key)}),
+            'applications-utilities-symbolic');
     const group = settings.get_value('app-groups').deepUnpack().find(([id]) => key === `group:${id}`);
     return group ? named(_('{name} (app folder)', {name: group[1]}), 'folder') : {name: key, icon: FALLBACK_ICON};
 }
 
 function displays() {
     const monitors = Gdk.Display.get_default().get_monitors();
-    return Array.from({length: monitors.get_n_items()}, (_v, i) => monitors.get_item(i)).filter(monitor => monitor.get_connector())
-        .map(monitor => ({connector: monitor.get_connector(), name: monitor.get_description() ?? monitor.get_connector()}));
+    return Array.from({length: monitors.get_n_items()}, (_v, i) => monitors.get_item(i))
+        .filter(monitor => monitor.get_connector())
+        .map(monitor => ({connector: monitor.get_connector(),
+            name: monitor.get_description() ?? monitor.get_connector()}));
 }
 
 function pictureOf(icon) {
@@ -66,11 +69,13 @@ function hiddenRow(settings, key) {
 }
 
 export function hiddenGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: _('Hidden icons'), description: _('What you’ve hidden from the dock. Bring any of it back here.')});
+    const group = new Adw.PreferencesGroup({title: _('Hidden icons'),
+        description: _('What you’ve hidden from the dock. Bring any of it back here.')});
     listRows(settings, HIDDEN, group, () => {
         const hidden = settings.get_strv(HIDDEN);
         return hidden.length ? hidden.map(key => hiddenRow(settings, key))
-            : [new Adw.ActionRow({title: _('Nothing is hidden'), subtitle: _('To hide an app’s icon, right-click it on the dock and choose Hide Icon.')})];
+            : [new Adw.ActionRow({title: _('Nothing is hidden'),
+                subtitle: _('To hide an app’s icon, right-click it on the dock and choose Hide Icon.')})];
     });
     return group;
 }
@@ -86,17 +91,25 @@ function whereNot([, on, workspaces], connected) {
     else if (on.length)
         lines.push(_('Only on {names}', {names: listText(connected.map(({name}) => name))}));
     if (workspaces.length)
-        lines.push(_('Hidden on every workspace but {names}', {names: listText([...workspaces].sort((a, b) => a - b).map(i => `${i + 1}`))}));
+        lines.push(_('Hidden on every workspace but {names}',
+            {names: listText([...workspaces].sort((a, b) => a - b).map(i => `${i + 1}`))}));
     return escape(lines.join('\n'));
 }
 
 /** One thing, with a switch for each display and workspace. opened: the keys of the rows that are open */
 function placeRow(settings, place, opened) {
-    const [key, on, workspaces] = place, connected = displays(), {name, icon} = describe(settings, key);
-    const row = new Adw.ExpanderRow({title: escape(name), subtitle: whereNot(place, connected), expanded: opened.has(key)});
+    const [key, on, workspaces] = place;
+    const connected = displays();
+    const {name, icon} = describe(settings, key);
+    const row = new Adw.ExpanderRow({
+        title: escape(name),
+        subtitle: whereNot(place, connected),
+        expanded: opened.has(key),
+    });
     row.connect('notify::expanded', () => row.expanded ? opened.add(key) : opened.delete(key));
     row.add_prefix(pictureOf(icon));
-    const read = () => settings.get_value(PLACES).deepUnpack(), write = places => settings.set_value(PLACES, new GLib.Variant('a(sasai)', places));
+    const read = () => settings.get_value(PLACES).deepUnpack();
+    const write = places => settings.set_value(PLACES, new GLib.Variant('a(sasai)', places));
     row.add_suffix(button(_('Show Everywhere'), () => write(read().filter(([k]) => k !== key))));
     const add = (title, part, value, all) => {
         const chosen = place[part + 1];
@@ -114,10 +127,12 @@ function placeRow(settings, place, opened) {
     };
     if (connected.length > 1 || on.length) {
         const all = [...new Set([...connected.map(({connector}) => connector), ...on])];
-        const nameOf = connector => connected.find(d => d.connector === connector)?.name ?? _('{name} (not connected)', {name: connector});
+        const nameOf = connector => connected.find(d => d.connector === connector)?.name ??
+            _('{name} (not connected)', {name: connector});
         all.forEach(connector => add(_('Display: {name}', {name: nameOf(connector)}), DISPLAYS, connector, all));
     }
-    const count = Math.max(FEWEST_WORKSPACES, ...workspaces.map(i => i + 1)), every = Array.from({length: count}, (_v, i) => i);
+    const count = Math.max(FEWEST_WORKSPACES, ...workspaces.map(i => i + 1));
+    const every = Array.from({length: count}, (_v, i) => i);
     every.forEach(i => add(_('Workspace {number}', {number: i + 1}), WORKSPACES, i, every));
     return unlessLocked(settings, row);
 }

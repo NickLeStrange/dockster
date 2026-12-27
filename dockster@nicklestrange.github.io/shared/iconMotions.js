@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What moves by itself on an app's icon: the icon, all the time (icon-motion); the marks of a running app (indicator-motion),
-// and how those come when the app opens (indicator-arrival). Only sums: the dock (dock/indicators.js) and the settings window
-// (prefs/motionPreview.js) both show them.
+// What moves by itself on an app's icon: the icon, all the time (icon-motion); the marks of a running app
+// (indicator-motion), and how those come when the app opens (indicator-arrival). Only sums: the dock
+// (dock/indicators.js) and the settings window (prefs/motionPreview.js) both show them.
 //
-// Each gives what differs from STILL. out: away from the icon, towards where the marks are, and for an icon towards the screen's
-// edge; along: beside that; both in the sizes of what moves; wide, tall: its size; turn: in degrees; alpha.
+// Each gives what differs from STILL. out: away from the icon, towards where the marks are, and for an icon towards the
+// screen's edge; along: beside that; both in the sizes of what moves; wide, tall: its size; turn: in degrees; alpha.
 // `phase` is in whole rounds, for things side by side that don't all do the same at once. Each round ends as it began.
 
 const {PI, sin, cos, abs, exp, max, min} = Math;
@@ -81,5 +81,6 @@ export const markPose = (name, t, phase) => ask(MARKS, name, t, phase);
 export const arrivalPose = (name, p) => ask(ARRIVALS, name, Math.max(0, Math.min(1, p)));
 
 /** One on top of the other. */
-export const both = (a, b) => ({out: a.out + b.out, along: a.along + b.along, wide: a.wide * b.wide, tall: a.tall * b.tall, turn: a.turn + b.turn,
+export const both = (a, b) => ({out: a.out + b.out, along: a.along + b.along, wide: a.wide * b.wide,
+    tall: a.tall * b.tall, turn: a.turn + b.turn,
     alpha: a.alpha * b.alpha});

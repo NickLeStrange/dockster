@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How a panel, such as the start menu, comes from the dock and goes back. Only sums: the dock (dock/panelMotion.js) and the
-// settings window (prefs/motionPreview.js) both show them.
+// How a panel, such as the start menu, comes from the dock and goes back. Only sums: the dock (dock/panelMotion.js) and
+// the settings window (prefs/motionPreview.js) both show them.
 //
-// Each is what differs from being there, before it has come. out: away from the dock, px; along: beside it, px; wide, tall:
-// its size; turn: in degrees, in the plane of the screen; lean: the same, out of it, about the dock's edge; alpha. from:
-// what stays where it is while it grows: the 'arrow' that points at its icon, the 'edge' at the dock, or its 'middle'.
-// How it goes there: ease (see EASES); ms: how long at a speed of 100%.
+// Each is what differs from being there, before it has come. out: away from the dock, px; along: beside it, px; wide,
+// tall: its size; turn: in degrees, in the plane of the screen; lean: the same, out of it, about the dock's edge;
+// alpha. from: what stays where it is while it grows: the 'arrow' that points at its icon, the 'edge' at the dock, or
+// its 'middle'. How it goes there: ease (see EASES); ms: how long at a speed of 100%.
 
 export const HERE = {out: 0, along: 0, wide: 1, tall: 1, turn: 0, lean: 0, alpha: 1};
 
@@ -32,7 +32,9 @@ export function chosenFor(settings, kind) {
 }
 
 /** null: that name is 'none' or 'gnome'. */
-export const panelMotion = name => PANEL_MOTIONS[name] ? {...HERE, from: 'edge', ease: 'quad', ...PANEL_MOTIONS[name]} : null;
+export const panelMotion = name => PANEL_MOTIONS[name]
+    ? {...HERE, from: 'edge', ease: 'quad', ...PANEL_MOTIONS[name]}
+    : null;
 
 /** For the settings window: from 0 to 1, as GNOME's easing of that name goes. */
 export const EASES = {
@@ -41,7 +43,8 @@ export const EASES = {
     back: t => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2,
     bounce: t => {
         const [n, d] = [7.5625, 2.75];
-        const at = [[1 / d, 0, 0], [2 / d, 1.5 / d, 0.75], [2.5 / d, 2.25 / d, 0.9375], [Infinity, 2.625 / d, 0.984375]].find(([to]) => t < to);
+        const at = [[1 / d, 0, 0], [2 / d, 1.5 / d, 0.75], [2.5 / d, 2.25 / d, 0.9375],
+            [Infinity, 2.625 / d, 0.984375]].find(([to]) => t < to);
         return n * (t - at[1]) ** 2 + at[2];
     },
 };

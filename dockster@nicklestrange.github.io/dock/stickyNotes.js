@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The sticky notes, wherever they are: on the board (noteBoard.js), or each by itself on the desktop, behind the windows.
-// Neither keeps anything else from being used. A note on the desktop has its place in `desktop`: {connector, x, y, width,
-// height}, in px of CSS from the corner of that display.
+// The sticky notes, wherever they are: on the board (noteBoard.js), or each by itself on the desktop, behind the
+// windows. Neither keeps anything else from being used. A note on the desktop has its place in `desktop`: {connector,
+// x, y, width, height}, in px of CSS from the corner of that display.
 //
 // Both are among the windows, not above them. The board is in front until a window is used, as a window would be.
 
@@ -48,7 +48,8 @@ export class StickyNotes {
             this._layer = null;
         });
         this._unlisten = this.notes.listen(() => this._sync());
-        this._settings.connectObject('changed::show-notes', () => this._sync(), 'changed::radial-widgets', () => this._sync(), this);
+        this._settings.connectObject('changed::show-notes', () => this._sync(), 'changed::radial-widgets',
+            () => this._sync(), this);
         global.display.connectObject(
             'restacked', () => this._restack(),
             'workareas-changed', () => this.place(),
@@ -98,9 +99,11 @@ export class StickyNotes {
     stick(note, box = null) {
         note.desktop = box ? this._placeFor(box) : this._freePlace(this._monitorOf(this._board.box));
         this.notes.changed();
-        const hidden = global.display.focus_window || global.get_window_actors().some(actor => !actor.meta_window.minimized &&
-            actor.visible && overlap(actor.meta_window.get_frame_rect(), this.onDesktop(note).box));
-        this._offerUndo(hidden ? _('It’s on the desktop, behind your windows') : _('It’s on the desktop now'), null, () => this.bringBack([note]));
+        const hidden = global.display.focus_window ||
+            global.get_window_actors().some(actor => !actor.meta_window.minimized &&
+                actor.visible && overlap(actor.meta_window.get_frame_rect(), this.onDesktop(note).box));
+        this._offerUndo(hidden ? _('It’s on the desktop, behind your windows') : _('It’s on the desktop now'), null,
+            () => this.bringBack([note]));
     }
 
     bringBack(notes) {
@@ -113,10 +116,16 @@ export class StickyNotes {
     dropped(note, {x, y, left, top}) {
         if (this._board && inside({x, y}, this._board.box))
             return;
-        const [width, height] = NOTE_SIZE.map(size => size * scaleFactor()), {index} = this._monitorAt(x, y);
+        const [width, height] = NOTE_SIZE.map(size => size * scaleFactor());
+        const {index} = this._monitorAt(x, y);
         const room = Main.layoutManager.getWorkAreaForMonitor(index);
         const near = (at, start, length, size) => Math.max(start, Math.min(at, start + length - size));
-        this.stick(note, {x: near(left, room.x, room.width, width), y: near(top, room.y, room.height, height), width, height});
+        this.stick(note, {
+            x: near(left, room.x, room.width, width),
+            y: near(top, room.y, room.height, height),
+            width,
+            height,
+        });
     }
 
     /** The user is done writing in it. */
@@ -134,7 +143,11 @@ export class StickyNotes {
         this._forgetUndo();
         if (!box && !this._board)
             return;
-        const bar = new St.BoxLayout({style_class: 'dockster-notes-undo', x_align: Clutter.ActorAlign.CENTER, reactive: true});
+        const bar = new St.BoxLayout({
+            style_class: 'dockster-notes-undo',
+            x_align: Clutter.ActorAlign.CENTER,
+            reactive: true,
+        });
         bar.add_child(new St.Label({text, y_align: Clutter.ActorAlign.CENTER}));
         bar.add_child(button(_('Undo'), null, () => {
             this._forgetUndo();
@@ -188,7 +201,8 @@ export class StickyNotes {
         board.put(width ? {x: area.x + x, y: area.y + y, width, height} : this._usualBox(area), area);
         board.connect('placed', () => {
             const {box} = board, room = this._roomAt(box.x + box.width / 2, box.y + box.height / 2);
-            const numbers = [box.x - room.x, box.y - room.y, box.width, box.height].map(v => Math.round(v / scaleFactor()));
+            const numbers = [box.x - room.x, box.y - room.y, box.width,
+                box.height].map(v => Math.round(v / scaleFactor()));
             this._settings.set_value('notes-window', new GLib.Variant('(iiii)', numbers));
         });
         board.connect('captured-event', (_a, event) => {
@@ -216,7 +230,8 @@ export class StickyNotes {
 
     /** What a click on the widget does. */
     toggleBoard(monitorIndex) {
-        if (this._board && this._inFront && this._monitorOf(this._board.box).index === monitorIndex && !Main.overview.visible) {
+        if (this._board && this._inFront && this._monitorOf(this._board.box).index === monitorIndex &&
+            !Main.overview.visible) {
             this._board.close();
             return null;
         }
@@ -234,7 +249,9 @@ export class StickyNotes {
         this._followFocus();
     }
 
-    /** A window has the keyboard: it is in use. Not at once: between a menu and what it was opened from, nothing has it. */
+    /**
+     * A window has the keyboard: it is in use. Not at once: between a menu and what it was opened from, nothing has it.
+     */
     _followFocus() {
         this._focusId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._focusId = 0;
@@ -255,7 +272,9 @@ export class StickyNotes {
 
     /** The notes on the desktop above what else is there; the board above them, or above all windows. */
     _restack() {
-        const group = global.window_group, below = this.docks.desktop.layer, {_layer: layer, _board: board} = this;
+        const group = global.window_group;
+        const below = this.docks.desktop.layer;
+        const {_layer: layer, _board: board} = this;
         if (!layer || !below)
             return;
         if (below.get_next_sibling() !== layer)
@@ -291,8 +310,11 @@ export class StickyNotes {
 
     _makeFloating(note) {
         const card = new NoteCard(this, note);
-        const floating = new Floating(card, {room: (x, y) => this._roomAt(x, y), smallest: SMALLEST,
-            allowed: () => !this._settings.get_boolean('locked')});
+        const floating = new Floating(card, {
+            room: (x, y) => this._roomAt(x, y),
+            smallest: SMALLEST,
+            allowed: () => !this._settings.get_boolean('locked'),
+        });
         floating.card = card;
         floating.moveBy(card.header);
         floating.connect('placed', (_f, moved) => {
@@ -320,13 +342,17 @@ export class StickyNotes {
         return floating;
     }
 
-    /** Each where it belongs, but always where it can be reached. Those of a display that isn't there are on the main one. */
+    /**
+     * Each where it belongs, but always where it can be reached. Those of a display that isn't there are on the main
+     * one.
+     */
     place() {
         const {primaryMonitor} = Main.layoutManager, scale = scaleFactor();
         if (!primaryMonitor)
             return;
         for (const [{desktop: {connector, x, y, width, height}}, floating] of this._onDesktop) {
-            const index = this.docks.connected.find(display => display.connector === connector)?.index ?? primaryMonitor.index;
+            const index = this.docks.connected.find(display => display.connector === connector)?.index ??
+                primaryMonitor.index;
             const m = Main.layoutManager.monitors[index];
             floating.put({x: m.x + x * scale, y: m.y + y * scale, width: width * scale, height: height * scale},
                 Main.layoutManager.getWorkAreaForMonitor(index));
@@ -350,14 +376,18 @@ export class StickyNotes {
 
     /** As a note keeps it. */
     _placeFor(box) {
-        const m = this._monitorOf(box), {connector} = this.docks.connected.find(display => display.index === m.index);
-        const [x, y, width, height] = [box.x - m.x, box.y - m.y, box.width, box.height].map(v => Math.round(v / scaleFactor()));
+        const m = this._monitorOf(box);
+        const {connector} = this.docks.connected.find(display => display.index === m.index);
+        const [x, y, width, height] = [box.x - m.x, box.y - m.y, box.width,
+            box.height].map(v => Math.round(v / scaleFactor()));
         return {connector, x, y, width, height};
     }
 
     /** From the top right, the first place that isn't on another note, nor under the board if there is one. */
     _freePlace({index}) {
-        const room = Main.layoutManager.getWorkAreaForMonitor(index), scale = scaleFactor(), gap = GAP * scale;
+        const room = Main.layoutManager.getWorkAreaForMonitor(index);
+        const scale = scaleFactor();
+        const gap = GAP * scale;
         const [width, height] = NOTE_SIZE.map(size => size * scale), places = [];
         for (let x = room.x + room.width - width - gap; x >= room.x; x -= width + gap) {
             for (let y = room.y + gap; y + height <= room.y + room.height; y += height + gap)

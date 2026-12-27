@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What browsers tell assistive tools about their windows (AT-SPI, over D-Bus). They have no other common way to be asked
-// anything. It is only looked at when the user asks for something that needs it: tabs (browserTabs.js), a video (browserVideo.js).
+// What browsers tell assistive tools about their windows (AT-SPI, over D-Bus). They have no other common way to be
+// asked anything. It is only looked at when the user asks for something that needs it: tabs (browserTabs.js), a video
+// (browserVideo.js).
 //
 // A thing in a window is known by [the app's name on the bus, its path].
 
@@ -24,16 +25,19 @@ export class Assistive {
     }
 
     async _connect() {
-        const reply = await Gio.DBus.session.call('org.a11y.Bus', '/org/a11y/bus', 'org.a11y.Bus', 'GetAddress', null, null,
+        const reply = await Gio.DBus.session.call('org.a11y.Bus', '/org/a11y/bus', 'org.a11y.Bus',
+            'GetAddress', null, null,
             Gio.DBusCallFlags.NONE, TIMEOUT_MS, this._cancellable);
         return Gio.DBusConnection.new_for_address(reply.deepUnpack()[0],
-            Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, null, this._cancellable);
+            Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, null,
+            this._cancellable);
     }
 
     async _send([name, path], iface, method, args) {
         this._bus ??= this._connect();
         const bus = await this._bus;
-        const reply = await bus.call(name, path, iface, method, args, null, Gio.DBusCallFlags.NONE, TIMEOUT_MS, this._cancellable);
+        const reply = await bus.call(name, path, iface, method, args, null, Gio.DBusCallFlags.NONE, TIMEOUT_MS,
+            this._cancellable);
         return reply.recursiveUnpack();
     }
 
@@ -42,7 +46,8 @@ export class Assistive {
     }
 
     async childrenOf(object) {
-        const [children] = await this.call(object, 'Accessible', 'GetChildren').catch(() => [[]]); // gone, or doesn't say
+        // gone, or doesn't say
+        const [children] = await this.call(object, 'Accessible', 'GetChildren').catch(() => [[]]);
         return children;
     }
 
@@ -73,7 +78,8 @@ export class Assistive {
 
     /** Where it is in its window, in the app's own px: {x, y, width, height}. */
     async placeOf(object) {
-        const [[x, y, width, height]] = await this.call(object, 'Component', 'GetExtents', new GLib.Variant('(u)', [IN_WINDOW]));
+        const [[x, y, width, height]] = await this.call(object, 'Component', 'GetExtents',
+            new GLib.Variant('(u)', [IN_WINDOW]));
         return {x, y, width, height};
     }
 
@@ -103,8 +109,10 @@ export class Assistive {
         return found;
     }
 
-    /** What is wanted(thing, its role) in the object, as near to it as there is any, and all of those. Web pages are left
-     * out: they can be huge, and are none of our business. */
+    /**
+     * What is wanted(thing, its role) in the object, as near to it as there is any, and all of those. Web pages are
+     * left out: they can be huge, and are none of our business.
+     */
     async find(object, wanted) {
         let level = [object];
         for (let depth = 0; depth < DEEPEST && level.length; depth++) {

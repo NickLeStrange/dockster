@@ -77,7 +77,8 @@ function offerTabs(app, settings) {
         label: _('Turn On'),
         action: () => {
             setBrowserAccess(settings, 'browser-tabs', true);
-            Main.notify(_('Open tabs are on'), _('Close {name} and open it again to see its tabs in the dock’s menu.', {name}));
+            Main.notify(_('Open tabs are on'),
+                _('Close {name} and open it again to see its tabs in the dock’s menu.', {name}));
         },
     });
 }

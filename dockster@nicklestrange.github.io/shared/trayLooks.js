@@ -17,7 +17,8 @@ export const TRAYS = new Looks({
         places: [[0.17, 0.17, 0.3], [0.53, 0.17, 0.3], [0.35, 0.54, 0.3]], floats: bobbing(0.03),
         draw: (p, _d, ink) => p.box(0.04, 0.06, 0.92, 0.88, 0.24, ink, {alpha: 0.16}),
     },
-    row: {aspect: 1.75, places: [[0.08, 0.27, 0.46], [0.645, 0.27, 0.46], [1.21, 0.27, 0.46]], floats: bobbing(0.07), draw() {}},
+    row: {aspect: 1.75, places: [[0.08, 0.27, 0.46], [0.645, 0.27, 0.46], [1.21, 0.27, 0.46]],
+        floats: bobbing(0.07), draw() {}},
     pill: {
         aspect: 1.75, places: [[0.2, 0.31, 0.38], [0.685, 0.31, 0.38], [1.17, 0.31, 0.38]], floats: bobbing(0.05),
         draw: (p, _d, ink) => p.box(0.04, 0.15, 1.67, 0.7, 0.35, ink, {alpha: 0.16 * (1 + 0.5 * p.sway(3))}),
@@ -29,7 +30,8 @@ export const TRAYS = new Looks({
         draw(p) {
             for (const y of [0.22, 0.5, 0.78]) {
                 for (const side of [-1, 1])
-                    p.shape([[0.5 + side * 0.2, y - 0.09], [0.5 + side * 0.36, y - 0.07], [0.5 + side * 0.2, y + 0.07]], '#23262e');
+                    p.shape([[0.5 + side * 0.2, y - 0.09], [0.5 + side * 0.36, y - 0.07], [0.5 + side * 0.2, y + 0.07]],
+                        '#23262e');
             }
             p.box(0.27, 0.03, 0.46, 0.94, 0.13, ['#4d5563', '#2b303a']);
             ['#ff6b61', '#ffd15c', '#4fe08a'].forEach((c, i) => p.disc(0.5, 0.215 + i * 0.285, 0.13, c,
@@ -85,7 +87,8 @@ export const TRAYS = new Looks({
     dice: {
         aspect: 1.6, places: row(0.5, 0.26, 0.29, 0.8, 1.31), colour: DARK, floats: bobbing(0.05, 1.7),
         draw(p) {
-            [[0.29, '#ffd6de', -0.02], [0.8, '#fff0bf', 0.015], [1.31, '#cfeaff', -0.012]].forEach(([x, c, turn], i) => p.at(x, 0.5 + this.floats(p, i)[1],
+            [[0.29, '#ffd6de', -0.02], [0.8, '#fff0bf', 0.015],
+                [1.31, '#cfeaff', -0.012]].forEach(([x, c, turn], i) => p.at(x, 0.5 + this.floats(p, i)[1],
                 {turn: turn + 0.02 * p.sway(1.1, i / 3)}, () => {
                 p.box(-0.225, -0.2, 0.45, 0.45, 0.09, '#000000', {alpha: 0.18});
                 p.box(-0.225, -0.225, 0.45, 0.45, 0.09, [WHITE, c]);
@@ -104,7 +107,8 @@ export const TRAYS = new Looks({
             for (const [x, y] of [[0.42, 0.47], [1.13, 0.47]])
             {
                 p.disc(x, y, 0.145, '#6b5a78');
-                p.at(x, y, {turn: p.goes(3)}, () => p.time && p.round(6, 0.118).forEach(([dx, dy]) => p.disc(dx, dy, 0.022, '#fff0d6')));
+                p.at(x, y, {turn: p.goes(3)},
+                    () => p.time && p.round(6, 0.118).forEach(([dx, dy]) => p.disc(dx, dy, 0.022, '#fff0d6')));
             }
             p.shape([[0.38, 0.92], [0.44, 0.74], [1.11, 0.74], [1.17, 0.92]], '#b8403a');
             for (const x of [0.55, 1])
@@ -127,7 +131,8 @@ export const TRAYS = new Looks({
         places: [[0.18, 0.4, 0.22], [0.6, 0.4, 0.22], [0.39, 0.67, 0.22]], colour: WHITE,
         draw(p) {
             for (const side of [-1, 1])
-                p.path(`M${0.5 + side * 0.08} 0.15 Q${0.5 + side * 0.13} 0.03 ${0.5 + side * 0.24} 0.04`, '#23232b', {line: 0.028});
+                p.path(`M${0.5 + side * 0.08} 0.15 Q${0.5 + side * 0.13} 0.03 ${0.5 + side * 0.24} 0.04`, '#23232b',
+                    {line: 0.028});
             p.disc(0.5, 0.23, 0.17, '#23232b');
             for (const x of [0.42, 0.58])
                 p.disc(x, 0.15, 0.033, WHITE);
@@ -150,38 +155,48 @@ export const TRAYS = new Looks({
                 for (const dx of [0.13, 0.4]) {
                     p.disc(x + dx, 0.81, 0.095, '#3a3f4b');
                     p.disc(x + dx, 0.81, 0.035, '#d5dce6');
-                    p.at(x + dx, 0.81, {turn: p.goes(1.2)}, () => p.time && p.line([[-0.07, 0], [0.07, 0]], 0.018, '#d5dce6'));
+                    p.at(x + dx, 0.81, {turn: p.goes(1.2)},
+                        () => p.time && p.line([[-0.07, 0], [0.07, 0]], 0.018, '#d5dce6'));
                 }
             });
             p.box(1.6, 0.09, 0.1, 0.16, 0.02, '#3a3f4b');
             for (const [x, y, r] of p.time ? [] : [[1.6, 0.06, 0.05], [1.5, 0.045, 0.036]])
                 p.disc(x, y, r, WHITE, {alpha: 0.8});
-            p.stream(5, 1.8, (at, strong) => p.disc(1.65 - at * 0.6, 0.09 - at * 0.03, 0.03 + at * 0.035, WHITE, {alpha: strong * 0.8}));
+            p.stream(5, 1.8,
+                (at, strong) => p.disc(1.65 - at * 0.6, 0.09 - at * 0.03, 0.03 + at * 0.035, WHITE,
+                    {alpha: strong * 0.8}));
         },
     },
     planets: {
         aspect: 1.6, places: [[0.17, 0.4, 0.24], [0.68, 0.3, 0.24], [1.2, 0.4, 0.24]], colour: WHITE,
         floats: (p, i) => [0.012 * p.sway(3, i / 3), 0.035 * p.sway(4, i * 0.4)],
         draw(p) {
-            for (const [x, y, r] of [[0.1, 0.16, 0.035], [0.5, 0.1, 0.05], [1.08, 0.13, 0.035], [1.5, 0.12, 0.05], [0.55, 0.88, 0.04], [1.08, 0.85, 0.05]])
+            for (const [x, y, r] of [[0.1, 0.16, 0.035], [0.5, 0.1, 0.05], [1.08, 0.13, 0.035], [1.5, 0.12, 0.05],
+                [0.55, 0.88, 0.04], [1.08, 0.85, 0.05]])
                 p.star(x, y, r * p.pulse(1.9, x, 0.4), '#ffe9a8');
-            for (const [i, [x, y, r, c]] of [[0.29, 0.52, 0.215, ['#ff9a6b', '#d9483f']], [0.8, 0.42, 0.225, ['#b08cff', '#6a45d1']], [1.32, 0.52, 0.215,
-                ['#5cc8ff', '#2464c9']]].entries())
+            for (const [i, [x, y, r, c]] of [[0.29, 0.52, 0.215, ['#ff9a6b', '#d9483f']],
+                [0.8, 0.42, 0.225, ['#b08cff', '#6a45d1']], [1.32, 0.52, 0.215,
+                    ['#5cc8ff', '#2464c9']]].entries())
                 p.disc(x + this.floats(p, i)[0], y + this.floats(p, i)[1], r, c);
-            p.at(...this.floats(p, 1), {}, () => p.path('M0.6 0.5 C0.38 0.68 0.72 0.72 0.98 0.5 C1.24 0.3 1.12 0.2 0.99 0.31', '#ffd98a', {line: 0.035}));
+            p.at(...this.floats(p, 1), {},
+                () => p.path('M0.6 0.5 C0.38 0.68 0.72 0.72 0.98 0.5 C1.24 0.3 1.12 0.2 0.99 0.31', '#ffd98a',
+                    {line: 0.035}));
         },
     },
     washing: {
-        aspect: 1.75, places: row(0.55, 0.24, 0.34, 0.875, 1.41), colour: WHITE, floats: (p, i) => [0.045 * p.sway(1.9, -i / 5), 0],
+        aspect: 1.75, places: row(0.55, 0.24, 0.34, 0.875, 1.41), colour: WHITE,
+        floats: (p, i) => [0.045 * p.sway(1.9, -i / 5), 0],
         draw(p) {
             for (const x of [0.04, 1.71])
                 p.line([[x, 0.08], [x, 0.96]], 0.045, '#a8692f');
             p.path('M0.04 0.16 Q0.875 0.32 1.71 0.16', '#e8ecf3', {line: 0.02});
             [[0.34, '#ff7d92', 0.23], [0.875, '#4a9dff', 0.26], [1.41, '#3fb873', 0.23]].forEach(([x, c, y], i) => {
                 const over = this.floats(p, i)[0]; // in the wind
-                p.shape([[x - 0.12, y], [x - 0.25 + over / 2, y + 0.13], [x - 0.2 + over, y + 0.27], [x - 0.14 + over, y + 0.22], [x - 0.14 + over * 1.8,
-                    y + 0.56],
-                    [x + 0.14 + over * 1.8, y + 0.56], [x + 0.14 + over, y + 0.22], [x + 0.2 + over, y + 0.27], [x + 0.25 + over / 2, y + 0.13], [x + 0.12, y],
+                p.shape([[x - 0.12, y], [x - 0.25 + over / 2, y + 0.13], [x - 0.2 + over, y + 0.27],
+                    [x - 0.14 + over, y + 0.22], [x - 0.14 + over * 1.8,
+                        y + 0.56],
+                    [x + 0.14 + over * 1.8, y + 0.56], [x + 0.14 + over, y + 0.22], [x + 0.2 + over, y + 0.27],
+                    [x + 0.25 + over / 2, y + 0.13], [x + 0.12, y],
                     [x, y + 0.055]], c);
                 for (const dx of [-0.1, 0.1])
                     p.box(x + dx - 0.018, y - 0.07, 0.036, 0.11, 0.01, '#f0c98a');
@@ -193,7 +208,8 @@ export const TRAYS = new Looks({
         places: [[0.18, 0.31, 0.22], [0.39, 0.09, 0.22], [0.6, 0.31, 0.22]], colour: WHITE,
         draw(p) {
             p.shape([[0.2, 0.52], [0.8, 0.52], [0.5, 0.99]], ['#f2c27a', '#c9893c']);
-            for (const [a, b] of [[[0.34, 0.54], [0.6, 0.83]], [[0.52, 0.54], [0.67, 0.71]], [[0.66, 0.54], [0.4, 0.83]], [[0.48, 0.54], [0.33, 0.71]]])
+            for (const [a, b] of [[[0.34, 0.54], [0.6, 0.83]], [[0.52, 0.54], [0.67, 0.71]],
+                [[0.66, 0.54], [0.4, 0.83]], [[0.48, 0.54], [0.33, 0.71]]])
                 p.line([a, b], 0.014, '#a86a25');
             for (const [x, y, c] of [[0.29, 0.42, '#ff7ea8'], [0.71, 0.42, '#48b89a'], [0.5, 0.21, '#8a5a3c']])
                 p.disc(x, y, 0.2, c);
@@ -210,7 +226,8 @@ export const TRAYS = new Looks({
                         p.box(0.095 + (i - p.goes(0.9)) * 0.146, y, 0.08, 0.07, 0.015, '#d5dce6');
                 }
             });
-            [[0.13, ['#ff9a5c', '#d9483f']], [0.645, ['#9a7bf0', '#5d3fc0']], [1.16, ['#5cc8ff', '#2464c9']]].forEach(([x, c]) => p.box(x, 0.26, 0.46,
+            [[0.13, ['#ff9a5c', '#d9483f']], [0.645, ['#9a7bf0', '#5d3fc0']],
+                [1.16, ['#5cc8ff', '#2464c9']]].forEach(([x, c]) => p.box(x, 0.26, 0.46,
                 0.48, 0.04, c));
         },
     },
@@ -218,8 +235,9 @@ export const TRAYS = new Looks({
         aspect: 1.75, places: row(0.5, 0.32, 0.4, 0.875, 1.35), colour: '#eafcff',
         draw(p) {
             p.box(0.04, 0.12, 1.67, 0.76, 0.24, '#160f26');
-            p.within(0.04, 0.12, 1.67, 0.76, 0.24, () => [[0.4, '#ff3fa4'], [0.875, '#7a4bff'], [1.35, '#39c6ff']].forEach(([x, c]) => p.glow(x, 0.5,
-                0.36, c, 0.75)));
+            p.within(0.04, 0.12, 1.67, 0.76, 0.24,
+                () => [[0.4, '#ff3fa4'], [0.875, '#7a4bff'], [1.35, '#39c6ff']].forEach(([x, c]) => p.glow(x, 0.5,
+                    0.36, c, 0.75)));
             p.box(0.1, 0.18, 1.55, 0.64, 0.19, '#7a4bff', {line: 0.07, alpha: 0.35 * p.flicker()});
             p.box(0.1, 0.18, 1.55, 0.64, 0.19, '#d9ccff', {line: 0.022, alpha: p.flicker()});
         },

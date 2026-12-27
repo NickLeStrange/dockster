@@ -10,6 +10,12 @@ import Gtk from 'gi://Gtk';
 import {_} from '../shared/language.js';
 import {resetButton, withNow} from './rows.js';
 
+/** The picture at this address (a Gio.FileIcon), or null: there is none, or it is gone. */
+export function pictureAt(uri) {
+    const file = uri ? Gio.File.new_for_uri(uri) : null;
+    return file?.query_exists(null) ? new Gio.FileIcon({file}) : null;
+}
+
 export const FALLBACK_ICON = Gio.ThemedIcon.new('application-x-executable');
 
 /** A searchable list of every app; calls back with the one picked. current: the id of the one there is; first: which
@@ -19,8 +25,15 @@ export function chooseApp(window, title, current, picked, first = () => false) {
     apps.sort((a, b) => first(b) - first(a) || a.get_display_name().localeCompare(b.get_display_name()));
     const dialog = new Adw.Dialog({title, content_width: 420, content_height: 560});
     const search = new Gtk.SearchEntry({placeholder_text: _('Search apps'), hexpand: true});
-    const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'],
-        valign: Gtk.Align.START, margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 12});
+    const list = new Gtk.ListBox({
+        selection_mode: Gtk.SelectionMode.NONE,
+        css_classes: ['boxed-list'],
+        valign: Gtk.Align.START,
+        margin_start: 12,
+        margin_end: 12,
+        margin_top: 6,
+        margin_bottom: 12,
+    });
     for (const app of apps) {
         const row = new Adw.ActionRow({title: GLib.markup_escape_text(app.get_display_name(), -1), activatable: true});
         row.add_prefix(new Gtk.Image({gicon: app.get_icon(), pixel_size: 32}));

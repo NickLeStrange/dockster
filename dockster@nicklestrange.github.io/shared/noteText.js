@@ -46,7 +46,10 @@ export function marksOf(styles) {
     return marks;
 }
 
-/** What changed between two texts: [from, letters gone, letters new]. `after`: letters behind the cursor now, which are as they were. */
+/**
+ * What changed between two texts: [from, letters gone, letters new]. `after`: letters behind the cursor now, which are
+ * as they were.
+ */
 export function changeBetween(old, now, after) {
     const most = Math.min(old.length, now.length);
     let tail = 0, head = 0;

@@ -20,9 +20,11 @@ const {EVENT_PROPAGATE, EVENT_STOP, ModifierType} = Clutter;
 const CLIPBOARD = St.ClipboardType.CLIPBOARD;
 const ARROWS = {
     [Clutter.KEY_Left]: 'left', [Clutter.KEY_Right]: 'right', [Clutter.KEY_Up]: 'up', [Clutter.KEY_Down]: 'down',
-    [Clutter.KEY_KP_Left]: 'left', [Clutter.KEY_KP_Right]: 'right', [Clutter.KEY_KP_Up]: 'up', [Clutter.KEY_KP_Down]: 'down',
+    [Clutter.KEY_KP_Left]: 'left', [Clutter.KEY_KP_Right]: 'right', [Clutter.KEY_KP_Up]: 'up',
+    [Clutter.KEY_KP_Down]: 'down',
 };
-const MOVES = [Clutter.KEY_Home, Clutter.KEY_End, Clutter.KEY_KP_Home, Clutter.KEY_KP_End, Clutter.KEY_Page_Up, Clutter.KEY_Page_Down];
+const MOVES = [Clutter.KEY_Home, Clutter.KEY_End, Clutter.KEY_KP_Home, Clutter.KEY_KP_End, Clutter.KEY_Page_Up,
+    Clutter.KEY_Page_Down];
 const STYLE_KEYS = {b: 'b', i: 'i', u: 'u'};
 
 let copied = null; // {text, lines}: what was copied last from a note, with its formatting
@@ -32,13 +34,20 @@ export const NoteEditor = GObject.registerClass({
     Signals: {'changed': {}, 'moved': {}},
 }, class NoteEditor extends St.BoxLayout {
     constructor(lines) {
-        super({style_class: 'dockster-note-editor', orientation: Clutter.Orientation.VERTICAL, x_expand: true, reactive: true});
-        this._range = null; // a selection over several fields: {from, to}, each {field, at}, `to` being where the cursor is
+        super({
+            style_class: 'dockster-note-editor',
+            orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true,
+            reactive: true,
+        });
+        // a selection over several fields: {from, to}, each {field, at}, `to` being where the cursor is
+        this._range = null;
         this._fill(lines);
         this._history = [this._state];
         this._step = 0;
         this.connect('style-changed', () => this._paint());
-        // Before the text itself has it: Clutter's would keep the pointer to one line, and on GNOME 51 has shortcuts of its own.
+        // Before the text itself has it: Clutter's would keep the pointer to one line, and on GNOME 51 has shortcuts of
+        // its own.
         this.connect('captured-event', (_a, event) => this._captured(event));
         this.connect('destroy', () => (this._pressed = null));
     }
@@ -131,7 +140,8 @@ export const NoteEditor = GObject.registerClass({
 
     _changed({typing = false} = {}) {
         this._number();
-        const now = GLib.get_monotonic_time(), goesOn = typing && now - (this._typedAt ?? 0) < BURST_US;
+        const now = GLib.get_monotonic_time();
+        const goesOn = typing && now - (this._typedAt ?? 0) < BURST_US;
         this._typedAt = typing ? now : 0;
         this._history.length = this._step + 1;
         if (goesOn)
@@ -180,10 +190,13 @@ export const NoteEditor = GObject.registerClass({
             const [from, to] = this._field.selected;
             return [{field: this._field, from, to}];
         }
-        const fields = this.fields, [a, b] = [range.from, range.to].map(({field, at}) => ({index: fields.indexOf(field), at}))
+        const fields = this.fields;
+        const [a, b] = [range.from, range.to].map(({field, at}) => ({index: fields.indexOf(field), at}))
             .sort((one, other) => one.index - other.index || one.at - other.at);
         return fields.slice(a.index, b.index + 1).map((field, i, all) => ({
-            field, from: i ? 0 : a.at, to: i < all.length - 1 ? field.length : b.at,
+            field,
+            from: i ? 0 : a.at,
+            to: i < all.length - 1 ? field.length : b.at,
         }));
     }
 
@@ -223,7 +236,10 @@ export const NoteEditor = GObject.registerClass({
 
     /** Where the cursor gets from there, also into the next field; null at the very end or start. */
     _next({field, at}, way) {
-        const fields = this.fields, index = fields.indexOf(field), before = fields[index - 1], after = fields[index + 1];
+        const fields = this.fields;
+        const index = fields.indexOf(field);
+        const before = fields[index - 1];
+        const after = fields[index + 1];
         if (way === 'left')
             return at > 0 ? {field, at: at - 1} : before ? {field: before, at: before.length} : null;
         if (way === 'right')
@@ -235,7 +251,8 @@ export const NoteEditor = GObject.registerClass({
         const next = down ? this._below(field) : this._above(field);
         if (!next)
             return null;
-        const [left] = field.get_transformed_position(), [nextLeft] = next.get_transformed_position();
+        const [left] = field.get_transformed_position();
+        const [nextLeft] = next.get_transformed_position();
         return {field: next, at: next.coords_to_position(Math.max(0, x + left - nextLeft), down ? 2 : next.height - 2)};
     }
 
@@ -262,7 +279,8 @@ export const NoteEditor = GObject.registerClass({
     /** The place in the text nearest to one on the screen. */
     _placeAt(x, y) {
         const distance = field => {
-            const [left, top] = field.get_transformed_position(), [width, height] = field.get_transformed_size();
+            const [left, top] = field.get_transformed_position();
+            const [width, height] = field.get_transformed_size();
             return [Math.max(top - y, y - top - height, 0), Math.max(left - x, x - left - width, 0)];
         };
         const [field] = this.fields.map(f => [f, distance(f)]).sort(([, a], [, b]) => a[0] - b[0] || a[1] - b[1])[0];
@@ -301,9 +319,13 @@ export const NoteEditor = GObject.registerClass({
 
     /** Puts the cursor there; twice selects the word, three times the line. With Shift, all from where it was. */
     _press(event) {
-        if (event.get_button() !== Clutter.BUTTON_PRIMARY || !(global.stage.get_event_actor(event) instanceof NoteField))
+        if (event.get_button() !== Clutter.BUTTON_PRIMARY ||
+            !(global.stage.get_event_actor(event) instanceof NoteField))
             return EVENT_PROPAGATE;
-        const place = this._placeAt(...event.get_coords()), {field, at} = place, last = this._click, time = event.get_time();
+        const place = this._placeAt(...event.get_coords());
+        const {field, at} = place;
+        const last = this._click;
+        const time = event.get_time();
         const again = last && last.field === field && Math.abs(last.at - at) < 2 && time - last.time < DOUBLE_MS;
         this._click = {field, at, time, count: again ? last.count % 3 + 1 : 1};
         if (this._click.count === 3) {
@@ -324,9 +346,12 @@ export const NoteEditor = GObject.registerClass({
     // ---- Keys ----
 
     _key(field, event) {
-        const symbol = event.get_key_symbol(), state = event.get_state(), shift = Boolean(state & ModifierType.SHIFT_MASK);
+        const symbol = event.get_key_symbol();
+        const state = event.get_state();
+        const shift = Boolean(state & ModifierType.SHIFT_MASK);
         if (state & ModifierType.CONTROL_MASK)
-            return this._shortcut(field, String.fromCodePoint(Clutter.keysym_to_unicode(symbol) || 32).toLowerCase(), shift);
+            return this._shortcut(field,
+                String.fromCodePoint(Clutter.keysym_to_unicode(symbol) || 32).toLowerCase(), shift);
         switch (symbol) {
         case Clutter.KEY_Return:
         case Clutter.KEY_KP_Enter:
@@ -384,7 +409,9 @@ export const NoteEditor = GObject.registerClass({
             return EVENT_STOP;
         }
         if (this._range) {
-            const parts = this._parts, first = way === 'left' || way === 'up', end = parts.at(first ? 0 : -1);
+            const parts = this._parts;
+            const first = way === 'left' || way === 'up';
+            const end = parts.at(first ? 0 : -1);
             this._goTo(end.field, first ? end.from : end.to);
             return EVENT_STOP;
         }
@@ -428,7 +455,8 @@ export const NoteEditor = GObject.registerClass({
         } else {
             const {at, length, style} = field, rest = field.part(at, length);
             field.replace(at, length);
-            const next = this._insertRow({kind: row.kind, look: row.look, ...rest}, this.get_children().indexOf(row) + 1);
+            const next = this._insertRow({kind: row.kind, look: row.look, ...rest},
+                this.get_children().indexOf(row) + 1);
             this._number();
             this._goTo(next.field, 0);
             next.field.styleNext(style);
@@ -473,14 +501,18 @@ export const NoteEditor = GObject.registerClass({
     }
 
     _removeSelected() {
-        const parts = this._parts, [first] = parts, last = parts.at(-1), whole = this._range && parts.length === this.fields.length &&
+        const parts = this._parts;
+        const [first] = parts;
+        const last = parts.at(-1);
+        const whole = this._range && parts.length === this.fields.length &&
             first.from === 0 && last.to === last.field.length;
         if (whole) {
             this._fill([PLAIN]);
             this._goTo(this.fields[0], 0);
             return;
         }
-        const rows = this.get_children(), [one, other] = [first, last].map(part => this._rowOf(part.field));
+        const rows = this.get_children();
+        const [one, other] = [first, last].map(part => this._rowOf(part.field));
         this._goTo(first.field, first.from);
         parts.filter(({from, to}) => to > from).forEach(({field, from, to}) => field.replace(from, to));
         rows.slice(rows.indexOf(one) + 1, Math.max(0, rows.indexOf(other))).forEach(row => row.destroy());
@@ -495,7 +527,8 @@ export const NoteEditor = GObject.registerClass({
         if (!this.hasSelection)
             return;
         const lines = this._parts.map(({field, from, to}) => {
-            const row = this._rowOf(field), whole = from === 0 && to === field.length && row.kind !== 'table';
+            const row = this._rowOf(field);
+            const whole = from === 0 && to === field.length && row.kind !== 'table';
             return {...whole && this._range ? row.content : PLAIN, ...field.part(from, to)};
         });
         copied = {text: plainText(lines), lines};
@@ -525,12 +558,15 @@ export const NoteEditor = GObject.registerClass({
             const cell = lines.length === 1 ? lines[0] : {text: lines.map(line => line.text).join(' '), marks: []};
             field.replace(at, at, cell);
         } else {
-            const rest = field.part(at, length), [first, ...more] = lines, start = this.get_children().indexOf(row) + 1;
+            const rest = field.part(at, length);
+            const [first, ...more] = lines;
+            const start = this.get_children().indexOf(row) + 1;
             field.replace(at, length, first);
             if (at === 0 && row.kind === 'plain' && first.kind !== 'plain')
                 row.setKind(first.kind, first);
             const kind = row.kind === 'plain' ? {} : {kind: row.kind, look: row.look};
-            const last = more.map((line, i) => this._insertRow({...line, ...line.kind === 'plain' ? kind : {}}, start + i)).at(-1);
+            const last = more.map((line, i) =>
+                this._insertRow({...line, ...line.kind === 'plain' ? kind : {}}, start + i)).at(-1);
             const end = last.field.length;
             last.field.replace(end, end, rest);
             this._goTo(last.field, end);
@@ -561,7 +597,9 @@ export const NoteEditor = GObject.registerClass({
     /** One of b, i, u, s: off if all that is selected has it. */
     toggle(key) {
         const parts = this._parts.filter(({from, to}) => to > from);
-        const styles = parts.length ? parts.flatMap(({field, from, to}) => field.stylesIn(from, to)) : [this._field.style];
+        const styles = parts.length
+            ? parts.flatMap(({field, from, to}) => field.stylesIn(from, to))
+            : [this._field.style];
         this.setStyle({[key]: styles.every(style => style[key]) ? undefined : true});
     }
 
@@ -575,13 +613,16 @@ export const NoteEditor = GObject.registerClass({
 
     /** Another picture in the checkboxes of the lines selected. */
     setLook(look) {
-        this._parts.map(({field}) => this._rowOf(field)).filter(row => row.kind === 'check').forEach(row => (row.look = look));
+        this._parts.map(({field}) => this._rowOf(field)).filter(row => row.kind === 'check')
+            .forEach(row => (row.look = look));
         this._changed();
     }
 
     /** Under the line with the cursor, or in its place if there is nothing in it. */
     addTable() {
-        const parts = this._parts, row = this._rowOf(parts.at(-1).field), at = this.get_children().indexOf(row) + 1;
+        const parts = this._parts;
+        const row = this._rowOf(parts.at(-1).field);
+        const at = this.get_children().indexOf(row) + 1;
         const table = this._insertRow(EMPTY_TABLE, at);
         if (this.get_last_child() === table)
             this._insertRow(PLAIN, -1); // to go on writing
@@ -605,7 +646,9 @@ export const NoteEditor = GObject.registerClass({
 
     /** what: 'row', 'column' or 'table'. A table's last row or column goes with it. */
     removeFromTable(what) {
-        const table = this._rowOf(this._field), [row, column] = table.placeOf(this._field), [rows, columns] = table.size;
+        const table = this._rowOf(this._field);
+        const [row, column] = table.placeOf(this._field);
+        const [rows, columns] = table.size;
         this._letGo();
         if (what === 'table' || (what === 'row' ? rows : columns) === 1) {
             const at = this.get_children().indexOf(table);

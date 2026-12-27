@@ -11,17 +11,31 @@ import {_} from '../shared/language.js';
 
 export const symbolic = (name, size = 16) => new St.Icon({icon_name: `${name}-symbolic`, icon_size: size});
 
-export const column = (styleClass, params = {}) => new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: styleClass, ...params});
+export const column = (styleClass, params = {}) => new St.BoxLayout({
+    orientation: Clutter.Orientation.VERTICAL,
+    style_class: styleClass,
+    ...params,
+});
 
 export function scrolling(child, params) {
-    return new St.ScrollView({hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC,
-        overlay_scrollbars: true, y_expand: true, child, ...params});
+    return new St.ScrollView({
+        hscrollbar_policy: St.PolicyType.NEVER,
+        vscrollbar_policy: St.PolicyType.AUTOMATIC,
+        overlay_scrollbars: true,
+        y_expand: true,
+        child,
+        ...params,
+    });
 }
 
 /** A label that wraps. */
 export function paragraph(text, params = {}) {
     const label = new St.Label({text, ...params});
-    label.clutter_text.set({line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR, ellipsize: Pango.EllipsizeMode.NONE});
+    label.clutter_text.set({
+        line_wrap: true,
+        line_wrap_mode: Pango.WrapMode.WORD_CHAR,
+        ellipsize: Pango.EllipsizeMode.NONE,
+    });
     return label;
 }
 
@@ -32,7 +46,12 @@ export function button(label, icon, clicked, styleClass = '') {
         box.add_child(symbolic(icon));
     const text = new St.Label({text: label, y_align: Clutter.ActorAlign.CENTER});
     box.add_child(text);
-    const made = new St.Button({child: box, style_class: `button dockster-button ${styleClass}`, can_focus: true, accessible_name: label});
+    const made = new St.Button({
+        child: box,
+        style_class: `button dockster-button ${styleClass}`,
+        can_focus: true,
+        accessible_name: label,
+    });
     made.connect('clicked', clicked);
     made.setLabel = value => (made.accessible_name = text.text = value);
     return made;
@@ -40,8 +59,13 @@ export function button(label, icon, clicked, styleClass = '') {
 
 /** A round button with only an icon; name says what it does. */
 export function tool(icon, name, clicked) {
-    const made = new St.Button({child: symbolic(icon), style_class: 'dockster-round-button', can_focus: true, accessible_name: name,
-        y_align: Clutter.ActorAlign.CENTER});
+    const made = new St.Button({
+        child: symbolic(icon),
+        style_class: 'dockster-round-button',
+        can_focus: true,
+        accessible_name: name,
+        y_align: Clutter.ActorAlign.CENTER,
+    });
     made.connect('clicked', clicked);
     return made;
 }
@@ -50,12 +74,17 @@ export function tool(icon, name, clicked) {
 export const PasswordPane = GObject.registerClass(
 class PasswordPane extends St.BoxLayout {
     /** done(password): async, returns what is wrong, or nothing if all is well */
-    constructor({icon = 'dialog-password', title, text, hint = _('Password'), repeat = false, minimum = 1, action = _('Unlock'), done, other = null}) {
+    constructor({icon = 'dialog-password', title, text, hint = _('Password'), repeat = false, minimum = 1,
+        action = _('Unlock'), done, other = null}) {
         super({style_class: 'dockster-unlock', orientation: Clutter.Orientation.VERTICAL, x_expand: true});
         this._done = done;
         this._minimum = minimum;
         this.add_child(new St.Bin({child: symbolic(icon, 48), x_align: Clutter.ActorAlign.CENTER}));
-        this.add_child(new St.Label({text: title, style_class: 'dockster-unlock-title', x_align: Clutter.ActorAlign.CENTER}));
+        this.add_child(new St.Label({
+            text: title,
+            style_class: 'dockster-unlock-title',
+            x_align: Clutter.ActorAlign.CENTER,
+        }));
         this.add_child(paragraph(text, {style_class: 'dockster-unlock-text'}));
         this.entry = this._makeEntry(hint);
         this.repeat = repeat ? this._makeEntry(_('{password} again', {password: hint})) : null;
@@ -94,7 +123,9 @@ class PasswordPane extends St.BoxLayout {
             return;
         const password = this.entry.text;
         if ([...password].length < this._minimum) {
-            this._say(this._minimum > 1 ? _('Use at least {count} characters.', {count: this._minimum}) : _('Type your password first.'));
+            this._say(this._minimum > 1
+                ? _('Use at least {count} characters.', {count: this._minimum})
+                : _('Type your password first.'));
             return;
         }
         if (this.repeat && this.repeat.text !== password) {

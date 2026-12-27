@@ -51,19 +51,25 @@ function describe(item) {
     if (item.kind !== 'files')
         return item.kind === 'image' ? _('Image, {size}', {size: GLib.format_size(item.size ?? 0)}) : item.text.trim();
     const names = item.uris.map(nameOf);
-    return names.length > 3 ? _('{names} and {count} more', {names: names.slice(0, 3).join(', '), count: names.length - 3}) : names.join(', ');
+    return names.length > 3
+        ? _('{names} and {count} more', {names: names.slice(0, 3).join(', '), count: names.length - 3})
+        : names.join(', ');
 }
 
 /** From where to where. */
 function journey(item) {
-    const from = [...new Set(item.uris.map(uri => Gio.File.new_for_uri(uri).get_parent()?.get_uri()).filter(Boolean))].map(placeOf);
-    const moved = item.action === 'move', values = {from: from.join(', '), to: item.to?.map(placeOf).join(', ')};
+    const from = [...new Set(item.uris.map(uri => Gio.File.new_for_uri(uri).get_parent()?.get_uri())
+        .filter(Boolean))].map(placeOf);
+    const moved = item.action === 'move';
+    const values = {from: from.join(', '), to: item.to?.map(placeOf).join(', ')};
     if (values.to)
         return moved ? _('Moved from {from} to {to}', values) : _('Copied from {from} to {to}', values);
     return moved ? _('Moved from {from}', values) : _('Copied from {from}', values);
 }
 
-const searchable = item => (item.kind === 'files' ? `${describe(item)} ${journey(item)}` : describe(item)).toLowerCase();
+const searchable = item => (item.kind === 'files'
+    ? `${describe(item)} ${journey(item)}`
+    : describe(item)).toLowerCase();
 
 const CopyRow = GObject.registerClass(
 class CopyRow extends St.BoxLayout {
@@ -72,19 +78,29 @@ class CopyRow extends St.BoxLayout {
         this.item = item;
         const words = column('', {x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         const text = new St.Label({text: describe(item).slice(0, 300), style_class: 'dockster-copy-text'});
-        text.clutter_text.set({line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR, ellipsize: Pango.EllipsizeMode.END});
+        text.clutter_text.set({
+            line_wrap: true,
+            line_wrap_mode: Pango.WrapMode.WORD_CHAR,
+            ellipsize: Pango.EllipsizeMode.END,
+        });
         text.set_style('max-height: 4.2em;');
         words.add_child(text);
         if (item.kind === 'files')
             words.add_child(paragraph(journey(item), {style_class: 'dockster-copy-note'}));
         words.add_child(new St.Label({text: ago(item.time), style_class: 'dockster-copy-note'}));
         const content = new St.BoxLayout({style: 'spacing: 12px;', x_expand: true});
-        this._picture = new St.Bin({child: symbolic({text: 'edit-paste', image: 'image-x-generic', files: 'folder'}[item.kind], 20),
+        this._picture = new St.Bin({child: symbolic({text: 'edit-paste', image: 'image-x-generic',
+            files: 'folder'}[item.kind], 20),
             y_align: Clutter.ActorAlign.CENTER});
         content.add_child(this._picture);
         content.add_child(words);
-        this.main = new St.Button({child: content, x_expand: true, can_focus: true, accessible_name: _('Copy again: {what}',
-            {what: describe(item).slice(0, 80)})});
+        this.main = new St.Button({
+            child: content,
+            x_expand: true,
+            can_focus: true,
+            accessible_name: _('Copy again: {what}',
+                {what: describe(item).slice(0, 80)}),
+        });
         this.main.connect('clicked', () => bubble.copy(item));
         this.add_child(this.main);
         this.add_child(tool('window-close', _('Remove from the history'), () => bubble.history.remove([item])));
@@ -98,7 +114,8 @@ class CopyRow extends St.BoxLayout {
         try {
             const bytes = await history.image(this.item);
             if (there && bytes)
-                this._picture.child = new St.Icon({gicon: Gio.BytesIcon.new(new GLib.Bytes(bytes)), icon_size: THUMBNAIL});
+                this._picture.child = new St.Icon({gicon: Gio.BytesIcon.new(new GLib.Bytes(bytes)),
+                    icon_size: THUMBNAIL});
         } catch (e) {
             console.warn(`dockster: can't show a copied image: ${e.message}`);
         }
@@ -130,7 +147,8 @@ class ClipboardBubble extends DockBubble {
     /** In as many minutes as the user wants; at once if none. */
     _lockLater() {
         this._stopWaiting();
-        const lock = () => this.history.lock().catch(e => console.error(`dockster: can't lock the clipboard: ${e.message}`));
+        const lock = () => this.history.lock()
+            .catch(e => console.error(`dockster: can't lock the clipboard: ${e.message}`));
         const minutes = this.dock.settings.get_int('clipboard-ask-again');
         if (!minutes) {
             lock();
@@ -187,10 +205,13 @@ class ClipboardBubble extends DockBubble {
     _askPassword(state) {
         const fresh = state === 'new';
         return new PasswordPane({
-            icon: 'edit-paste', title: fresh ? _('Protect Your Clipboard') : _('Clipboard'),
-            text: fresh ? _('What you copy will be encrypted, and only your login password opens it. Type the password you log in with.')
+            icon: 'edit-paste',
+            title: fresh ? _('Protect Your Clipboard') : _('Clipboard'),
+            text: fresh
+                ? _('What you copy will be encrypted, and only your login password opens it. Type the password you log in with.')
                 : _('Type your login password to see what you copied.'),
-            hint: _('Login password'), action: fresh ? _('Protect') : _('Unlock'),
+            hint: _('Login password'),
+            action: fresh ? _('Protect') : _('Unlock'),
             done: async password => {
                 const problem = await this.history.unlock(password);
                 if (problem !== 'changed')
@@ -206,13 +227,15 @@ class ClipboardBubble extends DockBubble {
 
     _askOld(password) {
         return new PasswordPane({
-            icon: 'edit-paste', title: _('Your Login Password Has Changed'),
+            icon: 'edit-paste',
+            title: _('Your Login Password Has Changed'),
             text: _('Your clipboard is still protected with the one you had before. Type that one once more. If you don’t know it, ' +
                 'you can start again with an empty clipboard.'),
             hint: _('Previous login password'),
             done: old => this.history.unlockWithOld(old, password),
-            other: {label: _('Start Again, Empty'), run: () => this.history.startOver().catch(e => Main.notifyError(_('Couldn’t empty the clipboard'),
-                e.message))},
+            other: {label: _('Start Again, Empty'),
+                run: () => this.history.startOver().catch(e => Main.notifyError(_('Couldn’t empty the clipboard'),
+                    e.message))},
         });
     }
 
@@ -222,7 +245,12 @@ class ClipboardBubble extends DockBubble {
         frame.set_height(Math.min(HEIGHT, this.room[1]) * scaleFactor());
         const secure = this.dock.settings.get_boolean('clipboard-secure');
         const header = new St.BoxLayout({style: 'spacing: 6px;'});
-        header.add_child(new St.Label({text: _('Clipboard'), style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+        header.add_child(new St.Label({
+            text: _('Clipboard'),
+            style_class: 'dockster-bubble-title',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
         this._clear = button(_('Clear'), 'user-trash', () => this._clearAll());
         header.add_child(this._clear);
         if (secure) {
@@ -232,7 +260,12 @@ class ClipboardBubble extends DockBubble {
                 this.history.lock();
             }));
         }
-        this._search = new St.Entry({hint_text: _('Search what you copied'), can_focus: true, x_expand: true, primary_icon: symbolic('edit-find')});
+        this._search = new St.Entry({
+            hint_text: _('Search what you copied'),
+            can_focus: true,
+            x_expand: true,
+            primary_icon: symbolic('edit-find'),
+        });
         this._search.clutter_text.connect('text-changed', () => {
             this._shown = AT_ONCE;
             this._fill();
@@ -255,12 +288,14 @@ class ClipboardBubble extends DockBubble {
 
     _found() {
         const words = this._search.text.trim().toLowerCase();
-        return this.history.items.filter(item => (!this._kind || item.kind === this._kind) && (!words || searchable(item).includes(words)));
+        return this.history.items.filter(item => (!this._kind || item.kind === this._kind) &&
+            (!words || searchable(item).includes(words)));
     }
 
     _fill() {
         this._list.destroy_all_children();
-        this._kinds.get_children().forEach(chip => toggleStyleClass(chip, 'dockster-suggested', chip.kind === this._kind));
+        this._kinds.get_children()
+            .forEach(chip => toggleStyleClass(chip, 'dockster-suggested', chip.kind === this._kind));
         const found = this._found();
         this._sure = false;
         this._clear.setLabel(_('Clear'));
@@ -274,7 +309,9 @@ class ClipboardBubble extends DockBubble {
             }));
         }
         if (!found.length) {
-            this._list.add_child(paragraph(this.history.items.length ? _('Nothing found') : _('Nothing here yet. What you copy from now on shows up here.'),
+            this._list.add_child(paragraph(this.history.items.length
+                ? _('Nothing found')
+                : _('Nothing here yet. What you copy from now on shows up here.'),
                 {style_class: 'dockster-unlock-text'}));
         }
     }
@@ -333,8 +370,13 @@ class ClipboardWidget extends DockWidget {
         if (this.look.name !== 'classic')
             return super.makeFace(size, width);
         const icon = symbolic('edit-paste', Math.round(size * 0.56));
-        return new St.Bin({child: icon, style_class: 'dockster-widget-tile dockster-clipboard-tile',
-            style: `border-radius: ${Math.round(size * 0.22)}px;`, width: size * scaleFactor(), height: size * scaleFactor()});
+        return new St.Bin({
+            child: icon,
+            style_class: 'dockster-widget-tile dockster-clipboard-tile',
+            style: `border-radius: ${Math.round(size * 0.22)}px;`,
+            width: size * scaleFactor(),
+            height: size * scaleFactor(),
+        });
     }
 
     get bubble() {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The user's alarms (shared/alarmTimes.js says what one is), and ringing them. They ring whether or not a clock is on the
-// dock, and while the screen is locked, but not while the computer sleeps: what was missed then is told afterwards.
+// The user's alarms (shared/alarmTimes.js says what one is), and ringing them. They ring whether or not a clock is on
+// the dock, and while the screen is locked, but not while the computer sleeps: what was missed then is told afterwards.
 
 import GnomeDesktop from 'gi://GnomeDesktop';
 
@@ -24,12 +24,14 @@ export class Alarms {
         this.store = new Store(dataFile('alarms.json'), {touched});
         // It ticks each minute, and also follows the clock being set, the time zone and waking up.
         this._clock = new GnomeDesktop.WallClock({time_only: true});
-        this._clock.connectObject('notify::clock', () => this.check(), 'notify::timezone', () => this._onTimezone(), this);
+        this._clock.connectObject('notify::clock', () => this.check(), 'notify::timezone',
+            () => this._onTimezone(), this);
         this.load();
     }
 
     load() {
-        this.store.load().then(() => this.check()).catch(e => console.error(`dockster: can't read the alarms: ${e.message}`));
+        this.store.load().then(() => this.check())
+            .catch(e => console.error(`dockster: can't read the alarms: ${e.message}`));
     }
 
     get items() {
@@ -74,7 +76,8 @@ export class Alarms {
     check() {
         if (!this.store.ready)
             return;
-        const now = Date.now(), due = this.items.filter(alarm => alarm.on && alarm.at && alarm.at <= now);
+        const now = Date.now();
+        const due = this.items.filter(alarm => alarm.on && alarm.at && alarm.at <= now);
         if (!due.length)
             return;
         for (const alarm of due) {
@@ -100,8 +103,13 @@ export class Alarms {
     _ring(alarm) {
         const minutes = this._settings.get_int('alarm-snooze');
         const ringing = new Ringing({
-            title: alarm.name || _('Alarm'), body: this._clockText(new Date(alarm.at)), sound: alarm.sound, usual: 'sunrise', gradual: alarm.gradual,
-            seconds: RING_S, actions: [[_('Snooze {minutes} min', {minutes}), () => this._snooze(alarm, minutes)]],
+            title: alarm.name || _('Alarm'),
+            body: this._clockText(new Date(alarm.at)),
+            sound: alarm.sound,
+            usual: 'sunrise',
+            gradual: alarm.gradual,
+            seconds: RING_S,
+            actions: [[_('Snooze {minutes} min', {minutes}), () => this._snooze(alarm, minutes)]],
             ended: alone => {
                 this._ringing.delete(ringing);
                 if (alone)
@@ -114,8 +122,17 @@ export class Alarms {
     /** One of its own that rings once: the alarm itself may be for every day. */
     _snooze(alarm, minutes) {
         const at = Math.floor(Date.now() / MINUTE + minutes) * MINUTE, time = new Date(at);
-        this.items.push({...alarm, id: `${alarm.id}+`, repeat: 'once', date: '', snoozed: true, on: true, at,
-            hour: time.getHours(), minute: time.getMinutes()});
+        this.items.push({
+            ...alarm,
+            id: `${alarm.id}+`,
+            repeat: 'once',
+            date: '',
+            snoozed: true,
+            on: true,
+            at,
+            hour: time.getHours(),
+            minute: time.getMinutes(),
+        });
         this.store.changed();
     }
 

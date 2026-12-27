@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What is on the dock, as the settings have it: taking something off, and putting it back on. Each thing goes by its key
-// (shared/layout.js). Pinned apps are GNOME's favourites; app folders, folders and widgets have settings of their own.
+// What is on the dock, as the settings have it: taking something off, and putting it back on. Each thing goes by its
+// key (shared/layout.js). Pinned apps are GNOME's favourites; app folders, folders and widgets have settings of their
+// own.
 
 import GLib from 'gi://GLib';
 
@@ -13,11 +14,16 @@ import * as Pinned from './pinned.js';
 
 const GROUPS_TYPE = 'a(ssas)';
 const FOLDER = 'folder:', WIDGET = 'widget:';
-const CHANGED = ['app-groups', 'folders', 'dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out', 'desktop-items', 'desktop-groups',
+const CHANGED = ['app-groups', 'folders', 'dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out',
+    'desktop-items', 'desktop-groups',
     'hidden-icons']; // by what can be undone
 
 /** A setting's app folders: [{id, name, apps}] */
-export const readGroups = (settings, key) => settings.get_value(key).deepUnpack().map(([id, name, apps]) => ({id, name, apps}));
+export const readGroups = (settings, key) => settings.get_value(key).deepUnpack().map(([id, name, apps]) => ({
+    id,
+    name,
+    apps,
+}));
 
 export const writeGroups = (settings, key, groups) =>
     settings.set_value(key, new GLib.Variant(GROUPS_TYPE, groups.map(g => [g.id, g.name, g.apps])));
@@ -36,7 +42,8 @@ export const folderUri = key => key.startsWith(FOLDER) ? key.slice(FOLDER.length
 export const widgetSetting = key => key.startsWith(WIDGET) ? key.slice(WIDGET.length) : null;
 
 /** The setting that has it on the dock, for what is switched on and off. */
-const switchFor = key => ({[SHOW_APPS]: 'show-apps', [SHOW_DESKTOP]: 'taskbar-show-desktop'})[key] ?? widgetSetting(key);
+const switchFor = key => ({[SHOW_APPS]: 'show-apps',
+    [SHOW_DESKTOP]: 'taskbar-show-desktop'})[key] ?? widgetSetting(key);
 
 /** Whether it can be taken off. An app that is only there because it is open can't. */
 export function canTakeOff(settings, key) {

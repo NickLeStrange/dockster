@@ -49,7 +49,10 @@ class DockWidget extends DockItem {
 
     // ---- What each widget has of its own ----
 
-    /** The settings with its looks (shared/looks.js), if it has any: {dock, desktop}. Desktop: larger ones, or a card with this in it. */
+    /**
+     * The settings with its looks (shared/looks.js), if it has any: {dock, desktop}. Desktop: larger ones, or a card
+     * with this in it.
+     */
     get lookKeys() {
         return {};
     }
@@ -164,7 +167,9 @@ class DockWidget extends DockItem {
         const {_card: card, desktopLook} = this;
         if (card)
             return this._makeCard(size, card);
-        return desktopLook ? this._makeDrawn(size, this.shownAspect, desktopLook, true) : this._makeMovingFace(size, this.shownAspect);
+        return desktopLook
+            ? this._makeDrawn(size, this.shownAspect, desktopLook, true)
+            : this._makeMovingFace(size, this.shownAspect);
     }
 
     /** What it shows is asked for once, not for each time a moving one is drawn. */
@@ -190,8 +195,13 @@ class DockWidget extends DockItem {
 
     _makeCard(size, card) {
         const extra = this._extraWidth(card);
-        const picture = new LookPicture(size, card, {ink: this.ink, aspect: card.aspect + extra, data: () => ({...this.cardText, extra}),
-            clock: this.desktopLook.clock, icons: [{place: card.icon, make: px => this._makeMovingFace(px, this.aspect)}]});
+        const picture = new LookPicture(size, card, {
+            ink: this.ink,
+            aspect: card.aspect + extra,
+            data: () => ({...this.cardText, extra}),
+            clock: this.desktopLook.clock,
+            icons: [{place: card.icon, make: px => this._makeMovingFace(px, this.aspect)}],
+        });
         if (card.colour)
             picture.style = `color: ${card.colour};`; // of its symbolic icons
         return picture;
@@ -199,7 +209,9 @@ class DockWidget extends DockItem {
 
     /** What a card says: {name, detail}. */
     get cardText() {
-        const name = _(WIDGET_NAMES[this.key]), [first] = this.labelText.split('\n'), detail = first.replace(/^[^:：]*(: |：)/, '');
+        const name = _(WIDGET_NAMES[this.key]);
+        const [first] = this.labelText.split('\n');
+        const detail = first.replace(/^[^:：]*(: |：)/, '');
         return {name, detail: detail === name ? '' : detail};
     }
 

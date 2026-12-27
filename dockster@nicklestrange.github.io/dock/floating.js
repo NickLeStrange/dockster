@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A panel that the user moves and makes larger, as a window: the board of sticky notes, and each of them on the desktop.
+// A panel that the user moves and makes larger, as a window: the board of sticky notes, and each of them on the
+// desktop.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -53,7 +54,8 @@ export const Floating = GObject.registerClass({
         const least = this._smallest.map(size => size * scaleFactor());
         this.width = within(width, least[0], room.width);
         this.height = within(height, least[1], room.height);
-        this.set_position(within(x, room.x, room.x + room.width - this.width), within(y, room.y, room.y + room.height - this.height));
+        this.set_position(within(x, room.x, room.x + room.width - this.width),
+            within(y, room.y, room.y + room.height - this.height));
     }
 
     get box() {
@@ -66,7 +68,8 @@ export const Floating = GObject.registerClass({
         let start;
         onDrag(handle, {
             begun: () => (start = this.box),
-            moved: (dx, dy, x, y) => this._allowed() && this.put({...start, x: start.x + dx, y: start.y + dy}, this._room(x, y)),
+            moved: (dx, dy, x, y) => this._allowed() &&
+                this.put({...start, x: start.x + dx, y: start.y + dy}, this._room(x, y)),
             ended: () => this.emit('placed', true),
         });
     }

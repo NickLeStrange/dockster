@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The system tray: a click opens GNOME's own system menu (sound, network, Bluetooth, brightness, power…) above the
-// dock, so all that it can do is there, also what other extensions add to it. It is the top bar's menu, on loan: it goes
-// back there as it closes. Scrolling changes the volume.
+// dock, so all that it can do is there, also what other extensions add to it. It is the top bar's menu, on loan: it
+// goes back there as it closes. Scrolling changes the volume.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -51,7 +51,9 @@ class TrayWidget extends DockWidget {
     get labelText() {
         const {volume} = this;
         return volume === null ? _('System') : 
-            this._sink.is_muted ? _('System. Volume: muted') : _('System. Volume: {volume}%', {volume: Math.round(volume * 100)});
+            this._sink.is_muted
+                ? _('System. Volume: muted')
+                : _('System. Volume: {volume}%', {volume: Math.round(volume * 100)});
     }
 
     // ---- Its icons ----
@@ -64,7 +66,8 @@ class TrayWidget extends DockWidget {
             icon.disconnectObject(this);
         this._followed = icons.flat();
         for (const icon of this._followed)
-            icon.connectObject('notify::gicon', () => this._queueRefresh(), 'notify::visible', () => this._queueRefresh(), this);
+            icon.connectObject('notify::gicon', () => this._queueRefresh(), 'notify::visible',
+                () => this._queueRefresh(), this);
         [this._networkIcons, this._powerIcons] = icons;
         this.refresh();
     }
@@ -88,17 +91,24 @@ class TrayWidget extends DockWidget {
     makeFace(size, width) {
         const {look: {looks, name, clock}, ink} = this, look = looks.get(name);
         if (look.only) {
-            const gicon = look.only === 'volume' ? this._volumeIcon : new Gio.ThemedIcon({name: 'emblem-system-symbolic'});
+            const gicon = look.only === 'volume'
+                ? this._volumeIcon
+                : new Gio.ThemedIcon({name: 'emblem-system-symbolic'});
             const px = size * scaleFactor();
             const icon = new St.Icon({gicon, icon_size: Math.round(size * 0.7)});
             icon.set_size(px, px);
             return icon;
         }
         const shown = icons => icons.find(icon => icon.visible && icon.gicon)?.gicon;
-        const icons = [shown(this._networkIcons) ?? new Gio.ThemedIcon({name: 'network-offline-symbolic'}), this._volumeIcon,
+        const icons = [shown(this._networkIcons) ?? new Gio.ThemedIcon({name: 'network-offline-symbolic'}),
+            this._volumeIcon,
             shown(this._powerIcons) ?? new Gio.ThemedIcon({name: 'system-shutdown-symbolic'})];
-        const picture = new LookPicture(size, look, {ink, width, clock,
-            icons: look.places.map((place, i) => ({place, make: px => new St.Icon({gicon: icons[i], icon_size: px})}))});
+        const picture = new LookPicture(size, look, {
+            ink,
+            width,
+            clock,
+            icons: look.places.map((place, i) => ({place, make: px => new St.Icon({gicon: icons[i], icon_size: px})})),
+        });
         if (look.colour)
             picture.style = `color: ${look.colour};`;
         return picture;
@@ -113,7 +123,8 @@ class TrayWidget extends DockWidget {
     _followSink() {
         this._sink?.disconnectObject(this);
         this._sink = this._control.get_default_sink();
-        this._sink?.connectObject('notify::volume', () => this._queueRefresh(), 'notify::is-muted', () => this._queueRefresh(), this);
+        this._sink?.connectObject('notify::volume', () => this._queueRefresh(), 'notify::is-muted',
+            () => this._queueRefresh(), this);
         this._queueRefresh();
     }
 
@@ -125,7 +136,8 @@ class TrayWidget extends DockWidget {
     _onScroll(event) {
         if (!this._sink || event.get_flags() & Clutter.EventFlags.FLAG_POINTER_EMULATED)
             return Clutter.EVENT_PROPAGATE;
-        let steps = {[Clutter.ScrollDirection.UP]: 1, [Clutter.ScrollDirection.DOWN]: -1}[event.get_scroll_direction()] ?? 0;
+        let steps = {[Clutter.ScrollDirection.UP]: 1,
+            [Clutter.ScrollDirection.DOWN]: -1}[event.get_scroll_direction()] ?? 0;
         if (event.get_scroll_direction() === Clutter.ScrollDirection.SMOOTH) {
             steps = -event.get_scroll_delta()[1];
             if (event.get_scroll_flags() & Clutter.ScrollFlags.INVERTED)
@@ -162,14 +174,18 @@ class TrayWidget extends DockWidget {
         const box = menu._boxPointer;
         const own = {source: menu.sourceActor, alignment: menu._arrowAlignment, side: box._userArrowSide};
         const standOff = new StandOff(box);
-        this._borrowed = {menu, standOff, giveBack: () => {
-            menu.disconnectObject(this);
-            standOff.destroy();
-            menu.sourceActor = own.source;
-            menu._arrowAlignment = own.alignment;
-            box._userArrowSide = own.side;
-            this._borrowed = null;
-        }};
+        this._borrowed = {
+            menu,
+            standOff,
+            giveBack: () => {
+                menu.disconnectObject(this);
+                standOff.destroy();
+                menu.sourceActor = own.source;
+                menu._arrowAlignment = own.alignment;
+                box._userArrowSide = own.side;
+                this._borrowed = null;
+            },
+        };
         menu.sourceActor = this.dock.menuSource ?? this;
         menu._arrowAlignment = 0.5;
         box._userArrowSide = this.dock.sideFor(this);

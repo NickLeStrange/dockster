@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Gets the looks that the user made (shared/ownLooks.js) for the widgets that have one. Until then those look as they would.
+// Gets the looks that the user made (shared/ownLooks.js) for the widgets that have one. Until then those look as they
+// would.
 
 import {chosenOwn, forgetLook, loadLook} from '../shared/ownLooks.js';
 

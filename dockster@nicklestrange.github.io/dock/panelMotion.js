@@ -12,7 +12,8 @@ import {easeSteadily, keepSteady} from './steady.js';
 import {animates, scaleFactor} from './util.js';
 
 const {TOP, BOTTOM, LEFT, RIGHT} = St.Side;
-const OUT = {[TOP]: [0, 1], [BOTTOM]: [0, -1], [LEFT]: [1, 0], [RIGHT]: [-1, 0]}; // away from the dock, which is on that side
+// away from the dock, which is on that side
+const OUT = {[TOP]: [0, 1], [BOTTOM]: [0, -1], [LEFT]: [1, 0], [RIGHT]: [-1, 0]};
 const {EASE_IN_QUAD, EASE_OUT_BACK, EASE_OUT_BOUNCE, EASE_OUT_CUBIC, EASE_OUT_QUAD} = Clutter.AnimationMode;
 const MODES = {quad: EASE_OUT_QUAD, cubic: EASE_OUT_CUBIC, back: EASE_OUT_BACK, bounce: EASE_OUT_BOUNCE};
 const USUAL = ['opacity', 'scale-x', 'scale-y', 'translation-x', 'translation-y']; // what GNOME's own way changes
@@ -21,9 +22,14 @@ const CLOSING = 0.7; // of the time it took to come
 function propertiesOf({out, along, wide, tall, turn, lean, alpha}, side) {
     const [x, y] = OUT[side], scale = scaleFactor();
     return {
-        translation_x: (x * out + (y ? along : 0)) * scale, translation_y: (y * out + (x ? along : 0)) * scale,
-        scale_x: y ? wide : tall, scale_y: y ? tall : wide,
-        rotation_angle_z: turn, rotation_angle_x: -y * lean, rotation_angle_y: x * lean, opacity: Math.round(255 * alpha),
+        translation_x: (x * out + (y ? along : 0)) * scale,
+        translation_y: (y * out + (x ? along : 0)) * scale,
+        scale_x: y ? wide : tall,
+        scale_y: y ? tall : wide,
+        rotation_angle_z: turn,
+        rotation_angle_x: -y * lean,
+        rotation_angle_y: x * lean,
+        opacity: Math.round(255 * alpha),
     };
 }
 
@@ -83,7 +89,9 @@ function mute(box) {
     }
 }
 
-/** box: GNOME's box pointer of a menu; kind: see chosenFor(); settles: the first time it waits until all in it is drawn */
+/**
+ * box: GNOME's box pointer of a menu; kind: see chosenFor(); settles: the first time it waits until all in it is drawn
+ */
 export function movePopup(box, settings, kind, settles) {
     const {open, close} = box, {NONE, FULL} = BoxPointer.PopupAnimation;
     const motionFor = animate => animate & FULL ? chosenMotion(settings, kind) : null;
@@ -96,7 +104,8 @@ export function movePopup(box, settings, kind, settles) {
 
     let coming = null;
     // Where its arrow is is only known once it has its place.
-    box.connect('notify::allocation', () => coming && box.set_pivot_point(...pivotOf(coming.from, box.arrowSide, arrow())));
+    box.connect('notify::allocation',
+        () => coming && box.set_pivot_point(...pivotOf(coming.from, box.arrowSide, arrow())));
 
     box.open = function (animate, done) {
         const motion = coming = motionFor(animate);

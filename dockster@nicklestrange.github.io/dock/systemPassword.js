@@ -12,7 +12,9 @@ Gio._promisify(Gdm.UserVerifierProxy.prototype, 'call_begin_verification_for_use
 const SERVICE = 'gdm-password';
 const WAIT_S = 20;
 
-/** true or false; null if it can't be found out, as where people log in with something other than GNOME's login screen. */
+/**
+ * true or false; null if it can't be found out, as where people log in with something other than GNOME's login screen.
+ */
 export async function isSystemPassword(password) {
     const cancellable = new Gio.Cancellable();
     let verifier = null, timeout = 0;

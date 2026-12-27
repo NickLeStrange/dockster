@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A taskbar and a dock each have a setup of their own: widgets, look and behaviour. The settings hold the one in use, and
-// `other-mode` keeps the other. The schema's defaults are the taskbar's; the dock's are here.
+// A taskbar and a dock each have a setup of their own: widgets, look and behaviour. The settings hold the one in use,
+// and `other-mode` keeps the other. The schema's defaults are the taskbar's; the dock's are here.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -44,7 +44,8 @@ export const DOCK_DEFAULTS = {
     'background-apps-look': "'icons'",
 };
 
-const dockDefault = (schema, key) => GLib.Variant.parse(schema.get_key(key).get_value_type(), DOCK_DEFAULTS[key], null, null);
+const dockDefault = (schema, key) => GLib.Variant.parse(schema.get_key(key).get_value_type(),
+    DOCK_DEFAULTS[key], null, null);
 
 /** Turns the dock into a taskbar, or back. Each comes back as it was left. */
 export function setTaskbar(settings, on) {
@@ -55,7 +56,8 @@ export function setTaskbar(settings, on) {
     const kept = all.get_value('other-mode').deepUnpack(), now = {};
     const firstDock = !on && !Object.keys(kept).length;
     for (const key of Object.keys(DOCK_DEFAULTS)) {
-        const own = all.get_user_value(key), next = firstDock ? dockDefault(schema, key) : kept[key];
+        const own = all.get_user_value(key);
+        const next = firstDock ? dockDefault(schema, key) : kept[key];
         if (own)
             now[key] = own;
         if (next)

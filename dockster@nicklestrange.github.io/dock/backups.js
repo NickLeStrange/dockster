@@ -37,7 +37,7 @@ export class Backups {
         this._stopWaiting();
         this._id = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, this.wait, () => {
             this._id = 0;
-            this._due();
+            this._due().catch(e => console.error(`dockster: no backup: ${e.message}`));
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -48,19 +48,24 @@ export class Backups {
         this._id = 0;
     }
 
-    _due() {
+    async _due() {
+        const isSetUp = this._settings.get_string('backup-folder') && await hasPassword();
+        if (!this._settings)
+            return; // the dock went meanwhile
         const when = this._settings.get_string('backup-when');
         if (when === 'off' || !this._settings.get_boolean('backup-due'))
             return;
-        if (!this._settings.get_string('backup-folder') || !hasPassword()) {
+        if (!isSetUp) {
             if (!this._settings.get_boolean('backup-offered')) // once: whoever wants it finds it in the settings
-                this._offer(_('Keep your dock safe?'), _('Dockster can keep encrypted backups of your dock, notes and passwords.'),
+                this._offer(_('Keep your dock safe?'),
+                    _('Dockster can keep encrypted backups of your dock, notes and passwords.'),
                     [_('Set Up…'), () => this._docks.openSettings()]);
             this._settings.set_boolean('backup-offered', true);
         } else if (when === 'auto') {
             this.make();
         } else {
-            this._offer(_('Your dock has changed'), _('Would you like to back it up?'), [_('Back Up'), () => this.make(true)]);
+            this._offer(_('Your dock has changed'), _('Would you like to back it up?'),
+                [_('Back Up'), () => this.make(true)]);
         }
     }
 

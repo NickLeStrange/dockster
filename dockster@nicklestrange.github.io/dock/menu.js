@@ -10,15 +10,18 @@
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {hideProvider, iconProvider, launchProvider, pinProvider, placesProvider, uninstallProvider, waysProvider} from './menuApp.js';
+import {hideProvider, iconProvider, launchProvider, pinProvider, placesProvider, recentProvider, uninstallProvider,
+    waysProvider} from './menuApp.js';
 import {propertiesProvider} from './menuProperties.js';
 import {tabsProvider} from './menuTabs.js';
 import * as Windows from './menuWindows.js';
 import {DockPopup} from './popup.js';
 
 export class AppMenu extends DockPopup {
-    /** icon: an app's on the dock, or in an app folder (then source is what the menu points at); within: the menu it was
-     * opened in, at: and where; chosen(): something was done with the app, so that one can go too */
+    /**
+     * icon: an app's on the dock, or in an app folder (then source is what the menu points at); within: the menu it was
+     * opened in, at: and where; chosen(): something was done with the app, so that one can go too
+     */
     constructor(icon, source = icon, {within = null, at = null, chosen = () => {}} = {}) {
         super(icon.dock, source, {within, at, alignment: within ? 0 : 0.5});
         this._icon = icon;
@@ -83,6 +86,7 @@ export const BUILTIN_PROVIDERS = [
     {id: 'minimize', order: 12, build: Windows.minimizeProvider},
     {id: 'tabs', order: 15, build: tabsProvider},
     {id: 'launch', order: 20, build: launchProvider},
+    {id: 'recent', order: 21, group: 'launch', build: recentProvider},
     {id: 'ways', order: 22, group: 'launch', build: waysProvider},
     {id: 'pip', order: 39, group: 'on-top', build: Windows.pipProvider},
     {id: 'on-top', order: 40, build: Windows.onTopProvider},

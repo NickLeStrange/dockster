@@ -3,9 +3,9 @@
 // Picture in picture: a window's video in a small picture over everything else, games that fill the screen too. It is
 // opened from the app's menu, its preview or with a hotkey, and there is one at a time.
 //
-// A browser is asked to take the video out of its page itself (browserVideo.js), and its window for that is looked after
-// (videoWindow.js), also when the user opened it there. For anything else the picture is the app's window as GNOME draws
-// it, so it works with any app; the video in it is where the browser says (videoFollower.js), or what moves
+// A browser is asked to take the video out of its page itself (browserVideo.js), and its window for that is looked
+// after (videoWindow.js), also when the user opened it there. For anything else the picture is the app's window as
+// GNOME draws it, so it works with any app; the video in it is where the browser says (videoFollower.js), or what moves
 // (videoFinder.js). Where the user puts it, and how large, is remembered (`pip-place`).
 
 import GLib from 'gi://GLib';
@@ -185,7 +185,8 @@ export class PictureInPicture {
         if (this._own || !isVideoTitle(window.get_title()) || !this._asks(window))
             return;
         window.disconnectObject(this);
-        const source = this._asked?.window ?? appOf(window).get_windows().find(other => other !== window && !other.skip_taskbar);
+        const source = this._asked?.window ??
+            appOf(window).get_windows().find(other => other !== window && !other.skip_taskbar);
         this._stopAsking();
         this._endPicture();
         this._source = source ?? null;
@@ -212,7 +213,8 @@ export class PictureInPicture {
 
     /** The browser puts the video back on its page, where it plays on; closing the window may pause it. */
     _closeOwn() {
-        const {_own: {window}, _source: source} = this, close = () => {
+        const {_own: {window}, _source: source} = this;
+        const close = () => {
             if (this._own?.window === window)
                 window.delete(global.get_current_time());
         };
@@ -294,8 +296,12 @@ export class PictureInPicture {
         const known = at && Main.layoutManager.monitors[at.index];
         if (known)
             return {x: known.x + x, y: known.y + y, width};
-        const dock = this._docks.main, rect = dock?.placement.shownRect(), m = dock?.monitor ?? Main.layoutManager.primaryMonitor;
-        const size = width || USUAL_WIDTH * scaleFactor(), height = size / aspect, gap = GAP * scaleFactor();
+        const dock = this._docks.main;
+        const rect = dock?.placement.shownRect();
+        const m = dock?.monitor ?? Main.layoutManager.primaryMonitor;
+        const size = width || USUAL_WIDTH * scaleFactor();
+        const height = size / aspect;
+        const gap = GAP * scaleFactor();
         const middle = {x: m.x + (m.width - size) / 2, y: m.y + (m.height - height) / 2, width: size};
         if (!rect)
             return {...middle, y: m.y + m.height - height - gap};
@@ -309,8 +315,10 @@ export class PictureInPicture {
 
     _remember({x, y, width, height}) {
         const index = global.display.get_monitor_index_for_rect(new Mtk.Rectangle({x, y, width, height}));
-        const m = Main.layoutManager.monitors[index], connector = this._docks.connected.find(display => display.index === index)?.connector ?? '';
-        this._settings.set_value('pip-place', new GLib.Variant('(siii)', [connector, ...[x - m.x, y - m.y, width].map(Math.round)]));
+        const m = Main.layoutManager.monitors[index];
+        const connector = this._docks.connected.find(display => display.index === index)?.connector ?? '';
+        this._settings.set_value('pip-place',
+            new GLib.Variant('(siii)', [connector, ...[x - m.x, y - m.y, width].map(Math.round)]));
     }
 
     close() {

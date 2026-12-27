@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Files dragged from another app (Files, the desktop) onto a folder on the dock: moved or copied there. Or onto the
-// trash (widgets.js). AppImages can go anywhere on the dock: they are pinned (appImages.js).
+// trash (widgets.js), or an app, which opens them. AppImages can go anywhere on the dock: they are pinned
+// (appImages.js).
 //
 // The apps' own drags never reach the shell's actors as events. GNOME says that one is on and where the pointer is
 // (Meta.Dnd), and what is dragged can be read like the clipboard. The drag ends for its app as if it was dropped
@@ -22,6 +23,7 @@ import {nameFrom} from '../shared/appImage.js';
 import {_, N_, n_} from '../shared/language.js';
 import {addAppImage, isAppImage} from './appImages.js';
 import {labelBeside, markTarget} from './dragPreview.js';
+import {launcher} from './launcher.js';
 import {DockPopup} from './popup.js';
 
 const TYPE = 'text/uri-list';
@@ -35,21 +37,23 @@ const {SELECTION_DND} = Meta.SelectionType;
 function readFiles(cancellable) {
     const out = Gio.MemoryOutputStream.new_resizable();
     return new Promise((resolve, reject) => {
-        global.display.get_selection().transfer_async(SELECTION_DND, TYPE, MAX_BYTES, out, cancellable, (selection, res) => {
-            try {
-                selection.transfer_finish(res);
-                out.close(null);
-                resolve(parseUris(new TextDecoder().decode(out.steal_as_bytes().toArray())));
-            } catch (e) {
-                reject(e);
-            }
-        });
+        global.display.get_selection().transfer_async(SELECTION_DND, TYPE, MAX_BYTES, out, cancellable,
+            (selection, res) => {
+                try {
+                    selection.transfer_finish(res);
+                    out.close(null);
+                    resolve(parseUris(new TextDecoder().decode(out.steal_as_bytes().toArray())));
+                } catch (e) {
+                    reject(e);
+                }
+            });
     });
 }
 
 /** A text/uri-list's files. Not links and pictures from web pages, which are no files to move. */
 export function parseUris(text) {
-    return text.split(/\r?\n/).filter(line => /^[a-z][\w+.-]*:/i.test(line) && !/^(https?|data|blob|about):/i.test(line))
+    return text.split(/\r?\n/)
+        .filter(line => /^[a-z][\w+.-]*:/i.test(line) && !/^(https?|data|blob|about):/i.test(line))
         .map(uri => Gio.File.new_for_uri(uri));
 }
 
@@ -59,13 +63,15 @@ export function comingInto(folder, files) {
 }
 
 function askFiles(method, args, failure) {
-    Gio.DBus.session.call('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2', 'org.gnome.Nautilus.FileOperations2',
+    Gio.DBus.session.call('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2',
+        'org.gnome.Nautilus.FileOperations2',
         method, args, null, Gio.DBusCallFlags.NONE, GLib.MAXINT32, null, (bus, res) => {
             try {
                 bus.call_finish(res);
             } catch (e) {
                 const missing = e instanceof GLib.Error && e.matches(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN);
-                Main.notifyError(failure, missing ? _('This needs GNOME’s Files app, which isn’t installed.') : e.message);
+                Main.notifyError(failure,
+                    missing ? _('This needs GNOME’s Files app, which isn’t installed.') : e.message);
             }
         });
 }
@@ -75,7 +81,8 @@ const platformData = () => ({timestamp: new GLib.Variant('u', global.get_current
 /** Asking Files, as its own object so the tests can watch it. */
 export const mover = {
     trash(files) {
-        askFiles('TrashURIs', new GLib.Variant('(asa{sv})', [files.map(f => f.get_uri()), platformData()]), _('Couldn’t move to the trash'));
+        askFiles('TrashURIs', new GLib.Variant('(asa{sv})', [files.map(f => f.get_uri()), platformData()]),
+            _('Couldn’t move to the trash'));
     },
 
     /** Files asks whether to, first. */
@@ -84,7 +91,8 @@ export const mover = {
     },
 
     run(action, files, folder) {
-        const method = action === 'move' ? 'MoveURIs' : 'CopyURIs', to = {name: folder.get_basename()};
+        const method = action === 'move' ? 'MoveURIs' : 'CopyURIs';
+        const to = {name: folder.get_basename()};
         const args = new GLib.Variant('(assa{sv})', [files.map(f => f.get_uri()), folder.get_uri(), platformData()]);
         askFiles(method, args, action === 'move' ? _('Couldn’t move to {name}', to) : _('Couldn’t copy to {name}', to));
     },
@@ -133,7 +141,8 @@ export class FileDrops {
 
     _begin() {
         this._files = this._reading = null;
-        if (!this._dock.dropTargets.length && !this._canPin || !global.display.get_selection().get_mimetypes(SELECTION_DND).includes(TYPE))
+        if (!this._dock.dropTargets.length && !this._canPin ||
+            !global.display.get_selection().get_mimetypes(SELECTION_DND).includes(TYPE))
             return;
         this._cancellable = new Gio.Cancellable();
         const reading = this._reading = readFiles(this._cancellable).catch(e => {
@@ -165,7 +174,8 @@ export class FileDrops {
         }
         const along = dock.vertical ? y - dock.get_transformed_position()[1] : x - dock.get_transformed_position()[0];
         const pins = over && this._canPin && this._files?.length > 0 && this._files.every(isAppImage);
-        const onto = pins ? icon => this._isOnto(icon, along) : inside;
+        // (they are to be pinned, not opened)
+        const onto = pins ? icon => !icon.app && this._isOnto(icon, along) : inside;
         const icon = over ? dock.dropTargets.find(onto) ?? null : null;
         this._setIcon(icon);
         if (pins && !icon)
@@ -188,7 +198,9 @@ export class FileDrops {
      * good deal more counts, or it would be off and on. */
     _isOnto(icon, along) {
         const {vertical} = this._dock, box = icon.get_allocation_box(), still = icon === this._icon;
-        const [start, end, moved] = vertical ? [box.y1, box.y2, icon.translation_y] : [box.x1, box.x2, icon.translation_x];
+        const [start, end, moved] = vertical
+            ? [box.y1, box.y2, icon.translation_y]
+            : [box.x1, box.x2, icon.translation_x];
         return Math.abs(along - (start + end) / 2 - (still ? 0 : moved)) < (end - start) * (still ? STILL_ONTO : ONTO);
     }
 
@@ -196,7 +208,8 @@ export class FileDrops {
     _showPlace(along) {
         const [file] = this._files, {length} = this._files;
         this._source ??= {
-            text: n_('Pin “{name}” to the dock', 'Pin {count} apps to the dock', length, {name: nameFrom(file.get_basename())}),
+            text: n_('Pin “{name}” to the dock', 'Pin {count} apps to the dock', length,
+                {name: nameFrom(file.get_basename())}),
             makePicture: size => new St.Icon({icon_name: 'application-x-executable', icon_size: size}),
         };
         this._preview.motion(this._source, along);
@@ -275,18 +288,37 @@ export class FileDrops {
 
     /** What letting go over the icon does, in words, and whether it does anything. */
     _describe(icon) {
-        const name = `“${icon.labelText}”`;
+        const name = `“${icon.app?.get_name() ?? icon.labelText}”`;
+        if (icon.app)
+            return this._describeOpening(icon.app, name);
         if (icon.missing)
             return [name, false];
         const files = this._files && comingInto(icon.file, this._files);
         if (files && !files.length)
-            return [!this._files.length ? _('Only files and folders can go here') : icon.isTrash ? _('Already in the trash') : _('Already in {name}', {name}),
+            return [!this._files.length
+                ? _('Only files and folders can go here')
+                : icon.isTrash ? _('Already in the trash') : _('Already in {name}', {name}),
                 false];
-        const what = !files ? _('files') : files.length > 1 ? n_('1 item', '{count} items', files.length) : `“${files[0].get_basename()}”`;
+        const what = this._whatIsDragged(files);
         if (icon.isTrash)
             return [_('Move {what} to the trash', {what}), true];
-        const does = {move: N_('Move {what} to {name}'), copy: N_('Copy {what} to {name}'), ask: N_('Move or copy {what} to {name}')}[this._action()];
+        const does = {move: N_('Move {what} to {name}'), copy: N_('Copy {what} to {name}'),
+            ask: N_('Move or copy {what} to {name}')}[this._action()];
         return [_(does, {what, name}), true];
+    }
+
+    _describeOpening(app, name) {
+        const info = app.get_app_info();
+        if (!info?.supports_files() && !info?.supports_uris())
+            return [_('{name} can’t open files', {name}), false];
+        return [_('Open {what} with {name}', {what: this._whatIsDragged(this._files), name}), true];
+    }
+
+    /** files: null while they aren't known yet */
+    _whatIsDragged(files) {
+        if (!files?.length)
+            return _('files');
+        return files.length > 1 ? n_('1 item', '{count} items', files.length) : `“${files[0].get_basename()}”`;
     }
 
     _setIcon(icon) {
@@ -304,14 +336,16 @@ export class FileDrops {
         if (takes)
             markTarget(icon, true);
         const box = icon.get_allocation_box();
-        this._label = labelBeside(this._dock, text, this._dock.vertical ? (box.y1 + box.y2) / 2 : (box.x1 + box.x2) / 2);
+        this._label = labelBeside(this._dock, text,
+            this._dock.vertical ? (box.y1 + box.y2) / 2 : (box.x1 + box.x2) / 2);
     }
 
     /** Let go, or cancelled with Escape: then the button is still down. */
     _end() {
         const [icon, reading, action] = [this._icon, this._reading, this._action()];
         const [, , held] = global.get_pointer();
-        const files = this._files, place = this._source && this._preview.active ? this._preview.target : null;
+        const files = this._files;
+        const place = this._source && this._preview.active ? this._preview.target : null;
         if (this._source)
             this._preview.end({animate: !place});
         this._source = null;
@@ -328,6 +362,10 @@ export class FileDrops {
     }
 
     async _drop(icon, reading, action) {
+        if (icon.app) {
+            await this._open(icon.app, reading);
+            return;
+        }
         const cancellable = this._cancellable;
         const files = comingInto(icon.file, await reading);
         if (!files.length || cancellable.is_cancelled() || !this._dock.dropTargets.includes(icon))
@@ -338,6 +376,14 @@ export class FileDrops {
             this._ask(icon, files);
         else
             this._run(action, files, icon.file);
+    }
+
+    async _open(app, reading) {
+        const cancellable = this._cancellable, files = await reading;
+        if (!files.length || cancellable.is_cancelled() || !this._describeOpening(app, '')[1])
+            return;
+        this._dock.docks.launchMotion.begin(app);
+        launcher.openWith(app, files);
     }
 
     /** Its icon shows how far it is. */

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// One sticky note, to write on: on the board (noteBoard.js) or on the desktop (stickyNotes.js). While it is being written
-// in, it has its buttons under it (noteTools.js).
+// One sticky note, to write on: on the board (noteBoard.js) or on the desktop (stickyNotes.js). While it is being
+// written in, it has its buttons under it (noteTools.js).
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -33,14 +33,25 @@ export const NoteCard = GObject.registerClass({
 
         this.header = new St.BoxLayout({style_class: 'dockster-note-header', reactive: true});
         this.header.set_cursor_type(Clutter.CursorType.GRAB);
-        this.header.add_child(new St.Icon({style_class: 'dockster-note-grip', icon_name: 'list-drag-handle-symbolic', icon_size: 16}));
-        this.title = new St.Entry({text: note.title, hint_text: _('Title'), style_class: 'dockster-note-title', x_expand: true, can_focus: true});
+        this.header.add_child(new St.Icon({
+            style_class: 'dockster-note-grip',
+            icon_name: 'list-drag-handle-symbolic',
+            icon_size: 16,
+        }));
+        this.title = new St.Entry({
+            text: note.title,
+            hint_text: _('Title'),
+            style_class: 'dockster-note-title',
+            x_expand: true,
+            can_focus: true,
+        });
         this.title.clutter_text.connect('text-changed', () => this._write('title', this.title.text));
         this.title.clutter_text.connect('activate', () => this.editor.focus());
         ShellEntry.addContextMenu(this.title);
         this.header.add_child(this.title);
         const onDesktop = Boolean(note.desktop);
-        this.stick = this._button(onDesktop ? 'go-up' : 'view-pin', onDesktop ? _('Put back with the others') : _('Stick to the desktop'),
+        this.stick = this._button(onDesktop ? 'go-up' : 'view-pin',
+            onDesktop ? _('Put back with the others') : _('Stick to the desktop'),
             () => onDesktop ? stickies.bringBack([note]) : stickies.stick(note));
         this.bin = this._button('user-trash', _('Delete note'), () => stickies.remove([note]));
         this._tick = this._button('checkbox', _('Select note'), () => {});
@@ -59,7 +70,8 @@ export const NoteCard = GObject.registerClass({
         });
         this.editor.connect('moved', () => this._keepInView());
         this._hint = new St.Label({text: _('Write something…'), style_class: 'dockster-note-hint'});
-        const page = column('', {y_align: Clutter.ActorAlign.START}), layers = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
+        const page = column('', {y_align: Clutter.ActorAlign.START});
+        const layers = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
         layers.add_child(this._hint);
         layers.add_child(this.editor);
         page.add_child(layers);
@@ -82,7 +94,12 @@ export const NoteCard = GObject.registerClass({
     }
 
     _button(icon, name, clicked) {
-        const made = new St.Button({style_class: 'dockster-note-tool', can_focus: true, accessible_name: name, child: symbolic(icon)});
+        const made = new St.Button({
+            style_class: 'dockster-note-tool',
+            can_focus: true,
+            accessible_name: name,
+            child: symbolic(icon),
+        });
         made.connect('clicked', clicked);
         this.header.add_child(made);
         return made;
@@ -124,7 +141,8 @@ export const NoteCard = GObject.registerClass({
         // A click elsewhere on the desktop ends it; GNOME does that only for a click on a window.
         if (active) {
             this._watch = global.stage.connect('captured-event', (_s, event) => {
-                if (event.type() === Clutter.EventType.BUTTON_PRESS && !this.contains(global.stage.get_event_actor(event)) && !Main.modalCount)
+                if (event.type() === Clutter.EventType.BUTTON_PRESS &&
+                    !this.contains(global.stage.get_event_actor(event)) && !Main.modalCount)
                     this._stickies.leave(this);
                 return Clutter.EVENT_PROPAGATE;
             });
@@ -144,10 +162,12 @@ export const NoteCard = GObject.registerClass({
         const focus = global.stage.key_focus;
         if (!holdsFocus(this.editor) || !focus.has_allocation())
             return;
-        const {vadjustment: bar} = this._scroll, [, , y, height] = focus.position_to_coords?.(focus.at) ?? [];
+        const {vadjustment: bar} = this._scroll;
+        const [, , y, height] = focus.position_to_coords?.(focus.at) ?? [];
         if (y === undefined)
             return;
-        const [, top] = focus.get_transformed_position(), [, start] = this.editor.get_transformed_position();
+        const [, top] = focus.get_transformed_position();
+        const [, start] = this.editor.get_transformed_position();
         const at = top - start + y;
         if (at < bar.value)
             bar.value = at;
@@ -164,7 +184,14 @@ export const NoteCard = GObject.registerClass({
             begun: (x, y) => {
                 const [left, top] = this.get_transformed_position();
                 off = [x - left, y - top];
-                this._picture = new Clutter.Clone({source: this, width: this.width, height: this.height, opacity: CARRIED, x: left, y: top});
+                this._picture = new Clutter.Clone({
+                    source: this,
+                    width: this.width,
+                    height: this.height,
+                    opacity: CARRIED,
+                    x: left,
+                    y: top,
+                });
                 Main.uiGroup.add_child(this._picture);
                 this.opacity = LEFT_BEHIND;
             },

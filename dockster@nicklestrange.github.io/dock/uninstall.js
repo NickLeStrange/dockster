@@ -105,7 +105,7 @@ export async function remove(id, path) {
     if (!info.removable)
         throw new Error(_('Can’t uninstall: {reason}', {reason: info.reason}));
     if (info.kind === 'appimage') {
-        removeAppImage(path);
+        await removeAppImage(path);
         return _('The AppImage file is still where it was.');
     }
     const argv = info.kind === 'flatpak'

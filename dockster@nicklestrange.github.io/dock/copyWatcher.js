@@ -16,7 +16,8 @@ const MAX_BYTES = 64 * 1024 * 1024;
 
 const clipboard = () => St.Clipboard.get_default();
 export const readText = () => new Promise(resolve => clipboard().get_text(CLIPBOARD, (_c, text) => resolve(text)));
-const getContent = type => new Promise(resolve => clipboard().get_content(CLIPBOARD, type, (_c, bytes) => resolve(bytes?.toArray() ?? null)));
+const getContent = type =>
+    new Promise(resolve => clipboard().get_content(CLIPBOARD, type, (_c, bytes) => resolve(bytes?.toArray() ?? null)));
 
 /** {kind: 'text', text}, {kind: 'image', type, bytes}, {kind: 'files', action, uris}, or null. */
 async function read() {
@@ -25,7 +26,8 @@ async function read() {
         return null;
     const list = [FILES, URIS].find(type => types.includes(type));
     if (list) {
-        const lines = new TextDecoder().decode(await getContent(list) ?? new Uint8Array()).split(/\r?\n/).map(l => l.trim());
+        const lines = new TextDecoder().decode(await getContent(list) ?? new Uint8Array()).split(/\r?\n/)
+            .map(l => l.trim());
         const uris = lines.filter(line => /^[a-z][\w+.-]*:\//i.test(line) && !/^(https?|data|blob|about):/i.test(line));
         if (uris.length)
             return {kind: 'files', action: lines[0] === 'cut' ? 'move' : 'copy', uris};
@@ -79,7 +81,8 @@ export function putBack(item, bytes) {
     else if (item.kind === 'image')
         clipboard().set_content(CLIPBOARD, item.type, new GLib.Bytes(bytes));
     else
-        clipboard().set_content(CLIPBOARD, URIS, new GLib.Bytes(new TextEncoder().encode(`${item.uris.join('\r\n')}\r\n`)));
+        clipboard().set_content(CLIPBOARD, URIS,
+            new GLib.Bytes(new TextEncoder().encode(`${item.uris.join('\r\n')}\r\n`)));
 }
 
 /** A text's fingerprint, or bytes'. */

@@ -49,7 +49,8 @@ export function repeatText({repeat, days}) {
 
 /** 'today', 'tomorrow', or the day. */
 export function whenText(at, now) {
-    const day = new Date(at), midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const day = new Date(at);
+    const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
     const ahead = Math.round((midnight(day) - midnight(now)) / 86400000);
     if (ahead < 2)
         return ahead < 1 ? _('today') : _('tomorrow');

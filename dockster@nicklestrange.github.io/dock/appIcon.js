@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // An app on the dock.
-//   Left click:   not running → launch. Running and focused → minimise all its windows. Otherwise → restore
-//                 (unminimise) its windows and focus the most recent one.
-//   Middle click: a new window, or what the user chose (middleClick.js).
-//   Wheel:        louder or softer, if it plays sound (scrollVolume.js).
+//   Left click:   not running → launch. Running and focused → minimise all its windows, or what the user chose.
+//                 Otherwise → restore (unminimise) its windows and focus the most recent one.
+//   Middle click: a new window, or what the user chose; so with Shift or Ctrl and a click (clicks.js).
+//   Wheel:        louder or softer, if it plays sound, or through its windows (wheel.js).
 //   Right click:  app menu (built from the menu providers; see menu.js).
 //   Hover:        window previews for running apps (previews.js), or the app's name.
 // With several windows it looks like a stack of them (stackPicture.js), or each window has an icon (windowIcons.js).
@@ -15,11 +15,11 @@ import GObject from 'gi://GObject';
 import {appPicture} from './appPictures.js';
 import {activateApp} from './apps.js';
 import {ALL_BUTTONS} from './buttons.js';
+import {specialClick} from './clicks.js';
 import {_} from '../shared/language.js';
 import {MOST_SHOWN} from '../shared/stackLooks.js';
 import {DockItem} from './item.js';
 import {AppMenu} from './menu.js';
-import {middleClick} from './middleClick.js';
 import {stackPicture} from './stackPicture.js';
 
 export const DockAppIcon = GObject.registerClass(
@@ -50,7 +50,9 @@ class DockAppIcon extends DockItem {
         const {dock, app} = this;
         if (this.window || !app)
             return 1;
-        const count = dock.windowIcons ? dock.windowIcons.stackOf(app) : dock.settings.get_boolean('stack-windows') ? dock.windowsFor(app).length : 1;
+        const count = dock.windowIcons
+            ? dock.windowIcons.stackOf(app)
+            : dock.settings.get_boolean('stack-windows') ? dock.windowsFor(app).length : 1;
         return Math.max(1, Math.min(count, MOST_SHOWN));
     }
 
@@ -96,14 +98,25 @@ class DockAppIcon extends DockItem {
         this._frame.show(windows.map(window => ({app, window})));
         this._frame.showProgress(dock.progressOf(app), dock.markColours(app));
         this._frame.showBadges(this.window ? [] : dock.docks.windowGroups.withMembers([app]), app.get_name());
+        this._syncTitle(windows[0]);
         if (!this.window)
             this.accessible_name = windows.length ? _('{name} (running)', {name: app.get_name()}) : app.get_name();
     }
 
+    /** On a taskbar, that of the window used last can be beside the icon. */
+    _syncTitle(window) {
+        const width = this.dock.titleWidth ?? 0, titled = width ? window ?? null : null;
+        const show = () => this._frame.setTitle(titled ? titled.get_title() || this.app.get_name() : '', width);
+        if (titled !== this._titled) {
+            this._titled?.disconnectObject(this._frame);
+            this._titled = titled;
+            titled?.connectObject('notify::title', show, this._frame);
+        }
+        show();
+    }
+
     clicked(button) {
-        if (button === Clutter.BUTTON_MIDDLE)
-            middleClick(this);
-        else
+        if (button === Clutter.BUTTON_SECONDARY || !specialClick(this, button))
             super.clicked(button);
     }
 
@@ -117,6 +130,7 @@ class DockAppIcon extends DockItem {
 
     destroy() {
         this.app.disconnectObject(this);
+        this._titled?.disconnectObject(this._frame);
         super.destroy();
     }
 });

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The sticky notes' widget. On the dock they are together under one icon, as the apps of an app folder are, with the first
-// four showing. A click opens the board with them (stickyNotes.js).
+// The sticky notes' widget. On the dock they are together under one icon, as the apps of an app folder are, with the
+// first four showing. A click opens the board with them (stickyNotes.js).
 
 import GObject from 'gi://GObject';
 import St from 'gi://St';
@@ -41,12 +41,21 @@ class NotesWidget extends DockWidget {
         const picture = new St.Widget({width: size * scale, height: size * scale});
         const paper = (colour, x, y, side) => {
             const [, back, ink] = colourNamed(colour);
-            const note = new St.Widget({style: `background-color: ${back}; border-radius: ${Math.round(side * 0.14)}px;`,
-                x: Math.round(x * scale), y: Math.round(y * scale), width: Math.round(side * scale), height: Math.round(side * scale)});
+            const note = new St.Widget({
+                style: `background-color: ${back}; border-radius: ${Math.round(side * 0.14)}px;`,
+                x: Math.round(x * scale),
+                y: Math.round(y * scale),
+                width: Math.round(side * scale),
+                height: Math.round(side * scale),
+            });
             [0.28, 0.5, 0.72].forEach((at, i) => note.add_child(new St.Widget({
-                style: `background-color: ${ink}; border-radius: 1px;`, opacity: 130,
-                x: Math.round(side * 0.2 * scale), y: Math.round(side * at * scale),
-                width: Math.round(side * (i === 2 ? 0.35 : 0.6) * scale), height: Math.max(1, Math.round(side * 0.07 * scale))})));
+                style: `background-color: ${ink}; border-radius: 1px;`,
+                opacity: 130,
+                x: Math.round(side * 0.2 * scale),
+                y: Math.round(side * at * scale),
+                width: Math.round(side * (i === 2 ? 0.35 : 0.6) * scale),
+                height: Math.max(1, Math.round(side * 0.07 * scale)),
+            })));
             picture.add_child(note);
         };
         if (notes.length < 2) {
@@ -55,7 +64,8 @@ class NotesWidget extends DockWidget {
         }
         picture.set({style_class: 'dockster-group-tile', style: `border-radius: ${Math.round(size * 0.22)}px;`});
         const small = size * 0.36, gap = (size - 2 * small) / 3;
-        notes.forEach(({colour}, i) => paper(colour, gap + i % 2 * (small + gap), gap + Math.floor(i / 2) * (small + gap), small));
+        notes.forEach(({colour}, i) => paper(colour, gap + i % 2 * (small + gap),
+            gap + Math.floor(i / 2) * (small + gap), small));
         return picture;
     }
 

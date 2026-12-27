@@ -33,8 +33,12 @@ class ScreenshotWidget extends DockWidget {
         const tile = new St.Bin({
             style_class: 'dockster-widget-tile dockster-screenshot-tile',
             style: `border-radius: ${Math.round(size * 0.22)}px;`,
-            child: new St.Icon({icon_name: 'camera-photo-symbolic', icon_size: Math.round(size * 0.56), x_align: Clutter.ActorAlign.CENTER,
-                y_align: Clutter.ActorAlign.CENTER}),
+            child: new St.Icon({
+                icon_name: 'camera-photo-symbolic',
+                icon_size: Math.round(size * 0.56),
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            }),
         });
         tile.set_size(size * scaleFactor(), size * scaleFactor());
         return tile;

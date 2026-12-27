@@ -12,7 +12,9 @@ const ROOM = 8; // px, around the widget
 const RADIUS = 18; // px
 
 export class DesktopPanel {
-    /** item: with its `icon`, in the DesktopArea it is on. The panel is behind all areas, where Blur my Shell finds it. */
+    /**
+     * item: with its `icon`, in the DesktopArea it is on. The panel is behind all areas, where Blur my Shell finds it.
+     */
     constructor(item) {
         this._item = item;
         this._area = item.get_parent();
@@ -35,8 +37,14 @@ export class DesktopPanel {
 
     sync() {
         const {settings} = this._area;
-        this.skin.setLook({colour: parseColour(settings.get_string('desktop-panel-colour')) ?? [30, 30, 30], gradient: null, radius: RADIUS, isChosen: true,
-            opacity: 1 - settings.get_int('desktop-panel-transparency') / 100, blur: settings.get_boolean('desktop-blur')});
+        this.skin.setLook({
+            colour: parseColour(settings.get_string('desktop-panel-colour')) ?? [30, 30, 30],
+            gradient: null,
+            radius: RADIUS,
+            isChosen: true,
+            opacity: 1 - settings.get_int('desktop-panel-transparency') / 100,
+            blur: settings.get_boolean('desktop-blur'),
+        });
         const {wantsBlur} = this.skin;
         if (wantsBlur && this._wantedBlur === false) { // Blur my Shell looks at what is added
             this._layer.remove_child(this.skin);
@@ -52,9 +60,15 @@ export class DesktopPanel {
         this.skin.visible = item.has_allocation() && icon.has_allocation();
         if (!this.skin.visible)
             return; // it is told when it has a place
-        const outer = item.get_allocation_box(), inner = icon.get_allocation_box(), room = ROOM * scaleFactor();
-        this.skin.set({x: Math.round(area.x + outer.x1 + inner.x1 - room), y: Math.round(area.y + outer.y1 + inner.y1 - room),
-            width: Math.round(inner.get_width() + 2 * room), height: Math.round(inner.get_height() + 2 * room)});
+        const outer = item.get_allocation_box();
+        const inner = icon.get_allocation_box();
+        const room = ROOM * scaleFactor();
+        this.skin.set({
+            x: Math.round(area.x + outer.x1 + inner.x1 - room),
+            y: Math.round(area.y + outer.y1 + inner.y1 - room),
+            width: Math.round(inner.get_width() + 2 * room),
+            height: Math.round(inner.get_height() + 2 * room),
+        });
     }
 
     /** It goes along while its widget is dragged. */

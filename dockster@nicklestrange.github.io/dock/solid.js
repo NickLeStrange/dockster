@@ -2,7 +2,8 @@
 //
 // The dock's background near windows: as one is maximised or comes near (setting solid-when), it fades to a more solid
 // look, in the dock's own colours or another, and back. It works whatever the dock's way of hiding, and in the overview
-// the dock looks as it always does. AutoHide.update() asks sync() whenever a window moved; the dock draws it (DockLook.sync).
+// the dock looks as it always does. AutoHide.update() asks sync() whenever a window moved; the dock draws it
+// (DockLook.sync).
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -38,7 +39,8 @@ export class SolidBackground {
     }
 
     _isWanted(watch) {
-        const {settings, monitorIndex, placement} = this._dock, when = settings.get_string('solid-when');
+        const {settings, monitorIndex, placement} = this._dock;
+        const when = settings.get_string('solid-when');
         if (when === 'never' || Main.overview.visible || Main.overview.animationInProgress)
             return false;
         const rect = placement.shownRect();
@@ -64,7 +66,9 @@ export class SolidBackground {
             ...look,
             colour: mix(look.colour, to, p),
             // (each of its colours turns into the new one)
-            gradient: gradient && p < 1 ? {...gradient, colours: gradient.colours.map(colour => mix(colour, to, p))} : null,
+            gradient: gradient && p < 1
+                ? {...gradient, colours: gradient.colours.map(colour => mix(colour, to, p))}
+                : null,
             opacity,
         };
     }

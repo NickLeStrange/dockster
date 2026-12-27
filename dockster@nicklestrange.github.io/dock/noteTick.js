@@ -119,8 +119,14 @@ export const tickPicture = (look, size) => drawing(size, cr => {
 export const NoteTick = GObject.registerClass(
 class NoteTick extends St.Button {
     constructor(look, done) {
-        super({style_class: 'dockster-note-tick', toggle_mode: true, checked: done, can_focus: true, accessible_name: _('Done'),
-            y_align: Clutter.ActorAlign.START});
+        super({
+            style_class: 'dockster-note-tick',
+            toggle_mode: true,
+            checked: done,
+            can_focus: true,
+            accessible_name: _('Done'),
+            y_align: Clutter.ActorAlign.START,
+        });
         this._ink = '#000000';
         this._box = drawing(TICK_SIZE, cr => drawBox(cr, this._ink));
         this.look = look;
@@ -159,6 +165,12 @@ class NoteTick extends St.Button {
         if (!checked || !animates())
             return;
         sign.set({scale_x: 0.1, scale_y: 0.1, rotation_angle_z: -50});
-        sign.ease({scale_x: 1, scale_y: 1, rotation_angle_z: 0, duration: HOP_MS, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+        sign.ease({
+            scale_x: 1,
+            scale_y: 1,
+            rotation_angle_z: 0,
+            duration: HOP_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_BACK,
+        });
     }
 });

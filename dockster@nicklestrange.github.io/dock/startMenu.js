@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The start menu: all apps by name, by category or by what is typed; the user's picture and name; the user's folders; and
-// lock, log out, suspend, restart and shut down. Apps installed since Dockster was are marked until they have been
-// opened. An app can be dragged from it to the dock, and right-clicked for its menu.
+// The start menu: all apps by name, by category or by what is typed, which finds files too (fileSearch.js); the user's
+// picture and name; the user's folders; and lock, log out, suspend, restart and shut down. Apps installed since
+// Dockster was are marked until they have been opened. An app can be dragged from it to the dock, and right-clicked for
+// its menu.
 //
-// It is as large as the user made it (resizeGrips.js; the start-menu-size setting). Wide, the apps go in several columns.
+// It is as large as the user made it (resizeGrips.js; the start-menu-size setting). Wide, the apps go in several
+// columns.
 
 import AccountsService from 'gi://AccountsService';
 import Clutter from 'gi://Clutter';
@@ -24,16 +26,18 @@ import {_} from '../shared/language.js';
 import {startIcon} from '../shared/startIcons.js';
 import {appPicture} from './appPictures.js';
 import {activateApp, openNewWindow} from './apps.js';
-import {ALL_BUTTONS} from './buttons.js';
 import {column, scrolling} from './controls.js';
 import {commonFolders} from './folders.js';
 import {launcher} from './launcher.js';
 import {LookPicture} from './lookPicture.js';
-import {moveFocus} from './startMenuKeys.js';
 import {AppMenu} from './menu.js';
+import {ownPicture} from './ownPictures.js';
 import {besidePointer, DockBubble} from './popup.js';
 import {followPower, powerActions} from './power.js';
 import {ResizeGrips} from './resizeGrips.js';
+import {FoundFiles} from './startMenuFiles.js';
+import {moveFocus} from './startMenuKeys.js';
+import {Row} from './startMenuRow.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget, openApp} from './widget.js';
 
@@ -43,7 +47,8 @@ const [PICTURE, LARGE_PICTURE] = [72, 104];
 const TALL = 760; // from this height, the larger picture
 const HEIGHT = 560;
 const GAP = 8; // between the panes, as in the stylesheet
-const [SIDE, SIDE_MOST, SIDE_PART] = [190, 260, 0.2]; // how wide the panes beside the apps are: at least, at most, of the whole
+// how wide the panes beside the apps are: at least, at most, of the whole
+const [SIDE, SIDE_MOST, SIDE_PART] = [190, 260, 0.2];
 const APPS = 330, APPS_LEAST = 240; // the apps' pane
 const COLUMN = 250; // the least width of a column of apps
 const LEAST_HEIGHT = 320;
@@ -56,11 +61,15 @@ const collator = new Intl.Collator(undefined, {sensitivity: 'base', numeric: tru
 /** All apps that show, by name. */
 function installedApps() {
     const system = Shell.AppSystem.get_default();
-    return system.get_installed().filter(info => info.should_show()).map(info => system.lookup_app(info.get_id())).filter(Boolean)
+    return system.get_installed().filter(info => info.should_show())
+        .map(info => system.lookup_app(info.get_id())).filter(Boolean)
         .sort((a, b) => collator.compare(a.get_name(), b.get_name()));
 }
 
-/** Those installed since the start menu was first there, and not opened yet: the `start-known-apps` setting has the rest. */
+/**
+ * Those installed since the start menu was first there, and not opened yet: the `start-known-apps` setting has the
+ * rest.
+ */
 class NewApps {
     constructor(settings) {
         this._settings = settings;
@@ -102,21 +111,6 @@ class NewApps {
     }
 }
 
-/** A row that can be clicked: an icon (a name, or an actor) and a text. */
-const Row = GObject.registerClass(
-class Row extends St.Button {
-    constructor(icon, text, {styleClass = '', buttons = ALL_BUTTONS} = {}) {
-        super({style_class: `dockster-start-row ${styleClass}`, can_focus: true, track_hover: true, x_expand: true,
-            button_mask: buttons, accessible_name: text});
-        this.box = new St.BoxLayout({style_class: 'dockster-start-row-box', x_expand: true});
-        this.box.add_child(typeof icon === 'string' ? new St.Icon({icon_name: `${icon}-symbolic`, icon_size: 16}) : icon);
-        const label = new St.Label({text, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-        label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-        this.box.add_child(label);
-        this.set_child(this.box);
-    }
-});
-
 const AppRow = GObject.registerClass(
 class AppRow extends Row {
     constructor(bubble, app) {
@@ -125,7 +119,11 @@ class AppRow extends Row {
         this.app = app;
         this.dock = bubble.dock;
         if (bubble.newApps.has(app.get_id()))
-            this.box.add_child(new St.Label({text: _('New'), style_class: 'dockster-start-new', y_align: Clutter.ActorAlign.CENTER}));
+            this.box.add_child(new St.Label({
+                text: _('New'),
+                style_class: 'dockster-start-new',
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
         this.connect('clicked', (_b, button) => {
             if (button === Clutter.BUTTON_SECONDARY)
                 bubble.openAppMenu(this);
@@ -165,7 +163,8 @@ class StartBubble extends DockBubble {
         this._widget = widget;
         this.newApps = widget.newApps;
         this._category = ALL;
-        this._row = new St.BoxLayout({style_class: 'dockster-start-panes', reactive: true}); // or it gets no events first
+        // or it gets no events first
+        this._row = new St.BoxLayout({style_class: 'dockster-start-panes', reactive: true});
         this._over = new St.Widget({layout_manager: new Clutter.BinLayout()});
         this._over.add_child(this._row);
         this.box.add_child(this._over);
@@ -197,7 +196,8 @@ class StartBubble extends DockBubble {
         const {settings} = this.dock;
         const hidden = settings.get_strv('start-menu-hidden-categories');
         this._categorised = settings.get_boolean('start-menu-categories');
-        this._apps = installedApps().map(app => ({app, categories: categoriesOf(app.get_app_info()?.get_categories())}));
+        this._apps = installedApps()
+            .map(app => ({app, categories: categoriesOf(app.get_app_info()?.get_categories())}));
         if (this._categorised) // apps that are only in categories the user doesn't want aren't there, but can be found
             this._listed = this._apps.filter(({categories}) => categories.some(c => !hidden.includes(c || 'Other')));
         else
@@ -241,18 +241,21 @@ class StartBubble extends DockBubble {
 
     /** As near to this as there is room for. What is in it uses all of it. */
     _setSize([width, height]) {
-        const least = [APPS_LEAST + this._sides * (SIDE + GAP), LEAST_HEIGHT], scale = scaleFactor();
+        const least = [APPS_LEAST + this._sides * (SIDE + GAP), LEAST_HEIGHT];
+        const scale = scaleFactor();
         const size = [width, height].map((v, i) => Math.round(Math.min(Math.max(v, least[i]), this.room[i])));
         if (size.join() === this._size?.join() && this._across)
             return;
         this._size = size;
         this._row.set_size(size[0] * scale, size[1] * scale);
-        const side = Math.round(Math.min(SIDE_MOST, Math.max(SIDE, size[0] * SIDE_PART))), apps = size[0] - this._sides * (side + GAP);
+        const side = Math.round(Math.min(SIDE_MOST,
+            Math.max(SIDE, size[0] * SIDE_PART))), apps = size[0] - this._sides * (side + GAP);
         for (const pane of this._row.get_children())
             pane.set_style(`width: ${pane === this._appsPane ? apps : side}px;`);
         this._sizePicture?.(size[1] >= TALL ? LARGE_PICTURE : PICTURE);
         const across = Math.max(1, Math.floor(apps / COLUMN));
-        const known = this._appIcon, tall = Math.ceil(this._apps.length / across) * (LARGE_APP_ICON + ROW_EXTRA) + SEARCH_ROOM;
+        const known = this._appIcon;
+        const tall = Math.ceil(this._apps.length / across) * (LARGE_APP_ICON + ROW_EXTRA) + SEARCH_ROOM;
         this._appIcon = size[1] >= tall ? LARGE_APP_ICON : APP_ICON; // (the larger if all apps fit like that)
         this._columnWidth = Math.floor((apps - (across - 1) * COLUMN_GAP) / across) * scale;
         if (known !== this._appIcon)
@@ -295,12 +298,19 @@ class StartBubble extends DockBubble {
         return scrolling(box, {style_class: 'dockster-start-pane'});
     }
 
-    /** The three panes, for the keyboard: [{rows, scroll}], which one has the apps, and how many are beside each other. */
+    /**
+     * The three panes, for the keyboard: [{rows, scroll}], which one has the apps, and how many are beside each other.
+     */
     get columns() {
-        const rows = box => box.get_children().filter(child => child.visible && child.can_focus);
+        const rows = (...boxes) => boxes.flatMap(box => box.get_children())
+            .filter(child => child.visible && child.can_focus);
         const lists = this._row.get_children().map(pane => pane instanceof St.ScrollView ? pane : this._scroll);
-        return lists.map(scroll => ({scroll, rows: rows(scroll === this._scroll ? this._list : scroll.child), apps: scroll === this._scroll,
-            across: scroll === this._scroll ? this._across : 1}));
+        return lists.map(scroll => ({
+            scroll,
+            rows: scroll === this._scroll ? rows(this._list, this._files) : rows(scroll.child),
+            apps: scroll === this._scroll,
+            across: scroll === this._scroll ? this._across : 1,
+        }));
     }
 
     get search() {
@@ -325,19 +335,40 @@ class StartBubble extends DockBubble {
 
     _makeList() {
         const pane = column('dockster-start-apps');
-        this._search = new St.Entry({hint_text: _('Search apps'), can_focus: true, x_expand: true, style_class: 'dockster-start-search',
-            primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16})});
+        this._findsFiles = this.dock.settings.get_boolean('start-menu-files');
+        this._search = new St.Entry({
+            hint_text: this._findsFiles ? _('Search apps and files') : _('Search apps'),
+            primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16}),
+            style_class: 'dockster-start-search',
+            can_focus: true,
+            x_expand: true,
+        });
         this._search.clutter_text.connect('text-changed', () => this._fill());
         this._search.clutter_text.connect('activate', () => {
             const [first] = this._list.get_children();
             if (first?.app)
                 this.launch(first.app);
+            else
+                this._files.rows[0]?.open();
         });
-        const grid = new Clutter.GridLayout({column_homogeneous: true, column_spacing: COLUMN_GAP * scaleFactor(),
-            row_spacing: 2 * scaleFactor()});
-        this._list = new St.Widget({style_class: 'dockster-start-list', layout_manager: grid, x_align: Clutter.ActorAlign.START});
+        const grid = new Clutter.GridLayout({
+            column_homogeneous: true,
+            column_spacing: COLUMN_GAP * scaleFactor(),
+            row_spacing: 2 * scaleFactor(),
+        });
+        this._list = new St.Widget({
+            style_class: 'dockster-start-list',
+            layout_manager: grid,
+            x_align: Clutter.ActorAlign.START,
+        });
         const scrolled = column(''); // (a grid can't scroll by itself)
         scrolled.add_child(this._list);
+        this._files = new FoundFiles(this);
+        this._files.connect('found', () => {
+            if (!this._list.get_first_child()?.app)
+                this._list.destroy_all_children(); // “No apps found”
+        });
+        scrolled.add_child(this._files);
         this._scroll = scrolling(scrolled);
         pane.add_child(this._search);
         pane.add_child(this._scroll);
@@ -361,13 +392,17 @@ class StartBubble extends DockBubble {
     _fill() {
         this._list.destroy_all_children();
         const apps = this._found();
-        this._arrange(apps.length ? apps.map(app => new AppRow(this, app)) : [new St.Label({text: _('No apps found'), style_class: 'dockster-stack-note'})]);
+        this._arrange(apps.length
+            ? apps.map(app => new AppRow(this, app))
+            : [new St.Label({text: _('No apps found'), style_class: 'dockster-stack-note'})]);
         this._scroll.vadjustment.value = 0;
         for (const [key, row] of this._categoryRows ?? [])
             toggleStyleClass(row, 'dockster-start-chosen', key === this._category && !this._search.text);
+        this._files.find(this._findsFiles ? this._search.text.trim() : '');
     }
 
     close(animate) {
+        this._files?.forget();
         this._grips.stop();
         this._appMenu?.close();
         super.close(animate);
@@ -384,7 +419,10 @@ class StartBubble extends DockBubble {
             activateApp(this.dock, app);
     }
 
-    /** The app's menu, right where it was asked for: this one stays, unless something is done that opens or closes a window. */
+    /**
+     * The app's menu, right where it was asked for: this one stays, unless something is done that opens or closes a
+     * window.
+     */
     openAppMenu(row) {
         this._appMenu?.destroy();
         this._appMenu = new AppMenu({app: row.app, dock: this.dock, windows: row.windows}, row,
@@ -411,8 +449,15 @@ class StartBubble extends DockBubble {
             side.add_child(row);
             return row;
         };
-        const icons = {Home: 'user-home', Desktop: 'user-desktop', Documents: 'folder-documents', Downloads: 'folder-download',
-            Music: 'folder-music', Pictures: 'folder-pictures', Videos: 'folder-videos'};
+        const icons = {
+            Home: 'user-home',
+            Desktop: 'user-desktop',
+            Documents: 'folder-documents',
+            Downloads: 'folder-download',
+            Music: 'folder-music',
+            Pictures: 'folder-pictures',
+            Videos: 'folder-videos',
+        };
         for (const [label, path] of commonFolders())
             add(icons[label] ?? 'folder', label, () => launcher.open(Gio.File.new_for_path(path)));
         add('preferences-system', _('Settings'), () => openApp('org.gnome.Settings.desktop'));
@@ -439,14 +484,21 @@ class StartBubble extends DockBubble {
         if (!picture && !name)
             return;
         const box = column('dockster-start-user');
-        const button = new St.Button({child: box, style_class: 'dockster-start-row', can_focus: true, x_expand: true,
-            accessible_name: _('Your account')});
+        const button = new St.Button({
+            child: box,
+            style_class: 'dockster-start-row',
+            can_focus: true,
+            x_expand: true,
+            accessible_name: _('Your account'),
+        });
         button.connect('clicked', () => {
             this.close();
             Gio.Subprocess.new(['gnome-control-center', 'system', 'users'], Gio.SubprocessFlags.NONE);
         });
         const avatar = picture ? new St.Bin() : null;
-        const label = name ? new St.Label({style_class: 'dockster-start-name', x_align: Clutter.ActorAlign.CENTER}) : null;
+        const label = name
+            ? new St.Label({style_class: 'dockster-start-name', x_align: Clutter.ActorAlign.CENTER})
+            : null;
         if (avatar) {
             avatar.x_align = Clutter.ActorAlign.CENTER;
             box.add_child(avatar);
@@ -465,7 +517,8 @@ class StartBubble extends DockBubble {
         const sync = () => {
             avatar?.child.update();
             if (label)
-                label.text = [user.is_loaded && user.get_real_name(), GLib.get_real_name(), GLib.get_user_name()].find(n => n && n !== 'Unknown');
+                label.text = [user.is_loaded && user.get_real_name(), GLib.get_real_name(),
+                    GLib.get_user_name()].find(n => n && n !== 'Unknown');
         };
         user.connectObject('notify::is-loaded', sync, 'changed', sync, box);
         sync();
@@ -500,7 +553,11 @@ class StartMenu extends DockWidget {
 
     makeFace(size) {
         const {look: {looks, name, clock}, ink} = this, look = looks.get(name);
-        const picture = new LookPicture(size, look, {ink, clock, icons: [{place: look.icon, make: px => this._makeIcon(px)}]});
+        const picture = new LookPicture(size, look, {
+            ink,
+            clock,
+            icons: [{place: look.icon, make: px => this._makeIcon(px)}],
+        });
         if (look.colour)
             picture.style = `color: ${look.colour};`;
         return picture;
@@ -508,8 +565,7 @@ class StartMenu extends DockWidget {
 
     /** The icon the user chose, or the image Show Apps has, or GNOME's own. */
     _makeIcon(size) {
-        const file = this.dock.showApps.customImage;
-        const gicon = startIcon(this.settings) ?? (file ? new Gio.FileIcon({file}) : null);
+        const gicon = startIcon(this.settings, ownPicture) ?? this.dock.showApps.customPicture;
         const icon = new St.Icon(gicon ? {gicon, icon_size: size}
             : {icon_name: 'start-here-symbolic', icon_size: Math.round(size * 0.8)});
         icon.set_size(size * scaleFactor(), size * scaleFactor());

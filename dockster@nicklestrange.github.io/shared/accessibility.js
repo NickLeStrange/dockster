@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Browsers only tell what is in their windows to assistive tools such as screen readers, and only when GNOME says those
-// are in use as the browser starts. Listing tabs (dock/browserTabs.js) and asking for a video (dock/browserVideo.js) need
-// that. It is a setting of the whole desktop: only the user's own click changes it, and once nothing needs it any more it
-// is put back as it was.
+// are in use as the browser starts. Listing tabs (dock/browserTabs.js) and asking for a video (dock/browserVideo.js)
+// need that. It is a setting of the whole desktop: only the user's own click changes it, and once nothing needs it any
+// more it is put back as it was.
 
 import Gio from 'gi://Gio';
 
@@ -36,7 +36,8 @@ export function endBrowserAccess(settings) {
 
 /** Those that were on in settings kept as text (backup.js). */
 export function restoreBrowserAccess(settings, kept) {
-    for (const key of USERS.toSorted(key => kept[key] === 'true' ? -1 : 1)) { // on before off, or what they need goes off between
+    // on before off, or what they need goes off between
+    for (const key of USERS.toSorted(key => kept[key] === 'true' ? -1 : 1)) {
         setBrowserAccess(settings, key, kept[key] === 'true');
         if (!(key in kept))
             settings.reset(key);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A bell on the dock, with how many notifications wait. A click lists all of them, also those of apps that aren't on the
-// dock: for when the top bar is hidden (topBar.js).
+// A bell on the dock, with how many notifications wait. A click lists all of them, also those of apps that aren't on
+// the dock: for when the top bar is hidden (topBar.js).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -33,12 +33,19 @@ class NoticesBubble extends DockBubble {
         this.empty();
         const {notices} = this.dock.docks, frame = column('dockster-bubble-frame');
         const header = new St.BoxLayout({style: 'spacing: 10px;'});
-        header.add_child(new St.Label({text: _('Notifications'), style_class: 'dockster-bubble-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+        header.add_child(new St.Label({
+            text: _('Notifications'),
+            style_class: 'dockster-bubble-title',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
         this.quiet = tool('notifications', '', () => this._widget.toggleQuiet());
         header.add_child(this.quiet);
         frame.add_child(header);
-        this.list = new NoticeList(notices, null, {most: Math.min(ROWS, Math.floor((this.room[1] - 120) / 84)), opened: () => this.close()});
-        this._none = paragraph(_('Nothing new. Notifications from your apps show up here.'), {style_class: 'dockster-stack-note'});
+        this.list = new NoticeList(notices, null,
+            {most: Math.min(ROWS, Math.floor((this.room[1] - 120) / 84)), opened: () => this.close()});
+        this._none = paragraph(_('Nothing new. Notifications from your apps show up here.'),
+            {style_class: 'dockster-stack-note'});
         frame.add_child(this.list);
         frame.add_child(this._none);
         this.box.add_child(frame);
@@ -51,7 +58,9 @@ class NoticesBubble extends DockBubble {
         this.list.sync();
         this._none.visible = !this.list.visible;
         const quiet = this._widget.isQuiet;
-        this.quiet.child.icon_name = quiet ? 'notifications-disabled-symbolic' : 'preferences-system-notifications-symbolic';
+        this.quiet.child.icon_name = quiet
+            ? 'notifications-disabled-symbolic'
+            : 'preferences-system-notifications-symbolic';
         this.quiet.accessible_name = quiet ? _('Do Not Disturb is on') : _('Do Not Disturb is off');
     }
 }
@@ -96,14 +105,17 @@ class NotificationsWidget extends DockWidget {
     }
 
     get cardText() {
-        return {name: _('Notifications'), detail: this.isQuiet ? _('Do Not Disturb') : this._count ? n_('1 waiting', '{count} waiting', this._count)
-            : _('None waiting')};
+        return {name: _('Notifications'),
+            detail: this.isQuiet ? _('Do Not Disturb') : this._count ? n_('1 waiting', '{count} waiting', this._count)
+                : _('None waiting')};
     }
 
     makeFace(size, width) {
         if (this.look.name !== 'gnome')
             return super.makeFace(size, width);
-        const icon = new St.Icon({icon_name: this.isQuiet ? 'notifications-disabled-symbolic' : 'preferences-system-notifications-symbolic',
+        const icon = new St.Icon({icon_name: this.isQuiet
+            ? 'notifications-disabled-symbolic'
+            : 'preferences-system-notifications-symbolic',
             icon_size: Math.round(size * 0.66)});
         icon.set_size(size * scaleFactor(), size * scaleFactor());
         return icon;
@@ -112,7 +124,8 @@ class NotificationsWidget extends DockWidget {
     /** Some came or went. */
     sync() {
         super.sync();
-        this.frame.badges.setState({count: this._count, sound: null, name: ''}, this.dock.iconSize, this.dock.iconZoomMax);
+        this.frame.badges.setState({count: this._count, sound: null, name: ''}, this.dock.iconSize,
+            this.dock.iconZoomMax);
         if (this._shownCount !== this._count) {
             this._shownCount = this._count;
             this.repaint(); // (some looks show it)
@@ -132,7 +145,8 @@ class NotificationsWidget extends DockWidget {
 
     addMenuItems(menu) {
         if (this._count)
-            menu.addAction(_('Clear All'), () => this.dock.docks.notices.list().forEach(notification => notification.destroy()));
+            menu.addAction(_('Clear All'),
+                () => this.dock.docks.notices.list().forEach(notification => notification.destroy()));
         menu.addAction(this.isQuiet ? _('Turn Off Do Not Disturb') : _('Do Not Disturb'), () => this.toggleQuiet());
     }
 

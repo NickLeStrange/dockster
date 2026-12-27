@@ -70,8 +70,11 @@ export class ClockBubble extends DockBubble {
         this.empty();
         this.sound = this._elapsed = null;
         const frame = column('dockster-bubble-frame');
-        frame.add_child(chips([['alarms', _('Alarms')], ['stopwatch', _('Stopwatch')]], tab => tab === this._tab, tab => this.show(tab), 'dockster-tab'));
-        frame.add_child(this._tab === 'stopwatch' ? this._makeStopwatch() : this._draft ? this._makeEditor() : this._makeList());
+        frame.add_child(chips([['alarms', _('Alarms')], ['stopwatch', _('Stopwatch')]], tab => tab === this._tab,
+            tab => this.show(tab), 'dockster-tab'));
+        frame.add_child(this._tab === 'stopwatch'
+            ? this._makeStopwatch()
+            : this._draft ? this._makeEditor() : this._makeList());
         this.box.add_child(frame);
     }
 
@@ -111,9 +114,15 @@ export class ClockBubble extends DockBubble {
         heading.add_child(name);
         text.add_child(heading);
         const rings = alarm.on && alarm.at ? _('Rings {when}', {when: whenText(alarm.at, new Date())}) : _('Off');
-        text.add_child(new St.Label({text: `${rings} · ${alarm.snoozed ? _('Snoozed') : repeatText(alarm)}`, style_class: 'dockster-copy-note'}));
-        const open = new St.Button({child: text, x_expand: true, can_focus: true, style_class: 'dockster-alarm-open',
-            accessible_name: _('Change {name}', {name: alarm.name || _('Alarm')})});
+        text.add_child(new St.Label({text: `${rings} · ${alarm.snoozed ? _('Snoozed') : repeatText(alarm)}`,
+            style_class: 'dockster-copy-note'}));
+        const open = new St.Button({
+            child: text,
+            x_expand: true,
+            can_focus: true,
+            style_class: 'dockster-alarm-open',
+            accessible_name: _('Change {name}', {name: alarm.name || _('Alarm')}),
+        });
         open.connect('clicked', () => this.edit(alarm));
         const row = new St.BoxLayout({style_class: 'dockster-copy dockster-alarm'});
         row.open = open;
@@ -128,19 +137,34 @@ export class ClockBubble extends DockBubble {
     /** alarm: or null for a new one, at the next whole hour */
     edit(alarm) {
         const soon = new Date(Date.now() + 3600000);
-        this._draft = alarm ? {...alarm, days: [...alarm.days]} : {id: GLib.uuid_string_random(), name: '', hour: soon.getHours(), minute: 0,
-            repeat: 'once', days: [...EVERY_DAY], date: '', sound: 'sunrise', gradual: true, isNew: true};
+        this._draft = alarm ? {...alarm, days: [...alarm.days]} : {
+            id: GLib.uuid_string_random(),
+            name: '',
+            hour: soon.getHours(),
+            minute: 0,
+            repeat: 'once',
+            days: [...EVERY_DAY],
+            date: '',
+            sound: 'sunrise',
+            gradual: true,
+            isNew: true,
+        };
         this.build();
     }
 
     _makeEditor() {
-        const draft = this._draft, made = pane(), time = new St.BoxLayout({style_class: 'dockster-alarm-clock', x_align: CENTER});
+        const draft = this._draft;
+        const made = pane();
+        const time = new St.BoxLayout({style_class: 'dockster-alarm-clock', x_align: CENTER});
         const {halves} = this._time;
         keepPlaced(time);
         const dayLine = new St.BoxLayout({style: 'spacing: 6px;', x_align: CENTER});
         const week = chips(DAYS.map(day => [day, dayName(day, 'narrow')]), day => draft.days.includes(day), day => {
             const without = draft.days.filter(d => d !== day);
-            draft.days = without.length === draft.days.length ? [...draft.days, day] : without.length ? without : draft.days; // never none
+            // never none
+            draft.days = without.length === draft.days.length
+                ? [...draft.days, day]
+                : without.length ? without : draft.days;
         }, 'dockster-day');
         week.x_align = CENTER;
         this.week = week;
@@ -148,7 +172,10 @@ export class ClockBubble extends DockBubble {
         day.clutter_text.x_align = CENTER;
         const now = new Date(), means = paragraph('', {style_class: 'dockster-copy-note'});
         const first = () => nextTime({...draft, repeat: 'once', date: ''}, now);
-        let ahead = draft.date ? Math.max(0, Math.round((new Date(`${draft.date}T12:00`).getTime() - new Date(first()).setHours(12, 0)) / DAY_MS)) : 0;
+        let ahead = draft.date
+            ? Math.max(0,
+                Math.round((new Date(`${draft.date}T12:00`).getTime() - new Date(first()).setHours(12, 0)) / DAY_MS))
+            : 0;
         const sync = () => {
             const [y, m, d] = (at => [at.getFullYear(), at.getMonth(), at.getDate()])(new Date(first()));
             const at = new Date(y, m, d + ahead);
@@ -168,17 +195,28 @@ export class ClockBubble extends DockBubble {
             draft.hour = halves ? hour % 12 + (pm ? 12 : 0) : hour;
             sync();
         };
-        this.hour = new NumberBox({name: _('Hour'), from: halves ? 1 : 0, to: halves ? 12 : 23, value: halves ? draft.hour % 12 || 12 : draft.hour,
-            changed: hour => setHour(hour, draft.hour >= 12)});
-        this.minute = new NumberBox({name: _('Minutes'), to: 59, value: draft.minute, changed: minute => {
-            draft.minute = minute;
-            sync();
-        }});
+        this.hour = new NumberBox({
+            name: _('Hour'),
+            from: halves ? 1 : 0,
+            to: halves ? 12 : 23,
+            value: halves ? draft.hour % 12 || 12 : draft.hour,
+            changed: hour => setHour(hour, draft.hour >= 12),
+        });
+        this.minute = new NumberBox({
+            name: _('Minutes'),
+            to: 59,
+            value: draft.minute,
+            changed: minute => {
+                draft.minute = minute;
+                sync();
+            },
+        });
         time.add_child(this.hour);
         time.add_child(new St.Label({text: ':', y_align: CENTER, style_class: 'dockster-alarm-colon'}));
         time.add_child(this.minute);
         if (halves) {
-            this.half = chips([[false, 'AM'], [true, 'PM']], pm => pm === draft.hour >= 12, pm => setHour(draft.hour % 12, pm));
+            this.half = chips([[false, 'AM'], [true, 'PM']], pm => pm === draft.hour >= 12,
+                pm => setHour(draft.hour % 12, pm));
             this.half.y_align = CENTER;
             time.add_child(this.half);
         }
@@ -191,17 +229,30 @@ export class ClockBubble extends DockBubble {
         made.add_child(dayLine);
         made.add_child(week);
 
-        this.name = new St.Entry({text: draft.name, hint_text: _('Name, such as “Wake up”'), can_focus: true, x_expand: true, accessible_name: _('Name')});
+        this.name = new St.Entry({
+            text: draft.name,
+            hint_text: _('Name, such as “Wake up”'),
+            can_focus: true,
+            x_expand: true,
+            accessible_name: _('Name'),
+        });
         this.name.clutter_text.connect('text-changed', () => (draft.name = this.name.text.trim()));
         made.add_child(this.name);
-        this.repeats = chips(REPEATS.map(([repeat, name]) => [repeat, _(name)]), repeat => repeat === draft.repeat, repeat => {
-            draft.repeat = repeat;
-            sync();
-        }, 'dockster-small-chip');
+        this.repeats = chips(REPEATS.map(([repeat, name]) => [repeat, _(name)]),
+            repeat => repeat === draft.repeat, repeat => {
+                draft.repeat = repeat;
+                sync();
+            }, 'dockster-small-chip');
         made.add_child(this.repeats);
         made.add_child(means);
-        this._addSound(made, {sounds: ALARM_SOUNDS, usual: 'sunrise', value: draft.sound, gradual: draft.gradual,
-            chosen: sound => (draft.sound = sound), rises: on => (draft.gradual = on)});
+        this._addSound(made, {
+            sounds: ALARM_SOUNDS,
+            usual: 'sunrise',
+            value: draft.sound,
+            gradual: draft.gradual,
+            chosen: sound => (draft.sound = sound),
+            rises: on => (draft.gradual = on),
+        });
 
         const buttons = new St.BoxLayout({style: 'spacing: 8px;', x_align: Clutter.ActorAlign.END});
         const done = () => {
@@ -222,18 +273,24 @@ export class ClockBubble extends DockBubble {
 
     /** The choice of a sound, and whether it begins softly. */
     _addSound(made, {sounds, usual, value, gradual, chosen, rises}) {
-        this.sound = new SoundChoice({sounds, usual, value, chosen, pick: () => {
-            this.close(false); // the window for choosing one would be under this
-            const back = () => this.open(false);
-            chooseMusic(_('Music for the alarm'), uri => {
-                if (uri)
-                    chosen(uri);
-                back();
-            }, message => {
-                Main.notifyError(_('Couldn’t show your music'), message);
-                back();
-            });
-        }});
+        this.sound = new SoundChoice({
+            sounds,
+            usual,
+            value,
+            chosen,
+            pick: () => {
+                this.close(false); // the window for choosing one would be under this
+                const back = () => this.open(false);
+                chooseMusic(_('Music for the alarm'), uri => {
+                    if (uri)
+                        chosen(uri);
+                    back();
+                }, message => {
+                    Main.notifyError(_('Couldn’t show your music'), message);
+                    back();
+                });
+            },
+        });
         made.add_child(this.sound);
         this.gradual = onOff(_('Start softly'), gradual, rises);
         made.add_child(line(_('Start softly, and get louder'), this.gradual));
@@ -254,24 +311,39 @@ export class ClockBubble extends DockBubble {
         buttons.add_child(this.reset);
         made.add_child(buttons);
 
-        const goal = settings.get_int('stopwatch-goal'), parts = [Math.floor(goal / 3600), Math.floor(goal / 60) % 60, goal % 60];
+        const goal = settings.get_int('stopwatch-goal');
+        const parts = [Math.floor(goal / 3600), Math.floor(goal / 60) % 60, goal % 60];
         const boxes = new St.BoxLayout({style_class: 'dockster-alarm-clock', x_align: CENTER});
         keepPlaced(boxes);
-        this.goal = [_('Hours'), _('Minutes'), _('Seconds')].map((name, i) => new NumberBox({name, to: i ? 59 : 99, value: parts[i], changed: value => {
-            parts[i] = value;
-            settings.set_int('stopwatch-goal', parts[0] * 3600 + parts[1] * 60 + parts[2]);
-        }}));
+        this.goal = [_('Hours'), _('Minutes'), _('Seconds')].map((name, i) => new NumberBox({
+            name,
+            to: i ? 59 : 99,
+            value: parts[i],
+            changed: value => {
+                parts[i] = value;
+                settings.set_int('stopwatch-goal', parts[0] * 3600 + parts[1] * 60 + parts[2]);
+            },
+        }));
         this.goal.forEach((box, i) => {
             const part = column('', {style: 'spacing: 2px;'});
             part.add_child(box);
-            part.add_child(new St.Label({text: [_('hours'), _('min'), _('sec')][i], style_class: 'dockster-copy-note', x_align: CENTER}));
+            part.add_child(new St.Label({
+                text: [_('hours'), _('min'), _('sec')][i],
+                style_class: 'dockster-copy-note',
+                x_align: CENTER,
+            }));
             boxes.add_child(part);
         });
         made.add_child(new St.Label({text: _('Ring when it reaches'), x_align: CENTER}));
         made.add_child(boxes);
-        this._addSound(made, {sounds: STOPWATCH_SOUNDS, usual: 'chime', value: settings.get_string('stopwatch-sound'),
-            gradual: settings.get_boolean('stopwatch-gradual'), chosen: sound => settings.set_string('stopwatch-sound', sound),
-            rises: on => settings.set_boolean('stopwatch-gradual', on)});
+        this._addSound(made, {
+            sounds: STOPWATCH_SOUNDS,
+            usual: 'chime',
+            value: settings.get_string('stopwatch-sound'),
+            gradual: settings.get_boolean('stopwatch-gradual'),
+            chosen: sound => settings.set_string('stopwatch-sound', sound),
+            rises: on => settings.set_boolean('stopwatch-gradual', on),
+        });
         this._syncStopwatch();
         return made;
     }
@@ -279,8 +351,11 @@ export class ClockBubble extends DockBubble {
     _syncStopwatch() {
         const {stopwatch} = this._time, {elapsed, goal, running, done} = stopwatch;
         this._elapsed.text = `${spanText(elapsed)}.${Math.floor(elapsed / 100) % 10}`;
-        this._left.text = !goal ? _('No goal set') : elapsed < goal ? _('{time} to go', {time: spanText(goal - elapsed + 999)})
-            : done ? _('You’ve reached {time}', {time: spanText(goal)}) : _('Past your goal of {time}', {time: spanText(goal)});
+        this._left.text = !goal
+            ? _('No goal set')
+            : elapsed < goal ? _('{time} to go', {time: spanText(goal - elapsed + 999)})
+                : done ? _('You’ve reached {time}', {time: spanText(goal)}) : _('Past your goal of {time}',
+                    {time: spanText(goal)});
         this.start.setLabel(running ? _('Pause') : done ? _('Start Again') : elapsed ? _('Go On') : _('Start'));
         this.reset.reactive = elapsed > 0;
         this.reset.opacity = elapsed > 0 ? 255 : 120;

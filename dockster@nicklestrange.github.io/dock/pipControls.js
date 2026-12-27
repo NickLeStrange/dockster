@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The controls over a picture in picture (pipWindow.js): they fade in when the pointer comes to it and out when it goes.
-// Playing is the app's own doing (mediaPlayers.js); the sound is that of the app (sounds.js).
+// The controls over a picture in picture (pipWindow.js): they fade in when the pointer comes to it and out when it
+// goes. Playing is the app's own doing (mediaPlayers.js); the sound is that of the app (sounds.js).
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -20,7 +20,9 @@ const [ROOM_FOR_SLIDER, ROOM_FOR_ALL] = [330, 230]; // px wide
 
 /** 10 seconds, 1.5 seconds, 250 milliseconds: as set */
 function spoken(ms, unit) {
-    return unit === 'ms' ? n_('1 millisecond', '{count} milliseconds', ms) : n_('1 second', '{count} seconds', ms / 1000);
+    return unit === 'ms'
+        ? n_('1 millisecond', '{count} milliseconds', ms)
+        : n_('1 second', '{count} seconds', ms / 1000);
 }
 
 export const PipControls = GObject.registerClass(
@@ -33,7 +35,12 @@ class PipControls extends St.BoxLayout {
         this._sounds = sounds;
         this.dragging = false; // the volume
         const back = this._button('go-jump-symbolic', _('Go to the window'), does.back);
-        this._hint = new St.Label({style_class: 'dockster-pip-hint', x_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
+        this._hint = new St.Label({
+            style_class: 'dockster-pip-hint',
+            x_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         const close = this._button('window-close-symbolic', _('Close'), does.close);
         this._line([back, this._hint, close]);
         this.add_child(new St.Widget({y_expand: true}));
@@ -68,8 +75,13 @@ class PipControls extends St.BoxLayout {
     }
 
     _button(icon, name, clicked, size = ICON) {
-        const button = new St.Button({style_class: 'dockster-pip-button', child: new St.Icon({icon_name: icon, icon_size: size}),
-            accessible_name: name, can_focus: true, y_align: Clutter.ActorAlign.CENTER});
+        const button = new St.Button({
+            style_class: 'dockster-pip-button',
+            child: new St.Icon({icon_name: icon, icon_size: size}),
+            accessible_name: name,
+            can_focus: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         button.connect('clicked', clicked);
         button.connect('notify::hover', () => this._say(button.hover ? button.accessible_name : ''));
         return button;
@@ -101,7 +113,9 @@ class PipControls extends St.BoxLayout {
     turn(by) {
         const sounds = this._sounds();
         if (sounds.length)
-            this.slider.value = Math.max(0, Math.min(this.slider.maximumValue, Math.max(...sounds.map(sound => sound.silent ? 0 : sound.volume)) + by));
+            this.slider.value = Math.max(0,
+                Math.min(this.slider.maximumValue,
+                    Math.max(...sounds.map(sound => sound.silent ? 0 : sound.volume)) + by));
     }
 
     _showVolume(value, silent) {
@@ -121,7 +135,9 @@ class PipControls extends St.BoxLayout {
 
     sync({isFull = this._isFull ?? false} = {}) {
         this._isFull = isFull;
-        const player = this._player(), sounds = this._sounds(), unit = this._settings.get_string('pip-skip-unit');
+        const player = this._player();
+        const sounds = this._sounds();
+        const unit = this._settings.get_string('pip-skip-unit');
         this.play.visible = Boolean(player);
         this.play.child.icon_name = player?.playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
         this._name(this.play, player?.playing ? _('Pause') : _('Play'));
@@ -130,7 +146,8 @@ class PipControls extends St.BoxLayout {
             button.visible = Boolean(player);
             button.reactive = Boolean(player?.canSeek);
             button.opacity = player?.canSeek ? 255 : 90;
-            this._name(button, i ? _('Ahead {time}', {time: spoken(ms, unit)}) : _('Back {time}', {time: spoken(ms, unit)}));
+            this._name(button,
+                i ? _('Ahead {time}', {time: spoken(ms, unit)}) : _('Back {time}', {time: spoken(ms, unit)}));
         });
         for (const part of [this.mute, this.slider]) {
             part.reactive = sounds.length > 0;
@@ -162,6 +179,10 @@ class PipControls extends St.BoxLayout {
         if (on === this._shown)
             return;
         this._shown = on;
-        this.ease({opacity: on ? 255 : 0, duration: on ? FADE_IN_MS : FADE_OUT_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this.ease({
+            opacity: on ? 255 : 0,
+            duration: on ? FADE_IN_MS : FADE_OUT_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
     }
 });

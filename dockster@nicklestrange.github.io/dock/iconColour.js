@@ -10,14 +10,14 @@
 import GdkPixbuf from 'gi://GdkPixbuf';
 import St from 'gi://St';
 
-const SAMPLE_PX = 32;
+export const SAMPLE_PX = 32;
 const OPAQUE = 128; // alpha
 const LEVELS = 16;
 const MIN_SATURATION = 0.25;
 const MIN_COLOURFUL_SHARE = 0.1; // of the opaque pixels, for colour to win over greys
 const MIN_LIGHTNESS = 0.55; // on a dark dock
 const MAX_LIGHTNESS = 0.45; // on a light one
-const FALLBACK = [255, 255, 255];
+export const FALLBACK = [255, 255, 255];
 
 const cache = new Map(); // icon (string) -> [r, g, b]
 let iconTheme = null;
@@ -38,8 +38,11 @@ export function iconColour(gicon, light) {
     const key = gicon?.to_string() ?? '';
     if (!cache.has(key))
         cache.set(key, gicon ? fromIcon(gicon) : FALLBACK);
-    return light ? darken(cache.get(key)) : lighten(cache.get(key));
+    return suited(cache.get(key), light);
 }
+
+/** Dark or light enough to show on a light or dark dock. */
+export const suited = (rgb, light) => light ? darken(rgb) : lighten(rgb);
 
 function fromIcon(gicon) {
     try {
@@ -54,8 +57,8 @@ function fromIcon(gicon) {
     }
 }
 
-/** The most used colour of the image's opaque pixels, as described at the top. Exported for tests. */
-function dominant(pixbuf) {
+/** The most used colour of the image's opaque pixels, as described at the top. */
+export function dominant(pixbuf) {
     const px = pixbuf.get_pixels();
     const stride = pixbuf.get_rowstride();
     const n = pixbuf.get_n_channels();

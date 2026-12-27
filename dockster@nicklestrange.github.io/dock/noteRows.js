@@ -33,7 +33,8 @@ export const NoteLine = GObject.registerClass({
     }
 
     get content() {
-        const {_kind: kind} = this, box = kind === 'check' ? {look: this._sign.look, done: this._sign.checked} : {};
+        const {_kind: kind} = this;
+        const box = kind === 'check' ? {look: this._sign.look, done: this._sign.checked} : {};
         return {kind, ...this.field.content, ...box};
     }
 
@@ -104,8 +105,14 @@ class NoteTable extends St.BoxLayout {
     }
 
     _makeCell(content) {
-        const cell = new St.Bin({style_class: 'dockster-note-cell', child: new NoteField(content), reactive: true, x_expand: true,
-            x_align: Clutter.ActorAlign.FILL, y_align: Clutter.ActorAlign.FILL});
+        const cell = new St.Bin({
+            style_class: 'dockster-note-cell',
+            child: new NoteField(content),
+            reactive: true,
+            x_expand: true,
+            x_align: Clutter.ActorAlign.FILL,
+            y_align: Clutter.ActorAlign.FILL,
+        });
         cell.connect('button-press-event', () => {
             cell.child.grab_key_focus();
             return Clutter.EVENT_STOP;

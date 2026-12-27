@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, mouse, fitting, finding, music, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -28,7 +28,9 @@ import {markChecks, motionChecks} from './motion.js';
 import {motionsChecks} from './motions.js';
 import {ownLooksChecks} from './ownLooks.js';
 import {panelsChecks} from './panels.js';
+import {mouseChecks} from './mouse.js';
 import {movingChecks} from './moving.js';
+import {musicChecks} from './music.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
@@ -36,6 +38,8 @@ import {placeChecks} from './place.js';
 import {pipChecks} from './pip.js';
 import {radialChecks} from './radial.js';
 import {solidChecks} from './solid.js';
+import {findingChecks} from './finding.js';
+import {fittingChecks} from './fitting.js';
 import {flyOutChecks} from './flyOut.js';
 import {freshChecks} from './fresh.js';
 import {groupingChecks} from './grouping.js';
@@ -582,10 +586,11 @@ export default class DocksterTest extends Extension {
         await this._shot('show-apps');
         const [sx, sy] = dock.showApps.image.get_transformed_position();
         this._data.showApps = {x: sx + dock.showApps.image.width / 2, y: sy + dock.showApps.image.height / 2};
-        this._check('Show Apps takes an image', dock.showApps.customImage?.get_path() === image);
+        this._check('Show Apps takes an image', dock.showApps.customPicture?.file.get_path() === image);
         GLib.unlink(image);
         dock.showApps.setIconSize(dock.iconSize);
-        this._check('an image that is gone gives GNOME\'s icon back', dock.showApps.customImage === null &&
+        const isGone = await waitFor(() => dock.showApps.customPicture === null, 3000);
+        this._check('an image that is gone gives GNOME\'s icon back', isGone &&
             dock.showApps.image.pictures[0].icon_name === 'view-app-grid-symbolic');
         s.reset('show-apps-image');
         s.reset('show-apps-first');
@@ -738,7 +743,7 @@ export default class DocksterTest extends Extension {
         pinFolder(dock, `${home}/Other`);
         win.move_resize_frame(false, 480, 200, 640, 420);
         win.activate(global.get_current_time());
-        const icon = await waitFor(() => dock._folderIcons.get(uri), 3000);
+        const icon = await waitFor(() => dock.items.folders.get(uri), 3000);
         await sleep(800);
         const seat = global.stage.get_context().get_backend().get_default_seat();
         const mouse = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
@@ -958,14 +963,14 @@ export default class DocksterTest extends Extension {
         const of = key => dock.widgetFor(key);
 
         this._check('all widgets are off at first', KEYS.every(k => !s.get_boolean(k)) && dock.widgets.length === 0 &&
-            !dock._widgetSeparator.get_parent());
+            !dock.items._separators.widgets.get_parent());
         KEYS.toReversed().forEach(k => s.set_boolean(k, true));
         await sleep(3500); // two measurements
         const order = dock.get_children().filter(c => c.key?.startsWith?.('show-')).map(c => c.key);
         const wide = dock.widgets.map(w => Math.round(w.width / dock.showApps.width * 100) / 100);
         await this._shot('widgets-all');
         this._check('switched on, they are together before Show Apps', order.join() === KEYS.join() &&
-            dock.get_children().at(-2) === dock.showApps && dock._widgetSeparator.visible, `${order}; widths ${wide}`);
+            dock.get_children().at(-2) === dock.showApps && dock.items._separators.widgets.visible, `${order}; widths ${wide}`);
         const heights = new Set(dock.widgets.map(w => w.height));
         this._check('as high as an icon, and named', heights.size === 1 && [...heights][0] === dock.showApps.height &&
             dock.widgets.every(w => w.labelText && w.accessible_name === w.labelText), dock.widgets.map(w => w.labelText).join(' | '));
@@ -1384,7 +1389,7 @@ export default class DocksterTest extends Extension {
         GLib.file_set_contents(`${home}/big.bin`, 'x'.repeat(1000000));
         const file = path => Gio.File.new_for_path(`${home}/${path}`);
         const uri = pinFolder(dock, `${home}/Inbox`);
-        const folder = await waitFor(() => dock._folderIcons.get(uri), 3000);
+        const folder = await waitFor(() => dock.items.folders.get(uri), 3000);
         await sleep(500);
         const f = bar(folder);
         const follow = async (files, ms) => {
@@ -2058,16 +2063,16 @@ export default class DocksterTest extends Extension {
         // Meanwhile GNOME puts the app on a new object, as it does now and then with a window that has no launcher: the
         // icon under the pointer has to stay, or the click is lost.
         const was = icon();
-        const favourites = dock._favourites;
+        const favourites = dock.items._favourites;
         const swap = PART !== 'clicks';
         const pid = swap ? was.connect('notify::pressed', () => {
             if (!was.pressed)
                 return;
             const fresh = a => a.get_id() !== was.app.get_id() ? a
                 : new Proxy(a, {get: (target, k) => typeof target[k] === 'function' ? target[k].bind(target) : target[k]});
-            dock._favourites = {getFavorites: () => favourites.getFavorites().map(fresh)};
+            dock.items._favourites = {getFavorites: () => favourites.getFavorites().map(fresh)};
             dock.redisplay();
-            dock._favourites = favourites;
+            dock.items._favourites = favourites;
         }) : 0;
         await click(was);
         const restored = await waitFor(() => !win.minimized && win.has_focus(), 3000);
@@ -2114,7 +2119,7 @@ export default class DocksterTest extends Extension {
             pinned ? `launched ${launched} times` : 'no pinned app');
 
         const uri = pinFolder(dock, GLib.get_home_dir());
-        const folder = await waitFor(() => dock._folderIcons.get(uri), 3000);
+        const folder = await waitFor(() => dock.items.folders.get(uri), 3000);
         await sleep(500);
         await click(folder);
         const stack = await waitFor(() => folder.stack?.isOpen, 3000);
@@ -2155,7 +2160,7 @@ export default class DocksterTest extends Extension {
             c.style_class === 'dockster-separator').length;
         const separatorsBefore = separators();
         const uri = pinFolder(dock, dir);
-        const icon = await waitFor(() => dock._folderIcons.get(uri), 3000);
+        const icon = await waitFor(() => dock.items.folders.get(uri), 3000);
         await waitFor(() => icon?.labelText === 'dockster-folder-test' && icon.gicon, 3000);
         const kids = dock.get_children().filter(c => c.visible);
         const at = kids.indexOf(icon);
@@ -2251,13 +2256,13 @@ export default class DocksterTest extends Extension {
         sub?.menu._getMenuItems().find(i => i.label?.text === 'Home')?.activate(Clutter.get_current_event());
         dock.dockMenu.close();
         const home = Gio.File.new_for_path(GLib.get_home_dir()).get_uri();
-        const homeIcon = await waitFor(() => dock._folderIcons.get(home), 3000);
+        const homeIcon = await waitFor(() => dock.items.folders.get(home), 3000);
         this._check('choosing Home there pins it', Boolean(homeIcon) && dock.settings.get_strv('folders').at(-1) === home,
             dock.settings.get_strv('folders').join(' '));
 
         // A folder that's gone: dimmed, and its stack says so.
         const goneUri = pinFolder(dock, `${dir}-gone`);
-        const gone = await waitFor(() => dock._folderIcons.get(goneUri)?.missing && dock._folderIcons.get(goneUri), 3000);
+        const gone = await waitFor(() => dock.items.folders.get(goneUri)?.missing && dock.items.folders.get(goneUri), 3000);
         const goneStack = gone?.toggleStack();
         await waitFor(() => goneStack?.loaded || goneStack?._note.visible, 3000);
         await sleep(300);
@@ -2270,13 +2275,13 @@ export default class DocksterTest extends Extension {
         icon.openMenu();
         await sleep(200);
         icon.menu._getMenuItems().find(i => i.label?.text === 'Remove from Dock').activate(Clutter.get_current_event());
-        await waitFor(() => !dock._folderIcons.get(uri), 3000);
+        await waitFor(() => !dock.items.folders.get(uri), 3000);
         dock.settings.set_strv('folders', []);
         await waitFor(() => !dock.folderIcons.length, 3000);
         await sleep(300);
         const seps = separators();
         this._check('Remove from Dock takes it off; with no folders left, no separator for them either',
-            !dock._folderIcons.get(uri) && !dock.folderIcons.length && seps === separatorsBefore,
+            !dock.items.folders.get(uri) && !dock.folderIcons.length && seps === separatorsBefore,
             `separators ${seps}, ${separatorsBefore} before`);
 
         // The settings window: its Folders section (screenshot for a look; the extension's settings load).
@@ -2340,7 +2345,28 @@ export default class DocksterTest extends Extension {
             !dock.autohide._revealTimeoutId && !dock.previews.isOpen);
     }
 
+    /** What there is after logging in. shell.sh turns the setting off for "login-overview". */
+    async _login() {
+        const isReady = await waitFor(() => !Main.layoutManager._startingUp && Main.actionMode !== Shell.ActionMode.NONE, 15000);
+        this._check('GNOME finishes starting, so that the mouse and shortcuts work', isReady);
+        await sleep(2500);
+        await this._shot(PART);
+        // What GNOME says, and what there is to see.
+        const {overview} = Main, shows = [overview.visible, overview._overview.controls._stateAdjustment.value > 0].join();
+        this._check(PART === 'login' ? 'logging in goes straight to the desktop' : 'or to the overview, if the user wants GNOME to decide',
+            shows === (PART === 'login' ? 'false,false' : 'true,true'), shows);
+        Main.overview.show();
+        const opens = await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress, 4000);
+        this._check('the overview still opens after that', opens && Main.sessionMode.hasOverview);
+        Main.overview.hide();
+        await waitFor(() => !Main.overview.visible, 4000);
+    }
+
     async _run() {
+        if (PART.startsWith('login')) {
+            await this._login();
+            return;
+        }
         Main.messageTray.bannerBlocked = true; // "… is ready" would come and go over the checks
         const dock = await waitFor(() => Main.extensionManager.lookup(DOCK)?.stateObj?._docks?.main, 20000);
         await sleep(1500);
@@ -2400,6 +2426,14 @@ export default class DocksterTest extends Extension {
             await groupingChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'media') {
             await mediaChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'mouse') {
+            await mouseChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'fitting') {
+            await fittingChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'finding') {
+            await findingChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'music') {
+            await musicChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'flyout') {
             await flyOutChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'trim') {

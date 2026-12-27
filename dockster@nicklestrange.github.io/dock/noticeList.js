@@ -31,7 +31,9 @@ function agoText(datetime) {
         return _('Just now');
     if (minutes < 60)
         return _('{minutes} min ago', {minutes});
-    return minutes < 1440 ? datetime.format('%H:%M') : `${dateText(datetime.to_unix() * 1000, {day: 'numeric', month: 'short'})}, ${datetime.format('%H:%M')}`;
+    return minutes < 1440
+        ? datetime.format('%H:%M')
+        : `${dateText(datetime.to_unix() * 1000, {day: 'numeric', month: 'short'})}, ${datetime.format('%H:%M')}`;
 }
 
 export const NoticeList = GObject.registerClass(
@@ -86,14 +88,26 @@ class NoticeList extends St.BoxLayout {
             text.add_child(said);
         }
         const from = this._apps?.length === 1 ? '' : `${source.title} · `;
-        text.add_child(new St.Label({text: `${from}${agoText(notification.datetime)}`, style_class: 'dockster-notice-when'}));
+        text.add_child(new St.Label({text: `${from}${agoText(notification.datetime)}`,
+            style_class: 'dockster-notice-when'}));
         const box = new St.BoxLayout({style: 'spacing: 10px;', x_expand: true, x_align: Clutter.ActorAlign.FILL});
         const gicon = notification.gicon ?? source.icon;
         if (gicon)
-            box.add_child(new St.Icon({gicon, icon_size: 28, fallback_icon_name: 'dialog-information-symbolic', y_align: Clutter.ActorAlign.START}));
+            box.add_child(new St.Icon({
+                gicon,
+                icon_size: 28,
+                fallback_icon_name: 'dialog-information-symbolic',
+                y_align: Clutter.ActorAlign.START,
+            }));
         box.add_child(text);
-        const open = new St.Button({child: box, style_class: 'dockster-notice', can_focus: true, x_expand: true, accessible_name: _('Open: {name}',
-            {name: title})});
+        const open = new St.Button({
+            child: box,
+            style_class: 'dockster-notice',
+            can_focus: true,
+            x_expand: true,
+            accessible_name: _('Open: {name}',
+                {name: title}),
+        });
         open.connect('clicked', () => {
             this._opened(); // first: this goes with it
             this._notices.open(notification);

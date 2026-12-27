@@ -17,13 +17,15 @@ const PLACES = 'taskbar-places', INSIDE = 'dock-fly-out', BAR = 'taskbar';
 const usual = settings => ({apps: settings.get_string('taskbar-apps'), start: settings.get_string('taskbar-start')});
 
 function isInside(settings, key) {
-    return settings.get_boolean(BAR) ? areaOf(key, settings.get_value(PLACES).deepUnpack(), usual(settings)) === IN_FLY_OUT
+    return settings.get_boolean(BAR) ? areaOf(key, settings.get_value(PLACES).deepUnpack(),
+        usual(settings)) === IN_FLY_OUT
         : settings.get_strv(INSIDE).includes(key);
 }
 
 function put(settings, key, inside) {
     if (settings.get_boolean(BAR)) {
-        const places = setArea(settings.get_value(PLACES).deepUnpack(), key, inside ? IN_FLY_OUT : 'right', usual(settings));
+        const places = setArea(settings.get_value(PLACES).deepUnpack(), key, inside ? IN_FLY_OUT : 'right',
+            usual(settings));
         settings.set_value(PLACES, new GLib.Variant('a(ss)', places));
     } else {
         const others = settings.get_strv(INSIDE).filter(k => k !== key);
@@ -51,19 +53,23 @@ export function flyOutGroup(settings) {
     };
     const make = () => {
         rows.forEach(({made}) => row.remove(made));
-        rows = Object.keys(WIDGET_NAMES).filter(name => settings.get_boolean(name) && canFlyOut(widgetKey(name))).map(name => {
-            const key = widgetKey(name), made = new Adw.SwitchRow({title: _(WIDGET_NAMES[name]), active: isInside(settings, key)});
-            made.connect('notify::active', () => made.active !== isInside(settings, key) && put(settings, key, made.active));
-            row.add_row(made);
-            return {key, made};
-        });
+        rows = Object.keys(WIDGET_NAMES).filter(name => settings.get_boolean(name) && canFlyOut(widgetKey(name)))
+            .map(name => {
+                const key = widgetKey(name);
+                const made = new Adw.SwitchRow({title: _(WIDGET_NAMES[name]), active: isInside(settings, key)});
+                made.connect('notify::active',
+                    () => made.active !== isInside(settings, key) && put(settings, key, made.active));
+                row.add_row(made);
+                return {key, made};
+            });
         sync();
     };
     make();
     Object.keys(WIDGET_NAMES).forEach(name => settings.connect(`changed::${name}`, make));
     [PLACES, INSIDE, BAR].forEach(key => settings.connect(`changed::${key}`, sync));
     group.add(unlessLocked(settings, row));
-    group.add(withPreview(comboRow(settings, 'fly-out-look', _('Fly-out look'), _('What the arrow looks like.'), FLY_OUT_LOOKS),
+    group.add(withPreview(comboRow(settings, 'fly-out-look', _('Fly-out look'),
+        _('What the arrow looks like.'), FLY_OUT_LOOKS),
         preview(settings, ['fly-out-look', 'position'], (cr, w, h) => drawPreview(cr, w, h, settings))));
     return group;
 }

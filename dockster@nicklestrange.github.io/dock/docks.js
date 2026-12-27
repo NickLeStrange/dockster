@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The docks: one on each display the settings choose. What there is only one of, however many docks: following what apps
-// are busy with, their notifications and sounds, browsers' tabs, what is on the desktop, the sticky notes, the effects of minimising, and
-// standing in for GNOME's dash. Each dock has its own menus, previews and hiding, so what is opened on a display stays there.
+// The docks: one on each display the settings choose. What there is only one of, however many docks: following what
+// apps are busy with, their notifications and sounds, browsers' tabs, what is on the desktop, the sticky notes, the
+// effects of minimising, and standing in for GNOME's dash. Each dock has its own menus, previews and hiding, so what is
+// opened on a display stays there.
 
 import GLib from 'gi://GLib';
 
@@ -12,16 +13,20 @@ import {flownOut, isStart, SHOW_APPS} from '../shared/layout.js';
 import {dataFile} from '../shared/storage.js';
 import {Backups} from './backups.js';
 import {Assistive} from './assistive.js';
+import {Attention} from './attention.js';
 import {BrowserTabs} from './browserTabs.js';
 import {ClipboardHistory} from './clipboardHistory.js';
 import {chosenDisplays, displays} from './displays.js';
 import {Desktop} from './desktop.js';
 import {Dock} from './dock.js';
+import {settingChanged} from './dockSettings.js';
+import {Drives} from './drives.js';
 import {DragOff} from './dragOff.js';
 import {Hotkeys} from './hotkeys.js';
 import {LaunchMotion} from './launchMotion.js';
 import {LookClock} from './lookClock.js';
 import {OwnLooks} from './ownLooks.js';
+import {followOwnPictures} from './ownPictures.js';
 import {MediaPlayers} from './mediaPlayers.js';
 import {MinimizeEffects} from './minimize.js';
 import {OpenCloseEffects} from './openClose.js';
@@ -67,6 +72,8 @@ export class Docks {
             this.all.forEach(dock => dock.previews.syncMedia());
             this.pip?.syncControls();
         });
+        followOwnPictures(() => this._syncOwnPictures());
+        this.drives = new Drives(this.settings, () => this.all.forEach(dock => dock.queueRedisplay()));
         this.windowGroups = new WindowGroups(this.settings, () => this.all.forEach(dock => dock.queueRedisplay()));
         this.assistive = new Assistive();
         this.browserTabs = new BrowserTabs(this.assistive);
@@ -119,10 +126,19 @@ export class Docks {
         this.pip = new PictureInPicture(this);
         this.radial = new RadialDock(this);
         this.hotkeys = new Hotkeys(this);
+        this.attention = new Attention(this);
         this._topBar = new TopBar(this.settings, () => this.all.forEach(dock => dock.placement.syncPanel()));
         this.all.forEach(dock => dock.placement.syncPanel());
         this._popupPlaces = new PopupPlaces(this);
         this.screenshots = new Screenshots(this.settings);
+    }
+
+    /** As if the settings for them had changed. */
+    _syncOwnPictures() {
+        for (const key of ['app-icons', 'show-apps-image', 'start-menu-icon']) {
+            this.all.forEach(dock => settingChanged(dock, key));
+            this.desktop.areas.forEach(area => area.onSettingChanged(key));
+        }
     }
 
     _loadNotes() {
@@ -157,7 +173,8 @@ export class Docks {
 
     /** GNOME has room for one settings window at a time, and refuses another. */
     openSettings() {
-        const open = global.display.list_all_windows().find(window => window.get_wm_class() === PREFS_CLASS && !window.get_transient_for());
+        const open = global.display.list_all_windows()
+            .find(window => window.get_wm_class() === PREFS_CLASS && !window.get_transient_for());
         if (open?.get_frame_rect().width)
             Main.activateWindow(open);
         else if (!open) // (without a size yet it is on its way, and comes to the front by itself)
@@ -220,16 +237,22 @@ export class Docks {
 
     /** The same for the taskbar's start menu and Show Apps. */
     _forgetStart() {
-        const places = this.settings.get_value('taskbar-places').deepUnpack(), order = this.settings.get_strv('taskbar-order');
+        const places = this.settings.get_value('taskbar-places').deepUnpack();
+        const order = this.settings.get_strv('taskbar-order');
         if (places.some(([key]) => isStart(key)))
-            this.settings.set_value('taskbar-places', new GLib.Variant('a(ss)', places.filter(([key]) => !isStart(key))));
+            this.settings.set_value('taskbar-places',
+                new GLib.Variant('a(ss)', places.filter(([key]) => !isStart(key))));
         if (order.some(isStart))
             this.settings.set_strv('taskbar-order', order.filter(key => !isStart(key)));
     }
 
-    /** With only one widget left in it, the fly-out goes, and that one is back on the dock. (Not when it is the first.) */
+    /**
+     * With only one widget left in it, the fly-out goes, and that one is back on the dock. (Not when it is the first.)
+     */
     _followFlyOut() {
-        const {settings} = this, bar = settings.get_boolean('taskbar'), count = flownOut(settings, bar).length;
+        const {settings} = this;
+        const bar = settings.get_boolean('taskbar');
+        const count = flownOut(settings, bar).length;
         const before = this._flown;
         this._flown = {bar, count};
         if (before?.bar === bar && before.count > 1 && count === 1) {
@@ -266,8 +289,11 @@ export class Docks {
     badgesOf(apps) {
         const count = this.settings.get_boolean('show-badges')
             ? apps.reduce((sum, app) => sum + Math.max(this.notices.countFor(app), this.progress.countFor(app)), 0) : 0;
-        return {count, sound: this.settings.get_boolean('show-sound') ? this.sounds.stateOf(apps) : null,
-            media: this.settings.get_boolean('show-media') ? this.players.stateOf(apps) : null};
+        return {
+            count,
+            sound: this.settings.get_boolean('show-sound') ? this.sounds.stateOf(apps) : null,
+            media: this.settings.get_boolean('show-media') ? this.players.stateOf(apps) : null,
+        };
     }
 
     _queueBadges() {
@@ -276,7 +302,7 @@ export class Docks {
             this.all.forEach(dock => {
                 dock.syncBadges();
                 dock.previews.syncNotices();
-                dock.widgetFor('show-notifications')?.sync();
+                ['show-notifications', 'show-music'].forEach(key => dock.widgetFor(key)?.sync());
             });
             this.desktop.sync();
             this.radial?.sync();
@@ -292,6 +318,7 @@ export class Docks {
     /** Everything that is going on or listened to. */
     _stop() {
         this.hotkeys.stop();
+        this.attention.stop();
         this._topBar.stop();
         this._popupPlaces.stop();
         this.screenshots.stop();
@@ -303,7 +330,8 @@ export class Docks {
         this.desktop.destroy();
         this.openClose.destroy();
         this.minimizeEffect.destroy(); // finishes any window still on its way in
-        for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager, ...this._windows])
+        for (const source of [Main.layoutManager, this.settings, global.display, global.workspace_manager,
+            ...this._windows])
             source.disconnectObject(this);
         this._windows.clear();
         for (const id of [this._syncId, this._flyOutId, this._badgesId]) {
@@ -315,6 +343,7 @@ export class Docks {
         this.notices.stop();
         this.sounds.stop();
         this.players.stop();
+        this.drives.stop();
         this.windowGroups.stop();
         this.progress.stop();
         this.assistive.stop();

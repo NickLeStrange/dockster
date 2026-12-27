@@ -41,7 +41,8 @@ export class OpenCloseEffects {
     /** The one chosen, or null: GNOME's own, or this window has none. inProgress: the windows GNOME animates */
     _effectFor(key, actor, inProgress) {
         const effect = WINDOW_EFFECTS[this._settings.get_string(key)], window = actor.meta_window;
-        const fits = effect && inProgress?.has(actor) && actor.mapped && window?.get_window_type() === Meta.WindowType.NORMAL &&
+        const fits = effect && inProgress?.has(actor) && actor.mapped &&
+            window?.get_window_type() === Meta.WindowType.NORMAL &&
             !window.skip_taskbar && !window.is_monitor_sized() && !reducedMotion();
         return fits ? effect : null;
     }
@@ -80,7 +81,8 @@ export class OpenCloseEffects {
 
     _open(wm, actor) {
         const effect = this._effectFor('open-effect', actor, Main.wm._mapping);
-        if (effect && this._run(actor, effect, Main.wm._mapping, {opens: true, completed: () => wm.completed_map(actor)}))
+        if (effect && this._run(actor, effect, Main.wm._mapping,
+            {opens: true, completed: () => wm.completed_map(actor)}))
             this._followPicture(actor);
     }
 
@@ -105,7 +107,8 @@ export class OpenCloseEffects {
             completed();
             return false;
         }
-        actor.set({scale_x: 1, scale_y: 1, opacity: 0, pivot_point: new Graphene.Point({x: 0, y: 0})}); // the flying window is drawn instead
+        // the flying window is drawn instead
+        actor.set({scale_x: 1, scale_y: 1, opacity: 0, pivot_point: new Graphene.Point({x: 0, y: 0})});
 
         const [speed, scale] = ['effect-speed', 'effect-scale'].map(key => settings.get_int(key) / 100);
         const flying = new FlyingWindow(texture, effect, {rect, turn: Math.random() < 0.5 ? -1 : 1, scale});
@@ -133,7 +136,8 @@ export class OpenCloseEffects {
             if (opens)
                 flying.move.rect = place(); // its app may still change its size
         };
-        flying.play(opens ? 1 : 0, opens ? 0 : 1, Math.round((opens ? effect.openMs : effect.closeMs) / speed), {step, done: finish});
+        flying.play(opens ? 1 : 0, opens ? 0 : 1, Math.round((opens ? effect.openMs : effect.closeMs) / speed),
+            {step, done: finish});
         return true;
     }
 

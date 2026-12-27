@@ -17,7 +17,8 @@ export const MINIMIZE_EFFECTS = [
     ['hop', 'Hop', 'the window gets as small as a toy, hops along the dock, and jumps into its icon.'],
     ['jelly', 'Jelly', 'the window wobbles like jelly and slips into its icon.'],
     ['stunt', 'Stunt plane', 'the window loops the loop, trailing smoke, and dives into its icon.'],
-    ['television', 'Old television', 'the picture shrinks to a bright line, then to a dot, like an old television being switched off.'],
+    ['television', 'Old television',
+        'the picture shrinks to a bright line, then to a dot, like an old television being switched off.'],
     ['slices', 'Slices', 'the window is sliced like bread, and the slices drop into the icon one by one.'],
     ['gnome', 'GNOME', 'the plain animation your computer comes with.'],
 ];
@@ -46,7 +47,8 @@ export const WINDOW_EFFECTS = [
     ['glitch', 'Glitch', 'the picture jumps and breaks up, like a bad television signal.'],
 ];
 export const RADIAL_ANIMATIONS = [
-    ['vacuum', 'Vacuum', 'icons spiral out of the middle of the screen, and are sucked back into it one after the other.'],
+    ['vacuum', 'Vacuum',
+        'icons spiral out of the middle of the screen, and are sucked back into it one after the other.'],
     ['grow', 'Grow', 'the circle grows out of the middle, and shrinks back into it.'],
     ['whirl', 'Whirl', 'the circle spins round while it grows and shrinks.'],
     ['fan', 'Fan', 'icons fan out from the top, like a hand of cards.'],
@@ -58,7 +60,8 @@ export const RADIAL_HOLDS = [
 ];
 export const RADIAL_DOCKS = [
     ['shown', 'Stays as it is', 'you have both.'],
-    ['edge', 'Out of sight', 'push the mouse against its edge of the screen to see it for a moment. It’s also in the Activities overview.'],
+    ['edge', 'Out of sight',
+        'push the mouse against its edge of the screen to see it for a moment. It’s also in the Activities overview.'],
     ['never', 'Never visible', 'it doesn’t come out at all. Only its own hotkeys on the Keys page can still bring it.'],
 ];
 export const SKIP_UNITS = [
@@ -149,7 +152,8 @@ export const PANEL_MOTIONS = [
     ['spin', 'Spin', 'whirls out of its icon.'],
 ];
 /** Those of right-click menus. */
-export const MENU_MOTIONS = [['same', 'The same as the fly-outs', 'whatever you chose for those, just as fast.'], ...PANEL_MOTIONS];
+export const MENU_MOTIONS = [['same', 'The same as the fly-outs', 'whatever you chose for those, just as fast.'],
+    ...PANEL_MOTIONS];
 export const PANEL_STYLES = [
     ['theme', 'The usual ones', 'the colours of your GNOME theme.'],
     ['dock', 'The same as the dock', 'the dock’s colour or gradient, and its transparency.'],
@@ -238,6 +242,7 @@ export const SIDES = [
 ];
 export const INDICATOR_COLOURS = [
     ['app', 'Icon’s own', 'each app gets the main colour of its icon.'],
+    ['accent', 'Accent colour', 'the accent colour you chose in GNOME’s settings.'],
     ['custom', 'Your colour', 'the colour you pick below, for every app.'],
     ['gradient', 'Your gradient', 'several colours that run into each other along the marks. Pick them below.'],
     ['off', 'Off', 'no colour: plain white, or dark grey if the dock is a light colour.'],
@@ -294,7 +299,8 @@ export const WEATHER_UNITS = [
 ];
 export const METER_SHOWS = [
     ['busy', 'How busy it is', 'in percent. Point at a meter to see its temperature.'],
-    ['temperature', 'How hot it is', 'in the unit you chose for the weather. A meter turns red when its part is nearly too hot.'],
+    ['temperature', 'How hot it is',
+        'in the unit you chose for the weather. A meter turns red when its part is nearly too hot.'],
     ['both', 'Both together', 'how busy it is, with the temperature beside its name.'],
 ];
 export const POSITIONS = [
@@ -354,7 +360,8 @@ export const HIDE_MODES = [
 export const SOLID_WHEN = [
     ['never', 'Never', 'the dock always looks the same.'],
     ['maximised', 'A window is maximised', 'while a window fills the screen.'],
-    ['near', 'A window comes near', 'while a window fills the screen, covers the dock or comes near it. You choose how near.'],
+    ['near', 'A window comes near',
+        'while a window fills the screen, covers the dock or comes near it. You choose how near.'],
 ];
 export const SOLID_FILLS = [
     ['same', 'The dock’s own colours', 'the colour or gradient you chose above, only less see-through.'],
@@ -388,7 +395,8 @@ export const DISPLAY_CHOICES = [
     ['chosen', 'Displays you choose', 'switch them on below.'],
 ];
 export const TILE_LOOKS = [
-    ['glass', 'Coloured glass', 'clear glass in the colour of the app’s icon, stronger towards the bottom. The app you’re using glows, as if lit.'],
+    ['glass', 'Coloured glass',
+        'clear glass in the colour of the app’s icon, stronger towards the bottom. The app you’re using glows, as if lit.'],
     ['plain', 'Plain', 'a tile a little lighter than the taskbar.'],
 ];
 export const FLY_OUT_LOOKS = [
@@ -460,7 +468,8 @@ export const CLOCK_CLICKS = [
 
 export const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'].map(letter => [letter, letter.toUpperCase()]);
 
-export const MIDDLE_CLICKS = [
+/** Middle click, and clicks with Shift or Ctrl held */
+export const APP_CLICKS = [
     ['new-window', 'New window', 'opens another window of the app.'],
     ['quit', 'Quit', 'closes the app. It may ask you to save first.'],
     ['kill', 'Kill', 'stops the app at once, after asking you. For an app that hangs.'],
@@ -469,16 +478,49 @@ export const MIDDLE_CLICKS = [
     ['hide', 'Hide icon', 'takes its icon off the dock until you want it back.'],
     ['terminal', 'Open in a terminal', 'starts it in a terminal, where you can read what it says.'],
     ['administrator', 'Open as administrator', 'starts it with full rights, after asking for your password.'],
-    ['nothing', 'Nothing', 'a middle click does nothing.'],
+    ['nothing', 'Nothing', 'it does nothing.'],
+];
+/** Clicking the app in use */
+export const CLICKS_IN_USE = [
+    ['minimize', 'Minimise', 'puts its windows away. Click again to bring them back.'],
+    ['cycle', 'Next window', 'goes to the app’s next window. With only one, it’s put away.'],
+    ['previews', 'Show its windows', 'opens small pictures of its windows to choose from.'],
+    ['nothing', 'Nothing', 'it does nothing.'],
+];
+/** Turning the mouse wheel on an app */
+export const APP_WHEELS = [
+    ['volume', 'Volume', 'makes an app that’s playing sound louder or softer.'],
+    ['windows', 'Windows', 'goes through the app’s windows, one by one.'],
+    ['both', 'Both', 'changes the volume of an app that’s playing sound, and goes through the windows of others.'],
+    ['nothing', 'Nothing', 'it does nothing.'],
+];
+export const DRIVE_CHOICES = [
+    ['none', 'None', 'no drives on the dock.'],
+    ['removable', 'Those you can unplug', 'USB sticks, memory cards, external drives and discs.'],
+    ['all', 'All', 'every drive that’s open in Files, also those inside your computer and on your network.'],
+];
+export const MUSIC_SHOWS = [
+    ['cover', 'The cover', 'only the picture of the album.'],
+    ['cover-title', 'Cover and title', 'the picture, with the song and who it’s by beside it.'],
+];
+export const ICON_TINTS = [
+    ['none', 'Their own colours', 'icons look the way their makers drew them.'],
+    ['grey', 'Black and white', 'all the colour is taken out.'],
+    ['accent', 'Accent colour', 'all in the accent colour you chose in GNOME’s settings.'],
+    ['colour', 'Your colour', 'all in the colour you pick below.'],
 ];
 /** The hotkeys: [setting, name, what it does] */
 export const HOTKEYS = [
-    ['key-dock', 'Use the dock by keyboard', 'Shows a number or letter on everything on the dock. Press one to open it.'],
-    ['key-apps', 'Open your apps', 'Opens the start menu. If you don’t have that on the dock, or have Show Apps too, it shows all your apps instead.'],
+    ['key-dock', 'Use the dock by keyboard',
+        'Shows a number or letter on everything on the dock. Press one to open it.'],
+    ['key-apps', 'Open your apps',
+        'Opens the start menu. If you don’t have that on the dock, or have Show Apps too, it shows all your apps instead.'],
     ['key-toggle-dock', 'Hide or show the dock', 'The dock stays away, or stays in view, until you press it again.'],
-    ['key-screenshot', 'Take a screenshot', 'Choose what to take, and then draw on it. It works without the camera on the dock too.'],
+    ['key-screenshot', 'Take a screenshot',
+        'Choose what to take, and then draw on it. It works without the camera on the dock too.'],
     ['key-radial', 'Open the radial dock', 'Your apps and widgets in a circle, in the middle of the screen.'],
-    ['key-pip', 'Picture in picture', 'Keeps the video that’s playing in view, in a small picture on top of everything. Press it again to close that.'],
+    ['key-pip', 'Picture in picture',
+        'Keeps the video that’s playing in view, in a small picture on top of everything. Press it again to close that.'],
     ['key-hide-icon', 'Hide or show an app’s icon', 'For the app you’re using. The app itself stays open.'],
     ['key-settings', 'Open these settings', 'From anywhere, without the mouse.'],
 ];

@@ -7,7 +7,8 @@ import {drawSign, palette} from './weatherSigns.js';
 
 const WHITE = '#ffffff', LIKE = {like: '28°'};
 
-const sign = (p, view, x, y, size, light = false) => drawSign(p.cr, {...view, time: p.time}, x, y, size, palette(light));
+const sign = (p, view, x, y, size, light = false) =>
+    drawSign(p.cr, {...view, time: p.time}, x, y, size, palette(light));
 const isWet = ({kind}) => ['rain', 'showers', 'storm'].includes(kind);
 
 /** The sky as it is, in a box with round corners. */
@@ -65,7 +66,9 @@ export const SCENES = {
             p.box(0.5, 0.58, 0.2, 0.17, 0.01, '#ffe0b0');
             p.shape([[0.47, 0.6], [0.6, 0.47], [0.73, 0.6]], '#e0564c');
             p.box(0.57, 0.65, 0.06, 0.1, 0.01, '#8a5a3c');
-            p.stream(12, 4, (at, strong, i) => p.disc(0.14 + i * 0.382 % 0.74 + 0.03 * p.sway(3, i * 0.3), 0.04 + at * 0.74, 0.014, WHITE, {alpha: strong}));
+            p.stream(12, 4,
+                (at, strong, i) => p.disc(0.14 + i * 0.382 % 0.74 + 0.03 * p.sway(3, i * 0.3), 0.04 + at * 0.74, 0.014,
+                    WHITE, {alpha: strong}));
         });
         p.disc(0.5, 0.42, 0.4, WHITE, {line: 0.025, alpha: 0.7});
         p.arc(0.5, 0.42, 0.33, 0.78, 0.92, 0.04, WHITE, {alpha: 0.7});
@@ -127,8 +130,9 @@ export const SCENES = {
             sky(p, view, 0.16, 0.1, 0.68, 0.6, 0);
             for (const [y, colour, start] of [[0.6, '#2f86d1', 0], [0.68, '#1d63ad', 0.09]]) {
                 const from = start - 0.2 * p.goes(start ? 2.2 : 3.4);
-                const waves = Array.from({length: 6}, (_v, i) => `Q${0.05 + from + i * 0.2} ${y - 0.05} ${0.1 + from + i * 0.2} ${y} ` +
-                    `Q${0.15 + from + i * 0.2} ${y + 0.05} ${0.2 + from + i * 0.2} ${y}`);
+                const waves = Array.from({length: 6},
+                    (_v, i) => `Q${0.05 + from + i * 0.2} ${y - 0.05} ${0.1 + from + i * 0.2} ${y} ` +
+                        `Q${0.15 + from + i * 0.2} ${y + 0.05} ${0.2 + from + i * 0.2} ${y}`);
                 p.path(`M${from} ${y} ${waves.join(' ')} L1.1 1 L0 1 Z`, colour);
             }
             p.text(view.temp, 0.25, 0.4, 0.5, 0.24, '#10203c', {...LIKE, alpha: 0.45});
@@ -158,7 +162,8 @@ export const SCENES = {
                 [220, 226, 214]]})));
             p.text(view.temp, 0.84, 0.27, 0.68, 0.36, '#f4f4ea', {...LIKE, weight: 400});
             const far = Math.max(0.02, p.fills(4)); // it is drawn again and again
-            p.line([[0.9, 0.7], [0.9 + 0.25 * far, 0.7 - 0.015 * far], [0.9 + 0.56 * far, 0.7 + 0.005 * far]], 0.018, '#ffe08a');
+            p.line([[0.9, 0.7], [0.9 + 0.25 * far, 0.7 - 0.015 * far], [0.9 + 0.56 * far, 0.7 + 0.005 * far]], 0.018,
+                '#ffe08a');
             p.box(1.2, 0.84, 0.2, 0.045, 0.02, WHITE);
         },
     },
@@ -169,7 +174,8 @@ export const SCENES = {
             p.at(0.725, 0.5, {turn: -0.01 + 0.006 * p.sway(4)}, () => {
                 p.box(-0.68, -0.43, 1.36, 0.86, 0.03, ['#ffffff', '#eef0f4']);
                 sky(p, view, -0.62, -0.37, 1.24, 0.74, 0.02);
-                p.shape([[-0.62, 0.37], [-0.62, 0.22], [-0.36, 0.02], [-0.12, 0.2], [0.1, 0.08], [0.4, 0.26], [0.62, 0.16], [0.62, 0.37]], ['#4fae7a',
+                p.shape([[-0.62, 0.37], [-0.62, 0.22], [-0.36, 0.02], [-0.12, 0.2], [0.1, 0.08], [0.4, 0.26],
+                    [0.62, 0.16], [0.62, 0.37]], ['#4fae7a',
                     '#2c7a5a'], {alpha: 0.95});
                 p.text(view.temp, -0.51, -0.21, 0.56, 0.34, '#10203c', {...LIKE, alpha: 0.45});
                 p.text(view.temp, -0.525, -0.225, 0.56, 0.34, WHITE, LIKE);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Backups: the dock's settings, GNOME's pinned apps, the notes, the alarms, the clipboard's history, the passwords and the
-// user's own looks, in one encrypted file. Any later Dockster can read it: settings it doesn't know are left out.
+// Backups: the dock's settings, GNOME's pinned apps, the notes, the alarms, the clipboard's history, the passwords and
+// the user's own looks, in one encrypted file. Any later Dockster can read it: settings it doesn't know are left out.
 //
 // A file is a line of JSON with the vault (vault.js) it was sealed with, itself of no use without the backup password,
 // then what is sealed: the length of a list (4 bytes), the list (JSON), and the files in it, one after the other.
@@ -13,7 +13,7 @@ import GLib from 'gi://GLib';
 import {isBrowserAccess, restoreBrowserAccess} from './accessibility.js';
 import {_} from './language.js';
 import {decode, encode, join} from './openssl.js';
-import {dataFile, readFile, removeFile, writeFile} from './storage.js';
+import {dataFile, filesIn, infoOf, readFile, removeFile, writeFile} from './storage.js';
 import {Vault} from './vault.js';
 
 export const COPIES = 5;
@@ -22,13 +22,14 @@ const NAME = /^Dockster \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.dockster$/;
 const MOST_BYTES = 200 * 1024 * 1024; // of copied images: the newest
 const DATA = ['notes.json', 'alarms.json', 'clipboard', 'passwords', 'looks'];
 /** Dockster's own notes to itself, and what belongs to this PC. */
-export const NOT_BACKED_UP = ['accessibility-was-off', 'start-known-apps', 'backup-folder', 'backup-offered', 'backup-due', 'data-restored'];
+export const NOT_BACKED_UP = ['accessibility-was-off', 'start-known-apps', 'backup-folder', 'backup-offered',
+    'backup-due', 'data-restored'];
 
 const vaultFile = () => dataFile('backup.json');
 const shell = () => new Gio.Settings({schema_id: 'org.gnome.shell'});
 
 /** Whether there is a password for backups. */
-export const hasPassword = () => vaultFile().query_exists(null);
+export const hasPassword = async () => Boolean(await infoOf(vaultFile()));
 
 /** Copies made before keep the password they were made with. */
 export async function setPassword(password) {
@@ -41,21 +42,24 @@ function backupFolder(settings) {
 }
 
 /** Everything in Dockster's folder that belongs in a backup: [{path, file, size}], images last and the newest first. */
-function dataFiles() {
+async function dataFiles() {
     const found = [];
-    const look = (file, path) => {
-        const type = file.query_file_type(Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
+    const look = async (file, path) => {
+        const info = await infoOf(file, 'standard::type,standard::size');
+        const type = info?.get_file_type();
         if (type === Gio.FileType.DIRECTORY) {
-            for (const info of file.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null))
-                look(file.get_child(info.get_name()), `${path}/${info.get_name()}`);
+            for (const child of await filesIn(file))
+                await look(child, `${path}/${child.get_basename()}`);
         } else if (type === Gio.FileType.REGULAR) {
-            found.push({path, file, size: file.query_info('standard::size', 0, null).get_size()});
+            found.push({path, file, size: info.get_size()});
         }
     };
-    DATA.forEach(name => look(dataFile(name), name));
+    for (const name of DATA)
+        await look(dataFile(name), name);
     const isImage = ({path}) => path.endsWith('.image');
     let bytes = 0;
-    const images = found.filter(isImage).sort((a, b) => a.path < b.path ? 1 : -1).filter(({size}) => (bytes += size) <= MOST_BYTES);
+    const images = found.filter(isImage).sort((a, b) => a.path < b.path ? 1 : -1)
+        .filter(({size}) => (bytes += size) <= MOST_BYTES);
     return [...found.filter(f => !isImage(f)), ...images];
 }
 
@@ -69,14 +73,15 @@ export async function writeBackup(settings, target) {
             chosen[key] = value.print(true);
     }
     const files = [], contents = [];
-    for (const {path, file} of dataFiles()) {
+    for (const {path, file} of await dataFiles()) {
         const bytes = await readFile(file);
         if (!bytes) // gone since
             continue;
         files.push({path, size: bytes.length});
         contents.push(bytes);
     }
-    const list = encode(JSON.stringify({made: new Date().toISOString(), settings: chosen, pinned: shell().get_strv('favorite-apps'), files}));
+    const list = encode(JSON.stringify({made: new Date().toISOString(), settings: chosen,
+        pinned: shell().get_strv('favorite-apps'), files}));
     const length = new Uint8Array(4);
     new DataView(length.buffer).setUint32(0, list.length);
     const sealed = await vault.seal(join(length, list, ...contents));
@@ -84,23 +89,21 @@ export async function writeBackup(settings, target) {
 }
 
 /** Those in the user's folder, newest first. */
-export function listBackups(settings) {
-    const folder = backupFolder(settings);
-    if (!folder?.query_exists(null))
-        return [];
-    return [...folder.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null)].map(info => info.get_name())
-        .filter(name => NAME.test(name)).sort().reverse().map(name => folder.get_child(name));
+export async function listBackups(settings) {
+    const folder = backupFolder(settings), files = folder ? await filesIn(folder) : [];
+    const names = files.map(file => file.get_basename()).filter(name => NAME.test(name));
+    return names.sort().reverse().map(name => folder.get_child(name));
 }
 
 /** One more in the user's folder; the oldest goes when there are more than five. */
 export async function backUp(settings) {
     const folder = backupFolder(settings);
-    if (!folder.get_parent().query_exists(null))
+    if (!await infoOf(folder.get_parent()))
         throw new Error(_('The folder for backups isn’t there. If it’s on another drive, connect that first.'));
     const file = folder.get_child(`Dockster ${GLib.DateTime.new_now_local().format('%Y-%m-%d %H.%M.%S')}.dockster`);
     await writeBackup(settings, file);
     settings.reset('backup-due');
-    for (const old of listBackups(settings).slice(COPIES))
+    for (const old of (await listBackups(settings)).slice(COPIES))
         await removeFile(old);
     return file;
 }
@@ -130,7 +133,8 @@ export async function readBackup(file, password) {
     return {...rest, files: data, vault: head.vault, file};
 }
 
-const isOurs = path => DATA.includes(path.split('/')[0]) && !path.split('/').some(part => ['', '.', '..'].includes(part));
+const isOurs = path => DATA.includes(path.split('/')[0]) &&
+    !path.split('/').some(part => ['', '.', '..'].includes(part));
 
 function restoreSetting(settings, key, text) {
     const schemaKey = settings.settings_schema.get_key(key);
@@ -141,14 +145,15 @@ function restoreSetting(settings, key, text) {
 
 /** Puts everything back as it was in it, in place of what there is. */
 export async function restore(settings, backup) {
-    const files = backup.files.filter(({path}) => isOurs(path)), paths = new Set(files.map(({path}) => path));
+    const files = backup.files.filter(({path}) => isOurs(path));
+    const paths = new Set(files.map(({path}) => path));
     for (const {path, bytes} of files)
         await writeFile(dataFile(...path.split('/')), bytes);
-    for (const {path, file} of dataFiles()) { // only now: nothing is lost if the disk is full
+    for (const {path, file} of await dataFiles()) { // only now: nothing is lost if the disk is full
         if (!paths.has(path))
             await removeFile(file);
     }
-    if (!hasPassword()) { // a new PC: backups go on as before
+    if (!await hasPassword()) { // a new PC: backups go on as before
         await writeFile(vaultFile(), encode(JSON.stringify(backup.vault)));
         const folder = backup.file.get_parent();
         if (folder?.get_basename() === FOLDER)

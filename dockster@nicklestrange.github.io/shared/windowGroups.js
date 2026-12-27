@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Which apps' windows go with another app's icon, as the settings have it (`window-groups`: who -> the app it goes with).
-// An app goes by its id. A window without an app of its own goes by its class: "class:…".
+// Which apps' windows go with another app's icon, as the settings have it (`window-groups`: who -> the app it goes
+// with). An app goes by its id. A window without an app of its own goes by its class: "class:…".
 
 import GLib from 'gi://GLib';
 

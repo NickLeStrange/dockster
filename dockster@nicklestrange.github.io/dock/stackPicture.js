@@ -19,8 +19,11 @@ export function stackPicture(look, count, size, make, ink) {
         const width = layer.width ?? layer.size, height = layer.height ?? layer.size;
         let actor;
         if (layer.card) {
-            actor = new St.Widget({width: Math.round(width * px), height: Math.round(height * px),
-                style: `background-color: ${cssColour(ink, layer.shade * 0.7)}; border-radius: ${Math.round(size * CARD_RADIUS)}px;`});
+            actor = new St.Widget({
+                width: Math.round(width * px),
+                height: Math.round(height * px),
+                style: `background-color: ${cssColour(ink, layer.shade * 0.7)}; border-radius: ${Math.round(size * CARD_RADIUS)}px;`,
+            });
         } else {
             actor = make(Math.round(size * layer.size));
             actor.opacity = Math.round(255 * layer.shade);

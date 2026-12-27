@@ -16,7 +16,8 @@ function time(p, {hours, minutes, half}, x, y, w, h, colour, options) {
     const side = half ? w * 0.26 : 0;
     p.text(`${hours}:${minutes}`, x, y, w - side, h, colour, {like: '08:08', colon: colon(p), ...options});
     if (half)
-        p.text(half, x + w - side * 0.86, y + h * 0.32, side * 0.86, h * 0.36, colour, {...options, alpha: 0.75, like: 'PM'});
+        p.text(half, x + w - side * 0.86, y + h * 0.32, side * 0.86, h * 0.36, colour,
+            {...options, alpha: 0.75, like: 'PM'});
 }
 
 /** Its four figures, the first may be ' '. */
@@ -70,7 +71,9 @@ export function turningCard(p, text, x, y, w, h, down) {
 const CANDY = ['#ff5d8f', '#ffb52e', '#35c98a', '#4a9dff'];
 
 export const DIGITAL = new Looks({
-    plain: {aspect: 1.75, draw: (p, now, ink) => p.glint(() => time(p, now, 0.07, 0.26, 1.61, 0.48, ink), {colour: '#5aa7ff', alpha: 0.8})},
+    plain: {aspect: 1.75,
+        draw: (p, now, ink) => p.glint(() => time(p, now, 0.07, 0.26, 1.61, 0.48, ink),
+            {colour: '#5aa7ff', alpha: 0.8})},
     card: {
         aspect: 1.75,
         draw(p, now) {
@@ -107,11 +110,13 @@ export const DIGITAL = new Looks({
             const ink = [34, 44, 30], y = now.half ? 0.35 : 0.29;
             p.box(0.035, 0.1, 1.68, 0.8, 0.1, '#464a48');
             p.box(0.0875, 0.16, 1.575, 0.68, 0.06, '#b2c49e');
-            figures(now).forEach((digit, i) => segments(p, digit.trim(), [0.175, 0.5, 0.97, 1.295][i], y, 0.27, 0.42, ink));
+            figures(now)
+                .forEach((digit, i) => segments(p, digit.trim(), [0.175, 0.5, 0.97, 1.295][i], y, 0.27, 0.42, ink));
             for (const at of [0.126, 0.294])
                 p.box(0.84, y + at - 0.03, 0.06, 0.06, 0, ink, {alpha: colon(p)});
             for (let i = 0; p.time && i < 12; i++) // the seconds, a few at a time
-                p.box(0.175 + i * 0.1165, 0.775, 0.095, 0.022, 0, ink, {alpha: 0.1 + 0.75 * Math.max(0, Math.min(1, p.fills(12) * 12 - i))});
+                p.box(0.175 + i * 0.1165, 0.775, 0.095, 0.022, 0, ink,
+                    {alpha: 0.1 + 0.75 * Math.max(0, Math.min(1, p.fills(12) * 12 - i))});
             small(p, now, 0.175, 0.2, 0.245, 0.1, ink);
         },
     },
@@ -155,8 +160,11 @@ export const DIGITAL = new Looks({
                 p.box(x - 0.02, 0, 0.04, 0.16, 0, '#7d828a');
             p.box(0.03, 0.12, 1.69, 0.76, 0.07, ['#3a3e46', '#23262c']);
             p.box(0.1, 0.2, 1.55, 0.6, 0.03, '#0d0d0a');
-            const text = `${now.hours}:${now.minutes}`, columns = text.replace(':', '').length * 4 + 1, cell = 0.079;
-            const at = p.goes(8), from = p.time && (Math.max(0, 1 - at * 7) - Math.max(0, at * 7 - 6)); // it runs in from the right, and on
+            const text = `${now.hours}:${now.minutes}`;
+            const columns = text.replace(':', '').length * 4 + 1;
+            const cell = 0.079;
+            // it runs in from the right, and on
+            const at = p.goes(8), from = p.time && (Math.max(0, 1 - at * 7) - Math.max(0, at * 7 - 6));
             p.within(0.1, 0.2, 1.55, 0.6, 0.03, () =>
                 p.dots(text, 0.875 - columns * cell / 2 + from * 1.5, 0.3, cell, '#ffb22e', {round: true}));
             small(p, now, 1.42, 0.66, 0.2, 0.1, '#ffb22e');
@@ -167,10 +175,13 @@ export const DIGITAL = new Looks({
         draw(p, now) {
             p.box(0.035, 0.1, 1.68, 0.8, 0.3, ['#fff6fb', '#ffdcec']);
             for (let i = 0; i < 16; i++)
-                p.line([[0.2 + (i * 0.618 % 1) * 1.35, i % 2 ? 0.19 : 0.81], [0.24 + (i * 0.618 % 1) * 1.35, 0.022 + (i % 2 ? 0.19 : 0.79)]], 0.03,
+                p.line([[0.2 + (i * 0.618 % 1) * 1.35, i % 2 ? 0.19 : 0.81],
+                    [0.24 + (i * 0.618 % 1) * 1.35, 0.022 + (i % 2 ? 0.19 : 0.79)]], 0.03,
                     CANDY[i % 4]);
-            figures(now).forEach((digit, i) => p.text(digit, [0.17, 0.52, 0.96, 1.31][i], (i % 2 ? 0.27 : 0.31) - 0.05 * Math.abs(p.sway(2.4, i / 8)), 0.29,
-                0.42, CANDY[i], {weight: 900, like: '8'}));
+            figures(now)
+                .forEach((digit, i) => p.text(digit, [0.17, 0.52, 0.96, 1.31][i],
+                    (i % 2 ? 0.27 : 0.31) - 0.05 * Math.abs(p.sway(2.4, i / 8)), 0.29,
+                    0.42, CANDY[i], {weight: 900, like: '8'}));
             CANDY.slice(1, 3).forEach((c, i) => p.disc(0.885, 0.41 + i * 0.18, 0.043 + 0.012 * p.sway(1), c));
             small(p, now, 1.42, 0.74, 0.16, 0.1, '#ff5d8f');
         },
@@ -183,9 +194,11 @@ export const DIGITAL = new Looks({
             p.oval(0.6, 0.4, 0.4, 0.12, WHITE, {alpha: 0.06, turn: 0.03});
             time(p, now, 0.26, 0.26, 1.23, 0.36, '#f4f4ea', {weight: 400, alpha: 0.93});
             const drawn = Math.max(0.02, p.fills(4)); // it is drawn again and again
-            p.within(0.3, 0.6, 1.16 * drawn, 0.2, 0, () => p.line([[0.33, 0.7], [0.7, 0.68], [1.1, 0.705], [1.42, 0.685]], 0.018, '#ffe08a', {alpha: 0.8}));
-            p.stream(4, 1.6, (at, strong, i) => p.disc(0.3 + 1.16 * drawn + 0.02 * p.sway(1, i / 3), 0.7 + at * 0.12, 0.01, WHITE,
-                {alpha: strong * 0.7}));
+            p.within(0.3, 0.6, 1.16 * drawn, 0.2, 0,
+                () => p.line([[0.33, 0.7], [0.7, 0.68], [1.1, 0.705], [1.42, 0.685]], 0.018, '#ffe08a', {alpha: 0.8}));
+            p.stream(4, 1.6,
+                (at, strong, i) => p.disc(0.3 + 1.16 * drawn + 0.02 * p.sway(1, i / 3), 0.7 + at * 0.12, 0.01, WHITE,
+                    {alpha: strong * 0.7}));
             p.box(1.2, 0.84, 0.2, 0.045, 0.02, WHITE);
             p.box(0.9, 0.84, 0.14, 0.045, 0.02, '#ff9fb8');
         },
@@ -195,7 +208,8 @@ export const DIGITAL = new Looks({
         aspect: 1.9,
         draw(p, now) {
             figures(now).forEach((digit, i) => {
-                const x = 0.03 + i * 0.465, down = i > 1 ? ['#ffd9a0', '#f3b45c'] : ['#fdfdfd', '#dfe3ea'];
+                const x = 0.03 + i * 0.465;
+                const down = i > 1 ? ['#ffd9a0', '#f3b45c'] : ['#fdfdfd', '#dfe3ea'];
                 p.box(x, 0.18, 0.44, 0.7, 0.09, i > 1 ? '#b97a26' : '#9aa1ad');
                 p.at(0, p.now(3, 0.25, -i * 0.12) ? 0.06 : 0, {}, () => { // pressed, one after the other
                     p.box(x, 0.12, 0.44, 0.66, 0.09, down);
@@ -225,9 +239,11 @@ export const DIGITAL = new Looks({
     cat: {
         aspect: 1.75,
         draw(p, now) {
-            p.path(`M1.52 0.62 C1.78 0.62 1.78 0.3 ${1.62 + 0.07 * p.sway(1.8)} ${0.2 + 0.03 * p.sway(1.8, 0.2)}`, '#f0a04b', {line: 0.09});
+            p.path(`M1.52 0.62 C1.78 0.62 1.78 0.3 ${1.62 + 0.07 * p.sway(1.8)} ${0.2 + 0.03 * p.sway(1.8, 0.2)}`,
+                '#f0a04b', {line: 0.09});
             for (const [x, way] of [[0.32, 1], [1.2, -1]]) {
-                p.shape([[x - way * 0.13, 0.32], [x - way * (0.06 + 0.03 * p.sway(2.3, way / 4)), 0.02], [x + way * 0.17, 0.24]], '#f0a04b', {line: 0});
+                p.shape([[x - way * 0.13, 0.32], [x - way * (0.06 + 0.03 * p.sway(2.3, way / 4)), 0.02],
+                    [x + way * 0.17, 0.24]], '#f0a04b', {line: 0});
                 p.shape([[x - way * 0.07, 0.24], [x - way * 0.03, 0.1], [x + way * 0.08, 0.22]], '#ffc9cf');
             }
             p.box(0.12, 0.17, 1.4, 0.72, 0.3, ['#f7b264', '#ee9a42']);
@@ -260,7 +276,8 @@ export const DIGITAL = new Looks({
     cloud: {
         aspect: 1.75,
         draw(p, now) {
-            for (const [x, y, r] of [[0.42, 0.5, 0.29], [0.8, 0.36, 0.33], [1.22, 0.42, 0.3], [1.42, 0.6, 0.25], [0.3, 0.64, 0.22]])
+            for (const [x, y, r] of [[0.42, 0.5, 0.29], [0.8, 0.36, 0.33], [1.22, 0.42, 0.3], [1.42, 0.6, 0.25],
+                [0.3, 0.64, 0.22]])
                 p.disc(x, y, r + 0.02 * p.sway(3.4, x), ['#ffffff', '#e2efff']);
             p.box(0.2, 0.45, 1.4, 0.42, 0.21, ['#f6faff', '#d3e5fb']);
             time(p, now, 0.38, 0.37, 1.0, 0.34, '#4d6f9f');
@@ -272,7 +289,10 @@ export const DIGITAL = new Looks({
         aspect: 1.75,
         draw(p, now) {
             for (const [x, y, turn] of [[0.55, 0.23, -0.015], [1.14, 0.19, 0.02]]) {
-                p.at(x, y + (p.time ? 0.15 - 0.17 * Math.min(1, p.goes(4.5, turn * 3) * 9) * Math.min(1, (1 - p.goes(4.5, turn * 3)) * 9) : 0), {turn}, () => {
+                p.at(x, y + (p.time
+                    ? 0.15 - 0.17 * Math.min(1, p.goes(4.5, turn * 3) * 9) * Math.min(1,
+                        (1 - p.goes(4.5, turn * 3)) * 9)
+                    : 0), {turn}, () => {
                     p.box(-0.22, -0.17, 0.44, 0.4, [0.13, 0.13, 0.02, 0.02], '#b8742f');
                     p.box(-0.175, -0.125, 0.35, 0.36, [0.1, 0.1, 0, 0], '#f2cd8b');
                     p.face(0, 0.02, 0.22);
@@ -293,7 +313,9 @@ export const DIGITAL = new Looks({
             p.box(0.02, 0.1, 1.71, 0.8, 0.26, ['#8f7cf0', '#6a55d6']);
             p.box(0.42, 0.18, 0.91, 0.64, 0.07, '#2c2650');
             p.box(0.48, 0.25, 0.79, 0.5, 0.02, '#a5cc6b');
-            const text = `${now.hours}:${now.minutes}`, cell = 0.045, columns = text.replace(':', '').length * 4 + 1;
+            const text = `${now.hours}:${now.minutes}`;
+            const cell = 0.045;
+            const columns = text.replace(':', '').length * 4 + 1;
             p.dots(text, 0.875 - columns * cell / 2, 0.37, cell, '#25401c');
             small(p, now, 1.08, 0.65, 0.16, 0.08, '#25401c');
             p.box(0.105, 0.455, 0.24, 0.09, 0.02, '#2c2650');
@@ -321,8 +343,10 @@ export const DIGITAL = new Looks({
                 p.box(0, 0.62, 1.75, 0.4, 0, ['#1b0b3a', '#39136b']);
                 for (let i = -6; i < 7; i++)
                     p.line([[0.875 + i * 0.07, 0.62], [0.875 + i * 0.32, 0.95]], 0.012, '#ff5fd2', {alpha: 0.8});
-                for (const y of p.time ? [0, 1, 2, 3, 4].map(i => 0.62 + 0.36 * ((i + p.goes(0.9)) / 5) ** 2) : [0.625, 0.68, 0.77,
-                    0.89]) // the road comes nearer
+                for (const y of p.time
+                    ? [0, 1, 2, 3, 4].map(i => 0.62 + 0.36 * ((i + p.goes(0.9)) / 5) ** 2)
+                    : [0.625, 0.68, 0.77,
+                        0.89]) // the road comes nearer
                     p.line([[0, y], [1.75, y]], 0.012, '#ff5fd2', {alpha: 0.8});
             });
             time(p, now, 0.235, 0.265, 1.31, 0.4, '#5b1366');
@@ -336,14 +360,18 @@ export const DIGITAL = new Looks({
             p.box(0.03, 0.06, 1.29, 0.88, 0.14, ['#1d2433', '#111722']);
             figures(now).forEach((digit, i) => {
                 for (let bit = 0; bit < 4; bit++) {
-                    const x = [0.22, 0.48, 0.87, 1.13][i], y = 0.8 - bit * 0.2, lit = Number(digit) >> bit & 1;
+                    const x = [0.22, 0.48, 0.87, 1.13][i];
+                    const y = 0.8 - bit * 0.2;
+                    const lit = Number(digit) >> bit & 1;
                     if (lit)
                         p.glow(x, y, 0.15, CANDY[i], 0.5);
-                    p.disc(x, y, 0.066, lit ? CANDY[i] : '#39445a', {alpha: lit ? p.pulse(1.6, i / 4 + bit / 8, 0.6) : 1});
+                    p.disc(x, y, 0.066, lit ? CANDY[i] : '#39445a',
+                        {alpha: lit ? p.pulse(1.6, i / 4 + bit / 8, 0.6) : 1});
                     if (!lit && p.now(2.4, 0.12, i * 0.27 + bit * 0.41))
                         p.disc(x, y, 0.05, CANDY[i], {alpha: 0.6});
                 }
             });
         },
     },
-}).rocking({cloud: {over: 0.025, up: 0.02, seconds: 5}, robot: {turn: 0.004, seconds: 2.2}, departures: {x: 0.875, y: 0, turn: 0.005, seconds: 3.6}});
+}).rocking({cloud: {over: 0.025, up: 0.02, seconds: 5}, robot: {turn: 0.004, seconds: 2.2},
+    departures: {x: 0.875, y: 0, turn: 0.005, seconds: 3.6}});

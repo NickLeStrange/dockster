@@ -92,14 +92,17 @@ const STYLES = {
             const [mx, my] = [w / 2, h / 2], [dx, dy] = [Math.sign(x - mx), Math.sign(y - my)];
             // Square to the line between the middles of this quarter's two edges, as long as to its corner.
             const long = 2 * mx * my / (mx * mx + my * my);
-            cr.setSource(addStops(new Cairo.LinearGradient(mx, my, mx + dx * my * long, my + dy * mx * long), colours, alpha));
+            cr.setSource(addStops(new Cairo.LinearGradient(mx, my, mx + dx * my * long, my + dy * mx * long),
+                colours, alpha));
             cr.rectangle(Math.min(x, mx), Math.min(y, my), mx, my);
             cr.fill();
         }
         cr.restore();
     },
     sweep(cr, w, h, {angle, colours}, alpha) {
-        const round = [...colours, colours[0]], radius = Math.hypot(w, h), slice = 2 * Math.PI / WEDGES;
+        const round = [...colours, colours[0]];
+        const radius = Math.hypot(w, h);
+        const slice = 2 * Math.PI / WEDGES;
         cr.save();
         cr.rectangle(0, 0, w, h);
         cr.clip();

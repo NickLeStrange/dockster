@@ -107,14 +107,19 @@ export class PasswordStore {
     }
 
     async _load(vault) {
-        const store = new Store(file('index'), {toBytes: b => vault.seal(b), fromBytes: b => vault.open(b), touched: this._touched});
+        const store = new Store(file('index'), {
+            toBytes: b => vault.seal(b),
+            fromBytes: b => vault.open(b),
+            touched: this._touched,
+        });
         await store.load();
         this._vault = vault;
         this._store = store;
     }
 
     changed() {
-        this._store.items.sort((a, b) => a.title.localeCompare(b.title, undefined, {sensitivity: 'base', numeric: true}));
+        this._store.items.sort((a, b) =>
+            a.title.localeCompare(b.title, undefined, {sensitivity: 'base', numeric: true}));
         this._store.changed();
     }
 

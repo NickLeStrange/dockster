@@ -13,16 +13,16 @@ import {_} from '../shared/language.js';
 import {appPicture} from './appPictures.js';
 import {activateApp} from './apps.js';
 import {ALL_BUTTONS} from './buttons.js';
+import {specialClick} from './clicks.js';
 import {IconFrame} from './indicators.js';
 import {DockItem} from './item.js';
 import {AppMenu} from './menu.js';
-import {middleClick} from './middleClick.js';
 import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
 import {combine} from './progress.js';
-import {scrollVolume} from './scrollVolume.js';
 import {ITEM_ICON, Stack, itemLabel} from './stack.js';
 import {scaleFactor} from './util.js';
+import {AppWheel} from './wheel.js';
 
 /** The folder's picture: a rounded tile with its first four apps. */
 function tile(settings, apps, size) {
@@ -90,7 +90,8 @@ class AppGroupIcon extends DockItem {
         this._frame.show(this.apps.flatMap(app => this.dock.windowsFor(app).map(window => ({app, window}))));
         // The tasks of all of them, in the colour of the first that says how far it is, or is busy.
         const states = this.apps.map(app => this.dock.progressOf(app));
-        const working = this.apps[states.findIndex(s => typeof s === 'number')] ?? this.apps[states.indexOf('busy')] ?? this.apps[0];
+        const working = this.apps[states.findIndex(s => typeof s === 'number')] ?? this.apps[states.indexOf('busy')] ??
+            this.apps[0];
         this._frame.showProgress(combine(states), this.dock.markColours(working));
         this._frame.showBadges(this.dock.docks.windowGroups.withMembers(this.apps), this.group.name);
         for (const item of this._stack?.items ?? [])
@@ -177,13 +178,11 @@ class AppGroupItem extends St.Button {
                 return;
             }
             groupIcon.stack.close();
-            if (button === Clutter.BUTTON_MIDDLE)
-                middleClick(this);
-            else
+            if (!specialClick(this, button))
                 activateApp(this.dock, app);
         });
         this.connect('popup-menu', () => groupIcon.openAppMenu(this));
-        this.connect('scroll-event', (_a, event) => scrollVolume(this.dock, [app], event));
+        this._wheel = new AppWheel(this);
         this.dock.iconDrops.makeDraggable(this, () => groupIcon.stack?.close());
     }
 

@@ -6,15 +6,16 @@
 //
 // Previews (previewCard.js) appear on hover (no click) when the app is running and not the focused app (setting
 // preview-focused-app also shows them for the focused one). An app folder shows those of all its apps, each with its
-// app's icon. The popup stays while the pointer is on the icon or on the popup, and goes away shortly after it leaves both.
-// Another icon that the pointer crosses on its way to the popup doesn't replace it.
+// app's icon. The popup stays while the pointer is on the icon or on the popup, and goes away shortly after it leaves
+// both. Another icon that the pointer crosses on its way to the popup doesn't replace it.
 //
-// A stack of windows (stackPicture.js) shows all of them, also for the app in use. When the pointer rests on it for some
-// time more (stack-spread-delay), also with previews turned off, it spreads out into a panel over the dock with an icon for each window (stackRow.js), in the
-// order of the previews; pointing at one of either marks the other. Without previews the name that is up says which it is.
+// A stack of windows (stackPicture.js) shows all of them, also for the app in use. When the pointer rests on it for
+// some time more (stack-spread-delay), also with previews turned off, it spreads out into a panel over the dock with an
+// icon for each window (stackRow.js), in the order of the previews; pointing at one of either marks the other. Without
+// previews the name that is up says which it is.
 //
-// Under either are the app's notifications (noticeList.js), and the volume of what it plays (volumePanel.js), for as long
-// as there are any.
+// Under either are the app's notifications (noticeList.js), and the volume of what it plays (volumePanel.js), for as
+// long as there are any.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -24,6 +25,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {NoticeList} from './noticeList.js';
+import {Peek} from './peek.js';
 import {showPanel} from './panelMotion.js';
 import {panelLook, PanelSkin, setInk} from './panelSkin.js';
 import {PreviewCard} from './previewCard.js';
@@ -34,7 +36,8 @@ import {VolumePanel} from './volumePanel.js';
 
 const PREVIEW_W = 220; // at 100 %
 const PREVIEW_H = 140;
-// What there is around a window's picture, px (stylesheet.css): its card's padding and the space to the next, then its title.
+// What there is around a window's picture, px (stylesheet.css): its card's padding and the space to the next, then its
+// title.
 const CARD = 20;
 const TITLE = 36;
 const MAX_PREVIEWS = 24;
@@ -59,6 +62,7 @@ export class PreviewController {
         this._notices = null; // the NoticeList, likewise
         this._row = null; // the StackRow, once it is spread out
         this._folding = null; // one on its way back
+        this._peek = new Peek(dock.settings); // at the window of the preview the pointer is on
     }
 
     get isOpen() {
@@ -91,11 +95,16 @@ export class PreviewController {
 
     /** Whether its apps have notifications that are to be shown. */
     _noticed(icon) {
-        return this.settings.get_boolean('show-notices') && this._dock.docks.notices.list(this._appsOf(icon)).length > 0;
+        return this.settings.get_boolean('show-notices') &&
+            this._dock.docks.notices.list(this._appsOf(icon)).length > 0;
     }
 
     get noticeList() {
         return this._notices;
+    }
+
+    get peek() {
+        return this._peek;
     }
 
     get volumePanel() {
@@ -128,10 +137,12 @@ export class PreviewController {
      * recently used first. Without the app in use, unless the setting says so, or it has something to play or pause. */
     _windowsOf(icon) {
         const apps = this._appsOf(icon);
-        const focus = global.display.focus_window, windowsOf = app => icon.apps ? this._dock.windowsFor(app) : icon.windows;
+        const focus = global.display.focus_window;
+        const windowsOf = app => icon.apps ? this._dock.windowsFor(app) : icon.windows;
         return apps.map(app => windowsOf(app).map(window => ({app, window})))
             .filter(list => icon.stackCount > 1 ||
-                this.settings.get_boolean('preview-focused-app') || !list.some(({app, window}) => window === focus && !this._dock.docks.players.stateOf([app])))
+                this.settings.get_boolean('preview-focused-app') ||
+                !list.some(({app, window}) => window === focus && !this._dock.docks.players.stateOf([app])))
             .flat().sort((a, b) => icon.apps ? b.window.get_user_time() - a.window.get_user_time() : 0);
     }
 
@@ -164,8 +175,10 @@ export class PreviewController {
                 return;
             }
             this._cancelShow();
-            // Moving along the dock with a popup open: switch at once, unless it is on its way there. Otherwise wait for a deliberate hover.
-            const wait = this._popup === this._label ? 1 : AIM_MS, delay = this._popup ? wait : Math.max(1, this.settings.get_int('hover-delay'));
+            // Moving along the dock with a popup open: switch at once, unless it is on its way there. Otherwise wait
+            // for a deliberate hover.
+            const wait = this._popup === this._label ? 1 : AIM_MS;
+            const delay = this._popup ? wait : Math.max(1, this.settings.get_int('hover-delay'));
             let from = global.get_pointer();
             this._showId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
                 const to = global.get_pointer();
@@ -191,7 +204,8 @@ export class PreviewController {
         if (!popup || popup === this._label)
             return false;
         const [start, size] = [popup.get_transformed_position(), popup.get_transformed_size()];
-        const speed = to[off] - from[off], left = (to[off] < start[off] ? start[off] : start[off] + size[off]) - to[off];
+        const speed = to[off] - from[off];
+        const left = (to[off] < start[off] ? start[off] : start[off] + size[off]) - to[off];
         if (speed * left <= 0)
             return false; // along the dock, or back to the edge of the screen
         const there = to[along] + (to[along] - from[along]) * left / speed;
@@ -208,12 +222,13 @@ export class PreviewController {
     _queueSpread(icon) {
         if (this._spreadId || this._row || !this._canSpread(icon))
             return;
-        this._spreadId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(1, this.settings.get_int('stack-spread-delay')), () => {
-            this._spreadId = 0;
-            if (this._icon === icon && icon.hover && !this._dock.menuOpen && !this._dock.dragging)
-                this._spread();
-            return GLib.SOURCE_REMOVE;
-        });
+        this._spreadId = GLib.timeout_add(GLib.PRIORITY_DEFAULT,
+            Math.max(1, this.settings.get_int('stack-spread-delay')), () => {
+                this._spreadId = 0;
+                if (this._icon === icon && icon.hover && !this._dock.menuOpen && !this._dock.dragging)
+                    this._spread();
+                return GLib.SOURCE_REMOVE;
+            });
     }
 
     _cancelSpread() {
@@ -225,7 +240,9 @@ export class PreviewController {
 
     /** An icon for each of its windows, over the dock. */
     _spread() {
-        const windows = this._cards.size ? [...this._cards.keys()] : this._windowsOf(this._icon).slice(0, MAX_PREVIEWS).map(({window}) => window);
+        const windows = this._cards.size
+            ? [...this._cards.keys()]
+            : this._windowsOf(this._icon).slice(0, MAX_PREVIEWS).map(({window}) => window);
         const row = this._row = new StackRow(this._dock, this._icon, windows, THEME, {
             pointedAt: window => {
                 this._mark(window);
@@ -263,8 +280,11 @@ export class PreviewController {
         });
     }
 
-    /** This window's preview and icon stand out, if the stack is spread out; null: none does. */
+    /**
+     * This window's preview is pointed at, or its icon, if the stack is spread out: they stand out. null: none does.
+     */
     _mark(window) {
+        this._peek.point(window);
         if (!this._row)
             return;
         this._row.mark(window);
@@ -308,7 +328,8 @@ export class PreviewController {
                 return GLib.SOURCE_CONTINUE;
             }
             this._leaveId = 0;
-            if (![this._popup, this._icon, this._row].some(actor => actor?.hover) && !this._volume?.dragging && !this._row?.menuOpen)
+            if (![this._popup, this._icon, this._row].some(actor => actor?.hover) && !this._volume?.dragging &&
+                !this._row?.menuOpen)
                 this.close();
             return GLib.SOURCE_REMOVE;
         });
@@ -350,7 +371,8 @@ export class PreviewController {
         const look = panelLook(this._dock.docks, THEME);
         if (!look)
             return content;
-        const layers = new St.Widget({layout_manager: new Clutter.BinLayout(), reactive: true, track_hover: true}), skin = new PanelSkin();
+        const layers = new St.Widget({layout_manager: new Clutter.BinLayout(), reactive: true, track_hover: true});
+        const skin = new PanelSkin();
         layers.add_child(skin);
         layers.add_child(content);
         content.set_style('background-color: transparent; border-color: transparent;');
@@ -387,8 +409,12 @@ export class PreviewController {
         }
         if (noticed)
             this._notices = new NoticeList(docks.notices, apps, {most: MOST_NOTICES, opened: () => this.close()});
-        const box = new St.BoxLayout({style_class: 'dockster-previews', reactive: true, track_hover: true,
-            orientation: Clutter.Orientation.VERTICAL});
+        const box = new St.BoxLayout({
+            style_class: 'dockster-previews',
+            reactive: true,
+            track_hover: true,
+            orientation: Clutter.Orientation.VERTICAL,
+        });
         if (content) {
             content.style_class = content === this._label ? 'dockster-volume-name' : 'dockster-cards';
             box.add_child(content);
@@ -402,6 +428,7 @@ export class PreviewController {
         this._cancelShow();
         this._cancelLeave();
         this._cancelSpread();
+        this._peek.hide();
         this._row?.mark(null);
         if (this._placeId) {
             global.compositor.get_laters().remove(this._placeId);
@@ -495,7 +522,10 @@ export class PreviewController {
         return [PREVIEW_W, PREVIEW_H].map(v => Math.floor(v * scale));
     }
 
-    /** The icon moved (zoom.js): stay with it, unless the pointer has left it (perhaps for the preview, which holds still then). */
+    /**
+     * The icon moved (zoom.js): stay with it, unless the pointer has left it (perhaps for the preview, which holds
+     * still then).
+     */
     follow() {
         if (this._popup && this._icon?.hover)
             this._place(this._icon, this._popup);
@@ -536,6 +566,7 @@ export class PreviewController {
     destroy() {
         this.close(false);
         this._folding?.destroy();
+        this._peek.destroy();
         this._dock = null;
     }
 }

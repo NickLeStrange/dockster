@@ -16,22 +16,32 @@ const [WIDTH, HEIGHT] = [84, 54]; // px of the picture
 
 /** A small screen with the message where it will be. size: of that, parts of the screen */
 function withPicture(settings, key, row, [w, h]) {
-    const area = new Gtk.DrawingArea({content_width: WIDTH, content_height: HEIGHT, valign: Gtk.Align.CENTER, margin_top: 6, margin_bottom: 6});
+    const area = new Gtk.DrawingArea({
+        content_width: WIDTH,
+        content_height: HEIGHT,
+        valign: Gtk.Align.CENTER,
+        margin_top: 6,
+        margin_bottom: 6,
+    });
     area.set_draw_func((_area, cr, width, height) => {
         roundedBox(cr, 0, 0, width, height, 5);
         cr.clip();
         cr.setSourceRGB(0.55, 0.65, 0.75);
         cr.paint();
         cr.setSourceRGB(0.12, 0.12, 0.12);
-        const position = settings.get_string('position'), side = position === 'left' || position === 'right';
-        const [long, room] = side ? [height, width] : [width, height], bar = settings.get_boolean('taskbar');
+        const position = settings.get_string('position');
+        const side = position === 'left' || position === 'right';
+        const [long, room] = side ? [height, width] : [width, height];
+        const bar = settings.get_boolean('taskbar');
         const [along, length] = bar ? [0, long] : [long * 0.25, long * 0.5];
         const across = position === 'left' || position === 'top' ? 1 : room - 8;
         roundedBox(cr, ...side ? [across, along, 7, length] : [along, across, length, 7], bar ? 0 : 3);
         cr.fill();
         const clear = edge => position === edge ? 12 : 3; // px kept from this edge
-        const [left, up] = [clear('left'), clear('top')], free = [width - left - clear('right'), height - up - clear('bottom')];
-        const place = settings.get_string(key), x = place.endsWith('left') ? 0 : place.endsWith('right') ? 1 : 0.5;
+        const [left, up] = [clear('left'), clear('top')];
+        const free = [width - left - clear('right'), height - up - clear('bottom')];
+        const place = settings.get_string(key);
+        const x = place.endsWith('left') ? 0 : place.endsWith('right') ? 1 : 0.5;
         const y = place.startsWith('top') ? 0 : place === 'centre' ? 0.5 : 1;
         roundedBox(cr, left + (free[0] - width * w) * x, up + (free[1] - height * h) * y, width * w, height * h, 3);
         cr.setSourceRGB(1, 1, 1);
@@ -46,9 +56,12 @@ function withPicture(settings, key, row, [w, h]) {
 
 /** One like any app's. */
 function sendOne() {
-    Gio.DBus.session.call('org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications', 'Notify',
-        new GLib.Variant('(susssasa{sv}i)', ['Dockster', 0, 'preferences-system-notifications', _('This is where they appear'),
-            _('Notifications from your apps will pop up here too.'), [], {transient: new GLib.Variant('b', true)}, -1]),
+    Gio.DBus.session.call('org.freedesktop.Notifications', '/org/freedesktop/Notifications',
+        'org.freedesktop.Notifications', 'Notify',
+        new GLib.Variant('(susssasa{sv}i)',
+            ['Dockster', 0, 'preferences-system-notifications', _('This is where they appear'),
+                _('Notifications from your apps will pop up here too.'), [],
+                {transient: new GLib.Variant('b', true)}, -1]),
         null, Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
             try {
                 bus.call_finish(res);
@@ -61,16 +74,20 @@ function sendOne() {
 export function popupsGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Notifications and pop-ups'),
         description: _('Where messages appear on your screen. They always stay clear of the dock.')});
-    group.add(withPicture(settings, 'notifications-at', comboRow(settings, 'notifications-at', _('Notifications appear'),
-        _('Messages from your apps, such as a new email.'), NOTIFICATION_PLACES), [0.42, 0.24]));
-    const test = new Adw.ActionRow({title: _('Try it'), subtitle: _('Shows you a notification. If none comes, Do Not Disturb may be on.')});
+    group.add(withPicture(settings, 'notifications-at',
+        comboRow(settings, 'notifications-at', _('Notifications appear'),
+            _('Messages from your apps, such as a new email.'), NOTIFICATION_PLACES), [0.42, 0.24]));
+    const test = new Adw.ActionRow({title: _('Try it'),
+        subtitle: _('Shows you a notification. If none comes, Do Not Disturb may be on.')});
     const button = new Gtk.Button({label: _('Show One'), valign: Gtk.Align.CENTER});
     button.connect('clicked', sendOne);
     test.add_suffix(button);
     test.activatable_widget = button;
     group.add(test);
-    group.add(withPicture(settings, 'system-popups-at', comboRow(settings, 'system-popups-at', _('Volume and brightness appear'),
-        _('The small bar you see for a moment when you change the volume or the brightness. Press a volume key to try it.'), SYSTEM_POPUP_PLACES), [0.3,
+    group.add(withPicture(settings, 'system-popups-at',
+        comboRow(settings, 'system-popups-at', _('Volume and brightness appear'),
+            _('The small bar you see for a moment when you change the volume or the brightness. Press a volume key to try it.'),
+            SYSTEM_POPUP_PLACES), [0.3,
             0.12]));
     return group;
 }

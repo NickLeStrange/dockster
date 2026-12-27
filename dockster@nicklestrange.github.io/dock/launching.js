@@ -35,7 +35,8 @@ export function commandOf(app) {
     if (!line)
         return null;
     try {
-        return GLib.shell_parse_argv(line)[1].filter(word => !/^(%[a-zA-Z]|@@u?)$/.test(word)).map(word => word.replaceAll('%%', '%'));
+        return GLib.shell_parse_argv(line)[1].filter(word => !/^(%[a-zA-Z]|@@u?)$/.test(word))
+            .map(word => word.replaceAll('%%', '%'));
     } catch {
         return null;
     }
@@ -95,7 +96,8 @@ export function terminalCommand(settings, app, {admin = false} = {}) {
     if (!terminal || !command || admin && whyNotAsAdmin(app))
         return null;
     const words = admin ? adminCommand(settings, app) : [...command, ...optionsFor(settings, app)];
-    return [terminal.program, ...terminal.before, 'sh', '-c', AND_WAIT, _('It has ended. Press Enter to close this window.'), ...words];
+    return [terminal.program, ...terminal.before, 'sh', '-c', AND_WAIT,
+        _('It has ended. Press Enter to close this window.'), ...words];
 }
 
 export function openInTerminal(settings, app, options) {
@@ -116,7 +118,10 @@ export function openInTerminal(settings, app, options) {
 const canWrite = file => file.query_exists(null) &&
     file.query_info('access::can-write', Gio.FileQueryInfoFlags.NONE, null).get_attribute_boolean('access::can-write');
 
-/** Whether the user, or a program of theirs, could change this file, or put another in its place by way of a folder above it. */
+/**
+ * Whether the user, or a program of theirs, could change this file, or put another in its place by way of a folder
+ * above it.
+ */
 function changeable(path) {
     for (let file = Gio.File.new_for_path(realPath(path)); file; file = file.get_parent()) {
         if (canWrite(file))
@@ -147,7 +152,8 @@ function adminCommand(settings, app) {
 }
 
 export function openAsAdmin(settings, app) {
-    const problem = whyNotAsAdmin(app), title = _('Couldn’t open {name} as administrator', {name: app.get_name()});
+    const problem = whyNotAsAdmin(app);
+    const title = _('Couldn’t open {name} as administrator', {name: app.get_name()});
     if (problem) {
         Main.notifyError(title, problem);
         return;

@@ -12,6 +12,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `docks.js`, `displays.js` | A dock for each display, and what they share; which displays there are |
 | `places.js`, `windows.js` | The “Show On” menu; centring windows and sending them to workspaces |
 | `dock.js`, `arrangement.js` | Puts the contents together; their order, and the area or fly-out each is in |
+| `dockItems.js`, `dockWindows.js`, `dockColours.js` | What is on the dock, kept up to date; which windows go with which app; the colours of marks and of what is drawn on the background |
+| `fit.js`, `hideAnimations.js` | Icons and titles that get smaller when there is no room; the ways to hide |
 | `dockSettings.js`, `look.js` | What to do when a setting changes; how the background looks |
 | `placement.js`, `backdrop.js` | Where the dock is, its size and stretching, and the three areas of a taskbar; its background, in a shape Blur my Shell recognises |
 | `freeDock.js` | A dock that isn't at an edge: dragging it, and where it was put |
@@ -21,6 +23,9 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `overlay.js` | Keeping badges and marks right over an icon |
 | `appIcon.js`, `showApps.js`, `appGroups.js`, `folders.js` | Apps; Show Apps and the power menu; app folders; pinned folders |
 | `apps.js`, `buttons.js`, `iconImage.js`, `iconColour.js` | What a click on an app does; mouse buttons; an icon's picture at two sizes, and its colour |
+| `ownPictures.js` | Pictures the user chose, looked up in the background, so that a slow drive never holds up the desktop |
+| `accent.js`, `iconTint.js` | GNOME's accent colour; giving all icons one colour |
+| `drives.js` | USB sticks and other drives, and ejecting them |
 | `stackPicture.js`, `stackRow.js`, `windowIcons.js` | An app with several windows as a stack; the panel of icons over the dock that it spreads out into; an icon for each window on the dock, without stacks |
 | `windowGroups.js` | Windows of other apps under one app's icon |
 | `resizeGrips.js` | Dragging the start menu larger |
@@ -38,11 +43,12 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `indicators.js`, `drawnMarks.js`, `progress.js`, `progressBar.js` | The marks of running apps, simple and drawn; what apps are busy with; the bar that shows it |
 | `pendingApp.js` | What holds the place of an AppImage that is being added |
 | `iconMotion.js`, `launchMotion.js`, `hoverMotion.js` | Moving one icon as an effect says; which icons, while an app starts and under the pointer |
-| `previews.js`, `previewCard.js`, `zoom.js`, `separator.js` | Window previews and names, and one window's preview; icons growing; the dividers |
+| `previews.js`, `previewCard.js`, `peek.js`, `zoom.js`, `separator.js` | Window previews and names; one window's preview; the window itself in its place; icons growing; the dividers |
 | `hotkeys.js`, `dockKeys.js`, `startMenuKeys.js` | The hotkeys; numbers on the dock and what they do; the start menu by keyboard |
 | `launching.js`, `processes.js`, `confirm.js` | Opening an app with options, in a terminal or as administrator; ending its process; asking first |
 | `appPictures.js`, `chooseImage.js`, `hiddenIcons.js` | An app's own or chosen icon; the window to choose a file; what is hidden |
-| `middleClick.js`, `scrollVolume.js` | What a middle click does; the mouse wheel on an app with sound |
+| `clicks.js`, `wheel.js` | What a middle click does, and a click with Shift or Ctrl; the mouse wheel on an app and on the dock |
+| `attention.js`, `loginView.js` | Pointing out apps that ask for the user; going straight to the desktop after logging in |
 | `notices.js`, `noticeList.js`, `notificationsWidget.js` | An app's notifications; a list of them to open and clear; the bell |
 | `minimize.js`, `effects.js`, `playfulEffects.js` | Taking minimising over from GNOME; how each effect looks |
 | `openClose.js`, `windowEffects.js` | The same for windows that open and close |
@@ -53,7 +59,9 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `glassTile.js`, `showDesktop.js` | What open apps stand on, on a taskbar; the button that shows all windows or puts them away |
 | `widgets.js`, `widget.js`, `lookPicture.js`, `ownLooks.js` | The list of widgets; what they have in common; the picture of a look, with icons in it; getting the looks that the user made |
 | `lookClock.js`, `battery.js`, `idleMotion.js` | The one beat for all that moves by itself; less often on battery; icons that do |
-| `startMenu.js`, `power.js` | The start menu; locking, logging out and shutting down |
+| `startMenu.js`, `startMenuRow.js`, `startMenuFiles.js`, `power.js` | The start menu; one line in it; the files it finds; locking, logging out and shutting down |
+| `fileSearch.js`, `recentFiles.js` | Asking GNOME's Files app for files by name; the files last opened with an app |
+| `musicWidget.js`, `musicBubble.js` | What is playing, on the dock; what opens above it |
 | `notes.js`, `stickyNotes.js`, `store.js` | Sticky notes: their widget; all of them, on the board and on the desktop; saving what widgets hold |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
 | `noteEditor.js`, `noteRows.js`, `noteField.js`, `noteTick.js` | Writing in a note: all of it; its lines and tables; the text of one; its checkboxes |
@@ -98,6 +106,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `motionPreview.js` | The moving pictures beside the settings for moving icons and marks |
 | `radial.js`, `pip.js`, `weather.js`, `hidden.js` | The sections for the radial dock, picture in picture and the weather; the lists of what is hidden, and where |
 | `panels.js` | The section for the start menu and fly-outs |
+| `folders.js`, `dockButtons.js` | The sections for folders, drives and app folders; for Show Apps and the dock's own menu |
 | `lookMaker.js`, `lookRecipe.js`, `ownPictures.js`, `lookFiles.js` | Making a look of one's own: the dialog; what was chosen, as a look; its pictures; keeping and sharing it |
 | `lookRow.js`, `lookPictures.js`, `lookNames.js` | Choosing a look from a page with all of them; their pictures; their names |
 | `rows.js`, `preview.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; a picture of a look beside its setting; colours and gradients; choosing an app; the names of all choices |

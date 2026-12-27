@@ -42,10 +42,12 @@ export class MinimizeEffects {
     /** Where the window goes (stage coordinates, the middle): its app's icon, on the dock of the window's display or
      * else on another; without one, Show Apps, or the dock itself. */
     target(window) {
-        const app = Shell.WindowTracker.get_default().get_window_app(window), host = app && this._docks.windowGroups.hostOf(app);
+        const app = Shell.WindowTracker.get_default().get_window_app(window);
+        const host = app && this._docks.windowGroups.hostOf(app);
         const own = this._docks.on(window.get_monitor());
         const docks = own ? [own, ...this._docks.all.filter(dock => dock !== own)] : this._docks.all;
-        const iconOn = dock => app && (dock.windowIcons.iconFor(window) ?? dock.iconFor(app.get_id()) ?? (host && dock.iconFor(host)));
+        const iconOn = dock =>
+            app && (dock.windowIcons.iconFor(window) ?? dock.iconFor(app.get_id()) ?? (host && dock.iconFor(host)));
         const found = docks.map(dock => [dock, iconOn(dock)]).find(([, icon]) => icon);
         const [dock, itsIcon] = found ?? [docks[0], null];
         const icon = [itsIcon, dock?.showApps, dock].find(actor => actor?.get_stage());
@@ -103,7 +105,8 @@ export class MinimizeEffects {
         const minimize = kind === 'minimize';
         const effect = this.effect;
         const {settings} = this._docks;
-        const speed = settings.get_int('effect-speed') / 100, scale = settings.get_int('effect-scale') / 100;
+        const speed = settings.get_int('effect-speed') / 100;
+        const scale = settings.get_int('effect-scale') / 100;
         const side = first.dock.position;
         const hole = [first.x, first.y];
         const flying = new FlyingWindow(texture, effect,
@@ -139,7 +142,8 @@ export class MinimizeEffects {
         this._running.set(actor, {kind, flying, finish});
         // A window closed meanwhile: mutter has dropped it, nothing to tell it.
         actor.connectObject('destroy', () => cleanUp(), this);
-        flying.play(minimize ? 0 : 1, minimize ? 1 : 0, Math.round((minimize ? effect.minimizeMs : effect.restoreMs) / speed), {step, done: finish});
+        flying.play(minimize ? 0 : 1, minimize ? 1 : 0,
+            Math.round((minimize ? effect.minimizeMs : effect.restoreMs) / speed), {step, done: finish});
     }
 
     /** The icon swallows: a quick swell and back. */

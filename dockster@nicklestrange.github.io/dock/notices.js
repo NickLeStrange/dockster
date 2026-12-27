@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The notifications that wait in GNOME's list, the one under the clock: how many each app has, which ones, and opening one.
+// The notifications that wait in GNOME's list, the one under the clock: how many each app has, which ones, and opening
+// one.
 
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The signs for the weather: a sun, a moon, clouds and what falls from them, drawn at any size in the colours of a palette.
+// The signs for the weather: a sun, a moon, clouds and what falls from them, drawn at any size in the colours of a
+// palette.
 
 import Cairo from 'cairo';
 
@@ -12,13 +13,16 @@ const FALLS = 0.16; // how far rain and snow fall, if they do
 
 /** Each colour from the top of a shape to its bottom. */
 const FULL = {
-    sun: [[255, 221, 87], [255, 158, 27]], moon: [[245, 240, 214], [207, 205, 232]], cloud: [[255, 255, 255], [190, 205, 226]],
-    behind: [[198, 210, 229], [150, 167, 194]], water: [[122, 196, 255], [53, 132, 228]], ice: [[255, 255, 255], [186, 222, 255]],
+    sun: [[255, 221, 87], [255, 158, 27]], moon: [[245, 240, 214], [207, 205, 232]],
+    cloud: [[255, 255, 255], [190, 205, 226]],
+    behind: [[198, 210, 229], [150, 167, 194]], water: [[122, 196, 255], [53, 132, 228]],
+    ice: [[255, 255, 255], [186, 222, 255]],
     bolt: [[255, 225, 92], [255, 166, 0]],
 };
 /** For on something light. */
 const PALE = {
-    ...FULL, moon: [[122, 124, 176], [84, 86, 140]], cloud: [[176, 192, 214], [128, 148, 178]], behind: [[204, 214, 228], [168, 183, 205]],
+    ...FULL, moon: [[122, 124, 176], [84, 86, 140]], cloud: [[176, 192, 214], [128, 148, 178]],
+    behind: [[204, 214, 228], [168, 183, 205]],
     ice: [[120, 178, 232], [84, 146, 210]],
 };
 export const palette = light => light ? PALE : FULL;
@@ -44,7 +48,9 @@ function drawSun(p, colours, x, y, r, rays) {
     cr.setLineWidth(r * 0.27);
     cr.setLineCap(Cairo.LineCap.ROUND);
     for (let i = 0; i < 8; i++) {
-        const turn = (i / 8 - p.goes(24)) * TURN, far = 1.76 + 0.16 * p.sway(1.9, i / 2), [dx, dy] = [Math.sin(turn), Math.cos(turn)];
+        const turn = (i / 8 - p.goes(24)) * TURN;
+        const far = 1.76 + 0.16 * p.sway(1.9, i / 2);
+        const [dx, dy] = [Math.sin(turn), Math.cos(turn)];
         cr.moveTo(x + dx * r * 1.42, y + dy * r * 1.42);
         cr.lineTo(x + dx * r * far, y + dy * r * far);
     }
@@ -95,7 +101,9 @@ function drawRain(p, colours, at, top, length) {
     cr.setLineWidth(0.062);
     cr.setLineCap(Cairo.LineCap.ROUND);
     at.forEach((x, i) => {
-        const fallen = p.goes(0.8, i * 0.37), y = top + (i % 2) * 0.05 + fallen * FALLS, over = fallen * FALLS * 0.36;
+        const fallen = p.goes(0.8, i * 0.37);
+        const y = top + (i % 2) * 0.05 + fallen * FALLS;
+        const over = fallen * FALLS * 0.36;
         cr.moveTo(x + length * 0.18 - over, y);
         cr.lineTo(x - length * 0.18 - over, y + length);
         fill(cr, colours.water, top, top + length, Math.min(1, 2.5 - 2.5 * fallen));
@@ -110,7 +118,8 @@ function drawFlakes(p, colours, at, y, r) {
     at.forEach((x, i) => {
         const fallen = p.goes(2.6, i * 0.37), cy = y + (i % 2) * 0.09 + fallen * FALLS;
         for (let arm = 0; arm < 3; arm++) {
-            const turn = (arm / 6 + p.goes(5, i / 3)) * TURN, [dx, dy] = [Math.sin(turn) * r, Math.cos(turn) * r];
+            const turn = (arm / 6 + p.goes(5, i / 3)) * TURN;
+            const [dx, dy] = [Math.sin(turn) * r, Math.cos(turn) * r];
             cr.moveTo(x - dx, cy - dy);
             cr.lineTo(x + dx, cy + dy);
         }
@@ -120,9 +129,11 @@ function drawFlakes(p, colours, at, y, r) {
 }
 
 function drawBolt(p, colours, x, y, s) {
-    const {cr} = p, strong = p.now(2.9, 0.1) || p.now(2.9, 0.14, -0.08) ? 0.15 : p.pulse(1.45, 0.5, 0.75);
+    const {cr} = p;
+    const strong = p.now(2.9, 0.1) || p.now(2.9, 0.14, -0.08) ? 0.15 : p.pulse(1.45, 0.5, 0.75);
     cr.newPath();
-    [[0.06, 0], [-0.13, 0.21], [-0.01, 0.21], [-0.07, 0.4], [0.14, 0.15], [0.02, 0.15], [0.1, 0]].forEach(([dx, dy]) => cr.lineTo(x + dx * s, y + dy * s));
+    [[0.06, 0], [-0.13, 0.21], [-0.01, 0.21], [-0.07, 0.4], [0.14, 0.15], [0.02, 0.15],
+        [0.1, 0]].forEach(([dx, dy]) => cr.lineTo(x + dx * s, y + dy * s));
     cr.closePath();
     fill(cr, colours.bolt, y, y + 0.4 * s, strong);
     cr.fill();
@@ -141,8 +152,10 @@ function drawLines(p, colour, lines) {
     cr.stroke();
 }
 
-const moon = (p, colours, x, y, r) => p.moving(x, y, {turn: 0.03, seconds: 4.5}, () => drawMoon(p.cr, colours, x, y, r));
-const drawSky = (p, colours, day, x, y, r, rays) => day ? drawSun(p, colours, x, y, r, rays) : moon(p, colours, x, y, r * 1.25);
+const moon = (p, colours, x, y, r) => p.moving(x, y, {turn: 0.03, seconds: 4.5},
+    () => drawMoon(p.cr, colours, x, y, r));
+const drawSky = (p, colours, day, x, y, r, rays) =>
+    day ? drawSun(p, colours, x, y, r, rays) : moon(p, colours, x, y, r * 1.25);
 const front = (p, colours, x, y, w) => drawCloud(p.cr, colours.cloud, x + 0.03 * p.sway(4.2), y, w, {cut: colours.cut});
 
 /** Each on a square of 1 by 1. */

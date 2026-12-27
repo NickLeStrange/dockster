@@ -6,8 +6,8 @@
 //   smart:     hidden while a window is over its place.
 //   dodge:     the same, but already when a window comes nearer than a distance of the user's choice.
 //   never:     always hidden, also in the overview, and from the very start as the user logs in.
-// Hidden, it still is where it was, only without a height: GNOME's hotkeys for its menus, and the dock's system tray, need
-// it there. Pushing the pointer against the top of the screen brings it back for a moment, except with "never". In
+// Hidden, it still is where it was, only without a height: GNOME's hotkeys for its menus, and the dock's system tray,
+// need it there. Pushing the pointer against the top of the screen brings it back for a moment, except with "never". In
 // fullscreen GNOME hides it itself. Not on the lock screen: Dockster gives it back before.
 
 import Clutter from 'gi://Clutter';
@@ -38,8 +38,10 @@ export class TopBar {
         this._moved = moved;
         this._fresh = true;
         this._box = Main.layoutManager.panelBox;
-        settings.connectObject('changed::top-bar', () => this._sync(), 'changed::top-bar-distance', () => this._queue(), this);
-        Main.layoutManager.connectObject('startup-complete', () => this._sync(), 'monitors-changed', () => this._onMonitors(), this);
+        settings.connectObject('changed::top-bar', () => this._sync(), 'changed::top-bar-distance',
+            () => this._queue(), this);
+        Main.layoutManager.connectObject('startup-complete', () => this._sync(), 'monitors-changed',
+            () => this._onMonitors(), this);
         // While GNOME is starting up there are no windows to go by yet; but never is never.
         if (this.mode === 'never' || !Main.layoutManager._startingUp)
             this._sync();
@@ -86,7 +88,8 @@ export class TopBar {
         this._menus = [Main.panel.statusArea.dateMenu, Main.panel.statusArea.quickSettings].map(({menu}) => menu);
         for (const menu of this._menus)
             menu.connectObject('open-state-changed', (_m, open) => this._update({now: open}), this);
-        this._box.connectObject('notify::height', () => this._queue(), 'destroy', () => this._letGo(), this); // (at logout)
+        // (at logout)
+        this._box.connectObject('notify::height', () => this._queue(), 'destroy', () => this._letGo(), this);
     }
 
     _track(affectsStruts) {
@@ -156,7 +159,8 @@ export class TopBar {
         if (mode === 'maximised')
             return this._maximised.some(w => !isGame(w));
         const place = {x: m.x, y: m.y, width: m.width, height: this._box.height};
-        return !this._watch.overlaps(primaryIndex, place, mode === 'dodge' ? this._settings.get_int('top-bar-distance') : 0);
+        return !this._watch.overlaps(primaryIndex, place,
+            mode === 'dodge' ? this._settings.get_int('top-bar-distance') : 0);
     }
 
     /** now: without moving, as a menu is opening from it, or nobody has seen it yet */
@@ -173,7 +177,9 @@ export class TopBar {
         this._moved();
     }
 
-    /** Maximised windows are where it comes: they leave room for it from the start, so they needn't change their size. */
+    /**
+     * Maximised windows are where it comes: they leave room for it from the start, so they needn't change their size.
+     */
     _syncRoom() {
         const m = Main.layoutManager.primaryMonitor;
         if (this.mode !== 'maximised' || !m) {
@@ -196,7 +202,8 @@ export class TopBar {
     /** Another display is above: it must not turn up there. */
     get _below() {
         const {monitors, primaryMonitor: m} = Main.layoutManager;
-        return monitors.some(other => other !== m && other.y + other.height === m.y && other.x < m.x + m.width && m.x < other.x + other.width);
+        return monitors.some(other => other !== m && other.y + other.height === m.y && other.x < m.x + m.width &&
+            m.x < other.x + other.width);
     }
 
     get _away() {
@@ -241,8 +248,14 @@ export class TopBar {
         try {
             this._pressure = new Layout.PressureBarrier(PRESSURE, PRESSURE_MS, Shell.ActionMode.NORMAL);
             this._pressure.connect('trigger', () => this.reveal());
-            this._barrier = new Meta.Barrier({backend: global.backend, x1: m.x, x2: m.x + m.width, y1: m.y, y2: m.y,
-                directions: Meta.BarrierDirection.POSITIVE_Y});
+            this._barrier = new Meta.Barrier({
+                backend: global.backend,
+                x1: m.x,
+                x2: m.x + m.width,
+                y1: m.y,
+                y2: m.y,
+                directions: Meta.BarrierDirection.POSITIVE_Y,
+            });
             this._pressure.addBarrier(this._barrier);
         } catch (e) {
             console.debug(`dockster: no pressure barrier: ${e.message}`); // some virtual or remote sessions

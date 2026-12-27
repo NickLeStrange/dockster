@@ -129,7 +129,7 @@ export async function appChecks(test, dock, win, {sleep, waitFor}) {
     const cancelled = picture(icon(ECHO)) === after;
     GLib.unlink(image);
     icon(ECHO).setIconSize(dock.iconSize);
-    const lost = !picture(icon(ECHO)).endsWith('own.svg');
+    const lost = await waitFor(() => !picture(icon(ECHO)).endsWith('own.svg'), 3000);
     await choose(ECHO, null, 'Use Its Own Icon');
     await sleep(300);
     check('it stays if that is cancelled; gone, or taken back, the app has its own', cancelled && lost && !s.get_value('app-icons').n_children(), `${cancelled} ${lost}`);

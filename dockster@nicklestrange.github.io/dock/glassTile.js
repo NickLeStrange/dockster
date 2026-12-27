@@ -34,7 +34,9 @@ class GlassTile extends St.DrawingArea {
         this.queue_repaint();
     }
 
-    /** What can be read on its lower edge in the colour it has there: [r, g, b], or null if it's too faint to matter. */
+    /**
+     * What can be read on its lower edge in the colour it has there: [r, g, b], or null if it's too faint to matter.
+     */
     get ink() {
         const [r, g, b] = this._colour;
         return this._look !== LIT ? null : 0.3 * r + 0.59 * g + 0.11 * b > 165 ? [30, 30, 30] : [255, 255, 255];
@@ -42,7 +44,9 @@ class GlassTile extends St.DrawingArea {
 
     vfunc_repaint() {
         const cr = this.get_context(), [w, h] = this.get_surface_size(), scale = scaleFactor();
-        const {_colour: colour, _look: look} = this, rgb = colour.map(c => c / 255), radius = Math.min(RADIUS * scale, w / 2, h / 2);
+        const {_colour: colour, _look: look} = this;
+        const rgb = colour.map(c => c / 255);
+        const radius = Math.min(RADIUS * scale, w / 2, h / 2);
         const down = stops => {
             const fill = new Cairo.LinearGradient(0, 0, 0, h);
             stops.forEach(([at, alpha]) => fill.addColorStopRGBA(at, ...rgb, alpha));
@@ -53,7 +57,8 @@ class GlassTile extends St.DrawingArea {
         cr.setSource(down(look.glass));
         cr.paint();
         if (look.light) { // the lamp, just under its lower edge
-            const lamp = new Cairo.RadialGradient(0, 0, 0, 0, 0, 1), pale = rgb.map(c => c + (1 - c) * 0.6);
+            const lamp = new Cairo.RadialGradient(0, 0, 0, 0, 0, 1);
+            const pale = rgb.map(c => c + (1 - c) * 0.6);
             lamp.addColorStopRGBA(0, ...pale, look.light);
             lamp.addColorStopRGBA(1, ...pale, 0);
             cr.save();

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Icons for the single windows of an app. With stacks turned off in the settings they are on the dock, beside the app's own
-// icon, which is the first window's then, in the order the windows were opened. A stack that is spread out has them too
-// (stackRow.js).
+// Icons for the single windows of an app. With stacks turned off in the settings they are on the dock, beside the app's
+// own icon, which is the first window's then, in the order the windows were opened. A stack that is spread out has them
+// too (stackRow.js).
 
 import GObject from 'gi://GObject';
 
@@ -57,7 +57,9 @@ export class WindowIcons {
     /** An app's windows if each has an icon of its own, in order; else null. */
     apart(app) {
         const windows = this._dock.windowsFor(app);
-        return this._stacking || windows.length < 2 ? null : windows.sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence());
+        return this._stacking || windows.length < 2
+            ? null
+            : windows.sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence());
     }
 
     /** How many windows this app's icon is a stack of; 1: it isn't. */
@@ -97,7 +99,8 @@ export class WindowIcons {
 
     /** An app's windows are others now: does it have other icons too? */
     isOutdated(app) {
-        const there = this.all.filter(icon => icon.app === app).map(icon => icon.window), wanted = this._wanted(app);
+        const there = this.all.filter(icon => icon.app === app).map(icon => icon.window);
+        const wanted = this._wanted(app);
         return there.length !== wanted.length || there.some(window => !wanted.includes(window));
     }
 }

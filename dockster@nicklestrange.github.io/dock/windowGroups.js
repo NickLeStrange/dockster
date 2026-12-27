@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Windows of other apps under one app's icon, as if they were its own: some apps open windows that count as another app's,
-// such as an extension's settings opened from Extension Manager. The user puts them together in the menu, or has it done
-// for all that an app opens; it is remembered for the next time (shared/windowGroups.js).
+// Windows of other apps under one app's icon, as if they were its own: some apps open windows that count as another
+// app's, such as an extension's settings opened from Extension Manager. The user puts them together in the menu, or has
+// it done for all that an app opens; it is remembered for the next time (shared/windowGroups.js).
 //
-// An app has opened a window if another app appears while it is in use, and it wasn't the user who started that one from
-// the dock, the start menu or the overview. An app that is pinned keeps its own icon.
+// An app has opened a window if another app appears while it is in use, and it wasn't the user who started that one
+// from the dock, the start menu or the overview. An app that is pinned keeps its own icon.
 
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -108,7 +108,8 @@ export class WindowGroups {
     }
 
     _startedByUser(app) {
-        return Main.overview.visible || launches.id === app.get_id() && GLib.get_monotonic_time() - launches.time < STARTING_US;
+        return Main.overview.visible ||
+            launches.id === app.get_id() && GLib.get_monotonic_time() - launches.time < STARTING_US;
     }
 
     _queue() {

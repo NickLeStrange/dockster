@@ -13,7 +13,8 @@ import {_, N_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {appRow, isOfKind} from './apps.js';
 import {blurSubtitle} from './blur.js';
-import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, METER_SHOWS, TIME_FORMATS} from './choices.js';
+import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, METER_SHOWS, MUSIC_SHOWS,
+    TIME_FORMATS} from './choices.js';
 import {colourRow} from './colours.js';
 import {flyOutGroup} from './flyOut.js';
 import {lookRow} from './lookRow.js';
@@ -55,7 +56,8 @@ function regionRow(settings) {
         const tag = settings.get_string(key);
         menu.selected = Math.max(0, choices.findIndex(c => c.tag === tag));
         row.subtitle = withNow(_('The language, numerals and order of the date, as people write it in the country you choose. ' +
-            'This PC’s own is the region set in GNOME or, if none is set, the country of your time zone.'), GLib.markup_escape_text(fullDate(now, tag), -1));
+            'This PC’s own is the region set in GNOME or, if none is set, the country of your time zone.'),
+            GLib.markup_escape_text(fullDate(now, tag), -1));
     };
     sync();
     menu.connect('notify::selected', () => settings.set_string(key, choices[menu.selected].tag));
@@ -108,15 +110,21 @@ function onDesktopGroup(settings) {
         description: _('Drag a widget off the dock and let go of it on your desktop to put it there. It can have a larger look there than on the dock.')});
     const formats = ['digital-clock-format', 'calendar-region'];
     for (const [key, title, help, also] of [
-        ['desktop-digital-look', _('Digital clock on the desktop'), _('What the digital clock looks like there.'), ['digital-clock-look', ...formats]],
-        ['desktop-analog-look', _('Analogue clock on the desktop'), _('What the clock with hands looks like there.'), ['analog-clock-look',
-            'analog-clock-seconds']],
-        ['desktop-calendar-look', _('Calendar on the desktop'), _('Shows today, this week, the month or the whole year.'), ['calendar-look',
-            'calendar-region']],
-        ['desktop-weather-look', _('Weather on the desktop'), _('Some also show the hours or days to come.'), ['weather-look', 'weather-unit']],
-        ['desktop-meter-look', _('Meters on the desktop'), _('What the meters of your computer look like there.'), ['meter-look']],
-        ['desktop-card-look', _('Buttons on the desktop'), _('The card behind the other widgets, such as the start menu, notes, notifications and trash, ' +
-            'with their name.'), ['notifications-look']],
+        ['desktop-digital-look', _('Digital clock on the desktop'), _('What the digital clock looks like there.'),
+            ['digital-clock-look', ...formats]],
+        ['desktop-analog-look', _('Analogue clock on the desktop'), _('What the clock with hands looks like there.'),
+            ['analog-clock-look',
+                'analog-clock-seconds']],
+        ['desktop-calendar-look', _('Calendar on the desktop'),
+            _('Shows today, this week, the month or the whole year.'), ['calendar-look',
+                'calendar-region']],
+        ['desktop-weather-look', _('Weather on the desktop'), _('Some also show the hours or days to come.'),
+            ['weather-look', 'weather-unit']],
+        ['desktop-meter-look', _('Meters on the desktop'), _('What the meters of your computer look like there.'),
+            ['meter-look']],
+        ['desktop-card-look', _('Buttons on the desktop'),
+            _('The card behind the other widgets, such as the start menu, notes, notifications and trash, ' +
+                'with their name.'), ['notifications-look']],
     ])
         group.add(lookRow(settings, key, title, help, also));
     group.add(sliderRow(settings, 'desktop-widget-transparency', _('Transparency of widgets'),
@@ -138,7 +146,8 @@ function onDesktopGroup(settings) {
 }
 
 function clipboardGroup(settings) {
-    const again = comboRow(settings, 'clipboard-ask-again', _('Ask for the password again'), _('How soon the clipboard locks itself.'), ASK_AGAIN);
+    const again = comboRow(settings, 'clipboard-ask-again', _('Ask for the password again'),
+        _('How soon the clipboard locks itself.'), ASK_AGAIN);
     const sync = () => (again.visible = settings.get_boolean('clipboard-secure'));
     settings.connect('changed::clipboard-secure', sync);
     sync();
@@ -148,49 +157,70 @@ function clipboardGroup(settings) {
         help: _('Click it for a list of what you copied. Click something in it to copy it again.'),
     }, [
         lookRow(settings, 'clipboard-look', _('Clipboard look'), _(BUTTON_HELP)),
-        switchRow(settings, 'clipboard-secure', _('Protect it'), _('Encrypts what you copy, so that other people and programs can’t read it. Your login ' +
-            'password opens it. Off: it opens without a password, and any program on your PC could read it. Each has a list of its own.')),
+        switchRow(settings, 'clipboard-secure', _('Protect it'),
+            _('Encrypts what you copy, so that other people and programs can’t read it. Your login ' +
+                'password opens it. Off: it opens without a password, and any program on your PC could read it. Each has a list of its own.')),
         again,
         switchRow(settings, 'clipboard-text', _('Keep texts'), _('Anything you copy that is written.')),
         switchRow(settings, 'clipboard-images', _('Keep images'), _('Pictures you copy, such as screenshots.')),
-        switchRow(settings, 'clipboard-files', _('Keep a record of files'), _('Which files and folders you copied, from where, and to where.')),
-        comboRow(settings, 'clipboard-keep-hours', _('Keep things for'), _('How long before something is removed by itself.'), KEEP_TIMES),
-        comboRow(settings, 'clipboard-max-items', _('How many to keep'), _('The most things in the list.'), KEEP_COUNTS),
+        switchRow(settings, 'clipboard-files', _('Keep a record of files'),
+            _('Which files and folders you copied, from where, and to where.')),
+        comboRow(settings, 'clipboard-keep-hours', _('Keep things for'),
+            _('How long before something is removed by itself.'), KEEP_TIMES),
+        comboRow(settings, 'clipboard-max-items', _('How many to keep'), _('The most things in the list.'),
+            KEEP_COUNTS),
     ]);
 }
 
-export function widgetsPage(settings, window) {
-    const page = new Adw.PreferencesPage({title: _('Widgets'), icon_name: 'view-grid-symbolic', banner: lockedBanner(settings)});
-
-    page.add(flyOutGroup(settings));
-    page.add(widgetGroup(settings, {
+function startMenuGroup(settings, window) {
+    return widgetGroup(settings, {
         title: _('Start menu'), description: _('All your apps, folders and the power buttons in one menu.'),
         key: 'show-start-menu', on: _('Show a start menu'),
         help: _('Click it for a list of your apps, or type to find one. Drag an app from it to the dock to keep it there. ' +
             'Like everything on the dock, you can drag the button to where you want it.'),
     }, [
-        switchRow(settings, 'start-menu-replaces', _('Use it instead of Show Apps'), _('Hides the Show Apps button while the start menu is on the dock.')),
+        switchRow(settings, 'start-menu-replaces', _('Use it instead of Show Apps'),
+            _('Hides the Show Apps button while the start menu is on the dock.')),
         startIconRow(settings, window),
         lookRow(settings, 'start-menu-look', _('Start menu look'), _('What the icon stands on.')),
-        switchRow(settings, 'start-menu-picture', _('Your picture'), _('Shows the picture you log in with at the top.')),
+        switchRow(settings, 'start-menu-picture', _('Your picture'),
+            _('Shows the picture you log in with at the top.')),
         switchRow(settings, 'start-menu-name', _('Your name'), _('Shows your name at the top.')),
-        switchRow(settings, 'start-menu-new', _('Point out new apps'), _('Apps you’ve just installed are marked “New” until you open them.')),
-        switchRow(settings, 'start-menu-categories', _('Categories'), _('Lists kinds of apps, such as Games or Office. Off: only the full list, from A to Z.')),
+        switchRow(settings, 'start-menu-new', _('Point out new apps'),
+            _('Apps you’ve just installed are marked “New” until you open them.')),
+        switchRow(settings, 'start-menu-files', _('Find files too'),
+            _('When you type, files with that name show under the apps. ' +
+                'GNOME’s Files app looks for them, in the places you chose under Search in GNOME’s settings.')),
+        switchRow(settings, 'start-menu-categories', _('Categories'),
+            _('Lists kinds of apps, such as Games or Office. Off: only the full list, from A to Z.')),
         categoriesRow(settings),
         startSizeRow(settings),
-    ]));
+    ]);
+}
 
-    page.add(widgetGroup(settings, {
+function notesGroup(settings) {
+    return widgetGroup(settings, {
         title: _('Sticky notes'), description: _('Little notes to yourself, all under one button on the dock.'),
         key: 'show-notes', on: _('Show sticky notes'),
         help: _('Click the button to see your notes. Click in one to write, and its buttons show: bold, colours, fonts, checkboxes, lists and tables. ' +
             'Drag a note by its top onto your desktop to keep it there. They’re saved by themselves.'),
-    }, [lookRow(settings, 'notes-look', _('Sticky notes look'), `${_(BUTTON_HELP)} ${_('Classic shows the colours of your notes.')}`)]));
+    }, [lookRow(settings, 'notes-look', _('Sticky notes look'),
+        `${_(BUTTON_HELP)} ${_('Classic shows the colours of your notes.')}`)]);
+}
 
-    page.add(clipboardGroup(settings));
+function musicGroup(settings) {
+    return widgetGroup(settings, {
+        title: _('Music'), description: _('What’s playing, in a music app, a video or your browser.'),
+        key: 'show-music', on: _('Show the music'),
+        help: _('Click it for the song, the cover and how far it is, and to pause, skip or go back.'),
+    }, [comboRow(settings, 'music-shows', _('Music on the dock shows'),
+        _('A dock at the side of the screen only has room for the cover.'), MUSIC_SHOWS)]);
+}
 
-    page.add(widgetGroup(settings, {
-        title: _('Passwords'), description: _('A safe for your passwords, on the dock. They stay in it for as long as you want.'),
+function passwordsGroup(settings) {
+    return widgetGroup(settings, {
+        title: _('Passwords'),
+        description: _('A safe for your passwords, on the dock. They stay in it for as long as you want.'),
         key: 'show-passwords', on: _('Show the password manager'),
         help: _('Everything in it is encrypted, and your login password opens it: it’s asked for every time. Say what each password is for, ' +
             'and copy it when you need it. It can also make up strong ones for you.'),
@@ -198,20 +228,25 @@ export function widgetsPage(settings, window) {
         lookRow(settings, 'passwords-look', _('Passwords look'), _(BUTTON_HELP)),
         comboRow(settings, 'passwords-clear-seconds', _('Clear the clipboard after copying one'),
             _('Only the copy goes. The password itself stays in your list for good.'), CLEAR_TIMES),
-    ]));
+    ]);
+}
 
-    page.add(widgetGroup(settings, {
+function trashGroup(settings) {
+    return widgetGroup(settings, {
         title: _('Trash'), description: _('What you’ve deleted, until you empty it.'),
         key: 'show-trash', on: _('Show the trash'),
         help: _('A bin on the dock that looks different when it’s empty, has something in it, or is full. ' +
             'Click it to look inside, or drop files on it. Right-click it to empty it.'),
     }, [
-        lookRow(settings, 'trash-look', _('Trash look'), _('What the bin looks like. Each has something to show when it’s empty, in use or full.')),
+        lookRow(settings, 'trash-look', _('Trash look'),
+            _('What the bin looks like. Each has something to show when it’s empty, in use or full.')),
         sliderRow(settings, 'trash-full-size', _('Counts as full from'),
             _('When what’s in the trash is this big, a red mark appears on it.'),
             {lower: 1, upper: 100, step: 1, format: gb => `${Math.round(gb)} GB`}),
-    ]));
+    ]);
+}
 
+function calendarGroup(settings, window) {
     const calendarApp = appRow(settings, window, {
         key: 'calendar-app',
         title: _('Calendar app'),
@@ -221,99 +256,164 @@ export function widgetsPage(settings, window) {
         usual: () => Gio.AppInfo.get_default_for_type('text/calendar', false),
         none: _('GNOME’s calendar in the top bar'),
     });
-    page.add(widgetGroup(settings, {
+    return widgetGroup(settings, {
         title: _('Calendar'), description: _('Today’s date on a calendar’s page.'),
-        key: 'show-calendar', on: _('Show a calendar'), help: _('Point at it for the date in full. Click it to open your calendar app.'),
+        key: 'show-calendar', on: _('Show a calendar'),
+        help: _('Point at it for the date in full. Click it to open your calendar app.'),
     }, [
-        lookRow(settings, 'calendar-look', _('Calendar look'), _('What the page looks like.'), ['calendar-shows', 'calendar-region']),
-        comboRow(settings, 'calendar-shows', _('What it shows'), _('How much of the date is on the page.'), CALENDAR_SHOWS),
+        lookRow(settings, 'calendar-look', _('Calendar look'), _('What the page looks like.'),
+            ['calendar-shows', 'calendar-region']),
+        comboRow(settings, 'calendar-shows', _('What it shows'), _('How much of the date is on the page.'),
+            CALENDAR_SHOWS),
         regionRow(settings),
         calendarApp,
-    ]));
+    ]);
+}
 
-    page.add(widgetGroup(settings, {
+function weatherGroup(settings, window) {
+    return widgetGroup(settings, {
         title: _('Weather'), description: _('The weather now, and in the days to come.'),
         key: 'show-weather', on: _('Show the weather'),
         help: _('Point at it for the weather in words. Click it for the next hours and days.'),
-    }, weatherRows(settings, window)));
+    }, weatherRows(settings, window));
+}
 
-    page.add(widgetGroup(settings, {
+function digitalClockGroup(settings) {
+    return widgetGroup(settings, {
         title: _('Digital clock'), description: _('The time in figures.'),
-        key: 'show-digital-clock', on: _('Show a digital clock'), help: _('Point at it for the date. Click it for alarms and a stopwatch.'),
+        key: 'show-digital-clock', on: _('Show a digital clock'),
+        help: _('Point at it for the date. Click it for alarms and a stopwatch.'),
     }, [
         comboRow(settings, 'digital-clock-format', _('Time format'), _('How the hours are counted.'), TIME_FORMATS),
-        lookRow(settings, 'digital-clock-look', _('Digital clock look'), _('What the clock looks like.'), ['digital-clock-format', 'calendar-region']),
-    ]));
+        lookRow(settings, 'digital-clock-look', _('Digital clock look'), _('What the clock looks like.'),
+            ['digital-clock-format', 'calendar-region']),
+    ]);
+}
 
-    page.add(widgetGroup(settings, {
+function analogueClockGroup(settings) {
+    return widgetGroup(settings, {
         title: _('Analogue clock'), description: _('The time with hands.'),
-        key: 'show-analog-clock', on: _('Show an analogue clock'), help: _('Point at it for the date. Click it for alarms and a stopwatch.'),
+        key: 'show-analog-clock', on: _('Show an analogue clock'),
+        help: _('Point at it for the date. Click it for alarms and a stopwatch.'),
     }, [
-        lookRow(settings, 'analog-clock-look', _('Analogue clock look'), _('What the clock looks like.'), ['analog-clock-seconds']),
+        lookRow(settings, 'analog-clock-look', _('Analogue clock look'), _('What the clock looks like.'),
+            ['analog-clock-seconds']),
         switchRow(settings, 'analog-clock-seconds', _('Second hand'), _('Adds a red hand that moves every second.')),
-    ]));
+    ]);
+}
 
+function alarmsGroup(settings) {
     const alarms = new Adw.PreferencesGroup({title: _('Alarms and stopwatch'),
         description: _('Click a clock on the dock to set an alarm or time something. You choose the sound there.')});
-    alarms.add(comboRow(settings, 'clock-opens', _('Clicking a clock opens'), _('The other one is in its right-click menu.'), CLOCK_CLICKS));
-    alarms.add(sliderRow(settings, 'alarm-snooze', _('Snooze time'), _('How long an alarm waits before it rings again, when you press Snooze.'),
+    alarms.add(comboRow(settings, 'clock-opens', _('Clicking a clock opens'),
+        _('The other one is in its right-click menu.'), CLOCK_CLICKS));
+    alarms.add(sliderRow(settings, 'alarm-snooze', _('Snooze time'),
+        _('How long an alarm waits before it rings again, when you press Snooze.'),
         {lower: 1, upper: 60, step: 1, format: minutes => `${Math.round(minutes)} min`}));
-    page.add(alarms);
+    return alarms;
+}
 
-    page.add(widgetGroup(settings, {
+function notificationsGroup(settings) {
+    return widgetGroup(settings, {
         title: _('Notifications'), description: _('Messages from your apps, such as a new email.'),
         key: 'show-notifications', on: _('Show the notification bell'),
         help: _('Click it for a list of all your notifications. Click one to open it, or its cross to clear it. Handy if you hide the top bar.'),
-    }, [lookRow(settings, 'notifications-look', _('Notification bell look'), _('What it looks like on the dock.'))]));
+    }, [lookRow(settings, 'notifications-look', _('Notification bell look'), _('What it looks like on the dock.'))]);
+}
 
-    page.add(widgetGroup(settings, {
-        title: _('Background apps'), description: _('Apps that keep running after you close their window, such as chat, music and cloud storage apps.'),
+function backgroundAppsGroup(settings) {
+    return widgetGroup(settings, {
+        title: _('Background apps'),
+        description: _('Apps that keep running after you close their window, such as chat, music and cloud storage apps.'),
         key: 'show-background-apps', on: _('Show background apps'),
         help: _('Shows their little icons, which some people call app indicators. Click one to open the app or its menu, or right-click it for the menu. ' +
             'Apps show up here by themselves.'),
     }, [lookRow(settings, 'background-apps-look', _('Background apps look'),
-        _('Some show the apps side by side. Others keep them together: click one of those for a list.'))]));
+        _('Some show the apps side by side. Others keep them together: click one of those for a list.'))]);
+}
 
+function screenshotsGroup(settings) {
     const screenshots = widgetGroup(settings, {
-        title: _('Screenshots'), description: _('Pictures of your screen. They’re saved in the Screenshots folder in Pictures, and ready to paste.'),
+        title: _('Screenshots'),
+        description: _('Pictures of your screen. They’re saved in the Screenshots folder in Pictures, and ready to paste.'),
         key: 'show-screenshot', on: _('Show the camera'),
         help: _('Click it, and choose a rectangle, a window, the full screen, or draw around something.'),
     }, [lookRow(settings, 'screenshot-look', _('Camera look'), _(BUTTON_HELP))]);
     screenshots.add(switchRow(settings, 'screenshot-edit', _('Draw on it afterwards'),
         _('Opens each screenshot in a window where you can draw and write on it. ' +
         'Off: you get a message, and can still do so from there.')));
-    page.add(screenshots);
+    return screenshots;
+}
 
-    page.add(widgetGroup(settings, {
+function trayGroup(settings) {
+    return widgetGroup(settings, {
         title: _('System tray'), description: _('Your computer’s quick settings, on the dock.'),
         key: 'show-tray', on: _('Show the system tray'),
         help: _('Click it for the same menu as at the right of the top bar: sound, Wi-Fi, Bluetooth, brightness, power and more. ' +
             'Scroll on it to change the volume.'),
-    }, [lookRow(settings, 'tray-look', _('System tray look'), _('What it looks like on the dock.'))]));
+    }, [lookRow(settings, 'tray-look', _('System tray look'), _('What it looks like on the dock.'))]);
+}
 
-    page.add(widgetGroup(settings, {
+function workspacesGroup(settings) {
+    return widgetGroup(settings, {
         title: _('Workspace switcher'), description: _('Workspaces are separate desktops to spread your windows over.'),
         key: 'show-workspaces', on: _('Show the workspace switcher'),
         help: _('Click a workspace to go there, or scroll with the mouse to move along. ' +
             'Drag an app from the dock onto one to move its windows there.'),
-    }, [lookRow(settings, 'workspaces-look', _('Workspace switcher look'), _('What the switcher looks like.'))]));
+    }, [lookRow(settings, 'workspaces-look', _('Workspace switcher look'), _('What the switcher looks like.'))]);
+}
 
+function metersGroup(settings) {
     const meters = new Adw.PreferencesGroup({title: _('System performance'),
         description: _('Small meters for how busy your computer is. Point at one for details. ' +
             'Click it to open the resource manager you chose on the Dock page.')});
     for (const [key, title, help] of [
-        ['show-cpu', _('Processor (CPU)'), _('How hard the computer is working. If it’s near 100% for long, things feel slow.')],
+        ['show-cpu', _('Processor (CPU)'),
+            _('How hard the computer is working. If it’s near 100% for long, things feel slow.')],
         ['show-memory', _('Memory (RAM)'), _('How much of the computer’s working space your open apps use.')],
-        ['show-disk', _('Disk (SSD or HDD)'), _('How busy your drive is with reading and saving files. Point at it for the space left.')],
-        ['show-gpu', _('Graphics card (GPU)'), _('How hard the part that draws the screen is working. Not every graphics card reports this.')],
-        ['show-network', _('Network'), _('How much is coming in and going out over your internet or network connection.')],
+        ['show-disk', _('Disk (SSD or HDD)'),
+            _('How busy your drive is with reading and saving files. Point at it for the space left.')],
+        ['show-gpu', _('Graphics card (GPU)'),
+            _('How hard the part that draws the screen is working. Not every graphics card reports this.')],
+        ['show-network', _('Network'),
+            _('How much is coming in and going out over your internet or network connection.')],
     ])
         meters.add(unlessLocked(settings, switchRow(settings, key, title, help)));
     meters.add(lookRow(settings, 'meter-look', _('Meter look'), _('What the meters look like.')));
-    const shows = _('The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.');
+    const shows =
+        _('The processor, the disk and the graphics card can also tell how hot they are. One that doesn’t keeps showing how busy it is.');
     meters.add(comboRow(settings, 'meter-shows', _('Meters on the dock show'), shows, METER_SHOWS));
     meters.add(comboRow(settings, 'desktop-meter-shows', _('Meters on the desktop show'), shows, METER_SHOWS));
-    page.add(meters);
-    page.add(onDesktopGroup(settings));
+    return meters;
+}
+
+export function widgetsPage(settings, window) {
+    const page = new Adw.PreferencesPage({
+        title: _('Widgets'),
+        icon_name: 'view-grid-symbolic',
+        banner: lockedBanner(settings),
+    });
+    const groups = [
+        flyOutGroup(settings),
+        startMenuGroup(settings, window),
+        notesGroup(settings),
+        musicGroup(settings),
+        clipboardGroup(settings),
+        passwordsGroup(settings),
+        trashGroup(settings),
+        calendarGroup(settings, window),
+        weatherGroup(settings, window),
+        digitalClockGroup(settings),
+        analogueClockGroup(settings),
+        alarmsGroup(settings),
+        notificationsGroup(settings),
+        backgroundAppsGroup(settings),
+        screenshotsGroup(settings),
+        trayGroup(settings),
+        workspacesGroup(settings),
+        metersGroup(settings),
+        onDesktopGroup(settings),
+    ];
+    groups.forEach(group => page.add(group));
     return page;
 }

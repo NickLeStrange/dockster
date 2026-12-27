@@ -10,7 +10,10 @@ const SAVE_MS = 500; // after the last change
 
 /** A list in a file: what is there is `items`; changed() after changing it. */
 export class Store {
-    /** file: Gio.File; toBytes, fromBytes: how it is written there, if not as it is (vault.js); touched(): is told of each change */
+    /**
+     * file: Gio.File; toBytes, fromBytes: how it is written there, if not as it is (vault.js); touched(): is told of
+     * each change
+     */
     constructor(file, {toBytes = bytes => bytes, fromBytes = bytes => bytes, touched = () => {}} = {}) {
         this._file = file;
         this._toBytes = toBytes;

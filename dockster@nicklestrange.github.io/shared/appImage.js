@@ -5,14 +5,15 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {dataFile} from './storage.js';
+import {dataFile, removeFile} from './storage.js';
 
 export const PREFIX = 'dockster-appimage-'; // of the launchers made for them
 export const HEADER = 64; // bytes of an ELF file
 
 /** 'Some App' for some_app-1.2.3-x86_64.AppImage */
 export function nameFrom(basename) {
-    const plain = basename.replace(/\.appimage$/i, '').replace(/[-_. ]*(x86[-_]64|amd64|aarch64|arm64|armhf|i[36]86|linux|x64)\b/gi, '')
+    const plain = basename.replace(/\.appimage$/i,
+        '').replace(/[-_. ]*(x86[-_]64|amd64|aarch64|arm64|armhf|i[36]86|linux|x64)\b/gi, '')
         .replace(/[-_ ]v?\d+(\.\d+)+.*$/, '').replace(/[-_]+/g, ' ').trim();
     return (plain || basename).replace(/^\p{Ll}/u, first => first.toUpperCase());
 }
@@ -22,7 +23,8 @@ export function imageOffset(bytes) {
     if (bytes.length < HEADER || String.fromCharCode(...bytes.slice(1, 4)) !== 'ELF' || bytes[5] !== 1)
         return null;
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
-    const [table, size, count] = bytes[4] === 2 ? [Number(view.getBigUint64(40, true)), view.getUint16(58, true), view.getUint16(60, true)]
+    const [table, size, count] = bytes[4] === 2
+        ? [Number(view.getBigUint64(40, true)), view.getUint16(58, true), view.getUint16(60, true)]
         : [view.getUint32(32, true), view.getUint16(46, true), view.getUint16(48, true)];
     return table + size * count;
 }
@@ -50,10 +52,9 @@ export function isOurs(path) {
 }
 
 /** Only its launcher and picture: the AppImage is the user's file. */
-export function removeAppImage(path) {
+export async function removeAppImage(path) {
     const stem = GLib.path_get_basename(path).replace(/\.desktop$/, '');
-    for (const file of [Gio.File.new_for_path(path), ...['png', 'svg'].map(kind => dataFile('appimages', `${stem}.${kind}`))]) {
-        if (file.query_exists(null))
-            file.delete(null);
-    }
+    for (const file of [Gio.File.new_for_path(path),
+        ...['png', 'svg'].map(kind => dataFile('appimages', `${stem}.${kind}`))])
+        await removeFile(file);
 }

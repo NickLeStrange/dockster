@@ -53,7 +53,7 @@ export async function displayChecks(test, docks, win, {sleep, waitFor}) {
     const menus = [];
     for (const dock of [one, two]) {
         const m = dock.monitor;
-        const folder = dock._folderIcons.get(uri), trash = dock.widgetFor('show-trash'), tray = dock.widgetFor('show-tray');
+        const folder = dock.items.folders.get(uri), trash = dock.widgetFor('show-trash'), tray = dock.widgetFor('show-tray');
         for (const [name, open, close, actor] of [
             ['menu', () => dock.iconFor(id).openMenu(), () => dock.iconFor(id).menu.close(false), () => dock.iconFor(id).menu.actor],
             ['folder', () => folder.toggleStack(), () => folder.stack.close(false), () => folder.stack.actor],
@@ -106,10 +106,10 @@ export async function displayChecks(test, docks, win, {sleep, waitFor}) {
     const only = [one, two].map(dock => Boolean(dock.widgetFor('show-trash')));
     s.set_value('item-places', new GLib.Variant('a(sasai)', [[`folder:${uri}`, [], [0]], [id, [two.connector], []]]));
     await sleep(500);
-    const spacesOnly = [Boolean(one._folderIcons.get(uri))];
+    const spacesOnly = [Boolean(one.items.folders.get(uri))];
     spaces.get_workspace_by_index(0).activate(global.get_current_time());
     await sleep(700);
-    spacesOnly.push(Boolean(one._folderIcons.get(uri)), Boolean(one.iconFor(id)), Boolean(two.iconFor(id)));
+    spacesOnly.push(Boolean(one.items.folders.get(uri)), Boolean(one.iconFor(id)), Boolean(two.iconFor(id)));
     test._check('the dock can keep to the windows of the current workspace', away === 0 && marks(two) === 1, `${away}, ${marks(two)}`);
     test._check('“Show On” in the menu puts a widget on some displays only', widgetThere && only.join() === 'false,true', `${listed}; ${only}`);
     test._check('folders and apps too, and by workspace', spacesOnly.join() === 'false,true,false,true', spacesOnly);
@@ -183,7 +183,7 @@ export async function displayChecks(test, docks, win, {sleep, waitFor}) {
         return text;
     };
     const [fx, fy] = one.placedItems[0].get_transformed_position();
-    await drag(one._folderIcons.get(uri), fx + 4, fy + 20, 'displays-drag-folder');
+    await drag(one.items.folders.get(uri), fx + 4, fy + 20, 'displays-drag-folder');
     test._check('dragging a folder to the start of the dock puts it there', labels(one)[0] === `folder:${uri}`, labels(one).slice(0, 4));
     const trash = one.widgetFor('show-trash'), [tx, ty] = one.placedItems[2].get_transformed_position();
     await drag(trash, tx + 3, ty + 20);
@@ -212,7 +212,7 @@ export async function displayChecks(test, docks, win, {sleep, waitFor}) {
     test._check('the switcher has six looks, none higher than an icon', heights.every(h => h === Math.round(one.icons[0].height)), heights);
     s.reset('workspaces-look');
     const line = item => Math.round(middle(item.image)[1] * 10) / 10;
-    const lines = [one.icons[0], one._folderIcons.get(uri), one.widgetFor('show-trash'), one.widgetFor('show-tray'), one.showApps].map(line);
+    const lines = [one.icons[0], one.items.folders.get(uri), one.widgetFor('show-trash'), one.widgetFor('show-tray'), one.showApps].map(line);
     test._check('widgets, folders, apps and Show Apps are in one line', new Set(lines).size === 1, lines);
 
     s.set_boolean('show-apps', false);

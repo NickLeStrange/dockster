@@ -159,6 +159,16 @@ see what's inside.
 
 ![Dragging a picture from Files onto the Pictures folder on the dock and choosing Copy Here](docs/images/files.gif)
 
+### Open a file with the app you want
+
+Drop a file on an app, and the app opens it. Right-click an app for the files you last opened with it.
+[More about it](docs/guide.md#opening-a-file-with-an-app)
+
+### Plug in a USB stick
+
+It appears on the dock. Click it to see what's on it, and right-click it to eject it before you unplug it.
+[More about drives](docs/guide.md#usb-sticks-and-drives)
+
 ### Pin an AppImage
 
 Drag an AppImage from Files onto the dock. It gets its own icon, straight from the file. [More about
@@ -235,6 +245,13 @@ Music or a video has a pause sign on its app's icon, and on the small picture of
 [More about it](docs/guide.md#pausing-music-or-a-video)
 
 ![Pausing a video with the sign on its icon and letting it go on, then the same with the button on its preview](docs/images/playpause.gif)
+
+### See what's playing
+
+Put the music on your dock: the cover, the song and who it's by. Click it to skip, or to go to another part of the song.
+[More about it](docs/guide.md#music)
+
+![The settings for the music](docs/images/settings-music.png)
 
 ### Leave the mouse alone
 
@@ -419,6 +436,11 @@ One colour, or several that blend into each other. Choose a ready-made mix, or m
 
 ![The dock going through its gradients and marks](docs/images/colours.gif)
 
+### Matches the rest of your desktop
+
+Give the dock, the marks and even the icons GNOME's accent colour, or make all icons black and white.
+[More about it](docs/guide.md#one-colour-for-everything)
+
 ### Solid when it needs to be
 
 See-through on your wallpaper, and solid as soon as a window comes near or fills the screen. In your own colours, or another one.
@@ -478,6 +500,12 @@ from right to left. The translations were made with AI, so if something reads od
 ### And the little things
 
 - **Small live pictures** of an app's windows when you rest the pointer on it
+- **A peek at a window**, at its full size, when you rest the pointer on its small picture
+- **Icons that wiggle** when an app needs you, also on a hidden dock
+- **Window titles** beside the icons on a taskbar, if you like
+- **Icons that shrink** when there are too many for your screen
+- **Files too** when you search in the start menu
+- **Straight to your desktop** when you log in
 - **Keep on Top** for a window that should stay in front
 - **Progress bars** under apps that tell the desktop how far a task has got. Many browsers don't, Firefox among them
 - **A dock that hides** when a window needs the room, or comes near
@@ -486,7 +514,7 @@ from right to left. The translations were made with AI, so if something reads od
 - **A dock that stretches** from edge to edge while a window fills the screen, if you like
 - **Icons that grow** under the pointer, by as much as you want
 - **Uninstall an app** by right-clicking it
-- **A middle click** that does what you choose: another window, quit, mute and more
+- **A middle click,** a click with Shift or Ctrl, and a mouse wheel that do what you choose
 - **Shut down, restart or log out** by right-clicking Show Apps
 
 ## Settings

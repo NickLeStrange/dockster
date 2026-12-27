@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How the weather widget looks, in twenty ways (ten are in weatherScenes.js), for the dock and the settings window. Each shows a
-// view (weather.js viewOf). Where there is no room beside each other, as on a dock at the side, things go under each other.
+// How the weather widget looks, in twenty ways (ten are in weatherScenes.js), for the dock and the settings window.
+// Each shows a view (weather.js viewOf). Where there is no room beside each other, as on a dock at the side, things go
+// under each other.
 
 import Cairo from 'cairo';
 
@@ -40,7 +41,8 @@ function drawPair(cr, view, [x, y, w, h], colours, ink, {big = 0.8, text = 0.42,
 function through(cr, points) {
     const at = i => points[Math.min(Math.max(i, 0), points.length - 1)];
     cr.moveTo(...points[0]);
-    for (let i = 1; i < points.length; i++) { // at each point it goes in the direction from the one before to the one after
+    // at each point it goes in the direction from the one before to the one after
+    for (let i = 1; i < points.length; i++) {
         const [[ax, ay], [bx, by], [cx, cy], [dx, dy]] = [at(i - 2), at(i - 1), at(i), at(i + 1)];
         cr.curveTo(bx + (cx - ax) / 6, by + (cy - ay) / 6, cx - (dx - bx) / 6, cy - (dy - by) / 6, cx, cy);
     }
@@ -53,24 +55,34 @@ const OWN = {
     // ---- To go with the clocks and the meters ----
     plain: {
         aspect: 1.75,
-        draw: (cr, w, h, view, ink) => drawPair(cr, view, [w * 0.02, h * 0.06, w * 0.96, h * 0.88], on(ink), ink, {big: 0.92, text: 0.5}),
+        draw: (cr, w, h, view, ink) => drawPair(cr, view, [w * 0.02, h * 0.06, w * 0.96, h * 0.88], on(ink), ink,
+            {big: 0.92, text: 0.5}),
     },
     card: {
         aspect: 1.75,
         draw(cr, w, h, view) {
-            const wide = fits(w, h), [x, y, cw, ch] = wide ? [w * 0.02, h * 0.1, w * 0.96, h * 0.8] : [w * 0.06, h * 0.06, w * 0.88, h * 0.88];
+            const wide = fits(w, h);
+            const [x, y, cw, ch] = wide
+                ? [w * 0.02, h * 0.1, w * 0.96, h * 0.8]
+                : [w * 0.06, h * 0.06, w * 0.88, h * 0.88];
             roundedBox(cr, x, y, cw, ch, h * 0.17);
             paint(cr, WHITE);
             cr.fill();
-            drawPair(cr, view, [x + cw * 0.05, y + ch * 0.06, cw * 0.88, ch * 0.88], palette(true), BLACK, {big: 0.94, text: 0.5});
+            drawPair(cr, view, [x + cw * 0.05, y + ch * 0.06, cw * 0.88, ch * 0.88], palette(true), BLACK,
+                {big: 0.94, text: 0.5});
         },
     },
     /** As the meters' ring: how far the temperature is between the day's lowest and highest. */
     ring: {
         aspect: 1,
         draw(cr, w, h, view, ink) {
-            const r = h * 0.39, [x, y] = [w / 2, h * 0.47], from = Math.PI * 0.75, turn = Math.PI * 1.5;
-            const part = view.high > view.low ? Math.min(1, Math.max(0, (view.value - view.low) / (view.high - view.low))) : 0;
+            const r = h * 0.39;
+            const [x, y] = [w / 2, h * 0.47];
+            const from = Math.PI * 0.75;
+            const turn = Math.PI * 1.5;
+            const part = view.high > view.low
+                ? Math.min(1, Math.max(0, (view.value - view.low) / (view.high - view.low)))
+                : 0;
             cr.setLineWidth(h * 0.085);
             cr.setLineCap(Cairo.LineCap.ROUND);
             cr.newPath();
@@ -96,7 +108,9 @@ const OWN = {
             cr.save();
             cr.translate(x, y);
             drawScene(cr, sw, sh, view, h * 0.2);
-            const text = wide ? [sw * 0.06, sh * 0.42, sw * 0.44, sh * 0.44] : [sw * 0.1, sh * 0.6, sw * 0.8, sh * 0.32];
+            const text = wide
+                ? [sw * 0.06, sh * 0.42, sw * 0.44, sh * 0.44]
+                : [sw * 0.1, sh * 0.6, sw * 0.8, sh * 0.32];
             const [tx, ty, tw, th] = text;
             write(cr, view.temp, tx + h * 0.012, ty + h * 0.02, tw, th, [10, 20, 50], {like: LIKE, alpha: 0.4});
             write(cr, view.temp, tx, ty, tw, th, WHITE, {like: LIKE});
@@ -107,9 +121,12 @@ const OWN = {
     glass: {
         aspect: 1.9,
         draw(cr, w, h, view, ink) {
-            const wide = fits(w, h), [x, y, gw, gh] = [w * 0.03, h * 0.2, w * 0.94, h * 0.7], over = gw * 0.35 * new Pen(cr, 0, 0, 1, view.time).sway(5);
+            const wide = fits(w, h);
+            const [x, y, gw, gh] = [w * 0.03, h * 0.2, w * 0.94, h * 0.7];
+            const over = gw * 0.35 * new Pen(cr, 0, 0, 1, view.time).sway(5);
             roundedBox(cr, x, y, gw, gh, h * 0.2);
-            const sheen = new Cairo.LinearGradient(x + over, y, x + over + gw * 0.5, y + gh), tint = warmth(view.celsius).map(c => c / 255);
+            const sheen = new Cairo.LinearGradient(x + over, y, x + over + gw * 0.5, y + gh);
+            const tint = warmth(view.celsius).map(c => c / 255);
             sheen.addColorStopRGBA(0, ...ink.map(c => c / 255), 0.3);
             sheen.addColorStopRGBA(0.55, ...ink.map(c => c / 255), 0.1);
             sheen.addColorStopRGBA(1, ...tint, 0.38);
@@ -121,7 +138,8 @@ const OWN = {
             if (wide) {
                 drawSign(cr, view, x - w * 0.005, h * 0.02, h * 0.86, on(ink));
                 write(cr, view.temp, w * 0.49, h * 0.3, w * 0.42, h * 0.32, ink, {like: LIKE, weight: 400});
-                write(cr, `${degrees(view.high)}  ${degrees(view.low)}`, w * 0.49, h * 0.67, w * 0.42, h * 0.14, ink, {like: '28°  28°', alpha: 0.75});
+                write(cr, `${degrees(view.high)}  ${degrees(view.low)}`, w * 0.49, h * 0.67, w * 0.42, h * 0.14, ink,
+                    {like: '28°  28°', alpha: 0.75});
             } else {
                 drawSign(cr, view, w * 0.18, 0, h * 0.64, on(ink));
                 write(cr, view.temp, w * 0.12, h * 0.59, w * 0.76, h * 0.26, ink, {like: LIKE, weight: 400});
@@ -140,7 +158,9 @@ const OWN = {
                 for (let i = 0; i <= 30; i++)
                     cr.lineTo(...at(from + (to - from) * i / 30));
             };
-            const colours = up ? [[255, 120, 70], [255, 200, 60], [255, 120, 70]] : [[110, 110, 220], [180, 180, 255], [110, 110, 220]];
+            const colours = up
+                ? [[255, 120, 70], [255, 200, 60], [255, 120, 70]]
+                : [[110, 110, 220], [180, 180, 255], [110, 110, 220]];
             arc(0, 1);
             cr.setLineCap(Cairo.LineCap.ROUND);
             cr.setLineWidth(h * 0.045);
@@ -157,22 +177,27 @@ const OWN = {
             const [sx, sy] = at(way), size = h * 0.4;
             drawSign(cr, {kind: 'clear', day: up, time: view.time}, sx - size / 2, sy - size / 2, size, on(ink));
             write(cr, view.temp, x - w * 0.2, h * 0.39, w * 0.4, h * 0.28, ink, {like: LIKE});
-            write(cr, `↑${degrees(view.high)}  ↓${degrees(view.low)}`, w * 0.1, h * 0.79, w * 0.8, h * 0.16, ink, {like: '↑28°  ↓28°', alpha: 0.8});
+            write(cr, `↑${degrees(view.high)}  ↓${degrees(view.low)}`, w * 0.1, h * 0.79, w * 0.8, h * 0.16, ink,
+                {like: '↑28°  ↓28°', alpha: 0.8});
         },
     },
     /** The temperature in the next twelve hours. */
     curve: {
         aspect: 1.75,
         draw(cr, w, h, view, ink) {
-            const [x, y, cw, ch] = [w * 0.02, h * 0.06, w * 0.96, h * 0.88], hours = view.hours.slice(0, HOURS + 1);
+            const [x, y, cw, ch] = [w * 0.02, h * 0.06, w * 0.96, h * 0.88];
+            const hours = view.hours.slice(0, HOURS + 1);
             roundedBox(cr, x, y, cw, ch, h * 0.16);
             paint(cr, ink, 0.12);
             cr.fillPreserve();
             cr.save();
             cr.clip();
             if (hours.length > 1) {
-                const values = hours.map(({value}) => value), low = Math.min(...values), room = Math.max(3, Math.max(...values) - low);
-                const points = values.map((value, i) => [x + cw * i / (values.length - 1), y + ch * (0.86 - (value - low) / room * 0.34)]);
+                const values = hours.map(({value}) => value);
+                const low = Math.min(...values);
+                const room = Math.max(3, Math.max(...values) - low);
+                const points = values.map((value, i) =>
+                    [x + cw * i / (values.length - 1), y + ch * (0.86 - (value - low) / room * 0.34)]);
                 const colours = hours.map(({celsius}) => warmth(celsius));
                 cr.newPath();
                 through(cr, points);
@@ -200,7 +225,8 @@ const OWN = {
     /** As in the top bar. */
     gnome: {
         aspect: 1.75,
-        draw: (cr, w, h, view, ink) => drawPair(cr, view, [w * 0.06, h * 0.1, w * 0.88, h * 0.8], oneColour(ink), ink, {big: 0.72, text: 0.36}),
+        draw: (cr, w, h, view, ink) => drawPair(cr, view, [w * 0.06, h * 0.1, w * 0.88, h * 0.8], oneColour(ink), ink,
+            {big: 0.72, text: 0.36}),
     },
     /** As a button in the top bar that is in use. */
     pill: {
@@ -218,15 +244,19 @@ const OWN = {
     days: {
         aspect: 2.3,
         draw(cr, w, h, view) {
-            const count = fits(w, h) ? 3 : 1, days = view.days.slice(0, count), each = w * 0.98 / count;
+            const count = fits(w, h) ? 3 : 1;
+            const days = view.days.slice(0, count);
+            const each = w * 0.98 / count;
             roundedBox(cr, w * 0.01, h * 0.05, w * 0.98, h * 0.9, h * 0.16);
             shade(cr, [0, 0, 0, h], view.day ? [[53, 132, 228], [26, 95, 180]] : [[61, 56, 70], [36, 31, 49]]);
             cr.fill();
             for (let i = 0; i < count; i++) {
                 const {kind, high, short: name = ''} = days[i] ?? view, x = w * 0.01 + each * i;
                 write(cr, name, x + each * 0.1, h * 0.13, each * 0.8, h * 0.16, WHITE, {like: 'Wed', alpha: 0.85});
-                drawSign(cr, {kind, day: i > 0 || view.day, time: view.time}, x + each / 2 - h * 0.21, h * 0.29, h * 0.42, palette(false));
-                write(cr, i ? degrees(high) : view.temp, x + each * 0.1, h * 0.71, each * 0.8, h * 0.18, WHITE, {like: LIKE});
+                drawSign(cr, {kind, day: i > 0 || view.day, time: view.time}, x + each / 2 - h * 0.21, h * 0.29,
+                    h * 0.42, palette(false));
+                write(cr, i ? degrees(high) : view.temp, x + each * 0.1, h * 0.71, each * 0.8, h * 0.18, WHITE,
+                    {like: LIKE});
             }
         },
     },

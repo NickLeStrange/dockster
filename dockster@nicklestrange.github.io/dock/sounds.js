@@ -14,6 +14,7 @@ import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 import {_} from '../shared/language.js';
 import {appById, appByName, appByProcess} from './matchApp.js';
 import {PipeWire} from './pipewire.js';
+import {wheelTurnsVolume} from './wheel.js';
 
 const START_MS = 250; // shorter ones are only a ping
 const LINGER_MS = 1500; // between two songs, say
@@ -84,9 +85,10 @@ export class Sounds {
             'stream-added', (_c, id) => this._add(id),
             'stream-removed', (_c, id) => this._remove(id), this);
         // Whose a sound is may only be known once the app's window is there.
-        Shell.AppSystem.get_default().connectObject('app-state-changed', () => this._sounds.size && this._queue(), this);
+        Shell.AppSystem.get_default().connectObject('app-state-changed',
+            () => this._sounds.size && this._queue(), this);
         settings.connectObject('changed::show-sound', () => this._sync(), 'changed::show-volume', () => this._sync(),
-            'changed::scroll-volume', () => this._sync(), this);
+            'changed::wheel-on-app', () => this._sync(), this);
         this._sync();
     }
 
@@ -97,7 +99,7 @@ export class Sounds {
 
     get _wanted() {
         return this._settings.get_boolean('show-sound') || this._settings.get_boolean('show-volume') ||
-            this._settings.get_boolean('scroll-volume') || Boolean(this._kept);
+            wheelTurnsVolume(this._settings) || Boolean(this._kept);
     }
 
     /** They are needed whatever the settings say: for the volume of a picture in picture (pip.js). */

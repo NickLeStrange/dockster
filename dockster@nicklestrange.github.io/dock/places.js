@@ -23,7 +23,8 @@ function dockDisplays(docks) {
     return docks.all.length > 1 ? docks.connected.filter(({index}) => docks.on(index)) : [];
 }
 
-const AREA_NAMES = {left: [N_('Left'), N_('Top')], centre: [N_('Middle'), N_('Middle')], right: [N_('Right'), N_('Bottom')],
+const AREA_NAMES = {left: [N_('Left'), N_('Top')], centre: [N_('Middle'), N_('Middle')],
+    right: [N_('Right'), N_('Bottom')],
     [IN_FLY_OUT]: [N_('In the Fly-Out'), N_('In the Fly-Out')]};
 
 /** Which area of the taskbar it is in. Apps stay together, but for those dragged elsewhere. */
@@ -31,14 +32,16 @@ function addAreas(menu, {docks, monitorIndex, settings}, key) {
     const dock = docks.on(monitorIndex);
     if (dock && !dock.isTaskbar && canFlyOut(key) && !settings.get_boolean('locked')) {
         const inside = dock.arrangement.areaOf(key) === IN_FLY_OUT;
-        menu.addAction(inside ? _('Take Out of the Fly-Out') : _('Keep in the Fly-Out'), () => dock.arrangement.setArea(key, inside ? AREAS[1] : IN_FLY_OUT));
+        menu.addAction(inside ? _('Take Out of the Fly-Out') : _('Keep in the Fly-Out'),
+            () => dock.arrangement.setArea(key, inside ? AREAS[1] : IN_FLY_OUT));
         return;
     }
     if (!dock?.isTaskbar || settings.get_boolean('locked') || isPinnedKey(key))
         return;
     const list = subMenu(_('Place on the Taskbar'));
     for (const area of canFlyOut(key) ? [...AREAS, IN_FLY_OUT] : AREAS) {
-        const item = list.menu.addAction(_(AREA_NAMES[area][dock.vertical ? 1 : 0]), () => dock.arrangement.setArea(key, area));
+        const item = list.menu.addAction(_(AREA_NAMES[area][dock.vertical ? 1 : 0]),
+            () => dock.arrangement.setArea(key, area));
         item.setOrnament(dock.arrangement.areaOf(key) === area ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
     }
     menu.addMenuItem(list);
@@ -64,7 +67,9 @@ export function addPlaces(menu, dock, key) {
         };
         syncs.push(() => {
             const chosen = read().find(([k]) => k === key)?.[part + 1] ?? [];
-            item.setOrnament(!chosen.length || chosen.includes(value) ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
+            item.setOrnament(!chosen.length || chosen.includes(value)
+                ? PopupMenu.Ornament.CHECK
+                : PopupMenu.Ornament.NONE);
         });
         list.menu.addMenuItem(item);
     };

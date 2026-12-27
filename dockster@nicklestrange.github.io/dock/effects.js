@@ -10,8 +10,8 @@
 //   scale: how big its movements are, 1 = as designed (the animation scale setting).
 // A piece is a rectangle of the stage (x1, y1, x2, y2), the part of the window it shows (s1, t1, s2, t2, 0..1; swapped
 // ends mirror it), its brightness and alpha, and optionally an angle: degrees, clockwise, round its middle, and a tint:
-// how much of its red, green and blue is left. A piece with a shape is a speck of a colour instead of a part of the window:
-// 'disc', 'box' or 'glow' (a soft light), colour: [r, g, b], 0..1.
+// how much of its red, green and blue is left. A piece with a shape is a speck of a colour instead of a part of the
+// window: 'disc', 'box' or 'glow' (a soft light), colour: [r, g, b], 0..1.
 
 import {chance, clamp01, framed, iconScale, middle, mix, part, smooth, strip, whole} from './effectSums.js';
 import {PLAYFUL} from './playfulEffects.js';
@@ -114,21 +114,37 @@ function flap(turned, scale) {
     const angle = Math.PI * turned;
     return Array.from({length: FOLD_STRIPS}, (_v, i) => {
         const [a, b] = [i / FOLD_STRIPS, (i + 1) / FOLD_STRIPS];
-        return {a, b, from: a * Math.cos(angle), to: b * Math.cos(angle),
-            larger: 1 + 0.16 * scale * Math.sin(angle) * (a + b) / 2};
+        return {
+            a,
+            b,
+            from: a * Math.cos(angle),
+            to: b * Math.cos(angle),
+            larger: 1 + 0.16 * scale * Math.sin(angle) * (a + b) / 2,
+        };
     });
 }
 
 /** Fold: folded like a letter, top over bottom, then side over side, and slipped into the icon. */
 function foldAt(p, {rect, hole, size, turn, scale = 1}) {
-    const down = smooth(part(p, 0, 0.34)), over = smooth(part(p, 0.34, 0.64)), go = smooth(part(p, 0.52, 1));
+    const down = smooth(part(p, 0, 0.34));
+    const over = smooth(part(p, 0.34, 0.64));
+    const go = smooth(part(p, 0.52, 1));
     const [cx, cy] = middle(rect);
     const [w, h] = [rect.width / 2, rect.height / 2];
     const pieces = []; // round the middle of the window, in half widths and heights
-    const lit = turned => turned < 0.5 ? 1 - 0.4 * Math.sin(Math.PI * turned) : BACK + 0.25 * (1 - Math.sin(Math.PI * turned));
+    const lit = turned => turned < 0.5
+        ? 1 - 0.4 * Math.sin(Math.PI * turned)
+        : BACK + 0.25 * (1 - Math.sin(Math.PI * turned));
     const add = (x1, y1, x2, y2, s1, t1, s2, t2, brightness) => pieces.push({
-        x1: Math.min(x1, x2), y1: Math.min(y1, y2), x2: Math.max(x1, x2), y2: Math.max(y1, y2),
-        s1: x1 <= x2 ? s1 : s2, t1: y1 <= y2 ? t1 : t2, s2: x1 <= x2 ? s2 : s1, t2: y1 <= y2 ? t2 : t1, brightness,
+        x1: Math.min(x1, x2),
+        y1: Math.min(y1, y2),
+        x2: Math.max(x1, x2),
+        y2: Math.max(y1, y2),
+        s1: x1 <= x2 ? s1 : s2,
+        t1: y1 <= y2 ? t1 : t2,
+        s2: x1 <= x2 ? s2 : s1,
+        t2: y1 <= y2 ? t2 : t1,
+        brightness,
     });
     if (over === 0) {
         add(-1, 0, 1, 1, 0, 0.5, 1, 1, 1);
@@ -138,7 +154,8 @@ function foldAt(p, {rect, hole, size, turn, scale = 1}) {
         // Folded once, what shows is the back of the top half. One side of it folds over the other (towards the icon).
         add(0, 0, turn < 0 ? 1 : -1, 1, 0.5, 0.5, turn < 0 ? 1 : 0, 0, lit(1));
         for (const {a, b, from, to, larger} of flap(over, scale)) {
-            add(turn * from, 0.5 - larger / 2, turn * to, 0.5 + larger / 2, 0.5 + turn * a / 2, 0.5, 0.5 + turn * b / 2, 0,
+            add(turn * from, 0.5 - larger / 2, turn * to, 0.5 + larger / 2, 0.5 + turn * a / 2, 0.5,
+                0.5 + turn * b / 2, 0,
                 lit(over) * lit(1));
         }
     }
@@ -146,8 +163,14 @@ function foldAt(p, {rect, hole, size, turn, scale = 1}) {
     const k = mix(1, iconScale(rect, size), go);
     const [ox, oy] = [mix(cx, hole[0] + turn * w * k / 2, go), mix(cy, hole[1] - h * k / 2, go)];
     const alpha = 1 - smooth(part(p, 0.85, 1));
-    return pieces.map(q => ({...q, alpha,
-        x1: ox + q.x1 * w * k, y1: oy + q.y1 * h * k, x2: ox + q.x2 * w * k, y2: oy + q.y2 * h * k}));
+    return pieces.map(q => ({
+        ...q,
+        alpha,
+        x1: ox + q.x1 * w * k,
+        y1: oy + q.y1 * h * k,
+        x2: ox + q.x2 * w * k,
+        y2: oy + q.y2 * h * k,
+    }));
 }
 
 const SHARDS = 120; // about how many
@@ -170,11 +193,20 @@ function shatterAt(p, {rect, hole, size, scale = 1}) {
         const drawn = q ** 2.2;
         const burst = Math.sin(Math.PI * Math.min(1, q * 1.2)) * 0.22 * scale;
         const k = mix(1, Math.min(1, size / 3 / Math.max(w, h)), smooth(q));
-        const px = mix(x + (x - cx) * burst, hole[0], drawn), py = mix(y + (y - cy) * burst, hole[1], drawn);
+        const px = mix(x + (x - cx) * burst, hole[0], drawn);
+        const py = mix(y + (y - cy) * burst, hole[1], drawn);
         out.push({
-            x1: px - w * k / 2, y1: py - h * k / 2, x2: px + w * k / 2, y2: py + h * k / 2,
-            s1: c / columns, t1: r / rows, s2: (c + 1) / columns, t2: (r + 1) / rows,
-            angle: (chance(i, 2) - 0.5) * 540 * scale * smooth(q), brightness: 1, alpha: 1 - part(q, 0.85, 1),
+            x1: px - w * k / 2,
+            y1: py - h * k / 2,
+            x2: px + w * k / 2,
+            y2: py + h * k / 2,
+            s1: c / columns,
+            t1: r / rows,
+            s2: (c + 1) / columns,
+            t2: (r + 1) / rows,
+            angle: (chance(i, 2) - 0.5) * 540 * scale * smooth(q),
+            brightness: 1,
+            alpha: 1 - part(q, 0.85, 1),
         });
     }
     return out;

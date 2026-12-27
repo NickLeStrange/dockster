@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The picture in the editor's window (editor.js), under the drawings. Where these made it larger, squares show what stays
-// see-through.
+// The picture in the editor's window (editor.js), under the drawings. Where these made it larger, squares show what
+// stays see-through.
 
 import Gdk from 'gi://Gdk?version=4.0';
 import GObject from 'gi://GObject';
@@ -26,12 +26,14 @@ class DocksterSheet extends Gtk.Widget {
     vfunc_snapshot(snapshot) {
         const {scale, x, y, whole} = this._where(), {width, height} = this._texture;
         if (whole.width > width || whole.height > height) {
-            snapshot.push_repeat(rect(x + whole.x * scale, y + whole.y * scale, whole.width * scale, whole.height * scale), rect(0, 0, 2 * SQUARE, 2 * SQUARE));
+            snapshot.push_repeat(rect(x + whole.x * scale, y + whole.y * scale, whole.width * scale,
+                whole.height * scale), rect(0, 0, 2 * SQUARE, 2 * SQUARE));
             snapshot.append_color(grey(0.86), rect(0, 0, 2 * SQUARE, 2 * SQUARE));
             snapshot.append_color(grey(0.74), rect(0, 0, SQUARE, SQUARE));
             snapshot.append_color(grey(0.74), rect(SQUARE, SQUARE, SQUARE, SQUARE));
             snapshot.pop();
         }
-        snapshot.append_scaled_texture(this._texture, Gsk.ScalingFilter.TRILINEAR, rect(x, y, width * scale, height * scale));
+        snapshot.append_scaled_texture(this._texture, Gsk.ScalingFilter.TRILINEAR,
+            rect(x, y, width * scale, height * scale));
     }
 });

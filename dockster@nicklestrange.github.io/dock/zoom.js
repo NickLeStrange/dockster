@@ -13,9 +13,9 @@
 // what is under the pointer stays under it, and there is no step anywhere.
 //
 // On a taskbar there is nowhere to grow to at the ends: each area stays where it is held (the left one by its left end,
-// the right one by its right, the middle one by its middle). So is a dock with too little room beside it. What is pushed
-// the other way for that would slide from under the pointer, so the curve is centred a little aside, on just what comes
-// to be under it.
+// the right one by its right, the middle one by its middle). So is a dock with too little room beside it. What is
+// pushed the other way for that would slide from under the pointer, so the curve is centred a little aside, on just
+// what comes to be under it.
 
 import Clutter from 'gi://Clutter';
 
@@ -38,7 +38,10 @@ function magnify(d, amount, reach) {
     };
 }
 
-/** Where the curve has its middle, and how far all of an area is moved, for its hold not to move. hold: its ends or middle */
+/**
+ * Where the curve has its middle, and how far all of an area is moved, for its hold not to move. hold: its ends or
+ * middle
+ */
 function holdStill(hold, pointer, amount, reach) {
     const offset = at => -hold.reduce((sum, end) => sum + magnify(end - at, amount, reach).shift, 0) / hold.length;
     // (at + offset(at) only ever grows with at)
@@ -72,7 +75,7 @@ export class IconZoom {
 
     /** The setting is on and animations are welcome. */
     get enabled() {
-        return this._dock.settings.get_boolean('icon-zoom') && animates();
+        return this._dock.zooms && animates();
     }
 
     /** How much an icon grows right under the pointer (1.5 = half as big again). */
@@ -149,12 +152,17 @@ export class IconZoom {
             this._drawn = this._state();
     }
 
-    /** Whether there is too little of the screen left before the dock's start, and after its end, for all it can grow. */
+    /**
+     * Whether there is too little of the screen left before the dock's start, and after its end, for all it can grow.
+     */
     _crampedEnds(reach) {
-        const {monitor: m, vertical, x, y, width, height} = this._dock, most = (this.factor - 1) * reach / 2;
+        const {monitor: m, vertical, x, y, width, height} = this._dock;
+        const most = (this.factor - 1) * reach / 2;
         if (!m)
             return [false, false];
-        const [before, after] = vertical ? [y - m.y, m.y + m.height - y - height] : [x - m.x, m.x + m.width - x - width];
+        const [before, after] = vertical
+            ? [y - m.y, m.y + m.height - y - height]
+            : [x - m.x, m.x + m.width - x - width];
         return [before < most, after < most];
     }
 
@@ -165,13 +173,17 @@ export class IconZoom {
         const along = box => vertical ? [box.y1, box.y2] : [box.x1, box.x2];
         const items = dock.zoomItems;
         const reach = REACH * dock.itemLength; // (widgets can be wider than an icon)
-        const groups = dock.isTaskbar ? dock.placement.areas : [items], cramped = dock.isTaskbar ? null : this._crampedEnds(reach);
+        const groups = dock.isTaskbar ? dock.placement.areas : [items];
+        const cramped = dock.isTaskbar ? null : this._crampedEnds(reach);
         let held = {at: this._pointer, offset: 0};
         groups.forEach((group, area) => {
             if (!group.length)
                 return;
-            const boxes = group.map(item => along(item.get_allocation_box())), [first, last] = [boxes[0][0], boxes.at(-1)[1]];
-            const hold = dock.isTaskbar ? [[first], [first, last], [last]][area] : [first, last].filter((_end, i) => cramped[i]);
+            const boxes = group.map(item => along(item.get_allocation_box()));
+            const [first, last] = [boxes[0][0], boxes.at(-1)[1]];
+            const hold = dock.isTaskbar
+                ? [[first], [first, last], [last]][area]
+                : [first, last].filter((_end, i) => cramped[i]);
             if (hold.length)
                 held = holdStill(hold, this._pointer, amount, reach);
             const {at, offset} = held;
@@ -182,7 +194,8 @@ export class IconZoom {
             });
         });
         const length = vertical ? dock.height : dock.width;
-        dock.look.setSpread(-magnify(-held.at, amount, reach).shift - held.offset, magnify(length - held.at, amount, reach).shift + held.offset);
+        dock.look.setSpread(-magnify(-held.at, amount, reach).shift - held.offset,
+            magnify(length - held.at, amount, reach).shift + held.offset);
         dock.previews.follow();
     }
 

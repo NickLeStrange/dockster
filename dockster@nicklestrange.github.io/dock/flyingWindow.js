@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A window as an effect (effects.js, windowEffects.js) has it, drawn from a snapshot in the pieces the effect gives for each
-// frame. (Clutter's DeformEffect, which would bend the window itself, draws nothing on some systems, software rendering
-// among them.) minimize.js and openClose.js have it instead of the window while it is on its way.
+// A window as an effect (effects.js, windowEffects.js) has it, drawn from a snapshot in the pieces the effect gives for
+// each frame. (Clutter's DeformEffect, which would bend the window itself, draws nothing on some systems, software
+// rendering among them.) minimize.js and openClose.js have it instead of the window while it is on its way.
 
 import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
@@ -14,7 +14,8 @@ import {keepSteady} from './steady.js';
 
 const SHADES = 32; // steps of brightness, of each colour and of how clear it is (one pipeline each)
 const SPECK = 64; // px, the pictures of specks
-const SHOWN = {disc: [0, 0, 1, 1], glow: [0, 0, 1, 1], box: [0.5, 0.5, 0.5, 0.5]}; // of its picture: a box is the middle of a disc
+// of its picture: a box is the middle of a disc
+const SHOWN = {disc: [0, 0, 1, 1], glow: [0, 0, 1, 1], box: [0.5, 0.5, 0.5, 0.5]};
 
 /** A white round picture; strength: how much of it there is, for how far from the middle (0..1). */
 function roundPicture(ctx, strength) {
@@ -66,7 +67,8 @@ class FlyingWindow extends Clutter.Actor {
         };
         this._way.connect('notify::value', sync);
         sync();
-        this._way.ease(to, {duration, mode: Clutter.AnimationMode.LINEAR, onStopped: done}); // the effect shapes its own pace
+        // the effect shapes its own pace
+        this._way.ease(to, {duration, mode: Clutter.AnimationMode.LINEAR, onStopped: done});
         const transition = this._way.get_transition('value');
         if (transition)
             keepSteady(transition);
@@ -89,20 +91,23 @@ class FlyingWindow extends Clutter.Actor {
         const name = {glow: 'glow', disc: 'disc', box: 'disc'}[shape] ?? 'window';
         let kind = this._kinds.get(name);
         if (!kind) {
-            kind = this._makeKind(roundPicture(this._ctx, name === 'glow' ? away => (1 - Math.min(1, away)) ** 2 : away => (1 - away) * SPECK / 4));
+            kind = this._makeKind(roundPicture(this._ctx,
+                name === 'glow' ? away => (1 - Math.min(1, away)) ** 2 : away => (1 - away) * SPECK / 4));
             this._kinds.set(name, kind);
         }
         return kind;
     }
 
     _pipeline({shape, brightness, alpha, colour = PLAIN, tint = colour}) {
-        const {base, shades} = this._kind(shape), steps = [...tint.map(c => c * brightness), alpha].map(v => Math.round(v * SHADES));
+        const {base, shades} = this._kind(shape);
+        const steps = [...tint.map(c => c * brightness), alpha].map(v => Math.round(v * SHADES));
         const key = steps.reduce((sum, step) => sum * (SHADES + 1) + step, 0);
         let pipeline = shades.get(key);
         if (!pipeline) {
             pipeline = base.copy();
             const c = new Cogl.Color(), [r, g, b, a] = steps.map(step => step / SHADES);
-            c.init_from_4f(r * a, g * a, b * a, shape === 'glow' ? a * 0.85 : a); // premultiplied; a light also adds to what is behind it
+            // premultiplied; a light also adds to what is behind it
+            c.init_from_4f(r * a, g * a, b * a, shape === 'glow' ? a * 0.85 : a);
             pipeline.set_color(c);
             shades.set(key, pipeline);
         }
@@ -114,7 +119,8 @@ class FlyingWindow extends Clutter.Actor {
         for (const q of this._effect.at(this.progress, this.move)) {
             if (q.alpha <= 0 || q.x2 - q.x1 < 0.05 || q.y2 - q.y1 < 0.05)
                 continue;
-            const pipeline = this._pipeline(q), [s1, t1, s2, t2] = SHOWN[q.shape] ?? [q.s1, q.t1, q.s2, q.t2];
+            const pipeline = this._pipeline(q);
+            const [s1, t1, s2, t2] = SHOWN[q.shape] ?? [q.s1, q.t1, q.s2, q.t2];
             if (!q.angle) {
                 fb.draw_textured_rectangle(pipeline, q.x1, q.y1, q.x2, q.y2, s1, t1, s2, t2);
                 continue;

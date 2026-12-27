@@ -20,19 +20,26 @@ function* citiesIn(place) {
 
 function allCities() {
     cities ??= [...citiesIn(GWeather.Location.get_world())].filter(city => city.has_coords()).map(city => {
-        const name = city.get_name(), region = city.get_parent()?.get_name(), country = city.get_country_name();
+        const name = city.get_name();
+        const region = city.get_parent()?.get_name();
+        const country = city.get_country_name();
         const where = [...new Set([region, country])].filter(Boolean).join(', ');
         return {name, where, coords: city.get_coords(), sought: plain(name), all: plain(` ${name} ${where}`)};
     });
     return cities;
 }
 
-/** Up to six with words that begin with all those typed: the nearest to it first. Each {name, where, coords: [latitude, longitude]}. */
+/**
+ * Up to six with words that begin with all those typed: the nearest to it first. Each {name, where, coords: [latitude,
+ * longitude]}.
+ */
 export function findCities(typed) {
     const words = plain(typed).split(/[\s,]+/).filter(Boolean);
     if (!words.length)
         return [];
-    const whole = words.join(' '), rank = ({sought}) => [sought === whole, sought.startsWith(whole), sought.startsWith(words[0]), true].indexOf(true);
+    const whole = words.join(' ');
+    const rank = ({sought}) => [sought === whole, sought.startsWith(whole), sought.startsWith(words[0]),
+        true].indexOf(true);
     return allCities().filter(({all}) => words.every(word => all.includes(` ${word}`)))
         .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).slice(0, MOST);
 }

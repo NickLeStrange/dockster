@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How the notification bell looks. Each draws {waiting: there are some, quiet: they don't pop up, and then most of them sleep}.
+// How the notification bell looks. Each draws {waiting: there are some, quiet: they don't pop up, and then most of them
+// sleep}.
 
 import Cairo from 'cairo';
 
@@ -28,8 +29,10 @@ export function ringing(p, {waiting, quiet}, draw) {
         p.moving(0.5, 0.5, {size: 0.03, up: 0.012, seconds: quiet ? 4.5 : 3.4}, draw);
         return;
     }
-    const since = p.goes(RINGS_S) * RINGS_S, fades = Math.min(1, since * 8) * Math.max(0, 1 - since / (RINGS_S * 0.8)) ** 1.5;
-    p.at(0.5, 0.12, {turn: p.time && 0.075 * fades * Math.sin(since * 5.5 * Math.PI)}, () => p.at(-0.5, -0.12, {}, draw));
+    const since = p.goes(RINGS_S) * RINGS_S;
+    const fades = Math.min(1, since * 8) * Math.max(0, 1 - since / (RINGS_S * 0.8)) ** 1.5;
+    p.at(0.5, 0.12, {turn: p.time && 0.075 * fades * Math.sin(since * 5.5 * Math.PI)},
+        () => p.at(-0.5, -0.12, {}, draw));
 }
 
 /** What is drawn cuts a hole into what is there. */
@@ -82,24 +85,27 @@ export const BELLS = new Looks({
     bubble: oneColour((p, _state, ink) => {
         p.box(0.1, 0.14, 0.8, 0.56, 0.16, ink);
         p.shape([[0.3, 0.6], [0.3, 0.9], [0.57, 0.68]], ink);
-        cut(p, () => [0.32, 0.5, 0.68].forEach(x => p.disc(x, 0.42 - 0.06 * Math.max(0, p.sway(1.4, -x)), 0.05, WHITE)));
+        cut(p, () =>
+            [0.32, 0.5, 0.68].forEach(x => p.disc(x, 0.42 - 0.06 * Math.max(0, p.sway(1.4, -x)), 0.05, WHITE)));
     }),
     dot: oneColour((p, {waiting}, ink) => {
         p.disc(0.5, 0.5, 0.17 + 0.02 * p.sway(1.6), ink, waiting ? {} : {line: 0.06});
-        p.stream(2, 2.2, (at, strong) => p.disc(0.5, 0.5, 0.17 + 0.3 * at, ink, {line: 0.03, alpha: strong * (1 - at) * 0.8}));
+        p.stream(2, 2.2,
+            (at, strong) => p.disc(0.5, 0.5, 0.17 + 0.3 * at, ink, {line: 0.03, alpha: strong * (1 - at) * 0.8}));
     }),
     gnome: oneColour((p, _state, ink) => {
         p.path(bell(0.78), ink);
         p.arc(0.5, 0.735, 0.04, 0.25, 0.75, 0.07, ink);
     }),
-    golden: sleeper((p, state) => ringing(p, state, () => p.at(0.5, 0.5, {turn: state.waiting ? 0.03 : 0}, () => p.at(-0.5, -0.5, {}, () => {
-        p.disc(0.5, 0.13, 0.055, '#d18f1e', {line: 0.04});
-        p.disc(0.5, 0.8, 0.09, '#b87412');
-        p.path(bell(1.08), ['#ffe27a', '#f0a51f']);
-        p.path('M0.37 0.3 C0.32 0.4 0.33 0.5 0.32 0.6', WHITE, {line: 0.05, alpha: 0.65});
-        p.box(0.13, 0.69, 0.74, 0.08, 0.04, '#d9921d');
-        p.twinkle([[0.36, 0.3], [0.66, 0.55], [0.5, 0.2]], 0.1);
-    })))),
+    golden: sleeper((p, state) => ringing(p, state,
+        () => p.at(0.5, 0.5, {turn: state.waiting ? 0.03 : 0}, () => p.at(-0.5, -0.5, {}, () => {
+            p.disc(0.5, 0.13, 0.055, '#d18f1e', {line: 0.04});
+            p.disc(0.5, 0.8, 0.09, '#b87412');
+            p.path(bell(1.08), ['#ffe27a', '#f0a51f']);
+            p.path('M0.37 0.3 C0.32 0.4 0.33 0.5 0.32 0.6', WHITE, {line: 0.05, alpha: 0.65});
+            p.box(0.13, 0.69, 0.74, 0.08, 0.04, '#d9921d');
+            p.twinkle([[0.36, 0.3], [0.66, 0.55], [0.5, 0.2]], 0.1);
+        })))),
     neon: sleeper((p, {waiting}) => {
         p.box(0.05, 0.05, 0.9, 0.9, 0.2, '#160f26');
         p.glow(0.5, 0.5, 0.42, '#ffb52e', waiting ? 0.6 : 0.2);
@@ -112,20 +118,25 @@ export const BELLS = new Looks({
         p.box(0.08, 0.76, 0.84, 0.12, 0.05, '#7a4a25');
         p.path('M0.14 0.76 C0.14 0.26 0.86 0.26 0.86 0.76 Z', ['#f4f7fb', '#a8b3c4']);
         p.path('M0.25 0.66 C0.28 0.5 0.36 0.44 0.45 0.42', WHITE, {line: 0.05, alpha: 0.9});
-        const isDown = p.time ? p.now(waiting ? 1.2 : 4, 0.2) : waiting, knob = isDown ? 0.31 : 0.27;
+        const isDown = p.time ? p.now(waiting ? 1.2 : 4, 0.2) : waiting;
+        const knob = isDown ? 0.31 : 0.27;
         p.box(0.46, knob, 0.08, 0.12, 0.03, '#d9a62c');
         p.disc(0.5, knob, 0.07, '#f4c542');
         if (waiting) {
             const alpha = p.pulse(1.2, 0, 0.1);
-            [[-1, 0.2], [1, 0.2]].forEach(([side, y]) => p.line([[0.5 + side * 0.2, y + 0.06], [0.5 + side * 0.32, y - 0.04]], 0.04, '#f4c542', {alpha}));
+            [[-1, 0.2],
+                [1, 0.2]].forEach(([side, y]) => p.line([[0.5 + side * 0.2, y + 0.06], [0.5 + side * 0.32, y - 0.04]],
+                    0.04, '#f4c542', {alpha}));
         }
-        p.within(0.14, 0.3, 0.72, 0.46, 0, () => p.time && p.box(p.goes(3) * 1.6 - 0.3, 0.2, 0.09, 0.6, 0, WHITE, {turn: 0.05, alpha: 0.35}));
+        p.within(0.14, 0.3, 0.72, 0.46, 0,
+            () => p.time && p.box(p.goes(3) * 1.6 - 0.3, 0.2, 0.09, 0.6, 0, WHITE, {turn: 0.05, alpha: 0.35}));
     }),
     /** Its flag is up when there is post. */
     mailbox: sleeper((p, {waiting}) => {
         p.box(0.43, 0.6, 0.12, 0.36, 0.02, '#9b6a37');
         p.path('M0.08 0.68 L0.08 0.42 C0.08 0.14 0.44 0.14 0.44 0.42 L0.44 0.68 Z', '#2f64b5');
-        p.path('M0.26 0.21 L0.72 0.21 C0.94 0.21 0.94 0.42 0.94 0.42 L0.94 0.68 L0.44 0.68 L0.44 0.42 C0.44 0.3 0.36 0.22 0.26 0.21 Z', ['#5b9bf2', '#3d79d1']);
+        p.path('M0.26 0.21 L0.72 0.21 C0.94 0.21 0.94 0.42 0.94 0.42 L0.94 0.68 L0.44 0.68 L0.44 0.42 C0.44 0.3 0.36 0.22 0.26 0.21 Z',
+            ['#5b9bf2', '#3d79d1']);
         p.box(0.14, 0.42, 0.24, 0.05, 0.02, '#173a72');
         if (waiting)
             p.box(0.12, 0.32 - 0.03 * p.sway(1.7), 0.28, 0.13, 0.01, WHITE);
@@ -150,7 +161,8 @@ export const BELLS = new Looks({
     }),
     cat: sleeper((p, {waiting, quiet}) => {
         for (const side of [-1, 1]) {
-            p.shape([[0.5 + side * (0.36 + 0.03 * p.sway(1.8, side / 4)), 0.06], [0.5 + side * 0.38, 0.42], [0.5 + side * 0.08, 0.2]], '#5b5f73');
+            p.shape([[0.5 + side * (0.36 + 0.03 * p.sway(1.8, side / 4)), 0.06], [0.5 + side * 0.38, 0.42],
+                [0.5 + side * 0.08, 0.2]], '#5b5f73');
             p.shape([[0.5 + side * 0.31, 0.15], [0.5 + side * 0.32, 0.32], [0.5 + side * 0.17, 0.22]], '#ffb3c0');
         }
         p.oval(0.5, 0.47, 0.4, 0.34, ['#737892', '#555a70']);
@@ -161,7 +173,8 @@ export const BELLS = new Looks({
         p.line([[0.43 + over, 0.87], [0.57 + over, 0.87]], 0.02, '#8a5a10');
     }),
     owl: sleeper((p, {quiet}) => {
-        p.path('M0.12 0.08 Q0.3 0.18 0.5 0.18 Q0.7 0.18 0.88 0.08 C0.95 0.4 0.93 0.94 0.5 0.94 C0.07 0.94 0.05 0.4 0.12 0.08 Z', ['#9a78d6', '#6b4bae']);
+        p.path('M0.12 0.08 Q0.3 0.18 0.5 0.18 Q0.7 0.18 0.88 0.08 C0.95 0.4 0.93 0.94 0.5 0.94 C0.07 0.94 0.05 0.4 0.12 0.08 Z',
+            ['#9a78d6', '#6b4bae']);
         p.oval(0.5, 0.75, 0.22, 0.17, '#d9c6ff');
         for (const x of [0.32, 0.68]) {
             p.disc(x, 0.42, 0.18, WHITE);
@@ -183,7 +196,8 @@ export const BELLS = new Looks({
             p.text('!', 0.42, 0.6 - 0.03 * p.sway(0.8), 0.16, 0.2, '#7a86bd');
     }),
     duck: sleeper((p, {waiting, quiet}) => {
-        p.path('M0.1 0.6 C0.2 0.64 0.3 0.62 0.36 0.56 L0.74 0.52 C0.9 0.6 0.86 0.9 0.6 0.9 L0.4 0.9 C0.2 0.9 0.1 0.76 0.1 0.6 Z', ['#ffd93d', '#f7b61c']);
+        p.path('M0.1 0.6 C0.2 0.64 0.3 0.62 0.36 0.56 L0.74 0.52 C0.9 0.6 0.86 0.9 0.6 0.9 L0.4 0.9 C0.2 0.9 0.1 0.76 0.1 0.6 Z',
+            ['#ffd93d', '#f7b61c']);
         p.disc(0.62, 0.36, 0.23, ['#ffe25e', '#fccb2b']);
         p.path('M0.34 0.68 Q0.48 0.62 0.58 0.7 Q0.5 0.84 0.34 0.68 Z', '#ea9f12');
         if (quiet)
@@ -194,7 +208,8 @@ export const BELLS = new Looks({
             : 'M0.79 0.34 Q0.97 0.36 0.97 0.42 Q0.88 0.48 0.79 0.45 ' +
             'Z', '#ff8a2b');
         if (p.time)
-            p.line(Array.from({length: 23}, (_v, i) => [0.06 + i * 0.04, 0.93 + 0.018 * p.sway(1.5, i * 0.13)]), 0.035, '#7cc7ff');
+            p.line(Array.from({length: 23}, (_v, i) => [0.06 + i * 0.04, 0.93 + 0.018 * p.sway(1.5, i * 0.13)]), 0.035,
+                '#7cc7ff');
         else
             p.line([[0.06, 0.93], [0.94, 0.93]], 0.035, '#7cc7ff');
     }),
@@ -216,7 +231,8 @@ export const BELLS = new Looks({
     }),
     bee: sleeper((p, {quiet}) => {
         for (const [x, turn] of [[0.38, -0.05], [0.6, 0.06]])
-            p.oval(x, 0.27, 0.13 - 0.05 * Math.abs(p.sway(0.24)), 0.21, '#d6f0ff', {turn: turn * (1 + p.sway(0.24)), alpha: 0.85});
+            p.oval(x, 0.27, 0.13 - 0.05 * Math.abs(p.sway(0.24)), 0.21, '#d6f0ff',
+                {turn: turn * (1 + p.sway(0.24)), alpha: 0.85});
         p.shape([[0.08, 0.6], [0.22, 0.52], [0.22, 0.68]], '#2b2320');
         p.oval(0.52, 0.6, 0.35, 0.27, ['#ffdc4a', '#f7b51c']);
         p.within(0.17, 0.33, 0.7, 0.54, 0.26, () => [0.27, 0.43].forEach(x => p.box(x, 0.3, 0.085, 0.6, 0, '#2b2320')));
@@ -263,8 +279,10 @@ export const BELLS = new Looks({
             p.disc(0.18 + i * 0.16, 0.5 + (i % 4 ? 0.03 : 0), 0.035, c, {alpha: p.pulse(1, -i / 5, 0.25)}));
     }),
 }).rocking({
-    gnome: {y: 0.15, turn: 0.03, seconds: 1.8}, ghost: {up: 0.035, over: 0.015, seconds: 3}, duck: {y: 0.93, turn: 0.012, up: 0.012, seconds: 2.4},
-    bee: {up: 0.03, over: 0.03, seconds: 1.7}, lantern: {y: 0.02, turn: 0.018, seconds: 3.2}, saucer: {up: 0.025, over: 0.03, seconds: 2.8}, owl: {turn: 0.01,
+    gnome: {y: 0.15, turn: 0.03, seconds: 1.8}, ghost: {up: 0.035, over: 0.015, seconds: 3},
+    duck: {y: 0.93, turn: 0.012, up: 0.012, seconds: 2.4},
+    bee: {up: 0.03, over: 0.03, seconds: 1.7}, lantern: {y: 0.02, turn: 0.018, seconds: 3.2},
+    saucer: {up: 0.025, over: 0.03, seconds: 2.8}, owl: {turn: 0.01,
         seconds: 3.2},
     letter: {turn: 0.008, seconds: 1.9}, cat: {turn: 0.008, seconds: 2.6}, robot: {turn: 0.007, seconds: 1.6},
 });

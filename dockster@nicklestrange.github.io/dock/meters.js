@@ -38,7 +38,8 @@ class Meter extends DockWidget {
         this._value = {fraction: null, text: '–', detail: ''};
         this._cancellable = new Gio.Cancellable();
         const anew = () => this.repaint();
-        this.settings.connectObject('changed::meter-shows', anew, 'changed::desktop-meter-shows', anew, 'changed::weather-unit', anew, this);
+        this.settings.connectObject('changed::meter-shows', anew, 'changed::desktop-meter-shows', anew,
+            'changed::weather-unit', anew, this);
         this.refresh();
         this._measure();
         this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, EVERY_S, () => {
@@ -100,8 +101,11 @@ class Meter extends DockWidget {
     }
 
     lookData(onDesktop) {
-        const {fraction, text} = this._value, {busy, hot} = this._histories, kind = KINDS[this.kind];
-        const usual = {...kind, fraction, text, history: busy}, shows = this.settings.get_string(onDesktop ? 'desktop-meter-shows' : 'meter-shows');
+        const {fraction, text} = this._value;
+        const {busy, hot} = this._histories;
+        const kind = KINDS[this.kind];
+        const usual = {...kind, fraction, text, history: busy};
+        const shows = this.settings.get_string(onDesktop ? 'desktop-meter-shows' : 'meter-shows');
         if (!this._heat || shows === 'busy')
             return usual;
         const {celsius, limit} = this._heat, say = heat => degrees(this._inUnit(heat).value);

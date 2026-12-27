@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// An icon's picture, sharp at rest and zoomed (zoom.js): drawn at its own size, and, for zooming, at its largest too and
-// shown scaled down from that. Both are made up front, as icons load a moment after they are asked for.
+// An icon's picture, sharp at rest and zoomed (zoom.js): drawn at its own size, and, for zooming, at its largest too
+// and shown scaled down from that. Both are made up front, as icons load a moment after they are asked for.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';

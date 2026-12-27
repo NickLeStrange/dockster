@@ -2,12 +2,14 @@
 //
 // Where the dock is, and its size: a dock at its edge, or off it (freeDock.js), or a taskbar.
 //
-// The user can have it as a taskbar for good (setting `taskbar`): along its whole edge, with what is on it in three areas
-// (shared/layout.js) that the spacers keep apart. The middle one is in the middle of the screen whatever is beside it.
+// The user can have it as a taskbar for good (setting `taskbar`): along its whole edge, with what is on it in three
+// areas (shared/layout.js) that the spacers keep apart. The middle one is in the middle of the screen whatever is
+// beside it.
 //
-// Else it becomes one for a time: while a window on the display's current workspace is maximised, the dock stretches from edge to edge
-// of its side, flush with it and with square corners, icons centred (a setting turns this off); it goes back when no
-// such window is left and in the overview. The change is animated (taskbarProgress 0 = dock, 1 = taskbar).
+// Else it becomes one for a time: while a window on the display's current workspace is maximised, the dock stretches
+// from edge to edge of its side, flush with it and with square corners, icons centred (a setting turns this off); it
+// goes back when no such window is left and in the overview. The change is animated (taskbarProgress 0 = dock, 1 =
+// taskbar).
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -43,7 +45,8 @@ export class Placement {
         this._panel = new St.Adjustment({actor: dock, lower: 0, upper: 1000, value: this._panelHeight});
         this._panel.connect('notify::value', () => this.update());
         dock.connectObject('notify::allocation', () => this.queueUpdate(), this);
-        Main.layoutManager.panelBox.connectObject('notify::visible', () => this.syncPanel(), 'notify::height', () => this.syncPanel(), this);
+        Main.layoutManager.panelBox.connectObject('notify::visible', () => this.syncPanel(), 'notify::height',
+            () => this.syncPanel(), this);
     }
 
     /** What GNOME's top bar takes of this display at the moment, px. */
@@ -61,7 +64,11 @@ export class Placement {
         if (this._dock.position === 'bottom' || !this._dock.mapped)
             this._panel.value = height;
         else
-            this._panel.ease(height, {duration: PANEL_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onStopped: () => this.update({settled: true})});
+            this._panel.ease(height, {
+                duration: PANEL_MS,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onStopped: () => this.update({settled: true}),
+            });
     }
 
     /** Where a dock at the top has its edge: below GNOME's top bar, if that is there. px of the screen */
@@ -74,9 +81,24 @@ export class Placement {
         return this._dock.settings.get_boolean('floating') ? GAP : 0;
     }
 
-    /** The screen edge the dock sits against, its corners there square ('bottom', 'top', 'left', 'right'), or null: floating. */
+    /**
+     * The screen edge the dock sits against, its corners there square ('bottom', 'top', 'left', 'right'), or null:
+     * floating.
+     */
     get stuckEdge() {
         return this.gap || this._dock.free.on ? null : this._dock.position;
+    }
+
+    /**
+     * The sides its border is on: not the one at the screen's edge; along the whole edge, only the one towards the
+     * windows.
+     */
+    get borderSides() {
+        const {position} = this._dock;
+        const across = {bottom: 'top', top: 'bottom', left: 'right', right: 'left'}[position];
+        return this._taskbar.value === 1
+            ? [across]
+            : ['top', 'right', 'bottom', 'left'].filter(side => side !== this.stuckEdge);
     }
 
     /** 0 = dock, 1 = taskbar; in between while it changes. */
@@ -113,15 +135,20 @@ export class Placement {
         });
     }
 
-    /** It always is one; or stretching is on, and a window on the display's current workspace is maximised (not in the overview). */
+    /**
+     * It always is one; or stretching is on, and a window on the display's current workspace is maximised (not in the
+     * overview).
+     */
     _wantsTaskbar() {
         if (this.hasAreas)
             return true;
-        if (this._dock.free.on || !this._dock.settings.get_boolean('stretch') || Main.overview.visible || Main.overview.animationInProgress)
+        if (this._dock.free.on || !this._dock.settings.get_boolean('stretch') || Main.overview.visible ||
+            Main.overview.animationInProgress)
             return false;
         const index = this._dock.monitorIndex;
         return global.workspace_manager.get_active_workspace().list_windows().some(window =>
-            window.get_window_type() === Meta.WindowType.NORMAL && !window.minimized && window.showing_on_its_workspace() &&
+            window.get_window_type() === Meta.WindowType.NORMAL && !window.minimized &&
+                window.showing_on_its_workspace() &&
             window.get_monitor() === index && window.is_maximized());
     }
 
@@ -150,15 +177,23 @@ export class Placement {
         const [, width] = node.adjust_preferred_width(0, contentWidth);
         const [, contentHeight] = dock.layout_manager.get_preferred_height(dock, node.adjust_for_width(width));
         const [, height] = node.adjust_preferred_height(0, contentHeight);
-        const [across, along] = dock.vertical ? [0, this._weight] : [this._weight, 0]; // (not what only keeps the middle in the middle)
+        // (not what only keeps the middle in the middle)
+        const [across, along] = dock.vertical ? [0, this._weight] : [this._weight, 0];
         return [Math.ceil(width) - across, Math.ceil(height) - along];
     }
 
-    /** The area with less in it gets a wider space beside it, as far as there is room: so the middle one is in the middle. */
+    /**
+     * The area with less in it gets a wider space beside it, as far as there is room: so the middle one is in the
+     * middle.
+     */
     _balance(room) {
-        const dock = this._dock, along = dock.vertical ? 'height' : 'width', across = dock.vertical ? 'width' : 'height';
+        const dock = this._dock;
+        const along = dock.vertical ? 'height' : 'width';
+        const across = dock.vertical ? 'width' : 'height';
         const spacing = dock.get_theme_node().get_length('spacing');
-        const lengthOf = item => (dock.vertical ? item.get_preferred_height(-1) : item.get_preferred_width(-1))[1] + spacing;
+        const lengthOf = item => (dock.vertical
+            ? item.get_preferred_height(-1)
+            : item.get_preferred_width(-1))[1] + spacing;
         const [left, , right] = this.areas.map(items => items.reduce((sum, item) => sum + lengthOf(item), 0));
         const free = Math.max(0, room - this.naturalSize()[dock.vertical ? 1 : 0]);
         const weights = [right - left, left - right].map(more => Math.round(Math.max(0, Math.min(more, free))));
@@ -177,8 +212,10 @@ export class Placement {
         const [naturalWidth, naturalHeight] = this.naturalSize();
         const width = Math.min(naturalWidth, m.width), height = Math.min(naturalHeight, m.height);
         const top = this.topEdge - m.y; // (a taskbar on a side runs below the top bar too)
-        const alignment = this._dock.settings.get_string('dock-alignment'), across = m.x + alignedAt(alignment, m.width - width, this.gap);
-        const down = Math.min(m.y + alignedAt(alignment, m.height - height, this.gap) + (alignment === 'start' ? top : 0), m.y + m.height - height);
+        const alignment = this._dock.settings.get_string('dock-alignment');
+        const across = m.x + alignedAt(alignment, m.width - width, this.gap);
+        const down = Math.min(m.y + alignedAt(alignment, m.height - height, this.gap) +
+            (alignment === 'start' ? top : 0), m.y + m.height - height);
         let dock, bar;
         switch (this._dock.position) {
         case 'left':
@@ -225,6 +262,7 @@ export class Placement {
     update({settled = false} = {}) {
         const dock = this._dock;
         this._syncCorners();
+        dock.fit.sync();
         const p = this._taskbar.value, rect = this._rectAt(p);
         if (!rect)
             return;
@@ -257,7 +295,8 @@ export class Placement {
     // the edge and reserves the space instead.
     syncStrut() {
         const dock = this._dock, m = dock.monitor;
-        const wanted = Boolean(m && dock.width && dock.height) && dock.settings.get_string('hide-mode') === 'fixed' && !dock.autohide.away &&
+        const wanted = Boolean(m && dock.width && dock.height) && dock.settings.get_string('hide-mode') === 'fixed' &&
+            !dock.autohide.away &&
             !dock.free.on;
         if (wanted !== this._reserving) {
             this._reserving = wanted;
@@ -271,7 +310,9 @@ export class Placement {
         // Where the dock sits when shown (its allocation, without auto-hide's slide), out to the screen edge.
         // GNOME would take one that reaches a side of the screen too for that side's: it stays 1 px off.
         const [x1, y1, x2, y2] = [dock.x, dock.y, dock.x + dock.width, dock.y + dock.height].map(Math.round);
-        const off = dock.vertical || this._taskbarWanted ? 0 : 1, x = Math.max(x1, m.x + off), y = y1;
+        const off = dock.vertical || this._taskbarWanted ? 0 : 1;
+        const x = Math.max(x1, m.x + off);
+        const y = y1;
         const width = Math.min(x2, m.x + m.width - off) - x, height = y2 - y1;
         this._strut.set({
             left: {x: m.x, y, width: x + width - m.x, height},

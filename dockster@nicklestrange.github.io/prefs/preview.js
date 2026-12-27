@@ -45,7 +45,12 @@ export function drawOnDock(draw) {
 /** A picture of a look. widest: px; moves(): whether it does now */
 export function preview(settings, keys, draw, aspect = () => 1, widest = Infinity, moves = null) {
     const height = 44;
-    const area = new Gtk.DrawingArea({content_height: height + 2 * ROOM, valign: Gtk.Align.CENTER, margin_top: 6, margin_bottom: 6});
+    const area = new Gtk.DrawingArea({
+        content_height: height + 2 * ROOM,
+        valign: Gtk.Align.CENTER,
+        margin_top: 6,
+        margin_bottom: 6,
+    });
     area.set_draw_func(drawOnDock(draw));
     const sync = () => {
         area.content_width = Math.round(Math.min(widest, height * aspect())) + 2 * ROOM;

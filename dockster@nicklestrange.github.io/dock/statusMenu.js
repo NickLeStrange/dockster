@@ -6,7 +6,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {Ornament, PopupImageMenuItem, PopupMenuItem, PopupSeparatorMenuItem} from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {Ornament, PopupImageMenuItem, PopupMenuItem,
+    PopupSeparatorMenuItem} from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {_} from '../shared/language.js';
 import {subMenu} from './reading.js';
@@ -18,7 +19,11 @@ const NOTHING = new GLib.Variant('i', 0);
 /** {id, props, children}, of GetLayout's (ia{sv}av) */
 function read(node) {
     const [id, props, children] = node instanceof GLib.Variant ? node.deepUnpack() : node;
-    return {id, props: Object.fromEntries(Object.entries(props).map(([key, value]) => [key, value.recursiveUnpack()])), children: children.map(read)};
+    return {
+        id,
+        props: Object.fromEntries(Object.entries(props).map(([key, value]) => [key, value.recursiveUnpack()])),
+        children: children.map(read),
+    };
 }
 
 /** An underscore before a letter marks its key; two are one. */
@@ -30,7 +35,8 @@ export class StatusMenu {
         this._section = section;
         this._item = item;
         this._cancellable = new Gio.Cancellable();
-        this._signalId = Gio.DBus.session.signal_subscribe(item.name, MENU, null, item.menuPath, null, Gio.DBusSignalFlags.NONE, () => this._queue());
+        this._signalId = Gio.DBus.session.signal_subscribe(item.name, MENU, null, item.menuPath, null,
+            Gio.DBusSignalFlags.NONE, () => this._queue());
         section.connect('destroy', () => this.stop());
     }
 
@@ -113,8 +119,10 @@ export class StatusMenu {
     }
 
     _makeItem(label, props) {
-        const data = props['icon-data'], icon = data?.length ? new Gio.BytesIcon({bytes: new GLib.Bytes(data)}) : props['icon-name'];
-        const made = icon ? new PopupImageMenuItem(label, icon) : new PopupMenuItem(label), kind = props['toggle-type'];
+        const data = props['icon-data'];
+        const icon = data?.length ? new Gio.BytesIcon({bytes: new GLib.Bytes(data)}) : props['icon-name'];
+        const made = icon ? new PopupImageMenuItem(label, icon) : new PopupMenuItem(label);
+        const kind = props['toggle-type'];
         if (kind === 'checkmark' || kind === 'radio') {
             const on = props['toggle-state'] === 1;
             made.setOrnament(!on ? Ornament.NONE : kind === 'radio' ? Ornament.DOT : Ornament.CHECK);
@@ -126,7 +134,8 @@ export class StatusMenu {
         if (!this._signalId)
             return;
         if (this._filled)
-            Gio.DBus.session.call(this._item.name, this._item.menuPath, MENU, 'Event', new GLib.Variant('(isvu)', [0, 'closed', NOTHING, 0]), null,
+            Gio.DBus.session.call(this._item.name, this._item.menuPath, MENU, 'Event',
+                new GLib.Variant('(isvu)', [0, 'closed', NOTHING, 0]), null,
                 Gio.DBusCallFlags.NO_AUTO_START, -1, null, null);
         this._cancellable.cancel();
         Gio.DBus.session.signal_unsubscribe(this._signalId);
