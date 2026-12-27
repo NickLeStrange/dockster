@@ -13,6 +13,10 @@ for file in [0-9]*.png; do
 done > list.txt
 printf "duration 1.2\nfile '%s'\n" "$previous" >> list.txt  # a rest before it starts again
 filters=fps=${FPS:-15}
-case ${2##*/} in spaces.gif) filters=fps=10,scale=800:-1:flags=lanczos ;; esac  # the whole screen moves: large otherwise
+palette=max_colors=200:stats_mode=diff
+case ${2##*/} in
+    spaces.gif) filters=fps=10,scale=800:-1:flags=lanczos ;;  # the whole screen moves: large otherwise
+    ondesktop.gif) palette=max_colors=256:stats_mode=full ;;  # many looks, so many colours
+esac
 # (-transdiff: no see-through pixels for what stays the same, which once came out bright green)
-ffmpeg -v error -y -f concat -safe 0 -i list.txt -vf "$filters,split[a][b];[a]palettegen=max_colors=200:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -gifflags -transdiff "$2"
+ffmpeg -v error -y -f concat -safe 0 -i list.txt -vf "$filters,split[a][b];[a]palettegen=${palette}[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -gifflags -transdiff "$2"

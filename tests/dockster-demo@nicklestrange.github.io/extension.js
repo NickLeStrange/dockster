@@ -909,7 +909,7 @@ export default class DocksterDemo extends Extension {
         const wear = looks => Object.entries(looks).forEach(([key, look]) => this.settings.set_string(`desktop-${key}-look`, look));
         global.settings.set_strv('favorite-apps', APPS.slice(0, 6));
         this.settings.set_boolean('icon-zoom', false);
-        this.settings.set_boolean('animated-looks', true);
+        this.settings.set_strv('animated-looks', ['digital', 'analog', 'weather', 'meter', 'calendar'].map(kind => `desktop-${kind}-look`));
         this.settings.set_int('desktop-icon-size', 54);
         this._weather();
         wear({digital: 'headline', analog: 'sunburst', weather: 'panorama', meter: 'dashboard', calendar: 'month'});
