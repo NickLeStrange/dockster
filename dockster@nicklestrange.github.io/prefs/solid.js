@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Look: the background that turns solid near windows.
+// The background that turns solid near windows.
 
 import Adw from 'gi://Adw';
 

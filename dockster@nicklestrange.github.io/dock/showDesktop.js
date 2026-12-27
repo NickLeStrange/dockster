@@ -147,7 +147,7 @@ class ShowDesktopButton extends DockItem {
     makeMenu() {
         const menu = new DockPopup(this.dock, this.menuSource);
         addPlaces(menu, this.dock, SHOW_DESKTOP);
-        menu.addAction(_('Taskbar Settings…'), () => this.dock.openSettings());
+        menu.addAction(_('Taskbar Settings…'), () => this.dock.openSettings('dock'));
         addRemoval(menu, this);
         return menu;
     }

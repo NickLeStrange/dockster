@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Dock: where notifications and GNOME's own pop-ups appear.
+// Where notifications and GNOME's own pop-ups appear.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -10,7 +10,7 @@ import Gtk from 'gi://Gtk';
 import {_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
 import {NOTIFICATION_PLACES, SYSTEM_POPUP_PLACES} from './choices.js';
-import {comboRow} from './rows.js';
+import {comboRow, switchRow} from './rows.js';
 
 const [WIDTH, HEIGHT] = [84, 54]; // px of the picture
 
@@ -89,5 +89,16 @@ export function popupsGroup(settings) {
             _('The small bar you see for a moment when you change the volume or the brightness. Press a volume key to try it.'),
             SYSTEM_POPUP_PLACES), [0.3,
             0.12]));
+    return group;
+}
+
+/** When an app wants something from the user. */
+export function attentionGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: _('Apps that need you'),
+        description: _('Sometimes an app wants you to look at it, for example because it has a question or has finished something.')});
+    group.add(switchRow(settings, 'attention-motion', _('Wiggle the icon'),
+        _('The app’s icon wiggles now and then until you go to it. It stands still if animations are switched off in GNOME’s own settings.')));
+    group.add(switchRow(settings, 'attention-reveal', _('Show a hidden dock'),
+        _('If the dock is out of sight, it comes out for a moment so that you see which app it is.')));
     return group;
 }

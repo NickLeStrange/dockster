@@ -47,6 +47,7 @@ import {ShowDesktopButton} from './showDesktop.js';
 import {SolidBackground} from './solid.js';
 import {holdsFocus, scaleFactor, toggleStyleClass} from './util.js';
 import {scrollWorkspaces} from './wheel.js';
+import {WidgetDrops} from './widgetDrops.js';
 import {WindowIcons} from './windowIcons.js';
 import {IconZoom} from './zoom.js';
 
@@ -99,6 +100,7 @@ class Dockster extends St.BoxLayout {
         this.zoom = new IconZoom(this);
         this.hoverMotion = new HoverMotion(this);
         this.fileDrops = new FileDrops(this);
+        this.widgetDrops = new WidgetDrops(this);
         this.autohide = new AutoHide(this);
         this.dockMenu = new DockMenu(this);
 
@@ -404,8 +406,8 @@ class Dockster extends St.BoxLayout {
 
     // ---- Settings ----
 
-    openSettings() {
-        this.docks.openSettings();
+    openSettings(page) {
+        this.docks.openSettings(page);
     }
 
     menuProviders() {
@@ -645,6 +647,7 @@ class Dockster extends St.BoxLayout {
         this.hoverMotion.destroy();
         this.iconDrops.stop();
         this.fileDrops.stop();
+        this.widgetDrops.stop();
         this.free.stop();
         this.placement.stop();
         this.solid.stop();

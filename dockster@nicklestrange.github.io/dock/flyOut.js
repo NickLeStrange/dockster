@@ -96,8 +96,8 @@ class Host {
         return this._dock.windowsFor(app);
     }
 
-    openSettings() {
-        this._dock.openSettings();
+    openSettings(page) {
+        this._dock.openSettings(page);
     }
 }
 
@@ -259,7 +259,7 @@ class FlyOut extends DockItem {
         addPlaces(menu, dock, FLY_OUT);
         if (!menu.isEmpty())
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        menu.addAction(_('Widget Settings…'), () => dock.openSettings());
+        menu.addAction(_('Widget Settings…'), () => dock.openSettings('menus'));
         return menu;
     }
 

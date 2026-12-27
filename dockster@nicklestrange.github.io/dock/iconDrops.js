@@ -2,7 +2,8 @@
 //
 // Dragging icons on the dock: pinning apps from the app grid, putting whatever is on the dock in another order, putting
 // apps together in folders and widgets in the fly-out, and apps on the workspace switcher. dragPreview.js shows where
-// it will go. Files from other apps are another matter (fileDrops.js).
+// it will go. What comes from other apps is another matter: files (fileDrops.js), and widgets from the settings
+// (widgetDrops.js).
 
 import GLib from 'gi://GLib';
 
@@ -85,7 +86,7 @@ export class IconDrops {
     describePlacing(source) {
         if (source.text)
             return source.text; // from another app (fileDrops.js)
-        if (source.dock?.isDesktop)
+        if (source.dock?.isDesktop || source.isNew)
             return _('Put it on the dock');
         if (source.dock === this._dock.flyOut.host)
             return _('Take it out of the fly-out');
@@ -144,10 +145,11 @@ export class IconDrops {
             GLib.Source.remove(this._dropId);
         this._dropId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._dropId = 0;
-            if (fromDesktop && target && (!target.taker || target.taker === this._dock.flyOut)) {
-                putOn(settings, key, desktop.groupFor(key));
+            const goesOn = target && (!target.taker || target.taker === this._dock.flyOut);
+            if (goesOn && (fromDesktop || source.isNew))
+                putOn(settings, key, fromDesktop ? desktop.groupFor(key) : null);
+            if (goesOn && fromDesktop)
                 desktop.remove(key);
-            }
             const made = target && !target.taker ? this._put(key, app, target) : null;
             target?.taker?.takeDrop({app, key});
             this.preview.end({animate: false});

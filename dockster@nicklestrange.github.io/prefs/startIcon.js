@@ -23,7 +23,7 @@ export function startIconRow(settings, window) {
     const box = new Gtk.FlowBox({
         selection_mode: Gtk.SelectionMode.NONE,
         homogeneous: true,
-        min_children_per_line: 6,
+        min_children_per_line: 4,
         max_children_per_line: 9,
         margin_top: 8,
         margin_bottom: 8,

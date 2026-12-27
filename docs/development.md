@@ -1,6 +1,6 @@
 # Developing Dockster
 
-The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME Shell, `prefs/` in the settings window, and
+The extension is in `dockster@nicklestrange.github.io/`. `dock/` runs in GNOME Shell, `prefs/` and `window/` in the settings windows, and
 `shared/` in both, so nothing there may use the libraries of either (`just lint` checks). `tools/` has small programs that
 Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 
@@ -97,6 +97,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `region.js` | Which country's dates and measures are this PC's own |
 | `modes.js` | A dock's own setup beside the taskbar's, and changing from one to the other |
 | `stackLooks.js`, `stackSpread.js`, `arrowLooks.js`, `widgetNames.js` | The looks of a stack of windows; how it splits into icons; the looks of the fly-out's arrow; what each widget is called |
+| `lookPictures.js` | Pictures of the looks with something to show, for the settings and for a widget that is dragged from there |
+| `draggedWidget.js`, `putWidget.js` | A widget on its way from the settings window to the dock; putting it in its place |
 | `windowGroups.js`, `appImage.js` | Which windows go with which app; how an AppImage is made up |
 | `radial.js`, `motion.js` | Pages, places and animations of the radial dock; which part of a picture moves |
 | `videoTitles.js` | What browsers call the window with a video, in their languages |
@@ -106,7 +108,9 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
 | `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
 | **`prefs/`** | |
-| `dockPage.js`, `lookPage.js`, `widgetsPage.js`, `keysPage.js`, `appsPage.js`, `backupPage.js`, `aboutPage.js` | The seven pages |
+| `topics.js` | All settings by topic: both settings windows are made from it |
+| `place.js`, `clicking.js`, `marks.js`, `background.js`, `animations.js`, `themes.js`, `desktop.js`, `widgets.js` | The sections for the dock's place, size and hiding; clicks; the marks of open apps; colours; everything that moves; themes; the desktop and the top bar; each widget |
+| `keys.js`, `appOptions.js`, `backup.js`, `updates.js`, `general.js`, `about.js` | The sections for hotkeys and the mouse, single apps, backups, updates, the language and starting again, and about Dockster |
 | `taskbar.js`, `popups.js`, `stacks.js`, `badges.js` | The sections for the taskbar, for where messages appear, for window previews and stacks, and for badges, sound and media |
 | `solid.js`, `flyOut.js`, `windowGroups.js`, `blur.js` | The sections for the solid background, the widget fly-out and windows that belong together; what the switches for Blur my Shell say |
 | `motionPreview.js` | The moving pictures beside the settings for moving icons and marks |
@@ -114,9 +118,14 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `panels.js` | The section for the start menu and fly-outs |
 | `folders.js`, `dockButtons.js` | The sections for folders, drives and app folders; for Show Apps and the dock's own menu |
 | `lookMaker.js`, `lookRecipe.js`, `ownPictures.js`, `lookFiles.js` | Making a look of one's own: the dialog; what was chosen, as a look; its pictures; keeping and sharing it |
-| `lookRow.js`, `lookPictures.js`, `lookNames.js` | Choosing a look from a page with all of them; their pictures; their names |
+| `lookRow.js`, `lookNames.js` | Choosing a look from a page with all of them; their names |
 | `rows.js`, `preview.js`, `colours.js`, `apps.js`, `choices.js` | Kinds of rows; a picture of a look beside its setting; colours and gradients; choosing an app; the names of all choices |
+| **`window/`** | |
+| `window.js`, `pages.js`, `search.js` | Dockster's own settings window: the topics at the side, its pages, and finding a setting |
+| `dockPicture.js`, `dragOut.js` | The example of the dock, which also takes widgets; dragging one out of the window |
+| `style.js`, `icons.js` | Its colours and shapes, and the topics' icons |
 | **`tools/`** | |
+| `settings.js` | Starts the settings window |
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |
 | `editor.js`, `sheet.js`, `drawings.js` | The window for drawing on a screenshot (GTK); the picture in it, with room around it; how each kind of drawing looks |
 | `cut.js` | Cuts a freeform screenshot out |

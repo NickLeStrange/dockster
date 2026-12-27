@@ -18,6 +18,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {AREAS} from '../shared/layout.js';
+import {scaleFactor} from './util.js';
 
 const MOVE_MS = 160;
 const EDGE = 0.25; // of an icon, on either side: next to it; the middle is on it
@@ -104,6 +105,12 @@ export class DragPreview {
         return this._dock.placedItems.filter(item => !this._isOwn(item));
     }
 
+    /** How long something that isn't on the dock yet will be. */
+    get _newLength() {
+        const {itemLength, iconSize} = this._dock;
+        return itemLength + ((this._source?.aspect ?? 1) - 1) * iconSize * scaleFactor();
+    }
+
     _measure() {
         const dock = this._dock;
         const items = dock.zoomItems;
@@ -113,7 +120,7 @@ export class DragPreview {
         });
         const spacing = dock.get_theme_node().get_length('spacing');
         const own = items.findIndex(item => this._isOwn(item));
-        const length = own < 0 ? dock.itemLength : boxes[own].end - boxes[own].start;
+        const length = own < 0 ? this._newLength : boxes[own].end - boxes[own].start;
         // Which area each is in, and where the first of each area is, or would be.
         const areas = dock.placement.areas.map(all => all.filter(item => items.includes(item)));
         const firsts = [0, areas[0].length, areas[0].length + areas[1].length];

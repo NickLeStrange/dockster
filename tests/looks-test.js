@@ -13,7 +13,7 @@ Gio.Subprocess.new(['glib-compile-schemas', '--targetdir', schemas, `${dir}/sche
 const source = Gio.SettingsSchemaSource.new_from_directory(schemas, Gio.SettingsSchemaSource.get_default(), false);
 const settings = new Gio.Settings({settings_schema: source.lookup('org.gnome.shell.extensions.dockster', false), backend: Gio.memory_settings_backend_new()});
 const {LOOKS} = await import(`file://${dir}/shared/looks.js`), {LOOK_NAMES} = await import(`file://${dir}/prefs/lookNames.js`);
-const {drawLook, lookAspect} = await import(`file://${dir}/prefs/lookPictures.js`);
+const {drawLook, lookAspect} = await import(`file://${dir}/shared/lookPictures.js`);
 const {WINDOW_EFFECTS} = await import(`file://${dir}/dock/windowEffects.js`), {EFFECTS} = await import(`file://${dir}/dock/effects.js`);
 const {poseAt, spreadNamed} = await import(`file://${dir}/shared/stackSpread.js`);
 

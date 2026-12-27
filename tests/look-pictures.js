@@ -11,7 +11,7 @@ const schemas = GLib.Dir.make_tmp('dockster-XXXXXX');
 Gio.Subprocess.new(['glib-compile-schemas', '--targetdir', schemas, `${dir}/schemas`], 0).wait_check(null);
 const source = Gio.SettingsSchemaSource.new_from_directory(schemas, Gio.SettingsSchemaSource.get_default(), false);
 const settings = new Gio.Settings({settings_schema: source.lookup('org.gnome.shell.extensions.dockster', false), backend: Gio.memory_settings_backend_new()});
-const {LOOK_NAMES} = await import(`file://${dir}/prefs/lookNames.js`), {drawLook, lookAspect} = await import(`file://${dir}/prefs/lookPictures.js`);
+const {LOOK_NAMES} = await import(`file://${dir}/prefs/lookNames.js`), {drawLook, lookAspect} = await import(`file://${dir}/shared/lookPictures.js`);
 const {write} = await import(`file://${dir}/shared/pen.js`), {roundedBox} = await import(`file://${dir}/shared/shapes.js`);
 const [WHITE, SCALE] = [[255, 255, 255], 2]; // drawn at twice its size, for sharp screens
 

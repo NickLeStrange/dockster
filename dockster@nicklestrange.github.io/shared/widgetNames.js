@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What the widgets are called, in menus and under them: their labels say what they show.
+// What the widgets are called, in menus and under them: their labels say what they show; and which
+// setting has their look.
 
 export const WIDGET_NAMES = {
     'show-start-menu': 'Start Menu',
@@ -25,3 +26,8 @@ export const WIDGET_NAMES = {
     'show-calendar': 'Calendar',
     'show-trash': 'Trash',
 };
+
+const METERS = ['show-cpu', 'show-memory', 'show-disk', 'show-gpu', 'show-network'];
+
+/** The setting with the look of a widget; key: the one that shows it. The meters share theirs. */
+export const lookKeyOf = key => METERS.includes(key) ? 'meter-look' : `${key.replace('show-', '')}-look`;

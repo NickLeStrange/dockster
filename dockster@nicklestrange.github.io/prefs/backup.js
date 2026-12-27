@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The page for backups: where, when and with which password, and putting one back.
+// Backups: where, when and with which password, and putting one back.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -75,8 +75,8 @@ const readable = file => {
     return dateText(new Date(y, m - 1, d, h, min), {dateStyle: 'long', timeStyle: 'short'});
 };
 
-export function backupPage(settings, window) {
-    const page = new Adw.PreferencesPage({title: _('Backup'), icon_name: 'document-save-symbolic', name: 'backup'});
+/** Three groups: they go together. */
+export function backupGroups(settings, window) {
     const say = title => window.add_toast(new Adw.Toast({title}));
     const failed = e => {
         if (!(e instanceof GLib.Error && e.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED)))
@@ -99,7 +99,6 @@ export function backupPage(settings, window) {
         description: _('Saves your whole dock in one encrypted file: its settings, folders, pinned apps, sticky notes, clipboard history, ' +
             'passwords and the looks you made. Use it if you ever reinstall your system, or move to another PC.'),
     });
-    page.add(group);
 
     const place = buttonRow(_('Where to keep it'), '', _('Choose…'), button => busy(button, async () => {
         const folder = await new Gtk.FileDialog({title: _('Where to Keep Backups'), modal: true}).select_folder(window,
@@ -121,7 +120,6 @@ export function backupPage(settings, window) {
 
     const copies = new Adw.PreferencesGroup({title: _('Your backups'),
         description: _('The newest first. Choose one to bring your dock back to how it was then.')});
-    page.add(copies);
     let rows = [];
 
     const move = new Adw.PreferencesGroup({title: _('Export and import'),
@@ -144,7 +142,6 @@ export function backupPage(settings, window) {
         }));
     move.add(exportRow);
     move.add(importRow);
-    page.add(move);
 
     function choosePassword() {
         askPassword(window, {
@@ -213,5 +210,5 @@ export function backupPage(settings, window) {
         if (window.is_active)
             sync(); // the dock may have made one
     });
-    return page;
+    return [group, copies, move];
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Widgets: the weather. Nothing is looked up from here: the dock does that (dock/weather.js).
+// The weather. Nothing is looked up from here: the dock does that (dock/weather.js).
 
 import Adw from 'gi://Adw';
 import GLib from 'gi://GLib';

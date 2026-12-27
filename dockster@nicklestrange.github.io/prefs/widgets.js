@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The page for the dock's widgets, with pictures of their looks: the same drawings as on the dock.
+// The dock's widgets, with pictures of their looks: the same drawings as on the dock.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -12,13 +12,10 @@ import {CATEGORIES} from '../shared/categories.js';
 import {_, N_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {appRow, isOfKind} from './apps.js';
-import {blurSubtitle} from './blur.js';
 import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, MAGNIFIER_SHAPES,
     METER_SHOWS, MUSIC_SHOWS, SOUND_LOOKS, TIME_FORMATS} from './choices.js';
-import {colourRow} from './colours.js';
-import {flyOutGroup} from './flyOut.js';
 import {lookRow} from './lookRow.js';
-import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked, withNow} from './rows.js';
+import {comboRow, sliderRow, switchRow, unlessLocked, withNow} from './rows.js';
 import {startIconRow} from './startIcon.js';
 import {weatherRows} from './weather.js';
 
@@ -105,48 +102,7 @@ function categoriesRow(settings) {
     return row;
 }
 
-/** The larger looks: there is more room there. */
-function onDesktopGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: _('Widgets on your desktop'),
-        description: _('Drag a widget off the dock and let go of it on your desktop to put it there. It can have a larger look there than on the dock.')});
-    const formats = ['digital-clock-format', 'calendar-region'];
-    for (const [key, title, help, also] of [
-        ['desktop-digital-look', _('Digital clock on the desktop'), _('What the digital clock looks like there.'),
-            ['digital-clock-look', ...formats]],
-        ['desktop-analog-look', _('Analogue clock on the desktop'), _('What the clock with hands looks like there.'),
-            ['analog-clock-look',
-                'analog-clock-seconds']],
-        ['desktop-calendar-look', _('Calendar on the desktop'),
-            _('Shows today, this week, the month or the whole year.'), ['calendar-look',
-                'calendar-region']],
-        ['desktop-weather-look', _('Weather on the desktop'), _('Some also show the hours or days to come.'),
-            ['weather-look', 'weather-unit']],
-        ['desktop-meter-look', _('Meters on the desktop'), _('What the meters of your computer look like there.'),
-            ['meter-look']],
-        ['desktop-card-look', _('Buttons on the desktop'),
-            _('The card behind the other widgets, such as the start menu, notes, notifications and trash, ' +
-                'with their name.'), ['notifications-look']],
-    ])
-        group.add(lookRow(settings, key, title, help, also));
-    group.add(sliderRow(settings, 'desktop-widget-transparency', _('Transparency of widgets'),
-        _('How see-through the widgets on your desktop are. At 0% they’re solid.'), {lower: 0, upper: 90, step: 5}));
-    group.add(switchRow(settings, 'desktop-panel', _('Panel behind widgets'),
-        _('Puts each widget on your desktop on a rounded panel, so it’s easy to read on any wallpaper.')));
-    const panel = [
-        colourRow(settings, 'desktop-panel-colour', _('Panel colour'), _('The colour of that panel.')),
-        sliderRow(settings, 'desktop-panel-transparency', _('Transparency of the panel'),
-            _('How see-through the panel is. With a blur, this is how much of its colour lies over it: at 100% you see only the blur.'),
-            {lower: 0, upper: 100, step: 5}),
-        switchRow(settings, 'desktop-blur', _('Blur my Shell'), blurSubtitle(_('the panel'), 'popups')),
-    ];
-    for (const row of panel) {
-        settings.bind('desktop-panel', row, 'sensitive', Gio.SettingsBindFlags.GET);
-        group.add(row);
-    }
-    return group;
-}
-
-function clipboardGroup(settings) {
+export function clipboardGroup(settings) {
     const again = comboRow(settings, 'clipboard-ask-again', _('Ask for the password again'),
         _('How soon the clipboard locks itself.'), ASK_AGAIN);
     const sync = () => (again.visible = settings.get_boolean('clipboard-secure'));
@@ -173,7 +129,7 @@ function clipboardGroup(settings) {
     ]);
 }
 
-function startMenuGroup(settings, window) {
+export function startMenuGroup(settings, window) {
     return widgetGroup(settings, {
         title: _('Start menu'), description: _('All your apps, folders and the power buttons in one menu.'),
         key: 'show-start-menu', on: _('Show a start menu'),
@@ -199,7 +155,7 @@ function startMenuGroup(settings, window) {
     ]);
 }
 
-function notesGroup(settings) {
+export function notesGroup(settings) {
     return widgetGroup(settings, {
         title: _('Sticky notes'), description: _('Little notes to yourself, all under one button on the dock.'),
         key: 'show-notes', on: _('Show sticky notes'),
@@ -209,7 +165,7 @@ function notesGroup(settings) {
         `${_(BUTTON_HELP)} ${_('Classic shows the colours of your notes.')}`)]);
 }
 
-function musicGroup(settings) {
+export function musicGroup(settings) {
     const music = widgetGroup(settings, {
         title: _('Music'), description: _('What’s playing, in a music app, a video or your browser.'),
         key: 'show-music', on: _('Show the music'),
@@ -242,7 +198,7 @@ function musicGroup(settings) {
     return music;
 }
 
-function magnifierGroup(settings) {
+export function magnifierGroup(settings) {
     const magnifier = widgetGroup(settings, {
         title: _('Magnifier'), description: _('Makes everything on your screen larger, to see small things better.'),
         key: 'show-magnifier', on: _('Show the magnifier'),
@@ -266,7 +222,7 @@ function magnifierGroup(settings) {
     return magnifier;
 }
 
-function passwordsGroup(settings) {
+export function passwordsGroup(settings) {
     return widgetGroup(settings, {
         title: _('Passwords'),
         description: _('A safe for your passwords, on the dock. They stay in it for as long as you want.'),
@@ -280,7 +236,7 @@ function passwordsGroup(settings) {
     ]);
 }
 
-function trashGroup(settings) {
+export function trashGroup(settings) {
     return widgetGroup(settings, {
         title: _('Trash'), description: _('What you’ve deleted, until you empty it.'),
         key: 'show-trash', on: _('Show the trash'),
@@ -295,7 +251,7 @@ function trashGroup(settings) {
     ]);
 }
 
-function calendarGroup(settings, window) {
+export function calendarGroup(settings, window) {
     const calendarApp = appRow(settings, window, {
         key: 'calendar-app',
         title: _('Calendar app'),
@@ -319,7 +275,7 @@ function calendarGroup(settings, window) {
     ]);
 }
 
-function weatherGroup(settings, window) {
+export function weatherGroup(settings, window) {
     return widgetGroup(settings, {
         title: _('Weather'), description: _('The weather now, and in the days to come.'),
         key: 'show-weather', on: _('Show the weather'),
@@ -327,7 +283,7 @@ function weatherGroup(settings, window) {
     }, weatherRows(settings, window));
 }
 
-function digitalClockGroup(settings) {
+export function digitalClockGroup(settings) {
     return widgetGroup(settings, {
         title: _('Digital clock'), description: _('The time in figures.'),
         key: 'show-digital-clock', on: _('Show a digital clock'),
@@ -339,7 +295,7 @@ function digitalClockGroup(settings) {
     ]);
 }
 
-function analogueClockGroup(settings) {
+export function analogueClockGroup(settings) {
     return widgetGroup(settings, {
         title: _('Analogue clock'), description: _('The time with hands.'),
         key: 'show-analog-clock', on: _('Show an analogue clock'),
@@ -351,7 +307,7 @@ function analogueClockGroup(settings) {
     ]);
 }
 
-function alarmsGroup(settings) {
+export function alarmsGroup(settings) {
     const alarms = new Adw.PreferencesGroup({title: _('Alarms and stopwatch'),
         description: _('Click a clock on the dock to set an alarm or time something. You choose the sound there.')});
     alarms.add(comboRow(settings, 'clock-opens', _('Clicking a clock opens'),
@@ -362,7 +318,7 @@ function alarmsGroup(settings) {
     return alarms;
 }
 
-function notificationsGroup(settings) {
+export function notificationsGroup(settings) {
     return widgetGroup(settings, {
         title: _('Notifications'), description: _('Messages from your apps, such as a new email.'),
         key: 'show-notifications', on: _('Show the notification bell'),
@@ -370,7 +326,7 @@ function notificationsGroup(settings) {
     }, [lookRow(settings, 'notifications-look', _('Notification bell look'), _('What it looks like on the dock.'))]);
 }
 
-function backgroundAppsGroup(settings) {
+export function backgroundAppsGroup(settings) {
     return widgetGroup(settings, {
         title: _('Background apps'),
         description: _('Apps that keep running after you close their window, such as chat, music and cloud storage apps.'),
@@ -381,7 +337,7 @@ function backgroundAppsGroup(settings) {
         _('Some show the apps side by side. Others keep them together: click one of those for a list.'))]);
 }
 
-function screenshotsGroup(settings) {
+export function screenshotsGroup(settings) {
     const screenshots = widgetGroup(settings, {
         title: _('Screenshots'),
         description: _('Pictures of your screen. They’re saved in the Screenshots folder in Pictures, and ready to paste.'),
@@ -394,7 +350,7 @@ function screenshotsGroup(settings) {
     return screenshots;
 }
 
-function trayGroup(settings) {
+export function trayGroup(settings) {
     return widgetGroup(settings, {
         title: _('System tray'), description: _('Your computer’s quick settings, on the dock.'),
         key: 'show-tray', on: _('Show the system tray'),
@@ -403,7 +359,7 @@ function trayGroup(settings) {
     }, [lookRow(settings, 'tray-look', _('System tray look'), _('What it looks like on the dock.'))]);
 }
 
-function workspacesGroup(settings) {
+export function workspacesGroup(settings) {
     return widgetGroup(settings, {
         title: _('Workspace switcher'), description: _('Workspaces are separate desktops to spread your windows over.'),
         key: 'show-workspaces', on: _('Show the workspace switcher'),
@@ -412,10 +368,10 @@ function workspacesGroup(settings) {
     }, [lookRow(settings, 'workspaces-look', _('Workspace switcher look'), _('What the switcher looks like.'))]);
 }
 
-function metersGroup(settings) {
+export function metersGroup(settings) {
     const meters = new Adw.PreferencesGroup({title: _('System performance'),
         description: _('Small meters for how busy your computer is. Point at one for details. ' +
-            'Click it to open the resource manager you chose on the Dock page.')});
+            'Click it to open the resource manager you chose under Dock menu.')});
     for (const [key, title, help] of [
         ['show-cpu', _('Processor (CPU)'),
             _('How hard the computer is working. If it’s near 100% for long, things feel slow.')],
@@ -434,36 +390,4 @@ function metersGroup(settings) {
     meters.add(comboRow(settings, 'meter-shows', _('Meters on the dock show'), shows, METER_SHOWS));
     meters.add(comboRow(settings, 'desktop-meter-shows', _('Meters on the desktop show'), shows, METER_SHOWS));
     return meters;
-}
-
-export function widgetsPage(settings, window) {
-    const page = new Adw.PreferencesPage({
-        title: _('Widgets'),
-        icon_name: 'view-grid-symbolic',
-        banner: lockedBanner(settings),
-    });
-    const groups = [
-        flyOutGroup(settings),
-        startMenuGroup(settings, window),
-        notesGroup(settings),
-        musicGroup(settings),
-        clipboardGroup(settings),
-        passwordsGroup(settings),
-        trashGroup(settings),
-        calendarGroup(settings, window),
-        weatherGroup(settings, window),
-        digitalClockGroup(settings),
-        analogueClockGroup(settings),
-        alarmsGroup(settings),
-        notificationsGroup(settings),
-        backgroundAppsGroup(settings),
-        screenshotsGroup(settings),
-        magnifierGroup(settings),
-        trayGroup(settings),
-        workspacesGroup(settings),
-        metersGroup(settings),
-        onDesktopGroup(settings),
-    ];
-    groups.forEach(group => page.add(group));
-    return page;
 }

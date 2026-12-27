@@ -70,7 +70,7 @@ export class DockMenu extends DockPopup {
             if (!pinned.has(uri))
                 sub.menu.addAction(label, () => this.dock.pinFolder(uri));
         }
-        sub.menu.addAction(_('Other Folder…'), () => this.dock.openSettings());
+        sub.menu.addAction(_('Other Folder…'), () => this.dock.openSettings('menus'));
         this.addMenuItem(sub);
         this.folderMenu = sub;
     }

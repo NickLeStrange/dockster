@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Dock: the previews of windows, and apps with several of them, as a stack or each window on its own.
+// The previews of windows, and apps with several of them, as a stack or each window on its own.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';

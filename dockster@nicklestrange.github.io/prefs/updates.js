@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Newer versions of Dockster (shared/updates.js): a message at the top of the first page that can be closed, and all of
-// it on the page About.
+// Newer versions of Dockster (shared/updates.js): a message where the window opens, that can be closed, and all of it
+// under Updates.
 
 import Adw from 'gi://Adw';
 import GLib from 'gi://GLib';
@@ -141,19 +141,17 @@ function card(updates, settings, {canClose}) {
     return group;
 }
 
-/** first: the page the window opens with; about: the page About */
-export function addUpdates(preferences, settings, {window, first, about}, shellVersion) {
-    const updates = new Updates(settings, preferences, shellVersion);
+/** {news: the message that can be closed, all: [groups]}, or null. extension: {metadata, path} */
+export function updateGroups(extension, settings, window, shellVersion) {
+    const updates = new Updates(settings, extension, shellVersion);
     if (!updates.isPossible)
-        return;
-    first.insert(card(updates, settings, {canClose: true}), 0);
-    const group = new Adw.PreferencesGroup({title: _('Updates')});
-    group.add(switchRow(settings, 'look-for-updates', _('Look for new versions'),
+        return null;
+    const all = new Adw.PreferencesGroup({title: _('Updates')});
+    all.add(switchRow(settings, 'look-for-updates', _('Look for new versions'),
         _('Once a day, Dockster asks GitHub whether there’s a newer one, and tells you. It’s only installed if you say so.')));
-    about.add(card(updates, settings, {canClose: false}));
-    about.add(group);
     window.connect('close-request', () => {
         updates.stop();
         return false;
     });
+    return {news: card(updates, settings, {canClose: true}), all: [card(updates, settings, {canClose: false}), all]};
 }

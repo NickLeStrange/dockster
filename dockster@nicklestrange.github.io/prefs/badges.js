@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Look: the badges on icons for notifications, sound and media, and the volume sliders.
+// The badges on icons for notifications, sound and media, and the volume sliders.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';

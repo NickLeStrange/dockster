@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Dock: the dock as a taskbar, with a picture of what it will look like, and where each widget goes on it.
+// The dock as a taskbar, with a picture of what it will look like, and where each widget goes on it.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -98,7 +98,7 @@ function widgetsRow(settings) {
         rows.forEach(made => row.add_row(made.row));
         row.subtitle = _('Left, middle or right; or in the fly-out: a small arrow that opens to show the widgets you don’t need ' +
             'all the time.') +
-            (rows.length ? '' : `\n${_('You have no widgets on the dock yet. Switch them on on the Widgets page.')}`);
+            (rows.length ? '' : `\n${_('You have no widgets on the dock yet. Switch them on under Widgets.')}`);
     };
     make();
     Object.keys(WIDGET_NAMES).forEach(key => settings.connect(`changed::${key}`, make));
@@ -152,7 +152,7 @@ export function taskbarGroup(settings) {
             _('Where the start menu and Show Apps are.'), TASKBAR_START),
         switchRow(settings, 'skinny-taskbar', _('Skinny taskbar'),
             _('Makes the taskbar as thin as it can be, hardly thicker than its icons, all at once. ' +
-                'For a thinner one still, make the icons smaller with Icon size above.')),
+                'For a thinner one still, make the icons smaller with Icon size.')),
         tiles,
         tileLook,
         switchRow(settings, 'taskbar-titles', _('Window titles'),

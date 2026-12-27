@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The page About: what this is, which version, whose, and where it comes from.
+// What this is: which version, whose, and where it comes from.
 
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
@@ -43,8 +43,7 @@ function link(title, subtitle, uri) {
     return row;
 }
 
-export function aboutPage(metadata) {
-    const page = new Adw.PreferencesPage({title: _('About'), icon_name: 'help-about-symbolic'});
+export function aboutGroup(metadata) {
     const about = new Adw.PreferencesGroup();
     const facts = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
     const versions = metadata['shell-version'].map(String);
@@ -59,6 +58,5 @@ export function aboutPage(metadata) {
     box.append(heading(metadata));
     box.append(facts);
     about.add(new Adw.Clamp({child: box, maximum_size: WIDTH}));
-    page.add(about);
-    return page;
+    return about;
 }

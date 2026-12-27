@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Dock: picture in picture.
+// Picture in picture.
 
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';

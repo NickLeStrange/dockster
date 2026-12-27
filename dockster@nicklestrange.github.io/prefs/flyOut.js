@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Widgets: which widgets are in the fly-out, of the dock or of the taskbar, whichever it is now.
+// Which widgets are in the fly-out, of the dock or of the taskbar, whichever it is now.
 
 import Adw from 'gi://Adw';
 import GLib from 'gi://GLib';
@@ -49,7 +49,7 @@ export function flyOutGroup(settings) {
         const count = rows.filter(({made}) => made.active).length;
         row.subtitle = rows.length ? withNow('', count || _('none')).trim() +
             `. ${_('When only one is left in it, that one goes back by itself and the arrow is gone.')}`
-            : _('You have no widgets on the dock yet. Switch them on further down.');
+            : _('You have no widgets on the dock yet. Switch them on under Widgets.');
     };
     const make = () => {
         rows.forEach(({made}) => row.remove(made));

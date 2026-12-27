@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Apps: windows that go with another app's icon.
+// Windows that go with another app's icon.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';

@@ -62,7 +62,7 @@ export const RADIAL_DOCKS = [
     ['shown', 'Stays as it is', 'you have both.'],
     ['edge', 'Out of sight',
         'push the mouse against its edge of the screen to see it for a moment. It’s also in the Activities overview.'],
-    ['never', 'Never visible', 'it doesn’t come out at all. Only its own hotkeys on the Keys page can still bring it.'],
+    ['never', 'Never visible', 'it doesn’t come out at all. Only its own hotkeys can still bring it.'],
 ];
 export const SKIP_UNITS = [
     ['s', 'Seconds', 'handy for most videos, such as 10 seconds.'],

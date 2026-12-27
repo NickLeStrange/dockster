@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// A row to choose one of a widget's looks: with a picture of the one there is, and all of them to pick from in a
-// dialog, on one page as they stand still and on another as they move.
+// Choosing one of a widget's looks. A row has a picture of the one there is, and opens a dialog with all of them: on
+// one page as they stand still, and on another as they move.
 
 import Adw from 'gi://Adw';
 import GLib from 'gi://GLib';
@@ -10,9 +10,9 @@ import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
 import {_} from '../shared/language.js';
-import {setAnimated} from '../shared/moving.js';
+import {chooseLook} from '../shared/moving.js';
 import {chooseOwn, lookName, ownId, ownLook, ownName, replaceOwn} from '../shared/ownLooks.js';
-import {drawLook, lookAspect, lookMoves, ON_DOCK} from './lookPictures.js';
+import {drawFitting, lookAspect, lookMoves, ON_DOCK} from '../shared/lookPictures.js';
 import {ownNames, removeLook} from './lookFiles.js';
 import {canChange, changeLook, giveLook, makeLook, openLook} from './lookMaker.js';
 import {LOOK_NAMES} from './lookNames.js';
@@ -24,14 +24,13 @@ const [PICTURE_WIDTH, PICTURE_HEIGHT] = [118, 64];
 const LARGER = 1.45; // those for the desktop
 const SAME = 'same'; // as on the dock
 
-/** Draws a look as large as fits in w by h, in the middle. */
-function drawFitting(cr, w, h, settings, key, name, time) {
-    const aspect = lookAspect(settings, key, name), high = Math.min(h, w / aspect);
-    cr.translate((w - high * aspect) / 2, (h - high) / 2);
-    drawLook(cr, high * aspect, high, settings, key, name, time);
-}
-
 const titleOf = (key, name) => ownLook(name)?.name ?? _(LOOK_NAMES[key][name]);
+
+/** What the look is called that a widget has now. */
+export function lookTitle(settings, key) {
+    const name = lookName(settings, key), title = titleOf(key, name);
+    return lookMoves(settings, key, name) ? _('{look} (animated)', {look: title}) : title;
+}
 
 /** own: the buttons for one of the user's own */
 function lookButton(settings, key, name, animated, own = []) {
@@ -47,6 +46,7 @@ function lookButton(settings, key, name, animated, own = []) {
         margin_bottom: 6,
         margin_start: 6,
         margin_end: 6,
+        css_classes: ['look'],
     });
     box.append(picture);
     box.append(new Gtk.Label({
@@ -67,11 +67,11 @@ function lookButton(settings, key, name, animated, own = []) {
 
 /**
  * All looks, still or moving. chosen(name): one was clicked; ownButtons(id): what can be done with one of the user's
- * own
+ * own; made(tile, name): there is one more to choose
  */
-function looksPage(settings, key, animated, chosen, ownButtons) {
+function looksPage(settings, key, animated, {chosen, ownButtons, made}) {
     const grid = new Gtk.FlowBox({
-        min_children_per_line: 2,
+        min_children_per_line: 1,
         max_children_per_line: 5,
         valign: Gtk.Align.START,
         activate_on_single_click: true,
@@ -91,7 +91,10 @@ function looksPage(settings, key, animated, chosen, ownButtons) {
         buttons.splice(0, buttons.length,
             ...own.map(name => lookButton(settings, key, name, animated, ownButtons(ownId(name)))),
             ...names.map(name => lookButton(settings, key, name, animated)));
-        buttons.forEach(button => grid.append(button));
+        buttons.forEach(button => {
+            grid.append(button);
+            made(button, button.name);
+        });
     };
     fill();
     grid.connect('child-activated', (_g, {name}) => chosen(name));
@@ -109,10 +112,9 @@ function looksPage(settings, key, animated, chosen, ownButtons) {
     };
     grid.connect('selected-children-changed', mark);
     mark();
-    const scroller = new Gtk.ScrolledWindow({child: grid, hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true});
     const isInView = button => {
-        const [known, {origin, size}] = button.compute_bounds(scroller);
-        return known && origin.y + size.height > 0 && origin.y < scroller.get_height();
+        const around = grid.get_ancestor(Gtk.ScrolledWindow), [known, {origin, size}] = button.compute_bounds(around);
+        return known && origin.y + size.height > 0 && origin.y < around.get_height();
     };
     if (animated)
         whileShown(grid, () => buttons.filter(isInView).forEach(({picture}) => picture.queue_draw()));
@@ -124,48 +126,41 @@ function looksPage(settings, key, animated, chosen, ownButtons) {
             GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.INVERT_BOOLEAN);
         page.append(banner);
     }
-    page.append(scroller);
+    page.append(grid);
     return {page, mark, fill};
 }
 
-/** The one clicked is used at once, and the dialog stays: so it can be seen on the dock, and another tried. */
-class LookDialog {
-    constructor(settings, key) {
+/**
+ * All looks for a setting, in `stack`, with `switcher` between those that stand still and those that move, and `buttons`
+ * for one of the user's own. The one clicked is used at once, so it can be seen on the dock, and another tried.
+ */
+export class LookChooser {
+    /** made(tile, name, animated): there is one more to choose */
+    constructor(settings, key, made = () => {}) {
         Object.assign(this, {_settings: settings, _key: key, _pages: new Map()});
-    }
-
-    present(title, parent) {
-        const stack = this._stack = new Adw.ViewStack();
+        const stack = this.stack = new Adw.ViewStack({vhomogeneous: false});
         for (const [animated, name, icon] of [[false, _('Still'), 'media-playback-pause-symbolic'],
             [true, _('Animated'), 'media-playback-start-symbolic']]) {
-            this._pages.set(animated, looksPage(this._settings, this._key, animated,
-                chosen => this._choose(chosen, animated), id => this._ownButtons(id)));
+            this._pages.set(animated, looksPage(this._settings, this._key, animated, {
+                chosen: chosen => this._choose(chosen, animated),
+                ownButtons: id => this._ownButtons(id),
+                made: (tile, look) => made(tile, look, animated),
+            }));
             stack.add_titled_with_icon(this._pages.get(animated).page, `${animated}`, name, icon);
         }
-        this._toasts = new Adw.ToastOverlay({child: stack});
-        const view = new Adw.ToolbarView({content: this._toasts}), header = new Adw.HeaderBar();
+        this.switcher = new Adw.ViewSwitcher({stack, policy: Adw.ViewSwitcherPolicy.WIDE, halign: Gtk.Align.CENTER});
         const add = new Gtk.Button({child: new Adw.ButtonContent({icon_name: 'list-add-symbolic',
             label: _('Make your own')})});
         add.connect('clicked', () => makeLook(this._settings, this._key, add, id => this._added(id)));
-        header.pack_start(add);
-        header.pack_start(iconButton('folder-open-symbolic', _('Open a look from a folder'), () =>
-            openLook(this._key, stack, id => this._added(id), problem => this._tell(problem))));
-        view.add_top_bar(header);
-        view.add_top_bar(new Adw.ViewSwitcher({
-            stack,
-            policy: Adw.ViewSwitcherPolicy.WIDE,
-            halign: Gtk.Align.CENTER,
-            margin_bottom: 6,
-        }));
-        const now = this._show();
-        this._dialog = new Adw.Dialog({title, child: view, content_width: 720, content_height: 560, focus_widget: now});
-        this._dialog.present(parent);
+        this.buttons = [add, iconButton('folder-open-symbolic', _('Open a look from a folder'), () =>
+            openLook(this._key, stack, id => this._added(id), problem => this._tell(problem)))];
+        this.chosen = this._show();
     }
 
     /** The page with the chosen one, which it returns. */
     _show() {
         const animated = lookMoves(this._settings, this._key, lookName(this._settings, this._key));
-        this._stack.visible_child_name = `${animated}`;
+        this.stack.visible_child_name = `${animated}`;
         return this._mark().get(animated);
     }
 
@@ -174,17 +169,14 @@ class LookDialog {
     }
 
     _choose(name, animated) {
-        const id = ownId(name);
-        if (!id) {
-            setAnimated(this._settings, this._key, animated && name !== SAME);
-            this._settings.set_string(this._key, name);
-        }
-        chooseOwn(this._settings, this._key, id);
+        chooseLook(this._settings, this._key, name, animated && name !== SAME);
         this._mark();
     }
 
+    /** In the dialog, or else the window, it is in. */
     _tell(text) {
-        this._toasts.add_toast(new Adw.Toast({title: GLib.markup_escape_text(text, -1), timeout: 8}));
+        const around = this.stack.get_ancestor(Adw.ToastOverlay) ?? this.stack.get_root();
+        around.add_toast(new Adw.Toast({title: GLib.markup_escape_text(text, -1), timeout: 8}));
     }
 
     /** One of the user's own is there now, instead of `old` if it was changed. */
@@ -224,23 +216,33 @@ class LookDialog {
             this._pages.forEach(({fill}) => fill());
             this._mark();
         });
-        dialog.present(this._dialog);
+        dialog.present(this.stack);
     }
 }
 
-/** also: other settings its picture shows */
+function showLooks(settings, key, title, parent) {
+    const chooser = new LookChooser(settings, key), header = new Adw.HeaderBar();
+    const scroller = new Gtk.ScrolledWindow({child: chooser.stack, hscrollbar_policy: Gtk.PolicyType.NEVER});
+    const view = new Adw.ToolbarView({content: new Adw.ToastOverlay({child: scroller})});
+    chooser.buttons.forEach(button => header.pack_start(button));
+    view.add_top_bar(header);
+    chooser.switcher.margin_bottom = 6;
+    view.add_top_bar(chooser.switcher);
+    new Adw.Dialog({title, child: view, content_width: 720, content_height: 560, focus_widget: chooser.chosen})
+        .present(parent);
+}
+
+/** also: other settings its picture shows. The row says which setting it is for: `lookKey`. */
 export function lookRow(settings, key, title, help, also = []) {
     const row = new Adw.ActionRow({title, activatable: true});
     const name = () => lookName(settings, key);
     const moves = () => lookMoves(settings, key, name());
     const aspect = () => lookAspect(settings, key, name());
     row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
-    row.connect('activated', () => new LookDialog(settings, key).present(title, row));
-    const sync = () => {
-        const look = titleOf(key, name());
-        row.subtitle = GLib.markup_escape_text(withNow(help, moves() ? _('{look} (animated)', {look}) : look), -1);
-    };
+    row.connect('activated', () => showLooks(settings, key, title, row));
+    const sync = () => (row.subtitle = GLib.markup_escape_text(withNow(help, lookTitle(settings, key)), -1));
     sync();
+    row.lookKey = key;
     const keys = [key, 'animated-looks', 'own-looks', ...ON_DOCK[key] ? [ON_DOCK[key]] : []];
     keys.forEach(changed => settings.connect(`changed::${changed}`, sync));
     return withPreview(row, preview(settings, [...keys, ...also],

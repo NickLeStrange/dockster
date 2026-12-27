@@ -141,6 +141,14 @@ rows = {c[1].strip(): c[2].strip() for c in (line.split("|") for line in guide.s
 keys = {k.get("name"): k for k in ET.fromstring(schema.encode()).iter("key") if k.get("name") not in INTERNAL}
 if set(keys) != set(TITLES):
     bad.append(f"settings without a title here, or gone: {set(keys) ^ set(TITLES)}")
+# Both settings windows are made from prefs/topics.js: every group of settings is there, and every topic in GNOME's window too.
+topics = (EXTENSION / "prefs/topics.js").read_text()
+for file in sorted((EXTENSION / "prefs").glob("*.js")):
+    bad += [f"{file.name}: {g} is under no topic" for g in re.findall(r"^export function (\w+Groups?)\(", file.read_text(), re.M)
+            if g != "updateGroups" and not re.search(rf"\b{g}\b", topics.partition("export const WIDGETS")[2])]
+paged = re.findall(r"'(\w+)'", " ".join(re.findall(r"\[('\w+'(?:, '\w+')*)\]\]", topics.partition("export const PAGES")[2])))
+if sorted(paged) != sorted(re.findall(r"^        id: '(\w+)'", topics, re.M)):
+    bad.append("GNOME's settings window doesn't have each topic once")
 for key, title in TITLES.items():
     default = keys[key].findtext("default").strip().strip("'")
     cell = rows.get(title, "")

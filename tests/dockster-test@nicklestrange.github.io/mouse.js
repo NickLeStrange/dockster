@@ -29,6 +29,7 @@ export async function mouseChecks(test, dock, win, {sleep, waitFor}) {
     s.set_boolean('icon-zoom', false);
     s.set_int('hover-delay', 100);
     s.set_int('preview-delay', 100);
+    s.set_boolean('stack-spread', false); // clicks are for the app (stacks.js has the rest)
     global.settings.set_strv('favorite-apps', [TEST, OTHER]);
     Gio.DBusActionGroup.get(Gio.DBus.session, 'io.github.dockster.Test', '/io/github/dockster/Test').activate_action('another', null);
     const second = await waitFor(() => icon().windows.find(window => window !== win), 6000);

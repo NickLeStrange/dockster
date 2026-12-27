@@ -59,7 +59,7 @@ export class Backups {
             if (!this._settings.get_boolean('backup-offered')) // once: whoever wants it finds it in the settings
                 this._offer(_('Keep your dock safe?'),
                     _('Dockster can keep encrypted backups of your dock, notes and passwords.'),
-                    [_('Set Up…'), () => this._docks.openSettings()]);
+                    [_('Set Up…'), () => this._docks.openSettings('backup')]);
             this._settings.set_boolean('backup-offered', true);
         } else if (when === 'auto') {
             this.make();

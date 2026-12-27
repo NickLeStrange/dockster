@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Dock: the folders and drives on the dock, and the app folders.
+// The folders and drives on the dock, and the app folders.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';

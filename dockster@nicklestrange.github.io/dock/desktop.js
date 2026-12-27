@@ -193,8 +193,8 @@ class DesktopArea extends St.Widget {
         return this.docks.menuProviders();
     }
 
-    openSettings() {
-        this.docks.openSettings();
+    openSettings(page) {
+        this.docks.openSettings(page);
     }
 
     groupWith(appId) {

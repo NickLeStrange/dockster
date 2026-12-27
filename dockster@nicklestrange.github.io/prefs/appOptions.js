@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The page for single apps: their icons, what they start with, whose windows go together, the terminal to open them in,
-// and icons that are hidden.
+// Single apps: their icons, what they start with, and the terminal to open them in.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -12,10 +11,8 @@ import {_} from '../shared/language.js';
 import {chosenFor, choose, ICONS, OPTIONS, ownIcon, splitOptions} from '../shared/perApp.js';
 import {terminals} from '../shared/terminals.js';
 import {chooseApp, FALLBACK_ICON, pictureAt} from './apps.js';
-import {hiddenGroup, placesGroup} from './hidden.js';
 import {chooseImage} from './images.js';
 import {comboRow, iconButton, listRows, removeButton} from './rows.js';
-import {windowGroupsGroup} from './windowGroups.js';
 
 const appWith = id => Gio.AppInfo.get_all().find(app => app.get_id() === id) ?? null;
 const nameOf = id => appWith(id)?.get_display_name() ?? id;
@@ -28,7 +25,7 @@ function addRow(title, subtitle, clicked) {
     return row;
 }
 
-function iconsGroup(settings, window) {
+export function appIconsGroup(settings, window) {
     const group = new Adw.PreferencesGroup({title: _('App icons'),
         description: _('Give an app another picture on the dock. You can also right-click it there and choose Change Icon.')});
     const change = id => chooseImage(window, _('Icon for {name}', {name: nameOf(id)}),
@@ -69,7 +66,7 @@ function optionsRow(settings, id) {
     return row;
 }
 
-function optionsGroup(settings, window) {
+export function startOptionsGroup(settings, window) {
     const group = new Adw.PreferencesGroup({title: _('Start options'),
         description: _('Extra words an app is given when the dock starts it, also known as command line arguments. ' +
             'For example, --private-window opens Firefox in a private window.')});
@@ -93,21 +90,14 @@ function optionsGroup(settings, window) {
     return group;
 }
 
-export function appsPage(settings, window) {
-    const page = new Adw.PreferencesPage({title: _('Apps'), icon_name: 'view-app-grid-symbolic'});
-    page.add(iconsGroup(settings, window));
-    page.add(optionsGroup(settings, window));
-    page.add(windowGroupsGroup(settings, window));
-    const terminal = new Adw.PreferencesGroup({title: _('Terminal'),
+export function terminalGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: _('Terminal'),
         description: _('For opening an app in a terminal, from its right-click menu.')});
-    terminal.add(comboRow(settings, 'terminal', _('Terminal to use'),
+    group.add(comboRow(settings, 'terminal', _('Terminal to use'),
         _('The window with the text where you can read what an app says.'), [
             ['', _('Automatic'), _('your PC’s usual terminal, or else the first one found.')],
             ...terminals().filter(({program}) => program !== 'xdg-terminal-exec')
                 .map(({program, name}) => [program, name, _('always this one.')]),
         ]));
-    page.add(terminal);
-    page.add(hiddenGroup(settings));
-    page.add(placesGroup(settings));
-    return page;
+    return group;
 }

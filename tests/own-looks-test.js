@@ -15,7 +15,7 @@ const source = Gio.SettingsSchemaSource.new_from_directory(temporary, Gio.Settin
 const settings = new Gio.Settings({settings_schema: source.lookup('org.gnome.shell.extensions.dockster', false), backend: Gio.memory_settings_backend_new()});
 const own = await import(`file://${dir}/shared/ownLooks.js`), files = await import(`file://${dir}/prefs/lookFiles.js`);
 const {lookOf, startOf} = await import(`file://${dir}/prefs/lookRecipe.js`), {makePicture} = await import(`file://${dir}/prefs/ownPictures.js`);
-const {drawLook, lookAspect, sampleData} = await import(`file://${dir}/prefs/lookPictures.js`), {isAnimated} = await import(`file://${dir}/shared/moving.js`);
+const {drawLook, lookAspect, sampleData} = await import(`file://${dir}/shared/lookPictures.js`), {isAnimated} = await import(`file://${dir}/shared/moving.js`);
 
 let failed = 0;
 function check(what, ok) {

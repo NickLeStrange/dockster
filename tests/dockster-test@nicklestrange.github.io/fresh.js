@@ -128,7 +128,7 @@ export async function freshChecks(test, dock, win, {sleep, waitFor}) {
     check('GNOME’s own dash gets all its pictures back', measured.length > 0 && measured.every(Boolean), measured.join());
 
     // ---- The settings window: asked for twice, there is one ----
-    const settings = () => global.display.list_all_windows().filter(w => w.get_wm_class() === 'org.gnome.Shell.Extensions');
+    const settings = () => global.display.list_all_windows().filter(w => w.get_wm_class() === 'io.github.nicklestrange.dockster.Settings');
     docks.openSettings();
     const opened = await waitFor(() => settings()[0], 15000);
     docks.openSettings(); // while it is still opening

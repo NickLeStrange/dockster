@@ -107,7 +107,7 @@ export class RadialHost {
         return this._dock.menuProviders();
     }
 
-    openSettings() {
-        this._dock.openSettings();
+    openSettings(page) {
+        this._dock.openSettings(page);
     }
 }

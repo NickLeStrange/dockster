@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Dock: the Show Apps button, and the dock's own menu.
+// The Show Apps button, and the dock's own menu.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';

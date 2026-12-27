@@ -251,7 +251,7 @@ class DockWidget extends DockItem {
         if (!menu.isEmpty())
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         addPlaces(menu, this.dock, this.placeKey);
-        menu.addAction(_('Widget Settings…'), () => this.dock.openSettings());
+        menu.addAction(_('Widget Settings…'), () => this.dock.openSettings(this.placeKey));
         addRemoval(menu, this);
         return menu;
     }

@@ -7,6 +7,7 @@
 
 import GLib from 'gi://GLib';
 
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {flownOut, isStart, SHOW_APPS} from '../shared/layout.js';
@@ -29,6 +30,7 @@ import {LaunchMotion} from './launchMotion.js';
 import {Listening} from './listening.js';
 import {LookClock} from './lookClock.js';
 import {OwnLooks} from './ownLooks.js';
+import {openTool} from './ownWindow.js';
 import {followOwnPictures} from './ownPictures.js';
 import {Contrast} from './contrast.js';
 import {Magnifier} from './magnifier.js';
@@ -53,7 +55,7 @@ import {TopBar} from './topBar.js';
 import {Weather} from './weather.js';
 import {WindowGroups} from './windowGroups.js';
 
-const PREFS_CLASS = 'org.gnome.Shell.Extensions';
+const SETTINGS = 'io.github.nicklestrange.dockster.Settings'; // also in tools/settings.js
 const BADGE_SETTINGS = /^(show-)?(badges?|sound|media)\b/;
 
 export class Docks {
@@ -196,14 +198,25 @@ export class Docks {
         return this._topBar;
     }
 
-    /** GNOME has room for one settings window at a time, and refuses another. */
-    openSettings() {
+    /**
+     * Dockster's own settings window, or GNOME's if that can't be started. page: as in window/pages.js, such as a
+     * widget's key; none: where it is
+     */
+    openSettings(page = null) {
         const open = global.display.list_all_windows()
-            .find(window => window.get_wm_class() === PREFS_CLASS && !window.get_transient_for());
-        if (open?.get_frame_rect().width)
-            Main.activateWindow(open);
-        else if (!open) // (without a size yet it is on its way, and comes to the front by itself)
+            .find(window => window.get_wm_class() === SETTINGS && !window.get_transient_for());
+        if (open && !page) {
+            if (open.get_frame_rect().width) // (else it is still opening)
+                Main.activateWindow(open);
+            return;
+        }
+        try {
+            openTool('settings', Config.PACKAGE_VERSION, ...page ? [page] : []);
+            Main.overview.hide();
+        } catch (e) {
+            console.warn(`dockster: can't open its settings: ${e.message}`);
             this._extension.openPreferences();
+        }
     }
 
     menuProviders() {

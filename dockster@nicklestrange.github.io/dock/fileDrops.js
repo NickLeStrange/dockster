@@ -33,21 +33,32 @@ const [ONTO, STILL_ONTO] = [0.25, 0.8]; // of a folder's length from its middle,
 const EDGE = 2; // px: this near its edge of the screen, a hidden dock comes out
 const {SELECTION_DND} = Meta.SelectionType;
 
-/** The files dragged at the moment. */
-function readFiles(cancellable) {
+/** What is dragged at the moment from another app, as text. */
+export function readDragged(type, cancellable) {
     const out = Gio.MemoryOutputStream.new_resizable();
     return new Promise((resolve, reject) => {
-        global.display.get_selection().transfer_async(SELECTION_DND, TYPE, MAX_BYTES, out, cancellable,
+        global.display.get_selection().transfer_async(SELECTION_DND, type, MAX_BYTES, out, cancellable,
             (selection, res) => {
                 try {
                     selection.transfer_finish(res);
                     out.close(null);
-                    resolve(parseUris(new TextDecoder().decode(out.steal_as_bytes().toArray())));
+                    resolve(new TextDecoder().decode(out.steal_as_bytes().toArray()));
                 } catch (e) {
                     reject(e);
                 }
             });
     });
+}
+
+export function isInside(actor, x, y) {
+    const [ax, ay] = actor.get_transformed_position(), [w, h] = actor.get_transformed_size();
+    return x >= ax && x < ax + w && y >= ay && y < ay + h;
+}
+
+/** As a drag ends: let go, or cancelled with Escape. Then the button is still down. */
+export function wasDropped() {
+    const [, , held] = global.get_pointer();
+    return !(held & Clutter.ModifierType.BUTTON1_MASK);
 }
 
 /** A text/uri-list's files. Not links and pictures from web pages, which are no files to move. */
@@ -145,7 +156,7 @@ export class FileDrops {
             !global.display.get_selection().get_mimetypes(SELECTION_DND).includes(TYPE))
             return;
         this._cancellable = new Gio.Cancellable();
-        const reading = this._reading = readFiles(this._cancellable).catch(e => {
+        const reading = this._reading = readDragged(TYPE, this._cancellable).then(parseUris).catch(e => {
             console.debug(`dockster: can't read what is dragged: ${e.message}`);
             return [];
         });
@@ -160,12 +171,7 @@ export class FileDrops {
             return;
         const dock = this._dock;
         this._revealAtEdge(x, y);
-        const inside = actor => {
-            const [ax, ay] = actor.get_transformed_position();
-            const [w, h] = actor.get_transformed_size();
-            return x >= ax && x < ax + w && y >= ay && y < ay + h;
-        };
-        const over = dock.visible && inside(dock);
+        const over = dock.visible && isInside(dock, x, y);
         if (over !== this._over) {
             this._over = over; // the dock stays out meanwhile
             if (over)
@@ -175,7 +181,7 @@ export class FileDrops {
         const along = dock.vertical ? y - dock.get_transformed_position()[1] : x - dock.get_transformed_position()[0];
         const pins = over && this._canPin && this._files?.length > 0 && this._files.every(isAppImage);
         // (they are to be pinned, not opened)
-        const onto = pins ? icon => !icon.app && this._isOnto(icon, along) : inside;
+        const onto = pins ? icon => !icon.app && this._isOnto(icon, along) : icon => isInside(icon, x, y);
         const icon = over ? dock.dropTargets.find(onto) ?? null : null;
         this._setIcon(icon);
         if (pins && !icon)
@@ -340,11 +346,10 @@ export class FileDrops {
             this._dock.vertical ? (box.y1 + box.y2) / 2 : (box.x1 + box.x2) / 2);
     }
 
-    /** Let go, or cancelled with Escape: then the button is still down. */
+    /** Let go, or cancelled. */
     _end() {
         const [icon, reading, action] = [this._icon, this._reading, this._action()];
-        const [, , held] = global.get_pointer();
-        const files = this._files;
+        const files = this._files, dropped = wasDropped();
         const place = this._source && this._preview.active ? this._preview.target : null;
         if (this._source)
             this._preview.end({animate: !place});
@@ -355,9 +360,9 @@ export class FileDrops {
             this._over = false;
             this._dock.autohide.queueCheck();
         }
-        if (icon && !icon.missing && !(held & Clutter.ModifierType.BUTTON1_MASK))
+        if (icon && !icon.missing && dropped)
             this._drop(icon, reading, action).catch(e => console.error(e));
-        else if (!icon && place && place.before !== undefined && !(held & Clutter.ModifierType.BUTTON1_MASK))
+        else if (!icon && place && place.before !== undefined && dropped)
             this._pin(files, place);
     }
 

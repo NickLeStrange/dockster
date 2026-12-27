@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "dockster@nicklestrange.github.io"
 FORBIDDEN = {"dock": ("gi://Gtk", "gi://Gdk", "gi://Adw"), "prefs": ("gi://St", "gi://Clutter", "gi://Meta", "gi://Shell"),
+             "window": ("gi://St", "gi://Clutter", "gi://Meta", "gi://Shell"),
              "shared": ("gi://St", "gi://Clutter", "gi://Meta", "gi://Shell", "gi://Gtk", "gi://Gdk", "gi://Adw")}
 code = {path: path.read_text() for path in ROOT.rglob("*.js")}
 lines = {path: text.splitlines() for path, text in code.items()}

@@ -112,7 +112,8 @@ It does more than the one you have:
   about 17% if everything moves, so [choose a few favourites](docs/guide.md#looks-that-move). They stop while a game or a video fills
   the screen.
 
-You change everything in a normal settings window, with an explanation beside each setting and a search to find it.
+You change everything in a settings window of its own. It shows your dock as you change it, explains each setting, and has a search to
+find it. Drag a widget onto the picture, and it's on your dock.
 
 ![Dockster as it starts out: a taskbar with the start menu and apps on the left, and the widgets and the clock on the right](docs/images/dock-fresh.png)
 
@@ -881,15 +882,14 @@ Is the file called `dockster(1).zip`? Then the old one was still there. Delete b
 
 Right-click an empty part of the dock and choose **Dockster Settings…**
 
-| Dock | Look | Widgets |
-|---|---|---|
-| ![The Dock page](docs/images/settings-page-dock.png) | ![The Look page](docs/images/settings-page-look.png) | ![The Widgets page](docs/images/settings-page-widgets.png) |
+The picture at the top is your own dock, and changes along with you. **Drag a widget onto it**, or onto the real one, to put it exactly
+where you want it.
 
-| Keys | Apps | Backup |
-|---|---|---|
-| ![The Keys page](docs/images/settings-page-keys.png) | ![The Apps page](docs/images/settings-page-apps.png) | ![The Backup page](docs/images/settings-page-backup.png) |
+![Dragging a clock onto the picture of the dock, where the icons make room for it](docs/images/settings-drag.png)
 
-The **About** page shows your version, the licence and a link to this page.
+| Home | Colours and themes | Animations |
+|---|---|---|
+| ![The first page of the settings](docs/images/settings-page-home.png) | ![The page Colours and themes](docs/images/settings-page-colours.png) | ![The page Animations](docs/images/settings-page-motion.png) |
 
 ## Learn more
 
@@ -921,8 +921,8 @@ that one off. They also need a working graphics driver.
 <details>
 <summary><b>I changed too much. How do I get back?</b></summary>
 
-In the settings, the bottom of the **Dock** page has **Restore default settings**. You can keep your
-folders. For only the colours, use **Default colour** on the **Look** page.
+In the settings, the bottom of the **Backup and updates** page has **Restore default settings**. You can keep your
+folders. For only the colours, use **Default colour** on the **Colours and themes** page.
 </details>
 
 <details>

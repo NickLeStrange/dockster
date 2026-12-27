@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The page for hotkeys, and for the mouse on an app.
+// Hotkeys, and the mouse on an app.
 
 import Adw from 'gi://Adw';
 
@@ -15,12 +15,14 @@ function group(params, rows) {
     return made;
 }
 
-export function keysPage(settings, window) {
-    const page = new Adw.PreferencesPage({title: _('Keys'), icon_name: 'input-keyboard-symbolic'});
-    page.add(group({title: _('Hotkeys'),
+export function hotkeysGroup(settings, window) {
+    return group({title: _('Hotkeys'),
         description: _('Click a hotkey to change it. Super is the key with the Windows logo on most keyboards.')},
-        HOTKEYS.map(([key, title, help]) => hotkeyRow(settings, window, key, title, help, HOTKEYS))));
-    page.add(group({title: _('While the numbers show'),
+        HOTKEYS.map(([key, title, help]) => hotkeyRow(settings, window, key, title, help, HOTKEYS)));
+}
+
+export function numbersGroup(settings) {
+    return group({title: _('While the numbers show'),
         description: _('You can hold the hotkey down and press a number, or press it once and then choose.')}, [
         comboRow(settings, 'dock-keys-style', _('Numbers or letters'),
             _('What you press for each thing on the dock.'), DOCK_KEYS),
@@ -28,8 +30,11 @@ export function keysPage(settings, window) {
             _('Hold an app’s number and press this key. Again: you hear it again.'), LETTERS),
         comboRow(settings, 'dock-key-hide', _('Key to hide an icon'),
             _('The same, to hide something on the dock, or show it again.'), LETTERS),
-    ]));
-    page.add(group({title: _('Mouse'), description: _('More you can do with the mouse on the dock.')}, [
+    ]);
+}
+
+export function mouseGroup(settings) {
+    return group({title: _('Mouse'), description: _('More you can do with the mouse on the dock.')}, [
         comboRow(settings, 'middle-click', _('Middle click'),
             _('What pressing the mouse wheel on an app does.'), APP_CLICKS),
         comboRow(settings, 'shift-click', _('Shift and click'),
@@ -40,6 +45,5 @@ export function keysPage(settings, window) {
             _('What the mouse wheel does while you point at an app.'), APP_WHEELS),
         switchRow(settings, 'wheel-on-dock', _('Turning the wheel on the dock'),
             _('Turn the mouse wheel on an empty part of the dock to go to the next or previous workspace.')),
-    ]));
-    return page;
+    ]);
 }

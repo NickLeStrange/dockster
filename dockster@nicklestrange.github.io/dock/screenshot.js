@@ -14,6 +14,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {_, languageTag} from '../shared/language.js';
 import {makeFolder, removeFile} from '../shared/storage.js';
+import {openTool, tool} from './ownWindow.js';
 import {ScreenshotPicker} from './screenshotPicker.js';
 
 Gio._promisify(Shell.Screenshot.prototype, 'screenshot_stage_to_content');
@@ -25,7 +26,6 @@ Gio._promisify(Gio.File.prototype, 'load_bytes_async');
 Gio._promisify(Gio.OutputStream.prototype, 'splice_async');
 
 const SETTLE_MS = 120; // for what the pointer was on, such as the button's name, to go
-const tool = name => Gio.File.new_for_uri(import.meta.url).resolve_relative_path(`../../tools/${name}.js`).get_path();
 
 /** What the desktop's own say in the user's language. */
 const gnomeText = text => GLib.dgettext('gnome-shell', text);
@@ -169,13 +169,7 @@ export class Screenshots {
 
     /** In a window of its own. That stays when the dock goes, as the user may be drawing. */
     edit(file) {
-        const context = global.create_app_launch_context(global.get_current_time(), -1);
-        const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE});
-        launcher.set_environ(context.get_environment());
-        const token = context.get_startup_notify_id(null, []);
-        if (token)
-            launcher.setenv('XDG_ACTIVATION_TOKEN', token, true); // to come to the front
-        launcher.spawnv(['gjs', '-m', tool('editor'), file.get_path(), languageTag().replace('-', '_')]);
+        openTool('editor', file.get_path(), languageTag().replace('-', '_'));
         Main.overview.hide();
     }
 

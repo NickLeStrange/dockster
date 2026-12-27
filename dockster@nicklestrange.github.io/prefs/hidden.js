@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Apps: what doesn't show on the dock, everywhere or on some displays and workspaces, to bring it back.
+// What doesn't show on the dock, everywhere or on some displays and workspaces, to bring it back.
 
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';

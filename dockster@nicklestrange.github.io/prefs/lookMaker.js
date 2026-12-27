@@ -14,7 +14,7 @@ import {_, N_} from '../shared/language.js';
 import {lookFolder, ownLook, ownName, PART_MOVES, readLook, readyLook} from '../shared/ownLooks.js';
 import {colourButton} from './colours.js';
 import {exportLook, importLook, newId, removeFolder, saveLook} from './lookFiles.js';
-import {drawReady, sampleData} from './lookPictures.js';
+import {drawReady, sampleData} from '../shared/lookPictures.js';
 import {FIELD_NAMES, fieldsOf, lookOf, startOf, STATE_NAMES, statesOf} from './lookRecipe.js';
 import {makePicture} from './ownPictures.js';
 import {drawOnDock, pictureTime, whileShown} from './preview.js';

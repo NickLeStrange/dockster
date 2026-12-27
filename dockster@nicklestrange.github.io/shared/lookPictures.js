@@ -6,17 +6,17 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {isTogether} from '../shared/backgroundLooks.js';
-import {dateWords, dayText, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
-import {_, n_} from '../shared/language.js';
-import {LOOKS} from '../shared/looks.js';
-import {isAnimated} from '../shared/moving.js';
-import {inOrder, note} from '../shared/musicLooks.js';
-import {lookName, ownId} from '../shared/ownLooks.js';
-import {drawPart, Looks, Pen, placed} from '../shared/pen.js';
-import {sampleLevels} from '../shared/soundLooks.js';
-import {sampleView} from '../shared/weather.js';
-import {PLAIN_MOVES} from '../shared/workspaceLooks.js';
+import {isTogether} from './backgroundLooks.js';
+import {dateWords, dayText, monthPage, numericDate, pageText, timeText} from './dates.js';
+import {_, n_} from './language.js';
+import {LOOKS} from './looks.js';
+import {isAnimated} from './moving.js';
+import {inOrder, note} from './musicLooks.js';
+import {lookName, ownId} from './ownLooks.js';
+import {drawPart, Looks, Pen, placed} from './pen.js';
+import {sampleLevels} from './soundLooks.js';
+import {sampleView} from './weather.js';
+import {PLAIN_MOVES} from './workspaceLooks.js';
 
 const LIGHT = [255, 255, 255];
 const APPS = ['#e8574c', '#3f7fd9', '#38a355', '#8a5ad1']; // stand for apps' icons
@@ -279,4 +279,11 @@ export function drawLook(cr, w, h, settings, wantedKey, wantedName, time = 0, da
         inside(new Pen(cr, w, h, look.aspect, time), look, look.icon, () =>
             LOOKS[bell].draw(cr, 1, 1, lookName(settings, bell), DATA[bell](), look.colour ?? LIGHT, bellTime));
     }
+}
+
+/** Draws a look as large as fits in w by h, in the middle. */
+export function drawFitting(cr, w, h, settings, key, name, time) {
+    const aspect = lookAspect(settings, key, name), high = Math.min(h, w / aspect);
+    cr.translate((w - high * aspect) / 2, (h - high) / 2);
+    drawLook(cr, high * aspect, high, settings, key, name, time);
 }

@@ -92,7 +92,7 @@ class DriveIcon extends DockFolderIcon {
             menu.addAction(_('Eject'), () => eject(this.mount));
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         addPlaces(menu, this.dock, this.placeKey);
-        menu.addAction(_('Dockster Settings…'), () => this.dock.openSettings());
+        menu.addAction(_('Dockster Settings…'), () => this.dock.openSettings('menus'));
         return menu;
     }
 });

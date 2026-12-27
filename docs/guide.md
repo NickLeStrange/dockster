@@ -163,7 +163,7 @@ A separator is a thin line that keeps things apart, such as your work apps from 
 ![Right-clicking a separator to remove it](images/separator-menu.png)
 
 They look like the lines Dockster itself puts between your apps, folders and widgets, and change with the
-[Separator style](settings.md#appearance) you choose. Dockster's own lines are switched on and off in the settings, so they have no menu. A dock and a
+[Separator style](settings.md#dock-colour) you choose. Dockster's own lines are switched on and off in the settings, so they have no menu. A dock and a
 taskbar each have separators of their own.
 
 ### Taking things off the dock
@@ -202,8 +202,8 @@ themes](#forty-themes-for-a-whole-dock). The meters have forty of their own: a r
 ![Large clocks, a calendar, the weather and meters on the desktop, changing looks](images/ondesktop.gif)
 
 1. Drag a widget from the dock onto your desktop.
-2. Open the settings, and go to the **Widgets** page.
-3. Scroll down to **Widgets on your desktop**, and click the kind of widget.
+2. Open the settings, and go to the **Desktop and top bar** page.
+3. Under **Widgets on your desktop**, click the kind of widget.
 4. Click the look you like. Your desktop changes right away.
 
 ![Choosing a look for the weather on the desktop](images/settings-choose-weather-on-the-desktop.png)
@@ -224,7 +224,7 @@ You can't drop files on a folder or the trash on the desktop. That only works on
 
 ### After you log in
 When you log in, you see your desktop straight away. GNOME itself may first show all your windows and a search box, called the
-*overview*. If you like that better, turn off *Go straight to the desktop*, on the settings' **Dock** page under **Behaviour**.
+*overview*. If you like that better, turn off *Go straight to the desktop*, on the settings' **Desktop and top bar** page under **Desktop**.
 
 Dockster then leaves it to your system. Some systems, such as Ubuntu, go straight to the desktop by themselves, and so can other
 extensions. In that case you won't see a difference.
@@ -235,7 +235,7 @@ Dutch, English, French, German, Hebrew, Italian, Japanese, Persian, Russian, Sim
 
 To choose one yourself:
 
-1. Open the settings. **Language** is at the top of the first page.
+1. Open the settings. **Language** is at the bottom of the first page.
 2. Choose one. The dock and the settings change right away.
 
 ![The Language section](images/settings-language.png)
@@ -260,7 +260,7 @@ Happy with how it looks? Lock it, and nothing gets moved by accident.
 
 ![Locking the dock, trying to move an app, then unlocking it and moving the app](images/lock.gif)
 
-There's a switch for it at the top of the [settings](settings.md#dock) too. While the dock is locked, you can't move, add or remove
+There's a switch for it at the top of the [settings](settings.md#dock-and-taskbar) too. While the dock is locked, you can't move, add or remove
 anything, on the dock or on the desktop. Everything still opens as usual, and you can still drop files on folders.
 
 One thing gets around the lock: GNOME's own menu in Show Apps can still pin and unpin apps.
@@ -298,7 +298,7 @@ Open an app a few times and its windows go under **one icon**, like a stack of p
 
 **Clicking the stack itself** works like any other app: it brings the windows to the front, or puts them away.
 
-**Choose how a stack looks.** In the settings, go to **Dock**, then **Window previews and stacks**, and pick one under *Look of a stack*:
+**Choose how a stack looks.** In the settings, go to **Apps and windows**, then **Window previews and stacks**, and pick one under *Look of a stack*:
 
 | Look | What you see |
 |---|---|
@@ -349,7 +349,7 @@ size and in its own place, also if you had put it away. Click the picture to go 
 
 ![Resting the pointer on the small picture of a window, which shows the window itself, then on another](images/peek.gif)
 
-You can switch it off with *Peek at a window*, on the settings' **Dock** page under **Window previews and stacks**. *Time before you peek*
+You can switch it off with *Peek at a window*, on the settings' **Apps and windows** page under **Window previews and stacks**. *Time before you peek*
 sets how long you stay on the picture first.
 
 ### Windows that don't stay with their app
@@ -367,8 +367,8 @@ From now on, a new window that appears while you're using that app goes under it
 **To do it for one window that's open now:** right-click *its* icon, choose **Group Windows**, and under *Put under the icon of*, pick
 the app it belongs to.
 
-**To undo it:** right-click the app that has the windows, then choose **Group Windows** → **Ungroup**. Or open the settings' **Apps**
-page, and look under **Windows that belong together**. Everything Dockster remembers is listed there.
+**To undo it:** right-click the app that has the windows, then choose **Group Windows** → **Ungroup**. Or open the settings' **Apps and
+windows** page, and look under **Windows that belong together**. Everything Dockster remembers is listed there.
 
 ![The settings for windows that belong together](images/settings-windows-that-belong-together.png)
 
@@ -410,7 +410,7 @@ Plug in a USB stick, and it appears on the dock.
 - **Unplug it safely:** right-click it and choose **Eject**. Wait until you're told that it can be unplugged.
 - **Is it busy?** Then you're told that it couldn't be ejected. Close the files you opened from it, and try again.
 
-Would you like to see every drive, or none? Choose it with *USB sticks and drives*, on the settings' **Dock** page under **Folders**.
+Would you like to see every drive, or none? Choose it with *USB sticks and drives*, on the settings' **Menus and folders** page under **Folders**.
 
 ## Using the keyboard
 You can do almost everything on the dock without touching the mouse. The hotkeys below use the **Super** key. That's the key
@@ -466,7 +466,7 @@ Press **Ctrl + Alt + Tab** until **Dock** is chosen, and let go. If the dock was
 | **Escape** | Go back to your window |
 
 ### Changing the hotkeys
-Open **Dockster Settings…** and go to the **Keys** page. Click a hotkey, then press the keys you'd like. The small button beside it
+Open **Dockster Settings…** and go to the **Keys and mouse** page. Click a hotkey, then press the keys you'd like. The small button beside it
 switches a hotkey off.
 
 ![The hotkeys in the settings](images/settings-hotkeys.png)
@@ -483,9 +483,9 @@ frame. Your own colours are kept, and come back when you switch it off.
 
 ![The dock in high contrast, with the start menu open](images/dock-high-contrast.png)
 
-Want it only on the dock, or never? Choose *High contrast*, under **Accessibility** on the settings' **Dock** page.
+Want it only on the dock, or never? Choose *High contrast*, under **Safety and access** on the settings' **Dock and taskbar** page.
 
-![The Accessibility section](images/settings-accessibility.png)
+![The Safety and access section](images/settings-safety-and-access.png)
 
 **Screen readers.** Orca and others say what you're on: the app, whether it's running, and how many notifications wait. [Go to the dock with
 the keyboard](#from-icon-to-icon) to hear it.
@@ -495,7 +495,7 @@ the keyboard](#from-icon-to-icon) to hear it.
 **Calmer.** Switch off animations in GNOME's own settings, under **Accessibility**, and nothing on the dock moves by itself.
 
 ## Hiding the dock
-Choose how the dock behaves with *Auto-hide*, on the settings' **Dock** page:
+Choose how the dock behaves with *Auto-hide*, on the settings' **Dock and taskbar** page:
 
 | Choose | If you want the dock to… |
 |---|---|
@@ -507,7 +507,7 @@ Choose how the dock behaves with *Auto-hide*, on the settings' **Dock** page:
 **To bring a hidden dock back,** push the pointer against its edge of the screen. It stays for as long as the pointer is there.
 
 When an app or a video fills the whole screen, the dock is hidden. Would you like to reach it there too? Turn on *Over full-screen apps too*,
-on the settings' **Dock** page. Then push the mouse against the dock's edge, and it comes out over the film or the game.
+on the settings' **Dock and taskbar** page. Then push the mouse against the dock's edge, and it comes out over the film or the game.
 
 ### Ten ways to go and come back
 Choose how the dock moves with *Hide animation*, just below *Auto-hide*. *Time to hide* and *Time to come back* set how fast.
@@ -536,7 +536,7 @@ turns back into a dock. To stop that, turn off *Stretch when a window is maximis
 
 ### When the dock gets full
 Do you have more apps open than fit on the screen? The icons get a little smaller, so that they all stay in view. Close a few, and they
-grow back to the size you chose. If you'd rather keep them the same size, turn off *Shrink to fit* on the settings' **Dock** page. They
+grow back to the size you chose. If you'd rather keep them the same size, turn off *Shrink to fit* on the settings' **Dock and taskbar** page. They
 never get so small that you can't make them out, so with a very great many some may still not fit.
 
 ## Room around your icons
@@ -546,10 +546,10 @@ You decide how much empty room there is on the dock or taskbar: around the icons
 
 **The quick way: make it skinny.** One switch makes it as thin as it can be, hardly thicker than the icons.
 
-- **For a dock:** on the settings' **Dock** page, under **Size and spacing**, turn on *Skinny dock*.
-- **For a taskbar:** a little further down, under **Taskbar**, turn on *Skinny taskbar*.
+- **For a dock:** on the settings' **Dock and taskbar** page, under **Size and spacing**, turn on *Skinny dock*.
+- **For a taskbar:** on the same page, under **Taskbar**, turn on *Skinny taskbar*.
 
-Each remembers its own switch. For a thinner one still, make the icons smaller with *Icon size*, at the top of the same page.
+Each remembers its own switch. For a thinner one still, make the icons smaller with *Icon size*, on the same page.
 
 **The precise way: set each part yourself.** Under **Size and spacing**, drag the sliders. The dock changes while you do.
 
@@ -573,7 +573,7 @@ The dock can be on any of the four edges: bottom, left, right or top.
 ![The dock at the bottom, left, top and right, then at the top with a start menu, without its gap, and as a taskbar](images/top.gif)
 
 1. Right-click an empty part of the dock and choose **Dockster Settings…**
-2. On the **Dock** page, choose an edge beside *Position*. The dock moves there at once.
+2. On the **Dock and taskbar** page, choose an edge beside *Position*. The dock moves there at once.
 3. Beside *Alignment*, choose where along that edge: in the middle, or at either end.
 
 **Quicker:** right-click an empty part of the dock and open **Dock Position**. It has all twelve places, such as **Bottom Left**,
@@ -592,7 +592,7 @@ it sits right against it.
 The dock doesn't have to be at an edge. It can be anywhere on your screen.
 
 1. Right-click an empty part of the dock and choose **Dock Position**, then **Float Freely**. Or turn on *Free-floating dock* on the
-   settings' **Dock** page. Six small dots appear at the start of the dock.
+   settings' **Dock and taskbar** page. Six small dots appear at the start of the dock.
 2. Drag the dock by those dots, or by any other empty part of it. Let go where you want it.
 
 ![The settings for a free-floating dock](images/settings-free-floating-dock.png)
@@ -604,7 +604,7 @@ The dock doesn't have to be at an edge. It can be anywhere on your screen.
 - **It doesn't stretch** when a window fills the screen, and has no gap to set: those two switches are greyed out.
 - **In the Activities overview** it moves to the nearest edge, out of the way of your windows. Then it goes back.
 - **Locked,** it can't be dragged, and the dots are gone.
-- **Lost it?** Press **Put Back** beside *Usual place* on the **Dock** page.
+- **Lost it?** Press **Put Back** beside *Usual place* on the **Dock and taskbar** page.
 
 To put it back at an edge, choose one from **Dock Position**.
 
@@ -644,7 +644,7 @@ Open the circle with **Super + R**, then leave the mouse alone:
 | **Escape** | The circle closes |
 
 ### Press the hotkey, or hold it down
-In the settings, on the **Dock** page under **Radial dock**, *How the hotkey works* has two choices:
+In the settings, on the **Dock and taskbar** page under **Radial dock**, *How the hotkey works* has two choices:
 
 - **Press it:** the circle stays until you close it or choose something. This is how it starts out.
 - **Hold it down:** keep holding **Super**, and click what you want. When you let go, the circle goes away.
@@ -652,7 +652,7 @@ In the settings, on the **Dock** page under **Radial dock**, *How the hotkey wor
 ### Widgets in the circle
 At first the circle has the start menu and Show Apps, but no other widgets. To add some:
 
-1. Open the settings' **Dock** page and go to **Radial dock**.
+1. Open the settings' **Dock and taskbar** page and go to **Radial dock**.
 2. Click *Widgets in the circle*. A list of all widgets opens.
 3. Turn on the ones you want.
 
@@ -715,7 +715,7 @@ asks your browser to do that. You see the real video, as sharp as it can be, and
 tab or minimise the browser. The buttons on it are the browser's own.
 
 **It has to be turned on once:**
-1. Open Dockster's settings and go to the **Dock** page.
+1. Open Dockster's settings and go to the **Music and video** page.
 2. Under **Picture in picture**, find *Let the dock open the browser's video window*, and click **Turn On**. Don't see it? Then it's on already.
 3. Close your browser and open it again.
 
@@ -744,7 +744,7 @@ These are on Dockster's own picture. Rest the pointer on it, and they fade in. T
 | The bent arrow, at the top left | Go to the video's own window |
 | The cross, at the top right | Close the picture. The video goes on in its window |
 
-**How far to skip** is on the settings' **Dock** page, under **Picture in picture**. Choose seconds, or milliseconds for very small
+**How far to skip** is on the settings' **Music and video** page, under **Picture in picture**. Choose seconds, or milliseconds for very small
 steps, and set *Skip back* and *Skip ahead*.
 
 ![The settings for picture in picture](images/settings-picture-in-picture.png)
@@ -781,7 +781,7 @@ on both. Only the look and the places are different.
 ![A taskbar with the start menu and apps on the left, and the widgets and clock on the right](images/dock-taskbar.png)
 
 ### Apps on the left or in the middle
-On the settings' **Dock** page, under **Taskbar**, a small drawing shows how your choices will look.
+On the settings' **Dock and taskbar** page, under **Taskbar**, a small drawing shows how your choices will look.
 
 | I want… | Apps on the taskbar | Start menu on the taskbar |
 |---|---|---|
@@ -792,7 +792,7 @@ On the settings' **Dock** page, under **Taskbar**, a small drawing shows how you
 ![The Taskbar section of the settings](images/settings-taskbar.png)
 
 ### Open apps light up
-On the settings' **Dock** page, under **Taskbar**, turn on *Highlight open apps*. Each app that's open then stands on a small tile of glass, in the colour of its icon. The top is clear, and the colour gets stronger towards
+On the settings' **Dock and taskbar** page, under **Taskbar**, turn on *Highlight open apps*. Each app that's open then stands on a small tile of glass, in the colour of its icon. The top is clear, and the colour gets stronger towards
 the bottom. Apps that are open have a faint one. The app you're using glows, like glass with a light on.
 
 ![Clicking three open apps on the taskbar, each glowing in turn; then the button in the corner puts all windows away and brings them back](images/tiles.gif)
@@ -800,7 +800,7 @@ the bottom. Apps that are open have a faint one. The app you're using glows, lik
 **Something quieter?** Set *Highlight look* to **Plain**, for a tile that's only a little lighter than the taskbar.
 
 ### Window titles
-Would you like to read which window is which? On the settings' **Dock** page, under **Taskbar**, turn on *Window titles*. The name of an
+Would you like to read which window is which? On the settings' **Dock and taskbar** page, under **Taskbar**, turn on *Window titles*. The name of an
 app's window is then beside its icon. When the taskbar fills up, the titles get narrower by themselves.
 
 ![Titles appearing beside the icons on the taskbar, and getting narrower as more windows open](images/titles.gif)
@@ -815,7 +815,7 @@ At the far end of the taskbar, in the corner of the screen, is a thin button.
 - **Click it,** and you see all your open windows side by side. Click one to go there.
 - **Click it again,** and you're back where you were.
 
-**Would you rather see your desktop?** In the settings, on the **Dock** page under **Taskbar**, set *Clicking that button* to *Shows the
+**Would you rather see your desktop?** In the settings, on the **Dock and taskbar** page under **Taskbar**, set *Clicking that button* to *Shows the
 desktop*. Then a click puts all your windows away, and another brings them back. Windows you had put away yourself stay away.
 The settings of other extensions stay in view, as GNOME doesn't let them be minimised.
 
@@ -853,7 +853,7 @@ it, like the apps in an app folder. It works on a dock and on a taskbar.
 | Take out all but one | The last one goes back by itself, and the arrow goes away |
 | Right-click the arrow, then **Put All Back on the Dock** | They're all back, and the arrow goes away |
 
-**Prefer switches?** Open the settings' **Widgets** page. *Widgets in the fly-out*, at the top, has a switch for each widget. When you
+**Prefer switches?** Open the settings' **Menus and folders** page. *Widgets in the fly-out*, under **Widget fly-out**, has a switch for each widget. When you
 drag a widget, its switch changes too.
 
 ![The switches for the widget fly-out](images/settings-widget-fly-out.png)
@@ -873,7 +873,7 @@ Dockster you choose the place, with a dock as well as with a taskbar.
 ![A notification at the top, then in the lower right corner above the taskbar, then at the lower left, and the volume bar in a corner](images/popups.gif)
 
 1. Right-click an empty part of the dock and choose **Dockster Settings…**
-2. On the **Dock** page, find **Notifications and pop-ups**.
+2. On the **Notifications** page, find **Notifications and pop-ups**.
 3. Beside *Notifications appear*, choose one of the six places. The small drawing shows where that is.
 4. Click **Show One** to try it.
 
@@ -895,7 +895,7 @@ Dockster can put it away for you.
 ![The top bar going away when a window covers it, appearing only for a maximised window, and then staying away](images/topbar.gif)
 
 1. Right-click an empty part of the dock and choose **Dockster Settings…**
-2. On the **Dock** page, find **Top bar**.
+2. On the **Desktop and top bar** page, find **Top bar**.
 3. Beside *Show the top bar*, choose what you'd like:
 
 | Choose | What the top bar does |
@@ -927,7 +927,7 @@ page:
 - The bar is always there on the lock screen.
 
 ## Colours and gradients
-Open the settings' **Look** page and find **Appearance**.
+Open the settings' **Colours and themes** page and find **Dock colour**.
 
 ![The dock going through its colours and marks](images/colours.gif)
 
@@ -951,20 +951,20 @@ works with it by itself. How strong the blur is, you set in Blur my Shell.
 
 ### One colour for everything
 GNOME has an accent colour: the one you choose in its settings, under **Appearance**, for buttons and switches. Dockster can use it too. On the
-settings' **Look** page:
+settings' **Colours and themes** page:
 
-- **For the dock:** turn on *Use the accent colour*, under **Appearance**.
-- **For the marks under open apps:** set *Colour* to **Accent colour**, under **Running indicator**.
+- **For the dock:** turn on *Use the accent colour*, under **Dock colour**.
+- **For the marks under open apps:** set *Colour* to **Accent colour**, on the **Apps and windows** page under **Running indicator**.
 - **For the icons:** see [below](#icons-in-one-colour).
 
 ![The dock in three accent colours, then with a border, then its icons in black and white and in the accent colour](images/onecolour.gif)
 
 If you choose another accent colour in GNOME, they change with it.
 
-**A line around the dock.** Under **Appearance**, *Border* sets how thick it is, and *Border colour* what colour it has.
+**A line around the dock.** Under **Dock colour**, *Border* sets how thick it is, and *Border colour* what colour it has.
 
 ### Icons in one colour
-Every app brings an icon in colours of its own. If you'd like a calmer dock, give them all the same look. On the settings' **Look** page,
+Every app brings an icon in colours of its own. If you'd like a calmer dock, give them all the same look. On the settings' **Colours and themes** page,
 under **Icon colours**, choose one:
 
 | Choose | What the icons look like |
@@ -979,8 +979,8 @@ under **Icon colours**, choose one:
 It works for apps and folders, on the dock and on your desktop. Widgets keep the colours of their own looks.
 
 ### The start menu and everything that opens
-The start menu, folders, the calendar, window previews and menus can have colours and movements of their own. You find it all on the
-settings' **Look** page, under **Start menu and fly-outs**.
+The start menu, folders, the calendar, window previews and menus can have colours and movements of their own. You find how they
+move on the settings' **Animations** page, under **Start menu and fly-outs**.
 
 ![The settings for the start menu and fly-outs](images/settings-start-menu-and-fly-outs.png)
 
@@ -1021,7 +1021,7 @@ near, and see-through again when the window is gone.
 
 ![A window coming near a see-through dock, which turns solid; then a maximised window, with the dock in another colour](images/solid.gif)
 
-On the settings' **Look** page, find **Background near windows**, and choose *Turn solid when*:
+On the settings' **Colours and themes** page, find **Background near windows**, and choose *Turn solid when*:
 
 | Choose | When it turns solid |
 |---|---|
@@ -1045,7 +1045,7 @@ calm to silly.
 ![An icon that pulses, bounces, takes off like a rocket and bursts into confetti while its app starts; then icons that react to the pointer](images/motions.gif)
 
 1. Right-click an empty part of the dock and choose **Dockster Settings…**.
-2. On the **Look** page, go to **Moving icons**.
+2. On the **Animations** page, go to **Moving icons**.
 3. Choose one under *When an app starts* and one under *When you point at an icon*. The small moving picture beside each shows
    what you've chosen.
 
@@ -1125,7 +1125,7 @@ An icon that you point at, or whose app is starting, does what you chose for tha
 
 ## Marks under the icons
 The marks show which apps are open, and which one you're using. There are thirty styles, in any colour. You find them under
-**Running indicator** on the settings' **Look** page, with a small picture of the one you've chosen.
+**Running indicator** on the settings' **Apps and windows** page, with a small picture of the one you've chosen.
 
 ![The ten simple styles](images/dock-indicators.png)
 
@@ -1163,7 +1163,7 @@ the desktop how many messages you haven't read; then the badge shows that number
 **On an app folder,** the badge adds up all the apps inside. Open the folder to see which one it was.
 
 **Make it your own.** Right-click an empty part of the dock, choose **Dockster Settings…**, and go to **Notification badges**
-on the **Look** page:
+on the **Notifications** page:
 
 ![The settings for notification badges](images/settings-notification-badges.png)
 
@@ -1189,7 +1189,7 @@ Rest the pointer on an app with a badge. Its notifications appear, under the sma
 - **Clear them all:** click **Clear All**. Only this app's notifications go.
 
 Would you rather not see them there? Turn off *List them when you point at the app*, under **Notification badges** on the
-settings' **Look** page.
+settings' **Notifications** page.
 
 ### The bell: all your notifications in one place
 The bell lists the notifications of every app, the newest first. It's handy when you've hidden the top bar, and for apps that
@@ -1197,8 +1197,7 @@ aren't on your dock.
 
 ![The bell's list, with notifications from three apps](images/dock-bell.png)
 
-It's there from the start, as a speech bubble. The switch for it is *Show the notification bell*, on the settings' **Widgets** page, under
-**Notifications**.
+It's there from the start, as a speech bubble. The switch for it is *Show the notification bell*, on the settings' **Notifications** page.
 
 **Another look?** Click *Notification bell look*, in the same place. There are sixty: plain bells, a **Dot** that fills up when there's
 something to read, and little pictures such as a **Mailbox**, an **Owl** or a **Rubber duck**.
@@ -1212,7 +1211,7 @@ something to read, and little pictures such as a **Mailbox**, an **Owl** or a **
 Sometimes an app has a question for you, or it has finished something. Its icon then wiggles now and then, until you go to it. If the dock
 is hidden, it comes out for a moment so that you see which app it is.
 
-Not every app asks for you like this. You can switch both off on the settings' **Dock** page, under **Apps that need you**.
+Not every app asks for you like this. You can switch both off on the settings' **Notifications** page, under **Apps that need you**.
 
 ![The settings for apps that need you](images/settings-apps-that-need-you.png)
 
@@ -1236,7 +1235,7 @@ it to go on.
 **The same button is on the small picture** you see when you rest the pointer on the app. That's handy with several windows: each has its
 own.
 
-On the settings' **Look** page, under **Play and pause**, you can move the sign to another corner of the icon, change its shape and
+On the settings' **Music and video** page, under **Play and pause**, you can move the sign to another corner of the icon, change its shape and
 colour, or turn it off.
 
 ![The settings for play and pause](images/settings-play-and-pause.png)
@@ -1259,7 +1258,7 @@ right for louder. The rest of your computer stays as loud as it was.
 ![A browser that plays two sounds: one slider for everything, and one for each](images/dock-volume.png)
 
 **Be careful past 100%.** It can sound distorted, and be hard on your ears and speakers. To never go past it, turn off *Allow
-louder than 100%* under **App sound** on the **Look** page.
+louder than 100%* under **App sound** on the **Music and video** page.
 
 ![The settings for app sound](images/settings-app-sound.png)
 
@@ -1274,7 +1273,7 @@ There's an even quicker way: put the pointer on the app and turn the mouse wheel
 
 ![Turning the wheel on a music app, which gets softer and louder](images/wheel.gif)
 
-The wheel can also [go through an app's windows](#more-with-the-mouse), or do nothing. You choose it with *Turning the wheel on an app*, on the settings' **Keys** page.
+The wheel can also [go through an app's windows](#more-with-the-mouse), or do nothing. You choose it with *Turning the wheel on an app*, on the settings' **Keys and mouse** page.
 
 ## Doing more with an app
 Right-click an app to find these.
@@ -1316,7 +1315,7 @@ soon as it's ready. If something goes wrong, the dimmed icon goes away and a mes
 ### Hiding icons
 Right-click an app and choose **Hide Icon**. The app stays pinned, and stays open if it was. Only its icon is gone.
 
-**To get it back,** open the settings' **Apps** page and look under **Hidden icons**. (Hidden on one screen only? That's [in the
+**To get it back,** open the settings' **Apps and windows** page and look under **Hidden icons**. (Hidden on one screen only? That's [in the
 list below it](#an-icon-on-some-screens-only).) Or press **Super + Z**, hold the faint icon's
 number and press **H**.
 
@@ -1361,12 +1360,12 @@ open.
 ### The middle mouse button
 Pressing the mouse wheel on an app, like a button, is a *middle click*. It opens another window, but you can make it do something else: quit
 the app, kill it, minimise it, mute it, hide its icon, open it in a terminal or as administrator, or nothing. You choose it on the settings'
-**Keys** page, under **Mouse**.
+**Keys and mouse** page, under **Mouse**.
 
 ![The settings for the mouse](images/settings-mouse.png)
 
 ### More with the mouse
-On the settings' **Keys** page, under **Mouse**, you can also choose what happens when you:
+On the settings' **Keys and mouse** page, under **Mouse**, you can also choose what happens when you:
 
 | Do this | At first | You can also choose |
 |---|---|---|
@@ -1375,7 +1374,7 @@ On the settings' **Keys** page, under **Mouse**, you can also choose what happen
 | Turn the wheel on an app | An app that's playing sound gets louder or softer | Go through its windows, or both |
 | Turn the wheel on an empty part of the dock | Nothing | Go to the next or previous workspace |
 
-What a normal click does on the app you're already using is on the **Dock** page, under **Behaviour**: put its windows away, go to its
+What a normal click does on the app you're already using is on the **Apps and windows** page, under **Clicking an app**: put its windows away, go to its
 next window, show all its windows, or nothing.
 
 ### Opening a file with an app
@@ -1391,11 +1390,11 @@ Right-click an app and open **Recent Files**, for the files you last opened with
 
 - **Is it missing?** Then the app hasn't told your computer about any files, or you switched off *File History* in GNOME's settings, under
   **Privacy**.
-- **Would you rather not have it?** Turn off *Recent files in the menu*, on the settings' **Dock** page under **Behaviour**.
+- **Would you rather not have it?** Turn off *Recent files in the menu*, on the settings' **Apps and windows** page under **Clicking an app**.
 
 ## Window animations
 Windows can put on a little show: when they open, when you close them, and when you put them away in the dock. Choose each under
-**Window animations** on the settings' **Look** page.
+**Window animations** on the settings' **Animations** page.
 
 ![The Window animations section of the settings](images/settings-window-animations.png)
 
@@ -1483,8 +1482,8 @@ computer. When you turn it off, everything goes back to how it was.
 It's tested with Firefox, Chromium and Brave. It can't work with GNOME Web, which doesn't let other programs switch its tabs.
 
 ## Several displays and workspaces
-A *workspace* is like a second desk: a separate desktop with its own windows, that you can switch to. You find the settings
-for this under **Displays and workspaces**, on the **Dock** page.
+A *workspace* is like a second desk: a separate desktop with its own windows, that you can switch to. You choose which
+screens have a dock on the settings' **Dock and taskbar** page, and which windows it shows on the **Apps and windows** page.
 
 - **Every screen has a dock.** For fewer, set *Show the dock on* to **Main display**, or choose the screens yourself.
 - **Each dock shows only the windows in front of you:** those on its own screen, and on the workspace you're on. To see all of them
@@ -1500,7 +1499,7 @@ Right-click an app, folder or widget and choose **Show On**. Untick the screens 
 **Can't find it any more?** You don't have to go looking for it. The settings keep a list:
 
 1. Right-click an empty part of the dock and choose **Dockster Settings…**
-2. Go to the **Apps** page and find **Hidden on some screens or workspaces**. It lists everything that doesn't show everywhere, and
+2. Go to the **Apps and windows** page and find **Hidden on some screens or workspaces**. It lists everything that doesn't show everywhere, and
    says where it does.
 3. Click **Show Everywhere** beside it to have it back on all of them. Or click its name, and switch each screen or workspace on
    or off.
@@ -1508,11 +1507,12 @@ Right-click an app, folder or widget and choose **Show On**. Untick the screens 
 ![The list of what only shows in some places, one opened](images/settings-hidden-places.png)
 
 ## Widgets
-Widgets are small extras on the dock, such as a clock. [Some are there from the start](#how-it-starts-out). There are two ways to switch them on or off:
+Widgets are small extras on the dock, such as a clock. [Some are there from the start](#how-it-starts-out). There are three ways to switch them on or off:
 
 - **On the dock:** right-click an empty part of the dock and open **Widgets**. Click each one you want; those with a tick are on. The menu stays
   open, so you can choose several.
-- **In the settings:** on the **Widgets** page, which also has each widget's looks and choices.
+- **In the settings:** on the **Widgets** page, each has a switch. Click a widget for its looks and choices.
+- **By dragging:** [from the settings onto the dock](#drag-a-widget-onto-the-dock).
 
 ![The widgets in the dock's own menu, with a tick at those that are on](images/dock-menu-widgets.png)
 
@@ -1523,15 +1523,30 @@ Widgets are small extras on the dock, such as a clock. [Some are there from the 
 - **Change it, or take it off the dock:** right-click it.
 - **Is the dock too long now?** Make the icons smaller, or choose a narrower look for the widget.
 
+### Drag a widget onto the dock
+You can put a widget exactly where you want it, straight from the settings.
+
+1. Open the settings, and go to the **Widgets** page.
+2. Hold a widget with the mouse, and drag it onto the picture of your dock at the top of the window. The icons move aside, and a faint
+   picture shows where it will go.
+3. Let go. It's on your dock, in that place.
+
+![Dragging a clock onto the picture of the dock, where the icons make room for it](images/settings-drag.png)
+
+- **Onto the real dock works too.** Drag it out of the window, and let go over your dock or taskbar.
+- **With a look of your choice:** click the widget first, and drag one of its looks.
+- **Is it there already?** Then it moves to its new place.
+- **Changed your mind?** Let go anywhere else, or press **Escape**.
+- **Nothing happens?** Your dock may be [locked](#locking-the-dock).
+
 ### Sixty looks for every widget
 Plain, pretty or silly: every widget has twenty looks of its own, and [forty themes](#forty-themes-for-a-whole-dock) that all widgets share.
 
 ![Widgets in some of their looks](images/dock-looks.png)
 
 1. Open the settings, and go to the **Widgets** page.
-2. Find the widget, and click the row with its look, such as *Analogue clock look*.
-3. Click the one you like. The dock changes right away, so you can try a few.
-4. Press **Esc**, or click the cross, when you're happy.
+2. Click the widget, such as **Analogue Clock**. All its looks are at the bottom of its page.
+3. Click the one you like. The dock changes right away, so you can try a few. Or [drag it onto your dock](#drag-a-widget-onto-the-dock).
 
 ![Choosing a look for the clock with hands](images/settings-choose-analogue-clock-look.png)
 
@@ -1545,13 +1560,13 @@ steams, and the bell breathes softly. When a notification is waiting for you, it
 
 ![Ten looks that move, on the dock and on the desktop](images/moving.gif)
 
-1. Open the list of looks, as [above](#sixty-looks-for-every-widget).
-2. At the top, click **Animated**. All looks are there again, and now you see them move.
+1. Go to the looks of a widget, as [above](#sixty-looks-for-every-widget).
+2. Above them, click **Animated**. All looks are there again, and now you see them move.
 3. Click the one you like.
 
 ![The Animated page of the looks for the clock with hands](images/settings-choose-analogue-clock-look-animated.png)
 
-To have it stand still again, click **Still** at the top, and pick a look there. You choose for each widget, so one can move while the rest
+To have it stand still again, click **Still**, and pick a look there. You choose for each widget, so one can move while the rest
 stay calm. In the settings, a look that moves has *(animated)* after its name.
 
 > [!WARNING]
@@ -1564,15 +1579,15 @@ stay calm. In the settings, a look that moves has *(animated)* after its name.
 
 - Choose two or three favourites to move, and leave the rest on **Still**.
 - Start with the large ones. A moving widget on the desktop takes more work than a small one on the dock.
-- If you have many apps on the dock, keep their icons still: on the **Look** page, under **Moving icons**, set *All the time* to **None**.
-- On a laptop, turn on *Battery saving*, in the same place. Away from the charger, everything that moves is then drawn less often.
+- If you have many apps on the dock, keep their icons still: on the **Animations** page, under **Moving icons**, set *All the time* to **None**.
+- On a laptop, turn on *Battery saving*, on the same page. Away from the charger, everything that moves is then drawn less often.
 - To rest everything at once, turn on your computer's **Power Saver** mode.
 
 **Do they go on when I can't see them?** No. Everything stops by itself while the dock is hidden, or while a game or a video fills the
 screen. A widget on the desktop also stops while a window covers it. It all goes on as soon as you can see it again. With more than eight
 moving widgets, each moves in slightly larger steps, to save work.
 
-**Would you like them to wait while you're busy on the dock?** On the **Look** page, under **Moving icons**, turn on *Pause while you point at
+**Would you like them to wait while you're busy on the dock?** On the **Animations** page, under **When to hold still**, turn on *Pause while you point at
 something*.
 
 **Do they stand still, though you chose Animated?** Then animations are turned off for your whole computer, or Power Saver is on.
@@ -1596,7 +1611,12 @@ Every widget has these, on the dock and on the desktop. Choose the same one for 
 | Furry: ears, fur and paws | **Furry fox**, **Furry wolf**, **Furry paws** |
 | Femboy: a ribbon and pastels, or cat ears and a headset | **Femboy**, **Catboy** |
 
-You choose them where you choose [any other look](#sixty-looks-for-every-widget): scroll down in the list of looks, they come after the
+**All at once:** open the settings, go to **Colours and themes**, and click a theme. Every widget takes that look. Not what you
+hoped for? **Undo** puts back what you had.
+
+![The themes, to choose with one click](images/settings-themes.png)
+
+**One by one:** choose them where you choose [any other look](#sixty-looks-for-every-widget): scroll down, they come after the
 widget's own. The meters on the desktop have thirty more of their own instead.
 
 ### Start menu
@@ -1623,7 +1643,7 @@ to find. The menu stays that size, also after a restart.
 
 - **Wider:** the apps go side by side, in two, three or more columns.
 - **Taller:** you see more apps at once. If they all fit with room to spare, their icons get larger.
-- **Back to how it was:** double-click the edge or corner. Or click **Usual Size** in the settings, on the **Widgets** page under **Start
+- **Back to how it was:** double-click the edge or corner. Or click **Usual Size** in the settings, on the **Menus and folders** page under **Start
   menu**.
 
 **With the keyboard.** Press **Super + X** to open it, and again to close it.
@@ -1641,7 +1661,7 @@ to find. The menu stays that size, also after a restart.
 | Any letter | Search, wherever you are |
 | **Escape** | Close the menu |
 
-**Its icon.** The button can have the logo of your Linux system, or any picture you like. In the settings, go to **Widgets**, then
+**Its icon.** The button can have the logo of your Linux system, or any picture you like. In the settings, go to **Menus and folders**, then
 **Start menu**, and unfold **Icon**. Click a logo, or **Choose…** for a picture of your own.
 
 ![The start menu button going through a few logos](images/logos.gif)
@@ -1655,7 +1675,7 @@ there, and any picture you choose yourself.
 Type part of a file's name in the start menu. The files that match appear below the apps. Click one to open it.
 
 GNOME's Files app does the searching, in the places you chose in GNOME's settings under **Search**. If that app isn't on your computer,
-only apps are found. To search for apps only, turn off *Find files too*, on the settings' **Widgets** page under **Start menu**.
+only apps are found. To search for apps only, turn off *Find files too*, on the settings' **Menus and folders** page under **Start menu**.
 
 ### Sticky notes
 Click the button, and your notes open in a window of their own. Your dock, your apps and your desktop all go on working beside it.
@@ -1769,7 +1789,7 @@ settings](settings.md#passwords).
 ### Music
 What's playing, on your dock: the cover, the song and who it's by. It works with music apps, videos and most browsers.
 
-Turn on *Show the music*, on the settings' **Widgets** page under **Music**. Then click it to:
+Turn on *Show the music*, on the settings' **Music and video** page under **Music**. Then click it to:
 
 - **Pause,** or go on.
 - **Skip** to the next song, or go back to the one before.
@@ -1821,7 +1841,7 @@ Makes everything on your screen larger, to read small text or see a detail.
 - **On the dock:** turn on *Show the magnifier*, under **Magnifier** on the settings' **Widgets** page. Click it to zoom in, and again to go
   back. Turn the mouse wheel over it to zoom in or out.
 - **Anywhere:** hold **Super** and **Ctrl**, and turn the mouse wheel. Super is the key with the Windows logo on most keyboards.
-- **With keys of your own:** choose them [on the **Keys** page](#changing-the-hotkeys), at *Zoom in*, *Zoom out* and *Switch the magnifier on or
+- **With keys of your own:** choose them [on the **Keys and mouse** page](#changing-the-hotkeys), at *Zoom in*, *Zoom out* and *Switch the magnifier on or
   off*.
 
 ![The Magnifier section](images/settings-magnifier.png)
@@ -2069,7 +2089,7 @@ desktop:
 A backup is a copy of your whole dock in one file: settings, folders, pinned apps, notes, alarms, clipboard and passwords. The file is
 encrypted, so nobody can read it without your backup password.
 
-**Set it up once,** on the settings' **Backup** page:
+**Set it up once,** on the settings' **Backup and updates** page:
 1. Choose *Where to keep it*. A USB stick or another drive is best, in case your computer breaks.
 2. Set a *Backup password*. Write it down somewhere safe: nobody can recover it for you.
 3. Click **Back up now**.
@@ -2079,7 +2099,7 @@ kept.
 
 **Bring one back:** choose it under **Your backups** and type the backup password. It replaces what's on your dock now.
 
-**Move to a new computer:** install Dockster there, open the **Backup** page, click **Import…** and choose the file.
+**Move to a new computer:** install Dockster there, open the **Backup and updates** page, click **Import…** and choose the file.
 
 > [!IMPORTANT]
 > Your passwords and your protected clipboard stay locked inside a backup, with the login password you had when you made it.
@@ -2104,27 +2124,27 @@ You decide what happens. Nothing is downloaded or installed until you say so:
 | ![What's new in the version](images/update-found.png) | ![It's being downloaded](images/update-downloading.png) |
 | ![It's ready to be installed](images/update-ready.png) | ![It's installed](images/update-installed.png) |
 
-**Not now?** Choose **Not Now**. The update waits at the top of the settings' **Dock** page, and on the **About** page. The cross puts the
-message away until the next version; on the **About** page it stays.
+**Not now?** Choose **Not Now**. The update waits on the first page of the settings, and on the **Backup and updates** page. The cross puts the
+message away until the next version; on the **Backup and updates** page it stays.
 
 ![The update in the settings](images/settings-page-update.png)
 
 **Your settings are kept.** Your folders, notes, passwords and everything else stay as they are.
 
-**Rather not be told?** On the settings' **About** page, turn off *Look for new versions*. **Check Now** still looks when you want it to.
+**Rather not be told?** On the settings' **Backup and updates** page, turn off *Look for new versions*. **Check Now** still looks when you want it to.
 
 > [!NOTE]
 > Dockster asks GitHub, where it's made, once a day. GitHub sees your internet address, as any website does, and that Dockster is asking;
 > nothing about you or your computer. Before anything is installed, Dockster checks that it arrived undamaged and works with your GNOME.
 
 ## Starting again
-Changed too much? At the bottom of the settings' **Dock** page, choose **Restore default settings**.
+Changed too much? At the bottom of the settings' **Backup and updates** page, choose **Restore default settings**.
 
 - It asks first, and you can keep your folders.
 - Your pinned apps, notes, clipboard, passwords and backups are always kept.
 - It can't be undone, so make a [backup](#backups) first if you're not sure.
 
-Is it only the colours? Use *Default colour* on the **Look** page instead.
+Is it only the colours? Use *Default colour* on the **Colours and themes** page instead.
 
 ## When something isn't right
 
@@ -2134,7 +2154,7 @@ Is it only the colours? Use *Default colour* on the **Look** page instead.
 **I see two docks.** Your system came with one of its own. Turn that one off in Extension Manager; on Ubuntu it's called
 *Ubuntu Dock*.
 
-**The taskbar goes away when I open a window.** Set *Auto-hide* to **Never**, on the settings' **Dock** page.
+**The taskbar goes away when I open a window.** Set *Auto-hide* to **Never**, on the settings' **Dock and taskbar** page.
 
 **An app's messages don't appear where I chose.** Some apps draw their own instead of leaving it to GNOME. [Read more](#choosing-where-messages-pop-up).
 
@@ -2150,7 +2170,7 @@ way it knows for its play and pause keys. Start the video first, then right-clic
 
 **An app or widget isn't on one of my screens.** [Bring it back](#an-icon-on-some-screens-only) from the list in the settings.
 
-**I only have the radial dock, and want my normal dock back.** Press **Super + ,** (comma) for the settings. On the **Dock** page, under
+**I only have the radial dock, and want my normal dock back.** Press **Super + ,** (comma) for the settings. On the **Dock and taskbar** page, under
 **Radial dock**, set *The normal dock* to **Stays as it is**.
 
 **A window went under the wrong app's icon.** Right-click that icon and choose **Group Windows** → **Ungroup**. [Read
@@ -2168,7 +2188,7 @@ and check that *Show a play button on apps with music or video* is on.
 another extension animates windows too, turn that one off. Computers without a working graphics driver show a plain
 animation instead.
 
-**The bar at the top of the screen is gone.** You may have hidden it. Look at *Show the top bar* on the settings' **Dock** page.
+**The bar at the top of the screen is gone.** You may have hidden it. Look at *Show the top bar* on the settings' **Desktop and top bar** page.
 
 **My alarm didn't ring.** Was the computer asleep or off? Then it couldn't. Dockster tells you which alarm you missed. Otherwise,
 check that the computer's sound is on, and that the alarm's switch is on.
@@ -2176,7 +2196,7 @@ check that the computer's sound is on, and that the alarm's switch is on.
 **My own music doesn't play.** Some systems leave out what's needed for certain kinds of music, MP3 most of all. Try a WAV, Ogg or
 FLAC file, or one of the built-in sounds.
 
-**Icons don't grow under the pointer.** Turn on *Zoom icons* on the **Look** page. It also follows the same animation setting.
+**Icons don't grow under the pointer.** Turn on *Zoom icons* on the **Animations** page. It also follows the same animation setting.
 
 **Icons don't move when I point at them, or when an app starts.** Look at [Moving icons](#moving-icons). They stand still if animations are off in
 your system's **Settings → Accessibility**, and the choice for pointing isn't used while *Zoom icons* is on.
@@ -2197,10 +2217,10 @@ called *pw-dump*. Most systems have it; if yours doesn't, install the package �
 **My login password isn't accepted.** Check that Caps Lock is off, and that it's the password you log in to this computer
 with, not a PIN or your backup password.
 
-**A hotkey does nothing.** Something else may be using the same keys. The settings' **Keys** page warns you if it's GNOME. Another
+**A hotkey does nothing.** Something else may be using the same keys. The settings' **Keys and mouse** page warns you if it's GNOME. Another
 extension could be using them too. Choose different keys and try again.
 
-**An app has disappeared from the dock.** You may have hidden its icon. Look under **Hidden icons** on the settings' **Apps** page.
+**An app has disappeared from the dock.** You may have hidden its icon. Look under **Hidden icons** on the settings' **Apps and windows** page.
 
 **The whole dock has disappeared.** Press **Super + B**. You may have put it away with that key.
 

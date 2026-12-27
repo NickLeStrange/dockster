@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, mouse, fitting, finding, music, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, settings, media, mouse, fitting, finding, music, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -47,6 +47,7 @@ import {fittingChecks} from './fitting.js';
 import {flyOutChecks} from './flyOut.js';
 import {freshChecks} from './fresh.js';
 import {groupingChecks} from './grouping.js';
+import {settingsChecks} from './settings.js';
 import {mediaChecks} from './media.js';
 import {popupChecks} from './popups.js';
 import {screenshotChecks} from './screenshot.js';
@@ -2512,6 +2513,8 @@ export default class DocksterTest extends Extension {
             await solidChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'grouping') {
             await groupingChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'settings') {
+            await settingsChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'media') {
             await mediaChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'mouse') {

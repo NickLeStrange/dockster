@@ -2,7 +2,7 @@
 //
 // Which of the chosen looks move: the `animated-looks` setting has the keys of their settings, such as 'trash-look'.
 
-import {lookName, ownLook} from './ownLooks.js';
+import {chooseOwn, lookName, ownId, ownLook} from './ownLooks.js';
 
 const KEY = 'animated-looks';
 
@@ -10,8 +10,17 @@ const KEY = 'animated-looks';
 export const isAnimated = (settings, key) =>
     ownLook(lookName(settings, key))?.isMoving ?? settings.get_strv(KEY).includes(key);
 
-export function setAnimated(settings, key, animated) {
+function setAnimated(settings, key, animated) {
     if (animated !== settings.get_strv(KEY).includes(key))
         settings.set_strv(KEY,
             animated ? [...settings.get_strv(KEY), key] : settings.get_strv(KEY).filter(other => other !== key));
+}
+
+/** name: also one of the user's own (ownLooks.js) */
+export function chooseLook(settings, key, name, animated) {
+    if (!ownId(name)) {
+        setAnimated(settings, key, animated);
+        settings.set_string(key, name);
+    }
+    chooseOwn(settings, key, ownId(name));
 }
