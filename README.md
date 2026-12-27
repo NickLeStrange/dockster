@@ -1,10 +1,11 @@
 <div align="center">
 
+<img src="docs/images/banner.png" alt="Dockster: the dock and taskbar for GNOME that does more" width="100%">
+
 # Dockster
 
-**A taskbar and dock for GNOME that does more than look good.**
-
-Your apps, folders, browser tabs, notes and more, all in one bar at the edge of your screen.
+**Your apps, folders, music, weather and notes, all in one bar at the edge of your screen.**<br>
+A taskbar when you want one, a dock when you don’t.
 
 ![GNOME 50 and 51](https://img.shields.io/badge/GNOME-50%20%7C%2051-4a86cf?logo=gnome&logoColor=white)
 ![Licence: GPL-2.0-or-later](https://img.shields.io/badge/licence-GPL--2.0--or--later-blue)
@@ -12,19 +13,70 @@ Your apps, folders, browser tabs, notes and more, all in one bar at the edge of 
 ![15 languages](https://img.shields.io/badge/languages-15-9141ac)
 ![Created with Claude](https://img.shields.io/badge/Created%20with-Claude-d97757?logo=claude&logoColor=white)
 
-[**Download**](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip) ·
-[Install](#install) · [Update](#update) · [What it does](#what-it-does) · [Languages](#in-your-language) · [How to use it](docs/guide.md)
+[**⬇ Download**](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip) &nbsp;·&nbsp;
+[**Install**](#install) &nbsp;·&nbsp; [**What it does**](#what-it-does) &nbsp;·&nbsp; [**Guide**](docs/guide.md) &nbsp;·&nbsp; [**Questions**](#questions)
 
-![Icons growing under the pointer, windows going into the dock and back out, and a live preview](docs/images/tour.gif)
+<br>
+
+<img src="docs/images/tour.gif" alt="Icons growing under the pointer, windows going into the dock and back out, and a live preview" width="100%">
 
 </div>
+
+## The highlights
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center">
+
+<img src="docs/images/magic.gif" alt="Flames, water, pixels, confetti and fairy dust" width="100%">
+
+**Windows that leave in style**<br>Flames, water, confetti: sixteen ways
+
+</td>
+<td width="33%" valign="top" align="center">
+
+<img src="docs/images/widgets.gif" alt="Widgets appearing on the dock one after another, then changing looks" width="100%">
+
+**Widgets with a personality**<br>Sixty looks for each, forty themes
+
+</td>
+<td width="33%" valign="top" align="center">
+
+<img src="docs/images/radial.gif" alt="Opening the radial dock with Super + R and going round it with the mouse, then with the arrow keys, over to the next page, and typing a letter to find the calculator" width="100%">
+
+**A dock in a ring**<br>Super + R, right where you look
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top" align="center">
+
+<img src="docs/images/taskbar.gif" alt="Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left" width="100%">
+
+**Dock or taskbar**<br>One click turns it around
+
+</td>
+<td width="33%" valign="top" align="center">
+
+<img src="docs/images/stacks.gif" alt="Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks" width="100%">
+
+**Your windows, spread out**<br>Rest the pointer, and pick one
+
+</td>
+<td width="33%" valign="top" align="center">
+
+<img src="docs/images/pip.gif" alt="Opening a video as a small picture from the dock, writing in another window, dragging the picture and making it larger, and using its buttons" width="100%">
+
+**Keep watching**<br>Your video stays on top
+
+</td>
+</tr>
+</table>
 
 ## What is it?
 
 Dockster is the bar at the edge of your screen, where you open apps and switch between them. It starts out as a *taskbar*, along the
 whole lower edge. Prefer a *dock*, a shorter bar that floats in the middle? That's one click away.
-
-![Dockster as it starts out: a taskbar with the start menu and apps on the left, and the widgets and the clock on the right](docs/images/dock-fresh.png)
 
 It does more than the one you have:
 
@@ -40,6 +92,8 @@ It does more than the one you have:
   the screen.
 
 You change everything in a normal settings window, with an explanation beside each setting and a search to find it.
+
+![Dockster as it starts out: a taskbar with the start menu and apps on the left, and the widgets and the clock on the right](docs/images/dock-fresh.png)
 
 ## Will it work on my computer?
 
@@ -117,410 +171,619 @@ git clone https://github.com/NickLeStrange/dockster.git
 It installs for you only, doesn't need an administrator, and turns Dockster on. Then log out and back in.
 </details>
 
-## Update
-
-Dockster tells you when there's a newer version, and installs it when you say so. **Your settings are kept.**
-[See how](docs/guide.md#updating-dockster).
-
-![What's new in the version, with Update Now](docs/images/update-found.png)
-
-You can also do it by hand, the way you installed it:
-
-1. [Download the newest dockster.zip](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip).
-2. Paste the same line into the Terminal:
-
-   ```bash
-   gnome-extensions install --force ~/Downloads/dockster.zip
-   ```
-3. Log out and back in.
-
-Is the file called `dockster(1).zip`? Then the old one was still there. Delete both and download it again.
-
 ## What it does
 
-### Put apps together in folders
+Open a group to see it at work. Everything is explained in **[the guide](docs/guide.md)**.
 
-Drag one app onto another, and they share one icon. Give it a name, and add as many apps as you like. Click it to see
-them all.
+<details>
+<summary><b>🗂️ Apps, folders and files</b> &nbsp;·&nbsp; folders, stacks, drag and drop, browser tabs</summary>
+<br>
 
-![Dragging Clocks onto Calendar, naming the new folder “Time”, then adding Calculator](docs/images/group.gif)
+<table>
+<tr>
+<td width="50%" valign="top">
 
-### Keep an app's windows together
+**Put apps together**
 
-Open an app several times and its windows share one icon, as a stack. Rest the pointer on it to see them all. Stay a second longer, and it
-opens up right there on the dock, with an icon and a name for each window: they slide, pop, leap or swirl out, in one of eleven ways. [More about stacks](docs/guide.md#stacks-of-windows)
+<img src="docs/images/group.gif" alt="Dragging Clocks onto Calendar, naming the new folder “Time”, then adding Calculator" width="100%">
 
-![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](docs/images/stacks.gif)
+Drag one app onto another, and they share one icon. Give it a name, and add as many as you like.
 
-Does an app open windows that get an icon of their own, such as an extension's settings from Extension Manager? Put them under the app's
-icon once, and Dockster remembers. [More about it](docs/guide.md#windows-that-dont-stay-with-their-app)
+</td>
+<td width="50%" valign="top">
 
-![Opening an extension's settings from another app: they get their own icon, are put under the app's icon from the menu, and go there by themselves the next time](docs/images/together.gif)
+**Keep an app’s windows together**
 
-### Drop files where they belong
+<img src="docs/images/stacks.gif" alt="Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks" width="100%">
 
-Put the folders you use most on the dock, such as Documents. Drop files on one to move or copy them there, or click it to
-see what's inside.
+Rest the pointer on a stack and it opens up on the dock, in one of eleven ways. [More](docs/guide.md#stacks-of-windows)
 
-![Dragging a picture from Files onto the Pictures folder on the dock and choosing Copy Here](docs/images/files.gif)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-### Open a file with the app you want
+**Drop files where they belong**
 
-Drop a file on an app, and the app opens it. Right-click an app for the files you last opened with it.
-[More about it](docs/guide.md#opening-a-file-with-an-app)
+<img src="docs/images/files.gif" alt="Dragging a picture from Files onto the Pictures folder on the dock and choosing Copy Here" width="100%">
 
-### Plug in a USB stick
+Put your folders on the dock. Drop files on one to move or copy them, or click it to see inside. Drop a file on an app, and the app opens it. [More](docs/guide.md#opening-a-file-with-an-app)
 
-It appears on the dock. Click it to see what's on it, and right-click it to eject it before you unplug it.
-[More about drives](docs/guide.md#usb-sticks-and-drives)
+</td>
+<td width="50%" valign="top">
 
-### Pin an AppImage
+**Go straight to a browser tab**
 
-Drag an AppImage from Files onto the dock. It gets its own icon, straight from the file. [More about
-AppImages](docs/guide.md#appimages)
+<img src="docs/images/tabs.gif" alt="Right-clicking Firefox and choosing a tab, which opens on that tab" width="100%">
 
-![Dragging an AppImage from Files onto the dock, where it gets a place and its own icon](docs/images/appimage.gif)
+Right-click your browser and pick an open tab. For Firefox, Chromium and Brave, once you’ve [turned it on](docs/guide.md#browser-tabs).
 
-### Go straight to a browser tab
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-Right-click your browser, and pick one of its open tabs. It works with Firefox, Chromium and Brave, once you've
-[turned it on](docs/guide.md#browser-tabs).
+**Pin an AppImage**
 
-![Right-clicking Firefox and choosing a tab, which opens on that tab](docs/images/tabs.gif)
+<img src="docs/images/appimage.gif" alt="Dragging an AppImage from Files onto the dock, where it gets a place and its own icon" width="100%">
 
-### Arrange it by dragging
+Drag it from Files onto the dock. It gets its own icon, straight from the file. [More](docs/guide.md#appimages)
 
-Drag apps, folders and widgets to where you want them. The others make room. Add [separators](docs/guide.md#adding-separators) where you
-like, to keep things apart. 
-![Dragging icons along the dock while the others make room](docs/images/reorder.gif)
+</td>
+<td width="50%" valign="top">
 
-### Remove things, or put them on your desktop
+**Give a window the right home**
 
-Drag anything off the dock and let go. Remove it, or put it on your desktop: apps, folders, clocks, notes and more. Drag it
-back whenever you like. [More about the desktop](docs/guide.md#taking-things-off-the-dock)
+<img src="docs/images/together.gif" alt="Opening an extension's settings from another app: they get their own icon, are put under the app's icon from the menu, and go there by themselves the next time" width="100%">
 
-![Dragging an app off the dock to remove it, putting an app, a folder and a clock on the desktop, then dragging the app back](docs/images/desktop.gif)
+Does a window get an icon of its own? Put it under its app once, and Dockster remembers. [More](docs/guide.md#windows-that-dont-stay-with-their-app)
 
-### Put the dock where you like it
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-At any edge of the screen, in the middle or at either end. Or let it float freely, and drag it wherever you want.
-[More about its place](docs/guide.md#choosing-an-edge-of-the-screen)
+**Make each app your own**
 
-### Lock it when you're happy
+<img src="docs/images/ways.gif" alt="Giving the calculator a sum to start with, then opening it" width="100%">
 
-Right-click the dock and choose **Lock the Dock**. Nothing can be moved, added or removed by accident until you
-[unlock it](docs/guide.md#locking-the-dock).
+A picture of your own, special options, a terminal or administrator. Does it hang? Stop it from the same menu. [More](docs/guide.md#doing-more-with-an-app)
 
-![Locking the dock, trying to move an app, then unlocking it and moving the app](docs/images/lock.gif)
+</td>
+<td width="50%" valign="top">
 
-### See who has news for you
+**Remove it, or put it on your desktop**
 
-A small badge on an app's icon shows how many notifications are waiting. Choose its corner, its shape and its colour, or
-leave out the number. [More about badges](docs/guide.md#notification-badges)
+<img src="docs/images/desktop.gif" alt="Dragging an app off the dock to remove it, putting an app, a folder and a clock on the desktop, then dragging the app back" width="100%">
 
-![Badges counting up on three apps, then moving to each corner and changing shape and colour](docs/images/badges.gif)
+Drag anything off the dock: apps, folders, clocks, notes. Drag it back whenever you like. [More](docs/guide.md#taking-things-off-the-dock)
 
-### Read and clear your notifications on the dock
+</td>
+</tr>
+</table>
 
-Rest the pointer on an app to read what it has to say. Click a notification to go to it, or clear it. A bell can list those of all
-your apps. [More about notifications](docs/guide.md#notifications-on-the-dock)
+USB sticks appear on the dock too. Click one to see what’s on it, and right-click it to eject it. [More about drives](docs/guide.md#usb-sticks-and-drives)
 
-![Resting the pointer on Calendar to see its notifications, clearing one, opening another, then clearing the rest from the bell](docs/images/notifications.gif)
+</details>
 
-### Find the noisy app, and mute it
+<details>
+<summary><b>🧩 Widgets and themes</b> &nbsp;·&nbsp; weather, clocks, notes, meters, forty themes</summary>
+<br>
 
-A speaker appears on every app that's playing sound. Click it, and only that app goes quiet. [More about
-sound](docs/guide.md#sound-from-your-apps)
+<table>
+<tr>
+<td width="50%" valign="top">
 
-![Clicking the speaker on a music app to mute it and hear it again; then a notification badge with the speaker beside it](docs/images/mute.gif)
+**Widgets with sixty looks each**
 
-### Turn one app up or down
+<img src="docs/images/widgets.gif" alt="Widgets appearing on the dock one after another, then changing looks" width="100%">
 
-Rest the pointer on an app that's playing, and drag the slider. Two sounds at once? Each has its own. Too quiet? Go past
-100%, where the slider turns orange.
+A calendar, clocks, the weather, a bin, your Wi-Fi menu, and meters for how hard your computer works. A clock on a pizza? A bear with your calendar? Yes.
 
-![Turning a music app down, past 100%, and to nothing; then a browser with two sounds, each with its own slider](docs/images/volume.gif)
+</td>
+<td width="50%" valign="top">
 
-Even quicker: put the pointer on the app and turn the mouse wheel.
+**Looks that move**
 
-![Turning the mouse wheel on a music app, which gets softer and louder](docs/images/wheel.gif)
+<img src="docs/images/moving.gif" alt="Ten looks that move, on the dock and on the desktop" width="100%">
 
-### Pause it, right from the icon
+Fish swim by, the cat blinks, the dragon breathes fire. [More](docs/guide.md#looks-that-move)
 
-Music or a video has a pause sign on its app's icon, and on the small picture of its window. Click it to stop, and again to go on.
-[More about it](docs/guide.md#pausing-music-or-a-video)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-![Pausing a video with the sign on its icon and letting it go on, then the same with the button on its preview](docs/images/playpause.gif)
+**Forty themes for a whole dock**
 
-### See what's playing
+<img src="docs/images/dock-themes.png" alt="The forty themes" width="100%">
 
-Put the music on your dock: the cover, the song and who it's by. Click it to skip, or to go to another part of the song.
-[More about it](docs/guide.md#music)
+Techy, gaming, professional, epic, cyberpunk, solarpunk, pride, furry, femboy and more. [See all themes](docs/guide.md#forty-themes-for-a-whole-dock)
 
-![The music in some of its looks](docs/images/dock-music-looks.png)
+</td>
+<td width="50%" valign="top">
 
-Give it one of sixty looks, let bars dance to the sound, or pin it above your windows so that it's always in view.
-[How that works](docs/guide.md#keep-the-music-in-view)
+**Big widgets on your desktop**
 
-![Pinning the music above a window](docs/images/pinned.gif)
+<img src="docs/images/dock-desktop-looks.png" alt="Widgets with larger looks on the desktop" width="100%">
 
-### Zoom in on anything
+A whole month, a cuckoo clock, an aquarium with the time in it, or a meter that’s a boss battle. [More](docs/guide.md#larger-widgets-on-your-desktop)
 
-Hold **Super** and **Ctrl** and turn the mouse wheel: everything on your screen gets larger. Or put the magnifier on your dock and click it.
-[More about it](docs/guide.md#magnifier)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-![Zooming in with the mouse wheel](docs/images/magnifier.gif)
+**See the weather**
 
-### For every pair of eyes and hands
+<img src="docs/images/dock-weather.png" alt="Twenty of the weather widget's looks" width="100%">
 
-The dock follows GNOME's high contrast, works with the keyboard alone, and tells screen readers what's on it.
-[More about it](docs/guide.md#easier-to-see-hear-and-reach)
+Click it for the next hours and a 7-day forecast. It’s off until you switch it on. [More](docs/guide.md#weather)
 
-### Leave the mouse alone
+</td>
+<td width="50%" valign="top">
 
-Press **Super + Z** (Super is the key with the Windows logo), and everything on your dock gets a number. Press a number to open that
-app. Hold it and press **M** to mute the app, or **H** to hide its icon. Other hotkeys hide the dock, open your apps or open the
-settings, and you can change them all. [More about the keyboard](docs/guide.md#using-the-keyboard)
+**Alarms and a stopwatch**
 
-![Opening an app by its number, hiding an icon and showing it again, then hiding the whole dock](docs/images/hotkeys.gif)
+<img src="docs/images/alarm.gif" alt="Setting an alarm called “Wake up” for half past seven on weekdays, and the alarm ringing" width="100%">
 
-### Make each app your own
+Click a clock to set an alarm: once, or on the days you choose. Wake up to your own music. [More](docs/guide.md#alarms)
 
-Right-click an app to give it a picture of your own, hide its icon, or open it with special options, in a terminal or as administrator.
-Does it hang? Stop it from the same menu. [More about it](docs/guide.md#doing-more-with-an-app)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-![Giving the calculator a sum to start with, then opening it](docs/images/ways.gif)
+**Tidy them away**
 
-### Add clocks, a calendar and more
+<img src="docs/images/flyout.gif" alt="Dragging one widget onto another on the dock, which makes an arrow; fanning them out; dragging one back, so that the arrow goes away; then the same on a taskbar" width="100%">
 
-*Widgets* are small extras for the dock: a calendar, clocks, the weather, a bin you can drop files on, your sound and Wi-Fi
-menu, and meters that show how hard your computer is working. Some are there from the start. Keep only the ones you want.
+Drag one widget onto another. Both wait behind a small arrow, and fly out when you click it. [More](docs/guide.md#widgets-behind-the-arrow)
 
-Every widget has sixty looks, from plain to silly: a clock on a pizza, a calendar held by a bear, a monster for a bin. Forty of them are
-themes that all widgets share, so a whole dock can match: techy, gaming, professional, epic, futuristic, cyberpunk, solarpunk, pride,
-furry and femboy. [See all themes](docs/guide.md#forty-themes-for-a-whole-dock)
+</td>
+<td width="50%" valign="top">
 
-![The forty themes](docs/images/dock-themes.png)
+**Make your own look**
 
-![Widgets appearing on the dock one after another, then changing looks](docs/images/widgets.gif)
+<img src="docs/images/settings-look-maker.png" alt="Making a look for the digital clock" width="100%">
 
-Want some life in it? Every look also comes in a kind that moves: fish swim by, the cat blinks, the dragon breathes fire.
-[More about looks that move](docs/guide.md#looks-that-move)
+Your picture, a moving GIF, your colours and font. No code needed. [How to make one](docs/own-looks.md)
 
-![Ten looks that move, on the dock and on the desktop](docs/images/moving.gif)
+</td>
+</tr>
+</table>
 
-![Choosing a look for the clock with hands](docs/images/settings-choose-analogue-clock-look.png)
+</details>
 
-### Your own looks
-Nothing you like? Make your own look for any widget, with your own picture, a moving GIF, your colours and your font. No code needed, and
-you can share it with others. [How to make one](docs/own-looks.md)
+<details>
+<summary><b>🎵 Music, video and sound</b> &nbsp;·&nbsp; music on the dock, volume for each app, picture in picture</summary>
+<br>
 
-![Making a look for the digital clock](docs/images/settings-look-maker.png)
+<table>
+<tr>
+<td width="50%" valign="top">
 
-### Big widgets on your desktop
+**See what’s playing**
 
-Drag a widget onto your desktop and it can grow: a whole month, a cuckoo clock, an aquarium with the time in it, or the weather read by
-a cat on television. The meters can be a reactor, a boss battle or a neon skyline. [More about larger widgets](docs/guide.md#larger-widgets-on-your-desktop)
+<img src="docs/images/dock-music-looks.png" alt="The music in some of its looks" width="100%">
 
-![Widgets with larger looks on the desktop](docs/images/dock-desktop-looks.png)
+The cover, the song and who it’s by, in sixty looks, with bars that dance to the sound. [More](docs/guide.md#music)
 
-### See the weather
+</td>
+<td width="50%" valign="top">
 
-The weather now, in sixty looks. Click it for the next hours and days. It can follow you when you travel, or stay with a city you choose.
-It's off until you switch it on. [More about the weather](docs/guide.md#weather)
+**Pin the music**
 
-![Twenty of the weather widget's looks](docs/images/dock-weather.png)
+<img src="docs/images/pinned.gif" alt="Pinning the music above a window" width="100%">
 
-### Alarms and a stopwatch
+Keep it above your windows, always in view. [More](docs/guide.md#keep-the-music-in-view)
 
-Click a clock on the dock to set an alarm: once, or every week on the days you choose. Wake up to one of five sounds or your own music,
-which can start softly. The stopwatch rings when you've reached your goal. [More about alarms](docs/guide.md#alarms)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-![Setting an alarm called “Wake up” for half past seven on weekdays, and the alarm ringing](docs/images/alarm.gif)
+**Keep watching**
 
-### Take a screenshot, and draw on it
+<img src="docs/images/pip.gif" alt="Opening a video as a small picture from the dock, writing in another window, dragging the picture and making it larger, and using its buttons" width="100%">
 
-Take the whole screen, a window, a rectangle or any shape you draw. Add arrows, circles and words, also
-beside the picture, and paste it wherever you like. [More about screenshots](docs/guide.md#screenshots)
+Your video in a small picture on top of everything, also over games. Any size, anywhere. [More](docs/guide.md#picture-in-picture)
 
-![Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it](docs/images/screenshot.gif)
+</td>
+<td width="50%" valign="top">
 
-### A taskbar or a dock
+**Pause from the icon**
 
-Have a bar along the whole edge, with the start menu in the corner and the clock at the other end, or a plain dock in the middle with
-GNOME's own bar at the top. One click turns one into the other, and each keeps its own setup. Put your apps on the left or in the middle, and everything else where you like it.
-[More about the taskbar](docs/guide.md#a-taskbar-or-a-dock)
+<img src="docs/images/playpause.gif" alt="Pausing a video with the sign on its icon and letting it go on, then the same with the button on its preview" width="100%">
 
-![Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left](docs/images/taskbar.gif)
+Click the pause sign on the app’s icon to stop, and again to go on. [More](docs/guide.md#pausing-music-or-a-video)
 
-Open apps glow in the colour of their icon, and a thin button in the corner puts all your windows away and brings them back.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-![Clicking three open apps on the taskbar, each glowing in turn; then the button in the corner puts all windows away and brings them back](docs/images/tiles.gif)
+**Turn one app up or down**
 
-### As thin or as roomy as you like
-One switch makes the dock or the taskbar skinny. Or set the room around and between the icons yourself.
-[More about room](docs/guide.md#room-around-your-icons)
+<img src="docs/images/volume.gif" alt="Turning a music app down, past 100%, and to nothing; then a browser with two sounds, each with its own slider" width="100%">
 
-![More and less room between the icons, room above them and at the end, then a skinny dock and a skinny taskbar](docs/images/spacing.gif)
+Rest the pointer on an app and drag the slider. Two sounds at once? Each has its own.
 
-### See what runs in the background
-Chat, music and cloud apps that keep going after you close them have their little icons on the dock, with their menus.
-Show them side by side, or together in a jam jar or a flying saucer: there are sixty ways. [More about background apps](docs/guide.md#background-apps)
+</td>
+<td width="50%" valign="top">
 
-![Three apps' icons appearing on the taskbar by themselves, a click opening the menu of one, and then all of them behind one icon](docs/images/background.gif)
+**Or just turn the wheel**
 
-### Tidy your widgets away
+<img src="docs/images/wheel.gif" alt="Turning the mouse wheel on a music app, which gets softer and louder" width="100%">
 
-Drag one widget onto another, on a dock or a taskbar. Both wait behind a small arrow, and fly out when you click it.
-The arrow has eight looks to choose from.
-[More about the fly-out](docs/guide.md#widgets-behind-the-arrow)
+Put the pointer on the app and turn the mouse wheel.
 
-![Dragging one widget onto another on the dock, which makes an arrow; fanning them out; dragging one back, so that the arrow goes away; then the same on a taskbar](docs/images/flyout.gif)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-### On any side of the screen
+**Mute the noisy one**
 
-Bottom, left, right or top. Menus and previews open the right way by themselves. [More about it](docs/guide.md#choosing-an-edge-of-the-screen)
+<img src="docs/images/mute.gif" alt="Clicking the speaker on a music app to mute it and hear it again; then a notification badge with the speaker beside it" width="100%">
 
-![The dock at the bottom, left, top and right, then at the top with a start menu, without its gap, and as a taskbar](docs/images/top.gif)
+A speaker appears on every app that’s playing. Click it, and only that app goes quiet. [More](docs/guide.md#sound-from-your-apps)
 
-### A dock in the middle of the screen
+</td>
+<td width="50%"></td>
+</tr>
+</table>
 
-Press **Super + R**, and your apps open in a circle, right where you're looking. Turn the page for your other open apps and your widgets.
-Use the mouse, or only the keyboard: the arrow keys go round, and a letter finds an app. Keep your normal dock beside it, or don't see that
-at all. [More about the radial dock](docs/guide.md#the-radial-dock)
+</details>
 
-![Opening the radial dock with Super + R and going round it with the mouse, then with the arrow keys, over to the next page, and typing a letter to find the calculator](docs/images/radial.gif)
+<details>
+<summary><b>🪟 A dock, a taskbar or a ring</b> &nbsp;·&nbsp; any side of the screen, start menu, radial dock</summary>
+<br>
 
-It opens in five ways. The first one is sucked back into the middle like dust into a vacuum cleaner.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-![The radial dock opening and closing in five ways: vacuum, grow, whirl, fan and pop](docs/images/radialways.gif)
+**A taskbar or a dock**
 
-### Keep watching while you do something else
+<img src="docs/images/taskbar.gif" alt="Turning the dock into a taskbar from its menu, moving the apps and the start menu to the middle, and dragging a widget to the left" width="100%">
 
-Show a video in a small picture on top of everything, also over games. Drag it where you like, make it any size, and pause, skip or
-mute it right there. [More about picture in picture](docs/guide.md#picture-in-picture)
+One click turns one into the other, and each keeps its own setup. [More](docs/guide.md#a-taskbar-or-a-dock)
 
-![Opening a video as a small picture from the dock, writing in another window, dragging the picture and making it larger, and using its buttons](docs/images/pip.gif)
+</td>
+<td width="50%" valign="top">
 
-### Choose where messages pop up
+**A dock in the middle of the screen**
 
-At the top as usual, or in any corner, just above the dock. The same goes for the volume and brightness bar.
-[More about pop-ups](docs/guide.md#choosing-where-messages-pop-up)
+<img src="docs/images/radial.gif" alt="Opening the radial dock with Super + R and going round it with the mouse, then with the arrow keys, over to the next page, and typing a letter to find the calculator" width="100%">
 
-![A notification at the top, then in the lower right corner above the taskbar, then at the lower left, and the volume bar in a corner](docs/images/popups.gif)
+Press **Super + R**, and your apps open in a circle, right where you’re looking. [More](docs/guide.md#the-radial-dock)
 
-### Hide the bar at the top
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-Never see it, only see it when a window fills the screen, or let it move out of the way of your windows. The clock, the notifications and
-the Wi-Fi menu can all be on the dock instead. [More about the top bar](docs/guide.md#hiding-the-top-bar)
+**On any side**
 
-![The top bar going away when a window covers it, appearing only for a maximised window, and then staying away](docs/images/topbar.gif)
+<img src="docs/images/top.gif" alt="The dock at the bottom, left, top and right, then at the top with a start menu, without its gap, and as a taskbar" width="100%">
 
-### A start menu, notes, clipboard and passwords
+Bottom, left, right or top, in the middle or at an end, or floating freely. [More](docs/guide.md#choosing-an-edge-of-the-screen)
 
-- **[Start menu](docs/guide.md#start-menu):** all your apps from A to Z, and the buttons to log out or switch off.
-- **[Sticky notes](docs/guide.md#sticky-notes):** colourful notes with checkboxes, lists, tables and any font. Keep them in their window, or stick them to your desktop.
-- **[Clipboard](docs/guide.md#clipboard):** a list of everything you copied, so that you can use it again.
-- **[Passwords](docs/guide.md#passwords):** a safe for your passwords, that also makes up strong new ones.
+</td>
+<td width="50%" valign="top">
 
-The clipboard and the passwords are locked. Only the password you log in with opens them.
+**Five ways to open the ring**
 
-You can go through the start menu with the arrow keys, or just start typing. Its button can have your Linux system's logo, or any
-picture you like. Right-click an app in it for more, such as pinning it to the dock.
+<img src="docs/images/radialways.gif" alt="The radial dock opening and closing in five ways: vacuum, grow, whirl, fan and pop" width="100%">
 
-![Opening the start menu, going through it with the arrow keys, then typing “calc” and pressing Enter](docs/images/startkeys.gif)
+The first one is sucked back like dust into a vacuum cleaner.
 
-Drag its edges to make it as large as you like. It remembers.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-![Dragging the start menu wider, so that the apps go in columns, then lower, and closing and opening it](docs/images/resize.gif)
+**A start menu**
 
-![The start menu button going through a few logos](docs/images/logos.gif)
+<img src="docs/images/startkeys.gif" alt="Opening the start menu, going through it with the arrow keys, then typing “calc” and pressing Enter" width="100%">
 
-| Start menu | Sticky notes |
-|---|---|
-| ![The start menu](docs/images/dock-start-menu.png) | ![The board with sticky notes](docs/images/dock-notes.png) |
+All your apps from A to Z. Use the arrow keys, or just start typing. [More](docs/guide.md#start-menu)
 
-| Clipboard | Passwords |
-|---|---|
-| ![The list of what was copied](docs/images/dock-clipboard.png) | ![Making up a strong password](docs/images/dock-passwords-new.png) |
+</td>
+<td width="50%" valign="top">
 
-### On every screen, or just one
+**As large as you like**
 
-Do you use more than one screen? Put a dock on all of them, or on the ones you choose. [More about it](docs/guide.md#several-displays-and-workspaces)
+<img src="docs/images/resize.gif" alt="Dragging the start menu wider, so that the apps go in columns, then lower, and closing and opening it" width="100%">
 
-### Safe if your computer breaks
+Drag the start menu’s edges. It remembers.
 
-Keep a copy of your whole dock in one locked file, and bring it back on a new computer. [How to make a
-backup](docs/guide.md#backups)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-### Any colour, or several
+**Your system’s logo on it**
 
-One colour, or several that blend into each other. Choose a ready-made mix, or make your own.
+<img src="docs/images/logos.gif" alt="The start menu button going through a few logos" width="100%">
 
-![The dock going through its gradients and marks](docs/images/colours.gif)
+Or any picture you like.
 
-### Matches the rest of your desktop
+</td>
+<td width="50%" valign="top">
 
-Give the dock, the marks and even the icons GNOME's accent colour, or make all icons black and white.
-[More about it](docs/guide.md#one-colour-for-everything)
+**Open apps glow**
 
-### Solid when it needs to be
+<img src="docs/images/tiles.gif" alt="Clicking three open apps on the taskbar, each glowing in turn; then the button in the corner puts all windows away and brings them back" width="100%">
 
-See-through on your wallpaper, and solid as soon as a window comes near or fills the screen. In your own colours, or another one.
-[More about it](docs/guide.md#a-background-that-turns-solid)
+In the colour of their icon. A thin button in the corner puts all windows away and brings them back.
 
-![A window coming near a see-through dock, which turns solid; then a maximised window, with the dock in another colour](docs/images/solid.gif)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-### A start menu that matches
-Give the start menu, folders and menus the colours of your dock, or their own, as see-through as you like. They can slide, bounce, unroll
-or whirl out of the dock. [More about it](docs/guide.md#the-start-menu-and-everything-that-opens)
+**Thin or roomy**
 
-### Icons that come to life
+<img src="docs/images/spacing.gif" alt="More and less room between the icons, room above them and at the end, then a skinny dock and a skinny taskbar" width="100%">
 
-An icon can pulse, bounce, fill with colour or take off like a rocket while its app starts, and react when you point at it: twenty
-ways for each. They can also keep moving all the time, to go with moving widgets. Thirty kinds of marks show which apps are open, from a calm pill to googly eyes that follow your pointer.
-[More about it](docs/guide.md#moving-icons)
+One switch makes it skinny. Or set the room around the icons yourself. [More](docs/guide.md#room-around-your-icons)
 
-![An icon that pulses, bounces, takes off like a rocket and bursts into confetti while its app starts; then icons that react to the pointer](docs/images/motions.gif)
+</td>
+<td width="50%" valign="top">
 
-![Twenty of the marks, from a pill to a caterpillar](docs/images/dock-marks.png)
+**Arrange it by dragging**
 
-### Windows that leave in style
+<img src="docs/images/reorder.gif" alt="Dragging icons along the dock while the others make room" width="100%">
 
-Windows can float down on balloons when they open, or be beamed up by a flying saucer when you close them. There are twenty ways, and
-you choose one for each. [More about window animations](docs/guide.md#window-animations)
+The others make room. Add [separators](docs/guide.md#adding-separators) to keep things apart.
 
-![A window opening and closing: balloons, flying saucer, portal, zip and ghost](docs/images/windows.gif)
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-When you put a window away, it goes into its icon on the dock. Choose from sixteen animations, from calm to wild: fire, water,
-pixels, confetti, or a window that hops home.
+**Lock it when you’re happy**
 
-![Flames, water, pixels, confetti and fairy dust](docs/images/magic.gif)
+<img src="docs/images/lock.gif" alt="Locking the dock, trying to move an app, then unlocking it and moving the app" width="100%">
 
-![Hop, jelly, stunt plane, old television and slices](docs/images/antics.gif)
+Nothing can be moved, added or removed by accident. [More](docs/guide.md#locking-the-dock)
 
-![Black hole, magic lamp, spin, fold and shatter](docs/images/effects.gif)
+</td>
+<td width="50%" valign="top">
 
-The dock itself has ten ways to go out of sight and come back.
+**Hide the bar at the top**
 
-![The dock going and coming back in five ways: glide, sink, step back, curtain and tilt](docs/images/hiding.gif)
+<img src="docs/images/topbar.gif" alt="The top bar going away when a window covers it, appearing only for a maximised window, and then staying away" width="100%">
 
-### In your language
-Dockster follows the language of your PC, or you choose one of these 15 in its settings:
+Its clock, notifications and Wi-Fi menu can all be on the dock instead. [More](docs/guide.md#hiding-the-top-bar)
 
-| | | |
-|---|---|---|
-| Afrikaans | Arabic (العربية) | Brazilian Portuguese (Português) |
-| Dutch (Nederlands) | English (UK) | French (Français) |
-| German (Deutsch) | Hebrew (עברית) | Italian (Italiano) |
-| Japanese (日本語) | Persian (فارسی) | Russian (Русский) |
-| Simplified Chinese (简体中文) | Spanish (Español) | Urdu (اردو) |
+</td>
+</tr>
+</table>
 
-Everything changes right away: the dock, its menus and the settings. In Arabic, Hebrew, Persian and Urdu the settings and menus also run
-from right to left. The translations were made with AI, so if something reads oddly, please
-[tell us](https://github.com/NickLeStrange/dockster/issues). [More about languages](docs/guide.md#dockster-in-your-language)
+More than one screen? Put a dock on all of them, or on the ones you choose. [More about screens](docs/guide.md#several-displays-and-workspaces)
 
-### And the little things
+</details>
+
+<details>
+<summary><b>✨ Effects and colours</b> &nbsp;·&nbsp; magic lamp, flames, flying saucers, rockets</summary>
+<br>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Fire, water and fairy dust**
+
+<img src="docs/images/magic.gif" alt="Flames, water, pixels, confetti and fairy dust" width="100%">
+
+When you put a window away, it goes into its icon. Choose from sixteen animations.
+
+</td>
+<td width="50%" valign="top">
+
+**A window that hops home**
+
+<img src="docs/images/antics.gif" alt="Hop, jelly, stunt plane, old television and slices" width="100%">
+
+Hop, jelly, stunt plane, old television and slices.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**The classics**
+
+<img src="docs/images/effects.gif" alt="Black hole, magic lamp, spin, fold and shatter" width="100%">
+
+Black hole, magic lamp, spin, fold and shatter.
+
+</td>
+<td width="50%" valign="top">
+
+**Beamed up when you close them**
+
+<img src="docs/images/windows.gif" alt="A window opening and closing: balloons, flying saucer, portal, zip and ghost" width="100%">
+
+Twenty ways for windows to open and close. [More](docs/guide.md#window-animations)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Icons that come to life**
+
+<img src="docs/images/motions.gif" alt="An icon that pulses, bounces, takes off like a rocket and bursts into confetti while its app starts; then icons that react to the pointer" width="100%">
+
+They pulse, bounce or take off like a rocket while an app starts. [More](docs/guide.md#moving-icons)
+
+</td>
+<td width="50%" valign="top">
+
+**Thirty kinds of marks**
+
+<img src="docs/images/dock-marks.png" alt="Twenty of the marks, from a pill to a caterpillar" width="100%">
+
+They show which apps are open, from a calm pill to googly eyes that follow your pointer.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Any colour, or several**
+
+<img src="docs/images/colours.gif" alt="The dock going through its gradients and marks" width="100%">
+
+Blend your own, or follow GNOME’s accent colour, [icons too](docs/guide.md#one-colour-for-everything).
+
+</td>
+<td width="50%" valign="top">
+
+**Solid when it needs to be**
+
+<img src="docs/images/solid.gif" alt="A window coming near a see-through dock, which turns solid; then a maximised window, with the dock in another colour" width="100%">
+
+See-through on your wallpaper, solid when a window comes near. [More](docs/guide.md#a-background-that-turns-solid)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Ten ways to hide**
+
+<img src="docs/images/hiding.gif" alt="The dock going and coming back in five ways: glide, sink, step back, curtain and tilt" width="100%">
+
+The dock can glide, sink, step back or go behind a curtain.
+
+</td>
+<td width="50%"></td>
+</tr>
+</table>
+
+The start menu, folders and menus can match your dock, and slide, bounce or whirl out of it. [More about them](docs/guide.md#the-start-menu-and-everything-that-opens)
+
+</details>
+
+<details>
+<summary><b>🔔 Everyday help</b> &nbsp;·&nbsp; notifications, screenshots, notes, clipboard, passwords</summary>
+<br>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Read and clear notifications**
+
+<img src="docs/images/notifications.gif" alt="Resting the pointer on Calendar to see its notifications, clearing one, opening another, then clearing the rest from the bell" width="100%">
+
+Rest the pointer on an app to read what it has to say, and clear it right there. [More](docs/guide.md#notifications-on-the-dock)
+
+</td>
+<td width="50%" valign="top">
+
+**See who has news**
+
+<img src="docs/images/badges.gif" alt="Badges counting up on three apps, then moving to each corner and changing shape and colour" width="100%">
+
+Choose the badge’s corner, shape and colour, or leave out the number. [More](docs/guide.md#notification-badges)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Screenshots you can draw on**
+
+<img src="docs/images/screenshot.gif" alt="Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it" width="100%">
+
+The screen, a window or any shape. Add arrows, circles and words. [More](docs/guide.md#screenshots)
+
+</td>
+<td width="50%" valign="top">
+
+**Zoom in on anything**
+
+<img src="docs/images/magnifier.gif" alt="Zooming in with the mouse wheel" width="100%">
+
+Hold **Super** and **Ctrl** and turn the mouse wheel. [More](docs/guide.md#magnifier)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Sticky notes**
+
+<img src="docs/images/dock-notes.png" alt="The board with sticky notes" width="100%">
+
+With checkboxes, lists, tables and any font. Stick them to your desktop if you like. [More](docs/guide.md#sticky-notes)
+
+</td>
+<td width="50%" valign="top">
+
+**Clipboard**
+
+<img src="docs/images/dock-clipboard.png" alt="The list of what was copied" width="100%">
+
+Everything you copied, to use again. Locked with your login password. [More](docs/guide.md#clipboard)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Passwords**
+
+<img src="docs/images/dock-passwords-new.png" alt="Making up a strong password" width="100%">
+
+A safe for your passwords, that also makes up strong new ones. [More](docs/guide.md#passwords)
+
+</td>
+<td width="50%" valign="top">
+
+**Leave the mouse alone**
+
+<img src="docs/images/hotkeys.gif" alt="Opening an app by its number, hiding an icon and showing it again, then hiding the whole dock" width="100%">
+
+Press **Super + Z** and every app gets a number. Press it to open the app. [More](docs/guide.md#using-the-keyboard)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Messages where you want them**
+
+<img src="docs/images/popups.gif" alt="A notification at the top, then in the lower right corner above the taskbar, then at the lower left, and the volume bar in a corner" width="100%">
+
+At the top, or in any corner. The volume bar too. [More](docs/guide.md#choosing-where-messages-pop-up)
+
+</td>
+<td width="50%" valign="top">
+
+**What runs in the background**
+
+<img src="docs/images/background.gif" alt="Three apps' icons appearing on the taskbar by themselves, a click opening the menu of one, and then all of them behind one icon" width="100%">
+
+Chat, music and cloud apps keep their little icons and menus on the dock. [More](docs/guide.md#background-apps)
+
+</td>
+</tr>
+</table>
+
+It follows high contrast, works with the keyboard alone and [talks to screen readers](docs/guide.md#easier-to-see-hear-and-reach). And you can keep a copy of your whole dock in [one locked file](docs/guide.md#backups).
+
+</details>
+
+<details>
+<summary><b>🔎 And the little things</b> &nbsp;·&nbsp; live pictures, progress bars, window titles and more</summary>
+<br>
 
 - **Small live pictures** of an app's windows when you rest the pointer on it
 - **A peek at a window**, at its full size, when you rest the pointer on its small picture
@@ -539,6 +802,47 @@ from right to left. The translations were made with AI, so if something reads od
 - **Uninstall an app** by right-clicking it
 - **A middle click,** a click with Shift or Ctrl, and a mouse wheel that do what you choose
 - **Shut down, restart or log out** by right-clicking Show Apps
+
+</details>
+
+## In your language
+
+Dockster follows the language of your PC, or you choose one of these 15 in its settings:
+
+| | | |
+|---|---|---|
+| Afrikaans | Arabic (العربية) | Brazilian Portuguese (Português) |
+| Dutch (Nederlands) | English (UK) | French (Français) |
+| German (Deutsch) | Hebrew (עברית) | Italian (Italiano) |
+| Japanese (日本語) | Persian (فارسی) | Russian (Русский) |
+| Simplified Chinese (简体中文) | Spanish (Español) | Urdu (اردو) |
+
+Everything changes right away: the dock, its menus and the settings. In Arabic, Hebrew, Persian and Urdu the settings and menus also run
+from right to left. The translations were made with AI, so if something reads oddly, please
+[tell us](https://github.com/NickLeStrange/dockster/issues). [More about languages](docs/guide.md#dockster-in-your-language)
+
+## Update
+
+Dockster tells you when there's a newer version, and installs it when you say so. **Your settings are kept.**
+[See how](docs/guide.md#updating-dockster).
+
+![What's new in the version, with Update Now](docs/images/update-found.png)
+
+<details>
+<summary><b>Update it by hand</b></summary>
+
+You can also do it by hand, the way you installed it:
+
+1. [Download the newest dockster.zip](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip).
+2. Paste the same line into the Terminal:
+
+   ```bash
+   gnome-extensions install --force ~/Downloads/dockster.zip
+   ```
+3. Log out and back in.
+
+Is the file called `dockster(1).zip`? Then the old one was still there. Delete both and download it again.
+</details>
 
 ## Settings
 

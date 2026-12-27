@@ -207,7 +207,8 @@ themes = re.findall(r": '([^']+)'", looks.partition("const THEME_NAMES")[2].part
 bad += [f"{n}: not in the guide's themes" for n in themes if f"**{n}**" not in guide] if themes else ["no themes"]
 for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
     text = page.read_text()
-    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+    for target in re.findall(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"", text):
+        target = target[0] or target[1]
         path, _, anchor = target.partition("#")
         to = page.parent / path if path else page
         if re.match(r"https?:", target):
