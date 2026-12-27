@@ -10,8 +10,8 @@
 // Another icon that the pointer crosses on its way to the popup doesn't replace it.
 //
 // A stack of windows (stackPicture.js) shows all of them, also for the app in use. When the pointer rests on it for some
-// time more (stack-spread-delay), it spreads out into a panel over the dock with an icon for each window (stackRow.js), in the
-// order of the previews; pointing at one of either marks the other.
+// time more (stack-spread-delay), also with previews turned off, it spreads out into a panel over the dock with an icon for each window (stackRow.js), in the
+// order of the previews; pointing at one of either marks the other. Without previews the name that is up says which it is.
 //
 // Under either are the app's notifications (noticeList.js), and the volume of what it plays (volumePanel.js), for as long
 // as there are any.
@@ -43,6 +43,7 @@ const GAP = 8;
 const MOST_NOTICES = 4; // the rest scrolls
 const LEAVE_DELAY_MS = 300;
 const FADE_MS = 120;
+const ASIDE_MS = 200; // to make room for the names of windows
 const AIM_MS = 80; // how often is looked whether the pointer is on its way to what is open
 const AIM_SLACK = 40; // px beside it
 const THEME = {colour: [28, 28, 28], radius: 14}; // as in stylesheet.css
@@ -61,7 +62,7 @@ export class PreviewController {
     }
 
     get isOpen() {
-        return Boolean(this._popup);
+        return Boolean(this._popup || this._row);
     }
 
     get popup() {
@@ -158,7 +159,7 @@ export class PreviewController {
         if (icon.hover) {
             this._hovered = icon;
             this._cancelLeave();
-            if (this._popup && this._icon === icon) {
+            if (this._icon === icon) {
                 this._queueSpread(icon); // (the previews can pass under the pointer as they come up)
                 return;
             }
@@ -199,9 +200,13 @@ export class PreviewController {
 
     // ---- Stacks ----
 
-    /** The pointer rests on a stack, and its windows are shown: in a while it spreads out. */
+    _canSpread(icon) {
+        return icon.stackCount > 1 && this.settings.get_boolean('stack-spread');
+    }
+
+    /** The pointer rests on a stack: in a while it spreads out. */
     _queueSpread(icon) {
-        if (this._spreadId || this._row || !this._cards.size || icon.stackCount < 2 || !this.settings.get_boolean('stack-spread'))
+        if (this._spreadId || this._row || !this._canSpread(icon))
             return;
         this._spreadId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(1, this.settings.get_int('stack-spread-delay')), () => {
             this._spreadId = 0;
@@ -220,18 +225,22 @@ export class PreviewController {
 
     /** An icon for each of its windows, over the dock. */
     _spread() {
-        const row = this._row = new StackRow(this._dock, this._icon, [...this._cards.keys()], THEME, {
+        const windows = this._cards.size ? [...this._cards.keys()] : this._windowsOf(this._icon).slice(0, MAX_PREVIEWS).map(({window}) => window);
+        const row = this._row = new StackRow(this._dock, this._icon, windows, THEME, {
             pointedAt: window => {
                 this._mark(window);
                 if (!window)
                     this._queueLeave();
             },
             used: () => this.close(),
+            emptied: () => this._row === row && this.close(),
         });
         this._followHover(row);
         Main.layoutManager.addTopChrome(row);
         setPlaced(row);
         row.spread();
+        if (this._popup && this._isIn && row.beyond)
+            this._place(this._icon, this._popup, ASIDE_MS);
     }
 
     /** Its icons go back into the stack while something else may come up already. */
@@ -260,6 +269,11 @@ export class PreviewController {
             return;
         this._row.mark(window);
         this._cards.forEach((card, w) => toggleStyleClass(card, 'dockster-preview-chosen', w === window));
+        if (this._label) {
+            const icon = this._row.iconFor(window) ?? this._icon;
+            this._label.text = icon.labelText;
+            this._place(icon, this._popup);
+        }
     }
 
     /** The icon is going: nothing may come up for it, or stay. */
@@ -305,8 +319,13 @@ export class PreviewController {
         const kind = this.kindFor(icon), nothing = !kind && !playing && !noticed;
         this.close(nothing);
         this._folding?.destroy();
-        if (nothing)
+        if (nothing) {
+            if (icon.hover && this._canSpread(icon)) {
+                this._icon = icon;
+                this._queueSpread(icon);
+            }
             return null;
+        }
         this._icon = icon;
         this._popup = kind === 'previews' ? this._buildPreviews(icon) : kind ? this._buildLabel(icon) : null;
         if (playing || noticed)
@@ -321,7 +340,7 @@ export class PreviewController {
         this._isIn = false;
         this._queuePlace();
         this._dock.autohide.queueCheck();
-        if (kind === 'previews' && icon.hover)
+        if (icon.hover)
             this._queueSpread(icon);
         return kind ?? (playing ? 'volume' : 'notices');
     }
@@ -383,19 +402,17 @@ export class PreviewController {
         this._cancelShow();
         this._cancelLeave();
         this._cancelSpread();
-        this._mark(null);
+        this._row?.mark(null);
         if (this._placeId) {
             global.compositor.get_laters().remove(this._placeId);
             this._placeId = 0;
         }
-        if (this._popup) {
-            if (this._row)
-                this._fold();
-            this._popup.destroy();
-            this._popup = this._content = null;
-            this._cards.clear();
-            this._label = this._volume = this._notices = this._row = null;
-        }
+        if (this._row)
+            this._fold();
+        this._popup?.destroy();
+        this._popup = this._content = null;
+        this._cards.clear();
+        this._label = this._volume = this._notices = this._row = null;
         this._icon = null;
         if (notify)
             this._dock.autohide.queueCheck();
@@ -424,7 +441,6 @@ export class PreviewController {
                 closed: () => {
                     if (this._cards.get(window) !== card)
                         return; // (it is on its way out)
-                    this._row?.remove(window);
                     this._cards.delete(window);
                     if (!this._cards.size)
                         this.close();
@@ -485,8 +501,9 @@ export class PreviewController {
             this._place(this._icon, this._popup);
     }
 
-    /** Above the icon, below it (a dock at the top) or beside it (on a side), kept on the monitor. */
-    _place(icon, popup) {
+    /** Above the icon, below it (a dock at the top) or beside it (on a side), kept on the monitor.
+     * ms: how long it takes to go there */
+    _place(icon, popup, ms = 0) {
         const m = this._dock.monitor;
         const [ix, iy] = icon.get_transformed_position(), [iw, ih] = icon.get_transformed_size();
         const [dx, dy] = this._dock.get_transformed_position();
@@ -507,14 +524,13 @@ export class PreviewController {
             y = this._dock.position === 'top' ? dy + dh + GAP : dy - ph - GAP;
         }
         // Clear of the icon at its largest (zoom.js), whatever its size at the moment.
-        const grown = (this._dock.iconZoomMax - 1) * (this._dock.vertical ? icon.width : icon.height);
-        if (this._dock.zoom.enabled) {
-            x += {left: grown, right: -grown}[this._dock.position] ?? 0;
-            y += {bottom: -grown, top: grown}[this._dock.position] ?? 0;
-        }
+        const grown = (this._dock.iconZoomMax - 1) * (this._dock.vertical ? this._icon.width : this._icon.height);
+        const off = Math.max(this._dock.zoom.enabled ? grown : 0, this._row?.beyond ?? 0);
+        x += {left: off, right: -off}[this._dock.position] ?? 0;
+        y += {bottom: -off, top: off}[this._dock.position] ?? 0;
         x = Math.max(m.x + GAP, Math.min(x, m.x + m.width - pw - GAP));
         y = Math.max(m.y + GAP, Math.min(y, m.y + m.height - ph - GAP));
-        popup.set_position(Math.round(x), Math.round(y));
+        popup.ease({x: Math.round(x), y: Math.round(y), duration: ms, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
 
     destroy() {

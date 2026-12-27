@@ -177,25 +177,27 @@ What happens when you click, or rest the pointer on something.
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Click to minimise | **On**, off | On: clicking the app you're using puts its windows away. Off: that does nothing |
-| Window previews on hover | **On**, off | On: resting the pointer on an app shows its windows. Off: only its name |
-| Preview size | **150%** (50–250%) | How big the previews are. If there are many, they shrink so that they all fit |
-| Previews for the focused app too | **On**, off | On: you also get previews for the app you're using right now. A stack of windows always has them |
 | Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
 | Hover delay | **0.90 seconds** (0–2) | How long the pointer rests on an icon before anything appears |
 | Browser tabs in the menu | **Off**, on | Lists a browser's open tabs in its right-click menu. See [Browser tabs](guide.md#browser-tabs) |
 
-### Apps with several windows
-What the dock does when you open an app more than once. See [Stacks of windows](guide.md#stacks-of-windows).
+### Window previews and stacks
+What you see when you rest the pointer on an open app, and what happens when you open an app more than once. See
+[Stacks of windows](guide.md#stacks-of-windows).
 
-![The section for apps with several windows](images/settings-apps-with-several-windows.png)
+![The section for window previews and stacks](images/settings-window-previews-and-stacks.png)
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
+| Window previews on hover | **On**, off | On: resting the pointer on an app shows its windows. Off: only its name |
+| Preview size | **150%** (50–250%) | How big the previews are. If there are many, they shrink so that they all fit |
+| Previews for the focused app too | **On**, off | On: you also get previews for the app you're using right now. A stack of windows always has them |
 | Stack an app's windows | **On**, off | On: all windows of an app share one icon. Off: each window has an icon of its own |
 | Look of a stack | **Staggered**, Fanned, Cards, Grid, Just the icon | How the icon shows that there are several windows |
 | How it spreads out | **Slide**, Spring, Pop, Deal, Fan, Flip, Drop, Roll, Leap, Rise, Swirl | How the icons come out of the stack, and go back into it. [What each one looks like](guide.md#stacks-of-windows) |
-| Spread out when you stay on it | **On**, off | On: keep the pointer on a stack and it opens up into an icon for each window |
-| Time before it spreads out | **1 second** (0–3) | How much longer to stay on it after the previews have appeared |
+| Spread out when you stay on it | **On**, off | On: keep the pointer on a stack and it opens up into an icon for each window. Works with window previews off, too |
+| Window names | **On**, off | On: each of those icons has its window's name with it |
+| Time before it spreads out | **1 second** (0–3) | How much longer to stay on it after the previews, or the name, have appeared |
 
 ### Show Apps button
 The button that opens all your apps.
@@ -279,8 +281,10 @@ How everything that opens from the dock [looks, and how it comes and goes](guide
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Start menu animation | **The usual one**, None, Fade, Slide, Grow, Pop, Bounce, Unroll, Unfold, Drift, Zoom, Swing, Spin | How the start menu appears and hides |
-| Fly-out animation | **The usual one**, None, Fade, Slide, Grow, Pop, Bounce, Unroll, Unfold, Drift, Zoom, Swing, Spin | The same for folders, the calendar, window previews, menus and everything else |
-| Speed of these animations | **100%** (25–300%) | 200% is twice as fast, 50% is half as fast |
+| Fly-out animation | **The usual one**, None, Fade, Slide, Grow, Pop, Bounce, Unroll, Unfold, Drift, Zoom, Swing, Spin | The same for folders, the calendar, window previews and other panels |
+| Speed of the start menu and fly-outs | **100%** (25–300%) | 200% is twice as fast, 50% is half as fast |
+| Dock menu animation | **The same as the fly-outs**, The usual one, None, Fade, Slide, Grow, Pop, Bounce, Unroll, Unfold, Drift, Zoom, Swing, Spin | The same for the menus that open with a right-click |
+| Speed of the dock menus | **100%** (25–300%) | How fast those menus are. Appears once they have an animation of their own |
 | Colours of the start menu and fly-outs | **The usual ones**, The same as the dock, Your own | *The usual ones*: those of your GNOME theme. *The same as the dock*: its colour or gradient, and its transparency. The colour and the gradient below appear with *Your own* |
 | Colour of the start menu and fly-outs | **Dark grey**, any colour | The colour of their background. Their text turns dark or light to suit |
 | Gradient of the start menu and fly-outs | **One colour**, Straight, Mirrored, Round, Diamond, Sweep, Stripes | Several colours instead of one, as for the dock |

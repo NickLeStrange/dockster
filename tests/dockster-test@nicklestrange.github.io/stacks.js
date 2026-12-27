@@ -56,6 +56,7 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     // ---- Resting on it ----
     s.set_int('hover-delay', 100);
     s.set_int('stack-spread-delay', 1500);
+    s.set_boolean('stack-spread-names', false);
     await sleep(300);
     await mouse.over(icon());
     await waitFor(() => previews.isOpen, 3000);
@@ -80,7 +81,8 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     check('in the order of the previews', names().join() === cards().map(w => w.get_title()).join(), names());
     const overDock = () => {
         const r = dock.placement.shownRect(), [left, top] = row().get_transformed_position(), {width, height} = row();
-        const covers = dock.vertical ? left === r.x && width === r.width : top === r.y && height === r.height;
+        const {beyond} = row(), before = ['bottom', 'right'].includes(dock.position) ? beyond : 0;
+        const covers = dock.vertical ? left === r.x - before && width === r.width + beyond : top === r.y - before && height === r.height + beyond;
         return covers && left >= m.x && top >= m.y && left + width <= m.x + m.width && top + height <= m.y + m.height &&
             spread().every(i => i.get_transformed_position()[1] >= top && i.get_transformed_position()[0] >= left);
     };
@@ -170,6 +172,58 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     }
     check('it can split in many ways, and always becomes a stack again', !lost.length, lost);
     s.reset('stack-spread-effect');
+
+    // ---- Their names ----
+    s.reset('stack-spread-names');
+    const nameTexts = () => spread().map(i => i.nameLabel?.text), titles = () => spread().map(i => i.window.get_title());
+    const apart = () => {
+        const [x1, y1] = row().get_transformed_position(), [x2, y2] = previews.popup.get_transformed_position(), {width: w1, height: h1} = row(), {width: w2, height: h2} = previews.popup;
+        return x1 >= x2 + w2 || x2 >= x1 + w1 || y1 >= y2 + h2 || y2 >= y1 + h1;
+    };
+    const inside = () => spread().every(({nameLabel}) => {
+        const [x, y] = nameLabel.get_transformed_position(), [left, top] = row().get_transformed_position();
+        return nameLabel.opacity === 255 && x >= left && y >= top && x + nameLabel.width <= left + row().width + 1 && y + nameLabel.height <= top + row().height + 1;
+    });
+    const unnamed = [];
+    for (const position of ['top', 'left', 'right', 'bottom']) {
+        s.set_string('position', position);
+        await sleep(700);
+        await mouse.over(icon());
+        await waitFor(() => isOut() && previews._icon === icon(), 5000);
+        await sleep(400);
+        await test._shot(`stack-names-${position}`);
+        if (nameTexts().join() !== titles().join() || nameTexts().length !== 3 || !inside() || !apart() || !overDock())
+            unnamed.push(`${position}: ${nameTexts()} ${row() && [inside(), apart(), overDock(), row().get_transformed_position(), row().get_size(), previews.popup.get_transformed_position()]}`);
+        await mouse.move(m.x + m.width / 2, m.y + m.height / 2); // (clear of the previews on every side)
+        await waitFor(() => !previews.isOpen && !previews._folding, 4000);
+    }
+    check('each has its window’s name with it, clear of the previews, on every side', !unnamed.length, unnamed.join('; '));
+    s.reset('position');
+    await sleep(700);
+
+    // ---- Without previews ----
+    s.set_boolean('show-previews', false);
+    await mouse.over(icon());
+    await waitFor(() => previews.isOpen, 3000);
+    const first = previews._label?.text;
+    await waitFor(isOut, 5000);
+    await sleep(300);
+    check('without previews it spreads out too, under the app’s name', first === icon().labelText && !previews._cards.size && spread().length === 3 && apart(), `${first}, ${spread().length}`);
+    await mouse.over(spread()[2]);
+    await sleep(200);
+    await test._shot('stack-no-previews');
+    check('pointing at one says which window it is', previews._label?.text === spread()[2].window.get_title() && isOut(), previews._label?.text);
+    await away();
+    s.set_boolean('show-labels', false);
+    await mouse.over(icon());
+    const bare = await waitFor(isOut, 5000);
+    check('and without names on hover', bare && !previews.popup && spread().length === 3);
+    const chosen = spread()[1].window;
+    await mouse.click(spread()[1]);
+    check('a click still goes to the window', global.display.focus_window === chosen);
+    check('and it folds up', await waitFor(() => !row() && !previews._folding, 3000));
+    await away();
+    ['show-previews', 'show-labels'].forEach(key => s.reset(key));
 
     s.set_boolean('stack-spread', false);
     await mouse.over(icon());

@@ -261,14 +261,14 @@ Open an app a few times and its windows go under **one icon**, like a stack of p
 ![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](images/stacks.gif)
 
 1. **Rest the pointer on the stack.** You see small pictures of all its windows. Click one to go there.
-2. **Stay on it for a second longer.** The stack opens up into a small panel over the dock, with an icon for each window, in the same order as the
-   pictures. Point at an icon, and its picture lights up, so you know which window it is. Click it to go there, or right-click it for
+2. **Stay on it for a second longer.** The stack opens up into a small panel over the dock, with an icon and a name for each window, in the same order as
+   the pictures. Point at an icon, and its picture lights up, so you know which window it is. Click it to go there, or right-click it for
    more, such as closing just that window.
 3. **Move away,** and it's a stack again.
 
 **Clicking the stack itself** works like any other app: it brings the windows to the front, or puts them away.
 
-**Choose how a stack looks.** In the settings, go to **Dock**, then **Apps with several windows**, and pick one under *Look of a stack*:
+**Choose how a stack looks.** In the settings, go to **Dock**, then **Window previews and stacks**, and pick one under *Look of a stack*:
 
 | Look | What you see |
 |---|---|
@@ -297,13 +297,16 @@ the same way. The small picture beside it shows the one you've chosen:
 | **Rise** | They come up from the edge of the screen in a wave |
 | **Swirl** | They whirl out of the stack in a spiral |
 
-![The settings for apps with several windows](images/settings-apps-with-several-windows.png)
+![The settings for window previews and stacks](images/settings-window-previews-and-stacks.png)
 
 In the same place you can:
 
 - **Have an icon for every window** instead: turn off *Stack an app's windows*. To close just one of them, right-click its icon and choose
   **Close This Window**.
 - **Stop stacks from opening up:** turn off *Spread out when you stay on it*. The pictures still appear.
+- **Do without the pictures:** turn off *Window previews on hover*. A stack still opens up when you stay on it, so you can pick a window by
+  its name.
+- **Show only the icons:** turn off *Window names*.
 - **Make it quicker or slower:** drag *Time before it spreads out*.
 
 It works however full your dock is: the panel lies over your other icons for a moment, so nothing on the dock has to move.
@@ -856,7 +859,12 @@ settings' **Look** page, under **Start menu and fly-outs**.
 
 ![The settings for the start menu and fly-outs](images/settings-start-menu-and-fly-outs.png)
 
-**How they come and go.** Choose one of thirteen for the start menu, and one for everything else. The small moving picture shows it.
+**How they come and go.** Choose one of thirteen for each of these. The small moving picture beside it shows what it looks like.
+
+- *Start menu animation* is for the start menu.
+- *Fly-out animation* is for folders, the calendar, window previews and other panels.
+- *Dock menu animation* is for the menus you get with a right-click. At first they do the same as the fly-outs. Choose something else, and
+  you can set their speed too.
 
 | Animation | What it looks like |
 |---|---|

@@ -12,7 +12,7 @@ import {hoverEffect, launchEffect, poseOf} from '../shared/iconEffects.js';
 import {ARRIVAL_S, arrivalPose, iconPose, markPose, STILL} from '../shared/iconMotions.js';
 import {drawnLook, drawSimple} from '../shared/indicatorLooks.js';
 import {drawGradient} from '../shared/gradients.js';
-import {EASES, HERE, panelMotion} from '../shared/panelMotions.js';
+import {chosenFor, EASES, HERE, panelMotion} from '../shared/panelMotions.js';
 import {roundedBox} from '../shared/shapes.js';
 import {poseAt, spreadNamed} from '../shared/stackSpread.js';
 
@@ -305,9 +305,10 @@ function panelPaint(settings) {
 }
 
 /** A panel that comes out of a dock, stays a while and goes. */
-function drawPanel(cr, name, t, settings) {
+function drawPanel(cr, kind, t, settings) {
+    const {name, speed} = chosenFor(settings, kind);
     const motion = panelMotion(name) ?? (name === 'gnome' ? USUAL : {...HERE, alpha: 0, ms: 1, ease: 'quad', from: 'edge'});
-    const way = motion.ms / 1000 * 100 / settings.get_int('panels-speed'), since = t % (way * 1.7 + STAYS_S + AWAY_S);
+    const way = motion.ms / 1000 * 100 / speed, since = t % (way * 1.7 + STAYS_S + AWAY_S);
     const back = (since - way - STAYS_S) / (way * 0.7);
     const p = since < way ? EASES[motion.ease](since / way) : 1 - max(0, min(1, back)) ** 2;
     const at = key => motion[key] + (HERE[key] - motion[key]) * p, [w, h] = PANEL, up = motion.from === 'middle' ? h / 2 : 0;
@@ -338,9 +339,10 @@ function drawPanel(cr, name, t, settings) {
     cr.fill();
 }
 
-/** key: of the start menu's motion, or of all other panels' */
-export const panelPreview = (settings, key) => moving(settings, [key, 'panels-speed', 'panels-style', 'panels-colour', 'panels-fill', 'panels-gradient-colours',
-    'panels-gradient-angle', 'panels-transparency'], (cr, t) => drawPanel(cr, settings.get_string(key), t, settings), 1);
+/** kind: 'start-menu', 'panels' or 'menus' */
+export const panelPreview = (settings, kind) => moving(settings, [`${kind}-animation`, 'panels-animation', 'panels-speed', 'menus-speed',
+    'panels-style', 'panels-colour', 'panels-fill', 'panels-gradient-colours', 'panels-gradient-angle',
+    'panels-transparency'], (cr, t) => drawPanel(cr, kind, t, settings), 1);
 
 export const hoverPreview = settings => moving(settings, ['hover-effect'], (cr, t) => drawHover(cr, settings.get_string('hover-effect'), t), 0.6);
 

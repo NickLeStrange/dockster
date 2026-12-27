@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// On the page Dock: apps with several windows, as a stack or each window on its own.
+// On the page Dock: the previews of windows, and apps with several of them, as a stack or each window on its own.
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -46,26 +46,44 @@ function sample(settings, count) {
 }
 
 export function stacksGroup(settings) {
-    const group = new Adw.PreferencesGroup({title: _('Apps with several windows'),
-        description: _('If you open an app more than once, its windows can share one icon, like a stack of paper.')});
+    const group = new Adw.PreferencesGroup({title: _('Window previews and stacks'),
+        description: _('Rest the pointer on an open app to see its windows. If you open an app more than once, its windows can share one icon, ' +
+        'like a stack of paper.')});
+    group.add(switchRow(settings, 'show-previews', _('Window previews on hover'),
+        _('Rest the mouse pointer on an open app, or a folder of apps, to see small pictures of its windows. Click one to go to it.')));
+    const size = sliderRow(settings, 'preview-size', _('Preview size'),
+        _('How big those pictures are. 200% is twice the normal size. If they don’t all fit, they shrink.'),
+        {lower: 50, upper: 250, step: 10, marks: [100]});
+    const focused = switchRow(settings, 'preview-focused-app', _('Previews for the focused app too'),
+        _('Also show those pictures for the app you’re using right now. Off: only for your other open apps, and for stacks of windows.'));
+    for (const row of [size, focused]) {
+        settings.bind('show-previews', row, 'sensitive', Gio.SettingsBindFlags.GET);
+        group.add(row);
+    }
     group.add(switchRow(settings, 'stack-windows', _('Stack an app’s windows'),
-        _('All windows of an app are under one icon. Rest the pointer on it to see them all. Off: every window has an icon of its own.')));
+        _('All windows of an app are under one icon. Off: every window has an icon of its own.')));
     const example = new Adw.ActionRow({title: _('What a stack looks like'), subtitle: _('An app with two windows, and one with four.')});
     example.add_suffix(sample(settings, 2));
     example.add_suffix(sample(settings, 4));
     const spread = switchRow(settings, 'stack-spread', _('Spread out when you stay on it'),
-        _('Keep the pointer on a stack, and it opens up into an icon for each window, in the same order as the pictures above them. ' +
-        'Click the one you want. Move away and it’s a stack again.'));
+        _('Keep the pointer on a stack, and it opens up into an icon for each window. Click the one you want. Move away and it’s a stack again. ' +
+        'This works without window previews too.'));
+    const names = switchRow(settings, 'stack-spread-names', _('Window names'),
+        _('Shows the name of each window with its icon once the stack has spread out.'));
     const delay = sliderRow(settings, 'stack-spread-delay', _('Time before it spreads out'),
-        _('How much longer to stay on the stack after the pictures of its windows have appeared.'),
+        _('How much longer to stay on the stack after the pictures of its windows, or its name, have appeared.'),
         {lower: 0, upper: 3000, step: 100, format: ms => `${(ms / 1000).toFixed(1)} s`});
     const effect = withPreview(comboRow(settings, 'stack-spread-effect', _('How it spreads out'),
         _('How the icons come out of the stack, and go back into it.'),
         STACK_SPREADS), spreadPreview(settings));
     const look = comboRow(settings, 'stack-look', _('Look of a stack'), _('How the icon shows that there are several windows.'), STACK_CHOICES);
-    for (const row of [example, look, spread, effect, delay]) {
-        settings.bind('stack-windows', row, 'sensitive', Gio.SettingsBindFlags.GET);
-        group.add(row);
-    }
+    [example, look, spread, names, effect, delay].forEach(row => group.add(row));
+    const sync = () => {
+        const isOn = settings.get_boolean('stack-windows'), spreads = isOn && settings.get_boolean('stack-spread');
+        [example, look, spread].forEach(row => (row.sensitive = isOn));
+        [names, effect, delay].forEach(row => (row.sensitive = spreads));
+    };
+    sync();
+    ['stack-windows', 'stack-spread'].forEach(key => settings.connect(`changed::${key}`, sync));
     return group;
 }

@@ -43,7 +43,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
         this._standOff = new StandOff(this._boxPointer, this.isBubble);
         this.actor.add_style_class_name(styleClass);
         const {settings} = dock.docks;
-        movePopup(this._boxPointer, settings, () => settings.get_string(this.motionKey), this.isBubble);
+        movePopup(this._boxPointer, settings, this.motionKind, this.isBubble);
         this._settingsId = settings.connect('changed', (_s, key) => /^(panels-|transparen)/.test(key) && this._forget());
         this.actor.connect('notify::visible', () => this._isStale && !this.actor.visible && this._forget());
         // At logout GNOME only takes away what is there.
@@ -134,9 +134,9 @@ export class DockPopup extends PopupMenu.PopupMenu {
             'box-shadow: 0 8px 28px 4px rgba(0, 0, 0, 0.55);');
     }
 
-    /** The setting for how it opens. */
-    get motionKey() {
-        return 'panels-animation';
+    /** Whose animation it has (shared/panelMotions.js). */
+    get motionKind() {
+        return 'menus';
     }
 
     /** It draws its own background. */
@@ -207,6 +207,10 @@ export class DockBubble extends DockPopup {
 
     get isBubble() {
         return true;
+    }
+
+    get motionKind() {
+        return 'panels';
     }
 
     /** Whoever fills it goes by its `room`. */

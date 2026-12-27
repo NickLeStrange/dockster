@@ -148,6 +148,8 @@ export const PANEL_MOTIONS = [
     ['swing', 'Swing', 'swings up on the dock’s edge like a hatch.'],
     ['spin', 'Spin', 'whirls out of its icon.'],
 ];
+/** Those of right-click menus. */
+export const MENU_MOTIONS = [['same', 'The same as the fly-outs', 'whatever you chose for those, just as fast.'], ...PANEL_MOTIONS];
 export const PANEL_STYLES = [
     ['theme', 'The usual ones', 'the colours of your GNOME theme.'],
     ['dock', 'The same as the dock', 'the dock’s colour or gradient, and its transparency.'],

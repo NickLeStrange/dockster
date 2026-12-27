@@ -6,21 +6,28 @@ import Adw from 'gi://Adw';
 
 import {_} from '../shared/language.js';
 import {blurSubtitle} from './blur.js';
-import {FILLS, PANEL_MOTIONS, PANEL_STYLES} from './choices.js';
+import {FILLS, MENU_MOTIONS, PANEL_MOTIONS, PANEL_STYLES} from './choices.js';
 import {colourRow, gradientRows} from './colours.js';
 import {panelPreview} from './motionPreview.js';
 import {withPreview} from './preview.js';
 import {comboRow, sliderRow, switchRow} from './rows.js';
 
+const SPEED = () => _('How fast they play. 100% is normal, 200% is twice as fast, 50% is half as fast.');
+const RANGE = {lower: 25, upper: 300, step: 5, marks: [100]};
+
 export function panelsGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Start menu and fly-outs'),
         description: _('Everything that opens from the dock: the start menu, folders, the calendar, window previews, menus and so on.')});
     group.add(withPreview(comboRow(settings, 'start-menu-animation', _('Start menu animation'), _('How the start menu appears and hides.'), PANEL_MOTIONS),
-        panelPreview(settings, 'start-menu-animation')));
-    group.add(withPreview(comboRow(settings, 'panels-animation', _('Fly-out animation'), _('How everything else that opens from the dock appears and hides.'),
-        PANEL_MOTIONS), panelPreview(settings, 'panels-animation')));
-    group.add(sliderRow(settings, 'panels-speed', _('Speed of these animations'),
-        _('How fast they play. 100% is normal, 200% is twice as fast, 50% is half as fast.'), {lower: 25, upper: 300, step: 5, marks: [100]}));
+        panelPreview(settings, 'start-menu')));
+    group.add(withPreview(comboRow(settings, 'panels-animation', _('Fly-out animation'),
+        _('How folders, the calendar, window previews and other panels appear and hide.'),
+        PANEL_MOTIONS), panelPreview(settings, 'panels')));
+    group.add(sliderRow(settings, 'panels-speed', _('Speed of the start menu and fly-outs'), SPEED(), RANGE));
+    group.add(withPreview(comboRow(settings, 'menus-animation', _('Dock menu animation'), _('How the menus that open with a right-click appear and hide.'),
+        MENU_MOTIONS), panelPreview(settings, 'menus')));
+    const menuSpeed = sliderRow(settings, 'menus-speed', _('Speed of the dock menus'), SPEED(), RANGE);
+    group.add(menuSpeed);
     group.add(comboRow(settings, 'panels-style', _('Colours of the start menu and fly-outs'),
         _('What they’re painted with. Their text turns dark or light to suit.'), PANEL_STYLES));
     const style = () => settings.get_string('panels-style');
@@ -37,8 +44,9 @@ export function panelsGroup(settings) {
         own.forEach(row => (row.visible = style() === 'own'));
         gradient.sync();
         level.visible = style() !== 'dock';
+        menuSpeed.visible = settings.get_string('menus-animation') !== 'same';
     };
     sync();
-    settings.connect('changed::panels-style', sync);
+    ['panels-style', 'menus-animation'].forEach(key => settings.connect(`changed::${key}`, sync));
     return group;
 }

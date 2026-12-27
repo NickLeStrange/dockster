@@ -388,15 +388,6 @@ function behaviourGroup(settings) {
         description: _('What happens when you click an app on the dock or point at it.')});
     group.add(switchRow(settings, 'click-minimizes', _('Click to minimise'),
         _('Click the icon of the app you’re using to put its windows away. Click it again to bring them back.')));
-    group.add(switchRow(settings, 'show-previews', _('Window previews on hover'),
-        _('Rest the mouse pointer on an open app, or a folder of apps, to see small pictures of its windows. Click one to go to it.')));
-    const size = sliderRow(settings, 'preview-size', _('Preview size'),
-        _('How big those pictures are. 200% is twice the normal size. If they don’t all fit, they shrink.'),
-        {lower: 50, upper: 250, step: 10, marks: [100]});
-    settings.bind('show-previews', size, 'sensitive', Gio.SettingsBindFlags.GET);
-    group.add(size);
-    group.add(switchRow(settings, 'preview-focused-app', _('Previews for the focused app too'),
-        _('Also show those pictures for the app you’re using right now. Off: only for your other open apps, and for stacks of windows.')));
     group.add(switchRow(settings, 'show-labels', _('Names on hover'),
         _('Shows the name of an app, folder or button when you point at it. Off: no name appears.')));
     group.add(sliderRow(settings, 'hover-delay', _('Hover delay'),

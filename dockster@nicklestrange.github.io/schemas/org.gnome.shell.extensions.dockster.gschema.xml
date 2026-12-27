@@ -1153,12 +1153,37 @@
         <choice value='spin'/>
       </choices>
       <default>'gnome'</default>
-      <summary>The same for all else that opens from the dock</summary>
+      <summary>The same for fly-outs and all else that is no menu</summary>
     </key>
     <key name="panels-speed" type="i">
       <range min="25" max="300"/>
       <default>100</default>
       <summary>How fast both go, %</summary>
+    </key>
+    <key name="menus-animation" type="s">
+      <choices>
+        <choice value='same'/>
+        <choice value='gnome'/>
+        <choice value='none'/>
+        <choice value='fade'/>
+        <choice value='slide'/>
+        <choice value='grow'/>
+        <choice value='pop'/>
+        <choice value='bounce'/>
+        <choice value='unroll'/>
+        <choice value='unfold'/>
+        <choice value='drift'/>
+        <choice value='zoom'/>
+        <choice value='swing'/>
+        <choice value='spin'/>
+      </choices>
+      <default>'same'</default>
+      <summary>The same for right-click menus; 'same': as the fly-outs, also in speed</summary>
+    </key>
+    <key name="menus-speed" type="i">
+      <range min="25" max="300"/>
+      <default>100</default>
+      <summary>How fast right-click menus go, %, if they have an animation of their own</summary>
     </key>
     <key name="panels-style" type="s">
       <choices>
@@ -1218,6 +1243,10 @@
     <key name="stack-spread" type="b">
       <default>true</default>
       <summary>Spread a stack out into an icon for each window when the pointer rests on it</summary>
+    </key>
+    <key name="stack-spread-names" type="b">
+      <default>true</default>
+      <summary>Show the name of each window on a stack that is spread out</summary>
     </key>
     <key name="stack-spread-effect" type="s">
       <choices>

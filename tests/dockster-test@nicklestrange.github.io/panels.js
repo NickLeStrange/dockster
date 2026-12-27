@@ -121,7 +121,44 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
     check('a menu’s background is as round as its edge', inside[0] > 200 && inside[1] < 60 && !(corner[0] > 200 && corner[1] < 60), `${corner}; ${inside}`);
     await test._shot('panels-corners');
     dockMenu.close(BoxPointer.PopupAnimation.NONE);
-    ['panels-animation', 'panels-style', 'panels-colour'].forEach(key => s.reset(key));
+    ['panels-style', 'panels-colour'].forEach(key => s.reset(key));
+
+    // ---- Menus and fly-outs each their own way ----
+    const clipboard = dock.widgetFor('show-clipboard');
+    clipboard.activate();
+    await sleep(800);
+    const {bubble: flyOut} = clipboard;
+    flyOut.close(BoxPointer.PopupAnimation.NONE);
+    const turnOf = async (pointer, open) => {
+        open();
+        await sleep(60);
+        const turn = Math.abs(pointer().rotation_angle_z);
+        await waitFor(() => poseOf(pointer()) === REST && pointer().opacity === 255, 6000);
+        return turn;
+    };
+    const menuTurns = () => turnOf(() => dockMenu._boxPointer, openDockMenu), flyOutTurns = () => turnOf(() => flyOut._boxPointer, () => flyOut.open(FULL));
+    s.set_string('menus-animation', 'slide');
+    const own = [await menuTurns(), dockMenu.close(BoxPointer.PopupAnimation.NONE), await flyOutTurns()];
+    flyOut.close(BoxPointer.PopupAnimation.NONE);
+    check('menus can have an animation of their own', own[0] === 0 && own[2] > 1, own);
+    s.set_string('panels-animation', 'fade');
+    s.set_string('menus-animation', 'spin');
+    s.set_int('menus-speed', 25);
+    const others = [await flyOutTurns(), flyOut.close(BoxPointer.PopupAnimation.NONE), await menuTurns()];
+    dockMenu.close(BoxPointer.PopupAnimation.NONE);
+    check('and the other way round', others[0] === 0 && others[2] > 1, others);
+    const time = async () => {
+        const start = GLib.get_monotonic_time();
+        await menuTurns();
+        dockMenu.close(BoxPointer.PopupAnimation.NONE);
+        return (GLib.get_monotonic_time() - start) / 1000;
+    };
+    const slow = await time();
+    s.set_string('panels-animation', 'spin');
+    s.set_string('menus-animation', 'same');
+    const usual = await time();
+    check('and a speed, unless they go as the fly-outs do', slow > 1300 && usual < 900, `${slow}, ${usual} ms`);
+    ['panels-animation', 'menus-animation', 'menus-speed'].forEach(key => s.reset(key));
 
     // ---- Colours ----
     const show = async name => {

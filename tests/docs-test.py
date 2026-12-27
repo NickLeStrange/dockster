@@ -15,7 +15,8 @@ TITLES = {
     "indicator-arrival": "When an app opens", "indicator-motion": "While an app is running",
     "desktop-widget-transparency": "Transparency of widgets", "desktop-panel": "Panel behind widgets", "desktop-panel-colour": "Panel colour",
     "desktop-panel-transparency": "Transparency of the panel", "desktop-blur": "Blur my Shell",
-    "start-menu-animation": "Start menu animation", "panels-animation": "Fly-out animation", "panels-speed": "Speed of these animations",
+    "start-menu-animation": "Start menu animation", "panels-animation": "Fly-out animation", "panels-speed": "Speed of the start menu and fly-outs",
+    "menus-animation": "Dock menu animation", "menus-speed": "Speed of the dock menus",
     "panels-style": "Colours of the start menu and fly-outs", "panels-colour": "Colour of the start menu and fly-outs",
     "panels-fill": "Gradient of the start menu and fly-outs", "panels-gradient-colours": "Gradient colours", "panels-gradient-angle": "Direction",
     "panels-transparency": "Transparency of the start menu and fly-outs", "panels-blur": "Blur my Shell",
@@ -28,7 +29,7 @@ TITLES = {
     "effect-speed": "Animation speed", "effect-scale": "Animation scale", "click-minimizes": "Click to minimise",
     "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
     "hover-delay": "Hover delay", "meter-shows": "Meters on the dock show", "desktop-meter-shows": "Meters on the desktop show", "stack-windows": "Stack an app's windows", "stack-look": "Look of a stack",
-    "stack-spread": "Spread out when you stay on it", "stack-spread-effect": "How it spreads out", "stack-spread-delay": "Time before it spreads out", "start-menu-size": "Size", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
+    "stack-spread": "Spread out when you stay on it", "stack-spread-names": "Window names", "stack-spread-effect": "How it spreads out", "stack-spread-delay": "Time before it spreads out", "start-menu-size": "Size", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
     "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
     "show-labels": "Names on hover", "dock-colour": "Dock colour",
@@ -99,7 +100,7 @@ SHOWN = {"same": "Same as on the dock", "classic": "Classic", "gnome": "GNOME", 
          "night": "Night", "row": "Row", "numbers": "Numbers", "ring": "Rings"}
 SHOWN_FOR = {"dock-alignment": "In the middle", "dock-places": "A button", "panels-gradient-angle": "0",  # (the table has the dock's; below that of the panels is what theirs is)
              "desktop-panel-colour": "Dark grey", "panels-colour": "Dark grey", "panels-gradient-colours": "Red to yellow",
-             "start-menu-animation": "The usual one", "panels-animation": "The usual one", "panels-style": "The usual ones", "panels-fill": "One colour",
+             "start-menu-animation": "The usual one", "panels-animation": "The usual one", "menus-animation": "The same as the fly-outs", "panels-style": "The usual ones", "panels-fill": "One colour",
              "show-desktop-opens": "Shows the overview", "icon-motion": "None", "indicator-arrival": "None", "indicator-motion": "None", "language": "Same as this PC", "trash-look": "Same as your icons", "taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
              "radial-dock": "Stays as it is", "solid-when": "A window is maximised", "solid-fill": "The dock's own colours", "solid-time": "0.30", "media-place": "Bottom left", "media-colour": "Blue",
              "group-openers": "none", "window-groups": "none", "radial-widgets": "none", "key-radial": "Super+R", "radial-hold": "Press it", "radial-animation": "Vacuum", "radial-time": "0.50", "key-pip": "Shift+Super+P",
@@ -168,10 +169,11 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("weather-from", "WEATHER_FROM", None), ("weather-unit", "WEATHER_UNITS", None),
                         ("show-desktop-opens", "SHOW_DESKTOP_OPENS", None), ("icon-motion", "ICON_MOTIONS", None), ("indicator-motion", "INDICATOR_MOTIONS", None),
                         ("indicator-arrival", "INDICATOR_ARRIVALS", None), ("panels-style", "PANEL_STYLES", None),
-                        ("start-menu-animation", "PANEL_MOTIONS", None), ("panels-animation", "PANEL_MOTIONS", None),
+                        ("start-menu-animation", "PANEL_MOTIONS", None), ("panels-animation", "PANEL_MOTIONS", None), ("menus-animation", "MENU_MOTIONS", None),
                         ("open-effect", "WINDOW_EFFECTS", None), ("close-effect", "WINDOW_EFFECTS", None)]:
     offered = {c.get("value") for c in keys[key].iter("choice")}
-    named = re.findall(r"\['([\w-]+)', '([^']+)'", prefs.partition(f"const {name}")[2].partition("];")[0])
+    lists = [name, "PANEL_MOTIONS"] if name == "MENU_MOTIONS" else [name]  # (which has those as well)
+    named = [n for one in lists for n in re.findall(r"\['([\w-]+)', '([^']+)'", prefs.partition(f"const {one}")[2].partition("];")[0])]
     drawn = set(re.findall(r"^    (\w+)(?:: \{|\(|: .*=>)", code.partition("\n};")[0], re.M)) if code else offered
     if not offered == {n[0] for n in named} == drawn:
         bad.append(f"{key}: the schema, the settings window and the drawing have different choices")

@@ -7,7 +7,7 @@ import St from 'gi://St';
 
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 
-import {HERE, panelMotion} from '../shared/panelMotions.js';
+import {chosenFor, HERE, panelMotion} from '../shared/panelMotions.js';
 import {easeSteadily, keepSteady} from './steady.js';
 import {animates, scaleFactor} from './util.js';
 
@@ -35,38 +35,41 @@ function pivotOf(from, side, arrow) {
     return {[TOP]: [along, 0], [BOTTOM]: [along, 1], [LEFT]: [0, along], [RIGHT]: [1, along]}[side];
 }
 
-const chosenMotion = settings => animates() ? panelMotion(settings.get_string('panels-animation')) : null;
-const msOf = (motion, settings) => motion.ms * 100 / settings.get_int('panels-speed');
+/** kind: see chosenFor(); null: as GNOME does it */
+function chosenMotion(settings, kind) {
+    const {name, speed} = chosenFor(settings, kind), motion = animates() ? panelMotion(name) : null;
+    return motion && {...motion, ms: motion.ms * 100 / speed};
+}
 
 /** settles: it is drawn for the first time (steady.js) */
-function comeIn(actor, motion, side, arrow, settings, settles = false) {
+function comeIn(actor, motion, side, arrow, settles = false) {
     actor.set_pivot_point(...pivotOf(motion.from, side, arrow));
     actor.set(propertiesOf(motion, side));
     actor.opacity ||= 1; // or it wouldn't be drawn yet
-    const {opacity, ...place} = propertiesOf(HERE, side), duration = msOf(motion, settings);
+    const {opacity, ...place} = propertiesOf(HERE, side), duration = motion.ms;
     // Not beyond 255, as the others may go for a moment: it would start again from 0.
     easeSteadily(actor, {opacity, duration, mode: EASE_OUT_QUAD}, {settles});
     easeSteadily(actor, {...place, duration, mode: MODES[motion.ease]}, {settles});
 }
 
-function goOut(actor, motion, side, arrow, settings, params) {
+function goOut(actor, motion, side, arrow, params) {
     actor.set_pivot_point(...pivotOf(motion.from, side, arrow));
-    easeSteadily(actor, {...propertiesOf(motion, side), duration: msOf(motion, settings) * CLOSING, mode: EASE_IN_QUAD, ...params});
+    easeSteadily(actor, {...propertiesOf(motion, side), duration: motion.ms * CLOSING, mode: EASE_IN_QUAD, ...params});
 }
 
 /** For a panel that isn't a menu. side: the dock's; false: it has to show by itself */
 export function showPanel(actor, side, settings) {
-    const motion = chosenMotion(settings);
+    const motion = chosenMotion(settings, 'panels');
     if (motion)
-        comeIn(actor, motion, side, 0.5, settings);
+        comeIn(actor, motion, side, 0.5);
     return Boolean(motion);
 }
 
 /** params: for ease(), such as what to do then */
 export function hidePanel(actor, side, settings, params) {
-    const motion = chosenMotion(settings);
+    const motion = chosenMotion(settings, 'panels');
     if (motion)
-        goOut(actor, motion, side, 0.5, settings, params);
+        goOut(actor, motion, side, 0.5, params);
     return Boolean(motion);
 }
 
@@ -80,12 +83,11 @@ function mute(box) {
     }
 }
 
-/** box: GNOME's box pointer of a menu; chosen(): the name of the motion it has now; settings: for the speed;
- * settles: the first time it waits until all in it is drawn */
-export function movePopup(box, settings, chosen, settles) {
+/** box: GNOME's box pointer of a menu; kind: see chosenFor(); settles: the first time it waits until all in it is drawn */
+export function movePopup(box, settings, kind, settles) {
     const {open, close} = box, {NONE, FULL} = BoxPointer.PopupAnimation;
-    const motionFor = animate => animate & FULL && animates() ? panelMotion(chosen()) : null;
-    const usual = animate => chosen() === 'none' ? NONE : animate;
+    const motionFor = animate => animate & FULL ? chosenMotion(settings, kind) : null;
+    const usual = animate => chosenFor(settings, kind).name === 'none' ? NONE : animate;
     const settle = () => box.set({...propertiesOf(HERE, box.arrowSide), opacity: box.opacity});
     const arrow = () => {
         const isUpright = box.arrowSide === TOP || box.arrowSide === BOTTOM;
@@ -102,7 +104,7 @@ export function movePopup(box, settings, chosen, settles) {
         settle(); // (it may have been on its way out)
         open.call(this, motion ? NONE : usual(animate), done);
         if (motion)
-            comeIn(this, motion, this.arrowSide, arrow(), settings, settles);
+            comeIn(this, motion, this.arrowSide, arrow(), settles);
         else
             USUAL.map(name => this.get_transition(name)).filter(Boolean).forEach(way => keepSteady(way));
         settles = false;
@@ -117,7 +119,7 @@ export function movePopup(box, settings, chosen, settles) {
         }
         mute(this);
         this.remove_all_transitions();
-        goOut(this, motion, this.arrowSide, arrow(), settings, {onComplete: () => {
+        goOut(this, motion, this.arrowSide, arrow(), {onComplete: () => {
             close.call(this, NONE, done);
             settle();
         }});

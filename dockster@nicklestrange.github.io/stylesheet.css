@@ -213,6 +213,9 @@
 .dockster-stack-item:hover, .dockster-stack-item:focus { background-color: rgba(255, 255, 255, 0.1); }
 .dockster-stack-item:active { background-color: rgba(255, 255, 255, 0.18); }
 .dockster-stack-label { font-size: 0.85em; margin-top: 6px; max-width: 84px; }
+/* The icons of a stack that is spread out, with names (stackRow.js) */
+.dockster-window-name { font-size: 0.85em; }
+.dockster-window-named { spacing: 4px; }
 .dockster-stack-note { padding: 8px; color: rgba(255, 255, 255, 0.7); }
 /* The start menu (startMenu.js) */
 .dockster-start-panes { spacing: 8px; }

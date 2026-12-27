@@ -143,7 +143,7 @@ them all.
 ### Keep an app's windows together
 
 Open an app several times and its windows share one icon, as a stack. Rest the pointer on it to see them all. Stay a second longer, and it
-opens up right there on the dock, with an icon for each window: they slide, pop, leap or swirl out, in one of eleven ways. [More about stacks](docs/guide.md#stacks-of-windows)
+opens up right there on the dock, with an icon and a name for each window: they slide, pop, leap or swirl out, in one of eleven ways. [More about stacks](docs/guide.md#stacks-of-windows)
 
 ![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](docs/images/stacks.gif)
 

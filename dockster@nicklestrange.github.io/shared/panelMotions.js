@@ -24,6 +24,13 @@ const PANEL_MOTIONS = {
     spin: {turn: -90, wide: 0.2, tall: 0.2, alpha: 0, from: 'arrow', ms: 380, ease: 'cubic'},
 };
 
+/** What is chosen for the 'start-menu', the 'panels' or the 'menus': {name, speed}, speed in %. */
+export function chosenFor(settings, kind) {
+    const isOwn = kind === 'menus' && settings.get_string('menus-animation') !== 'same';
+    return {name: settings.get_string(`${kind === 'menus' && !isOwn ? 'panels' : kind}-animation`),
+        speed: settings.get_int(isOwn ? 'menus-speed' : 'panels-speed')};
+}
+
 /** null: that name is 'none' or 'gnome'. */
 export const panelMotion = name => PANEL_MOTIONS[name] ? {...HERE, from: 'edge', ease: 'quad', ...PANEL_MOTIONS[name]} : null;
 
