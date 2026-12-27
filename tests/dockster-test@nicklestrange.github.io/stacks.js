@@ -29,6 +29,7 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     St.Settings.get().uninhibit_animations();
     Main.messageTray.bannerBlocked = true;
     s.set_string('hide-mode', 'fixed');
+    s.set_string('backup-when', 'off'); // this takes long enough for a backup to be offered
     global.settings.set_strv('favorite-apps', [TEST, OTHER]);
     await mouse.move(m.x + 800, m.y + 300);
     await waitFor(() => dock.icons.length === 2, 3000);
@@ -336,7 +337,21 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(200);
     await test._shot('stack-taskbar-spread');
     check('on a taskbar as well', overDock(), `${row().get_size()} at ${row().get_transformed_position()}`);
-    s.reset('taskbar');
+    s.set_int('preview-delay', 900);
+    s.reset('stack-spread-delay');
+    s.set_boolean('icon-zoom', false); // the icons would move away from where the mouse is sent
+    for (const bar of [true, false]) {
+        previews.close();
+        s.set_boolean('taskbar', bar);
+        await away();
+        await sleep(900);
+        const since = GLib.get_monotonic_time(), ms = () => Math.round((GLib.get_monotonic_time() - since) / 1000);
+        await mouse.move(...mouse.middle(icon()), 3);
+        const shown = await waitFor(() => previews._cards.size, 3000, 5) && ms(), out = await waitFor(row, 3000, 5) && ms();
+        check(`the windows show after 0.9 s, and spread out a tenth later: ${bar ? 'a taskbar' : 'a dock'}`,
+            shown >= 890 && shown < 1150 && out - shown >= 80 && out - shown < 300, `${shown}, ${out}`);
+    }
     previews.close();
+    ['taskbar', 'preview-delay', 'icon-zoom'].forEach(key => s.reset(key));
     await sleep(400);
 }

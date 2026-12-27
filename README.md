@@ -28,9 +28,32 @@ A taskbar when you want one, a dock when you don’t.
 <tr>
 <td width="33%" valign="top" align="center">
 
+<img src="docs/images/ondesktop.gif" alt="Large clocks, a calendar, the weather and meters on the desktop, changing looks: an aquarium, a cuckoo clock, a big wheel, a newspaper and dragons" width="100%">
+
+**Big widgets on your desktop**<br>A cuckoo clock, a newspaper, a dragon
+
+</td>
+<td width="33%" valign="top" align="center">
+
+<img src="docs/images/pinned.gif" alt="Opening the music from the dock, with bars that move to the sound, pinning it above the windows and dragging it elsewhere" width="100%">
+
+**Music that dances**<br>See it, pin it, keep it in view
+
+</td>
+<td width="33%" valign="top" align="center">
+
 <img src="docs/images/magic.gif" alt="Flames, water, pixels, confetti and fairy dust" width="100%">
 
 **Windows that leave in style**<br>Flames, water, confetti: sixteen ways
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top" align="center">
+
+<img src="docs/images/blur.gif" alt="Turning on Blur my Shell: the dock, the forecast and a menu become frosted glass over a wallpaper of balloons" width="100%">
+
+**Frosted glass**<br>Works with <i>Blur my Shell</i>
 
 </td>
 <td width="33%" valign="top" align="center">

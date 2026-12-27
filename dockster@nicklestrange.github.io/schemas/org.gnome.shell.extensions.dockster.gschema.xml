@@ -1353,7 +1353,7 @@
     </key>
     <key name="stack-spread-delay" type="i">
       <range min="0" max="3000"/>
-      <default>1000</default>
+      <default>100</default>
       <summary>Milliseconds between the previews and the spreading</summary>
     </key>
     <key name="preview-focused-app" type="b">

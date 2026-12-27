@@ -13,6 +13,7 @@ const NO_WIDGETS = Object.fromEntries(Object.keys(WIDGET_NAMES).map(key => [key,
 /** How a dock starts out, as GVariant text: only the dock, and GNOME's top bar as it always was. */
 export const DOCK_DEFAULTS = {
     ...NO_WIDGETS,
+    'show-apps': 'true', // the only way to all apps there
     'top-bar': "'shown'",
     'hide-mode': "'intellihide'",
     'hide-animation': "'slide'",
@@ -34,8 +35,8 @@ export const DOCK_DEFAULTS = {
     'preview-size': '100',
     'preview-focused-app': 'false',
     'hover-delay': '350',
-    'preview-delay': '350',
-    'minimize-effect': "'black-hole'",
+    'preview-delay': '900',
+    'minimize-effect': "'magic-lamp'",
     'start-menu-size': '(0, 0)',
     'digital-clock-look': "'plain'",
     'analog-clock-look': "'classic'",

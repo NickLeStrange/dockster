@@ -63,7 +63,7 @@ pictures:
     python3 tests/finish-pictures.py output/pictures
 
 # Record the README's GIFs again, two at a time (needs bubblewrap and podman)
-gifs +scenes="tour reorder desktop lock group files widgets windows effects colours tabs badges mute volume hotkeys startkeys wheel ways logos startmenu topbar notifications alarm stopwatch screenshot stacks splits resize spaces taskbar flyout popups top pip radial radialways solid together appimage playpause magic antics hiding spacing tiles looks background motions notes peek drives titles nowplaying pinned magnifier onecolour onapp":
+gifs +scenes="tour reorder desktop lock group files widgets windows effects colours tabs badges mute volume hotkeys startkeys wheel ways logos startmenu topbar notifications alarm stopwatch screenshot stacks splits resize spaces taskbar flyout popups top pip radial radialways solid together appimage playpause magic antics hiding spacing tiles looks background motions notes peek drives titles nowplaying pinned ondesktop blur magnifier onecolour onapp":
     #!/usr/bin/env bash
     set -euo pipefail
     mkdir -p output; out=$(realpath "$(mktemp -d output/gifs.XXXX)")

@@ -84,7 +84,7 @@ export async function freshChecks(test, dock, win, {sleep, waitFor}) {
         docks.topBar.shown && Main.layoutManager.panelBox.scale_y === 1 && Main.layoutManager.getWorkAreaForMonitor(dock.monitorIndex).y > m.y,
     `${shown()} ${docks.topBar.shown}`);
     check('on the main display only, hiding when a window needs the room', docks.all.length === 1 && s.get_string('hide-mode') === 'intellihide' &&
-        s.get_boolean('icon-zoom') && s.get_string('minimize-effect') === 'black-hole');
+        s.get_boolean('icon-zoom') && s.get_string('minimize-effect') === 'magic-lamp' && s.get_int('preview-delay') === 900);
     // Taken off with the mouse: the menu goes with the icon, while the click isn't over yet.
     s.set_boolean('show-trash', true);
     s.set_boolean('show-digital-clock', true);
@@ -108,6 +108,13 @@ export async function freshChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(800);
     check('and so is the dock', s.get_string('hide-mode') === 'fixed' && s.get_string('top-bar') === 'shown' && shown() === 'show-apps', shown());
     setTaskbar(s, true);
+    s.set_boolean('show-apps', false);
+    setTaskbar(s, false);
+    await sleep(800);
+    check('without Show Apps on the taskbar, the dock still has it', shown() === 'show-apps', shown());
+    setTaskbar(s, true);
+    check('and the taskbar still has not', !s.get_boolean('show-apps'));
+    s.reset('show-apps');
     await sleep(800);
 
     // ---- GNOME's own dash: all of it can be measured when it is given back, also what was pinned meanwhile ----

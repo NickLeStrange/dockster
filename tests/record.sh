@@ -14,8 +14,10 @@ if [ "$1" != inside ]; then
         case $dir in /dev|/proc|/run|/tmp|/home|/media|/mnt) continue ;; esac
         if [ -L "$dir" ]; then TOP+=(--symlink "$(readlink "$dir")" "$dir"); else TOP+=(--ro-bind-try "$dir" "$dir"); fi
     done
+    BLUR=()  # the real Blur my Shell, for its own scene, if this PC has it
+    [ "$1" != blur ] || BLUR=(--ro-bind-try "$HOME/.local/share/gnome-shell/extensions/blur-my-shell@aunetx" /tmp/blur)
     exec bwrap "${TOP[@]}" --dev /dev --proc /proc --tmpfs /run --tmpfs /tmp --tmpfs /home --unshare-pid --unshare-net \
-        --die-with-parent --ro-bind "$SRC" /tmp/src --ro-bind-data 9 $A11Y --bind "$2" /tmp/out --chdir /tmp --clearenv \
+        --die-with-parent --ro-bind "$SRC" /tmp/src "${BLUR[@]}" --ro-bind-data 9 $A11Y --bind "$2" /tmp/out --chdir /tmp --clearenv \
         --setenv PATH /usr/bin:/bin --setenv LANG en_GB.UTF-8 --setenv DOCKSTER_SCENE "$1" bash /tmp/src/tests/record.sh inside
 fi
 
@@ -24,6 +26,7 @@ export XDG_DATA_DIRS=/usr/share DBUS_SYSTEM_BUS_ADDRESS=unix:path=/tmp/rt/system
 E=$HOME/.local/share/gnome-shell/extensions
 mkdir -p "$E" $XDG_RUNTIME_DIR ~/.local/share/applications ~/.config/gtk-3.0; chmod 700 $XDG_RUNTIME_DIR
 cp -r /tmp/src/tests/dockster-demo@nicklestrange.github.io "$E"
+[ ! -d /tmp/blur ] || cp -r /tmp/blur "$E/blur-my-shell@aunetx"
 python3 /tmp/src/tests/demo-props.py "$HOME"
 [ ! -e /snap/firefox/current/usr/lib/firefox/firefox ] || printf '%s\n' '[Desktop Entry]' Type=Application Name=Firefox \
     'Exec=/snap/firefox/current/usr/lib/firefox/firefox --no-remote --profile /tmp/firefox %U' Categories=WebBrowser\; \

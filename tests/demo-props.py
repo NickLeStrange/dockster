@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """What the README's recordings show: a wallpaper in few colours (GIFs stay small), and some files. demo-props.py HOME"""
 import math
+import os
 import sys
 import wave
 from pathlib import Path
@@ -28,7 +29,24 @@ def hills(size, sky, sun, layers):
 with wave.open(str(home / "sound.wav"), "wb") as sound:  # nobody hears it, so it needn't be anything
     sound.setparams((1, 2, 8000, 0, "NONE", ""))
     sound.writeframes(bytes(2 * 8000 * 120))
+
+
+def balloons(size):
+    """Something to see through frosted glass: balloons in many colours, all over."""
+    w, h = size[0] * 2, size[1] * 2
+    img = Image.new("RGB", (w, h), "#2b2f5b")
+    draw = ImageDraw.Draw(img)
+    colours = ["#f6b26b", "#e8637a", "#5bc0be", "#8e7cc3", "#ffe08a", "#4aa3c7", "#7bc47f"]
+    for i in range(84):
+        x, y, r = (i % 14 + 0.5 + i // 14 % 2 / 2) * w / 14, (i // 14 + 0.5) * h / 6, 62 + i * 37 % 44
+        draw.ellipse([x - r, y - r * 1.15, x + r, y + r * 1.15], fill=colours[i * 5 % 7])
+        draw.ellipse([x - r * 0.55, y - r * 0.75, x - r * 0.2, y - r * 0.3], fill="#ffffff")
+    return img.resize(size, Image.LANCZOS)
+
+
 hills((1280, 800), "#2b2f5b", "#f6b26b", ["#3f4a85", "#35618f", "#2a7a8c", "#1f5f73"]).save(home / "wallpaper.png")
+if os.environ.get("DOCKSTER_SCENE") == "blur":
+    balloons((1280, 800)).save(home / "wallpaper.png")
 for folder in ("Documents", "Pictures", "Holiday", "Downloads"):
     (home / folder).mkdir(exist_ok=True)
 (home / "Documents/Ideas.txt").write_text("Ideas for the weekend\n\n- Bake bread\n- Walk along the river\n- Call Grandma\n- Fix the bike\n")

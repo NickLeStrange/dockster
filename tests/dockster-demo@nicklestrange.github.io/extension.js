@@ -888,6 +888,74 @@ export default class DocksterDemo extends Extension {
         await sleep(1600);
     }
 
+    /** A made-up forecast: nothing goes online. */
+    _weather() {
+        const kinds = ['partly', 'clear', 'clear', 'rain', 'storm', 'partly', 'clear'], add = [0, 3, 6, -3, -5, 0, 4];
+        this.dock.docks.weather._ask = async ({name}) => {
+            const now = GLib.DateTime.new_now_utc().to_unix(), start = now - now % 3600, noon = 10; // (as if it were ten)
+            const entries = Array.from({length: 180}, (_v, i) => {
+                const hour = (noon + i) % 24, d = Math.floor((noon + i) / 24), celsius = 20 + (add[d] ?? 0) - 6 * Math.cos((hour - 3) / 12 * Math.PI);
+                return {time: start + i * 3600, kind: kinds[d] ?? 'partly', day: hour > 5 && hour < 20, celsius, feels: celsius + 1, value: celsius,
+                    text: 'Partly cloudy', humidity: '52%', wind: '12 km/h'};
+            });
+            return {place: name || 'Cape Town', zone: GLib.TimeZone.new_offset(((noon - Math.floor(start / 3600) % 24 + 36) % 24 - 12) * 3600), entries,
+                sun: {rise: start - 4.5 * 3600, set: start + 9.7 * 3600}, credit: 'Weather data from the Norwegian Meteorological Institute.', taken: now};
+        };
+        this.dock.docks.weather.useCity({name: 'Cape Town', coords: [-33.9, 18.4]});
+    }
+
+    /** Large widgets on the desktop, changing looks. */
+    async _ondesktop() {
+        const wear = looks => Object.entries(looks).forEach(([key, look]) => this.settings.set_string(`desktop-${key}-look`, look));
+        global.settings.set_strv('favorite-apps', APPS.slice(0, 6));
+        this.settings.set_boolean('icon-zoom', false);
+        this.settings.set_boolean('animated-looks', true);
+        this.settings.set_int('desktop-icon-size', 54);
+        this._weather();
+        wear({digital: 'headline', analog: 'sunburst', weather: 'panorama', meter: 'dashboard', calendar: 'month'});
+        const places = {'digital-clock': [310, 250], 'analog-clock': [640, 260], calendar: [970, 270], weather: [310, 530], cpu: [640, 540], memory: [970, 540]};
+        Object.keys(places).forEach(name => this.settings.set_boolean(`show-${name}`, true));
+        this.settings.set_value('desktop-items', new GLib.Variant('a(ssii)',
+            Object.entries(places).map(([name, at]) => [`widget:show-${name}`, this.dock.connector, ...at])));
+        await this._move([140, 640], 50);
+        await sleep(2500);
+        this._start({width: 1126, height: 640});
+        await sleep(1200);
+        for (const looks of [{analog: 'cuckoo', digital: 'neonsign'}, {weather: 'catwindow', meter: 'lavalamp'}, {calendar: 'chocolates', digital: 'aquarium'},
+            {analog: 'ferriswheel', weather: 'island'}, {meter: 'dragon', calendar: 'neon'}, {digital: 'flipboard', weather: 'newspaper'}]) {
+            wear(looks);
+            await sleep(1100);
+        }
+        await sleep(600);
+    }
+
+    /** Blur my Shell turned on: frosted glass for the dock and what opens from it. */
+    async _blur() {
+        global.settings.set_strv('favorite-apps', APPS.slice(0, 6));
+        for (const key of ['show-digital-clock', 'show-weather'])
+            this.settings.set_boolean(key, true);
+        this.settings.set_boolean('icon-zoom', false);
+        this.settings.set_int('icon-size', 64);
+        this.settings.set_string('weather-look', 'sky');
+        this.settings.set_string('panels-style', 'theme');
+        this.settings.set_int('panels-transparency', 60);
+        this._weather();
+        const widget = await waitFor(() => this.dock.widgetFor('show-weather'));
+        await sleep(2500);
+        this._start({width: 1200, height: 740});
+        await sleep(1200);
+        Main.extensionManager.enableExtension('blur-my-shell@aunetx');
+        await waitFor(() => this.dock.look.blurred);
+        await sleep(1500);
+        await this._click(widget);
+        await waitFor(() => widget.bubble?.isOpen);
+        await sleep(2800);
+        await this._press(Clutter.KEY_Escape);
+        await sleep(700);
+        await this._click(this.dock.iconFor(PIN.files), Clutter.BUTTON_SECONDARY);
+        await sleep(2000);
+    }
+
     /** Everything larger: with the wheel, and as a lens. */
     async _magnifier() {
         this.settings.set_boolean('show-magnifier', true);

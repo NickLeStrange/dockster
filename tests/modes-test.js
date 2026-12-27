@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Who comes from version 1.6 keeps the time that window previews wait (modes.js). gjs -m tests/modes-test.js
+// How long window previews and stacks wait, and that who comes from version 1.6 keeps the time (modes.js). gjs -m tests/modes-test.js
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import System from 'system';
 
 const dir = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_child('dockster@nicklestrange.github.io').get_path();
-const {splitDelays} = await import(`file://${dir}/shared/modes.js`);
+const {DOCK_DEFAULTS, splitDelays} = await import(`file://${dir}/shared/modes.js`);
 const schemas = GLib.Dir.make_tmp('dockster-XXXXXX');
 Gio.Subprocess.new(['glib-compile-schemas', '--targetdir', schemas, `${dir}/schemas`], 0).wait_check(null);
 const source = Gio.SettingsSchemaSource.new_from_directory(schemas, Gio.SettingsSchemaSource.get_default(), false);
@@ -26,6 +26,9 @@ const waits = () => settings.get_int('preview-delay');
 
 start({});
 test('nothing chosen: as it comes', waits() === 900 && !settings.get_user_value('preview-delay'));
+test('a dock and a taskbar wait equally long', Number(DOCK_DEFAULTS['preview-delay']) === waits() && !('stack-spread-delay' in DOCK_DEFAULTS));
+test('and windows go away alike', DOCK_DEFAULTS['minimize-effect'] === settings.get_default_value('minimize-effect').print(false));
+test('a stack spreads out a tenth of a second later', settings.get_int('stack-spread-delay') === 100);
 start({'hover-delay': new GLib.Variant('i', 300)});
 test('the time chosen goes for the previews too', waits() === 300);
 settings.set_int('hover-delay', 1200);

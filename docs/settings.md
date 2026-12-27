@@ -228,7 +228,7 @@ What you see when you rest the pointer on an open app, and what happens when you
 | How it spreads out | **Slide**, Spring, Pop, Deal, Fan, Flip, Drop, Roll, Leap, Rise, Swirl | How the icons come out of the stack, and go back into it. [What each one looks like](guide.md#stacks-of-windows) |
 | Spread out when you stay on it | **On**, off | On: keep the pointer on a stack and it opens up into an icon for each window. Works with window previews off, too |
 | Window names | **On**, off | On: each of those icons has its window's name with it |
-| Time before it spreads out | **1 second** (0–3) | How much longer to stay on it after the previews, or the name, have appeared |
+| Time before it spreads out | **0.1 seconds** (0–3) | How much longer to stay on it after the previews, or the name, have appeared |
 
 ### Show Apps button
 The button that opens all your apps.

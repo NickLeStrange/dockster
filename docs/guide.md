@@ -199,6 +199,8 @@ themes](#forty-themes-for-a-whole-dock). The meters have forty of their own: a r
 
 ![Widgets with larger looks on the desktop](images/dock-desktop-looks.png)
 
+![Large clocks, a calendar, the weather and meters on the desktop, changing looks](images/ondesktop.gif)
+
 1. Drag a widget from the dock onto your desktop.
 2. Open the settings, and go to the **Widgets** page.
 3. Scroll down to **Widgets on your desktop**, and click the kind of widget.
@@ -289,7 +291,7 @@ Open an app a few times and its windows go under **one icon**, like a stack of p
 ![Resting the pointer on a stack of three windows: it shows them, spreads out, and a click opens one; then four looks](images/stacks.gif)
 
 1. **Rest the pointer on the stack.** You see small pictures of all its windows. Click one to go there.
-2. **Stay on it for a second longer.** The stack opens up into a small panel over the dock, with an icon and a name for each window, in the same order as
+2. **Stay on it.** The stack opens up into a small panel over the dock, with an icon and a name for each window, in the same order as
    the pictures. Point at an icon, and its picture lights up, so you know which window it is. Click it to go there, or right-click it for
    more, such as closing just that window.
 3. **Move away,** and it's a stack again.
@@ -944,6 +946,8 @@ Open the settings' **Look** page and find **Appearance**.
 
 **Want a frosted-glass look?** That takes another extension, called *Blur my Shell*. Once it's installed and on, Dockster
 works with it by itself. How strong the blur is, you set in Blur my Shell.
+
+![Turning on Blur my Shell: the dock, the forecast and a menu become frosted glass over a wallpaper of balloons](images/blur.gif)
 
 ### One colour for everything
 GNOME has an accent colour: the one you choose in its settings, under **Appearance**, for buttons and switches. Dockster can use it too. On the
