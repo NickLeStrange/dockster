@@ -7,6 +7,8 @@
 **Your apps, folders, music, weather and notes, all in one bar at the edge of your screen.**<br>
 A taskbar when you want one, a dock when you don’t.
 
+<a href="https://www.youtube.com/watch?v=wBttEMrQKAI"><img src="docs/images/video.png" alt="Watch Dockster in action: a three-minute video on YouTube, with sound" width="100%"></a>
+
 ![GNOME 50 and 51](https://img.shields.io/badge/GNOME-50%20%7C%2051-4a86cf?logo=gnome&logoColor=white)
 ![Licence: GPL-2.0-or-later](https://img.shields.io/badge/licence-GPL--2.0--or--later-blue)
 ![Wayland](https://img.shields.io/badge/Wayland-ready-3ddc84)
@@ -15,10 +17,6 @@ A taskbar when you want one, a dock when you don’t.
 
 [**⬇ Download**](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip) &nbsp;·&nbsp;
 [**Install**](#install) &nbsp;·&nbsp; [**What it does**](#what-it-does) &nbsp;·&nbsp; [**Guide**](docs/guide.md) &nbsp;·&nbsp; [**Questions**](#questions)
-
-<br>
-
-<img src="docs/images/tour.gif" alt="Icons growing under the pointer, windows going into the dock and back out, and a live preview" width="100%">
 
 </div>
 
