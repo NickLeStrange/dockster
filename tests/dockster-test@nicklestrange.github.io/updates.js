@@ -21,7 +21,7 @@ export async function updatesChecks(test, dock, win, {sleep, waitFor}) {
     const labels = () => watch.dialog.buttonLayout.get_children().map(b => b.label).join();
     const inPlace = () => JSON.parse(new TextDecoder().decode(GLib.file_get_contents(`${main.path}/metadata.json`)[1]))['version-name'];
     const file = GLib.build_filenamev([GLib.get_user_cache_dir(), 'dockster', 'update.zip']), isThere = () => GLib.file_test(file, GLib.FileTest.EXISTS);
-    const look = () => updates.look().then(() => 'ok', e => e.kind ?? e.message);
+    const look = () => updates.look().then(() => 'ok', e => e.kind ?? 'network'); // (as the settings take it)
     const running = updates.version;
 
     check('versions are compared as numbers', isNewer('1.10.0', '1.9.9') && isNewer('2.0', '1.9.9') && !isNewer('1.7', '1.7.0') && !isNewer('1.7.1', '1.7.2'));
@@ -29,11 +29,15 @@ export async function updatesChecks(test, dock, win, {sleep, waitFor}) {
 
     // ---- Nothing newer, or nobody there ----
     says(`${running} gone`);
-    check('without an answer it stays quiet', await look() === 'network' && state() === '' && !notes().length);
+    check('without a release it stays quiet', await look() === 'missing' && state() === '' && !notes().length);
+    const {releases} = updates._metadata;
+    updates._metadata.releases = 'http://127.0.0.1:1/latest'; // (nobody is there)
+    check('and so it does without an answer, which is something else', await look() === 'network' && state() === '' && !notes().length);
+    updates._metadata.releases = releases;
     says(running);
     check('the same version is no news', await look() === 'ok' && state() === '' && !updates.found);
     says('9.9.9 elsewhere');
-    check('a package from another address is not taken', await look() === 'network' && state() === '');
+    check('a package from another address is not taken', await look() === 'missing' && state() === '');
 
     // ---- Told once ----
     says('9.9.9 slow');

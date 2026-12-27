@@ -2637,5 +2637,6 @@
  "Couldn’t look for a newer version": "Zoeken naar een nieuwere versie is niet gelukt",
  "Add Separator": "Scheiding toevoegen",
  "Separator": "Scheiding",
- "Remove Separator": "Scheiding verwijderen"
+ "Remove Separator": "Scheiding verwijderen",
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub antwoordde, maar de uitgave is niet gevonden. Probeer het later opnieuw."
 }

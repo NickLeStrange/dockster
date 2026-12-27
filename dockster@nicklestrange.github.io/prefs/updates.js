@@ -49,7 +49,7 @@ function newsOf(news) {
 
 /** canClose: it can be put away until the next version, and is only there if there is one */
 function card(updates, settings, {canClose}) {
-    let isLooking = false, problem = false;
+    let isLooking = false, problem = null; // what went wrong as it looked (updateTexts.js)
     const title = label(['title-3']), text = label(['dim-label']);
     const buttons = new Gtk.Box({spacing: 8, margin_top: 10}), news = new Gtk.Box();
     const words = new Gtk.Box({
@@ -89,7 +89,7 @@ function card(updates, settings, {canClose}) {
         buttons.append(made);
     };
     const look = async () => {
-        [isLooking, problem] = [true, false];
+        [isLooking, problem] = [true, null];
         sync();
         const shown = new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 900, () => {
             resolve(); // long enough to be seen
@@ -99,7 +99,7 @@ function card(updates, settings, {canClose}) {
             await updates.look();
         } catch (e) {
             console.warn(`dockster: ${e.message}`);
-            problem = true;
+            problem = e.kind ?? 'network';
         }
         await shown;
         isLooking = false;
@@ -108,12 +108,13 @@ function card(updates, settings, {canClose}) {
     const syncTexts = () => {
         [title.label, text.label] = isLooking ? [_('Looking for a newer version…'), ''] : updateTexts(updates);
         if (problem && !isLooking)
-            [title.label, text.label] = [_('Couldn’t look for a newer version'), problemText('network')];
+            [title.label, text.label] = [_('Couldn’t look for a newer version'), problemText(problem)];
         text.visible = Boolean(text.label);
     };
     const sync = () => {
         const {state, found} = updates;
-        problem &&= state === NONE;
+        if (state !== NONE)
+            problem = null;
         syncTexts();
         [buttons, news].forEach(clear);
         if (canClose)

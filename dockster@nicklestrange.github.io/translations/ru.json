@@ -2661,5 +2661,6 @@
  "Couldn’t look for a newer version": "Не удалось проверить наличие новой версии",
  "Add Separator": "Добавить разделитель",
  "Separator": "Разделитель",
- "Remove Separator": "Удалить разделитель"
+ "Remove Separator": "Удалить разделитель",
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub ответил, но выпуск не найден. Повторите попытку позже."
 }

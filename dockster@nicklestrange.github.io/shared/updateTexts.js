@@ -9,6 +9,7 @@ import {DOWNLOADING, FAILED, FOUND, INSTALLED, INSTALLING, READY} from './update
 
 export const problemText = kind => ({
     network: _('GitHub couldn’t be reached. Check your internet connection and try again.'),
+    missing: _('GitHub answered, but the release couldn’t be found. Try again later.'),
     broken: _('The download was damaged, so it was thrown away. Try again.'),
     gnome: _('This version doesn’t work with your version of GNOME yet.'),
 }[kind] ?? _('It couldn’t be installed. The version you have is still there.'));

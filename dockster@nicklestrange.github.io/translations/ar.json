@@ -2685,5 +2685,6 @@
  "Couldn’t look for a newer version": "تعذّر البحث عن إصدار أحدث",
  "Add Separator": "إضافة فاصل",
  "Separator": "فاصل",
- "Remove Separator": "إزالة الفاصل"
+ "Remove Separator": "إزالة الفاصل",
+ "GitHub answered, but the release couldn’t be found. Try again later.": "استجاب GitHub، لكن تعذّر العثور على الإصدار. حاول مجددًا لاحقًا."
 }

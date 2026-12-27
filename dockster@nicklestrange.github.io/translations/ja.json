@@ -2625,5 +2625,6 @@
  "Couldn’t look for a newer version": "新しいバージョンを確認できませんでした",
  "Add Separator": "区切りを追加",
  "Separator": "区切り",
- "Remove Separator": "区切りを削除"
+ "Remove Separator": "区切りを削除",
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub から応答がありましたが、リリースが見つかりませんでした。しばらくしてからもう一度お試しください。"
 }

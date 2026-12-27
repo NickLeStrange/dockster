@@ -39,7 +39,7 @@ export const FAILED = 'failed';
 class Problem extends Error {
     constructor(kind, message = kind) {
         super(message);
-        this.kind = kind; // network, broken, gnome or install
+        this.kind = kind; // network, missing, broken, gnome or install
     }
 }
 
@@ -65,7 +65,14 @@ export function newsFrom(notes) {
 }
 
 /** What GitHub says of a release, as far as it matters; null: it isn't one of Dockster's. page: Dockster's on GitHub */
-function releaseFrom({tag_name: tag, body, assets}, page) {
+function releaseFrom(answer, page) {
+    let release;
+    try {
+        release = JSON.parse(answer);
+    } catch {
+        return null;
+    }
+    const {tag_name: tag, body, assets} = release;
     const version = /^v(\d+(?:\.\d+){1,3})$/.exec(tag ?? '')?.[1];
     const asset = assets?.find(({name}) => name === 'dockster.zip');
     const sum = /^sha256:([0-9a-f]{64})$/.exec(asset?.digest ?? '')?.[1];
@@ -196,16 +203,16 @@ export class Updates {
         return new Soup.Session({user_agent: 'Dockster', timeout: TIMEOUT_S});
     }
 
-    /** Asks GitHub for the newest version. Throws if it can't be reached. */
+    /** Asks GitHub for the newest version. Throws if it can't be reached, or has none. */
     async look() {
         this._settings.set_int64('update-checked', GLib.get_real_time() / 1e6);
         const message = Soup.Message.new('GET', this._metadata.releases);
         const bytes = await this._session().send_and_read_async(message, GLib.PRIORITY_DEFAULT, null);
         if (message.status_code !== Soup.Status.OK)
-            throw new Problem('network', `GitHub says ${message.status_code}`);
-        const release = releaseFrom(JSON.parse(new TextDecoder().decode(bytes.toArray())), this._metadata.url);
+            throw new Problem('missing', `GitHub says ${message.status_code}`);
+        const release = releaseFrom(new TextDecoder().decode(bytes.toArray()), this._metadata.url);
         if (!release)
-            throw new Problem('network', 'no release of Dockster');
+            throw new Problem('missing', 'no release of Dockster');
         if (this.isBusy)
             return;
         const {found, state} = this;
@@ -261,7 +268,7 @@ export class Updates {
         const message = Soup.Message.new('GET', url);
         const input = await this._session().send_async(message, GLib.PRIORITY_DEFAULT, cancellable);
         if (message.status_code !== Soup.Status.OK)
-            throw new Problem('network', `GitHub says ${message.status_code}`);
+            throw new Problem('missing', `GitHub says ${message.status_code}`);
         GLib.mkdir_with_parents(this._file.get_parent().get_path(), 0o700);
         const output = await this._file.replace_async(null, false, Gio.FileCreateFlags.PRIVATE, GLib.PRIORITY_DEFAULT,
             cancellable);

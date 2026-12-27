@@ -2637,5 +2637,6 @@
  "Couldn’t look for a newer version": "Kon nie na ’n nuwer weergawe soek nie",
  "Add Separator": "Voeg skeier by",
  "Separator": "Skeier",
- "Remove Separator": "Verwyder skeier"
+ "Remove Separator": "Verwyder skeier",
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub het geantwoord, maar die vrystelling kon nie gevind word nie. Probeer later weer."
 }

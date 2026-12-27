@@ -2637,5 +2637,6 @@
  "Couldn’t look for a newer version": "Não foi possível procurar uma versão mais nova",
  "Add Separator": "Adicionar separador",
  "Separator": "Separador",
- "Remove Separator": "Remover separador"
+ "Remove Separator": "Remover separador",
+ "GitHub answered, but the release couldn’t be found. Try again later.": "O GitHub respondeu, mas a versão publicada não foi encontrada. Tente de novo mais tarde."
 }
