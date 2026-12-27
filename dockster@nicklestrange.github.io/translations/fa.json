@@ -2638,5 +2638,6 @@
  "Add Separator": "افزودن جداکننده",
  "Separator": "جداکننده",
  "Remove Separator": "حذف جداکننده",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub پاسخ داد، اما نسخهٔ منتشرشده پیدا نشد. بعداً دوباره تلاش کنید."
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub پاسخ داد، اما نسخهٔ منتشرشده پیدا نشد. بعداً دوباره تلاش کنید.",
+ "Next {count} days": "{count} روز آینده"
 }

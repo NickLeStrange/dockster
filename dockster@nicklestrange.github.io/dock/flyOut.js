@@ -121,6 +121,8 @@ class FlyOutStack extends Stack {
     }
 
     syncTitle() {
+        if (!this.isOpen)
+            return; // (the widgets may be on their way out)
         const over = this._flyOut.widgets.find(widget => widget.hover);
         this._title.text = this._titleFor(over);
     }

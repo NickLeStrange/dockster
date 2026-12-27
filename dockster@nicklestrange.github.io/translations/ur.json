@@ -2638,5 +2638,6 @@
  "Add Separator": "جدا کنندہ شامل کریں",
  "Separator": "جدا کنندہ",
  "Remove Separator": "جدا کنندہ ہٹائیں",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub نے جواب دیا، لیکن ریلیز نہیں ملی۔ بعد میں دوبارہ کوشش کریں۔"
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub نے جواب دیا، لیکن ریلیز نہیں ملی۔ بعد میں دوبارہ کوشش کریں۔",
+ "Next {count} days": "اگلے {count} دن"
 }

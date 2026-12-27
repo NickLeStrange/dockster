@@ -2638,5 +2638,6 @@
  "Add Separator": "Voeg skeier by",
  "Separator": "Skeier",
  "Remove Separator": "Verwyder skeier",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub het geantwoord, maar die vrystelling kon nie gevind word nie. Probeer later weer."
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub het geantwoord, maar die vrystelling kon nie gevind word nie. Probeer later weer.",
+ "Next {count} days": "Volgende {count} dae"
 }

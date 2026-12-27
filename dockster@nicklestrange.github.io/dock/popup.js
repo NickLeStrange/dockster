@@ -32,6 +32,15 @@ export function besidePointer(row) {
 
 const mix = (from, to, part) => Math.round(from + (to - from) * part);
 
+/** One menu open at a time, of all on a dock. */
+export class DockMenus extends PopupMenu.PopupMenuManager {
+    /** What the pointer has come to opens, but not in place of a menu of the same item: a folder's contents. */
+    _findMenuForSource(source) {
+        const menu = super._findMenuForSource(source);
+        return this.activeMenu && menu?.sourceActor.contains(this.activeMenu.sourceActor) ? null : menu;
+    }
+}
+
 export class DockPopup extends PopupMenu.PopupMenu {
     /**
      * source: what it opens from; within: the open menu it belongs to, which stays open beside it; at: where it
@@ -76,13 +85,18 @@ export class DockPopup extends PopupMenu.PopupMenu {
             // the dock may be on another edge since
             this._boxPointer._userArrowSide = this.dock.sideFor(this.sourceActor);
         this._limitHeight();
-        if (!this.isOpen) {
-            if (!this.actor.get_parent())
-                this._add();
-            this._matchLook();
-        }
+        this.prepare();
         super.open(animate);
         this.keepPlace();
+    }
+
+    /** Gives it its colours before it opens, for what is made in them (`colour`). */
+    prepare() {
+        if (this.isOpen)
+            return;
+        if (!this.actor.get_parent())
+            this._add();
+        this._matchLook();
     }
 
     /** GNOME would have Enter on what it hangs from open it, once it has been made; on the dock that uses the item. */

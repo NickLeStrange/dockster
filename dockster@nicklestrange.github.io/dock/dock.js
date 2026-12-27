@@ -16,7 +16,6 @@ import St from 'gi://St';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {isUpright} from '../shared/dockPlace.js';
 import {_} from '../shared/language.js';
@@ -40,6 +39,7 @@ import {DockLook} from './look.js';
 import {PendingApp} from './pendingApp.js';
 import {OwnSeparator} from './ownSeparator.js';
 import {Placement} from './placement.js';
+import {DockMenus} from './popup.js';
 import {PreviewController} from './previews.js';
 import {setPlaced} from './reading.js';
 import {ShowAppsButton} from './showApps.js';
@@ -81,7 +81,7 @@ class Dockster extends St.BoxLayout {
         this.keysShown = false; // dockKeys.js: what is hidden shows too
 
         this.free = new FreeDock(this); // (first: which edge it is at depends on it)
-        this.menuManager = new PopupMenu.PopupMenuManager(this);
+        this.menuManager = new DockMenus(this);
         this.previews = new PreviewController(this);
         this.windowIcons = new WindowIcons(this); // those of single windows, beside their app's
         this.iconDrops = new IconDrops(this);

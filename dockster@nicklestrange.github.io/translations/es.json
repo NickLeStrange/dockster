@@ -2638,5 +2638,6 @@
  "Add Separator": "Añadir separador",
  "Separator": "Separador",
  "Remove Separator": "Quitar separador",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub respondió, pero no se encontró la versión publicada. Inténtelo de nuevo más tarde."
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub respondió, pero no se encontró la versión publicada. Inténtelo de nuevo más tarde.",
+ "Next {count} days": "Próximos {count} días"
 }

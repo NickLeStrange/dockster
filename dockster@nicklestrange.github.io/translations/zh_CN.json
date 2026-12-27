@@ -2626,5 +2626,6 @@
  "Add Separator": "添加分隔线",
  "Separator": "分隔线",
  "Remove Separator": "移除分隔线",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub 已响应，但找不到该发布版本。请稍后重试。"
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub 已响应，但找不到该发布版本。请稍后重试。",
+ "Next {count} days": "未来 {count} 天"
 }

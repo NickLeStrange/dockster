@@ -2662,5 +2662,6 @@
  "Add Separator": "Добавить разделитель",
  "Separator": "Разделитель",
  "Remove Separator": "Удалить разделитель",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub ответил, но выпуск не найден. Повторите попытку позже."
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub ответил, но выпуск не найден. Повторите попытку позже.",
+ "Next {count} days": "Дней вперёд: {count}"
 }

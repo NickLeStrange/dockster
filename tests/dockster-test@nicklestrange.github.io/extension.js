@@ -20,7 +20,7 @@ import {alarmChecks} from './alarms.js';
 import {appChecks} from './apps.js';
 import {backupChecks} from './backup.js';
 import {clipboardChecks} from './clipboard.js';
-import {desktopChecks} from './desktop.js';
+import {desktopChecks, hand} from './desktop.js';
 import {displayChecks} from './displays.js';
 import {hidingChecks} from './hiding.js';
 import {keyChecks} from './keys.js';
@@ -1956,6 +1956,19 @@ export default class DocksterTest extends Extension {
         const ticked = () => choices.filter(item => item._ornament === PopupMenu.Ornament.CHECK).length;
         const before = ticked();
         dock.dockMenu.widgetMenu.menu.open(false);
+        await sleep(400);
+        const bar = dock.dockMenu._scroll.vadjustment, wheel = hand(sleep), seen = [];
+        await wheel.over(choices[8]);
+        for (const way of ['UP', 'DOWN']) {
+            for (let i = 0; i < 12; i++) {
+                wheel.device.notify_discrete_scroll(GLib.get_monotonic_time(), Clutter.ScrollDirection[way], Clutter.ScrollSource.WHEEL);
+                await sleep(30);
+            }
+            await sleep(300);
+            seen.push(Math.round(bar.value));
+        }
+        this._check('the wheel scrolls the menu from on the open list too', seen[0] === 0 && bar.upper > bar.page_size && seen[1] === Math.round(bar.upper - bar.page_size),
+            `${seen}; ${bar.upper} in ${bar.page_size}`);
         pick('Trash');
         pick('Calendar');
         await sleep(900);
@@ -2294,6 +2307,19 @@ export default class DocksterTest extends Extension {
         await sleep(300);
         this._check('clicking an item opens it and closes the stack',
             opened.at(-1) === `${dir}/photo.png` && !stack.isOpen, `opened ${opened}, open ${stack.isOpen}`);
+
+        // A real right click, with a hand that doesn't quite keep still.
+        const pointer = hand(sleep), [mx, my] = pointer.middle(icon);
+        await pointer.click(icon, Clutter.BUTTON_SECONDARY);
+        for (const [dx, dy] of [[2, 0], [0, -300], [0, 2], [3, 3]]) {
+            await pointer.move(mx + dx, my + dy, 4);
+            await sleep(150);
+        }
+        this._check('a right click on a folder opens its menu, which stays', icon.menu?.isOpen && !stack.isOpen,
+            `menu ${icon.menu?.isOpen}, contents ${stack.isOpen}`);
+        icon.menu?.close(false);
+        await pointer.move(mx, my - 300);
+        await sleep(300);
 
         // Fewer in the settings: 6 show, as 2 rows of 3.
         dock.settings.set_int('folder-items', 6);

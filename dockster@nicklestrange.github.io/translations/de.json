@@ -2638,5 +2638,6 @@
  "Add Separator": "Trennlinie hinzufügen",
  "Separator": "Trennlinie",
  "Remove Separator": "Trennlinie entfernen",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub hat geantwortet, aber die Veröffentlichung wurde nicht gefunden. Versuchen Sie es später erneut."
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub hat geantwortet, aber die Veröffentlichung wurde nicht gefunden. Versuchen Sie es später erneut.",
+ "Next {count} days": "Nächste {count} Tage"
 }

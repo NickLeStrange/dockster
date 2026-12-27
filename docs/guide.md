@@ -1854,9 +1854,10 @@ page.
 - **Use My Location:** Dockster asks GNOME where you are, to the nearest city. When you travel, the weather comes along.
 - **Type the name of a city,** and click it in the list. Is yours missing? Take a larger one nearby.
 
-**See more.** Click the widget for the next hours and the days after that.
+**See the week ahead.** Click the widget for the next hours and a 7-day forecast. With the *Blur my Shell*
+extension it can be frosted glass, just like the start menu.
 
-![The forecast that opens above the dock, with the next hours, the next six days, the humidity, the wind and the sun](images/dock-weather-forecast.png)
+![The forecast that opens above the dock, with the next hours, the next seven days, the humidity, the wind and the sun](images/dock-weather-forecast.png)
 
 **Change the place, or refresh it.** Use the two small buttons at the bottom of the forecast, or right-click the widget. It also
 refreshes by itself, every half hour.

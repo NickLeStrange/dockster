@@ -127,8 +127,19 @@ export async function flyOutChecks(test, dock, win, {sleep, waitFor}) {
         ['dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out'].forEach(key => s.reset(key));
         await sleep(500);
     }
-    s.set_strv('dock-fly-out', [w('cpu'), w('memory')]);
     s.set_boolean('taskbar', false);
+    s.set_boolean('show-workspaces', true);
+    await sleep(900);
+    await onto(dock.widgetFor('show-workspaces'), dock.widgetFor('show-trash'));
+    await mouse.move(...mouse.middle(dock.widgetFor('show-calendar')), 20);
+    await sleep(300);
+    const copy = preview._frame?.child;
+    check('one that has no looks, the workspaces, shows a copy of itself where it goes', copy instanceof Clutter.Clone && copy.width > 0, `${copy}`);
+    await mouse.drop();
+    await away();
+    s.reset('show-workspaces');
+    ['dock-order', 'dock-fly-out'].forEach(key => s.reset(key));
+    s.set_strv('dock-fly-out', [w('cpu'), w('memory')]);
     await sleep(900);
     for (const side of ['left', 'right', 'top']) {
         s.set_string('position', side);

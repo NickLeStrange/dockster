@@ -15,7 +15,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {SHOW_APPS} from '../shared/layout.js';
 import {AppGroupIcon} from './appGroups.js';
@@ -25,6 +24,7 @@ import {DesktopPanel} from './desktopPanel.js';
 import {makeDraggable} from './dragging.js';
 import {DockFolderIcon} from './folders.js';
 import {groupKey} from './pinned.js';
+import {DockMenus} from './popup.js';
 import {setPlaced} from './reading.js';
 import {ShowAppsButton} from './showApps.js';
 import {scaleFactor} from './util.js';
@@ -101,7 +101,7 @@ class DesktopArea extends St.Widget {
         this.vertical = false;
         this.iconZoomMax = 1;
         this.side = St.Side.LEFT;
-        this.menuManager = new PopupMenu.PopupMenuManager(this);
+        this.menuManager = new DockMenus(this);
         this.autohide = {queueCheck() {}}; // it is always there
         this.placement = {shownRect: () => ({width: 0, height: 0})}; // and in the way of nothing
         const name = icon => this._items.get(icon.placeKey)?.syncName();

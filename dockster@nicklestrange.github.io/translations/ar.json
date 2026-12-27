@@ -2686,5 +2686,6 @@
  "Add Separator": "إضافة فاصل",
  "Separator": "فاصل",
  "Remove Separator": "إزالة الفاصل",
- "GitHub answered, but the release couldn’t be found. Try again later.": "استجاب GitHub، لكن تعذّر العثور على الإصدار. حاول مجددًا لاحقًا."
+ "GitHub answered, but the release couldn’t be found. Try again later.": "استجاب GitHub، لكن تعذّر العثور على الإصدار. حاول مجددًا لاحقًا.",
+ "Next {count} days": "الأيام القادمة: {count}"
 }

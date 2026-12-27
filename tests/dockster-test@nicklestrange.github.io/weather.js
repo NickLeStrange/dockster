@@ -6,10 +6,13 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
 import {hand} from './desktop.js';
 import {items} from './displays.js';
 import {typist} from './keys.js';
 
+const BLUR = 'blur-my-shell@aunetx';
 const KINDS = ['partly', 'clear', 'rain', 'storm', 'snow', 'fog'];
 
 /** A forecast for a week from now on, as readReport() makes them. */
@@ -75,7 +78,22 @@ export async function weatherChecks(test, dock, win, {sleep, waitFor}) {
     check('Enter takes the first', looking === 'looking' && asked.length === 1 && asked[0].name === 'Cape Town' && Math.round(asked[0].at[0]) === -34 && !located, JSON.stringify(asked));
     check('then the forecast is there', bubble().isOpen && ['Cape Town', 'Partly cloudy', 'Today', 'Feels like', 'Humidity', 'Wind', 'Sun', 'Weather data from'].every(t => texts().includes(t)), texts());
     const [, y] = bubble().actor.get_transformed_position(), [, h] = bubble().actor.get_transformed_size();
+    const wanted = Array.from({length: 7}, (_v, i) => i ? GLib.DateTime.new_now_utc().add_days(i).format('%A') : 'Today');
+    check('with seven days, from today on', texts().includes(`Next 7 days|${wanted[0]}|`) && wanted.every(day => texts().split('|').includes(day)), texts());
     check('and fits on the screen', y >= m.y && y + h <= m.y + m.height, `${y} + ${h}`);
+    const scroll = () => bubble().box.get_first_child(), full = scroll().height;
+    check('all of it in view', scroll().vadjustment.upper <= scroll().vadjustment.page_size, full);
+    const rightOf = a => a.get_transformed_position()[0] + a.get_transformed_size()[0];
+    const cut = all(scroll().child).filter(a => a.mapped && rightOf(a) > rightOf(scroll()) + 1);
+    check('and nothing cut off at the side', !cut.length, cut.map(a => a.style_class ?? a.text ?? `${a}`).join());
+    Object.defineProperty(bubble(), 'room', {configurable: true, value: [600, 400]});
+    bubble().sync();
+    await sleep(500);
+    await test._shot('weather-small-screen');
+    check('on a small screen it scrolls', full > 500 && scroll().height <= 400 && scroll().vadjustment.upper > scroll().vadjustment.page_size, `${full}, ${scroll().height}, ${scroll().vadjustment.upper}`);
+    delete bubble().room;
+    bubble().sync();
+    await sleep(400);
     await mouse.click(named('Refresh'));
     await waitFor(() => asked.length === 2 && !weather.isLooking, 2000);
     check('it can be asked for again', asked.length === 2 && bubble().isOpen, asked.length);
@@ -115,12 +133,33 @@ export async function weatherChecks(test, dock, win, {sleep, waitFor}) {
     s.reset('weather-look');
     await sleep(800);
 
+    await mouse.click(widget());
+    check('and opens it, as after logging in', bubble()?.isOpen && texts().includes('Next 7 days'), bubble()?.isOpen);
+    bubble()?.close(false);
+    await away();
+
     // ---- The unit ----
     s.set_string('weather-unit', 'fahrenheit');
     await waitFor(() => weather.state === 'ready' && !weather.isLooking, 3000);
     check('in Fahrenheit', asked.at(-1).unit === 'fahrenheit' && parseInt(widget().view.temp) > 45, widget().view?.temp);
     s.reset('weather-unit');
     await waitFor(() => weather.state === 'ready' && !weather.isLooking, 3000);
+
+    // ---- Blur my Shell ----
+    if (Main.extensionManager.lookup(BLUR)) {
+        Main.extensionManager.enableExtension(BLUR);
+        s.set_int('panels-transparency', 40);
+        await sleep(2000);
+        await mouse.click(widget());
+        const blurred = await waitFor(() => bubble().skin?.blurred, 4000);
+        await sleep(600);
+        await test._shot('weather-blurred');
+        check('the forecast takes on the look of Blur my Shell', blurred && texts().includes('Next 7 days'), bubble().skin?.style_class);
+        bubble().close(false);
+        Main.extensionManager.disableExtension(BLUR);
+        s.reset('panels-transparency');
+        await sleep(500);
+    }
 
     // ---- Where they are ----
     location.set_boolean('enabled', false);

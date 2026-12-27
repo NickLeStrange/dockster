@@ -2650,5 +2650,6 @@
  "Add Separator": "הוספת מפריד",
  "Separator": "מפריד",
  "Remove Separator": "הסרת המפריד",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub השיב, אבל הגרסה שפורסמה לא נמצאה. כדאי לנסות שוב מאוחר יותר."
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub השיב, אבל הגרסה שפורסמה לא נמצאה. כדאי לנסות שוב מאוחר יותר.",
+ "Next {count} days": "הימים הבאים: {count}"
 }

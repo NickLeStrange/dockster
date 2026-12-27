@@ -580,7 +580,10 @@ export class PreviewController {
         y += {bottom: -off, top: off}[this._dock.position] ?? 0;
         x = Math.max(m.x + GAP, Math.min(x, m.x + m.width - pw - GAP));
         y = Math.max(m.y + GAP, Math.min(y, m.y + m.height - ph - GAP));
-        popup.ease({x: Math.round(x), y: Math.round(y), duration: ms, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        // (a name can go before the next frame: see labelBeside in dragPreview.js)
+        const [across, down] = popup === this._label ? ['translation_x', 'translation_y'] : ['x', 'y'];
+        popup.ease({[across]: Math.round(x), [down]: Math.round(y), duration: ms,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
 
     destroy() {

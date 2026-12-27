@@ -5,7 +5,7 @@
 
 import St from 'gi://St';
 
-import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {DockMenus} from './popup.js';
 
 export class RadialHost {
     /** dock: the real one; size: of the icons; does: {hovered(item), used(item), menuChanged()} */
@@ -15,7 +15,7 @@ export class RadialHost {
         this.settings = dock.settings;
         this.iconSize = size;
         this.vertical = this.onlySquares = true; // everything is as wide as it is high
-        this.menuManager = new PopupMenu.PopupMenuManager(actor);
+        this.menuManager = new DockMenus(actor);
         this.autohide = {queueCheck: does.menuChanged};
         this.placement = {shownRect: () => ({width: 0, height: 0})}; // menus may use all of the screen
         this.previews = {close: does.used, hoverChanged: does.hovered, syncLabel: does.hovered};

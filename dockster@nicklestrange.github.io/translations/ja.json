@@ -2626,5 +2626,6 @@
  "Add Separator": "区切りを追加",
  "Separator": "区切り",
  "Remove Separator": "区切りを削除",
- "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub から応答がありましたが、リリースが見つかりませんでした。しばらくしてからもう一度お試しください。"
+ "GitHub answered, but the release couldn’t be found. Try again later.": "GitHub から応答がありましたが、リリースが見つかりませんでした。しばらくしてからもう一度お試しください。",
+ "Next {count} days": "今後 {count} 日間"
 }

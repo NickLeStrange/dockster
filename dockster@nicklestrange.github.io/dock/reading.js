@@ -49,9 +49,10 @@ Object.entries(OPPOSITE).forEach(([a, b]) => (OPPOSITE[b] = a));
 export const arrow = (name, turned = isRightToLeft()) => turned === (Clutter.get_default_text_direction() === RTL)
     ? name : OPPOSITE[name] ?? name;
 
-/** A menu inside a menu. */
+/** A menu inside a menu. The wheel is for the menu it is in, which is what scrolls (popup.js). */
 export function subMenu(label) {
     const item = new PopupMenu.PopupSubMenuMenuItem(label);
     item._triangle.icon_name = `${arrow('pan-end')}-symbolic`;
+    item.menu.actor.enable_mouse_scrolling = false;
     return item;
 }

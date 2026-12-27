@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What a click on the weather opens: the weather now, the next hours and days; or a choice of where it should be for.
+// What a click on the weather opens: the weather now, the next hours and the week; or a choice of a place.
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
@@ -12,7 +12,7 @@ import {roundedBox} from '../shared/shapes.js';
 import {clockText, degrees} from '../shared/weather.js';
 import {drawScene, warmth} from '../shared/weatherSky.js';
 import {drawSign, palette} from '../shared/weatherSigns.js';
-import {button, column, paragraph, symbolic, tool} from './controls.js';
+import {button, column, paragraph, scrolling, symbolic, tool} from './controls.js';
 import {Face} from './face.js';
 import {DockBubble} from './popup.js';
 import {arrow} from './reading.js';
@@ -21,7 +21,7 @@ import {openApp} from './widget.js';
 
 const {CENTER, END, START} = Clutter.ActorAlign;
 const WIDTH = 380, SCENE = 158; // px of CSS
-const HOURS = 6, DAYS = 6;
+const HOURS = 6, DAYS = 7;
 const PROBLEMS = {
     off: ['find-location', N_('Location services are off'),
         N_('No app may know where you are at the moment. You can change that in GNOME’s Settings, under Privacy, or choose a city instead.')],
@@ -48,8 +48,10 @@ export class WeatherBubble extends DockBubble {
     }
 
     open(animate) {
-        if (!this.isOpen)
+        if (!this.isOpen) {
+            this.prepare();
             this._build();
+        }
         super.open(animate);
         this._focus();
     }
@@ -90,7 +92,10 @@ export class WeatherBubble extends DockBubble {
         this.search = this.cities = null;
         const {view} = this._widget;
         const frame = column('dockster-bubble-frame', {width: WIDTH * scaleFactor()});
-        this.box.add_child(frame);
+        // (on a small screen it is longer than there is room for)
+        const all = column(''); // (what scrolls by itself doesn't keep to its width)
+        all.add_child(frame);
+        this.box.add_child(scrolling(all, {style: `max-height: ${this.room[1]}px;`}));
         if (this._isChoosing)
             this._addChoice(frame);
         else if (view)
@@ -252,11 +257,12 @@ export class WeatherBubble extends DockBubble {
         return box;
     }
 
-    /** Each with a bar from its lowest to its highest, on the scale of all of them. */
+    /** A line for each, with a bar from its lowest to its highest, on the scale of all of them. */
     _makeDays(days) {
         const box = column('dockster-weather-part', {x_expand: true}), grey = this._isLight ? 0 : 1;
         const coldest = Math.min(...days.map(day => day.coldest));
         const range = Math.max(1, Math.max(...days.map(day => day.warmest)) - coldest);
+        box.add_child(label(_('Next {count} days', {count: days.length}), 'dockster-copy-note'));
         for (const day of days) {
             const line = row({style: 'spacing: 10px;'});
             line.add_child(label(day.name, '', {x_expand: true}));

@@ -73,7 +73,8 @@ class DockWidget extends DockItem {
 
     /** Its picture in the look it has on the dock, `size` px high and `width` times as wide. */
     makeFace(size, width) {
-        return this._makeDrawn(size, width, this.look, false);
+        // (what has no looks is on the dock as it is: a copy of that)
+        return this.look ? this._makeDrawn(size, width, this.look, false) : this.getDragActor();
     }
 
     addMenuItems(_menu) {}
