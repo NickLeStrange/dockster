@@ -33,6 +33,7 @@ export const DOCK_DEFAULTS = {
     'preview-size': '100',
     'preview-focused-app': 'false',
     'hover-delay': '350',
+    'preview-delay': '350',
     'minimize-effect': "'black-hole'",
     'start-menu-size': '(0, 0)',
     'digital-clock-look': "'plain'",
@@ -46,6 +47,22 @@ export const DOCK_DEFAULTS = {
 
 const dockDefault = (schema, key) => GLib.Variant.parse(schema.get_key(key).get_value_type(),
     DOCK_DEFAULTS[key], null, null);
+
+/**
+ * Up to version 1.6 names and window previews waited equally long. Who had chosen how long, or has a dock, keeps that
+ * for the previews too.
+ */
+export function splitDelays(settings) {
+    if (settings.get_boolean('delays-split'))
+        return;
+    settings.set_boolean('delays-split', true);
+    const [names, previews] = ['hover-delay', 'preview-delay'], own = settings.get_user_value(names);
+    if (own && !settings.get_user_value(previews))
+        settings.set_value(previews, own);
+    const kept = settings.get_value('other-mode').deepUnpack();
+    if (kept[names] && !kept[previews])
+        settings.set_value('other-mode', new GLib.Variant('a{sv}', {...kept, [previews]: kept[names]}));
+}
 
 /** Turns the dock into a taskbar, or back. Each comes back as it was left. */
 export function setTaskbar(settings, on) {

@@ -9,7 +9,6 @@
 // (videoFinder.js). Where the user puts it, and how large, is remembered (`pip-place`).
 
 import GLib from 'gi://GLib';
-import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -19,6 +18,7 @@ import {_} from '../shared/language.js';
 import {isVideoTitle} from '../shared/videoTitles.js';
 import {isBrowser} from './browserTabs.js';
 import {BrowserVideo} from './browserVideo.js';
+import {displayAt, placeFor} from './keptPlace.js';
 import {PipWindow} from './pipWindow.js';
 import {setPlaced} from './reading.js';
 import {scaleFactor} from './util.js';
@@ -137,7 +137,7 @@ export class PictureInPicture {
             return;
         const app = appOf(window);
         this._window = window;
-        this._docks.sounds.keep(true);
+        this._docks.sounds.keep(this, true);
         this._pip = new PipWindow(window, this._settings, {
             does: {
                 back: () => {
@@ -292,8 +292,7 @@ export class PictureInPicture {
     /** Where the user left it; at first by the middle of the dock, clear of it. */
     _place(aspect) {
         const [connector, x, y, width] = this._settings.get_value('pip-place').deepUnpack();
-        const at = this._docks.connected.find(display => display.connector === connector);
-        const known = at && Main.layoutManager.monitors[at.index];
+        const known = displayAt(this._docks, connector);
         if (known)
             return {x: known.x + x, y: known.y + y, width};
         const dock = this._docks.main;
@@ -313,12 +312,9 @@ export class PictureInPicture {
         }[dock.position]};
     }
 
-    _remember({x, y, width, height}) {
-        const index = global.display.get_monitor_index_for_rect(new Mtk.Rectangle({x, y, width, height}));
-        const m = Main.layoutManager.monitors[index];
-        const connector = this._docks.connected.find(display => display.index === index)?.connector ?? '';
+    _remember(rect) {
         this._settings.set_value('pip-place',
-            new GLib.Variant('(siii)', [connector, ...[x - m.x, y - m.y, width].map(Math.round)]));
+            new GLib.Variant('(siii)', [...placeFor(this._docks, rect), Math.round(rect.width)]));
     }
 
     close() {
@@ -341,7 +337,7 @@ export class PictureInPicture {
         const pip = this._pip;
         this._pip = null;
         pip.destroy();
-        this._docks.sounds.keep(false);
+        this._docks.sounds.keep(this, false);
     }
 
     stop() {

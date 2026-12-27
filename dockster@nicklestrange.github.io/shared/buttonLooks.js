@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How the buttons for the notes, the clipboard, the passwords and screenshots look: a sign of what they are in one of a
-// few styles, or a character of their own (noteLooks.js, clipboardLooks.js, passwordLooks.js, cameraLooks.js).
+// How the buttons for the notes, the clipboard, the passwords, screenshots and the magnifier look: a sign of what they
+// are in one of a few styles, or a character of their own (noteLooks.js, clipboardLooks.js, passwordLooks.js,
+// cameraLooks.js, magnifierLooks.js).
 // 'classic' is made by the widgets themselves.
 
 import {mix} from './colours.js';
 import {CAMERAS} from './cameraLooks.js';
 import {CLIPBOARDS} from './clipboardLooks.js';
+import {MAGNIFIERS} from './magnifierLooks.js';
 import {NOTES} from './noteLooks.js';
 import {PASSWORDS} from './passwordLooks.js';
 import {Looks} from './pen.js';
@@ -36,6 +38,12 @@ export const SIGNS = {
     camera(p, colour, line) {
         p.path('M0.2 0.34 L0.36 0.34 L0.42 0.24 L0.58 0.24 L0.64 0.34 L0.8 0.34 L0.8 0.74 L0.2 0.74 Z', colour, {line});
         p.disc(0.5, 0.53, 0.12, colour, {line});
+    },
+    lens(p, colour, line) {
+        p.disc(0.45, 0.45, 0.22, colour, {line});
+        p.line([[0.61, 0.61], [0.79, 0.79]], line * 1.3, colour);
+        p.line([[0.36, 0.45], [0.54, 0.45]], line, colour);
+        p.line([[0.45, 0.36], [0.45, 0.54]], line, colour);
     },
 };
 
@@ -136,5 +144,10 @@ export const BUTTONS = {
     screenshot: looks(SIGNS.camera, [236, 86, 110], ['#dc8add', '#813d9c'], CAMERAS, {
         happy: {turn: 0.012, seconds: 2}, photo: {turn: 0.012, seconds: 2.8}, binoculars: {turn: 0.018, seconds: 3},
         film: {turn: 0.006, seconds: 2.4},
+    }),
+    magnifier: looks(SIGNS.lens, [58, 134, 224], ['#5bc8f5', '#1a73c9'], MAGNIFIERS, {
+        happy: {turn: 0.014, seconds: 2}, detective: {over: 0.015, seconds: 2.8},
+        spectacles: {turn: 0.008, seconds: 2.2}, owl: {turn: 0.012, seconds: 2.6},
+        snail: {over: 0.02, seconds: 4}, monocle: {turn: 0.01, seconds: 2.4},
     }),
 };

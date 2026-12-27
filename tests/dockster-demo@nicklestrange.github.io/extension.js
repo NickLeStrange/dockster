@@ -857,6 +857,68 @@ export default class DocksterDemo extends Extension {
         await sleep(1500);
     }
 
+    /** The music above all windows, with its sound. */
+    async _pinned() {
+        const VIDEO = 'io.github.dockster.Video.desktop', {docks} = this.dock;
+        const video = await this._open(VIDEO, {x: 240, y: 90, width: 800, height: 520});
+        await waitFor(() => docks.players.current?.playing);
+        this.settings.set_boolean('icon-zoom', false);
+        this.settings.set_boolean('music-sound', true);
+        this.settings.set_string('music-sound-look', 'rainbow');
+        this.settings.set_string('music-look', 'record');
+        this.settings.set_boolean('show-music', true);
+        video.minimize();
+        const widget = await waitFor(() => this.dock.widgetFor('show-music'));
+        await sleep(2500);
+        this._start({width: 1200, height: 740});
+        await sleep(700);
+        await this._click(widget);
+        await waitFor(() => widget.bubble?.isOpen);
+        await sleep(1300);
+        await this._click(widget.bubble.panel.pin);
+        const pinned = await waitFor(() => docks.pinnedMusic.actor);
+        await sleep(1200);
+        await this._open(PIN.editor, {x: 330, y: 180, width: 760, height: 460}, [`file://${HOME}/Documents/Ideas.txt`]);
+        await sleep(1000);
+        const [x, y] = pinned.get_transformed_position();
+        await this._move([x + 40, y + 14]);
+        await this._button('PRESSED');
+        await this._move([140, 190], 1200);
+        await this._button('RELEASED');
+        await sleep(1600);
+    }
+
+    /** Everything larger: with the wheel, and as a lens. */
+    async _magnifier() {
+        this.settings.set_boolean('show-magnifier', true);
+        await this._open(PIN.editor, {x: 330, y: 330, width: 620, height: 330}, [`file://${HOME}/Documents/Ideas.txt`]);
+        const widget = await waitFor(() => this.dock.widgetFor('show-magnifier'));
+        await sleep(800);
+        this._start();
+        await sleep(500);
+        const turn = async (direction, times) => {
+            for (let i = 0; i < times; i++) {
+                this._mouse.notify_discrete_scroll(GLib.get_monotonic_time(), Clutter.ScrollDirection[direction], Clutter.ScrollSource.WHEEL);
+                await sleep(150);
+            }
+        };
+        await this._reach(widget);
+        await sleep(500);
+        await turn('UP', 6);
+        await sleep(500);
+        await this._move([410, 400], 1300);
+        await this._move([450, 500], 1200);
+        await this._move(widget, 900);
+        await turn('DOWN', 7);
+        await sleep(600);
+        this.settings.set_string('magnifier-shape', 'lens');
+        await this._click(widget);
+        await sleep(500);
+        await this._move([420, 400], 1300);
+        await this._move([430, 520], 1300);
+        await sleep(700);
+    }
+
     /** The accent colour, and icons in one colour. */
     async _onecolour() {
         const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});

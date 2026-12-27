@@ -39,31 +39,31 @@ export async function musicChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(900);
 
     await mouse.click(widget);
-    const {bubble} = widget;
-    await waitFor(() => bubble?.isOpen && bubble._now.text !== '', 3000);
+    const {bubble} = widget, panel = () => bubble.panel;
+    await waitFor(() => bubble?.isOpen && panel()._now.text !== '', 3000);
     await sleep(500);
     await test._shot('music-open');
-    check('a click opens the rest', bubble.isOpen && bubble.title.text === 'The Sea' && bubble.artist.text === 'The Waves – On the Shore' && bubble._length.text === '4:00' &&
-        /^0:\d\d$/.test(bubble._now.text) && bubble._cover.child.gicon, `${bubble.title.text}; ${bubble.artist.text}; ${bubble._now.text} of ${bubble._length.text}`);
-    const before = bubble.slider.value;
+    check('a click opens the rest', bubble.isOpen && panel().title.text === 'The Sea' && panel().artist.text === 'The Waves – On the Shore' && panel()._length.text === '4:00' &&
+        /^0:\d\d$/.test(panel()._now.text) && panel()._cover.get_first_child().child.hasPicture, `${panel().title.text}; ${panel().artist.text}; ${panel()._now.text} of ${panel()._length.text}`);
+    const before = panel().slider.value;
     await sleep(2300);
-    check('it goes on as the song does', bubble.slider.value > before, `${before} ${bubble.slider.value}`);
-    await mouse.click(bubble.play);
+    check('it goes on as the song does', panel().slider.value > before, `${before} ${panel().slider.value}`);
+    await mouse.click(panel().play);
     await waitFor(() => !players.current.playing, 3000);
-    check('it can be paused, and still shows', asked().includes('PlayPause') && widget.player?.title === 'The Sea' && bubble.play.accessible_name === 'Play');
-    await mouse.click(bubble.play);
-    const [x, y] = bubble.slider.get_transformed_position(), [w, h] = bubble.slider.get_transformed_size();
+    check('it can be paused, and still shows', asked().includes('PlayPause') && widget.player?.title === 'The Sea' && panel().play.accessible_name === 'Play');
+    await mouse.click(panel().play);
+    const [x, y] = panel().slider.get_transformed_position(), [w, h] = panel().slider.get_transformed_size();
     await mouse.move(x + w / 2, y + h / 2);
     await mouse.button('PRESSED');
     await mouse.move(x + w * 0.75, y + h / 2);
     await mouse.button('RELEASED');
     await sleep(1400);
     const seek = asked().findLast(line => line.startsWith('SetPosition'));
-    check('the slider takes it elsewhere', seek && Math.abs(Number(seek.split(' ').at(-1)) / 240e6 - 0.75) < 0.06 && bubble.slider.value > 0.65, `${seek}; ${bubble.slider.value}`);
-    await mouse.click(bubble.next);
-    await waitFor(() => bubble.title.text === 'The Shore', 3000);
-    check('and there is a next song, but none before the first', asked().includes('Next') && bubble.title.text === 'The Shore' && widget.labelText.startsWith('The Shore') &&
-        !bubble.previous.reactive);
+    check('the slider takes it elsewhere', seek && Math.abs(Number(seek.split(' ').at(-1)) / 240e6 - 0.75) < 0.06 && panel().slider.value > 0.65, `${seek}; ${panel().slider.value}`);
+    await mouse.click(panel().next);
+    await waitFor(() => panel().title.text === 'The Shore', 3000);
+    check('and there is a next song, but none before the first', asked().includes('Next') && panel().title.text === 'The Shore' && widget.labelText.startsWith('The Shore') &&
+        !panel().previous.reactive);
     await mouse.click(widget);
     await waitFor(() => !bubble.isOpen, 2000);
     check('closed, it asks for nothing more', !bubble.isOpen && !bubble._timeoutId);
@@ -81,6 +81,6 @@ export async function musicChecks(test, dock, win, {sleep, waitFor}) {
     check('with nothing playing there is a note', widget.labelText === 'Nothing is playing' && Math.abs(widget.image.width / widget.image.height - 1) < 0.1, widget.labelText);
     await mouse.click(widget);
     await sleep(500);
-    check('and it says how to use it', bubble._none.visible && !bubble.title.visible);
+    check('and it says how to use it', panel()._none.visible && !panel().title.visible);
     widget.bubble.close(false);
 }

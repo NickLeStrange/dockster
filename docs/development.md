@@ -61,7 +61,11 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `lookClock.js`, `battery.js`, `idleMotion.js` | The one beat for all that moves by itself; less often on battery; icons that do |
 | `startMenu.js`, `startMenuRow.js`, `startMenuFiles.js`, `power.js` | The start menu; one line in it; the files it finds; locking, logging out and shutting down |
 | `fileSearch.js`, `recentFiles.js` | Asking GNOME's Files app for files by name; the files last opened with an app |
-| `musicWidget.js`, `musicBubble.js` | What is playing, on the dock; what opens above it |
+| `musicWidget.js`, `musicPicture.js`, `cover.js` | What is playing, on the dock; how it is drawn, and the cover |
+| `musicPanel.js`, `musicBubble.js`, `pinnedMusic.js`, `keptPlace.js` | The song with its buttons; above the dock, or over all windows, where the user left it |
+| `listening.js` | The sound of the music for its bars, from PipeWire's `pw-record`: only what the player plays, and only while it is seen |
+| `magnifier.js`, `magnifierWidget.js` | GNOME's magnifier, switched on and off and told how much; its button |
+| `contrast.js` | High contrast: when it is on, and the colours it has |
 | `notes.js`, `stickyNotes.js`, `store.js` | Sticky notes: their widget; all of them, on the board and on the desktop; saving what widgets hold |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
 | `noteEditor.js`, `noteRows.js`, `noteField.js`, `noteTick.js` | Writing in a note: all of it; its lines and tables; the text of one; its checkboxes |
@@ -84,6 +88,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `looks.js`, `pen.js`, `moving.js` | All looks of the widgets, by their setting; what they are drawn with; which of the chosen ones move |
 | `digitalLooks.js`, `analogLooks.js`, `calendarLooks.js`, `meterLooks.js`, `bellLooks.js`, `trashLooks.js`, `trayLooks.js`, `workspaceLooks.js`, `startLooks.js`, `backgroundLooks.js` | The looks of each widget |
 | `buttonLooks.js`, `noteLooks.js`, `clipboardLooks.js`, `passwordLooks.js`, `cameraLooks.js` | The looks of the buttons: those they share, and those of each |
+| `musicLooks.js`, `desktopMusic.js`, `soundLooks.js`, `magnifierLooks.js` | The looks of the music, on the dock and the desktop, and of its sound; those of the magnifier |
+| `spectrum.js` | How strong a sound is from the bass to the treble |
 | `themes.js`, `prideThemes.js`, `marks.js`, `themeLooks.js` | The forty themes that every widget has; their signs; how each kind of widget is drawn in a theme |
 | `desktopClocks.js`, `desktopDials.js`, `desktopCalendars.js`, `desktopWeather.js`, `desktopMeters.js`, `techMeters.js`, `gameMeters.js`, `desktopCards.js` | The larger looks for the desktop |
 | `iconEffects.js`, `iconMotions.js`, `panelMotions.js`, `indicatorLooks.js` | How icons move, also all the time; how what opens comes and goes; how marks are drawn: on the dock and in the settings window |

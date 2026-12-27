@@ -64,7 +64,6 @@ class AppGroupIcon extends DockItem {
     /** The folder may have another name or other apps now. */
     update({group}, apps) {
         this.group = group;
-        this.accessible_name = group.name;
         if (apps.length === this.apps.length && apps.every((app, i) => app === this.apps[i]))
             return;
         this._forgetApps();
@@ -87,6 +86,7 @@ class AppGroupIcon extends DockItem {
 
     /** Marks: for the windows of all its apps. */
     sync() {
+        this.setSpokenName(this.group.name, this.apps);
         this._frame.show(this.apps.flatMap(app => this.dock.windowsFor(app).map(window => ({app, window}))));
         // The tasks of all of them, in the colour of the first that says how far it is, or is busy.
         const states = this.apps.map(app => this.dock.progressOf(app));

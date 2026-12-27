@@ -78,6 +78,7 @@ export class Sounds {
         this._changed = changed;
         this._sounds = new Map(); // stream's id -> Sound
         this._apps = new Map(); // app's id -> {shown, timer, silent}
+        this._keepers = new Set();
         this._cancellable = new Gio.Cancellable();
         this._pipewire = new PipeWire(() => this._queue());
         this._control = Volume.getMixerControl();
@@ -99,12 +100,17 @@ export class Sounds {
 
     get _wanted() {
         return this._settings.get_boolean('show-sound') || this._settings.get_boolean('show-volume') ||
-            wheelTurnsVolume(this._settings) || Boolean(this._kept);
+            wheelTurnsVolume(this._settings) || this._keepers.size > 0;
     }
 
-    /** They are needed whatever the settings say: for the volume of a picture in picture (pip.js). */
-    keep(on) {
-        this._kept = on;
+    /** Something needs them whatever the settings say: a picture in picture (pip.js), or the bars (listening.js). */
+    keep(who, on) {
+        if (this._keepers.has(who) === on)
+            return;
+        if (on)
+            this._keepers.add(who);
+        else
+            this._keepers.delete(who);
         this._sync();
     }
 

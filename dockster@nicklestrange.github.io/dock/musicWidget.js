@@ -1,28 +1,22 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What is playing, on the dock: the cover, with or without the title beside it. A click opens the rest
-// (musicBubble.js).
+// What is playing, on the dock: the cover, with or without the title beside it, in one of its looks (musicPicture.js).
+// A click opens the rest (musicBubble.js).
 
-import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
-import Pango from 'gi://Pango';
-import St from 'gi://St';
 
-import {cssColour} from '../shared/colours.js';
 import {_} from '../shared/language.js';
-import {coverPicture, MusicBubble} from './musicBubble.js';
-import {scaleFactor} from './util.js';
+import {ownId} from '../shared/ownLooks.js';
+import {MusicBubble} from './musicBubble.js';
+import {musicPicture, songData} from './musicPicture.js';
 import {DockWidget} from './widget.js';
-
-const WITH_TITLE = 3.6; // how wide it is then, for its height
-const COVER = 0.92; // of its height
-const GAP = 0.16;
 
 export const MusicWidget = GObject.registerClass(
 class MusicWidget extends DockWidget {
     constructor(dock, key) {
         super(dock, key);
-        this.settings.connectObject('changed::music-shows', () => this.refresh(), this);
+        this.settings.connectObject('changed::music-shows', () => this.refresh(),
+            'changed::music-sound', () => this.refresh(), 'changed::music-sound-look', () => this.refresh(), this);
         this.refresh();
     }
 
@@ -38,55 +32,37 @@ class MusicWidget extends DockWidget {
     }
 
     get lookKeys() {
-        return {desktop: 'desktop-card-look'};
+        return {dock: 'music-look', desktop: 'desktop-music-look'};
     }
 
-    get cardText() {
-        return {name: _('Music'), detail: this.labelText};
+    lookData() {
+        const {player} = this;
+        return player
+            ? songData(this.dock.docks, player.title || player.app.get_name(), player.artist)
+            : songData(this.dock.docks, _('Nothing is playing'));
     }
 
+    /** Only the cover, if there is no more to show; one the user made is as wide as it is. */
     get aspect() {
-        return this.player && this.settings.get_string('music-shows') === 'cover-title' ? WITH_TITLE : 1;
+        const isWhole = this.player && this.settings.get_string('music-shows') === 'cover-title';
+        return isWhole || ownId(this.look.name) ? super.aspect : 1;
     }
 
-    makeFace(size, width) {
-        const px = size * scaleFactor();
-        const cover = coverPicture(this.player, Math.round(size * COVER));
-        cover.set({x_expand: width === 1, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
-        const face = new St.BoxLayout({
-            width: px * width,
-            height: px,
-            style: `spacing: ${Math.round(size * GAP)}px; color: ${cssColour(this.ink)};`,
+    _makeDrawn(size, width, {looks, name, clock}, onDesktop) {
+        return musicPicture(this.dock.docks, size, width, {
+            look: looks.get(name),
+            name,
+            data: this.lookData(onDesktop),
+            ink: this.ink,
+            clock,
         });
-        face.add_child(cover);
-        if (width > 1)
-            face.add_child(this._makeText(size));
-        return face;
-    }
-
-    _makeText(size) {
-        const {title, artist} = this.player;
-        const box = new St.BoxLayout({
-            orientation: Clutter.Orientation.VERTICAL,
-            x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        const add = (text, height, opacity) => {
-            const label = new St.Label({text, opacity, style: `font-size: ${Math.round(size * height)}px;`});
-            label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-            box.add_child(label);
-        };
-        add(title || this.player.app.get_name(), 0.3, 255);
-        if (artist)
-            add(artist, 0.25, 180);
-        return box;
     }
 
     /** Another song, or none, or it paused. */
     sync() {
         super.sync();
         const {player} = this;
-        const shown = player ? [player.name, player.title, player.artist, player.cover].join('\n') : '';
+        const shown = player ? [player.name, player.title, player.artist, player.cover, player.playing].join('\n') : '';
         if (this._shown !== shown) {
             const isFirst = this._shown === undefined;
             this._shown = shown;

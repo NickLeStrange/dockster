@@ -1350,10 +1350,24 @@
       <default>true</default>
       <summary>Also show previews for the app that already has focus</summary>
     </key>
+    <key name="delays-split" type="b">
+      <default>false</default>
+      <summary>The previews have taken over the time that names wait</summary>
+    </key>
+    <key name="contrast" type="s">
+      <choices><choice value="gnome"/><choice value="always"/><choice value="never"/></choices>
+      <default>'gnome'</default>
+      <summary>High contrast: black with a white edge, and nothing faint</summary>
+    </key>
     <key name="hover-delay" type="i">
       <range min="0" max="2000"/>
       <default>900</default>
-      <summary>Milliseconds to hover before previews appear</summary>
+      <summary>How long the pointer rests on an icon before its name shows</summary>
+    </key>
+    <key name="preview-delay" type="i">
+      <range min="0" max="3000"/>
+      <default>900</default>
+      <summary>How long the pointer rests on an app before its windows show</summary>
     </key>
     <key name="show-running" type="b">
       <default>true</default>
@@ -1874,6 +1888,161 @@
       <choices><choice value="cover"/><choice value="cover-title"/></choices>
       <default>'cover-title'</default>
       <summary>What the music widget shows</summary>
+    </key>
+    <key name="music-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="card"/>
+        <choice value="light"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="record"/>
+        <choice value="disc"/>
+        <choice value="cassette"/>
+        <choice value="radio"/>
+        <choice value="boombox"/>
+        <choice value="pocketplayer"/>
+        <choice value="headphones"/>
+        <choice value="cat"/>
+        <choice value="robot"/>
+        <choice value="aurora"/>
+        <choice value="sheet"/>
+        <choice value="piano"/>
+        <choice value="stage"/>
+        <choice value="bubblegum"/>
+        <choice value="terminal"/>
+        <choice value="circuitboard"/>
+        <choice value="hologram"/>
+        <choice value="codeeditor"/>
+        <choice value="blueprint"/>
+        <choice value="pixelquest"/>
+        <choice value="arcadehall"/>
+        <choice value="gaminglights"/>
+        <choice value="legendaryloot"/>
+        <choice value="executive"/>
+        <choice value="marble"/>
+        <choice value="swissposter"/>
+        <choice value="dragonfire"/>
+        <choice value="ancientrunes"/>
+        <choice value="thunderstorm"/>
+        <choice value="starship"/>
+        <choice value="spacestation"/>
+        <choice value="liquidchrome"/>
+        <choice value="neoncity"/>
+        <choice value="glitched"/>
+        <choice value="streettech"/>
+        <choice value="solargarden"/>
+        <choice value="greenhouse"/>
+        <choice value="windvalley"/>
+        <choice value="rainbowpride"/>
+        <choice value="progresspride"/>
+        <choice value="transpride"/>
+        <choice value="bipride"/>
+        <choice value="lesbianpride"/>
+        <choice value="gaypride"/>
+        <choice value="panpride"/>
+        <choice value="nonbinarypride"/>
+        <choice value="acepride"/>
+        <choice value="aropride"/>
+        <choice value="genderfluidpride"/>
+        <choice value="intersexpride"/>
+        <choice value="furryfox"/>
+        <choice value="furrywolf"/>
+        <choice value="furrypaws"/>
+        <choice value="femboy"/>
+        <choice value="catboy"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the music looks like on the dock</summary>
+    </key>
+    <key name="desktop-music-look" type="s">
+      <choices>
+        <choice value="same"/>
+        <choice value="nowplaying"/>
+        <choice value="poster"/>
+        <choice value="turntable"/>
+        <choice value="boombox"/>
+        <choice value="cassette"/>
+        <choice value="jukebox"/>
+        <choice value="concert"/>
+        <choice value="gramophone"/>
+        <choice value="catband"/>
+        <choice value="pocketplayer"/>
+        <choice value="circuitboard"/>
+        <choice value="hologram"/>
+        <choice value="codeeditor"/>
+        <choice value="blueprint"/>
+        <choice value="pixelquest"/>
+        <choice value="arcadehall"/>
+        <choice value="gaminglights"/>
+        <choice value="legendaryloot"/>
+        <choice value="executive"/>
+        <choice value="marble"/>
+        <choice value="swissposter"/>
+        <choice value="dragonfire"/>
+        <choice value="ancientrunes"/>
+        <choice value="thunderstorm"/>
+        <choice value="starship"/>
+        <choice value="spacestation"/>
+        <choice value="liquidchrome"/>
+        <choice value="neoncity"/>
+        <choice value="glitched"/>
+        <choice value="streettech"/>
+        <choice value="solargarden"/>
+        <choice value="greenhouse"/>
+        <choice value="windvalley"/>
+        <choice value="rainbowpride"/>
+        <choice value="progresspride"/>
+        <choice value="transpride"/>
+        <choice value="bipride"/>
+        <choice value="lesbianpride"/>
+        <choice value="gaypride"/>
+        <choice value="panpride"/>
+        <choice value="nonbinarypride"/>
+        <choice value="acepride"/>
+        <choice value="aropride"/>
+        <choice value="genderfluidpride"/>
+        <choice value="intersexpride"/>
+        <choice value="furryfox"/>
+        <choice value="furrywolf"/>
+        <choice value="furrypaws"/>
+        <choice value="femboy"/>
+        <choice value="catboy"/>
+      </choices>
+      <default>'same'</default>
+      <summary>What the music looks like on the desktop</summary>
+    </key>
+    <key name="music-sound" type="b">
+      <default>false</default>
+      <summary>The sound of the music is shown as it goes on</summary>
+    </key>
+    <key name="music-sound-look" type="s">
+      <choices>
+        <choice value="bars"/>
+        <choice value="mirror"/>
+        <choice value="blocks"/>
+        <choice value="dots"/>
+        <choice value="wave"/>
+        <choice value="hills"/>
+        <choice value="icicles"/>
+        <choice value="rainbow"/>
+        <choice value="glow"/>
+      </choices>
+      <default>'bars'</default>
+      <summary>How the sound of the music is shown</summary>
+    </key>
+    <key name="music-pinned" type="b">
+      <default>false</default>
+      <summary>What is playing is in a panel over all windows</summary>
+    </key>
+    <key name="music-over-fullscreen" type="b">
+      <default>false</default>
+      <summary>That panel is also over what fills the screen</summary>
+    </key>
+    <key name="music-place" type="(sii)">
+      <default>('', 0, 0)</default>
+      <summary>Where the user left that panel</summary>
+      <description>(display's connector, x, y), px from the corner of the display; no connector: at the top right.</description>
     </key>
     <key name="calendar-shows" type="s">
       <choices>
@@ -2699,6 +2868,112 @@
       <choices><choice value="rectangle"/><choice value="window"/><choice value="freeform"/></choices>
       <default>'rectangle'</default>
       <summary>What the last screenshot was of</summary>
+    </key>
+    <key name="show-magnifier" type="b">
+      <default>false</default>
+      <summary>Have a magnifier on the dock</summary>
+    </key>
+    <key name="magnifier-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="line"/>
+        <choice value="soft"/>
+        <choice value="round"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="sticker"/>
+        <choice value="jelly"/>
+        <choice value="gold"/>
+        <choice value="happy"/>
+        <choice value="detective"/>
+        <choice value="spectacles"/>
+        <choice value="owl"/>
+        <choice value="telescope"/>
+        <choice value="microscope"/>
+        <choice value="ant"/>
+        <choice value="snail"/>
+        <choice value="monocle"/>
+        <choice value="fishbowl"/>
+        <choice value="flower"/>
+        <choice value="circuitboard"/>
+        <choice value="hologram"/>
+        <choice value="codeeditor"/>
+        <choice value="blueprint"/>
+        <choice value="pixelquest"/>
+        <choice value="arcadehall"/>
+        <choice value="gaminglights"/>
+        <choice value="legendaryloot"/>
+        <choice value="executive"/>
+        <choice value="marble"/>
+        <choice value="swissposter"/>
+        <choice value="dragonfire"/>
+        <choice value="ancientrunes"/>
+        <choice value="thunderstorm"/>
+        <choice value="starship"/>
+        <choice value="spacestation"/>
+        <choice value="liquidchrome"/>
+        <choice value="neoncity"/>
+        <choice value="glitched"/>
+        <choice value="streettech"/>
+        <choice value="solargarden"/>
+        <choice value="greenhouse"/>
+        <choice value="windvalley"/>
+        <choice value="rainbowpride"/>
+        <choice value="progresspride"/>
+        <choice value="transpride"/>
+        <choice value="bipride"/>
+        <choice value="lesbianpride"/>
+        <choice value="gaypride"/>
+        <choice value="panpride"/>
+        <choice value="nonbinarypride"/>
+        <choice value="acepride"/>
+        <choice value="aropride"/>
+        <choice value="genderfluidpride"/>
+        <choice value="intersexpride"/>
+        <choice value="furryfox"/>
+        <choice value="furrywolf"/>
+        <choice value="furrypaws"/>
+        <choice value="femboy"/>
+        <choice value="catboy"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the magnifier looks like on the dock</summary>
+    </key>
+    <key name="magnifier-shape" type="s">
+      <choices><choice value="screen"/><choice value="lens"/><choice value="top"/><choice value="bottom"/><choice value="left"/><choice value="right"/></choices>
+      <default>'screen'</default>
+      <summary>How much of the screen the magnifier makes larger</summary>
+    </key>
+    <key name="magnifier-start" type="d">
+      <range min="1.25" max="8.0"/>
+      <default>2.0</default>
+      <summary>How many times larger the magnifier makes things when it is switched on</summary>
+    </key>
+    <key name="magnifier-step" type="d">
+      <range min="0.05" max="2.0"/>
+      <default>0.25</default>
+      <summary>How much larger each notch of the wheel makes them</summary>
+    </key>
+    <key name="magnifier-most" type="d">
+      <range min="1.5" max="20.0"/>
+      <default>8.0</default>
+      <summary>The largest the magnifier makes things</summary>
+    </key>
+    <key name="magnifier-wheel" type="b">
+      <default>true</default>
+      <summary>The wheel zooms anywhere while Super and Ctrl are held</summary>
+    </key>
+    <key name="key-magnifier" type="as">
+      <default>[]</default>
+      <summary>Switches the magnifier on or off</summary>
+    </key>
+    <key name="key-zoom-in" type="as">
+      <default>[]</default>
+      <summary>Makes the screen larger</summary>
+    </key>
+    <key name="key-zoom-out" type="as">
+      <default>[]</default>
+      <summary>Makes the screen smaller again</summary>
     </key>
     <key name="key-screenshot" type="as">
       <default>['&lt;Shift&gt;&lt;Super&gt;s']</default>

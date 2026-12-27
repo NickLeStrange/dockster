@@ -7,6 +7,7 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {n_} from '../shared/language.js';
 import {PRIMARY_AND_SECONDARY} from './buttons.js';
 import {GlassTile} from './glassTile.js';
 import {IconImage} from './iconImage.js';
@@ -170,6 +171,13 @@ class DockItem extends St.Button {
         this._menu = this.makeMenu();
         this._menu.open();
         return this._menu;
+    }
+
+    /** What a screen reader says: with how many notifications wait. */
+    setSpokenName(name, apps) {
+        const {count} = this.dock.docks.badgesOf(apps);
+        this.accessible_name = count
+            ? `${name}, ${n_('1 notification', '{count} notifications', count)}` : name;
     }
 
     // ---- Dragging (iconDrops.js) ----

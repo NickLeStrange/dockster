@@ -36,6 +36,9 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Set an alarm, or time something | [Alarms](#alarms) · [Stopwatch](#stopwatch) |
 | Take a screenshot and draw on it | [Screenshots](#screenshots) |
 | Mute one app, or turn it down | [Sound from your apps](#sound-from-your-apps) |
+| See my music, whatever I'm doing | [Keep the music in view](#keep-the-music-in-view) |
+| Make small things larger | [Magnifier](#magnifier) |
+| Use the dock without a mouse, or with a screen reader | [Easier to see, hear and reach](#easier-to-see-hear-and-reach) |
 | Pause music or a video | [Pausing music or a video](#pausing-music-or-a-video) |
 | Put stray windows under the right icon | [Windows that don't stay with their app](#windows-that-dont-stay-with-their-app) |
 | Put an AppImage on the dock | [AppImages](#appimages) |
@@ -317,7 +320,7 @@ In the same place you can:
 - **Do without the pictures:** turn off *Window previews on hover*. A stack still opens up when you stay on it, so you can pick a window by
   its name.
 - **Show only the icons:** turn off *Window names*.
-- **Make it quicker or slower:** drag *Time before it spreads out*.
+- **Make it quicker or slower:** drag *Time before previews appear* for the pictures, and *Time before it spreads out* for the icons.
 
 It works however full your dock is: the panel lies over your other icons for a moment, so nothing on the dock has to move.
 
@@ -435,6 +438,16 @@ stay in view instead.
 - **Only the start menu is on your dock:** the start menu.
 - **Show Apps is on your dock, or neither of them is:** all your apps, as Show Apps does.
 
+### From icon to icon
+Press **Ctrl + Alt + Tab** until **Dock** is chosen, and let go. If the dock was hidden, it comes out. Then:
+
+| Press | To |
+|---|---|
+| **The arrow keys** | Go from icon to icon. The one you're on has a bright edge |
+| **Enter** | Open it |
+| **The Menu key**, or **Shift + F10** | Open its menu |
+| **Escape** | Go back to your window |
+
 ### Changing the hotkeys
 Open **Dockster Settings…** and go to the **Keys** page. Click a hotkey, then press the keys you'd like. The small button beside it
 switches a hotkey off.
@@ -445,6 +458,24 @@ switches a hotkey off.
 - If your keys already do something else in GNOME, a warning says what. Pick others, as only one of the two will work.
 - Prefer letters on the dock instead of numbers, or other keys than M and H? You'll find that just below, under **While the
   numbers show**.
+
+## Easier to see, hear and reach
+**High contrast.** Switch on *High Contrast* in GNOME's own settings, under **Accessibility**, and the dock goes along: it turns black, with a white
+edge, and so does everything that opens from it. The marks under your apps are at their brightest, and what you point at gets a clear white
+frame. Your own colours are kept, and come back when you switch it off.
+
+![The dock in high contrast, with the start menu open](images/dock-high-contrast.png)
+
+Want it only on the dock, or never? Choose *High contrast*, under **Accessibility** on the settings' **Dock** page.
+
+![The Accessibility section](images/settings-accessibility.png)
+
+**Screen readers.** Orca and others say what you're on: the app, whether it's running, and how many notifications wait. [Go to the dock with
+the keyboard](#from-icon-to-icon) to hear it.
+
+**Larger.** The [magnifier](#magnifier) makes everything on the screen larger. Only the dock? Make its [icons larger](#room-around-your-icons).
+
+**Calmer.** Switch off animations in GNOME's own settings, under **Accessibility**, and nothing on the dock moves by itself.
 
 ## Hiding the dock
 Choose how the dock behaves with *Auto-hide*, on the settings' **Dock** page:
@@ -1723,6 +1754,56 @@ Turn on *Show the music*, on the settings' **Widgets** page under **Music**. The
 
 Only want the cover? Set *Music on the dock shows* to **The cover**. A dock at the side of the screen always shows just that. What you can
 do depends on the app: some have no next song, or don't say how far they are.
+
+#### Give it another look
+Click *Music look* and choose one of [sixty](#sixty-looks-for-every-widget): a record that turns, a boombox, a cat that holds the cover, a piano… On
+[your desktop](#larger-widgets-on-your-desktop) it has looks of its own, under *Music on the desktop*: a record player, a jukebox, a concert.
+
+![The music in its twenty looks](images/dock-music-looks.png)
+
+![The music's larger looks on the desktop](images/dock-desktop-music.png)
+
+#### See the sound
+Turn on *Show the sound*, and bars jump up and down with your music, on the dock and in what opens from it. *Look of the sound* has nine
+kinds, such as a wave, hills, blocks, or a glow behind the cover.
+
+![The nine ways to show the sound](images/dock-sound-looks.png)
+
+**What does it listen to?** Only to what your music app plays, and only while the music plays and you can see the bars. It never uses your
+microphone, and it saves and sends nothing. That's also why it's off until you switch it on.
+
+**A microphone sign in the top bar?** Some versions of GNOME show it whenever an app listens to any sound. They can't tell your music from your
+microphone. Newer ones can, and show nothing. Switch the bars off, and the sign goes too.
+
+#### Keep the music in view
+Click the music, and then the **pin** in its corner. Now the panel stays above all your windows, on every workspace.
+
+![Pinning the music, which stays above a window that is opened, and dragging it to a corner](images/pinned.gif)
+
+- **Move it:** drag it anywhere. It's there again the next time you log in.
+- **Close it:** click the cross.
+- **A film or game that fills the screen?** The panel makes way, and comes back afterwards. To see it there too, turn on *Above full-screen
+  apps too*.
+- **Has the music stopped?** The panel shows the last song until you close it.
+
+### Magnifier
+Makes everything on your screen larger, to read small text or see a detail.
+
+![Zooming in with the mouse wheel over the magnifier, moving around, then a lens instead of the whole screen](images/magnifier.gif)
+
+- **On the dock:** turn on *Show the magnifier*, under **Magnifier** on the settings' **Widgets** page. Click it to zoom in, and again to go
+  back. Turn the mouse wheel over it to zoom in or out.
+- **Anywhere:** hold **Super** and **Ctrl**, and turn the mouse wheel. Super is the key with the Windows logo on most keyboards.
+- **With keys of your own:** choose them [on the **Keys** page](#changing-the-hotkeys), at *Zoom in*, *Zoom out* and *Switch the magnifier on or
+  off*.
+
+![The Magnifier section](images/settings-magnifier.png)
+
+Move the pointer to look around. **Would you rather see only a part larger?** Set *What gets larger* to **A lens**, which goes along with the
+pointer, or to one half of the screen.
+
+You also choose how far it zooms at once, how much each click of the wheel adds, and where it ends. This is GNOME's own magnifier: what
+you've set for it in GNOME's settings stays as it is.
 
 ### Trash
 Click the bin to see what's in it, or drop files on it to throw them away. To empty it, right-click it and choose **Empty

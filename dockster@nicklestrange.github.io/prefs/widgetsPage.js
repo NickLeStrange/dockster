@@ -13,8 +13,8 @@ import {_, N_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {appRow, isOfKind} from './apps.js';
 import {blurSubtitle} from './blur.js';
-import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, METER_SHOWS, MUSIC_SHOWS,
-    TIME_FORMATS} from './choices.js';
+import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, MAGNIFIER_SHAPES,
+    METER_SHOWS, MUSIC_SHOWS, SOUND_LOOKS, TIME_FORMATS} from './choices.js';
 import {colourRow} from './colours.js';
 import {flyOutGroup} from './flyOut.js';
 import {lookRow} from './lookRow.js';
@@ -22,6 +22,7 @@ import {comboRow, lockedBanner, sliderRow, switchRow, unlessLocked, withNow} fro
 import {startIconRow} from './startIcon.js';
 import {weatherRows} from './weather.js';
 
+const SOUND_KEYS = ['music-shows', 'music-sound', 'music-sound-look'];
 const BUTTON_HELP = N_('What the button looks like.');
 
 /** A widget's settings: its switch, then the rest, which only count while it is somewhere. */
@@ -209,12 +210,60 @@ function notesGroup(settings) {
 }
 
 function musicGroup(settings) {
-    return widgetGroup(settings, {
+    const music = widgetGroup(settings, {
         title: _('Music'), description: _('What’s playing, in a music app, a video or your browser.'),
         key: 'show-music', on: _('Show the music'),
         help: _('Click it for the song, the cover and how far it is, and to pause, skip or go back.'),
-    }, [comboRow(settings, 'music-shows', _('Music on the dock shows'),
-        _('A dock at the side of the screen only has room for the cover.'), MUSIC_SHOWS)]);
+    }, [
+        comboRow(settings, 'music-shows', _('Music on the dock shows'),
+            _('A dock at the side of the screen only has room for the cover.'), MUSIC_SHOWS),
+        lookRow(settings, 'music-look', _('Music look'), _('What the music looks like on the dock.'), SOUND_KEYS),
+        lookRow(settings, 'desktop-music-look', _('Music on the desktop'),
+            _('What it looks like once you’ve dragged it onto your desktop.'), ['music-look', ...SOUND_KEYS]),
+    ]);
+    const hasRecorder = Boolean(GLib.find_program_in_path('pw-record'));
+    const sound = switchRow(settings, 'music-sound', _('Show the sound'),
+        _('Bars, or something like them, that move with the music. For this Dockster listens to what your music app plays, and only while you can see them. ' +
+        'It never uses your microphone, and saves nothing. On some versions of GNOME the microphone sign still shows in the top bar meanwhile, because GNOME can’t tell the difference.'));
+    const look = comboRow(settings, 'music-sound-look', _('Look of the sound'), _('How the music’s sound is drawn.'),
+        SOUND_LOOKS);
+    if (!hasRecorder) {
+        sound.sensitive = false;
+        sound.subtitle = _('This needs pw-record, a small program that comes with PipeWire. It isn’t on this PC.');
+    }
+    settings.bind('music-sound', look, 'sensitive', Gio.SettingsBindFlags.GET);
+    const pinned = switchRow(settings, 'music-pinned', _('Keep the music above other windows'),
+        _('A small panel with the cover and buttons that stays in view, whatever you’re doing. Drag it to where you want it. ' +
+        'You can also click the pin when you’ve clicked the music on the dock, and close it with its cross.'));
+    const over = switchRow(settings, 'music-over-fullscreen', _('Above full-screen apps too'),
+        _('Off: the panel hides while a video or game fills the screen, and comes back afterwards.'));
+    settings.bind('music-pinned', over, 'sensitive', Gio.SettingsBindFlags.GET);
+    [sound, look, pinned, over].forEach(row => music.add(row));
+    return music;
+}
+
+function magnifierGroup(settings) {
+    const magnifier = widgetGroup(settings, {
+        title: _('Magnifier'), description: _('Makes everything on your screen larger, to see small things better.'),
+        key: 'show-magnifier', on: _('Show the magnifier'),
+        help: _('Click it to zoom in, and again to go back. Turn the mouse wheel over it to zoom in or out.'),
+    }, [lookRow(settings, 'magnifier-look', _('Magnifier look'), _(BUTTON_HELP))]);
+    const times = value => `${Number(value.toFixed(2))}×`;
+    const rows = [
+        comboRow(settings, 'magnifier-shape', _('What gets larger'), _('How much of the screen it takes up.'),
+            MAGNIFIER_SHAPES),
+        sliderRow(settings, 'magnifier-start', _('Zoom when you switch it on'),
+            _('At 2× everything is twice as large.'), {lower: 1.25, upper: 8, step: 0.25, format: times}),
+        sliderRow(settings, 'magnifier-step', _('Zoom for each turn of the wheel'),
+            _('How much larger or smaller each click of the mouse wheel makes things.'),
+            {lower: 0.05, upper: 2, step: 0.05, format: times}),
+        sliderRow(settings, 'magnifier-most', _('Largest zoom'), _('It doesn’t go further than this.'),
+            {lower: 1.5, upper: 20, step: 0.5, format: times}),
+        switchRow(settings, 'magnifier-wheel', _('Zoom anywhere with the mouse wheel'),
+            _('Hold the Super and Ctrl keys, and turn the wheel. Super is the key with the Windows sign on most keyboards. This works without the button on the dock too.')),
+    ];
+    rows.forEach(row => magnifier.add(row));
+    return magnifier;
 }
 
 function passwordsGroup(settings) {
@@ -409,6 +458,7 @@ export function widgetsPage(settings, window) {
         notificationsGroup(settings),
         backgroundAppsGroup(settings),
         screenshotsGroup(settings),
+        magnifierGroup(settings),
         trayGroup(settings),
         workspacesGroup(settings),
         metersGroup(settings),

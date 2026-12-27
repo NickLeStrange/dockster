@@ -57,6 +57,9 @@ export function stacksGroup(settings) {
         'like a stack of paper.')});
     group.add(switchRow(settings, 'show-previews', _('Window previews on hover'),
         _('Rest the mouse pointer on an open app, or a folder of apps, to see small pictures of its windows. Click one to go to it.')));
+    const wait = sliderRow(settings, 'preview-delay', _('Time before previews appear'),
+        _('How long to rest the pointer on an app before the pictures of its windows appear. At 0 they’re there at once.'),
+        {lower: 0, upper: 3000, step: 50, format: ms => `${(ms / 1000).toFixed(2)} s`});
     const size = sliderRow(settings, 'preview-size', _('Preview size'),
         _('How big those pictures are. 200% is twice the normal size. If they don’t all fit, they shrink.'),
         {lower: 50, upper: 250, step: 10, marks: [100]});
@@ -67,8 +70,9 @@ export function stacksGroup(settings) {
     const peekDelay = sliderRow(settings, 'peek-delay', _('Time before you peek'),
         _('How long to stay on the picture first.'),
         {lower: 0, upper: 2000, step: 50, format: ms => `${(ms / 1000).toFixed(2)} s`});
-    [size, focused, peek, peekDelay].forEach(row => group.add(row));
-    [size, focused, peek].forEach(row => settings.bind('show-previews', row, 'sensitive', Gio.SettingsBindFlags.GET));
+    [wait, size, focused, peek, peekDelay].forEach(row => group.add(row));
+    [wait, size, focused,
+        peek].forEach(row => settings.bind('show-previews', row, 'sensitive', Gio.SettingsBindFlags.GET));
     const syncPeek = () => (peekDelay.sensitive = settings.get_boolean('show-previews') &&
         settings.get_boolean('peek'));
     syncPeek();

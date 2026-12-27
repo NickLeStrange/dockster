@@ -5,6 +5,7 @@
 import GLib from 'gi://GLib';
 
 import {parseColour} from '../shared/colours.js';
+import {PLAIN_PANEL} from './contrast.js';
 import {PanelSkin} from './panelSkin.js';
 import {scaleFactor} from './util.js';
 
@@ -44,6 +45,7 @@ export class DesktopPanel {
             isChosen: true,
             opacity: 1 - settings.get_int('desktop-panel-transparency') / 100,
             blur: settings.get_boolean('desktop-blur'),
+            ...this._area.docks.contrast.on ? PLAIN_PANEL : {},
         });
         const {wantsBlur} = this.skin;
         if (wantsBlur && this._wantedBlur === false) { // Blur my Shell looks at what is added

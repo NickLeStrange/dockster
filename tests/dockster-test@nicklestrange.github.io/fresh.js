@@ -17,7 +17,7 @@ export async function freshChecks(test, dock, win, {sleep, waitFor}) {
     const shown = () => dock.placedItems.map(item => item.placeKey).filter(key => key.startsWith('widget:') || ['fly-out', 'show-desktop', 'show-apps'].includes(key)).join().replaceAll('widget:show-', '');
     const usual = 'start-menu,workspaces,fly-out,background-apps,notifications,tray,digital-clock,show-desktop';
     const changed = () => s.settings_schema.list_keys().filter(key => s.get_user_value(key));
-    const personal = ['start-known-apps', 'backup-offered', 'backup-due', 'data-restored'];
+    const personal = ['start-known-apps', 'delays-split', 'backup-offered', 'backup-due', 'data-restored'];
     await waitFor(() => !Main.layoutManager._startingUp && !Main.overview.animationInProgress, 5000);
     Main.overview.hide();
     await waitFor(() => !Main.overview.visible, 4000);

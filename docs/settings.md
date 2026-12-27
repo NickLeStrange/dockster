@@ -103,6 +103,9 @@ A second dock, in a circle in the middle of the screen, that comes when you pres
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
+| Switch the magnifier on or off | **none**, any keys | Makes everything [larger](guide.md#magnifier), and back |
+| Zoom in | **none**, any keys | A step larger. Switches the magnifier on if it's off |
+| Zoom out | **none**, any keys | A step smaller, until everything has its normal size again |
 | Open the radial dock | **Super+R**, any keys, none | The hotkey that opens it. It's on the Keys page too |
 | How the hotkey works | **Press it**, Hold it down | *Press it*: it stays until you press the hotkey again or choose something. *Hold it down*: it closes when you let go |
 | Animation | **Vacuum**, Grow, Whirl, Fan, Pop | How it opens. It closes the same way, backwards. [What each one looks like](guide.md#five-ways-to-open) |
@@ -182,10 +185,19 @@ What happens when you click, or rest the pointer on something.
 |---|---|---|
 | Clicking the app you're using | **Minimise**, Next window, Show its windows, Nothing | *Minimise*: puts its windows away; click again to bring them back. *Next window*: goes to its next window. *Show its windows*: small pictures of them, to pick one |
 | Names on hover | **On**, off | Off: pointing at an app, a folder or Show Apps doesn't show its name |
-| Hover delay | **0.90 seconds** (0–2) | How long the pointer rests on an icon before anything appears |
+| Time before a name appears | **0.90 seconds** (0–2) | How long the pointer rests on something before its name appears. For the pictures of an app's windows, see [below](#window-previews-and-stacks) |
 | Browser tabs in the menu | **Off**, on | Lists a browser's open tabs in its right-click menu. See [Browser tabs](guide.md#browser-tabs) |
 | Recent files in the menu | **On**, off | On: an app's right-click menu has [the files you last opened with it](guide.md#recent-files) |
 | Go straight to the desktop | **On**, off | On: you see your desktop as soon as you log in. Off: Dockster leaves it to GNOME, which may first show all your windows and a search box. [More about it](guide.md#after-you-log-in) |
+
+### Accessibility
+For anyone who can't see the dock well, or doesn't use a mouse. [How it works](guide.md#easier-to-see-hear-and-reach)
+
+![The Accessibility section](images/settings-accessibility.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| High contrast | **As in GNOME's settings**, Always, Never | Makes the dock and everything that opens from it black, with white edges and clear marks. Your own colours are kept, and come back when it's off |
 
 ### Apps that need you
 An app can ask you to look at it. [What you see then](guide.md#when-an-app-needs-you)
@@ -206,6 +218,7 @@ What you see when you rest the pointer on an open app, and what happens when you
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Window previews on hover | **On**, off | On: resting the pointer on an app shows its windows. Off: only its name |
+| Time before previews appear | **0.90 seconds** (0–3) | How long the pointer rests on an app before the pictures of its windows appear. At 0 they're there at once |
 | Preview size | **150%** (50–250%) | How big the previews are. If there are many, they shrink so that they all fit |
 | Previews for the focused app too | **On**, off | On: you also get previews for the app you're using right now. A stack of windows always has them |
 | Peek at a window | **On**, off | On: rest the pointer on one of those pictures to [see the window itself](guide.md#peeking-at-a-window), at its full size and in its place. Move away and everything is as it was |
@@ -472,6 +485,12 @@ What's playing, in a music app, a video or your browser. [How to use it](guide.m
 |---|---|---|
 | Show the music | **Off**, on | Click it for the song, its cover and how far it is, and to pause, skip or go back |
 | Music on the dock shows | **Cover and title**, The cover | A dock at the side of the screen only has room for the cover |
+| Music look | **Classic**, Card, White, Glass, Neon sign, Vinyl record, Shiny disc, Cassette tape, Old radio, Boombox, Pocket player, Headphones, Cat, Robot, Northern lights, Sheet music, Piano, Stage lights, Bubblegum, Terminal, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the music looks like on the dock |
+| Music on the desktop | **Same as on the dock**, Now playing, Poster, Record player, Boombox, Cassette tape, Jukebox, Concert, Gramophone, Cat band, Pocket player, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What it looks like once you've [dragged it onto your desktop](guide.md#larger-widgets-on-your-desktop) |
+| Show the sound | **Off**, on | [Bars that move with the music](guide.md#see-the-sound). Dockster listens to your music app only, and only while you can see them; never to your microphone |
+| Look of the sound | **Bars**, Bars from the middle, Blocks, Dots, Wave, Hills, Icicles, Rainbow, Glow | How the sound is drawn |
+| Keep the music above other windows | **Off**, on | A [small panel](guide.md#keep-the-music-in-view) that stays in view, whatever you're doing |
+| Above full-screen apps too | **Off**, on | Off: the panel hides while a video or game fills the screen |
 
 ### Clipboard
 ![The Clipboard section](images/settings-clipboard.png)
@@ -580,6 +599,19 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Show the camera | **On**, off | A button for [taking screenshots](guide.md#screenshots). The hotkey works without it |
 | Camera look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Happy camera, Instant camera, Big lens, Roll of film, Photo, Eye, Film camera, Binoculars, Periscope, Chameleon, Watch the birdie, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like |
 | Draw on it afterwards | **On**, off | On: each screenshot opens in a window where you can draw and write on it. Off: you get a message, and can still do so from there |
+
+### Magnifier
+![The Magnifier section](images/settings-magnifier.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the magnifier | **Off**, on | A button that [makes everything on your screen larger](guide.md#magnifier). The hotkeys and the mouse wheel work without it |
+| Magnifier look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Happy magnifier, Detective, Spectacles, Owl, Telescope, Microscope, Ant, Snail, Monocle, Fish bowl, Flower, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like |
+| What gets larger | **The whole screen**, A lens, The top half, The bottom half, The left half, The right half | How much of the screen it takes up |
+| Zoom when you switch it on | **2×** (1.25–8) | At 2× everything is twice as large |
+| Zoom for each turn of the wheel | **0.25×** (0.05–2) | How much larger or smaller each click of the wheel makes things |
+| Largest zoom | **8×** (1.5–20) | It doesn't go further than this |
+| Zoom anywhere with the mouse wheel | **On**, off | Hold Super and Ctrl, and turn the wheel |
 
 ### System tray
 ![The System tray section](images/settings-system-tray.png)

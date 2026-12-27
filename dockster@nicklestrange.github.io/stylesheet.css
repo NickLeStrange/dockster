@@ -291,8 +291,9 @@
 .dockster-passwords-tile { background-gradient-direction: vertical; background-gradient-start: #57c991; background-gradient-end: #1f7a4d; }
 .dockster-bubble-frame { spacing: 10px; padding: 4px; }
 .dockster-bubble-title { font-size: 1.3em; font-weight: bold; }
-/* What is playing (musicBubble.js). */
+/* What is playing (musicPanel.js); pinned, it is over the windows (pinnedMusic.js). */
 .dockster-music { width: 280px; }
+.dockster-pinned { padding: 12px; }
 .dockster-music-title { font-size: 1.15em; font-weight: bold; }
 .dockster-music-artist { opacity: 180; }
 .dockster-music-time { font-size: 0.85em; min-width: 34px; }
@@ -375,3 +376,29 @@
 .dockster-read:ltr { text-align: left; }
 .dockster-volume-percent:rtl, .dockster-note-sign:rtl, .dockster-weather-low:rtl, .dockster-weather-high:rtl { text-align: left; }
 .dockster-notice-text:rtl, .dockster-alarm-open:rtl, .dockster-start-row:rtl, .dockster-copy-text:rtl, .dockster-copy-note:rtl { text-align: right; }
+
+/* What the keyboard is on. */
+.dockster-item:focus, .dockster-tiles .dockster-item.dockster-open:focus, .dockster-tiles .dockster-item.dockster-in-use:focus { box-shadow: inset 0 0 0 2px -st-accent-color; }
+
+/* High contrast (contrast.js) */
+.dockster-contrast .dockster-item:hover, .dockster-contrast .dockster-item.dockster-item-chosen,
+.dockster-contrast .dockster-stack-item:hover, .dockster-contrast .dockster-start-row:hover, .dockster-contrast .dockster-preview:hover,
+.dockster-contrast .dockster-preview.dockster-preview-chosen, .dockster-contrast .dockster-notice:hover, .dockster-contrast .dockster-copy:hover {
+  background-color: #4a4a4a; box-shadow: inset 0 0 0 2px #ffffff;
+}
+.dockster-contrast .dockster-item:focus, .dockster-contrast .dockster-stack-item:focus, .dockster-contrast .dockster-start-row:focus,
+.dockster-contrast .dockster-notice:focus, .dockster-contrast .dockster-round-button:focus, .dockster-contrast .dockster-tiles .dockster-item.dockster-open:focus {
+  background-color: #1a5fb4; box-shadow: inset 0 0 0 3px #ffffff;
+}
+.dockster-contrast .dockster-tiles .dockster-item.dockster-open { background-color: #2a2a2a; box-shadow: inset 0 0 0 1px #ffffff; }
+.dockster-contrast .dockster-tiles .dockster-item.dockster-in-use { background-color: #5a5a5a; box-shadow: inset 0 0 0 2px #ffffff; }
+.dockster-contrast .dockster-label, .dockster-contrast .dockster-key, .dockster-contrast .dockster-shot-bar, .dockster-contrast .dockster-pip-hint {
+  background-color: #000000; color: #ffffff; border: 2px solid #ffffff;
+}
+.dockster-contrast .dockster-pip { border: 2px solid #ffffff; }
+.dockster-contrast .dockster-preview-close:hover, .dockster-contrast .dockster-preview-media, .dockster-contrast .dockster-radial-arrow { background-color: #000000; box-shadow: inset 0 0 0 2px #ffffff; }
+.dockster-contrast .dockster-preview-minimized, .dockster-contrast .dockster-notice-when, .dockster-contrast .dockster-start-where,
+.dockster-contrast .dockster-music-artist, .dockster-contrast .dockster-copy-note, .dockster-contrast .dockster-weather-low,
+.dockster-contrast .dockster-weather-note, .dockster-contrast .dockster-weather-credit { opacity: 1; }
+.dockster-contrast .dockster-volume-title, .dockster-contrast .dockster-stack-note { color: #ffffff; }
+.dockster-contrast .dockster-group-tile, .dockster-contrast .dockster-workspace-tile { background-color: #2a2a2a; border: 1px solid #ffffff; }

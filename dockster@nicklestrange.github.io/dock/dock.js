@@ -7,6 +7,7 @@
 // pinned, folders, widgets and Show Apps, in that order or the user's own (shared/layout.js). Each part of what it does
 // is a module of its own; this one holds them together and passes on what the settings say.
 
+import Atk from 'gi://Atk';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -18,6 +19,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {isUpright} from '../shared/dockPlace.js';
+import {_} from '../shared/language.js';
 import {followAccent} from './accent.js';
 import {Arrangement} from './arrangement.js';
 import {AutoHide} from './autohide.js';
@@ -42,7 +44,7 @@ import {setPlaced} from './reading.js';
 import {ShowAppsButton} from './showApps.js';
 import {ShowDesktopButton} from './showDesktop.js';
 import {SolidBackground} from './solid.js';
-import {scaleFactor, toggleStyleClass} from './util.js';
+import {holdsFocus, scaleFactor, toggleStyleClass} from './util.js';
 import {scrollWorkspaces} from './wheel.js';
 import {WindowIcons} from './windowIcons.js';
 import {IconZoom} from './zoom.js';
@@ -56,7 +58,14 @@ export const Dock = GObject.registerClass(
 class Dockster extends St.BoxLayout {
     /** docks: what the docks share (docks.js); index: of the display it is on */
     constructor(docks, index) {
-        super({name: 'dockster', style_class: 'dockster', reactive: true, track_hover: true});
+        super({
+            name: 'dockster',
+            style_class: 'dockster',
+            reactive: true,
+            track_hover: true,
+            accessible_name: _('Dock'),
+            accessible_role: Atk.Role.TOOL_BAR,
+        });
         this.docks = docks;
         this.settings = docks.settings;
         this._index = index;
@@ -93,6 +102,8 @@ class Dockster extends St.BoxLayout {
         this.dockMenu = new DockMenu(this);
 
         this._connect();
+        // GNOME's Ctrl+Alt+Tab comes to it, and the arrow keys then go along it; screen readers say what it is on.
+        Main.ctrlAltTabManager.addGroup(this, _('Dock'), 'shell-focus-dash-symbolic');
         this.syncZoomSetting();
         this.syncTiles();
         this.syncSpacing();
@@ -113,6 +124,8 @@ class Dockster extends St.BoxLayout {
             return Clutter.EVENT_STOP;
         });
         this.connect('scroll-event', (_actor, event) => scrollWorkspaces(this.settings, event));
+        this.connect('key-press-event', (_actor, event) => this._leaveByKey(event));
+        global.stage.connectObject('notify::key-focus', () => this._syncKeyFocus(), this);
         this._appSystem.connectObject(
             'installed-changed', () => this.queueRedisplay(),
             'app-state-changed', (_system, app) => {
@@ -544,7 +557,24 @@ class Dockster extends St.BoxLayout {
     /** Keep the dock up while a menu, a folder's stack, a preview or a drag is in use, or an app is being added. */
     get busy() {
         return this.menuOpen || this.previews.isOpen || this.dragging || this.keysShown ||
-            this.items.pending.length > 0 || this.free.moving;
+            this._hasKeys || this.items.pending.length > 0 || this.free.moving;
+    }
+
+    /** While the keyboard is on it, it is out. */
+    _syncKeyFocus() {
+        const has = holdsFocus(this);
+        if (has === Boolean(this._hasKeys))
+            return;
+        this._hasKeys = has;
+        this.autohide.update();
+    }
+
+    /** Escape goes back to the window that was in use. */
+    _leaveByKey(event) {
+        if (event.get_key_symbol() !== Clutter.KEY_Escape || Main.overview.visible)
+            return Clutter.EVENT_PROPAGATE;
+        global.display.focus_default_window(event.get_time());
+        return Clutter.EVENT_STOP;
     }
 
     // ---- Apps that are being added ----
@@ -620,7 +650,8 @@ class Dockster extends St.BoxLayout {
             GLib.Source.remove(this._redisplayId);
             this._redisplayId = null;
         }
-        for (const source of [St.Settings.get(), St.ThemeContext.get_for_stage(global.stage), this._appSystem,
+        for (const source of [global.stage, St.Settings.get(), St.ThemeContext.get_for_stage(global.stage),
+            this._appSystem,
             this._favourites, global.display,
             this.settings])
             source.disconnectObject(this);

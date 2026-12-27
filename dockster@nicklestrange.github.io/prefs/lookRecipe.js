@@ -12,7 +12,7 @@ export const FIELD_NAMES = {
     year: N_('Year'), date: N_('Date'),
     temperature: N_('Temperature'), high: N_('Highest temperature'), low: N_('Lowest temperature'),
     conditions: N_('Kind of weather'), place: N_('Place'),
-    name: N_('Name'), value: N_('Value'), detail: N_('What there is to tell'), number: N_('Number of the workspace'),
+    title: N_('Song'), artist: N_('Artist'), name: N_('Name'), value: N_('Value'), detail: N_('What there is to tell'), number: N_('Number of the workspace'),
 };
 /** Moments with a picture of their own. */
 export const STATE_NAMES = {
@@ -22,13 +22,14 @@ export const STATE_NAMES = {
     current: N_('The workspace you’re on'), high: N_('When it’s nearly full'), clear: N_('Clear sky'),
     partly: N_('Partly cloudy'), cloudy: N_('Cloudy'),
     showers: N_('Showers'), rain: N_('Rain'), storm: N_('Thunderstorm'), snow: N_('Snow'), fog: N_('Fog'),
-    wind: N_('Windy'), night: N_('At night'),
+    wind: N_('Windy'), night: N_('At night'), playing: N_('While music plays'),
+    paused: N_('While music is paused'),
 };
 export const statesOf = kind => WIDGET_KINDS[kind].states.filter(state => state in STATE_NAMES);
 export const fieldsOf = kind => Object.keys(WIDGET_KINDS[kind].fields).filter(field => field in FIELD_NAMES);
 
 const FIRST_TEXT = {clock: 'time', calendar: 'day', weather: 'temperature', meter: 'value',
-    workspaces: 'number', card: 'name'};
+    workspaces: 'number', card: 'name', music: 'title'};
 
 /** What the maker starts with, for the widget with this setting. */
 export function startOf(key) {
@@ -71,7 +72,7 @@ function pictureParts({kind, pictures, width}) {
 
 function iconPlaces({kind, width, iconSize}) {
     const {icon, icons} = WIDGET_KINDS[kind], size = iconSize / 100, top = (1 - size) / 2;
-    if (kind === 'card')
+    if (kind === 'card' || kind === 'music')
         return {icon: [0.5 - size / 2, top, size]};
     if (icon)
         return {icon: [(width - size) / 2, top, size]};

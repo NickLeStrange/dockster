@@ -7,6 +7,7 @@ import {isLight, parseColour} from '../shared/colours.js';
 import {average} from '../shared/gradients.js';
 import {accentColour} from './accent.js';
 import {DockBackdrop} from './backdrop.js';
+import {PLAIN, PLAIN_BORDER} from './contrast.js';
 
 /** A setting's list of colours: at least two, whatever it says. */
 export function coloursOf(settings, key) {
@@ -21,6 +22,11 @@ export class DockLook {
         this._settings = dock.settings;
         this._lightChanged = lightChanged;
         this.isLight = false;
+    }
+
+    /** In black and white (contrast.js). */
+    get isPlain() {
+        return this._dock.docks.contrast.on;
     }
 
     /** The background's gradient, as gradients.js has them, or null: it is one colour. */
@@ -45,6 +51,8 @@ export class DockLook {
      * that
      */
     get background() {
+        if (this.isPlain)
+            return PLAIN;
         const gradient = this._gradient, isAccent = this._settings.get_boolean('dock-accent');
         const colour = isAccent ? accentColour()
             : parseColour(this._settings.get_string('dock-colour')) ??
@@ -55,6 +63,8 @@ export class DockLook {
 
     /** {width, colour}, or null. */
     get border() {
+        if (this.isPlain)
+            return PLAIN_BORDER;
         const width = this._settings.get_int('border-width');
         return width
             ? {width, colour: parseColour(this._settings.get_string('border-colour')) ?? [255, 255, 255]}
@@ -63,7 +73,9 @@ export class DockLook {
 
     makeBackdrop() {
         this.backdrop?.destroy();
-        this.backdrop = new DockBackdrop(this._dock, {blurrable: this._settings.get_boolean('blur-my-shell')});
+        this.backdrop = new DockBackdrop(this._dock, {
+            blurrable: this._settings.get_boolean('blur-my-shell') && !this.isPlain,
+        });
         this.backdrop.connectObject('blurred-changed', () => this.sync(), this);
         this.sync();
     }
@@ -76,7 +88,7 @@ export class DockLook {
     sync() {
         // Nothing of ours over a blur that is the background itself, unless the user has chosen it.
         const {blurred, _dock: {placement, solid: {progress}}} = this;
-        const {colour, gradient, opacity, chosen} = this._dock.solid.blend(this.background);
+        const {colour, gradient, opacity, chosen} = this.isPlain ? PLAIN : this._dock.solid.blend(this.background);
         this.backdrop.setLook({
             colour,
             gradient: blurred && !chosen && !progress ? null : gradient,

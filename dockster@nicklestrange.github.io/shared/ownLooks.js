@@ -39,13 +39,16 @@ export const WIDGET_KINDS = {
         states: ['high']},
     notifications: {keys: ['notifications-look'], width: 1, fields: {}, states: ['waiting', 'quiet']},
     trash: {keys: ['trash-look'], width: 1, fields: {}, states: ['empty', 'full']},
-    button: {keys: ['notes-look', 'clipboard-look', 'passwords-look', 'screenshot-look'], width: 1,
+    button: {keys: ['notes-look', 'clipboard-look', 'passwords-look', 'screenshot-look', 'magnifier-look'],
+        width: 1,
         fields: {}, states: []},
     start: {keys: ['start-menu-look'], width: 1, fields: {}, states: [], icon: [0.19, 0.19, 0.62]},
     tray: {keys: ['tray-look'], width: 1.75, fields: {}, states: [],
         icons: [[0.2, 0.31, 0.38], [0.685, 0.31, 0.38], [1.17, 0.31, 0.38]]},
     workspaces: {keys: ['workspaces-look'], width: 1, fields: {number: '8'}, states: ['current']},
     apps: {keys: ['background-apps-look'], width: 1, fields: {}, states: [], icon: [0.19, 0.19, 0.62]},
+    music: {keys: ['music-look', 'desktop-music-look'], width: 3.6, height: 1.8, fields: {title: '', artist: ''},
+        states: ['playing', 'paused'], icon: [0.09, 0.09, 0.82]},
     card: {keys: ['desktop-card-look'], width: 2.85, height: 1.35, fields: {name: 'Clipboard', detail: ''}, states: [],
         icon: [0.16, 0.16, 0.68]},
 };
@@ -196,6 +199,8 @@ function factsOf(kind, data) {
         return {is: [data]};
     case 'workspaces':
         return {number: data.index + 1, is: data.current ? ['current'] : []};
+    case 'music':
+        return {title: data.title, artist: data.artist, is: [data.playing ? 'playing' : 'paused']};
     case 'clock':
         return {...data, time: `${data.hours}:${data.minutes}${data.half && ` ${data.half}`}`, is: []};
     default:

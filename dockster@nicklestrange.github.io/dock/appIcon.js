@@ -100,7 +100,7 @@ class DockAppIcon extends DockItem {
         this._frame.showBadges(this.window ? [] : dock.docks.windowGroups.withMembers([app]), app.get_name());
         this._syncTitle(windows[0]);
         if (!this.window)
-            this.accessible_name = windows.length ? _('{name} (running)', {name: app.get_name()}) : app.get_name();
+            this.setSpokenName(windows.length ? _('{name} (running)', {name: app.get_name()}) : app.get_name(), [app]);
     }
 
     /** On a taskbar, that of the window used last can be beside the icon. */

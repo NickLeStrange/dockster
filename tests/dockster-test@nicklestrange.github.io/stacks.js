@@ -55,6 +55,7 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
 
     // ---- Resting on it ----
     s.set_int('hover-delay', 100);
+    s.set_int('preview-delay', 100);
     s.set_int('stack-spread-delay', 1500);
     s.set_boolean('stack-spread-names', false);
     await sleep(300);

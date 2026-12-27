@@ -12,9 +12,11 @@ import {DESKTOP_CARDS} from './desktopCards.js';
 import {DESKTOP_CLOCKS} from './desktopClocks.js';
 import {DESKTOP_DIALS} from './desktopDials.js';
 import {DESKTOP_METERS} from './desktopMeters.js';
+import {DESKTOP_MUSIC} from './desktopMusic.js';
 import {DESKTOP_WEATHER} from './desktopWeather.js';
 import {DIGITAL} from './digitalLooks.js';
 import {METERS} from './meterLooks.js';
+import {MUSIC} from './musicLooks.js';
 import {STARTS} from './startLooks.js';
 import {themed} from './themeLooks.js';
 import {TRASHES} from './trashLooks.js';
@@ -38,12 +40,15 @@ const OWN = {
     'clipboard-look': BUTTONS.clipboard,
     'passwords-look': BUTTONS.passwords,
     'screenshot-look': BUTTONS.screenshot,
+    'magnifier-look': BUTTONS.magnifier,
+    'music-look': MUSIC,
     // On the desktop; each may also be 'same', as on the dock.
     'desktop-digital-look': DESKTOP_CLOCKS,
     'desktop-analog-look': DESKTOP_DIALS,
     'desktop-calendar-look': DESKTOP_CALENDARS,
     'desktop-weather-look': DESKTOP_WEATHER,
     'desktop-meter-look': DESKTOP_METERS,
+    'desktop-music-look': DESKTOP_MUSIC,
     'desktop-card-look': DESKTOP_CARDS,
 };
 

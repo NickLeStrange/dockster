@@ -25,6 +25,7 @@ export async function hidingChecks(test, docks, win, part, {sleep, waitFor}) {
             s.set_boolean(k, true);
         s.set_int('icon-zoom-size', 165);
         s.set_int('hover-delay', 900);
+        s.set_int('preview-delay', 900);
         s.set_string('indicator-style', 'dots');
         await sleep(500);
     }

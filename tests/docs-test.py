@@ -28,7 +28,13 @@ TITLES = {
     "show-apps-image": "Image", "minimize-effect": "Minimising a window", "open-effect": "Opening a window", "close-effect": "Closing a window",
     "effect-speed": "Animation speed", "effect-scale": "Animation scale", "click-in-use": "Clicking the app you're using",
     "show-previews": "Window previews on hover", "preview-focused-app": "Previews for the focused app too",
-    "hover-delay": "Hover delay", "meter-shows": "Meters on the dock show", "desktop-meter-shows": "Meters on the desktop show", "stack-windows": "Stack an app's windows", "stack-look": "Look of a stack",
+    "hover-delay": "Time before a name appears", "preview-delay": "Time before previews appear", "contrast": "High contrast",
+    "music-look": "Music look", "desktop-music-look": "Music on the desktop", "music-sound": "Show the sound", "music-sound-look": "Look of the sound",
+    "music-pinned": "Keep the music above other windows", "music-over-fullscreen": "Above full-screen apps too",
+    "show-magnifier": "Show the magnifier", "magnifier-look": "Magnifier look", "magnifier-shape": "What gets larger", "magnifier-start": "Zoom when you switch it on",
+    "magnifier-step": "Zoom for each turn of the wheel", "magnifier-most": "Largest zoom", "magnifier-wheel": "Zoom anywhere with the mouse wheel",
+    "key-magnifier": "Switch the magnifier on or off", "key-zoom-in": "Zoom in", "key-zoom-out": "Zoom out",
+    "meter-shows": "Meters on the dock show", "desktop-meter-shows": "Meters on the desktop show", "stack-windows": "Stack an app's windows", "stack-look": "Look of a stack",
     "stack-spread": "Spread out when you stay on it", "stack-spread-names": "Window names", "stack-spread-effect": "How it spreads out", "stack-spread-delay": "Time before it spreads out", "start-menu-size": "Size", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
     "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
@@ -118,13 +124,14 @@ SHOWN_FOR = {"dock-alignment": "In the middle", "dock-places": "A button", "pane
              "stack-look": "Staggered", "meter-shows": "How busy it is", "desktop-meter-shows": "How busy it is", "stack-spread-effect": "Slide", "stack-spread-delay": "1 second", "start-menu-size": "1028 × 620", "key-screenshot": "Shift+Super+S", "top-bar": "Never shown", "clock-opens": "Alarms and stopwatch",
              "key-dock": "Super+Z", "key-apps": "Super+X", "key-toggle-dock": "Super+B", "key-hide-icon": "Super+I", "key-settings": "Super+Comma",
              "dock-key-mute": "M", "dock-key-hide": "H", "app-icons": "none", "app-arguments": "none", "terminal": "Automatic", "hidden-icons": "none",
-             "start-menu-icon": "GNOME's own", "dock-keys-style": "Numbers, then letters", "middle-click": "New window", "click-in-use": "Minimise", "wheel-on-app": "Volume", "shift-click": "Minimise", "ctrl-click": "New window",
+             "start-menu-icon": "GNOME's own", "dock-keys-style": "Numbers, then letters", "middle-click": "New window", "contrast": "As in GNOME's settings", "magnifier-shape": "The whole screen", "magnifier-start": "2", "magnifier-step": "0.25", "magnifier-most": "8",
+             "music-sound-look": "Bars", "key-magnifier": "none", "key-zoom-in": "none", "key-zoom-out": "none", "click-in-use": "Minimise", "wheel-on-app": "Volume", "shift-click": "Minimise", "ctrl-click": "New window",
              "show-drives": "Those you can unplug", "peek-delay": "0.50", "taskbar-title-width": "140", "music-shows": "Cover and title",
              "border-width": "0", "border-colour": "White", "icon-tint": "Their own colours",
              "displays": "All displays", "dodge-distance": "10", "hide-animation": "Slide and fade", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
+INTERNAL = {"delays-split", "music-place", "own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))
@@ -180,7 +187,7 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("hover-effect", "HOVER_EFFECTS", "    none: {\n" + motions.partition("const HOVER")[2].partition("= {")[2]),
                         ("weather-from", "WEATHER_FROM", None), ("shift-click", "APP_CLICKS", None), ("ctrl-click", "APP_CLICKS", None),
                         ("click-in-use", "CLICKS_IN_USE", None), ("wheel-on-app", "APP_WHEELS", None), ("show-drives", "DRIVE_CHOICES", None),
-                        ("music-shows", "MUSIC_SHOWS", None), ("icon-tint", "ICON_TINTS", None), ("indicator-colour", "INDICATOR_COLOURS", None), ("weather-unit", "WEATHER_UNITS", None),
+                        ("music-shows", "MUSIC_SHOWS", None), ("music-sound-look", "SOUND_LOOKS", None), ("magnifier-shape", "MAGNIFIER_SHAPES", None), ("contrast", "CONTRAST_CHOICES", None), ("icon-tint", "ICON_TINTS", None), ("indicator-colour", "INDICATOR_COLOURS", None), ("weather-unit", "WEATHER_UNITS", None),
                         ("show-desktop-opens", "SHOW_DESKTOP_OPENS", None), ("icon-motion", "ICON_MOTIONS", None), ("indicator-motion", "INDICATOR_MOTIONS", None),
                         ("indicator-arrival", "INDICATOR_ARRIVALS", None), ("panels-style", "PANEL_STYLES", None),
                         ("start-menu-animation", "PANEL_MOTIONS", None), ("panels-animation", "PANEL_MOTIONS", None), ("menus-animation", "MENU_MOTIONS", None),

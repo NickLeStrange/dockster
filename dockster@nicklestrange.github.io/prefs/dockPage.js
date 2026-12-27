@@ -13,7 +13,8 @@ import {restoreDefaults} from '../shared/defaults.js';
 import {isFree, isUpright, setFree} from '../shared/dockPlace.js';
 import {_, LANGUAGES} from '../shared/language.js';
 import {
-    ALIGNED_ACROSS, ALIGNED_DOWN, CLICKS_IN_USE, DISPLAY_CHOICES, DRAG_OFF, HIDE_ANIMATIONS, HIDE_MODES, HOTKEYS,
+    ALIGNED_ACROSS, ALIGNED_DOWN, CLICKS_IN_USE, CONTRAST_CHOICES, DISPLAY_CHOICES, DRAG_OFF,
+    HIDE_ANIMATIONS, HIDE_MODES, HOTKEYS,
     POSITIONS, TOP_BAR_MODES,
 } from './choices.js';
 import {menuGroup, showAppsGroup} from './dockButtons.js';
@@ -246,14 +247,24 @@ function behaviourGroup(settings) {
         _('What a click on its icon does while you’re already in that app.'), CLICKS_IN_USE));
     group.add(switchRow(settings, 'show-labels', _('Names on hover'),
         _('Shows the name of an app, folder or button when you point at it. Off: no name appears.')));
-    group.add(sliderRow(settings, 'hover-delay', _('Hover delay'),
-        _('How long to rest the pointer on an icon before its previews or name appear.'),
+    group.add(sliderRow(settings, 'hover-delay', _('Time before a name appears'),
+        _('How long to rest the pointer on something first. For the pictures of an app’s windows, see Window previews and stacks.'),
         {lower: 0, upper: 2000, step: 50, format: ms => `${(ms / 1000).toFixed(2)} s`}));
     group.add(switchRow(settings, 'show-recent-files', _('Recent files in the menu'),
         _('Right-click an app to see the files you last opened with it, and open one again.')));
     group.add(tabsRow(settings));
     group.add(switchRow(settings, 'skip-overview', _('Go straight to the desktop'),
         _('When you log in, you see your desktop at once. Off: Dockster leaves it to GNOME, which may show all your windows and a search box first.')));
+    return group;
+}
+
+/** For who can't see it well, or can't use a mouse. */
+function accessGroup(settings) {
+    const group = new Adw.PreferencesGroup({title: _('Accessibility'),
+        description: _('To use the dock without a mouse, press Ctrl+Alt+Tab until Dock is chosen. Then the arrow keys go from icon to icon, Enter opens one, the Menu key opens its menu, and Escape goes back. A screen reader says what you’re on.')});
+    group.add(comboRow(settings, 'contrast', _('High contrast'),
+        _('Makes the dock and all that opens from it black, with white edges and clear marks. Your own colours come back when it’s off.'),
+        CONTRAST_CHOICES));
     return group;
 }
 
@@ -342,7 +353,8 @@ export function dockPage(settings, window) {
     for (const group of [languageGroup(settings), dockGroup(settings), spacingGroup(settings), taskbarGroup(settings),
         radialGroup(settings, window, HOTKEYS), pipGroup(settings, window, HOTKEYS),
         topBarGroup(settings), popupsGroup(settings), desktopGroup(settings),
-        displaysGroup(settings), behaviourGroup(settings), attentionGroup(settings), stacksGroup(settings),
+        displaysGroup(settings), behaviourGroup(settings), accessGroup(settings), attentionGroup(settings),
+        stacksGroup(settings),
         showAppsGroup(settings, window),
         appFoldersGroup(settings), foldersGroup(settings, window),
         menuGroup(settings, window), resetGroup(settings, window)])

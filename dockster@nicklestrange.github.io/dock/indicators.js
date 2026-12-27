@@ -25,7 +25,7 @@ import {ProgressBar, THICKNESS} from './progressBar.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 
 const MAX_MARKS = 4;
-const UNFOCUSED_OPACITY = 170;
+const UNFOCUSED_OPACITY = 170; // none in high contrast
 const GAP = 3; // px between marks, as in the stylesheet
 const WHITE = [255, 255, 255];
 const OUTLINE = 2; // px
@@ -283,6 +283,10 @@ class IconFrame extends St.BoxLayout {
             this._zoom());
     }
 
+    get _unfocused() {
+        return this._dock.docks.contrast.on ? 255 : UNFOCUSED_OPACITY;
+    }
+
     _showBeside(style, windows, focused, upright) {
         const size = this._size();
         // The focused app's first: with more than fit, they are among those shown.
@@ -306,7 +310,7 @@ class IconFrame extends St.BoxLayout {
                 .map(v => Math.max(1, v - 2 * (style.border ?? 0)));
             this.marks.add_child(new St.Widget({
                 style: `width: ${width}px; height: ${height}px; ${style.look(colours, upright ? 'vertical' : 'horizontal')}`,
-                opacity: app === focused ? 255 : UNFOCUSED_OPACITY,
+                opacity: app === focused ? 255 : this._unfocused,
                 x_align: Clutter.ActorAlign.CENTER,
                 y_align: Clutter.ActorAlign.CENTER,
                 pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
@@ -324,7 +328,7 @@ class IconFrame extends St.BoxLayout {
         this._halo.destroy_all_children();
         if (style === STYLES.outline && colours.length > 1)
             this._halo.add_child(new GradientOutline(colours, radius));
-        this._halo.opacity = this._halo.fullOpacity = focused || style !== STYLES.outline ? 255 : UNFOCUSED_OPACITY;
+        this._halo.opacity = this._halo.fullOpacity = focused || style !== STYLES.outline ? 255 : this._unfocused;
         this._halo.show();
     }
 });

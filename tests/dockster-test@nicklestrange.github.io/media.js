@@ -26,6 +26,7 @@ export async function mediaChecks(test, dock, win, {sleep, waitFor}) {
     Main.overview.hide();
     s.set_string('hide-mode', 'fixed');
     s.set_int('hover-delay', 100);
+    s.set_int('preview-delay', 100);
     const system = Shell.AppSystem.get_default();
     const app = await waitFor(() => system.lookup_app(VIDEO)?.get_windows().length && system.lookup_app(VIDEO), 9000);
     const [video] = app.get_windows(), away = () => mouse.move(m.x + 1500, m.y + 80), icon = () => dock.iconFor(VIDEO);

@@ -178,7 +178,7 @@ export class PreviewController {
             // Moving along the dock with a popup open: switch at once, unless it is on its way there. Otherwise wait
             // for a deliberate hover.
             const wait = this._popup === this._label ? 1 : AIM_MS;
-            const delay = this._popup ? wait : Math.max(1, this.settings.get_int('hover-delay'));
+            const delay = this._popup ? wait : Math.max(1, this._delayFor(icon));
             let from = global.get_pointer();
             this._showId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
                 const to = global.get_pointer();
@@ -196,6 +196,11 @@ export class PreviewController {
             this._cancelSpread();
             this._queueLeave();
         }
+    }
+
+    /** ms the pointer is to rest on it first. */
+    _delayFor(icon) {
+        return this.settings.get_int(this.kindFor(icon) === 'previews' ? 'preview-delay' : 'hover-delay');
     }
 
     /** Going on like this, the pointer comes to what is open (unless that is only a name). */

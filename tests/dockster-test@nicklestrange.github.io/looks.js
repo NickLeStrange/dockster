@@ -4,7 +4,7 @@
 // desktop. The first has the widgets' own, the others half of the themes each.
 
 const WIDGETS = ['start-menu', 'workspaces', 'cpu', 'memory', 'notes', 'clipboard', 'passwords', 'screenshot', 'background-apps', 'notifications', 'tray',
-    'weather', 'digital-clock', 'analog-clock', 'calendar', 'trash'];
+    'weather', 'digital-clock', 'analog-clock', 'calendar', 'trash', 'music', 'magnifier'];
 const ON_DESKTOP = WIDGETS.filter(name => !['workspaces', 'memory', 'background-apps'].includes(name));
 
 /** For each part, which looks of the dock and which of the desktop it has, from one up to another. */
@@ -14,9 +14,9 @@ export async function lookChecks(test, dock, part, {sleep, waitFor}) {
     const [[first, end], [firstLarge, endLarge]] = PARTS[part];
     const check = (...args) => test._check(...args), s = dock.settings, m = dock.monitor, {docks} = dock, {desktop} = docks;
     const choices = key => s.settings_schema.get_key(key).get_range().recursiveUnpack()[1];
-    const keys = s.settings_schema.list_keys().filter(key => key.endsWith('-look') && !['stack-look', 'taskbar-tile-look', 'fly-out-look'].includes(key));
+    const keys = s.settings_schema.list_keys().filter(key => key.endsWith('-look') && !['stack-look', 'taskbar-tile-look', 'fly-out-look', 'music-sound-look'].includes(key));
     const own = keys.filter(key => !key.startsWith('desktop-')), larger = keys.filter(key => key.startsWith('desktop-'));
-    check('sixty looks each, and more on the desktop', own.length === 15 && larger.length === 6 && own.every(key => choices(key).length === 60) &&
+    check('sixty looks each, and more on the desktop', own.length === 17 && larger.length === 7 && own.every(key => choices(key).length === 60) &&
         larger.every(key => choices(key).length === (key === 'desktop-meter-look' ? 41 : 51)), keys.map(key => `${key} ${choices(key).length}`));
     const boxOf = actor => [...actor.get_transformed_position(), ...actor.get_transformed_size()];
     /** What isn't there, or is over the edges of the screen; a dock at a side is longer than that, and scrolls. */
@@ -57,7 +57,7 @@ export async function lookChecks(test, dock, part, {sleep, waitFor}) {
     s.set_boolean('taskbar', false);
     await sleep(900);
 
-    ON_DESKTOP.forEach((name, i) => desktop.bring(`widget:show-${name}`, {x: m.x + 190 + (i < 8 ? i % 4 : i - 8) * 330, y: m.y + (i < 8 ? 90 + Math.floor(i / 4) * 130 : 440)}));
+    ON_DESKTOP.forEach((name, i) => desktop.bring(`widget:show-${name}`, {x: m.x + 190 + i % 5 * 330, y: m.y + 90 + Math.floor(i / 5) * 175}));
     await waitFor(() => ON_DESKTOP.every(name => desktop.itemFor(`widget:show-${name}`)), 3000);
     const there = [];
     for (let i = firstLarge; i < endLarge; i++) {

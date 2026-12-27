@@ -28,7 +28,7 @@ case $DOCKSTER_SCENE in startkeys|startmenu|resize|top) for f in /usr/share/appl
     *) printf '[Desktop Entry]\nType=Application\nName=-\nExec=true\nNoDisplay=true\n' > ~/.local/share/applications/"${f##*/}" ;; esac
 done ;; esac
 case $DOCKSTER_SCENE in
-pip|playpause|nowplaying) printf '%s\n' '[Desktop Entry]' Type=Application Name=Videos 'Exec=python3 /tmp/src/tests/testvideo.py sound Videos' \
+pip|playpause|nowplaying|pinned) printf '%s\n' '[Desktop Entry]' Type=Application Name=Videos "Exec=python3 /tmp/src/tests/testvideo.py $([ "$DOCKSTER_SCENE" = pinned ] && echo song || echo sound) Videos" \
     Icon="$(ls /usr/share/icons/Yaru/48x48@2x/apps/org.gnome.Totem.png 2>/dev/null || echo video-display)" > ~/.local/share/applications/io.github.dockster.Video.desktop ;;
 together) printf '%s\n' '[Desktop Entry]' Type=Application Name='Extension Manager' 'Exec=python3 /tmp/src/tests/testapp.py io.github.dockster.Manager "Extension Manager"' \
     Icon=org.gnome.Extensions > ~/.local/share/applications/io.github.dockster.Manager.desktop ;;
@@ -52,7 +52,7 @@ E="\$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/s
 [ $DOCKSTER_SCENE = fresh ] || { gjs -m /tmp/src/tests/plain.js > "\$E/plain.gschema.override" && glib-compile-schemas "\$E"; } # from a plain dock
 dbus-update-activation-environment --all
 export WAYLAND_DISPLAY=wayland-0; dbus-update-activation-environment WAYLAND_DISPLAY; unset WAYLAND_DISPLAY
-case $DOCKSTER_SCENE in mute|volume|wheel|alarm|stopwatch|pip|playpause|nowplaying) . /tmp/src/tests/sound.sh ;; esac
+case $DOCKSTER_SCENE in mute|volume|wheel|alarm|stopwatch|pip|playpause|nowplaying|pinned) . /tmp/src/tests/sound.sh ;; esac
 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 > /tmp/out/shell.log 2>&1 & S=\$!
 for _ in \$(seq 240); do [ -e /tmp/out/done ] && break; sleep 0.5; done
 kill \$S

@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """A window with a video in the middle of a page, for picture in picture: it moves while it plays, lets others control it
 (MPRIS) and, with "sound", can be heard. What it was asked goes to /tmp/video.log, how many pictures it drew to /tmp/video.frames.
-Usage: testvideo.py [sound [NAME]]"""
+Usage: testvideo.py [sound|song [NAME]]: one tone, or a little tune with drums"""
 import math
+import random
 import struct
 import subprocess
 import sys
@@ -27,7 +28,7 @@ XML = """<node><interface name="org.mpris.MediaPlayer2"><property name="Identity
 app = Gtk.Application(application_id=ID)
 NAME = sys.argv[2] if len(sys.argv) > 2 else "Test Video"
 state = {"playing": True, "time": 0.0, "frames": 0, "title": TITLE}
-LENGTH, COVER = 240, "/tmp/cover.png"
+LENGTH, COVER, RATE = 240, "/tmp/cover.png", 16000
 
 
 def log(text):
@@ -124,6 +125,20 @@ def value(_bus, _sender, _path, _iface, name):
             "Position": GLib.Variant("x", int(state["time"] * 1e6)), "Metadata": metadata()}[name]
 
 
+def tone(i):
+    return 6000 * math.sin(i / RATE * 440 * math.tau)
+
+
+def song(i):
+    """Half a second a chord: bass and three notes that fade, and a drum on each beat."""
+    t, beat = i / RATE, i / RATE % 0.5
+    root = (220, 175, 262, 196)[int(t / 2) % 4]
+    fades = math.exp(-beat * 5)
+    chord = sum(math.sin(t * root * step * math.tau) * loud * fades
+                for step, loud in ((0.5, 1), (1, 0.8), (1.26, 0.6), (1.5, 0.6), (3 + int(t * 4) % 3, 0.5), (6, 0.25)))
+    return 2600 * chord + 5000 * math.sin(60 * beat * math.tau) * math.exp(-beat * 14) + random.uniform(-2200, 2200) * math.exp(-(t % 0.25) * 30)
+
+
 def startup(_app):
     cover = cairo.ImageSurface(cairo.FORMAT_ARGB32, 300, 300)
     draw(None, cairo.Context(cover), 300, 300)
@@ -132,10 +147,11 @@ def startup(_app):
     for interface in Gio.DBusNodeInfo.new_for_xml(XML).interfaces:
         bus.register_object("/org/mpris/MediaPlayer2", interface, handle, value, None)
     Gio.bus_own_name_on_connection(bus, "org.mpris.MediaPlayer2.dockstertest", Gio.BusNameOwnerFlags.NONE, None, None)
-    if "sound" in sys.argv:
+    if {"sound", "song"} & set(sys.argv):
+        sound = song if "song" in sys.argv else tone
         with wave.open("/tmp/film.wav", "wb") as out:
-            out.setparams((1, 2, 8000, 0, "NONE", ""))
-            out.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(i / 8000 * 440 * math.tau))) for i in range(8000 * 200)))
+            out.setparams((1, 2, RATE, 0, "NONE", ""))
+            out.writeframes(b"".join(struct.pack("<h", int(sound(i))) for i in range(RATE * (40 if sound is song else 200))))
         subprocess.Popen(["pw-play", "-P", f'{{media.name="{TITLE}"}}', "/tmp/film.wav"])
 
 

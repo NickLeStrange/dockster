@@ -113,6 +113,17 @@ const DOCK = {
         photo: 'Photo', eye: 'Eye', movie: 'Film camera',
         binoculars: 'Binoculars', periscope: 'Periscope', chameleon: 'Chameleon', birdie: 'Watch the birdie',
     },
+    'magnifier-look': {
+        ...BUTTON, happy: 'Happy magnifier', detective: 'Detective', spectacles: 'Spectacles', owl: 'Owl',
+        telescope: 'Telescope', microscope: 'Microscope', ant: 'Ant', snail: 'Snail', monocle: 'Monocle',
+        fishbowl: 'Fish bowl', flower: 'Flower',
+    },
+    'music-look': {
+        classic: 'Classic', card: 'Card', light: 'White', glass: 'Glass', neon: 'Neon sign', record: 'Vinyl record',
+        disc: 'Shiny disc', cassette: 'Cassette tape', radio: 'Old radio', boombox: 'Boombox',
+        pocketplayer: 'Pocket player', headphones: 'Headphones', cat: 'Cat', robot: 'Robot', aurora: 'Northern lights',
+        sheet: 'Sheet music', piano: 'Piano', stage: 'Stage lights', bubblegum: 'Bubblegum', terminal: 'Terminal',
+    },
 };
 
 const same = {same: 'Same as on the dock'};
@@ -157,6 +168,11 @@ const DESKTOP = {
         enchantedsword: 'Enchanted sword', volcano: 'Volcano', crystalball: 'Crystal ball', neonring: 'Neon rings',
         brokensignal: 'Broken signal',
         neonskyline: 'Neon skyline', solarpanels: 'Solar panels', treeoflife: 'Tree of life', windpower: 'Wind power',
+    },
+    'desktop-music-look': {
+        ...same, nowplaying: 'Now playing', poster: 'Poster', turntable: 'Record player', boombox: 'Boombox',
+        cassette: 'Cassette tape', jukebox: 'Jukebox', concert: 'Concert', gramophone: 'Gramophone',
+        catband: 'Cat band', pocketplayer: 'Pocket player',
     },
     'desktop-card-look': {
         ...same, glass: 'Glass', light: 'White', sunrise: 'Sunrise', neon: 'Neon sign', paper: 'Paper', wood: 'Wood',

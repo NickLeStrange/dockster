@@ -52,7 +52,23 @@ all('dock-digital-clocks', 'digital-clock-look', [124, 54]);
 all('dock-analog-clocks', 'analog-clock-look', [124, 64]);
 all('dock-weather', 'weather-look', [124, 56]);
 all('dock-background-looks', 'background-apps-look', [124, 56]);
+all('dock-music-looks', 'music-look', [150, 44]);
+all('dock-desktop-music', 'desktop-music-look', [150, 104], [1, 11]);
 all('dock-desktop-meters', 'desktop-meter-look', [150, 104], [11, 41]);
+
+// The ways to show the sound.
+const {SOUND_LOOKS} = await import(`file://${dir}/prefs/choices.js`);
+settings.set_boolean('music-sound', true);
+picture('dock-sound-looks', 640, 3 * 96 + 22, cr => {
+    board(cr, 640, 3 * 96 + 22);
+    SOUND_LOOKS.forEach(([sound, title], i) => {
+        settings.set_string('music-sound-look', sound);
+        const [x, y] = [20 + i % 3 * 206, 18 + Math.floor(i / 3) * 96];
+        put(cr, 'music-look', 'card', x, y, 188, 56);
+        write(cr, title, x, y + 65, 188, 11.5, WHITE, {alpha: 0.75, weight: 400, like: 'Next twelve hours g'});
+    });
+});
+settings.reset('music-sound');
 
 const THEMES = Object.entries(LOOK_NAMES['digital-clock-look']).slice(20);
 picture('dock-themes', 1000, 8 * 78 + 22, cr => {

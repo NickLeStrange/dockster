@@ -85,6 +85,11 @@ export class DockPopup extends PopupMenu.PopupMenu {
         this.keepPlace();
     }
 
+    /** GNOME would have Enter on what it hangs from open it, once it has been made; on the dock that uses the item. */
+    _onKeyPress() {
+        return Clutter.EVENT_PROPAGATE;
+    }
+
     _add() {
         Main.uiGroup.add_child(this.actor);
         setReading(this.actor);

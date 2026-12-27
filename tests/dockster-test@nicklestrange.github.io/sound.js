@@ -32,6 +32,7 @@ export async function soundChecks(test, dock, win, {sleep, waitFor}) {
     new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
     s.set_string('hide-mode', 'fixed');
     s.set_int('hover-delay', 50);
+    s.set_int('preview-delay', 50);
     await sleep(500);
 
     // ---- Notifications ----

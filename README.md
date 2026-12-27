@@ -251,7 +251,24 @@ Music or a video has a pause sign on its app's icon, and on the small picture of
 Put the music on your dock: the cover, the song and who it's by. Click it to skip, or to go to another part of the song.
 [More about it](docs/guide.md#music)
 
-![The settings for the music](docs/images/settings-music.png)
+![The music in some of its looks](docs/images/dock-music-looks.png)
+
+Give it one of sixty looks, let bars dance to the sound, or pin it above your windows so that it's always in view.
+[How that works](docs/guide.md#keep-the-music-in-view)
+
+![Pinning the music above a window](docs/images/pinned.gif)
+
+### Zoom in on anything
+
+Hold **Super** and **Ctrl** and turn the mouse wheel: everything on your screen gets larger. Or put the magnifier on your dock and click it.
+[More about it](docs/guide.md#magnifier)
+
+![Zooming in with the mouse wheel](docs/images/magnifier.gif)
+
+### For every pair of eyes and hands
+
+The dock follows GNOME's high contrast, works with the keyboard alone, and tells screen readers what's on it.
+[More about it](docs/guide.md#easier-to-see-hear-and-reach)
 
 ### Leave the mouse alone
 

@@ -91,8 +91,9 @@ Your looks are part of [your backups](guide.md#backups).
 | Notifications | | While notifications wait, while Do Not Disturb is on |
 | Trash | | While it's empty, while it's full |
 | Workspaces | Number | The one you're on |
+| Music | Song, artist | While music plays, while it's paused |
 | Cards on your desktop | Name, what there is to tell | |
-| Start menu, tray, background apps, notes, clipboard, passwords, screenshots | | |
+| Start menu, tray, background apps, notes, clipboard, passwords, screenshots, magnifier | | |
 
 A look is made for one kind of widget. One for a clock works for both clocks, on the dock and on the desktop, but not for the trash.
 

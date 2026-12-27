@@ -10,12 +10,14 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {flownOut, isStart, SHOW_APPS} from '../shared/layout.js';
+import {splitDelays} from '../shared/modes.js';
 import {dataFile} from '../shared/storage.js';
 import {Backups} from './backups.js';
 import {Assistive} from './assistive.js';
 import {Attention} from './attention.js';
 import {BrowserTabs} from './browserTabs.js';
 import {ClipboardHistory} from './clipboardHistory.js';
+import {forgetCovers} from './cover.js';
 import {chosenDisplays, displays} from './displays.js';
 import {Desktop} from './desktop.js';
 import {Dock} from './dock.js';
@@ -24,9 +26,12 @@ import {Drives} from './drives.js';
 import {DragOff} from './dragOff.js';
 import {Hotkeys} from './hotkeys.js';
 import {LaunchMotion} from './launchMotion.js';
+import {Listening} from './listening.js';
 import {LookClock} from './lookClock.js';
 import {OwnLooks} from './ownLooks.js';
 import {followOwnPictures} from './ownPictures.js';
+import {Contrast} from './contrast.js';
+import {Magnifier} from './magnifier.js';
 import {MediaPlayers} from './mediaPlayers.js';
 import {MinimizeEffects} from './minimize.js';
 import {OpenCloseEffects} from './openClose.js';
@@ -34,6 +39,7 @@ import {Notices} from './notices.js';
 import {OverviewDash} from './overviewDash.js';
 import {PasswordStore} from './passwordStore.js';
 import {PictureInPicture} from './pip.js';
+import {PinnedMusic} from './pinnedMusic.js';
 import {PopupPlaces} from './popupPlaces.js';
 import {ProgressWatcher} from './progress.js';
 import {RadialDock} from './radialDock.js';
@@ -54,8 +60,10 @@ export class Docks {
     constructor(extension) {
         this.settings = extension.getSettings();
         this._extension = extension;
+        splitDelays(this.settings);
         this._docks = new Map(); // display's index -> Dock
         this._windows = new Set(); // whose workspace is followed
+        this.contrast = new Contrast(this.settings, () => this._syncContrast());
         this.progress = new ProgressWatcher(() => {
             this.all.forEach(dock => dock.syncProgress());
             this.desktop.sync();
@@ -88,6 +96,8 @@ export class Docks {
         this.statusItems = new StatusItems();
         this.weather = new Weather(this.settings);
         this.lookClock = new LookClock(this);
+        this.listening = new Listening(this);
+        this.magnifier = new Magnifier(this);
         this.launchMotion = new LaunchMotion(this);
         this.dragOff = new DragOff(this);
         this.desktop = new Desktop(this);
@@ -124,6 +134,7 @@ export class Docks {
             this.desktop.refreshWidgets();
         });
         this.pip = new PictureInPicture(this);
+        this.pinnedMusic = new PinnedMusic(this);
         this.radial = new RadialDock(this);
         this.hotkeys = new Hotkeys(this);
         this.attention = new Attention(this);
@@ -131,6 +142,19 @@ export class Docks {
         this.all.forEach(dock => dock.placement.syncPanel());
         this._popupPlaces = new PopupPlaces(this);
         this.screenshots = new Screenshots(this.settings);
+    }
+
+    /** All that has colours of its own; what opens from the dock takes them as it opens. */
+    _syncContrast() {
+        for (const dock of this.all) {
+            dock.previews.close();
+            dock.look.makeBackdrop();
+            dock.syncMarks();
+            dock.refreshWidgets();
+        }
+        this.desktop.areas.forEach(area => area.onSettingChanged('desktop-panel-colour'));
+        this.desktop.refreshWidgets();
+        this.pinnedMusic.match();
     }
 
     /** As if the settings for them had changed. */
@@ -147,6 +171,7 @@ export class Docks {
 
     /** A backup was put back, in the settings window. */
     _reload() {
+        splitDelays(this.settings);
         this._loadNotes();
         this.time.alarms.load();
         this.passwords.forget();
@@ -306,6 +331,7 @@ export class Docks {
             });
             this.desktop.sync();
             this.radial?.sync();
+            this.pinnedMusic?.sync();
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -323,6 +349,7 @@ export class Docks {
         this._popupPlaces.stop();
         this.screenshots.stop();
         this.pip.stop();
+        this.pinnedMusic.stop();
         this.radial.stop();
         this.dragOff.destroy();
         this.clearDesktop.stop();
@@ -341,8 +368,12 @@ export class Docks {
         this._syncId = this._flyOutId = this._badgesId = 0;
         this.overviewDash.stop();
         this.notices.stop();
+        this.contrast.stop();
+        this.listening.stop();
+        this.magnifier.stop();
         this.sounds.stop();
         this.players.stop();
+        forgetCovers();
         this.drives.stop();
         this.windowGroups.stop();
         this.progress.stop();

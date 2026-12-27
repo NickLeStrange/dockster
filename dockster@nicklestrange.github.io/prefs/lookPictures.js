@@ -11,8 +11,10 @@ import {dateWords, dayText, monthPage, numericDate, pageText, timeText} from '..
 import {_, n_} from '../shared/language.js';
 import {LOOKS} from '../shared/looks.js';
 import {isAnimated} from '../shared/moving.js';
+import {inOrder, note} from '../shared/musicLooks.js';
 import {lookName, ownId} from '../shared/ownLooks.js';
 import {drawPart, Looks, Pen, placed} from '../shared/pen.js';
+import {sampleLevels} from '../shared/soundLooks.js';
 import {sampleView} from '../shared/weather.js';
 import {PLAIN_MOVES} from '../shared/workspaceLooks.js';
 
@@ -27,7 +29,7 @@ export const ON_DOCK = {
     'desktop-digital-look': 'digital-clock-look', 'desktop-analog-look': 'analog-clock-look',
     'desktop-calendar-look': 'calendar-look',
     'desktop-weather-look': 'weather-look', 'desktop-meter-look': 'meter-look',
-    'desktop-card-look': 'notifications-look',
+    'desktop-music-look': 'music-look', 'desktop-card-look': 'notifications-look',
 };
 
 /** The workspace switcher's plain looks, [aspect of one, how to draw it]: the dock makes those of actors. */
@@ -140,6 +142,23 @@ function workspaceLook(name) {
     return draw ? {aspect, draw, moves: PLAIN_MOVES[name]} : LOOKS['workspaces-look'].get(name);
 }
 
+/** With something in place of a cover, and of the sound. */
+function drawMusic(p, look, data) {
+    const now = {...data, levels: data.levels && sampleLevels(p.time)};
+    if (!look.cover) { // one of the user's own
+        drawPart(p, look, now, LIGHT);
+        inside(p, look, look.icon, () => drawCover(p, 0.12));
+        return;
+    }
+    inOrder(now, part => drawPart(p, look, now, LIGHT, part), () =>
+        inside(p, look, look.cover, () => drawCover(p, look.isRound ? 0.5 : 0.12)));
+}
+
+function drawCover(p, round) {
+    p.box(0, 0, 1, 1, round, ['#ff8a5c', '#5b34c4']);
+    note(p, 0.42, 0.72, 0.58, '#ffffff');
+}
+
 const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
 
 function timeFormat(settings) {
@@ -161,6 +180,13 @@ const DATA = {
     'meter-look': () => METER,
     'notifications-look': () => ({waiting: true, quiet: false}),
     'trash-look': () => 'items',
+    'music-look': settings => ({
+        title: _('Song title'),
+        artist: _('Artist'),
+        playing: true,
+        sound: settings.get_string('music-sound-look'),
+        levels: settings.get_boolean('music-sound') ? sampleLevels() : null,
+    }),
     'desktop-card-look': () => ({name: _('Notifications'), detail: n_('1 waiting', '{count} waiting', 2), extra: 0}),
 };
 
@@ -204,7 +230,7 @@ export function sampleData(settings, key) {
         return [DATA[key]?.(settings) ??
             (key === 'desktop-meter-look'
                 ? METER
-                : key === 'desktop-weather-look' ? DATA['weather-look'](settings) : {})];
+                : DATA[ON_DOCK[key]]?.(settings) ?? {})];
     }
 }
 
@@ -240,9 +266,13 @@ export function drawLook(cr, w, h, settings, wantedKey, wantedName, time = 0, da
         special(new Pen(cr, w, h, lookAspect(settings, wantedKey, wantedName), time), look);
         return;
     }
+    const shows = data ?? (ownId(name) ? sampleData(settings, key).at(-1) : dataFor(settings, key, time > 0));
+    if (ON_DOCK[key] === 'music-look' || key === 'music-look') {
+        drawMusic(new Pen(cr, w, h, lookAspect(settings, key, name), time), look, shows);
+        return;
+    }
     cr.save();
-    looks.draw(cr, w, h, name,
-        data ?? (ownId(name) ? sampleData(settings, key).at(-1) : dataFor(settings, key, time > 0)), LIGHT, time);
+    looks.draw(cr, w, h, name, shows, LIGHT, time);
     cr.restore();
     if (key === 'desktop-card-look') {
         const bell = 'notifications-look', bellTime = isAnimated(settings, bell) ? time : 0;

@@ -14,6 +14,7 @@ import St from 'gi://St';
 import {cssColour, isLight, parseColour} from '../shared/colours.js';
 import {average} from '../shared/gradients.js';
 import {GradientFill} from './backdrop.js';
+import {PLAIN_PANEL} from './contrast.js';
 import {coloursOf} from './look.js';
 import {toggleStyleClass} from './util.js';
 
@@ -22,11 +23,13 @@ const NOT_WANTED = 'bms-popup-blur-skip';
 const BLURRED = 'bms-popup-blurred';
 
 /**
- * How panels look: {colour, gradient, opacity, radius, blur, isChosen}, or null: as the theme has them. theme: {colour,
- * radius} of that
+ * How panels look: {colour, gradient, opacity, radius, blur, isChosen, isPlain}, or null: as the theme has them. theme:
+ * {colour, radius} of that
  */
 export function panelLook(docks, theme) {
     const {settings} = docks;
+    if (docks.contrast.on)
+        return {...theme, ...PLAIN_PANEL};
     const style = settings.get_string('panels-style');
     const opacity = 1 - settings.get_int('panels-transparency') / 100;
     const own = {
@@ -106,9 +109,10 @@ export const PanelSkin = GObject.registerClass({
         const {colour, gradient, opacity, radius, blur} = look;
         const alpha = this.blurred && !look.isChosen ? Math.min(opacity, 0.35) : opacity;
         toggleStyleClass(this, WANTED, blur && opacity < 1);
-        const edge = isLight(mainColour(look)) ? [0, 0, 0] : [255, 255, 255];
+        const edge = look.isPlain || !isLight(mainColour(look)) ? [255, 255, 255] : [0, 0, 0];
         this.set_style(`background-color: ${cssColour(colour, gradient ? 0 : alpha)}; border-radius: ${radius}px; ` +
-            `border: 1px solid ${cssColour(edge, 0.14 * Math.min(1, opacity * 2))};`);
+            `border: ${look.isPlain ? '2px' : '1px'} solid ` +
+            `${cssColour(edge, look.isPlain ? 1 : 0.14 * Math.min(1, opacity * 2))};`);
         if (gradient) {
             if (!this._fill) {
                 this._fill = new GradientFill({x_expand: true, y_expand: true});

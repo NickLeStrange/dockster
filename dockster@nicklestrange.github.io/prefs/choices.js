@@ -503,6 +503,30 @@ export const MUSIC_SHOWS = [
     ['cover', 'The cover', 'only the picture of the album.'],
     ['cover-title', 'Cover and title', 'the picture, with the song and who it’s by beside it.'],
 ];
+export const CONTRAST_CHOICES = [
+    ['gnome', 'As in GNOME’s settings', 'it follows High Contrast, on GNOME’s page Accessibility.'],
+    ['always', 'Always', 'also while that’s off.'],
+    ['never', 'Never', 'the dock keeps the colours you gave it.'],
+];
+export const SOUND_LOOKS = [
+    ['bars', 'Bars', 'they jump up from the bottom.'],
+    ['mirror', 'Bars from the middle', 'they grow up and down at once.'],
+    ['blocks', 'Blocks', 'stacks of little blocks, as on an old hi-fi.'],
+    ['dots', 'Dots', 'a row of dots that swell.'],
+    ['wave', 'Wave', 'a line that ripples.'],
+    ['hills', 'Hills', 'a line with a filled landscape below it.'],
+    ['icicles', 'Icicles', 'bars that hang from the top.'],
+    ['rainbow', 'Rainbow', 'bars in colours, from the bass to the high notes.'],
+    ['glow', 'Glow', 'a light behind the cover that swells with the bass.'],
+];
+export const MAGNIFIER_SHAPES = [
+    ['screen', 'The whole screen', 'everything gets larger, and the view follows the pointer.'],
+    ['lens', 'A lens', 'only what’s around the pointer gets larger, as under a magnifying glass.'],
+    ['top', 'The top half', 'the upper half of the screen shows what’s at the pointer, larger.'],
+    ['bottom', 'The bottom half', 'the lower half of the screen shows what’s at the pointer, larger.'],
+    ['left', 'The left half', 'the left half of the screen shows what’s at the pointer, larger.'],
+    ['right', 'The right half', 'the right half of the screen shows what’s at the pointer, larger.'],
+];
 export const ICON_TINTS = [
     ['none', 'Their own colours', 'icons look the way their makers drew them.'],
     ['grey', 'Black and white', 'all the colour is taken out.'],
@@ -518,6 +542,9 @@ export const HOTKEYS = [
     ['key-toggle-dock', 'Hide or show the dock', 'The dock stays away, or stays in view, until you press it again.'],
     ['key-screenshot', 'Take a screenshot',
         'Choose what to take, and then draw on it. It works without the camera on the dock too.'],
+    ['key-magnifier', 'Switch the magnifier on or off', 'It works without the magnifier on the dock too.'],
+    ['key-zoom-in', 'Zoom in', 'Makes everything a step larger, and switches the magnifier on if it’s off.'],
+    ['key-zoom-out', 'Zoom out', 'Makes everything a step smaller, until it has its normal size again.'],
     ['key-radial', 'Open the radial dock', 'Your apps and widgets in a circle, in the middle of the screen.'],
     ['key-pip', 'Picture in picture',
         'Keeps the video that’s playing in view, in a small picture on top of everything. Press it again to close that.'],

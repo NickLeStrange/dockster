@@ -20,6 +20,11 @@ export class DockColours {
         this._settings = dock.settings;
     }
 
+    /** In high contrast. */
+    get _isPlain() {
+        return this._dock.docks.contrast.on;
+    }
+
     /** What is drawn straight on the dock, [r, g, b]. */
     get ink() {
         return this._dock.isLight ? DARK : LIGHT;
@@ -27,12 +32,14 @@ export class DockColours {
 
     /** Behind a bar of progress. */
     get trackColour() {
-        return cssColour(this.ink, 0.25);
+        return cssColour(this.ink, this._isPlain ? 0.5 : 0.25);
     }
 
     /** The colours of the marks of an app's windows (indicators.js) and of its progress; or of a folder's, by its icon.
      * One, or several for a gradient. light: what they are on is, if not the dock. */
     marks(of, light = this._dock.isLight) {
+        if (this._isPlain)
+            return [light ? DARK : LIGHT];
         switch (this._settings.get_string('indicator-colour')) {
         case 'app':
             return [this._ofIcon(of, light)];

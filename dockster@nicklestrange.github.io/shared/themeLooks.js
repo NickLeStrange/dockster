@@ -12,6 +12,7 @@ import {words} from './desktopCards.js';
 import {highLow, hoursRow} from './desktopWeather.js';
 import {colon} from './digitalLooks.js';
 import {own} from './meterLooks.js';
+import {drawSound, isBehind, player, songWords} from './musicLooks.js';
 import {roundedBox} from './shapes.js';
 import {THEMES} from './themes.js';
 import {bin, papers} from './trashLooks.js';
@@ -282,6 +283,15 @@ const MADE = {
     'clipboard-look': signed(SIGNS.clipboard),
     'passwords-look': signed(SIGNS.key),
     'screenshot-look': signed(SIGNS.camera),
+    'magnifier-look': signed(SIGNS.lens),
+    'music-look': theme => {
+        const over = top(theme), size = (1 - over) * 0.66;
+        return player({
+            ink: theme.ink, accent: theme.accent, cover: [0.5 - size / 2, middleOf(theme) - size / 2, size],
+            top: over + (1 - over) * 0.22, bottom: (1 - over) * 0.22, left: 1, right: 0.26,
+            options: {font: theme.font}, art: (p, w) => plate(p, theme, 0.03, 0.03, w - 0.06, 0.94),
+        });
+    },
 
     'desktop-digital-look': theme => ({
         aspect: 2.1, size: 2.2,
@@ -317,6 +327,17 @@ const MADE = {
             hoursRow(p, view, x, y + h * 0.56, w, h * 0.44, 6, 2, ink, light);
         },
     }),
+    'desktop-music-look': theme => {
+        const over = top(theme), high = 1 - over, cover = [0.2, over + high * 0.17, high * 0.66];
+        const left = cover[0] + cover[2] + 0.12;
+        return {
+            aspect: 2.5, size: 2.2, colour: theme.ink, cover,
+            draw: p => plate(p, theme, 0.02, 0.02, 2.46, 0.96, {veil: calm(theme)}),
+            sound: (p, d) => drawSound(p, d, [left, over + high * 0.62, 2.3 - left, high * 0.2], theme.accent, cover),
+            front: (p, d) => songWords(p, d, [left, over + high * (d.levels && !isBehind(d) ? 0.2 : 0.3), 2.3 - left,
+                high * 0.36], theme.ink, {second: theme.accent, font: theme.font}),
+        };
+    },
     'desktop-card-look': theme => ({
         aspect: 2.85, size: 1.35, colour: theme.ink, icon: [0.24, middleOf(theme, 0.03, 0.94) - 0.27, 0.54],
         draw(p, data) {

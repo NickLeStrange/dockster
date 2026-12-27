@@ -30,7 +30,10 @@ import {ownLooksChecks} from './ownLooks.js';
 import {panelsChecks} from './panels.js';
 import {mouseChecks} from './mouse.js';
 import {movingChecks} from './moving.js';
+import {accessChecks} from './access.js';
+import {magnifierChecks} from './magnifier.js';
 import {musicChecks} from './music.js';
+import {musicMoreChecks} from './musicMore.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
 import {passwordChecks} from './passwords.js';
@@ -2432,6 +2435,12 @@ export default class DocksterTest extends Extension {
             await fittingChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'finding') {
             await findingChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'access') {
+            await accessChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'magnifier') {
+            await magnifierChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'music-more') {
+            await musicMoreChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'music') {
             await musicChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'flyout') {
