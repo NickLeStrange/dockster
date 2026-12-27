@@ -4,7 +4,9 @@
 set -euo pipefail
 export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/rt GDK_BACKEND=broadway GSK_RENDERER=cairo GSETTINGS_BACKEND=memory
 mkdir -p /tmp/rt /tmp/home; chmod 700 /tmp/rt
-cp -r /src/dockster@nicklestrange.github.io /tmp/dockster && glib-compile-schemas /tmp/dockster/schemas
+D=$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io  # (where it can update itself)
+mkdir -p "$(dirname "$D")"
+cp -r /src/dockster@nicklestrange.github.io "$D" && glib-compile-schemas "$D/schemas"
 gtk4-broadwayd :5 > /dev/null 2>&1 &
 sleep 1
-BROADWAY_DISPLAY=:5 timeout 100 gjs -m /src/tests/pictures.js /tmp/dockster
+BROADWAY_DISPLAY=:5 timeout 100 gjs -m /src/tests/pictures.js "$D"

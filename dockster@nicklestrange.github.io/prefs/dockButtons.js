@@ -9,7 +9,8 @@ import Gtk from 'gi://Gtk';
 
 import {_} from '../shared/language.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
-import {appRow, chooseApp, FALLBACK_ICON, isOfKind} from './apps.js';
+import {isSystemMonitor, systemMonitor} from '../shared/systemMonitors.js';
+import {appRow, chooseApp, FALLBACK_ICON} from './apps.js';
 import {chooseImage} from './images.js';
 import {listRows, removeButton, resetButton, switchRow, unlessLocked, withNow} from './rows.js';
 
@@ -63,7 +64,9 @@ export function menuGroup(settings, window) {
         title: _('Resource manager'),
         dialog: _('Resource Manager'),
         help: _('The app that shows how busy your computer is. It’s at the top of this menu, for when things feel slow.'),
-        first: isOfKind('Monitor'),
+        first: isSystemMonitor,
+        usual: () => systemMonitor(Gio.AppInfo.get_all()),
+        none: _('{name} (not installed)', {name: _('Resource Manager')}),
     }));
     const own = new Adw.ActionRow({title: _('Your own apps')});
     const add = new Gtk.Button({label: _('Add App…'), valign: Gtk.Align.CENTER});

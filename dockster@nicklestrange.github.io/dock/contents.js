@@ -9,12 +9,12 @@ import GLib from 'gi://GLib';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {_} from '../shared/language.js';
-import {isPinnedKey, SHOW_APPS, SHOW_DESKTOP} from '../shared/layout.js';
+import {isPinnedKey, isSeparatorKey, SHOW_APPS, SHOW_DESKTOP} from '../shared/layout.js';
 import * as Pinned from './pinned.js';
 
 const GROUPS_TYPE = 'a(ssas)';
-const FOLDER = 'folder:', WIDGET = 'widget:';
-const CHANGED = ['app-groups', 'folders', 'dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out',
+const FOLDER = 'folder:', WIDGET = 'widget:', SEPARATORS = 'own-separators';
+const CHANGED = [SEPARATORS, 'app-groups', 'folders', 'dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out',
     'desktop-items', 'desktop-groups',
     'hidden-icons']; // by what can be undone
 
@@ -55,6 +55,8 @@ export function takeOff(settings, key) {
         writePinned(settings, Pinned.remove(readPinned(settings), key));
     else if (folderUri(key))
         settings.set_strv('folders', settings.get_strv('folders').filter(uri => uri !== folderUri(key)));
+    else if (isSeparatorKey(key))
+        settings.set_strv(SEPARATORS, settings.get_strv(SEPARATORS).filter(other => other !== key));
     else
         settings.set_boolean(switchFor(key), false);
 }
@@ -66,6 +68,8 @@ export function putOn(settings, key, group = null) {
         writePinned(settings, Pinned.addGroup(readPinned(settings), group));
     else if (folderUri(key) && !folders.includes(folderUri(key)))
         settings.set_strv('folders', [...folders, folderUri(key)]);
+    else if (isSeparatorKey(key))
+        settings.set_strv(SEPARATORS, [...settings.get_strv(SEPARATORS), key]);
     else if (switchFor(key))
         settings.set_boolean(switchFor(key), true);
 }

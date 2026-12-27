@@ -9,6 +9,8 @@ import St from 'gi://St';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {hand} from './desktop.js';
+
 const BLUR = 'blur-my-shell@aunetx';
 const FULL = BoxPointer.PopupAnimation.FULL;
 
@@ -16,6 +18,36 @@ const colourAt = async (x, y) => {
     const [c] = await new Shell.Screenshot().pick_color(x, y);
     return [c.red, c.green, c.blue];
 };
+/** While the start menu is dragged larger and smaller: how far, in px, the blur behind it is off in each frame. */
+async function blurWhileResizing(test, bubble, target, mouse) {
+    const blurs = [];
+    const look = actor => {
+        if (actor.has_style_class_name?.('bms-popup-blurred-widget') && actor.mapped)
+            blurs.push(actor);
+        actor.get_children().forEach(look);
+    };
+    look(Main.uiGroup);
+    const edges = actor => {
+        const rect = actor.get_transformed_extents(), from = rect.get_top_left(), to = rect.get_bottom_right();
+        return [from.x, from.y, to.x, to.y];
+    };
+    const off = [], tall = new Set();
+    const drawn = global.stage.connect('after-paint', () => {
+        const want = edges(target);
+        tall.add(Math.round(want[3] - want[1]));
+        off.push(Math.min(...blurs.map(blur => Math.max(...edges(blur).map((v, i) => Math.abs(v - want[i]))))));
+    });
+    const [x, y] = mouse.middle(bubble.grips.grips.get('top-right'));
+    await mouse.move(x, y);
+    await mouse.button('PRESSED');
+    await mouse.move(x + 150, y - 120, 30);
+    test._shot('panels-blur-resizing');
+    await mouse.move(x - 40, y + 60, 40);
+    await mouse.button('RELEASED');
+    global.stage.disconnect(drawn);
+    return {blurs: blurs.length, sizes: tall.size, frames: off.length, worst: Math.round(Math.max(...off)),
+        late: off.filter(v => v > 3).length};
+}
 const poseOf = a => [a.translation_x, a.translation_y, a.scale_x, a.scale_y, a.rotation_angle_z, a.rotation_angle_x, a.rotation_angle_y].map(v => Math.round(v * 100)).join();
 const REST = [0, 0, 100, 100, 0, 0, 0].join();
 
@@ -225,6 +257,8 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
         await sleep(300);
         bubble.open(BoxPointer.PopupAnimation.NONE); // as GNOME has it at first: Blur my Shell blurs that by itself
         await sleep(800);
+        const plain = await blurWhileResizing(test, bubble, bubble.box, hand(sleep));
+        check('Blur my Shell keeps up while the start menu is resized, in the theme\'s colours', plain.blurs && plain.sizes > 20 && !plain.late, JSON.stringify(plain));
         bubble.close(BoxPointer.PopupAnimation.NONE);
         s.set_int('panels-transparency', 40);
         await sleep(300);
@@ -233,6 +267,8 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
         await sleep(500);
         check('Blur my Shell blurs behind it, once', blurred && !bubble.box.has_style_class_name('bms-popup-blurred'), bubble.box.style_class);
         await test._shot('panels-blurred');
+        const glass = await blurWhileResizing(test, bubble, bubble.skin, hand(sleep));
+        check('and see-through', glass.blurs && glass.sizes > 20 && !glass.late, JSON.stringify(glass));
         bubble.close(BoxPointer.PopupAnimation.NONE);
         s.set_boolean('panels-blur', false);
         await sleep(500);
@@ -244,6 +280,6 @@ export async function panelsChecks(test, dock, win, {sleep, waitFor}) {
         await sleep(500);
     }
     ['preview-focused-app', 'panels-style', 'panels-colour', 'panels-fill', 'panels-transparency', 'panels-blur', 'hide-mode', 'show-start-menu', 'show-clipboard', 'show-digital-clock',
-        'show-weather', 'show-notifications', 'show-notes'].forEach(key => s.reset(key));
+        'show-weather', 'show-notifications', 'show-notes', 'start-menu-size'].forEach(key => s.reset(key));
     await sleep(500);
 }

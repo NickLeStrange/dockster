@@ -119,7 +119,12 @@ It installs for you only, doesn't need an administrator, and turns Dockster on. 
 
 ## Update
 
-You update it the same way you installed it. **Your settings are kept.**
+Dockster tells you when there's a newer version, and installs it when you say so. **Your settings are kept.**
+[See how](docs/guide.md#updating-dockster).
+
+![What's new in the version, with Update Now](docs/images/update-found.png)
+
+You can also do it by hand, the way you installed it:
 
 1. [Download the newest dockster.zip](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip).
 2. Paste the same line into the Terminal:
@@ -185,7 +190,8 @@ Right-click your browser, and pick one of its open tabs. It works with Firefox, 
 
 ### Arrange it by dragging
 
-Drag apps, folders and widgets to where you want them. The others make room. 
+Drag apps, folders and widgets to where you want them. The others make room. Add [separators](docs/guide.md#adding-separators) where you
+like, to keep things apart. 
 ![Dragging icons along the dock while the others make room](docs/images/reorder.gif)
 
 ### Remove things, or put them on your desktop
@@ -585,7 +591,8 @@ folders. For only the colours, use **Default colour** on the **Look** page.
 <details>
 <summary><b>Does it send anything anywhere?</b></summary>
 
-No. Dockster never uses the network.
+Nothing about you. Once a day it asks GitHub whether there's a newer version; you can [switch that off](docs/guide.md#updating-dockster).
+If you add the weather, it asks a weather service about the place you chose. As with any website, they see your internet address.
 </details>
 
 <details>

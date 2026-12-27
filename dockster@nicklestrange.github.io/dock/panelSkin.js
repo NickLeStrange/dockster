@@ -21,6 +21,8 @@ import {toggleStyleClass} from './util.js';
 const WANTED = 'bms-popup-blur-target';
 const NOT_WANTED = 'bms-popup-blur-skip';
 const BLURRED = 'bms-popup-blurred';
+/** The blur goes along at once when its panel changes, instead of once that has come to rest. */
+export const AT_ONCE = 'bms-redraw-blur-instant';
 
 /**
  * How panels look: {colour, gradient, opacity, radius, blur, isChosen, isPlain}, or null: as the theme has them. theme:
@@ -79,6 +81,7 @@ export const PanelSkin = GObject.registerClass({
     constructor() {
         super({
             name: 'docksterPanel',
+            style_class: AT_ONCE,
             reactive: false,
             layout_manager: new Clutter.BinLayout(),
             x_expand: true,

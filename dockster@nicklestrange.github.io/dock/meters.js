@@ -6,9 +6,11 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 
 import {_} from '../shared/language.js';
 import {HISTORY} from '../shared/meterLooks.js';
+import {systemMonitor} from '../shared/systemMonitors.js';
 import {degrees, inUnit} from '../shared/weather.js';
 import {hottest, Thermometer} from './temperature.js';
 import {SOURCES} from './usage.js';
@@ -115,7 +117,8 @@ class Meter extends DockWidget {
     }
 
     activate() {
-        openApp(this.settings.get_string('resource-manager'), 'org.gnome.SystemMonitor.desktop');
+        const apps = Shell.AppSystem.get_default().get_installed();
+        openApp(systemMonitor(apps, this.settings.get_string('resource-manager'))?.get_id());
     }
 
     stop() {

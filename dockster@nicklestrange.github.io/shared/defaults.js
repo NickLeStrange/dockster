@@ -3,9 +3,10 @@
 // Everything back to how the dock came.
 
 import {endBrowserAccess} from './accessibility.js';
+import {UPDATE_KEYS} from './updateKeys.js';
 
-const KEPT = ['start-known-apps', 'backup-folder', 'backup-when', 'backup-offered', 'data-restored'];
-const FOLDER_KEYS = ['folders', 'app-groups', 'dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out',
+const KEPT = [...UPDATE_KEYS, 'start-known-apps', 'backup-folder', 'backup-when', 'backup-offered', 'data-restored'];
+const FOLDER_KEYS = ['folders', 'app-groups', 'own-separators', 'dock-order', 'taskbar-order', 'taskbar-places', 'dock-fly-out',
     'item-places', 'desktop-items',
     'desktop-groups'];
 

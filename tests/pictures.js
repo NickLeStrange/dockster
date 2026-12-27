@@ -33,10 +33,12 @@ export class ExtensionPreferences {
 }
 export const gettext = t => t;
 `);
+GLib.file_set_contents(`${work}/config.js`, "export const PACKAGE_VERSION = '50.1';\n");
 const [, bytes] = GLib.file_get_contents(`${dir}/prefs.js`);
 const code = new TextDecoder().decode(bytes)
     .replace('resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js', `file://${work}/base.js`)
-    .replaceAll(/from '\.\//g, `from 'file://${dir}/`);
+    .replace('resource:///org/gnome/Shell/Extensions/js/misc/config.js', `file://${work}/config.js`)
+    .replaceAll(/(from |import\()'\.\//g, `$1'file://${dir}/`);
 GLib.file_set_contents(`${work}/prefs.js`, code);
 
 Adw.init();
@@ -156,6 +158,24 @@ for (const title of (GLib.getenv('DOCKSTER_LOOKS') ?? 'Analogue clock look,Weath
     window.visible_dialog.force_close();
     await settle();
 }
+// An update, as far as it can be: at the top of the first page, and on the page About.
+settings.set_string('update-info', JSON.stringify({version: '9.9', size: 1900000, news: [['New widgets', 'They are lovely.']]}));
+for (const [state, progress] of [['found', 0], ['downloading', 62], ['ready', 100], ['installed', 100], ['failed', 0]]) {
+    settings.set_int('update-progress', progress);
+    settings.set_string('update-state', state);
+    window.visible_page = pages[0];
+    await settle();
+    picture(state === 'found' ? window : groups()[0], state === 'found' ? 'page update' : `update ${state}`);
+}
+settings.set_string('update-closed', '9.9');
+await settle();
+const isShown = () => Boolean(firstIn(pages[0], w => w instanceof Gtk.DrawingArea && w.get_mapped() && w.width_request === 92));
+print(`${isShown() ? 'FAIL' : 'PASS'} a message about an update stays away once closed`);
+window.visible_page = pages.at(-1);
+await settle();
+picture(window, 'update about');
+['info', 'state', 'progress', 'closed'].forEach(key => settings.reset(`update-${key}`));
+await settle();
 // A look of one's own: made, kept, and there to choose.
 const rowIn = (top, type, title) => firstIn(top, w => w instanceof type && (w.title ?? w.child?.label ?? w.label) === title);
 rowNamed('Digital clock look').activate();

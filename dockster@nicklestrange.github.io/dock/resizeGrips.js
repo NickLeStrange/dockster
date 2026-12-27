@@ -151,6 +151,7 @@ export class ResizeGrips {
         });
         drag.moved = true;
         this._do.resize(...next.map(Math.round));
+        this._bubble.actor.get_allocation_box(); // laid out now, so that a blur behind it is in the same frame
         return Clutter.EVENT_STOP;
     }
 

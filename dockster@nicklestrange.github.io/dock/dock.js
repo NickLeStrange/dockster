@@ -38,6 +38,7 @@ import {isAround} from './indicators.js';
 import * as Pinned from './pinned.js';
 import {DockLook} from './look.js';
 import {PendingApp} from './pendingApp.js';
+import {OwnSeparator} from './ownSeparator.js';
 import {Placement} from './placement.js';
 import {PreviewController} from './previews.js';
 import {setPlaced} from './reading.js';
@@ -300,9 +301,10 @@ class Dockster extends St.BoxLayout {
         return this.zoomItems.filter(item => item.placeKey);
     }
 
-    /** What can be used, by keyboard too: the same and the icons of single windows. */
+    /** What can be used, by keyboard too: the same, but for lines, and the icons of single windows. */
     get usableItems() {
-        return this.zoomItems.filter(item => (item.placeKey || item.window) && item !== this.showDesktop);
+        return this.zoomItems.filter(item => (item.placeKey || item.window) && item !== this.showDesktop &&
+            !(item instanceof OwnSeparator));
     }
 
     /** What moves when the icons zoom: everything shown on the dock but the taskbar's spacers. */

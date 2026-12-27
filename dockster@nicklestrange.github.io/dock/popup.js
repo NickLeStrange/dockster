@@ -14,7 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {movePopup} from './panelMotion.js';
-import {mainColour, panelLook, PanelSkin, setInk, setUnblurred} from './panelSkin.js';
+import {AT_ONCE, mainColour, panelLook, PanelSkin, setInk, setUnblurred} from './panelSkin.js';
 import {setReading} from './reading.js';
 import {rectOf, StandOff} from './standOff.js';
 import {scaleFactor} from './util.js';
@@ -60,6 +60,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
         layers.add_child(this._content);
         this._boxPointer.bin.child = layers;
         this._standOff.content = this._content;
+        this._content.add_style_class_name(AT_ONCE);
         // says how the theme has menus
         this._themeProbe = new St.Widget({style_class: 'popup-menu-content', visible: false});
         this.actor.add_child(this._themeProbe);

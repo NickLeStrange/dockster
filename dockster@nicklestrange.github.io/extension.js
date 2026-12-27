@@ -84,12 +84,31 @@ export default class DocksterExtension extends Extension {
         if (Main.sessionMode.isLocked)
             this._stopDocks();
         else
-            this._docks ??= new Docks(this);
+            this._startDocks();
+    }
+
+    _startDocks() {
+        if (this._docks)
+            return;
+        this._docks = new Docks(this);
+        this._watchUpdates().catch(e => console.error(e));
+    }
+
+    /** Not if it is from extensions.gnome.org, which updates it itself. */
+    async _watchUpdates() {
+        const docks = this._docks;
+        if (!this.metadata.releases)
+            return;
+        const {UpdateWatch} = await import('./dock/updateWatch.js');
+        if (this._docks === docks)
+            this._updates = new UpdateWatch(this, this._settings);
     }
 
     _stopDocks() {
         if (!this._docks)
             return;
+        this._updates?.stop();
+        this._updates = null;
         this._docks.destroy();
         this._docks = null;
         cancelPending();

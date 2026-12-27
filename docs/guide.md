@@ -51,6 +51,7 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Use more than one screen | [Several displays and workspaces](#several-displays-and-workspaces) |
 | Add a clock, a start menu, notes or passwords | [Widgets](#widgets) |
 | Keep a copy of my dock, or move to a new computer | [Backups](#backups) |
+| Get the newest version | [Updating Dockster](#updating-dockster) |
 | Look up one particular setting | [Every setting, explained](settings.md) |
 | Fix something | [When something isn't right](#when-something-isnt-right) |
 
@@ -139,9 +140,9 @@ You won't see **Uninstall…** for every app. It's there for Flatpak apps, AppIm
 Remove other apps where you got them, such as your software centre.
 
 ### The dock's own menu
-Right-click an empty part of the dock for its settings, Extension Manager, **Add Folder to Dock**,
-[**Dock Position**](#choosing-an-edge-of-the-screen) (not on a taskbar), [**Turn into a Dock**](#a-taskbar-or-a-dock), [**Lock the Dock**](#locking-the-dock), and an app that shows how
-busy your computer is. You can [add up to five apps of your own](settings.md#dock-menu).
+Right-click an empty part of the dock for its settings, Extension Manager, **Add Folder to Dock**, [**Widgets**](#widgets),
+[**Add Separator**](#adding-separators), [**Dock Position**](#choosing-an-edge-of-the-screen) (not on a taskbar), [**Turn into a Dock**](#a-taskbar-or-a-dock), [**Lock the Dock**](#locking-the-dock), and an app that shows how
+busy your computer is. Dockster finds the one your PC has. You can [add up to five apps of your own](settings.md#dock-menu).
 
 ## Arranging your dock
 Drag anything to where you want it: apps, folders, widgets, and Show Apps too. The others move aside to show where it will
@@ -150,6 +151,20 @@ land. Changed your mind? Press **Escape** before you let go, and nothing changes
 ![Dragging icons along the dock while the others make room](images/reorder.gif)
 
 Open apps that you haven't pinned stay together in one group.
+
+### Adding separators
+A separator is a thin line that keeps things apart, such as your work apps from your games.
+
+- **Add one:** right-click the dock between two icons, and choose **Add Separator**. It goes where you clicked. You can add as many
+  as you like.
+- **Move one:** drag it.
+- **Remove one:** right-click it and choose **Remove Separator**.
+
+![Right-clicking a separator to remove it](images/separator-menu.png)
+
+They look like the lines Dockster itself puts between your apps, folders and widgets, and change with the
+[Separator style](settings.md#appearance) you choose. Dockster's own lines are switched on and off in the settings, so they have no menu. A dock and a
+taskbar each have separators of their own.
 
 ### Taking things off the dock
 Drag an app, folder or widget well away from the dock and let go. A small menu asks what you want:
@@ -1489,8 +1504,13 @@ Right-click an app, folder or widget and choose **Show On**. Untick the screens 
 ![The list of what only shows in some places, one opened](images/settings-hidden-places.png)
 
 ## Widgets
-Widgets are small extras on the dock, such as a clock. [Some are there from the start](#how-it-starts-out). You switch each one on or off on
-the settings' **Widgets** page.
+Widgets are small extras on the dock, such as a clock. [Some are there from the start](#how-it-starts-out). There are two ways to switch them on or off:
+
+- **On the dock:** right-click an empty part of the dock and open **Widgets**. Click each one you want; those with a tick are on. The menu stays
+  open, so you can choose several.
+- **In the settings:** on the **Widgets** page, which also has each widget's looks and choices.
+
+![The widgets in the dock's own menu, with a tick at those that are on](images/dock-menu-widgets.png)
 
 ![Widgets on the dock](images/dock-widgets.png)
 
@@ -2061,6 +2081,36 @@ kept.
 > If your login password is different now, each asks for the old one once.
 
 If your clipboard is very large, only the newest 200 MB of its images go into a backup.
+
+## Updating Dockster
+When there's a newer version, Dockster tells you, once. Click the message to see what's new.
+
+![The message about a new version](images/update-notification.png)
+
+You decide what happens. Nothing is downloaded or installed until you say so:
+
+1. **Update Now** downloads it. The ring fills up as it comes in. You can choose **Hide** and carry on with your work: Dockster tells you
+   when it's ready.
+2. **Install Now** puts it in place.
+3. **Log out and back in.** Until then you still have the version you had. **Log Out…** does it for you; save your work first.
+
+| | |
+|---|---|
+| ![What's new in the version](images/update-found.png) | ![It's being downloaded](images/update-downloading.png) |
+| ![It's ready to be installed](images/update-ready.png) | ![It's installed](images/update-installed.png) |
+
+**Not now?** Choose **Not Now**. The update waits at the top of the settings' **Dock** page, and on the **About** page. The cross puts the
+message away until the next version; on the **About** page it stays.
+
+![The update in the settings](images/settings-page-update.png)
+
+**Your settings are kept.** Your folders, notes, passwords and everything else stay as they are.
+
+**Rather not be told?** On the settings' **About** page, turn off *Look for new versions*. **Check Now** still looks when you want it to.
+
+> [!NOTE]
+> Dockster asks GitHub, where it's made, once a day. GitHub sees your internet address, as any website does, and that Dockster is asking;
+> nothing about you or your computer. Before anything is installed, Dockster checks that it arrived undamaged and works with your GNOME.
 
 ## Starting again
 Changed too much? At the bottom of the settings' **Dock** page, choose **Restore default settings**.

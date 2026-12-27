@@ -17,7 +17,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {canTakeOff, takeOff, undoable} from './contents.js';
 import {DockPopup} from './popup.js';
 import {_} from '../shared/language.js';
-import {isDriveKey, SHOW_DESKTOP} from '../shared/layout.js';
+import {isDriveKey, isSeparatorKey, SHOW_DESKTOP} from '../shared/layout.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const LABEL_OFFSET = 24; // px from the pointer
@@ -91,8 +91,8 @@ export class DragOff {
         if (this._docks.all.some(d => this._isNear(d, x, y)))
             return [];
         const setting = this._docks.settings.get_string('drag-off');
-        // (it is of no use on the desktop)
-        const chosen = key === SHOW_DESKTOP && setting !== 'nothing' ? 'remove' : setting;
+        // (these are of no use on the desktop)
+        const chosen = (key === SHOW_DESKTOP || isSeparatorKey(key)) && setting !== 'nothing' ? 'remove' : setting;
         if (chosen === 'desktop' || chosen === 'ask' && !removable)
             return [_('Put {name} on the desktop', {name}), 'desktop'];
         if (chosen === 'ask')

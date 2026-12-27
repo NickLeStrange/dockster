@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, weather, motion, moving, marks, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, mouse, fitting, finding, access, magnifier, music, music-more, music-bars, trim, background, windows, looks, themes, themes-two, popups, language, fresh, login, login-overview, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, weather, motion, moving, marks, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, media, mouse, fitting, finding, access, magnifier, music, music-more, music-bars, updates, separators, trim, background, windows, looks, themes, themes-two, popups, language, fresh, login, login-overview, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}
@@ -61,6 +61,11 @@ gsettings set org.gnome.shell enabled-extensions "['dockster-test@nicklestrange.
 # All but "fresh" start from a plain dock.
 [ "$DOCKSTER_TEST_PART" = fresh ] || { gjs -m /tmp/src/tests/plain.js > "$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/schemas/plain.gschema.override" &&
   glib-compile-schemas --strict "$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/schemas"; } || exit 1
+if [ "$DOCKSTER_TEST_PART" = updates ]; then  # its releases come from a stand-in for GitHub
+  python3 /tmp/src/tests/testreleases.py > /tmp/out/releases.log 2>&1 &
+  sed -i 's#"https://api.github.com[^"]*"#"http://127.0.0.1:8765/latest"#; s#"url": "[^"]*"#"url": "http://127.0.0.1:8765/dockster"#' \
+    "$HOME/.local/share/gnome-shell/extensions/dockster@nicklestrange.github.io/metadata.json"
+fi
 echo "enabled: $(gsettings get org.gnome.shell enabled-extensions)"
 gnome-shell --version
 case $DOCKSTER_TEST_PART in login*)  # (Ubuntu's GNOME has a setting for this too)
@@ -78,7 +83,7 @@ if [ "$DOCKSTER_TEST_PART" = grouping ]; then python3 /tmp/src/tests/testappimag
 SHELL_DEBUG=backtrace-warnings gnome-shell --headless --wayland "${x11[@]}" --virtual-monitor 1600x1000 "${second[@]}" > /tmp/out/shell.log 2>&1 & S=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.5; done
 dbus-update-activation-environment WAYLAND_DISPLAY=wayland-0  # for Files, started when it is asked to copy
-case $DOCKSTER_TEST_PART in progress|motion|marks|sound|keys|apps|topbar|stacks|taskbar|top|radial|solid|flyout|grouping|trim|mouse|fitting)  # with launchers, so that they can be pinned; and a second one
+case $DOCKSTER_TEST_PART in progress|motion|marks|sound|keys|apps|topbar|stacks|taskbar|top|radial|solid|flyout|grouping|trim|mouse|separators|fitting)  # with launchers, so that they can be pinned; and a second one
   mkdir -p ~/.local/share/applications
   for n in Test Other; do printf '[Desktop Entry]\nType=Application\nName=%s\nExec=true\nIcon=%s\n' "$n" \
     "$([ $n = Test ] && echo folder || echo user-trash)" > ~/.local/share/applications/io.github.dockster.$n.desktop; done

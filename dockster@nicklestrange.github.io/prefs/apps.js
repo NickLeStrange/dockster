@@ -68,8 +68,10 @@ export function appRow(settings, window, {key, title, dialog, help, first, usual
     row.add_prefix(icon);
     const reset = resetButton(settings, key);
     const change = new Gtk.Button({label: _('Change…'), valign: Gtk.Align.CENTER});
-    change.connect('clicked', () =>
-        chooseApp(window, dialog, settings.get_string(key), app => settings.set_string(key, app.get_id()), first));
+    change.connect('clicked', () => {
+        const current = settings.get_string(key) || usual()?.get_id();
+        chooseApp(window, dialog, current, app => settings.set_string(key, app.get_id()), first);
+    });
     row.add_suffix(reset);
     row.add_suffix(change);
     row.activatable_widget = change;

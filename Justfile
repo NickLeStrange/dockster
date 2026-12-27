@@ -72,12 +72,11 @@ gifs +scenes="tour reorder desktop lock group files widgets windows effects colo
         --entrypoint bash {{image}} -c 'ls /in | xargs -P4 -I{} bash /tests/join-gif.sh /in/{} /out/{}.gif'
 
 # The zip for GitHub releases, in output/
-pack: (_pack uuid "logos/*")
+pack: (_pack uuid)
 
 # The zip for extensions.gnome.org: without the logos, which are trademarks
-pack-ego: (_pack "ego-" + uuid "")
+pack-ego: (_pack "ego-" + uuid "--ego")
 
-_pack name logos:
+_pack name *options:
     mkdir -p output
-    rm -f "output/{{name}}.shell-extension.zip"
-    cd {{uuid}} && python3 -c 'import glob, zipfile; z = zipfile.ZipFile("../output/{{name}}.shell-extension.zip", "w", zipfile.ZIP_DEFLATED); [z.write(f) for f in sorted(["metadata.json", "stylesheet.css", *glob.glob("*.js"), *glob.glob("*/*.js"), *glob.glob("schemas/*.xml"), *glob.glob("sounds/*"), *glob.glob("translations/*.json"), *glob.glob("{{logos}}")])]; z.write("../LICENSE", "LICENSE"); print(*z.namelist())'
+    python3 tests/pack.py {{options}} "output/{{name}}.shell-extension.zip"

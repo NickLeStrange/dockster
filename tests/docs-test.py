@@ -36,7 +36,7 @@ TITLES = {
     "key-magnifier": "Switch the magnifier on or off", "key-zoom-in": "Zoom in", "key-zoom-out": "Zoom out",
     "meter-shows": "Meters on the dock show", "desktop-meter-shows": "Meters on the desktop show", "stack-windows": "Stack an app's windows", "stack-look": "Look of a stack",
     "stack-spread": "Spread out when you stay on it", "stack-spread-names": "Window names", "stack-spread-effect": "How it spreads out", "stack-spread-delay": "Time before it spreads out", "start-menu-size": "Size", "folders": "Add Folder…", "folder-items": "Items shown before scrolling",
-    "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
+    "look-for-updates": "Look for new versions", "resource-manager": "Resource manager", "menu-apps": "Add App…", "app-groups": "App folders", "corner-roundness": "Rounded corners",
     "separators": "Separators", "separator-style": "Separator style", "preview-size": "Preview size",
     "show-labels": "Names on hover", "dock-colour": "Dock colour",
     "dock-fill": "Gradient", "gradient-colours": "Gradient colours", "gradient-angle": "Direction",
@@ -109,12 +109,12 @@ TITLES = {
     "show-gpu": "Graphics card (GPU)", "show-network": "Network", "meter-look": "Meter look",
 }
 SHOWN = {"same": "Same as on the dock", "classic": "Classic", "gnome": "GNOME", "plain": "Plain", "bottom": "Bottom", "fixed": "Never", "magic-lamp": "Magic lamp", "true": "On", "false": "Off",
-         "org.gnome.SystemMonitor.desktop": "System Monitor", "": "GNOME's icon", "[]": "any", "solid": "One colour", "900": "0.90",
+         "": "GNOME's icon", "[]": "any", "solid": "One colour", "900": "0.90",
          "#1e1e1e": "Dark grey", "#3584e4": "Blue", "dots": "Dots", "pill": "Pill", "pulse": "Pulse", "slide": "Sliding tile", "app": "Icon's own", "ask": "Ask each time", "day-month": "Day and month", "system": "Same as the top bar", "date": "With the date",
         
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "night": "Night", "row": "Row", "numbers": "Numbers", "ring": "Rings"}
-SHOWN_FOR = {"dock-alignment": "In the middle", "dock-places": "A button", "panels-gradient-angle": "0",  # (the table has the dock's; below that of the panels is what theirs is)
+SHOWN_FOR = {"resource-manager": "The one on your PC", "dock-alignment": "In the middle", "dock-places": "A button", "panels-gradient-angle": "0",  # (the table has the dock's; below that of the panels is what theirs is)
              "desktop-panel-colour": "Dark grey", "panels-colour": "Dark grey", "panels-gradient-colours": "Red to yellow",
              "start-menu-animation": "The usual one", "panels-animation": "The usual one", "menus-animation": "The same as the fly-outs", "panels-style": "The usual ones", "panels-fill": "One colour",
              "show-desktop-opens": "Shows the overview", "icon-motion": "None", "indicator-arrival": "None", "indicator-motion": "None", "language": "Same as this PC", "trash-look": "Same as your icons", "taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
@@ -131,7 +131,7 @@ SHOWN_FOR = {"dock-alignment": "In the middle", "dock-places": "A button", "pane
              "displays": "All displays", "dodge-distance": "10", "hide-animation": "Slide and fade", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"delays-split", "music-place", "own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
+INTERNAL = {"own-separators", "update-info", "update-state", "update-problem", "update-progress", "update-checked", "update-told", "update-closed", "delays-split", "music-place", "own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))

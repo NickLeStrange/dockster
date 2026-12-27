@@ -12,6 +12,7 @@ import {AppGroupIcon} from './appGroups.js';
 import {DockAppIcon} from './appIcon.js';
 import {DriveIcon} from './drives.js';
 import {DockFolderIcon} from './folders.js';
+import {OwnSeparator} from './ownSeparator.js';
 import {DockSeparator} from './separator.js';
 import {DockWidget} from './widget.js';
 import {WIDGETS} from './widgets.js';
@@ -40,10 +41,11 @@ export class DockItems {
         this.pending = []; // PendingApps: those that are being added
         this.running = []; // the icons of running apps that aren't pinned, in order
         this._separators = {running: new DockSeparator(), folders: new DockSeparator(), widgets: new DockSeparator()};
+        this.ownSeparators = new Map(); // key -> OwnSeparator
     }
 
     get separators() {
-        return Object.values(this._separators);
+        return [...Object.values(this._separators), ...this.ownSeparators.values()];
     }
 
     /**
@@ -56,7 +58,8 @@ export class DockItems {
         this.pending.filter(({isDone}) => isDone).forEach(item => this._remove(item));
         this.pending = this.pending.filter(({isDone}) => !isDone);
 
-        const items = [...pinned, ...this._syncFolders(), ...this._syncDrives(), ...this._syncWidgets()];
+        const items = [...pinned, ...this._syncFolders(), ...this._syncDrives(), ...this._syncWidgets(),
+            ...this._syncOwnSeparators()];
         const inFlyOut = this._fillFlyOut();
         const byKey = new Map(items.filter(item => !inFlyOut.includes(item)).map(item => [item.placeKey, item]));
         if (this._wantsShowApps)
@@ -120,7 +123,7 @@ export class DockItems {
         const at = new Map(); // before which item -> which line
         for (const [separator, belongs] of sections) {
             const first = items.findIndex(belongs), last = items.findLastIndex(belongs);
-            const together = items.slice(first, last + 1).every(belongs);
+            const together = items.slice(first, last + 1).every(item => belongs(item) || item instanceof OwnSeparator);
             if (first > 0 && together)
                 at.set(items[first], separator);
         }
@@ -209,6 +212,16 @@ export class DockItems {
         });
     }
 
+    _syncOwnSeparators() {
+        const wanted = new Set(this._settings.get_strv('own-separators'));
+        dropOthers(this.ownSeparators, wanted, separator => this._remove(separator));
+        const missing = [...wanted].filter(key => !this.ownSeparators.has(key));
+        missing.forEach(key => this.ownSeparators.set(key, new OwnSeparator(this._dock, key)));
+        if (missing.length)
+            this._dock.syncSeparators();
+        return [...this.ownSeparators.values()];
+    }
+
     /** Puts them where arrangement.place() will put the apps. area: of the taskbar, or null */
     _withPending(items, area) {
         const {running} = this;
@@ -218,7 +231,7 @@ export class DockItems {
             let at = before ? result.indexOf(before) : result.length;
             if (before !== running[0] && running.includes(before)) // those stay together
                 at = result.findLastIndex(other => running.some(({app}) => app === other.app)) + 1;
-            else if (this.separators.includes(result[at - 1]))
+            else if (Object.values(this._separators).includes(result[at - 1]))
                 at--;
             result.splice(at, 0, item);
         }

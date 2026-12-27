@@ -10,6 +10,7 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {PACKAGE_VERSION} from 'resource:///org/gnome/Shell/Extensions/js/misc/config.js';
 
 import {aboutPage} from './prefs/aboutPage.js';
 import {appsPage} from './prefs/appsPage.js';
@@ -50,6 +51,10 @@ export default class DocksterPreferences extends ExtensionPreferences {
         const pages = [dockPage(settings, window), lookPage(settings), widgetsPage(settings, window),
             keysPage(settings, window),
             appsPage(settings, window), backupPage(settings, window), aboutPage(this.metadata)];
+        if (this.metadata.releases) { // (not from extensions.gnome.org, which updates it itself)
+            const {addUpdates} = await import('./prefs/updates.js');
+            addUpdates(this, settings, {window, first: pages[0], about: pages.at(-1)}, PACKAGE_VERSION);
+        }
         pages.forEach(page => window.add(page));
         // In another language all of it is made anew, with settings of its own, once the list it was chosen from has
         // closed.

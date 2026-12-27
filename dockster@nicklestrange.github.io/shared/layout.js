@@ -3,11 +3,11 @@
 // The order of what is on the dock, and where each thing shows, as data: only lists here, so the tests can check it on
 // its own.
 //
-// Everything has a key: an app's id, `group:…` for an app folder, `folder:…`, `drive:…`, `widget:…`, 'show-apps'; and
-// RUNNING, for all running apps that aren't pinned, which stay together. The usual order is pinned apps, running apps,
-// folders, drives, widgets, Show Apps; a taskbar also has SHOW_DESKTOP, last. Once something is dragged elsewhere the
-// `dock-order` setting has the keys in the user's own order. Pinned apps keep GNOME's order among themselves: the
-// setting only says which places are theirs.
+// Everything has a key: an app's id, `group:…` for an app folder, `folder:…`, `drive:…`, `widget:…`, `separator:…` for
+// a line the user has added, 'show-apps'; and RUNNING, for all running apps that aren't pinned, which stay together. The
+// usual order is pinned apps, running apps, folders, drives, widgets, Show Apps; a taskbar also has SHOW_DESKTOP, last.
+// Once something is dragged elsewhere the `dock-order` setting has the keys in the user's own order. Pinned apps keep
+// GNOME's order among themselves: the setting only says which places are theirs.
 //
 // As a taskbar the dock has an order of its own (`taskbar-order`), and three areas: left, centre and right (from top to
 // bottom on a side of the screen). `taskbar-places` has the area of what isn't where it usually is, or that a widget is
@@ -22,6 +22,10 @@ export const folderKey = uri => `folder:${uri}`;
 export const driveKey = uri => `drive:${uri}`;
 export const widgetKey = name => `widget:${name}`;
 
+/** For a new line of the user's own; id: any that isn't there yet */
+export const separatorKey = id => `separator:${id}`;
+export const isSeparatorKey = key => key.startsWith('separator:');
+
 /** Whether a widget (its setting) is on the dock, in the radial one or on the desktop. */
 export const widgetInUse = (settings, name) =>
     settings.get_boolean(name) || settings.get_strv('radial-widgets').includes(name) ||
@@ -29,7 +33,7 @@ export const widgetInUse = (settings, name) =>
 
 /** Whether what has this key is a pinned app or app folder. */
 export function isPinnedKey(key) {
-    return ![RUNNING, SHOW_APPS, FLY_OUT, SHOW_DESKTOP].includes(key) && !/^(folder|drive|widget):/.test(key);
+    return ![RUNNING, SHOW_APPS, FLY_OUT, SHOW_DESKTOP].includes(key) && !/^(folder|drive|widget|separator):/.test(key);
 }
 
 /** A drive is only on the dock while it is connected. */

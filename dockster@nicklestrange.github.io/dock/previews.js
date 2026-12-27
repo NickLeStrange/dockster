@@ -7,7 +7,8 @@
 // Previews (previewCard.js) appear on hover (no click) when the app is running and not the focused app (setting
 // preview-focused-app also shows them for the focused one). An app folder shows those of all its apps, each with its
 // app's icon. The popup stays while the pointer is on the icon or on the popup, and goes away shortly after it leaves
-// both. Another icon that the pointer crosses on its way to the popup doesn't replace it.
+// both. Another icon that the pointer crosses on its way to the popup doesn't replace it. Each icon waits its own time
+// before its previews come up; only from name to name it goes at once.
 //
 // A stack of windows (stackPicture.js) shows all of them, also for the app in use. When the pointer rests on it for
 // some time more (stack-spread-delay), also with previews turned off, it spreads out into a panel over the dock with an
@@ -175,10 +176,10 @@ export class PreviewController {
                 return;
             }
             this._cancelShow();
-            // Moving along the dock with a popup open: switch at once, unless it is on its way there. Otherwise wait
-            // for a deliberate hover.
-            const wait = this._popup === this._label ? 1 : AIM_MS;
-            const delay = this._popup ? wait : Math.max(1, this._delayFor(icon));
+            if (this.isOpen)
+                this._queueLeave(); // what is open goes while this one waits
+            const least = this._popup === this._label ? 1 : AIM_MS; // to see whether it is on its way there
+            const delay = this._popup && this._isOnlyName(icon) ? least : Math.max(least, this._delayFor(icon));
             let from = global.get_pointer();
             this._showId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
                 const to = global.get_pointer();
@@ -196,6 +197,10 @@ export class PreviewController {
             this._cancelSpread();
             this._queueLeave();
         }
+    }
+
+    _isOnlyName(icon) {
+        return this.kindFor(icon) !== 'previews' && !this._playing(icon).length && !this._noticed(icon);
     }
 
     /** ms the pointer is to rest on it first. */
@@ -335,7 +340,7 @@ export class PreviewController {
             this._leaveId = 0;
             if (![this._popup, this._icon, this._row].some(actor => actor?.hover) && !this._volume?.dragging &&
                 !this._row?.menuOpen)
-                this.close();
+                this._shut(); // (another icon may be waiting for its time)
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -431,6 +436,10 @@ export class PreviewController {
 
     close(notify = true) {
         this._cancelShow();
+        this._shut(notify);
+    }
+
+    _shut(notify = true) {
         this._cancelLeave();
         this._cancelSpread();
         this._peek.hide();

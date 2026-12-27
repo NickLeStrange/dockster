@@ -1389,6 +1389,13 @@ export default class DocksterDemo extends Extension {
 
     async _taskbar() {
         await this._taskbarProps('cpu');
+        // The taskbar has the same on it: it remembers its own.
+        const shown = ['start-menu', 'workspaces', 'notifications', 'tray', 'digital-clock', 'cpu'];
+        this.settings.set_value('other-mode', new GLib.Variant('a{sv}', {
+            ...Object.fromEntries(shown.map(name => [`show-${name}`, new GLib.Variant('b', true)])),
+            'digital-clock-look': new GLib.Variant('s', 'date'),
+            'start-menu-name': new GLib.Variant('b', false),
+        }));
         this._start({width: 1280, height: 560});
         this._captionY = 270;
         await sleep(700);

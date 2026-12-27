@@ -14,6 +14,7 @@ import {isBrowserAccess, restoreBrowserAccess} from './accessibility.js';
 import {_} from './language.js';
 import {decode, encode, join} from './openssl.js';
 import {dataFile, filesIn, infoOf, readFile, removeFile, writeFile} from './storage.js';
+import {UPDATE_KEYS} from './updateKeys.js';
 import {Vault} from './vault.js';
 
 export const COPIES = 5;
@@ -22,7 +23,7 @@ const NAME = /^Dockster \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.dockster$/;
 const MOST_BYTES = 200 * 1024 * 1024; // of copied images: the newest
 const DATA = ['notes.json', 'alarms.json', 'clipboard', 'passwords', 'looks'];
 /** Dockster's own notes to itself, and what belongs to this PC. */
-export const NOT_BACKED_UP = ['accessibility-was-off', 'start-known-apps', 'backup-folder', 'backup-offered',
+export const NOT_BACKED_UP = [...UPDATE_KEYS, 'accessibility-was-off', 'start-known-apps', 'backup-folder', 'backup-offered',
     'backup-due', 'data-restored'];
 
 const vaultFile = () => dataFile('backup.json');

@@ -56,7 +56,9 @@ import {startChecks} from './startMenu.js';
 import {taskbarChecks} from './taskbar.js';
 import {topChecks} from './top.js';
 import {topBarChecks} from './topBar.js';
+import {separatorsChecks} from './separators.js';
 import {trimChecks} from './trim.js';
+import {updatesChecks} from './updates.js';
 import {languageChecks} from './language.js';
 import {lookChecks} from './looks.js';
 import {weatherChecks} from './weather.js';
@@ -607,10 +609,48 @@ export default class DocksterTest extends Extension {
         const label = dock.dockMenu._getMenuItems()[0].label.text;
         dock.dockMenu.close();
         this._check('the dock menu offers the resource manager chosen', label === other.get_name(), label);
-        s.reset('resource-manager');
+        await this._systemMonitorChecks(dock);
         s.set_string('hide-mode', 'intellihide');
         win.unminimize();
         await sleep(800);
+    }
+
+    // With none chosen, or the chosen one gone, the one that is installed.
+    async _systemMonitorChecks(dock) {
+        const s = dock.settings, {systemMonitor} = await import(`file://${Main.extensionManager.lookup(DOCK).path}/shared/systemMonitors.js`);
+        const app = (id, categories = 'System;', terminal = false, shows = true) => ({get_id: () => id, get_categories: () => categories,
+            get_boolean: () => terminal, should_show: () => shows});
+        const [gnome, resources, own, top, editor] = [app('org.gnome.SystemMonitor.desktop'), app('net.nokyan.Resources.desktop'),
+            app('some.Watcher.desktop', 'GTK;Monitor;'), app('btop.desktop', 'System;Monitor;', true), app('editor.desktop', null)];
+        const found = (apps, chosen) => systemMonitor(apps, chosen)?.get_id() ?? null;
+        const all = [found([editor, resources]), found([top, own, editor]), found([top]), found([resources, gnome]), found([editor]),
+            found([resources, editor], 'editor.desktop'), found([resources], 'gone.desktop')];
+        this._check('it finds the system monitor there is', all.join() === ['net.nokyan.Resources.desktop', 'some.Watcher.desktop', 'btop.desktop',
+            'org.gnome.SystemMonitor.desktop', null, 'editor.desktop', 'net.nokyan.Resources.desktop'].join(), all);
+        const real = systemMonitor(Shell.AppSystem.get_default().get_installed());
+        for (const chosen of ['', 'gone.desktop']) {
+            s.set_string('resource-manager', chosen);
+            dock.dockMenu.openAt(dock.monitor.x + 10, dock.monitor.y + dock.monitor.height - 10);
+            await sleep(300);
+            const [item] = dock.dockMenu._getMenuItems();
+            if (!chosen)
+                await this._shot('dock-menu-monitor');
+            dock.dockMenu.close();
+            this._check(`the menu offers it${chosen ? ', also when the chosen one is gone' : ''}`, real && item.sensitive && item.label.text === real.get_name(), item.label.text);
+        }
+        const file = `${GLib.get_user_data_dir()}/applications/watcher.desktop`, sign = `${GLib.get_tmp_dir()}/watcher-opened`;
+        GLib.mkdir_with_parents(GLib.path_get_dirname(file), 0o755);
+        GLib.file_set_contents(file, `[Desktop Entry]\nType=Application\nName=Watcher\nExec=touch ${sign}\n`);
+        await waitFor(() => Shell.AppSystem.get_default().lookup_app('watcher.desktop'), 9000);
+        s.set_string('resource-manager', 'watcher.desktop');
+        s.set_boolean('show-cpu', true);
+        const meter = await waitFor(() => dock.widgetFor('show-cpu'), 3000);
+        meter.activate();
+        const isThere = () => GLib.file_test(sign, GLib.FileTest.EXISTS);
+        await waitFor(isThere, 5000);
+        this._check('a meter opens it', isThere());
+        GLib.unlink(file);
+        ['show-cpu', 'resource-manager'].forEach(key => s.reset(key));
     }
 
     // Corners from square to half circles, floating and not, at the bottom and on a side: what is at the ends keeps its
@@ -1907,8 +1947,28 @@ export default class DocksterTest extends Extension {
         dock.dockMenu.close();
         const want = apps.slice(0, 4).map(a => a.get_name()); // five, one of them gone
         this._check('the dock menu has the apps added, five at most, without those gone',
-            JSON.stringify(listed.slice(2, -6)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
+            JSON.stringify(listed.slice(2, -8)) === JSON.stringify(want), `${listed.join(', ')}; wanted ${want.join(', ')}`);
         s.reset('menu-apps');
+
+        dock.dockMenu.openAt(m.x + 300, m.y + m.height - 100);
+        const picker = dock.dockMenu.widgetMenu.menu, choices = picker._getMenuItems();
+        const pick = name => choices.find(({label}) => label.text === name).activate(null);
+        const ticked = () => choices.filter(item => item._ornament === PopupMenu.Ornament.CHECK).length;
+        const before = ticked();
+        dock.dockMenu.widgetMenu.menu.open(false);
+        pick('Trash');
+        pick('Calendar');
+        await sleep(900);
+        await this._shot('dock-menu-widgets');
+        this._check('widgets are put on the dock from its menu, one after another',
+            choices.length === 21 && dock.widgetFor('show-trash') && dock.widgetFor('show-calendar') && dock.dockMenu.isOpen && ticked() === before + 2,
+            `${choices.length}, ${before}, ${ticked()}, ${dock.dockMenu.isOpen}`);
+        pick('Trash');
+        pick('Calendar');
+        await sleep(600);
+        this._check('and taken off again', !dock.widgetFor('show-trash') && !dock.widgetFor('show-calendar') && ticked() === before);
+        dock.dockMenu.close();
+        ['show-trash', 'show-calendar'].forEach(key => s.reset(key));
 
         // What GNOME would do is caught: nothing really locks or shuts down.
         const system = SystemActions.getDefault();
@@ -2438,6 +2498,10 @@ export default class DocksterTest extends Extension {
             await accessChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'magnifier') {
             await magnifierChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'separators') {
+            await separatorsChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'updates') {
+            await updatesChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'music-bars') {
             await musicBarsChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'music-more') {

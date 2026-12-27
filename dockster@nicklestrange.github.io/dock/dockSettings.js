@@ -41,7 +41,7 @@ const CHANGES = [
         'item-places', 'hidden-icons',
         'dock-order', 'dock-fly-out', 'taskbar-order', 'taskbar-places', 'taskbar-apps', 'taskbar-start',
         'taskbar-show-desktop', 'folders', 'show-drives',
-        'app-groups', 'separators', 'separator-running'], contents],
+        'app-groups', 'separators', 'separator-running', 'own-separators'], contents],
     [['show-apps-image'], dock => {
         dock.showApps.setIconSize(dock.iconSize);
         startMenu(dock);

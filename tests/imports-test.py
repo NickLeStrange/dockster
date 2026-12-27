@@ -15,7 +15,8 @@ exported = {path: set(re.findall(r"^export (?:async )?(?:const|class|function\*?
 bad, used = [], set()
 for path, text in code.items():
     name, body = path.relative_to(ROOT), re.sub(r"^import .*$", "", text, flags=re.M)
-    for what, source in re.findall(r"^import (.+?) from '([^']+)';$", text, re.M):
+    later = re.findall(r"const (\{.+?\}) = await import\('([^']+)'\);", text)
+    for what, source in re.findall(r"^import (.+?) from '([^']+)';$", text, re.M) + later:
         if source.split("?")[0] in FORBIDDEN.get(name.parts[0], ()) or name.parts[0] == "shared" and source.startswith("resource:"):
             bad.append(f"{name}: {source} has no place there")
         names = re.findall(r"(\w+)(?:,|\})", what) if what.startswith("{") else [what.split()[-1]]

@@ -6,7 +6,7 @@
 import GLib from 'gi://GLib';
 
 import * as Layout from '../shared/layout.js';
-import {readPinned, writePinned} from './contents.js';
+import {putOn, readPinned, writePinned} from './contents.js';
 import {isHidden} from './hiddenIcons.js';
 import * as Pinned from './pinned.js';
 import {WIDGETS} from './widgets.js';
@@ -50,7 +50,7 @@ export class Arrangement {
         const start = Layout.widgetKey('show-start-menu');
         const ends = [...widgets.filter(key => key === start), Layout.SHOW_APPS];
         const all = [...pinned.map(({key}) => key), Layout.RUNNING, ...folders, ...drives,
-            ...widgets.filter(key => key !== start),
+            ...widgets.filter(key => key !== start), ...this._settings.get_strv('own-separators'),
             Layout.FLY_OUT, ...this._dock.isTaskbar && this._settings.get_boolean('taskbar-show-desktop')
                 ? [Layout.SHOW_DESKTOP]
                 : []];
@@ -112,6 +112,29 @@ export class Arrangement {
         if (area && this._dock.isTaskbar || this.areaOf(key) === Layout.IN_FLY_OUT)
             this.setArea(key, area ?? 'right');
         this._saveOrder(order);
+    }
+
+    /** For place(): {before, area} at this place on the screen, before or after what is nearest. */
+    spotAt(x, y) {
+        const dock = this._dock;
+        const items = dock.placedItems, at = dock.vertical ? y : x;
+        const middles = items.map(item => {
+            const [left, top] = item.get_transformed_position(), [width, height] = item.get_transformed_size();
+            return dock.vertical ? top + height / 2 : left + width / 2;
+        });
+        const away = middles.map(middle => Math.abs(middle - at));
+        const nearest = away.indexOf(Math.min(...away)), item = items[nearest];
+        const i = dock.placement.areas.findIndex(area => area.includes(item));
+        const isAfter = at > middles[nearest] && item !== dock.showDesktop;
+        const next = isAfter ? items[nearest + 1] : item;
+        return {before: next?.placeKey ?? null, area: Layout.AREAS[i] ?? null};
+    }
+
+    /** A line of the user's own there. */
+    addSeparator({before, area}) {
+        const key = Layout.separatorKey(GLib.uuid_string_random());
+        putOn(this._settings, key);
+        this.place(key, before, area);
     }
 
     _saveOrder(order) {

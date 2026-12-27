@@ -218,7 +218,7 @@ What you see when you rest the pointer on an open app, and what happens when you
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Window previews on hover | **On**, off | On: resting the pointer on an app shows its windows. Off: only its name |
-| Time before previews appear | **0.90 seconds** (0–3) | How long the pointer rests on an app before the pictures of its windows appear. At 0 they're there at once |
+| Time before previews appear | **0.90 seconds** (0–3) | How long the pointer rests on an app before the pictures of its windows appear, for each app anew. At 0 they're there at once |
 | Preview size | **150%** (50–250%) | How big the previews are. If there are many, they shrink so that they all fit |
 | Previews for the focused app too | **On**, off | On: you also get previews for the app you're using right now. A stack of windows always has them |
 | Peek at a window | **On**, off | On: rest the pointer on one of those pictures to [see the window itself](guide.md#peeking-at-a-window), at its full size and in its place. Move away and everything is as it was |
@@ -269,7 +269,7 @@ What's in the menu you get by right-clicking an empty part of the dock.
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Resource manager | **System Monitor**, any app | The app at the top of the dock's own menu. **Change…** opens a searchable list, apps for watching the system first |
+| Resource manager | **The one on your PC**, any app | The app at the top of the dock's own menu, which also opens when you click a meter. Dockster finds the one you have: System Monitor, Resources, Mission Center and so on. **Change…** opens a searchable list, apps for watching the system first |
 | Add App… | any apps, up to five | Puts them in the dock's own menu, for opening them from there. Each is listed here, with a button to remove it |
 
 ![Choosing the resource manager](images/dock-resource-manager.png)
@@ -300,7 +300,7 @@ Colours, corners, dividers, and icons that grow.
 | Rounded corners | **50%** (0–100%) | 0% is square, and at 100% the ends of the dock are half circles. Where the dock touches the edge of the screen, its corners stay square |
 | Border | **0** pixels (0–8) | How thick the line around the dock is. 0: no line |
 | Border colour | **White**, any colour | The colour of that line |
-| Separators | **On**, off | The dividers between your pinned apps, other open apps and folders |
+| Separators | **On**, off | The dividers between your pinned apps, other open apps and folders. Those [you added yourself](guide.md#adding-separators) stay when this is off |
 | Separator before other open apps | **On**, off | The divider between your pinned apps and the apps that are only there because they're open. Off: they stand next to each other |
 | Separator style | **Dots**, Thin line, Faded line, Double line, Short bar | What they look like |
 
@@ -785,3 +785,11 @@ What a [backup](guide.md#backups) is, and how to bring one back.
 Which version of Dockster you have, which versions of GNOME it works with, who made it, its licence, and a link to its page on GitHub.
 
 ![The About page](images/settings-page-about.png)
+
+### Updates
+Below that, you see whether there's a newer version. **Check Now** looks at once. When there is one, the same message is at the top of the
+**Dock** page too, where you can close it. [How updating works](guide.md#updating-dockster).
+
+| Setting | Choices | What it does |
+|---|---|---|
+| Look for new versions | **On**, Off | Once a day, Dockster asks GitHub whether there's a newer one, and tells you. It's only installed if you say so |

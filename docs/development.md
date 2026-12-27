@@ -43,7 +43,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `indicators.js`, `drawnMarks.js`, `progress.js`, `progressBar.js` | The marks of running apps, simple and drawn; what apps are busy with; the bar that shows it |
 | `pendingApp.js` | What holds the place of an AppImage that is being added |
 | `iconMotion.js`, `launchMotion.js`, `hoverMotion.js` | Moving one icon as an effect says; which icons, while an app starts and under the pointer |
-| `previews.js`, `previewCard.js`, `peek.js`, `zoom.js`, `separator.js` | Window previews and names; one window's preview; the window itself in its place; icons growing; the dividers |
+| `previews.js`, `previewCard.js`, `peek.js`, `zoom.js`, `separator.js`, `ownSeparator.js` | Window previews and names; one window's preview; the window itself in its place; icons growing; the dividers; those the user adds |
 | `hotkeys.js`, `dockKeys.js`, `startMenuKeys.js` | The hotkeys; numbers on the dock and what they do; the start menu by keyboard |
 | `launching.js`, `processes.js`, `confirm.js` | Opening an app with options, in a terminal or as administrator; ending its process; asking first |
 | `appPictures.js`, `chooseImage.js`, `hiddenIcons.js` | An app's own or chosen icon; the window to choose a file; what is hidden |
@@ -203,5 +203,7 @@ dock?.addMenuProvider({
 - GNOME starts its own minimise animation first; Dockster takes the window over from it. Where GNOME wouldn't animate,
   nothing changes.
 - `just pack` makes the zip for releases on GitHub. `just pack-ego` makes the one for extensions.gnome.org, without the logos of
-  other projects in `logos/`, which aren't ours to give away there.
+  other projects in `logos/`, which aren't ours to give away there, and without updating itself, which that website does.
+- For Dockster to find a release on GitHub (`shared/updates.js`), its tag is the version, such as `v1.7.1`, the same as `version-name`, and
+  the zip is attached as `dockster.zip`. What stands under "### New" and the like as `- **What:** about it` is shown as what's new.
 - After changing a setting, run `just pictures` and update the guide; `just lint` compares the two.

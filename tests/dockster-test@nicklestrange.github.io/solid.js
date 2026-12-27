@@ -173,7 +173,15 @@ export async function solidChecks(test, dock, win, {sleep, waitFor}) {
         for (const item of [dock.folderIcons[0], dock.widgetFor('show-start-menu'), dock.widgetFor('show-digital-clock')]) {
             item.activate();
             await sleep(600);
-            const [x, y] = dock.menuManager.activeMenu.actor.get_transformed_position(), [w, h] = dock.menuManager.activeMenu.actor.get_transformed_size();
+            const {actor} = dock.menuManager.activeMenu, track = [];
+            // (where it comes to rest: it may still be on its way while the computer is busy)
+            for (let still = 0; still < 5 && track.length < 40; await sleep(50)) {
+                track.push(actor.get_transformed_position().map(Math.round).join());
+                still = track.at(-1) === track.at(-2) ? still + 1 : 0;
+            }
+            if (new Set(track).size > 1)
+                console.log(`dockster-test: ${position} ${gaps.length} still moving: ${track.join(' ')}`);
+            const [x, y] = actor.get_transformed_position(), [w, h] = actor.get_transformed_size();
             gaps.push(Math.round({bottom: dock.y - y - h, left: x - dock.x - dock.width, top: y - dock.y - dock.height}[position]));
             await test._shot(`solid-gap-${position}-${gaps.length}`);
             dock.menuManager.activeMenu.close(false);

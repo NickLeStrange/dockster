@@ -12,11 +12,12 @@ import {attach, isFree, PLACES, setFree} from '../shared/dockPlace.js';
 import {_} from '../shared/language.js';
 import {MAX_MENU_APPS} from '../shared/limits.js';
 import {setTaskbar} from '../shared/modes.js';
+import {systemMonitor} from '../shared/systemMonitors.js';
+import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {commonFolders} from './folders.js';
 import {DockPopup} from './popup.js';
 import {subMenu} from './reading.js';
 
-const DEFAULT_RESOURCE_MANAGER = 'org.gnome.SystemMonitor.desktop';
 // Extension Manager if it is installed, else GNOME's own Extensions app.
 const EXTENSION_MANAGERS = ['com.mattjakeman.ExtensionManager.desktop', 'org.gnome.Shell.Extensions.desktop'];
 
@@ -27,15 +28,14 @@ export class DockMenu extends DockPopup {
     }
 
     /**
-     * Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, where the dock is, locking it, then
-     * Show Apps.
+     * Resource manager, Extension Manager, the user's own apps, Add Folder to Dock, the widgets, a separator, where
+     * the dock is, locking it, then Show Apps.
      */
     rebuild() {
         this.removeAll();
         const apps = Shell.AppSystem.get_default();
-        const resources = apps.lookup_app(this.dock.settings.get_string('resource-manager')) ??
-            apps.lookup_app(DEFAULT_RESOURCE_MANAGER);
-        this._addApp(resources, _('Resource Manager'));
+        const resources = systemMonitor(apps.get_installed(), this.dock.settings.get_string('resource-manager'));
+        this._addApp(resources && apps.lookup_app(resources.get_id()), _('Resource Manager'));
         const extensions = EXTENSION_MANAGERS.map(id => apps.lookup_app(id)).find(Boolean);
         this._addApp(extensions, _('Extension Manager'));
         const own = this.dock.settings.get_strv('menu-apps').slice(0, MAX_MENU_APPS).map(id => apps.lookup_app(id))
@@ -45,8 +45,11 @@ export class DockMenu extends DockPopup {
         own.forEach(app => this._addApp(app));
         this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const {settings} = this.dock, locked = settings.get_boolean('locked');
-        if (!locked)
+        if (!locked) {
             this._addFolders();
+            this._addWidgets();
+            this.addAction(_('Add Separator'), () => this.dock.arrangement.addSeparator(this._spot));
+        }
         if (!locked && !this.dock.isTaskbar)
             this._addPlaces();
         this.addAction(locked ? _('Unlock the Dock') : _('Lock the Dock'),
@@ -70,6 +73,24 @@ export class DockMenu extends DockPopup {
         sub.menu.addAction(_('Other Folder…'), () => this.dock.openSettings());
         this.addMenuItem(sub);
         this.folderMenu = sub;
+    }
+
+    /** Widgets: those on the dock are ticked. It stays open, to choose several. */
+    _addWidgets() {
+        const {settings} = this.dock, {CHECK, NONE} = PopupMenu.Ornament;
+        const sub = subMenu(_('Widgets'));
+        for (const [key, name] of Object.entries(WIDGET_NAMES)) {
+            const item = new PopupMenu.PopupMenuItem(_(name));
+            const sync = () => item.setOrnament(settings.get_boolean(key) ? CHECK : NONE);
+            item.activate = () => {
+                settings.set_boolean(key, !settings.get_boolean(key));
+                sync();
+            };
+            sync();
+            sub.menu.addMenuItem(item);
+        }
+        this.addMenuItem(sub);
+        this.widgetMenu = sub;
     }
 
     /** Dock Position: each edge and where along it, or free; that where it is now is marked. */
@@ -109,6 +130,7 @@ export class DockMenu extends DockPopup {
 
     openAt(x, y) {
         Main.layoutManager.setDummyCursorGeometry(x, y, 0, 0);
+        this._spot = this.dock.arrangement.spotAt(x, y); // (the icons may be elsewhere once something is chosen)
         this.rebuild();
         this.open();
     }

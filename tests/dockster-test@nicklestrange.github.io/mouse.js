@@ -126,6 +126,31 @@ export async function mouseChecks(test, dock, win, {sleep, waitFor}) {
     await away();
     await waitFor(() => !dock.previews.isOpen, 3000);
 
+    // ---- Every icon waits its own time ----
+    s.set_int('preview-delay', 900);
+    const {previews} = dock, neighbour = dock.iconFor(OTHER), timeOf = () => GLib.get_monotonic_time() / 1000;
+    await mouse.over(icon());
+    await waitFor(() => previews._cards.size === 2, 3000);
+    let began = 0;
+    const hoverId = neighbour.connect('notify::hover', () => (began ||= timeOf()));
+    await mouse.over(neighbour);
+    await waitFor(() => !previews.isOpen, 800);
+    const gone = timeOf() - began, isAway = !previews.isOpen;
+    await waitFor(() => previews.isOpen && previews._icon === neighbour, 3000);
+    const came = timeOf() - began;
+    neighbour.disconnect(hoverId);
+    check('from one app\'s previews to the next, that one waits its time too', isAway && came >= 850 && came < 1500 && previews._cards.size > 0,
+        `gone after ${Math.round(gone)}, there after ${Math.round(came)} ms`);
+    await sleep(400);
+    const [px, py] = mouse.middle(previews.popup);
+    await mouse.move(...mouse.middle(icon()), 4);
+    await mouse.move(px, py, 8);
+    await sleep(1300);
+    check('crossing another icon on the way to the previews keeps them', previews._icon === neighbour && previews.popup?.hover, `${previews._icon?.labelText}`);
+    s.set_int('preview-delay', 100);
+    await away();
+    await waitFor(() => !previews.isOpen, 3000);
+
     // ---- Windows that ask ----
     const other = await waitFor(() => dock.iconFor(OTHER).windows[0], 3000);
     await use(win);
