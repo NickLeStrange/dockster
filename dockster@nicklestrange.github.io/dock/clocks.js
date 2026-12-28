@@ -12,8 +12,9 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {spanText, whenText} from '../shared/alarmTimes.js';
 import {dateWords, dayText, fullDate, monthPage, numericDate, pageText, timeText} from '../shared/dates.js';
 import {_} from '../shared/language.js';
+import {CalendarBubble} from './calendarPanel.js';
 import {ClockBubble} from './clockPanel.js';
-import {DockWidget, openApp} from './widget.js';
+import {DockWidget, findApp, openApp} from './widget.js';
 
 /** Drawn again each minute, or each second. */
 const TimeWidget = GObject.registerClass(
@@ -171,8 +172,10 @@ export const Calendar = GObject.registerClass(
 class Calendar extends TimeWidget {
     tick() {
         const today = this.now.toDateString();
-        if (today !== this._today)
+        if (today !== this._today) {
             this.repaint();
+            this._bubble?.newDay();
+        }
         this._today = today;
     }
 
@@ -185,10 +188,43 @@ class Calendar extends TimeWidget {
         return onDesktop ? monthPage(this.now, region) : pageText(this.now, shows, region);
     }
 
-    /** The user's app, or else the PC's default one, or else GNOME's own calendar in the top bar. */
+    get bubble() {
+        return this._bubble ?? null;
+    }
+
     activate() {
+        if (this.settings.get_string('calendar-click') === 'app')
+            this.openApp();
+        else
+            this._toggle();
+    }
+
+    _toggle() {
+        this._bubble ??= new CalendarBubble(this);
+        this._bubble.toggle();
+    }
+
+    /** The user's app, or else the PC's default one; null: there is none. */
+    get appId() {
         const usual = Gio.AppInfo.get_default_for_type('text/calendar', false)?.get_id();
-        if (!openApp(this.settings.get_string('calendar-app'), usual))
+        return [this.settings.get_string('calendar-app'), usual].find(id => id && findApp(id)) ?? null;
+    }
+
+    /** Without an app it is GNOME's own calendar in the top bar. */
+    openApp() {
+        if (!openApp(this.appId))
             Main.panel.toggleCalendar();
+    }
+
+    addMenuItems(menu) {
+        menu.addAction(_('Show the Calendar'), () => this._toggle());
+        if (this.appId)
+            menu.addAction(_('Open Calendar App'), () => this.openApp());
+    }
+
+    destroy() {
+        this._bubble?.destroy();
+        this._bubble = null;
+        super.destroy();
     }
 });

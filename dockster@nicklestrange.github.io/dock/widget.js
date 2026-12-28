@@ -26,9 +26,11 @@ import {scaleFactor} from './util.js';
 
 const SAME = 'same'; // on the desktop as on the dock
 
+export const findApp = id => Shell.AppSystem.get_default().lookup_app(id);
+
 /** Opens the first of these apps that is installed (their ids); says whether one was. */
 export function openApp(...ids) {
-    const app = ids.filter(Boolean).map(id => Shell.AppSystem.get_default().lookup_app(id)).find(Boolean);
+    const app = ids.filter(Boolean).map(findApp).find(Boolean);
     if (!app)
         return false;
     app.activate();

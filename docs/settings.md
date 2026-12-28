@@ -440,8 +440,12 @@ Click a widget for its settings and all its looks, or drag it onto your dock. [H
 | Show a calendar | **Off**, on | Today's date on a calendar's page |
 | Calendar look | **Classic**, Dark, Minimal, Bold colour, Notebook, Tear-off pad, Wooden blocks, Chalkboard, Neon sign, Cat, Bear, Instant photo, Postage stamp, Cake, Ghost, Ticket, Pixels, Leaf, Moon, Present, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the page looks like |
 | What it shows | **Day and month**, Day, Weekday and day, Weekday, day and month, Day, month and year, Numbers: day and month, Numbers: day, month and year | How much of the date is on the page |
+| Clicking the calendar opens | **A calendar on the dock**, Your calendar app | [The calendar on the dock](guide.md#calendar) shows your day, week or month. The other one is always in the right-click menu |
+| Opens with | **Week**, Day, Month | How much of the calendar you see first. You can switch there at any time |
+| Public holidays | **On**, off | Shows public and bank holidays in the calendar. They come from date.nager.at, a free website, which is only told the country and the year |
+| Holidays of | **Same as this PC**, or any of 204 countries | Whose public holidays you see. Same as this PC is your region's country or, if none is set, that of your time zone |
 | Regional format | **Same as this PC**, or any of almost 300 countries and languages | The language, numerals and order of the date, on the calendar and the clocks. Same as this PC is the region set in GNOME or, if none is set, the country of your time zone. Type in the list to search it |
-| Calendar app | **your PC's calendar app**, any app | What a click opens. Without a calendar app, that's GNOME's calendar in the top bar |
+| Calendar app | **your PC's calendar app**, any app | What **Open Calendar App** opens. Without a calendar app, a click that should open one opens GNOME's calendar in the top bar |
 
 ### Weather
 ![The Weather section](images/settings-weather.png)

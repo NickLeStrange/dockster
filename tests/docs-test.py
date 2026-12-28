@@ -63,6 +63,8 @@ TITLES = {
     "show-trash": "Show the trash", "trash-full-size": "Counts as full from", "show-calendar": "Show a calendar",
     "show-weather": "Show the weather", "weather-look": "Weather look", "weather-from": "Weather for", "weather-city": "City", "weather-unit": "Temperature in",
     "calendar-shows": "What it shows", "calendar-region": "Regional format", "calendar-app": "Calendar app",
+    "calendar-click": "Clicking the calendar opens", "calendar-view": "Opens with", "calendar-holidays": "Public holidays",
+    "calendar-country": "Holidays of",
     "show-digital-clock": "Show a digital clock", "digital-clock-format": "Time format", "digital-clock-look": "Digital clock look",
     "show-analog-clock": "Show an analogue clock", "analog-clock-look": "Analogue clock look", "analog-clock-seconds": "Second hand",
     "show-tray": "Show the system tray", "tray-look": "System tray look", "show-workspaces": "Show the workspace switcher",
@@ -130,7 +132,7 @@ SHOWN_FOR = {"resource-manager": "The one on your PC", "dock-alignment": "In the
              "border-width": "0", "border-colour": "White", "icon-tint": "Their own colours",
              "displays": "All displays", "dodge-distance": "10", "hide-animation": "Slide and fade", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
-             "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
+             "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "calendar-country": "Same as this PC", "calendar-click": "A calendar on the dock", "calendar-view": "Week", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
 INTERNAL = {"own-separators", "update-info", "update-state", "update-problem", "update-progress", "update-checked", "update-told", "update-closed", "delays-split", "music-place", "own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")

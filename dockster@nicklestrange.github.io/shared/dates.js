@@ -54,6 +54,23 @@ export function dayText(date, tag) {
     return {weekday: part({weekday: 'long'}), day: part({day: 'numeric', month: 'long'})};
 }
 
+/** For the calendar's fly-out: parts of a date, all of the calendar that has years such as 2026. */
+export function calendarWords(date, tag) {
+    const locale = localeFor(tag);
+    const part = options => new Intl.DateTimeFormat(locale, {calendar: 'gregory', ...options}).format(date);
+    const number = value => new Intl.NumberFormat(locale, {useGrouping: false}).format(value);
+    return {
+        day: number(date.getDate()),
+        year: number(date.getFullYear()),
+        weekday: part({weekday: 'long'}),
+        weekdayShort: part({weekday: 'short'}).replace(/\.$/, ''),
+        month: part({month: 'long'}),
+        date: part({day: 'numeric', month: 'long'}),
+        dateShort: part({day: 'numeric', month: 'short'}),
+        full: part({dateStyle: 'full'}),
+    };
+}
+
 /** All that a clock or calendar the user made can show (ownLooks.js). */
 export function dateWords(now, tag) {
     const locale = localeFor(tag);
@@ -111,6 +128,9 @@ const SUNDAY =
     'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV ' +
     'TH TT TW UM US VE VI WS YE ZA ZW';
 const SATURDAY = 'AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY';
+
+/** The first day of the week in a region, 0 for Sunday. */
+export const firstWeekday = tag => weekStart(localeFor(tag));
 
 function weekStart(locale) {
     const {region} = new Intl.Locale(locale).maximize();

@@ -63,6 +63,7 @@ import {updatesChecks} from './updates.js';
 import {languageChecks} from './language.js';
 import {lookChecks} from './looks.js';
 import {weatherChecks} from './weather.js';
+import {calendarChecks} from './calendar.js';
 import {windowChecks} from './windows.js';
 import {backgroundChecks} from './background.js';
 
@@ -1047,6 +1048,7 @@ export default class DocksterTest extends Extension {
         dock.previews.close();
         const usual = Gio.AppInfo.get_default_for_type('text/calendar', false);
         s.set_string('calendar-app', 'not-there.desktop');
+        s.set_string('calendar-click', 'app');
         if (!usual) {
             await click(calendar);
             const opened = Main.panel.statusArea.dateMenu.menu.isOpen;
@@ -1054,6 +1056,7 @@ export default class DocksterTest extends Extension {
             this._check('without a calendar app, a click opens GNOME\'s own calendar', opened);
         }
         s.reset('calendar-app');
+        s.reset('calendar-click');
 
         // Clocks.
         const digital = of('show-digital-clock'), analog = of('show-analog-clock');
@@ -2545,6 +2548,8 @@ export default class DocksterTest extends Extension {
             await markChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'motion') {
             await motionChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'calendar') {
+            await calendarChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'weather') {
             await weatherChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'windows') {

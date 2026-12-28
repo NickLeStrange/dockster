@@ -79,6 +79,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `backgroundApps.js`, `statusItems.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; their menus; where they report to (StatusNotifierItem) |
 | `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js`, `temperature.js` | The widgets, and where the meters' numbers and temperatures come from |
+| `calendarPanel.js`, `calendarViews.js`, `calendarEvents.js` | What opens above the calendar; its day, week and month; what is in the user's calendars (GNOME Shell's own source of events, and Evolution Data Server for their places and notes) |
 | `weather.js`, `weatherWidget.js`, `weatherPanel.js` | Keeping the forecast up to date (GWeather, and GeoClue for the location); the weather on the dock; what opens above it |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `dates.js` | Drawing gradients; colours; rounded boxes; dates as text |
@@ -93,6 +94,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `themes.js`, `prideThemes.js`, `marks.js`, `themeLooks.js` | The forty themes that every widget has; their signs; how each kind of widget is drawn in a theme |
 | `desktopClocks.js`, `desktopDials.js`, `desktopCalendars.js`, `desktopWeather.js`, `desktopMeters.js`, `techMeters.js`, `gameMeters.js`, `desktopCards.js` | The larger looks for the desktop |
 | `iconEffects.js`, `iconMotions.js`, `panelMotions.js`, `indicatorLooks.js` | How icons move, also all the time; how what opens comes and goes; how marks are drawn: on the dock and in the settings window |
+| `calendarDays.js`, `holidays.js` | Weeks, months and what an event says of itself; public holidays, from date.nager.at |
 | `weather.js`, `weatherLooks.js`, `weatherSky.js`, `weatherScenes.js`, `weatherSigns.js`, `cities.js` | A forecast as plain data; its looks; skies, scenes, and the suns and clouds in them; finding a city by its name |
 | `region.js` | Which country's dates and measures are this PC's own |
 | `modes.js` | A dock's own setup beside the taskbar's, and changing from one to the other |

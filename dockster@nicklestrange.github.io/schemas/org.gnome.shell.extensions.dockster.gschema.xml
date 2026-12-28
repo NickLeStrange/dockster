@@ -2075,6 +2075,24 @@
       <default>''</default>
       <summary>The app the calendar opens (its desktop file); empty: the default one</summary>
     </key>
+    <key name="calendar-click" type="s">
+      <choices><choice value="fly-out"/><choice value="app"/></choices>
+      <default>'fly-out'</default>
+      <summary>What a click on the calendar opens: its fly-out, or the user's calendar app</summary>
+    </key>
+    <key name="calendar-view" type="s">
+      <choices><choice value="day"/><choice value="week"/><choice value="month"/></choices>
+      <default>'week'</default>
+      <summary>How much the calendar's fly-out shows when it opens</summary>
+    </key>
+    <key name="calendar-holidays" type="b">
+      <default>true</default>
+      <summary>Show public holidays in the calendar's fly-out</summary>
+    </key>
+    <key name="calendar-country" type="s">
+      <default>''</default>
+      <summary>Whose public holidays those are, as ZA; empty: this PC's own country</summary>
+    </key>
     <key name="calendar-look" type="s">
       <choices>
         <choice value="classic"/>

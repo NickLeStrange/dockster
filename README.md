@@ -312,7 +312,7 @@ USB sticks appear on the dock too. Click one to see what’s on it, and right-cl
 
 <img src="docs/images/widgets.gif" alt="Widgets appearing on the dock one after another, then changing looks" width="100%">
 
-A calendar, clocks, the weather, a bin, your Wi-Fi menu, and meters for how hard your computer works. A clock on a pizza? A bear with your calendar? Yes.
+A calendar with your week and the public holidays, clocks, the weather, a bin, your Wi-Fi menu, and meters for how hard your computer works. A clock on a pizza? A bear with your calendar? Yes.
 
 </td>
 <td width="50%" valign="top">
@@ -929,7 +929,8 @@ folders. For only the colours, use **Default colour** on the **Colours and theme
 <summary><b>Does it send anything anywhere?</b></summary>
 
 Nothing about you. Once a day it asks GitHub whether there's a newer version; you can [switch that off](docs/guide.md#updating-dockster).
-If you add the weather, it asks a weather service about the place you chose. As with any website, they see your internet address.
+If you add the weather, it asks a weather service about the place you chose. If you open the calendar, it asks a website for your
+country's public holidays; you can [switch that off](docs/guide.md#calendar) too. As with any website, they see your internet address.
 </details>
 
 <details>

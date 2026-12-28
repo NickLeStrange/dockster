@@ -1860,8 +1860,35 @@ what size.
 ![Empty, with something in it, and full](images/dock-trash.png)
 
 ### Calendar
-Shows today's date, in your own language and order. Click it to open your calendar app. You choose how much of the date to
-see.
+Shows today's date, in your own language and order. You choose how much of the date to see. Click it to see your week, with what's
+in your calendar and the public holidays.
+
+![A week with a public holiday, a dentist's appointment with its time and place, and a night train](images/dock-calendar-week.png)
+
+**See a day or a whole month instead.** Click **Day**, **Week** or **Month** at the top.
+
+- **Day** tells you everything: the time, the place, your notes, and which calendar it's in.
+- **Week** has the time and place of each thing.
+- **Month** has only the names. Click a day to see all of it.
+
+![A day with its notes, and a month with only the names](images/dock-calendar-day-month.png)
+
+**Go to another month or year.** Click the arrows beside the month or the year. In the month view you can also turn the mouse wheel.
+**Today** brings you back.
+
+**Add or change something.** Click **Open Calendar App** at the bottom. What you add there shows up here by itself, and so do the
+calendars of your online accounts, such as Google or Microsoft, once you've added those in GNOME's settings under *Online Accounts*.
+
+**Would you rather have a click open the app right away?** On the calendar's settings page, set *Clicking the calendar opens* to
+**Your calendar app**. The calendar on the dock is then in the right-click menu.
+
+**Are they the wrong country's holidays?** Choose yours under *Holidays of*, on the same page.
+
+> **Who gets to know what?** Your calendar stays on your computer. The holidays come from [date.nager.at](https://date.nager.at), a free
+> website. It's told the country and the year, about once a month and only when you open the calendar. As with any website, it also sees
+> your internet address. To ask nobody, switch off *Public holidays*.
+
+With the *Blur my Shell* extension the calendar can be frosted glass, just like the start menu.
 
 **Is the date in the wrong order?** Dockster writes it as your PC's region does. That's the one set in GNOME or, if none was ever
 set, the country of your time zone. To have it another way, choose a country under *Regional format*, on the settings' **Widgets**

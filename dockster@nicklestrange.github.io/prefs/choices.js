@@ -466,6 +466,17 @@ export const CLOCK_CLICKS = [
     ['app', 'Your clocks app', 'opens GNOME’s Clocks, if you have it, or else the calendar in the top bar.'],
 ];
 
+export const CALENDAR_CLICKS = [
+    ['fly-out', 'A calendar on the dock', 'shows what’s in your calendar, and the public holidays.'],
+    ['app', 'Your calendar app', 'opens the app chosen below.'],
+];
+
+export const CALENDAR_VIEWS = [
+    ['day', 'Day', 'one day, with all there is to know.'],
+    ['week', 'Week', 'seven days, with the time and place of each thing.'],
+    ['month', 'Month', 'the whole month, with only the names.'],
+];
+
 export const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'].map(letter => [letter, letter.toUpperCase()]);
 
 /** Middle click, and clicks with Shift or Ctrl held */

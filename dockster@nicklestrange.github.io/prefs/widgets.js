@@ -9,11 +9,12 @@ import Gtk from 'gi://Gtk';
 
 import {fullDate, numericDate, regions} from '../shared/dates.js';
 import {CATEGORIES} from '../shared/categories.js';
+import {holidayCountries, holidayCountry} from '../shared/holidays.js';
 import {_, N_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {appRow, isOfKind} from './apps.js';
-import {ASK_AGAIN, CALENDAR_SHOWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES, MAGNIFIER_SHAPES,
-    METER_SHOWS, MUSIC_SHOWS, SOUND_LOOKS, TIME_FORMATS} from './choices.js';
+import {ASK_AGAIN, CALENDAR_CLICKS, CALENDAR_SHOWS, CALENDAR_VIEWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES,
+    MAGNIFIER_SHAPES, METER_SHOWS, MUSIC_SHOWS, SOUND_LOOKS, TIME_FORMATS} from './choices.js';
 import {lookRow} from './lookRow.js';
 import {comboRow, sliderRow, switchRow, unlessLocked, withNow} from './rows.js';
 import {startIconRow} from './startIcon.js';
@@ -35,13 +36,11 @@ function widgetGroup(settings, {title, description, key, on, help}, rows = []) {
     return group;
 }
 
-/** Whose way of writing dates to use: every country's. */
-function regionRow(settings) {
-    const key = 'calendar-region', now = new Date();
-    const choices = [{tag: '', name: _('Same as this PC')}, ...regions()];
-    const row = new Adw.ActionRow({title: _('Regional format')});
+/** One of many, that can be searched. choices: [{value, name}]; describe(): what is under its title */
+function pickRow(settings, key, title, choices, describe) {
+    const row = new Adw.ActionRow({title});
     const menu = new Gtk.DropDown({
-        model: Gtk.StringList.new(choices.map(({tag, name}) => `${name}: ${numericDate(now, tag)}`)),
+        model: Gtk.StringList.new(choices.map(({name}) => name)),
         enable_search: true,
         search_match_mode: Gtk.StringFilterMatchMode.SUBSTRING,
         expression: Gtk.PropertyExpression.new(Gtk.StringObject, null, 'string'),
@@ -51,15 +50,34 @@ function regionRow(settings) {
     row.add_suffix(menu);
     row.activatable_widget = menu;
     const sync = () => {
-        const tag = settings.get_string(key);
-        menu.selected = Math.max(0, choices.findIndex(c => c.tag === tag));
-        row.subtitle = withNow(_('The language, numerals and order of the date, as people write it in the country you choose. ' +
-            'This PC’s own is the region set in GNOME or, if none is set, the country of your time zone.'),
-            GLib.markup_escape_text(fullDate(now, tag), -1));
+        const value = settings.get_string(key);
+        menu.selected = Math.max(0, choices.findIndex(c => c.value === value));
+        row.subtitle = describe(value);
     };
     sync();
-    menu.connect('notify::selected', () => settings.set_string(key, choices[menu.selected].tag));
+    menu.connect('notify::selected', () => settings.set_string(key, choices[menu.selected].value));
     settings.connect(`changed::${key}`, sync);
+    return row;
+}
+
+/** Whose way of writing dates to use: every country's. */
+function regionRow(settings) {
+    const now = new Date(), choices = [{tag: '', name: _('Same as this PC')}, ...regions()]
+        .map(({tag, name}) => ({value: tag, name: `${name}: ${numericDate(now, tag)}`}));
+    return pickRow(settings, 'calendar-region', _('Regional format'), choices,
+        tag => withNow(_('The language, numerals and order of the date, as people write it in the country you choose. ' +
+            'This PC’s own is the region set in GNOME or, if none is set, the country of your time zone.'),
+        GLib.markup_escape_text(fullDate(now, tag), -1)));
+}
+
+/** Whose public holidays to show. */
+function holidaysRow(settings) {
+    const known = holidayCountries(), own = known.find(({code}) => code === holidayCountry(''));
+    const choices = [{value: '', name: own ? _('Same as this PC: {country}', {country: own.name}) : _('Same as this PC')},
+        ...known.map(({code, name}) => ({value: code, name}))];
+    const row = pickRow(settings, 'calendar-country', _('Holidays of'), choices,
+        () => _('The country whose public holidays you want to see.'));
+    settings.bind('calendar-holidays', row, 'visible', Gio.SettingsBindFlags.GET);
     return row;
 }
 
@@ -256,7 +274,7 @@ export function calendarGroup(settings, window) {
         key: 'calendar-app',
         title: _('Calendar app'),
         dialog: _('Calendar App'),
-        help: _('The app that opens when you click the calendar.'),
+        help: _('The app that opens from the calendar.'),
         first: isOfKind('Calendar'),
         usual: () => Gio.AppInfo.get_default_for_type('text/calendar', false),
         none: _('GNOME’s calendar in the top bar'),
@@ -264,12 +282,19 @@ export function calendarGroup(settings, window) {
     return widgetGroup(settings, {
         title: _('Calendar'), description: _('Today’s date on a calendar’s page.'),
         key: 'show-calendar', on: _('Show a calendar'),
-        help: _('Point at it for the date in full. Click it to open your calendar app.'),
+        help: _('Point at it for the date in full. Click it for your day, week or month.'),
     }, [
         lookRow(settings, 'calendar-look', _('Calendar look'), _('What the page looks like.'),
             ['calendar-shows', 'calendar-region']),
         comboRow(settings, 'calendar-shows', _('What it shows'), _('How much of the date is on the page.'),
             CALENDAR_SHOWS),
+        comboRow(settings, 'calendar-click', _('Clicking the calendar opens'),
+            _('The other one is in its right-click menu.'), CALENDAR_CLICKS),
+        comboRow(settings, 'calendar-view', _('Opens with'),
+            _('How much you see first. You can change it there at any time.'), CALENDAR_VIEWS),
+        switchRow(settings, 'calendar-holidays', _('Public holidays'),
+            _('Shows public and bank holidays. They come from date.nager.at, a free website, which is only told the country and the year.')),
+        holidaysRow(settings),
         regionRow(settings),
         calendarApp,
     ]);
