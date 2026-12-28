@@ -145,6 +145,8 @@ export async function mindMapChecks(test, dock, win, {sleep, waitFor}) {
     check('its button opens the map in the window', windows().length === 1 && windows()[0].get_title() === 'Summer trip', windows().map(o => o.get_title()));
     await sleep(1200);
     await test._shot('mindmaps-window');
+    const pictures = actor => [actor, ...actor.get_children().flatMap(pictures)];
+    check('the window has its own icon on the dock', pictures(dock).some(({gicon}) => gicon?.to_string().endsWith('/icons/mindmaps.svg')));
     const wasOpen = windows()[0];
     maps.open(maps.items.find(({id}) => id === 'garden'));
     await waitFor(() => wasOpen.get_title() === 'Garden', 8000);

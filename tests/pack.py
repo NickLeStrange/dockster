@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CODE = ROOT / "dockster@nicklestrange.github.io"
-FILES = ["stylesheet.css", "*.js", "*/*.js", "schemas/*.xml", "sounds/*", "translations/*.json"]
+FILES = ["stylesheet.css", "*.js", "*/*.js", "schemas/*.xml", "sounds/*", "icons/*.svg", "translations/*.json"]
 UPDATES = {f"{f}.js" for f in ("dock/updateDialog", "dock/updateWatch", "prefs/updates", "shared/updateRing", "shared/updates", "shared/updateTexts")}
 
 

@@ -64,6 +64,10 @@ export async function noteChecks(test, dock, win, {sleep, waitFor}) {
 
     await tap(board._add);
     await sleep(300);
+    const [blank] = board.cards, colourOf = actor => actor.get_theme_node().get_foreground_color().to_string();
+    await test._shot('notes-hints');
+    check('the hints of a new note are in its ink, and where the writing begins', colourOf(blank.title.hint_actor) === colourOf(blank.title) &&
+        Math.abs(boxOf(blank._hint)[0] - boxOf(blank.editor)[0]) < 3, `${colourOf(blank.title.hint_actor)} ${boxOf(blank._hint)} ${boxOf(blank.editor)}`);
     await type('Shopping');
     await press(Clutter.KEY_Return);
     await type('oat milk\nbread');
@@ -163,6 +167,13 @@ export async function noteChecks(test, dock, win, {sleep, waitFor}) {
     check('or all of the table', kinds() === `${before},plain`, kinds());
     await tap(tool('undo'));
     check('which undo brings back', kinds() === `${before},table,plain`, kinds());
+    await type('a line that is long enough to need more than one row in the note, and more\n'.repeat(4));
+    await sleep(300);
+    const bar = card()._scroll.get_children().find(child => child instanceof St.ScrollBar && child.height > child.width);
+    await test._shot('notes-long');
+    check('the bar of a long note is beside the text', bar && boxOf(editor)[0] + boxOf(editor)[2] <= boxOf(bar)[0], `${boxOf(editor)} ${bar && boxOf(bar)}`);
+    for (let i = 0; i < 10 && kinds() !== `${before},table,plain`; i++)
+        await tap(tool('undo'));
 
     // Over several lines with the pointer.
     editor._goTo(editor.fields[0], 0);

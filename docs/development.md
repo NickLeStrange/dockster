@@ -138,6 +138,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `editor.js`, `sheet.js`, `drawings.js` | The window for drawing on a screenshot (GTK); the picture in it, with room around it; how each kind of drawing looks |
 | `cut.js` | Cuts a freeform screenshot out |
 | `backup.js` | Makes a backup for the dock |
+| **`icons/`** | The icon of the mind maps' window on the dock |
 | **`sounds/`** | The ten sounds. `python3 tests/make-sounds.py` calculates them again; it needs `ffmpeg` |
 
 ## Testing

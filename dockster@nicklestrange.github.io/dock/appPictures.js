@@ -10,18 +10,22 @@ import {ownIcon} from '../shared/perApp.js';
 import {ownPicture} from './ownPictures.js';
 import {scaleFactor} from './util.js';
 
-/** By what the windows' programs call themselves. */
+const themed = (...names) => () => new Gio.ThemedIcon({names});
+const drawn = name => () => new Gio.FileIcon({
+    file: Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().resolve_relative_path(`icons/${name}.svg`),
+});
+
+/** By what the windows' programs call themselves: what makes the icon. */
 const OWN = {
-    'io.github.nicklestrange.dockster.Screenshot': ['applets-screenshooter', 'camera-photo-symbolic'],
-    'io.github.nicklestrange.dockster.MindMaps': ['x-office-drawing', 'x-office-drawing-symbolic'],
-    'io.github.nicklestrange.dockster.Settings': ['preferences-system', 'preferences-system-symbolic'],
+    'io.github.nicklestrange.dockster.Screenshot': themed('applets-screenshooter', 'camera-photo-symbolic'),
+    'io.github.nicklestrange.dockster.MindMaps': drawn('mindmaps'),
+    'io.github.nicklestrange.dockster.Settings': themed('preferences-system', 'preferences-system-symbolic'),
 };
 
-const ownNames = app => app.is_window_backed() ? OWN[app.get_windows()[0]?.get_wm_class()] : null;
+const iconOf = app => app.is_window_backed() ? OWN[app.get_windows()[0]?.get_wm_class()]?.() : null;
 
 export function appPicture(settings, app, size) {
-    const names = ownNames(app);
-    const gicon = ownIcon(settings, app.get_id(), ownPicture) ?? (names ? new Gio.ThemedIcon({names}) : null);
+    const gicon = ownIcon(settings, app.get_id(), ownPicture) ?? iconOf(app);
     if (!gicon)
         return app.create_icon_texture(size);
     const icon = new St.Icon({gicon, icon_size: size});

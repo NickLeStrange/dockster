@@ -291,7 +291,7 @@
   background-color: transparent; border: none; box-shadow: none; padding: 4px; font-weight: bold; font-size: 1.1em;
 }
 .dockster-note-editor { spacing: 2px; padding: 2px 4px; }
-.dockster-note-hint { padding: 2px 5px; opacity: 130; }
+.dockster-note-hint { padding: 2px 5px; }
 .dockster-note-line { spacing: 7px; }
 .dockster-note-sign { font-weight: bold; min-width: 14px; text-align: right; }
 .dockster-note-tick { border-radius: 8px; }

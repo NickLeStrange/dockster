@@ -21,6 +21,7 @@ import {onControl, onDrag} from './pointerDrag.js';
 import {holdsFocus, toggleStyleClass} from './util.js';
 
 const CARRIED = 210, LEFT_BEHIND = 70; // opacity, while it is dragged
+const HINT = 150; // opacity
 
 export const NoteCard = GObject.registerClass({
     Signals: {'selected': {}},
@@ -45,6 +46,7 @@ export const NoteCard = GObject.registerClass({
             x_expand: true,
             can_focus: true,
         });
+        this.title.hint_actor.opacity = HINT;
         this.title.clutter_text.connect('text-changed', () => this._write('title', this.title.text));
         this.title.clutter_text.connect('activate', () => this.editor.focus());
         ShellEntry.addContextMenu(this.title);
@@ -69,14 +71,20 @@ export const NoteCard = GObject.registerClass({
             this._syncHint();
         });
         this.editor.connect('moved', () => this._keepInView());
-        this._hint = new St.Label({text: _('Write something…'), style_class: 'dockster-note-hint'});
+        this._hint = new St.Label({
+            text: _('Write something…'),
+            style_class: 'dockster-note-hint',
+            opacity: HINT,
+            x_expand: true,
+            x_align: Clutter.ActorAlign.START,
+        });
         const page = column('', {y_align: Clutter.ActorAlign.START});
         const layers = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
         layers.add_child(this._hint);
         layers.add_child(this.editor);
         page.add_child(layers);
         this._menu = new TextMenu(this, page, this.editor);
-        this._scroll = scrolling(page, {x_expand: true, reactive: true});
+        this._scroll = scrolling(page, {x_expand: true, reactive: true, overlay_scrollbars: false});
         this._scroll.connect('button-press-event', (_a, event) => {
             if (event.get_button() !== Clutter.BUTTON_PRIMARY || onControl(this._scroll, event))
                 return Clutter.EVENT_PROPAGATE;
@@ -120,6 +128,7 @@ export const NoteCard = GObject.registerClass({
         const [, paper, ink] = colourNamed(this.note.colour);
         this.set_style(`background-color: ${paper}; color: ${ink};`);
         this.title.set_style(`color: ${ink}; caret-color: ${ink};`);
+        this.title.hint_actor.set_style(`color: ${ink};`); // the theme's is for its own background
         this.editor.ink = ink;
     }
 
