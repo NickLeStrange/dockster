@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Taking a screenshot: the picker (screenshotPicker.js) says of what. The picture goes to the clipboard and to the
-// Screenshots folder, under the names GNOME gives its own, and then to a window of its own to draw on
-// (tools/editor.js).
+// Taking a screenshot: the picker (screenshotPicker.js) says of what, or what to record a video of (recorder.js). The
+// picture goes to the clipboard and to the Screenshots folder, under the names GNOME gives its own, and then to a
+// window of its own to draw on (tools/editor.js).
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -10,11 +10,12 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {_, languageTag} from '../shared/language.js';
 import {makeFolder, removeFile} from '../shared/storage.js';
 import {openTool, tool} from './ownWindow.js';
+import {Recorder} from './recorder.js';
+import {SavedNotices} from './savedNotices.js';
 import {ScreenshotPicker} from './screenshotPicker.js';
 
 Gio._promisify(Shell.Screenshot.prototype, 'screenshot_stage_to_content');
@@ -68,7 +69,8 @@ export class Screenshots {
     constructor(settings) {
         this._settings = settings;
         this._delays = new Set();
-        this._sources = new Set(); // of what was said
+        this._notices = new SavedNotices();
+        this.recorder = new Recorder(settings, this._notices);
     }
 
     /** The picker, while it is there. */
@@ -91,11 +93,19 @@ export class Screenshots {
     }
 
     /** seconds: to wait first, to open a menu for example */
-    start(seconds = 0) {
-        this._after(seconds * 1000 || SETTLE_MS, () => this._pick().catch(e => this._failed(e)));
+    start(seconds = 0, isVideo = false) {
+        this._after(seconds * 1000 || SETTLE_MS, () => this._pick(isVideo).catch(e => this._failed(e)));
     }
 
-    async _pick() {
+    /** Asks what to record, or ends the recording there is. */
+    record() {
+        if (this.recorder.isActive)
+            this.recorder.stop();
+        else
+            this.start(0, true);
+    }
+
+    async _pick(isVideo) {
         if (this._picker || this._freezing)
             return;
         this._freezing = true;
@@ -105,8 +115,9 @@ export class Screenshots {
                 return;
             this._picker = new ScreenshotPicker(content, this._settings, {
                 picked: what => this._take(content.get_texture(), scale, what).catch(e => this._failed(e)),
+                record: rect => this.recorder.start(rect),
                 closed: () => (this._picker = null),
-            });
+            }, {isVideo, mayRecord: !this.recorder.isActive});
             this._picker.open();
         } finally {
             this._freezing = false;
@@ -177,24 +188,16 @@ export class Screenshots {
     }
 
     _tell(file) {
-        const source = new MessageTray.Source({title: _('Screenshots'), iconName: 'camera-photo-symbolic'});
-        this._sources.add(source);
-        source.connect('destroy', () => this._sources.delete(source));
-        Main.messageTray.add(source);
-        const notification = new MessageTray.Notification({
-            source,
+        this._notices.show({
+            from: _('Screenshots'),
+            iconName: 'camera-photo-symbolic',
             title: _('Screenshot taken'),
             body: _('It’s in your Screenshots folder, and ready to paste.'),
+            file,
             gicon: new Gio.FileIcon({file}),
+            action: _('Draw on It'),
+            open: () => this.edit(file),
         });
-        notification.addAction(_('Draw on It'), () => this.edit(file));
-        notification.addAction(_('Show in Files'), () => {
-            Gio.AppInfo.get_default_for_type('inode/directory', false)?.launch([file],
-                global.create_app_launch_context(0, -1));
-            Main.overview.hide();
-        });
-        notification.connect('activated', () => this.edit(file));
-        source.addNotification(notification);
     }
 
     _failed(e) {
@@ -210,10 +213,11 @@ export class Screenshots {
         this._delays.forEach(id => GLib.Source.remove(id));
         this._delays.clear();
         this._picker?.close();
+        this.recorder.destroy();
     }
 
     /** What it said goes too. (Not when GNOME ends: its list of notifications is gone before the dock.) */
     destroy() {
-        this._sources.forEach(source => source.destroy());
+        this._notices.destroy();
     }
 }

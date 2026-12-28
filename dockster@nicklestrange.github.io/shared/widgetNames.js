@@ -18,6 +18,7 @@ export const WIDGET_NAMES = {
     'show-passwords': 'Passwords',
     'show-screenshot': 'Screenshots',
     'show-magnifier': 'Magnifier',
+    'show-startup': 'Startup Apps',
     'show-background-apps': 'Background Apps',
     'show-notifications': 'Notifications',
     'show-tray': 'System Tray',

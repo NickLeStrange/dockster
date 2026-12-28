@@ -100,6 +100,7 @@ export class Docks {
         this.clearDesktop = new ClearDesktop();
         this.statusItems = new StatusItems();
         this.weather = new Weather(this.settings);
+        this.screenshots = new Screenshots(this.settings);
         this.lookClock = new LookClock(this);
         this.listening = new Listening(this);
         this.magnifier = new Magnifier(this);
@@ -149,7 +150,6 @@ export class Docks {
         this._topBar = new TopBar(this.settings, () => this.all.forEach(dock => dock.placement.syncPanel()));
         this.all.forEach(dock => dock.placement.syncPanel());
         this._popupPlaces = new PopupPlaces(this);
-        this.screenshots = new Screenshots(this.settings);
     }
 
     /** All that has colours of its own; what opens from the dock takes them as it opens. */

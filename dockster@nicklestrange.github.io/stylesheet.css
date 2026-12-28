@@ -175,6 +175,20 @@
 .dockster-shot-button { border-radius: 10px; padding: 9px 14px; }
 .dockster-shot-button:hover, .dockster-shot-button:focus { background-color: rgba(255, 255, 255, 0.16); }
 .dockster-shot-size { font-weight: normal; }
+.dockster-record-edge { border: 3px solid #e01b24; }
+.dockster-record-row { spacing: 0; }
+.dockster-record-tool { border-radius: 9px; padding: 7px; }
+.dockster-record-tool:hover, .dockster-record-tool:focus { background-color: rgba(255, 255, 255, 0.16); }
+.dockster-record-tool:checked { background-color: rgba(255, 255, 255, 0.28); }
+.dockster-record-tool:insensitive { color: rgba(255, 255, 255, 0.35); }
+.dockster-record-stop, .dockster-record-stop:hover, .dockster-record-stop:focus { background-color: #c01c28; }
+.dockster-record-stop:hover, .dockster-record-stop:focus { background-color: #e01b24; }
+.dockster-record-dot { width: 12px; height: 12px; border-radius: 6px; background-color: #ff4b55; }
+.dockster-record-time { font-weight: bold; font-feature-settings: "tnum"; min-width: 34px; }
+.dockster-record-line { width: 1px; margin: 4px 6px; background-color: rgba(255, 255, 255, 0.2); }
+.dockster-record-emoji .dockster-record-tool { font-size: 1.25em; padding: 5px 7px; }
+.dockster-record-hint { font-size: 0.9em; color: rgba(255, 255, 255, 0.75); }
+.dockster-record-entry { min-width: 220px; font-size: 1.3em; background-color: rgba(32, 32, 32, 0.96); color: #ffffff; }
 /* An app folder (appGroups.js); its corners are set there. */
 .dockster-group-tile { background-color: rgba(255, 255, 255, 0.16); }
 /* Dragging (dragPreview.js): the gap an icon will go into, and the icon it will go onto. */
@@ -275,6 +289,12 @@
 .dockster-mind-card .dockster-round-button:checked { background-color: rgba(128, 128, 128, 0.4); }
 .dockster-mind-pinned { padding: 8px; spacing: 4px; margin: 0; }
 .dockster-mind-header { spacing: 4px; padding-left: 8px; font-weight: bold; }
+
+/* Startup apps (startupPanel.js) */
+.dockster-startup-rows { spacing: 2px; }
+.dockster-startup-row { spacing: 8px; padding: 5px 6px; }
+.dockster-startup-detail { font-size: 0.9em; }
+.dockster-startup-heading { font-weight: bold; padding: 12px 6px 4px; }
 
 /* Sticky notes (noteBoard.js, noteCard.js); their colours are set there. */
 .dockster-notes { border-radius: 20px; padding: 16px 18px 18px; spacing: 14px; margin: 0; box-shadow: 0 6px 24px 2px rgba(0, 0, 0, 0.45); }

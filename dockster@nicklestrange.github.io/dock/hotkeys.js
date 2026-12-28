@@ -26,6 +26,7 @@ export class Hotkeys {
             'key-apps': [NORMAL | OVERVIEW | POPUP, () => this.openApps()],
             'key-settings': [NORMAL | OVERVIEW, () => docks.openSettings()],
             'key-screenshot': [NORMAL | OVERVIEW | POPUP, () => docks.screenshots.start()],
+            'key-record': [NORMAL | OVERVIEW | POPUP, () => docks.screenshots.record()],
             'key-magnifier': [NORMAL | OVERVIEW | POPUP, () => docks.magnifier.toggle()],
             'key-zoom-in': [NORMAL | OVERVIEW | POPUP, () => docks.magnifier.turn(1)],
             'key-zoom-out': [NORMAL | OVERVIEW | POPUP, () => docks.magnifier.turn(-1)],

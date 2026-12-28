@@ -2799,6 +2799,76 @@
       <default>'bubble'</default>
       <summary>What the notifications widget looks like</summary>
     </key>
+    <key name="show-startup" type="b">
+      <default>false</default>
+      <summary>Have what starts with the session on the dock</summary>
+    </key>
+    <key name="startup-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="line"/>
+        <choice value="soft"/>
+        <choice value="round"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="sticker"/>
+        <choice value="jelly"/>
+        <choice value="gold"/>
+        <choice value="rocket"/>
+        <choice value="rooster"/>
+        <choice value="sunrise"/>
+        <choice value="coffee"/>
+        <choice value="sprout"/>
+        <choice value="trafficlight"/>
+        <choice value="racecar"/>
+        <choice value="sneaker"/>
+        <choice value="jackbox"/>
+        <choice value="popper"/>
+        <choice value="robot"/>
+        <choice value="circuitboard"/>
+        <choice value="hologram"/>
+        <choice value="codeeditor"/>
+        <choice value="blueprint"/>
+        <choice value="pixelquest"/>
+        <choice value="arcadehall"/>
+        <choice value="gaminglights"/>
+        <choice value="legendaryloot"/>
+        <choice value="executive"/>
+        <choice value="marble"/>
+        <choice value="swissposter"/>
+        <choice value="dragonfire"/>
+        <choice value="ancientrunes"/>
+        <choice value="thunderstorm"/>
+        <choice value="starship"/>
+        <choice value="spacestation"/>
+        <choice value="liquidchrome"/>
+        <choice value="neoncity"/>
+        <choice value="glitched"/>
+        <choice value="streettech"/>
+        <choice value="solargarden"/>
+        <choice value="greenhouse"/>
+        <choice value="windvalley"/>
+        <choice value="rainbowpride"/>
+        <choice value="progresspride"/>
+        <choice value="transpride"/>
+        <choice value="bipride"/>
+        <choice value="lesbianpride"/>
+        <choice value="gaypride"/>
+        <choice value="panpride"/>
+        <choice value="nonbinarypride"/>
+        <choice value="acepride"/>
+        <choice value="aropride"/>
+        <choice value="genderfluidpride"/>
+        <choice value="intersexpride"/>
+        <choice value="furryfox"/>
+        <choice value="furrywolf"/>
+        <choice value="furrypaws"/>
+        <choice value="femboy"/>
+        <choice value="catboy"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the button of the startup apps looks like</summary>
+    </key>
     <key name="show-background-apps" type="b">
       <default>true</default>
       <summary>Show the icons of apps that run in the background on the dock</summary>
@@ -2970,6 +3040,20 @@
       <default>true</default>
       <summary>Open each screenshot to draw on it</summary>
     </key>
+    <key name="screenshot-around" type="s">
+      <choices>
+        <choice value="interface"/>
+        <choice value="accent"/>
+        <choice value="own"/>
+        <choice value="transparent"/>
+      </choices>
+      <default>'interface'</default>
+      <summary>What fills the room around a screenshot when drawings beside it make it larger</summary>
+    </key>
+    <key name="screenshot-around-colour" type="s">
+      <default>'#ffffff'</default>
+      <summary>The user's own colour for that</summary>
+    </key>
     <key name="screenshot-mode" type="s">
       <choices><choice value="rectangle"/><choice value="window"/><choice value="freeform"/></choices>
       <default>'rectangle'</default>
@@ -3084,6 +3168,14 @@
     <key name="key-screenshot" type="as">
       <default>['&lt;Shift&gt;&lt;Super&gt;s']</default>
       <summary>Takes a screenshot</summary>
+    </key>
+    <key name="key-record" type="as">
+      <default>[]</default>
+      <summary>Records a video of the screen, or stops doing so</summary>
+    </key>
+    <key name="recording-pointer" type="b">
+      <default>true</default>
+      <summary>The pointer is in videos of the screen</summary>
     </key>
     <key name="look-for-updates" type="b">
       <default>true</default>

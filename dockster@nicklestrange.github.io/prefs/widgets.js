@@ -13,8 +13,9 @@ import {holidayCountries, holidayCountry} from '../shared/holidays.js';
 import {_, N_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {appRow, isOfKind} from './apps.js';
-import {ASK_AGAIN, CALENDAR_CLICKS, CALENDAR_SHOWS, CALENDAR_VIEWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS, KEEP_TIMES,
-    MAGNIFIER_SHAPES, METER_SHOWS, MUSIC_SHOWS, SOUND_LOOKS, TIME_FORMATS} from './choices.js';
+import {AROUND, ASK_AGAIN, CALENDAR_CLICKS, CALENDAR_SHOWS, CALENDAR_VIEWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS,
+    KEEP_TIMES, MAGNIFIER_SHAPES, METER_SHOWS, MUSIC_SHOWS, SOUND_LOOKS, TIME_FORMATS} from './choices.js';
+import {colourRow} from './colours.js';
 import {lookRow} from './lookRow.js';
 import {comboRow, sliderRow, switchRow, unlessLocked, withNow} from './rows.js';
 import {startIconRow} from './startIcon.js';
@@ -190,6 +191,15 @@ export function mindMapsGroup(settings) {
         help: _('Click the button to see your mind maps, make a new one, or pin one to your desktop. They open in a window of their own, ' +
             'with five ways to lay them out, and can be printed. Your sticky notes can be part of them.'),
     }, [lookRow(settings, 'mindmaps-look', _('Mind maps look'), _(BUTTON_HELP))]);
+}
+
+export function startupGroup(settings) {
+    return widgetGroup(settings, {
+        title: _('Startup apps'), description: _('What starts by itself when you log in.'),
+        key: 'show-startup', on: _('Show startup apps'),
+        help: _('Click the button to see the apps that start with your session, add others, switch them off or remove them. ' +
+            'Services, the small programs without a window, have a list of their own.'),
+    }, [lookRow(settings, 'startup-look', _('Startup apps look'), _(BUTTON_HELP))]);
 }
 
 export function musicGroup(settings) {
@@ -375,13 +385,25 @@ export function backgroundAppsGroup(settings) {
 export function screenshotsGroup(settings) {
     const screenshots = widgetGroup(settings, {
         title: _('Screenshots'),
-        description: _('Pictures of your screen. They’re saved in the Screenshots folder in Pictures, and ready to paste.'),
+        description: _('Pictures of your screen, saved in the Screenshots folder in Pictures and ready to paste. ' +
+            'And videos of it, saved in the Screencasts folder in Videos.'),
         key: 'show-screenshot', on: _('Show the camera'),
-        help: _('Click it, and choose a rectangle, a window, the full screen, or draw around something.'),
+        help: _('Click it, and choose a rectangle, a window, the full screen, or draw around something. ' +
+            'Record a Video makes a video of that instead, and you can draw on the screen meanwhile.'),
     }, [lookRow(settings, 'screenshot-look', _('Camera look'), _(BUTTON_HELP))]);
     screenshots.add(switchRow(settings, 'screenshot-edit', _('Draw on it afterwards'),
         _('Opens each screenshot in a window where you can draw and write on it. ' +
         'Off: you get a message, and can still do so from there.')));
+    screenshots.add(comboRow(settings, 'screenshot-around', _('Colour of the room around it'),
+        _('Draw beside the picture, and it gets larger. This fills the new part.'), AROUND));
+    const colour = colourRow(settings, 'screenshot-around-colour', _('Your colour for around it'),
+        _('For the room around a screenshot.'));
+    const sync = () => (colour.visible = settings.get_string('screenshot-around') === 'own');
+    settings.connect('changed::screenshot-around', sync);
+    sync();
+    screenshots.add(colour);
+    screenshots.add(switchRow(settings, 'recording-pointer', _('Show the pointer in videos'),
+        _('Your mouse pointer is in what you record, so others see what you point at.')));
     return screenshots;
 }
 

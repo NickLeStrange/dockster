@@ -70,6 +70,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `turns.js` | Reading and writing one after the other |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
 | `noteEditor.js`, `noteRows.js`, `noteField.js`, `noteTick.js` | Writing in a note: all of it; its lines and tables; the text of one; its checkboxes |
+| `startupWidget.js`, `startupPanel.js`, `startup.js`, `userServices.js` | Startup apps: their widget; what opens above it; what starts with the session and what can be done with it; the services, through systemd |
 | `mindMaps.js`, `mindWidget.js`, `mindPanel.js`, `mindDesktop.js` | Mind maps: all there are, for the others; their widget; what opens above it; those on the desktop |
 | `shellService.js` | What Dockster's own windows can ask the dock for, over D-Bus: sticky notes |
 | `floating.js`, `pointerDrag.js` | A panel that can be moved and made larger; dragging with the pointer |
@@ -78,7 +79,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `timekeeper.js`, `alarms.js`, `stopwatch.js` | The alarms and stopwatch, which run without a dock too, such as while the screen is locked |
 | `ringing.js`, `soundPlayer.js` | Something that rings until it's stopped; playing its sound |
 | `clockPanel.js`, `timeControls.js` | What opens above a clock; its number boxes and choices |
-| `screenshot.js`, `screenshotPicker.js`, `screenshotWidget.js` | Taking and saving a screenshot; choosing what to take; the camera |
+| `screenshot.js`, `screenshotPicker.js`, `screenshotWidget.js`, `savedNotices.js` | Taking and saving a screenshot; choosing what to take, or to record; the camera; the messages that something is saved |
+| `recorder.js`, `recordingCanvas.js`, `recordingTools.js` | Recording a video, with GNOME's own recorder (`org.gnome.Shell.Screencast`); drawing on the screen meanwhile; the bar for that |
 | `backgroundApps.js`, `statusItems.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; their menus; where they report to (StatusNotifierItem) |
 | `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js`, `temperature.js` | The widgets, and where the meters' numbers and temperatures come from |
@@ -109,6 +111,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `videoTitles.js` | What browsers call the window with a video, in their languages |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching on and off what browsers tell others; restoring the defaults; limits |
 | `layout.js`, `categories.js` | Order and places of what is on the dock; kinds of apps |
+| `autostart.js`, `units.js`, `startupLooks.js` | Startup apps: the launchers in the autostart folders; what is made of what systemd says; the button's looks |
+| `drawings.js`, `layers.js`, `drawingTools.js` | Drawing on a screenshot or on the screen: how each kind of drawing looks; all of them, as layers to be changed; the names and pictures of the tools |
 | `mindMap.js`, `mindLayout.js`, `mindDraw.js`, `mindFiles.js`, `mindPins.js` | Mind maps: what one is and how it changes; where each topic goes; drawing it, everywhere the same; their files; which are on the desktop |
 | `shellLink.js` | How Dockster's own windows and the dock talk to each other |
 | `noteColours.js`, `noteText.js` | Sticky notes: their colours; what is written in them, with its formatting |
@@ -135,7 +139,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | **`tools/`** | |
 | `settings.js`, `mindmaps.js`, `ownSettings.js` | Start the settings window and the mind maps' window; opening Dockster's settings outside GNOME Shell |
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |
-| `editor.js`, `sheet.js`, `drawings.js` | The window for drawing on a screenshot (GTK); the picture in it, with room around it; how each kind of drawing looks |
+| `editor.js`, `editorWindow.js`, `sheet.js`, `around.js` | Starts the window for drawing on a screenshot (GTK); that window; the picture in it, with room around it; the colour of that room |
+| `editorTools.js`, `layerList.js` | Its bars with the tools; its list of layers |
 | `cut.js` | Cuts a freeform screenshot out |
 | `backup.js` | Makes a backup for the dock |
 | **`icons/`** | The icon of the mind maps' window on the dock |

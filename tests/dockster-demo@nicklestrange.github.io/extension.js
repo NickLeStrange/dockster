@@ -1963,7 +1963,7 @@ export default class DocksterDemo extends Extension {
         await this._open(PIN.pictures, {x: 250, y: 130, width: 560, height: 420}, [`file://${HOME}/wallpaper.png`]);
         await sleep(1200);
         const {screenshots} = this.dock.docks;
-        this._start({...VIEW, height: 800});
+        this._start({width: 960, height: 800});
         await sleep(400);
         await this._reach(this.dock.widgetFor('show-screenshot'));
         await this._button('PRESSED');
@@ -1979,7 +1979,7 @@ export default class DocksterDemo extends Extension {
         await this._button('RELEASED');
         const editor = await waitFor(() => global.get_window_actors().map(a => a.meta_window).find(w => w.get_title() === 'Screenshot'));
         await sleep(900);
-        editor.move_resize_frame(false, 215, 90, 850, 590);
+        editor.move_resize_frame(false, 173, 70, 934, 640);
         await sleep(900);
         const {x, y} = editor.get_frame_rect(), at = (dx, dy) => [x + dx, y + dy];
         const press = async place => {
@@ -1996,20 +1996,27 @@ export default class DocksterDemo extends Extension {
             await this._button('RELEASED');
             await sleep(400);
         };
-        const [arrow, oval, text, yellow, copy] = [163, 256, 299, 483, 826].map(dx => at(dx, dx === 826 ? 27 : 73)); // the buttons
-        await draw(at(186, 446), at(259, 406), at(332, 455), at(405, 406), at(478, 455));
+        const [select, arrow, oval, text, yellow] = [25, 201, 333, 465, 678].map(dx => at(dx, 60)); // the buttons
+        const [curved, dashed, copy] = [at(326, 101), at(466, 101), at(868, 23)];
+        await draw(at(228, 485), at(301, 445), at(374, 494), at(447, 445), at(520, 494));
         await press(yellow);
         await press(oval);
-        await draw(at(364, 165), at(609, 405));
+        await draw(at(394, 208), at(636, 450));
         // Beside the picture too: it grows by that.
         await press(arrow);
-        await draw(at(95, 245), at(352, 285));
+        await press(curved);
+        await draw(at(130, 330), at(378, 330));
         await press(text);
-        await press(at(34, 232));
+        await press(at(76, 226));
         await sleep(500);
         await this._type('Look here!');
         await this._press(Clutter.KEY_Return);
-        await sleep(1500);
+        await sleep(700);
+        // Each can be changed later.
+        await press(select);
+        await press(at(442, 330));
+        await press(dashed);
+        await sleep(1200);
         await press(copy);
         await sleep(1800);
     }

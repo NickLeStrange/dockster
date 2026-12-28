@@ -43,7 +43,7 @@ export async function screenshotChecks(test, dock, win, {sleep, waitFor}) {
     let open = await picker();
     await sleep(400);
     await test._shot('screenshot-picker');
-    check('a click on the camera stops the screen, and asks what of', open?.mode === 'rectangle' && open.buttons.size === 5);
+    check('a click on the camera stops the screen, and asks what of', open?.mode === 'rectangle' && open.buttons.size === 6);
     await drag([m.x + 150, m.y + 150], [m.x + 300, m.y + 250], [m.x + 550, m.y + 450]);
     let picture = await taken(null);
     check('a rectangle is as large as drawn', size(picture) === '400,300', size(picture));
@@ -107,6 +107,7 @@ export async function screenshotChecks(test, dock, win, {sleep, waitFor}) {
     // ---- Drawing on one ----
     s.set_boolean('screenshot-edit', true);
     s.set_string('screenshot-mode', 'rectangle');
+    s.set_string('screenshot-around', 'transparent');
     shots.start();
     await picker();
     await sleep(300);

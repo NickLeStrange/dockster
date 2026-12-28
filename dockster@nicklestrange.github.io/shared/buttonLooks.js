@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How the buttons for the notes, the clipboard, the passwords, screenshots and the magnifier look: a sign of what they
-// are in one of a few styles, or a character of their own (noteLooks.js, clipboardLooks.js, passwordLooks.js,
-// cameraLooks.js, magnifierLooks.js).
+// How the buttons for the notes, the clipboard, the passwords, screenshots, the magnifier and the startup apps look: a
+// sign of what they are in one of a few styles, or a character of their own (noteLooks.js, clipboardLooks.js,
+// passwordLooks.js, cameraLooks.js, magnifierLooks.js, startupLooks.js).
 // 'classic' is made by the widgets themselves.
 
 import {mix} from './colours.js';
@@ -13,6 +13,7 @@ import {MINDMAPS} from './mindMapLooks.js';
 import {NOTES} from './noteLooks.js';
 import {PASSWORDS} from './passwordLooks.js';
 import {Looks} from './pen.js';
+import {STARTUPS} from './startupLooks.js';
 
 const WHITE = '#ffffff';
 
@@ -52,6 +53,13 @@ export const SIGNS = {
         p.line([[0.61, 0.61], [0.79, 0.79]], line * 1.3, colour);
         p.line([[0.36, 0.45], [0.54, 0.45]], line, colour);
         p.line([[0.45, 0.36], [0.45, 0.54]], line, colour);
+    },
+    rocket(p, colour, line) {
+        p.path('M0.5 0.15 C0.67 0.27 0.66 0.48 0.6 0.64 L0.4 0.64 C0.34 0.48 0.33 0.27 0.5 0.15 Z', colour, {line});
+        p.line([[0.37, 0.48], [0.26, 0.6], [0.26, 0.72], [0.4, 0.64]], line, colour);
+        p.line([[0.63, 0.48], [0.74, 0.6], [0.74, 0.72], [0.6, 0.64]], line, colour);
+        p.disc(0.5, 0.39, 0.055, colour, {line});
+        p.line([[0.5, 0.75], [0.5, 0.86]], line, colour);
     },
 };
 
@@ -164,5 +172,11 @@ export const BUTTONS = {
         happy: {turn: 0.014, seconds: 2}, detective: {over: 0.015, seconds: 2.8},
         spectacles: {turn: 0.008, seconds: 2.2}, owl: {turn: 0.012, seconds: 2.6},
         snail: {over: 0.02, seconds: 4}, monocle: {turn: 0.01, seconds: 2.4},
+    }),
+    startup: looks(SIGNS.rocket, [240, 112, 60], ['#ff9a4a', '#d9432f'], STARTUPS, {
+        rocket: {up: 0.03, seconds: 1.6}, rooster: {y: 0.95, turn: 0.014, seconds: 1.6},
+        coffee: {turn: 0.008, seconds: 2.6}, sprout: {y: 0.95, turn: 0.012, seconds: 2.8},
+        racecar: {up: 0.01, seconds: 0.5}, sneaker: {y: 0.85, turn: 0.014, seconds: 1},
+        popper: {x: 0.1, y: 0.9, turn: 0.01, seconds: 1.4}, robot: {turn: 0.008, seconds: 2.2},
     }),
 };

@@ -33,8 +33,10 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | See which app has news for me | [Notification badges](#notification-badges) |
 | Read or clear my notifications | [Notifications on the dock](#notifications-on-the-dock) |
 | See the weather | [Weather](#weather) |
+| Choose which apps start when I log in | [Startup apps](#startup-apps) |
 | Set an alarm, or time something | [Alarms](#alarms) · [Stopwatch](#stopwatch) |
 | Take a screenshot and draw on it | [Screenshots](#screenshots) |
+| Record a video of my screen | [Recording your screen](#recording-your-screen) |
 | Mute one app, or turn it down | [Sound from your apps](#sound-from-your-apps) |
 | See my music, whatever I'm doing | [Keep the music in view](#keep-the-music-in-view) |
 | Make small things larger | [Magnifier](#magnifier) |
@@ -2083,16 +2085,52 @@ away with **Ctrl + V**.
 #### Drawing on it
 After you take it, the screenshot opens in a window of its own.
 
-![A screenshot with a circle, an arrow and the words “Look here!”](images/dock-screenshot.png)
+![A screenshot with a rectangle, an arrow, words and an emoji, and the bars with the tools above it](images/dock-screenshot.png)
 
-- **Draw:** choose a pen, a highlighter, a line, an arrow, a rectangle or an oval, and drag over the picture.
+- **Draw:** choose a pen, a highlighter, a line, an arrow or a shape, and drag over the picture. Hold **Shift** for a straight line, a
+  square or a circle.
 - **Write:** choose the **T**, click where the words should go, type, and press **Enter**.
-- **Go outside the lines:** there's room around the picture, and you can draw and write there too. The picture grows by just as much as
-  you use. The new part is see-through, shown as grey squares.
-- **Change the look:** click a colour, and drag the slider for thicker or thinner lines.
-- **Made a mistake?** Press **Ctrl + Z** to undo, or drag the eraser over a drawing to take it away.
+- **Add an emoji:** click the smiley and choose one. It lands in the middle: drag it to where you want it.
 - **Paste it somewhere:** click **Copy**, go to your email or chat, and press **Ctrl + V**. Your drawings come along.
 - **Keep it:** click **Save**. You get a second picture with “(drawn on)” in its name, so the first one stays as it was.
+
+**Change how it looks** with the bars above the picture:
+
+| For | You can choose |
+|---|---|
+| Everything but an emoji | Its colour. The last button has every colour there is |
+| Lines, arrows and shapes | How thick the line is, and whether it's solid, dashed or dotted |
+| Arrows | One of seven kinds: an open or solid head, heads at both ends, one that starts with a dot or thin, a curved one, or a wide one |
+| Shapes | Only the outline, filled so you can see through it, or filled |
+
+**Change it later.** Nothing you draw is fixed. Click the arrow at the start of the bar, *Select*, and then click a drawing:
+
+- **Move it:** drag it, or press the arrow keys.
+- **Make it larger or smaller:** drag one of the round handles.
+- **Turn or bend an arrow or line:** drag its ends, or its middle.
+- **Change its look:** click another colour, line or thickness.
+- **Change words:** double-click them.
+- **Remove it:** press **Delete**. Or drag the eraser over it.
+
+**Which one is on top?** Each drawing is a *layer*, like sheets of glass on a pile. Click the **Layers** button at the top for a list of
+them. There you can move one further to the front or back, hide it for a while, or remove it.
+
+![A screenshot with an arrow and an emoji, and the list of layers beside it](images/dock-screenshot-layers.png)
+
+**Made a mistake?** Press **Ctrl + Z** to undo.
+
+#### Drawing beside the picture
+There's room around the picture, and you can draw and write there too. The picture grows by just as much as you use. The picture button
+at the top says what colour the new part gets:
+
+| Choose | The new part is |
+|---|---|
+| **GNOME's own colour** | Light or dark grey, like the windows of your apps. This is what you start with |
+| **Accent colour** | The one you chose in your computer's settings |
+| **Your own colour** | Any colour you pick |
+| **See-through** | Empty: whatever you paste it on shows. You see grey squares there |
+
+It remembers your choice for next time.
 
 Don't want this window each time? Turn off *Draw on it afterwards*. You then get a message instead, with a **Draw on It** button for
 when you do.
@@ -2101,6 +2139,35 @@ when you do.
 
 **Is the thing you want gone as soon as you click?** Right-click the camera and choose **Take One in 3 Seconds** or **Take One in 10
 Seconds**. That leaves you time to open a menu first.
+
+### Recording your screen
+You can make a video of your screen too, to show someone how something works. And you can draw on the screen while it records: your
+drawings are in the video.
+
+![Recording a part of the screen, with an arrow and words drawn on it, and the bar with the tools below](images/dock-recording.png)
+
+1. Press **Shift + Super + S** or click the camera, and then click **Record a Video** at the top. Or right-click the camera and choose
+   **Record a Video**.
+2. Choose what to record: drag a **Rectangle**, click a **Window**, or click **Full Screen**. It starts right away, with a red line
+   around it.
+3. Click the red button with the square to stop. Clicking the camera on the dock stops it too.
+
+**The video is saved by itself,** in the **Screencasts** folder inside your **Videos** folder. A message says so, with a **Play**
+button.
+
+**Drawing while it records.** At first you use your desktop as always. Click a tool on the bar, and the pointer draws instead. The tools
+are the same as for a [screenshot](#drawing-on-it): pens, arrows, shapes, words and emoji, with their colours and lines. To use your
+desktop again, press **Escape** or click the mouse at the start of the bar. Your drawings stay until you click the bin.
+
+**Where's the bar?** Beside what you record, so it isn't in the video. When you record the full screen there's no room for that, and it
+*is* in the video, unless you have a second display. Click the time to make it small. The tool you chose stays in use.
+
+**Good to know:**
+- The video has no sound. GNOME's own recorder makes it, and that only records the picture.
+- With *Window* it records the place where the window is. Move the window, and it leaves the picture.
+- To start and stop with keys, choose a hotkey for *Record a video of the screen* on the settings' **Hotkeys** page.
+- Don't want your mouse pointer in it? Turn off *Show the pointer in videos*, under **Screenshots** on the **Widgets** page.
+- When you lock the screen, it stops, and the video is saved.
 
 ### System tray
 The same menu as at the top right of your screen: sound, Wi-Fi, Bluetooth, brightness and more. Click it to open the menu,
@@ -2143,6 +2210,40 @@ in **Soap bubbles**, or on the wagons of a **Train**. In the other ten they're a
   AppIndicators* in the **Extensions** app; Dockster then takes over its work.
 - An app you opened before switching the widget on may need to be closed and opened again.
 - Not every app has such an icon. Some only have one if you switch it on in the app's own settings.
+
+### Startup apps
+See everything that starts by itself when you log in, and decide what may. A PC that has less to start is ready sooner.
+
+![The apps that start with the session, above the dock, each with buttons and a switch](images/dock-startup-apps.png)
+
+**Switch it on first:** in Dockster's settings, on the **Widgets** page, turn on **Show startup apps**. A click on the new button opens the list.
+
+| To do this | Do this |
+|---|---|
+| Have an app start when you log in | Click **Add App**, and choose it from the list |
+| Keep it from starting, but not lose it | Turn off its switch. It stays in the list, so you can turn it on again |
+| Take it off the list | Click the trash can. The app itself stays on your PC. **Undo** brings it back |
+| Close it now | Click the square button. It asks to save your work first, if there is any |
+| Open it now | Click the triangle |
+
+Under **Parts of your system** are the things your system starts itself, such as a reminder for updates. You can switch them off, but not
+remove them.
+
+#### Services
+Click **Services** at the top for the small programs that work behind the scenes. They have no window.
+
+![The services, in groups, with a button to stop each and a switch](images/dock-startup-services.png)
+
+- **Stop one:** click the square button. It may be back the next time you log in.
+- **Keep it from starting:** turn off its switch. From then on nothing can start it, until you turn it on again. If it's running, it goes on
+  until you stop it or log out.
+- **Started when something needs them:** these don't start by themselves. An app or another service asks for them.
+- **Your session needs it:** without these, your desktop wouldn't work. So they have no buttons.
+- **It asks if you're sure?** Then your desktop uses it, for sound or your passwords, for example. If you don't know what it does, leave it on.
+
+**Good to know**
+- These are the services of your own session. Those of the whole computer, which need an administrator's password, aren't in the list.
+- An app that isn't in the list but starts anyway may do so on its own. Look in that app's settings for something like *Start at login*.
 
 ### Workspace switcher
 Shows your [workspaces](#words-explained). It comes in six styles.

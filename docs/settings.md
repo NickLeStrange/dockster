@@ -532,6 +532,9 @@ Click a widget for its settings and all its looks, or drag it onto your dock. [H
 | Show the camera | **On**, off | A button for [taking screenshots](guide.md#screenshots). The hotkey works without it |
 | Camera look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Happy camera, Instant camera, Big lens, Roll of film, Photo, Eye, Film camera, Binoculars, Periscope, Chameleon, Watch the birdie, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like |
 | Draw on it afterwards | **On**, off | On: each screenshot opens in a window where you can draw and write on it. Off: you get a message, and can still do so from there |
+| Colour of the room around it | **GNOME's own colour**, Accent colour, Your own colour, See-through | What fills the new part when you [draw beside the picture](guide.md#drawing-beside-the-picture) |
+| Your colour for around it | **White**, any colour | For *Your own colour* above |
+| Show the pointer in videos | **On**, off | Whether your mouse pointer is in a [video of your screen](guide.md#recording-your-screen) |
 
 ### Magnifier
 ![The Magnifier section](images/settings-magnifier.png)
@@ -545,6 +548,14 @@ Click a widget for its settings and all its looks, or drag it onto your dock. [H
 | Zoom for each turn of the wheel | **0.25×** (0.05–2) | How much larger or smaller each click of the wheel makes things |
 | Largest zoom | **8×** (1.5–20) | It doesn't go further than this |
 | Zoom anywhere with the mouse wheel | **On**, off | Hold Super and Ctrl, and turn the wheel |
+
+### Startup apps
+![The Startup apps section](images/settings-startup-apps.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show startup apps | **Off**, on | A button that shows [what starts when you log in](guide.md#startup-apps), apps and services, to add, switch off, stop or remove |
+| Startup apps look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Rocket, Rooster, Sunrise, Morning coffee, Sprout, Traffic light, Racing car, Running shoe, Jack-in-the-box, Party popper, Robot, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like |
 
 ### System performance
 ![The System performance section](images/settings-system-performance.png)
@@ -822,6 +833,7 @@ Click a hotkey, then press the keys you want instead. The small button beside it
 | Open your apps | **Super+X**, any keys, none | Opens the start menu. If that isn't on the dock, or Show Apps is there too, all your apps |
 | Hide or show the dock | **Super+B**, any keys, none | The dock stays away, or stays in view, until you press it again |
 | Take a screenshot | **Shift+Super+S**, any keys, none | Lets you choose [what to take](guide.md#screenshots). It works without the camera on the dock |
+| Record a video of the screen | **none**, any keys | Lets you choose [what to record](guide.md#recording-your-screen), and stops it again |
 | Switch the magnifier on or off | **none**, any keys | Makes everything [larger](guide.md#magnifier), and back |
 | Zoom in | **none**, any keys | A step larger. Switches the magnifier on if it's off |
 | Zoom out | **none**, any keys | A step smaller, until everything has its normal size again |

@@ -732,11 +732,11 @@ Choose the badge’s corner, shape and colour, or leave out the number. [More](d
 <tr>
 <td width="50%" valign="top">
 
-**Screenshots you can draw on**
+**Screenshots and videos you can draw on**
 
 <img src="docs/images/screenshot.gif" alt="Choosing a part of the screen, drawing a circle and an arrow on it, writing “Look here!” and copying it" width="100%">
 
-The screen, a window or any shape. Add arrows, circles and words. [More](docs/guide.md#screenshots)
+The screen, a window or any shape. Add arrows, shapes, words and emoji, and change them later. Or record a video, and draw on the screen meanwhile. [More](docs/guide.md#screenshots)
 
 </td>
 <td width="50%" valign="top">
@@ -777,6 +777,17 @@ Everything you copied, to use again. Locked with your login password. [More](doc
 <img src="docs/images/mind-map-layouts.png" alt="The same map in five layouts" width="100%">
 
 Plan anything, in five layouts. With your sticky notes in it, on your desktop, or on paper. [More](docs/guide.md#mind-maps)
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top" align="center">
+
+**Startup apps**
+
+<img src="docs/images/dock-startup-apps.png" alt="The apps that start with the session" width="60%">
+
+Choose which apps start when you log in, and stop services you don't need. [More](docs/guide.md#startup-apps)
 
 </td>
 </tr>

@@ -530,6 +530,12 @@ export const SOUND_LOOKS = [
     ['rainbow', 'Rainbow', 'bars in colours, from the bass to the high notes.'],
     ['glow', 'Glow', 'a light behind the cover that swells with the bass.'],
 ];
+export const AROUND = [
+    ['interface', 'GNOME’s own colour', 'light or dark, like the windows of your apps.'],
+    ['accent', 'Accent colour', 'the one you chose in your computer’s settings.'],
+    ['own', 'Your own colour', 'the one you choose below.'],
+    ['transparent', 'See-through', 'whatever it’s pasted on shows.'],
+];
 export const MAGNIFIER_SHAPES = [
     ['screen', 'The whole screen', 'everything gets larger, and the view follows the pointer.'],
     ['lens', 'A lens', 'only what’s around the pointer gets larger, as under a magnifying glass.'],
@@ -553,6 +559,8 @@ export const HOTKEYS = [
     ['key-toggle-dock', 'Hide or show the dock', 'The dock stays away, or stays in view, until you press it again.'],
     ['key-screenshot', 'Take a screenshot',
         'Choose what to take, and then draw on it. It works without the camera on the dock too.'],
+    ['key-record', 'Record a video of the screen',
+        'Choose what to record, and draw on it meanwhile. Press it again to stop.'],
     ['key-magnifier', 'Switch the magnifier on or off', 'It works without the magnifier on the dock too.'],
     ['key-zoom-in', 'Zoom in', 'Makes everything a step larger, and switches the magnifier on if it’s off.'],
     ['key-zoom-out', 'Zoom out', 'Makes everything a step smaller, until it has its normal size again.'],

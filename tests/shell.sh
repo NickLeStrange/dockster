@@ -3,7 +3,7 @@
 # Installs Dockster with its install.sh as an ordinary user, then drives it in a headless GNOME Shell of its own.
 #   shell.sh host OUTDIR       this PC's GNOME Shell, in a bubblewrap sandbox: no home folder, session or network
 #   shell.sh container OUTDIR  the GNOME Shell in the test image (tests/Containerfile)
-# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, weather, calendar, mindmaps, motion, moving, marks, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, settings, media, mouse, fitting, finding, access, magnifier, music, music-more, music-bars, updates, separators, trim, background, windows, looks, themes, themes-two, popups, language, fresh, login, login-overview, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
+# $DOCKSTER_TEST_PART (effects, dock, drag, files, progress, widgets, weather, calendar, mindmaps, startup, motion, moving, marks, extras, desktop, sound, keys, apps, displays, hiding, hiding-more, hiding-two, start, notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, recording, stacks, taskbar, top, pip, radial, solid, flyout, grouping, settings, media, mouse, fitting, finding, access, magnifier, music, music-more, music-bars, updates, separators, trim, background, windows, looks, themes, themes-two, popups, language, fresh, login, login-overview, clicks, scales) and $DOCKSTER_TEST_SCALES say what to test.
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 PART=${DOCKSTER_TEST_PART:-dock} SCALES=${DOCKSTER_TEST_SCALES:-1,1.25}
@@ -74,8 +74,9 @@ case $DOCKSTER_TEST_PART in login*)  # (Ubuntu's GNOME has a setting for this to
     set org.gnome.shell.extensions.dockster skip-overview false ;;
 esac
 second=(); case $DOCKSTER_TEST_PART in displays|hiding-two|hiding-more|fresh) second=(--virtual-monitor 1280x1000) ;; esac
-case $DOCKSTER_TEST_PART in sound|alarms|pip|media|music|music-more|music-bars) . /tmp/src/tests/sound.sh ;; esac
+case $DOCKSTER_TEST_PART in sound|recording|alarms|pip|media|music|music-more|music-bars) . /tmp/src/tests/sound.sh ;; esac
 case $DOCKSTER_TEST_PART in apps|finding) . /tmp/src/tests/stand-ins.sh ;; esac
+if [ "$DOCKSTER_TEST_PART" = startup ]; then . /tmp/src/tests/startup.sh; fi
 # Old apps' own pop-ups need X11, where it is there; all else does without.
 x11=(--no-x11); if [ "$DOCKSTER_TEST_PART" = popups ] && command -v Xwayland > /dev/null; then x11=(); export DOCKSTER_TEST_X11=1; fi
 if [ "$DOCKSTER_TEST_PART" = grouping ]; then python3 /tmp/src/tests/testappimage.py; export DOCKSTER_DRAG="$HOME/Some_App-1.0-x86_64.AppImage"; fi

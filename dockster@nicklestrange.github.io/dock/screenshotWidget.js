@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The camera on the dock (screenshot.js does the work).
+// The camera on the dock (screenshot.js does the work). While the screen is recorded, a click ends that.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -20,7 +20,7 @@ class ScreenshotWidget extends DockWidget {
     }
 
     get labelText() {
-        return _('Take a screenshot');
+        return this.dock.docks.screenshots.recorder.isActive ? _('Stop recording') : _('Take a screenshot');
     }
 
     get lookKeys() {
@@ -46,7 +46,11 @@ class ScreenshotWidget extends DockWidget {
 
     activate() {
         this.dock.previews.close();
-        this.dock.docks.screenshots.start();
+        const {screenshots} = this.dock.docks;
+        if (screenshots.recorder.isActive)
+            screenshots.record();
+        else
+            screenshots.start();
     }
 
     addMenuItems(menu) {
@@ -54,5 +58,6 @@ class ScreenshotWidget extends DockWidget {
         menu.addAction(_('Take a Screenshot'), () => screenshots.start());
         for (const seconds of DELAYS)
             menu.addAction(_('Take One in {seconds} Seconds', {seconds}), () => screenshots.start(seconds));
+        menu.addAction(screenshots.recorder.isActive ? _('Stop Recording') : _('Record a Video'), () => screenshots.record());
     }
 });

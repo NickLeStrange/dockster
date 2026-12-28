@@ -123,6 +123,11 @@ const DOCK = {
         telescope: 'Telescope', microscope: 'Microscope', ant: 'Ant', snail: 'Snail', monocle: 'Monocle',
         fishbowl: 'Fish bowl', flower: 'Flower',
     },
+    'startup-look': {
+        ...BUTTON, rocket: 'Rocket', rooster: 'Rooster', sunrise: 'Sunrise', coffee: 'Morning coffee',
+        sprout: 'Sprout', trafficlight: 'Traffic light', racecar: 'Racing car', sneaker: 'Running shoe',
+        jackbox: 'Jack-in-the-box', popper: 'Party popper', robot: 'Robot',
+    },
     'music-look': {
         classic: 'Classic', card: 'Card', light: 'White', glass: 'Glass', neon: 'Neon sign', record: 'Vinyl record',
         disc: 'Shiny disc', cassette: 'Cassette tape', radio: 'Old radio', boombox: 'Boombox',

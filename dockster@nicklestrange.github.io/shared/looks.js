@@ -42,6 +42,7 @@ const OWN = {
     'passwords-look': BUTTONS.passwords,
     'screenshot-look': BUTTONS.screenshot,
     'magnifier-look': BUTTONS.magnifier,
+    'startup-look': BUTTONS.startup,
     'music-look': MUSIC,
     // On the desktop; each may also be 'same', as on the dock.
     'desktop-digital-look': DESKTOP_CLOCKS,

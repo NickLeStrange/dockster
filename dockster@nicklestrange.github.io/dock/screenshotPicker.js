@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Says what to take a screenshot of. The screen stands still, darker, with a bar at the top: a rectangle, a window, the
-// whole screen or a shape drawn by hand. What is chosen is as bright as before.
+// Says what to take a screenshot of, or to record. The screen stands still, darker, with a bar at the top: a
+// rectangle, a window, the whole screen or a shape drawn by hand. What is chosen is as bright as before.
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
@@ -22,16 +22,24 @@ const MODES = [
     ['screen', N_('Full Screen'), 'video-display', ''],
     ['freeform', N_('Freeform'), 'document-edit', N_('Draw around what you want')],
 ];
+const VIDEO_HINTS = {
+    rectangle: N_('Drag over what you want to record'),
+    window: N_('Click the window to record. The video is of its place on the screen'),
+};
 const LEAST = 5; // px: less is a click
 const POINT_GAP = 3; // px between two points of a line
 
 export const ScreenshotPicker = GObject.registerClass(
 class ScreenshotPicker extends St.Widget {
-    /** content: the picture of the whole stage; picked(what), as in screenshot.js; closed() */
-    constructor(content, settings, {picked, closed}) {
+    /**
+     * content: the picture of the whole stage; picked(what), as in screenshot.js; record(rect); closed(); isVideo: to
+     * begin with; mayRecord: not while it does already
+     */
+    constructor(content, settings, {picked, record, closed}, {isVideo = false, mayRecord = true} = {}) {
         const {width, height} = global.stage;
         super({reactive: true, can_focus: true, x: 0, y: 0, width, height, accessible_name: _('Screenshot')});
-        Object.assign(this, {_settings: settings, _picked: picked, _closed: closed});
+        Object.assign(this, {_settings: settings, _picked: picked, _record: record, _closed: closed,
+            _isVideo: isVideo && mayRecord, _mayRecord: mayRecord});
         this.add_child(new Clutter.Actor({content, width, height}));
         // Dark on the four sides of what is chosen
         this._shades = Array.from({length: 4}, () => new St.Widget({style: 'background-color: rgba(0, 0, 0, 0.45);'}));
@@ -82,6 +90,11 @@ class ScreenshotPicker extends St.Widget {
         for (const [mode, name, icon] of MODES)
             this._buttons.set(mode,
                 add(icon, _(name), () => mode === 'screen' ? this._pick({rect: this._home}) : this._setMode(mode)));
+        this._buttons.set('video', add('camera-video', _('Record a Video'), () => {
+            this._isVideo = !this._isVideo;
+            this._setMode(this._mode);
+        }));
+        this._buttons.get('video').visible = this._mayRecord;
         this._buttons.set('close', add('window-close', _('Close'), () => this.close()));
         this._hint = new St.Label({style_class: 'dockster-label', x_align: Clutter.ActorAlign.CENTER});
         this._top = new St.BoxLayout({
@@ -103,13 +116,17 @@ class ScreenshotPicker extends St.Widget {
     }
 
     _setMode(mode) {
+        if (this._isVideo && mode === 'freeform') // a video is always a rectangle
+            mode = 'rectangle';
         this._mode = mode;
         this._settings.set_string('screenshot-mode', mode);
+        this._buttons.get('freeform').visible = !this._isVideo;
         this._buttons.forEach((made, name) => {
-            toggleStyleClass(made, 'dockster-suggested', name === mode);
-            made.checked = name === mode;
+            made.checked = name === mode || name === 'video' && this._isVideo;
+            toggleStyleClass(made, 'dockster-suggested', made.checked);
         });
-        this._hint.text = `${_(MODES.find(([name]) => name === mode)[3])}. ${_('Esc: never mind')}`;
+        const hint = this._isVideo ? VIDEO_HINTS[mode] : MODES.find(([name]) => name === mode)[3];
+        this._hint.text = `${_(hint)}. ${_('Esc: never mind')}`;
         this._reset();
     }
 
@@ -238,8 +255,14 @@ class ScreenshotPicker extends St.Widget {
     }
 
     _pick(what) {
-        this._picked(what); // it has what it needs of the picture by the time this goes
+        const {_isVideo: isVideo, _record: record} = this;
+        if (!isVideo)
+            this._picked(what); // it has what it needs of the picture by the time this goes
+        const {x, y, width, height} = what.rect ?? what.window.get_frame_rect();
+        const rect = this._between([x, y], [x + width, y + height]);
         this.close();
+        if (isVideo)
+            record(rect);
     }
 
     open() {

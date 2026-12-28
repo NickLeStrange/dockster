@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, stacks, taskbar, top, pip, radial, solid, flyout, grouping, settings, media, mouse, fitting, finding, music, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, recording, stacks, taskbar, top, pip, radial, solid, flyout, grouping, settings, media, mouse, fitting, finding, music, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -50,6 +50,7 @@ import {groupingChecks} from './grouping.js';
 import {settingsChecks} from './settings.js';
 import {mediaChecks} from './media.js';
 import {popupChecks} from './popups.js';
+import {recordingChecks} from './recording.js';
 import {screenshotChecks} from './screenshot.js';
 import {soundChecks} from './sound.js';
 import {stackChecks} from './stacks.js';
@@ -65,6 +66,7 @@ import {lookChecks} from './looks.js';
 import {weatherChecks} from './weather.js';
 import {calendarChecks} from './calendar.js';
 import {mindMapChecks} from './mindMaps.js';
+import {startupChecks} from './startup.js';
 import {windowChecks} from './windows.js';
 import {backgroundChecks} from './background.js';
 
@@ -1979,7 +1981,7 @@ export default class DocksterTest extends Extension {
         await sleep(900);
         await this._shot('dock-menu-widgets');
         this._check('widgets are put on the dock from its menu, one after another',
-            choices.length === 22 && dock.widgetFor('show-trash') && dock.widgetFor('show-calendar') && dock.dockMenu.isOpen && ticked() === before + 2,
+            choices.length === 23 && dock.widgetFor('show-trash') && dock.widgetFor('show-calendar') && dock.dockMenu.isOpen && ticked() === before + 2,
             `${choices.length}, ${before}, ${ticked()}, ${dock.dockMenu.isOpen}`);
         pick('Trash');
         pick('Calendar');
@@ -2505,6 +2507,8 @@ export default class DocksterTest extends Extension {
             await noticeChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'alarms') {
             await alarmChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'recording') {
+            await recordingChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'screenshot') {
             await screenshotChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'stacks') {
@@ -2553,6 +2557,8 @@ export default class DocksterTest extends Extension {
             await calendarChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'mindmaps') {
             await mindMapChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'startup') {
+            await startupChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'weather') {
             await weatherChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'windows') {
