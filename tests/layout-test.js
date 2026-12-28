@@ -47,6 +47,13 @@ test('apps in the middle, start menu at the left', ['a', 'running', w('start-men
 const moved = L.setArea([], w('cpu'), 'left', places);
 test('somewhere else', [moved, L.areaOf(w('cpu'), moved, places)], [[[w('cpu'), 'left']], 'left']);
 test('back where it usually is: nothing is kept', L.setArea(moved, w('cpu'), 'right', places), []);
+test('undone: exactly as it was', L.undone(['a', 'b', 'c'], ['a', 'c'], ['a', 'c']), ['a', 'b', 'c']);
+test('undone: what came since stays', L.undone(['a', 'b', 'c'], ['a', 'c'], ['a', 'c', 'd']), ['a', 'b', 'c', 'd']);
+test('undone: what was added goes', L.undone(['a'], ['a', 'b'], ['b', 'c', 'a']), ['c', 'a']);
+test('undone: one with a name isn’t there twice', L.undone([['x', 'X', ['1', '2']]], [['x', 'X', ['1']]], [['x', 'X', ['1']], ['y', 'Y', []]]),
+    [['x', 'X', ['1', '2']], ['y', 'Y', []]]);
+test('undone: a folder keeps the name and apps it got since', L.undone([['x', 'Old', ['a', 'b', 'c']]], [['x', 'Old', ['a', 'b']]], [['x', 'New', ['a', 'b', 'd']]]),
+    [['x', 'New', ['a', 'b', 'c', 'd']]]);
 test('only widgets go in the fly-out, not the start menu', [w('cpu'), w('start-menu'), 'a', 'folder:x', 'show-apps'].map(key => L.areaOf(key, [[key, 'fly-out']], places)),
     ['fly-out', 'left', 'left', 'left', 'left']);
 test('what is in the fly-out', [['dock-fly-out', 'show-cpu'], ['show-cpu']].map(on => {

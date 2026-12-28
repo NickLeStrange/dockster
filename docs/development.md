@@ -67,6 +67,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `magnifier.js`, `magnifierWidget.js` | GNOME's magnifier, switched on and off and told how much; its button |
 | `contrast.js` | High contrast: when it is on, and the colours it has |
 | `notes.js`, `stickyNotes.js`, `store.js` | Sticky notes: their widget; all of them, on the board and on the desktop; saving what widgets hold |
+| `turns.js` | Reading and writing one after the other |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
 | `noteEditor.js`, `noteRows.js`, `noteField.js`, `noteTick.js` | Writing in a note: all of it; its lines and tables; the text of one; its checkboxes |
 | `mindMaps.js`, `mindWidget.js`, `mindPanel.js`, `mindDesktop.js` | Mind maps: all there are, for the others; their widget; what opens above it; those on the desktop |
@@ -136,6 +137,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |
 | `editor.js`, `sheet.js`, `drawings.js` | The window for drawing on a screenshot (GTK); the picture in it, with room around it; how each kind of drawing looks |
 | `cut.js` | Cuts a freeform screenshot out |
+| `backup.js` | Makes a backup for the dock |
 | **`sounds/`** | The ten sounds. `python3 tests/make-sounds.py` calculates them again; it needs `ffmpeg` |
 
 ## Testing

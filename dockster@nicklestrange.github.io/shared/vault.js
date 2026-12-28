@@ -54,7 +54,7 @@ export class Vault {
     }
 
     lock() {
-        this._secret = null;
+        this._secret = this._sealing = null;
         this._keys.clear();
     }
 
@@ -63,13 +63,19 @@ export class Vault {
         this._locked = GLib.base64_encode(await lock(password, encode(this._secret)));
     }
 
+    async _makeSealing() {
+        const key = randomKey();
+        return {key, sealed: await encryptFor(this._open, encode(key))};
+    }
+
     async seal(bytes) {
-        // One key for all that is sealed until the vault is made again (at each login), so that reading is quick.
-        this._sealing ??= (async () => {
-            const key = randomKey();
-            return {key, sealed: await encryptFor(this._open, encode(key))};
-        })();
-        const {key, sealed} = await this._sealing;
+        const sealing = this._sealing ?? this._makeSealing();
+        if (this.unlocked) // one key for all until it is locked, so that reading is quick; none is kept after that
+            this._sealing = sealing;
+        const {key, sealed} = await sealing.catch(e => {
+            this._sealing = null; // the next one tries again
+            throw e;
+        });
         const content = await encrypt(key, bytes);
         return join(MAGIC, Uint8Array.of(sealed.length >> 8, sealed.length & 0xff), sealed,
             encode(signature(key, content)), content);

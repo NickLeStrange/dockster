@@ -2810,5 +2810,12 @@
  "It couldn’t be printed: {error}": "Dit kon nie gedruk word nie: {error}",
  "It couldn’t be saved: {error}": "Dit kon nie gestoor word nie: {error}",
  "The weather will be on your dock too.": "Die weer sal ook op jou dok wees.",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "Wys elke dag se weer wanneer jy na ’n dag of ’n week kyk, so ver vooruit as wat die voorspelling strek."
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "Wys elke dag se weer wanneer jy na ’n dag of ’n week kyk, so ver vooruit as wat die voorspelling strek.",
+ "This file isn’t an AppImage.": "Hierdie lêer is nie ’n AppImage nie.",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "Dockster kan nie jou aanmeldwagwoord op dié rekenaar nagaan nie. Tik dit twee keer om seker te wees dat dit reg is: net dit maak jou knipbord oop.",
+ "Couldn’t save what you changed": "Kon nie stoor wat jy verander het nie",
+ "Close without saving?": "Sluit sonder om te stoor?",
+ "Keep It Open": "Hou dit oop",
+ "Close Without Saving": "Sluit sonder om te stoor",
+ "There’s no room for more there": "Daar is nie plek vir meer daar nie"
 }

@@ -3105,6 +3105,10 @@
       <default>0</default>
       <summary>How much of the update has been downloaded, %</summary>
     </key>
+    <key name="update-owner" type="s">
+      <default>''</default>
+      <summary>Which program is downloading or installing the update: its name on the session bus</summary>
+    </key>
     <key name="update-checked" type="x">
       <default>0</default>
       <summary>When it was looked last, in seconds since 1970</summary>

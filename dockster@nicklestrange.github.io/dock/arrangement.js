@@ -33,7 +33,7 @@ export class Arrangement {
         const place = this._settings.get_value('item-places').deepUnpack().find(([k]) => k === key);
         return Layout.shownHere(place, {
             connector: this._dock.connector,
-            connected: this._dock.docks.all.map(dock => dock.connector).concat(this._dock.connector),
+            connected: this._dock.docks.connectors,
             workspace: global.workspace_manager.get_active_workspace_index(),
         });
     }

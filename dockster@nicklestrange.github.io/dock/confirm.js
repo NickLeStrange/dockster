@@ -13,6 +13,25 @@ import {splitOptions} from '../shared/perApp.js';
 import {paragraph} from './controls.js';
 import {setReading} from './reading.js';
 
+let open = null; // the one there is
+
+/** With the dock gone, nobody is to answer it any more. */
+export const closeQuestion = () => open?.close();
+
+function show(dialog) {
+    open?.close();
+    open = dialog;
+    dialog.connect('closed', () => {
+        if (open === dialog)
+            open = null;
+    });
+    if (!dialog.open()) { // something else has all the keys
+        open = null;
+        dialog.destroy();
+    }
+    return dialog;
+}
+
 /** Asks first. label: of the button that does it */
 export function confirm({title, description, label, action}) {
     const dialog = new ModalDialog.ModalDialog();
@@ -28,8 +47,7 @@ export function confirm({title, description, label, action}) {
             },
         },
     ]);
-    dialog.open();
-    return dialog;
+    return show(dialog);
 }
 
 /** Asks for an app's options. command: what starts it; value: the options so far; done(text) */
@@ -77,8 +95,7 @@ export function askOptions({name, command, value, done}) {
         {label: _('Save'), action: save, default: true},
     ]);
     dialog.setInitialKeyFocus(entry);
-    dialog.open();
     dialog.entry = entry;
     dialog.save = save;
-    return dialog;
+    return show(dialog);
 }

@@ -147,3 +147,29 @@ export function togglePlace(places, key, part, value, all) {
     const rest = places.filter(([k]) => k !== key);
     return lists.some(list => list.length) ? [...rest, [key, ...lists]] : rest;
 }
+
+/**
+ * A list with one change to it undone, whatever else has changed since. before, after: that change; an item that is a
+ * list itself goes by its first part, and only what the change did to it is undone
+ */
+export function undone(before, after, now) {
+    const [was, came, is] = [before, after, now].map(list => list.map(item => JSON.stringify(item)));
+    if (came.join() === is.join())
+        return before;
+    const name = item => Array.isArray(item) ? item[0] : item;
+    const back = before.filter((_item, i) => !came.includes(was[i]));
+    const list = now.filter((item, i) => (was.includes(is[i]) || !came.includes(is[i])) &&
+        !back.some(old => name(old) === name(item)));
+    const part = (old, changed, latest) => {
+        if (Array.isArray(old))
+            return undone(old, changed, latest);
+        return changed === latest ? old : latest;
+    };
+    for (const item of back) {
+        const [changed, latest] = [after, now].map(all =>
+            Array.isArray(item) && all.find(other => name(other) === name(item)));
+        const wanted = changed && latest ? item.map((old, i) => part(old, changed[i], latest[i])) : item;
+        list.splice(before.indexOf(item), 0, wanted);
+    }
+    return list;
+}

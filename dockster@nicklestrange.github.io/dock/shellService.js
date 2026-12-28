@@ -18,9 +18,10 @@ export class ShellService {
         this._object.export(Gio.DBus.session, PATH);
     }
 
-    NewAsync([title], call) {
+    async NewAsync([title], call) {
         const {stickyNotes} = this._docks;
-        if (!stickyNotes.inUse) {
+        await this._docks.notesRead; // (just after logging in)
+        if (this._isStopped || !stickyNotes.inUse || !this._docks.notes.ready) {
             call.return_dbus_error(`${INTERFACE}.Off`, 'the sticky notes are off');
             return;
         }
@@ -37,6 +38,7 @@ export class ShellService {
     }
 
     stop() {
+        this._isStopped = true;
         this._object.unexport();
     }
 }

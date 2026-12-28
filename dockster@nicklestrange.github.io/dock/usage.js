@@ -213,6 +213,7 @@ class Gpu extends Source {
                 }
             }
         }
+        cancellable.set_error_if_cancelled(); // (the meter is gone: nothing is to be started any more)
         if (GLib.file_test('/proc/driver/nvidia/version', GLib.FileTest.EXISTS) &&
             GLib.find_program_in_path('nvidia-smi'))
             this._followNvidia(cancellable).catch(() => {});
@@ -223,16 +224,20 @@ class Gpu extends Source {
         this._nvidia = Gio.Subprocess.new(['nvidia-smi', '--query-gpu=utilization.gpu,temperature.gpu',
             '--format=csv,noheader,nounits', '-l', '2'],
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
-        const lines = new Gio.DataInputStream({base_stream: this._nvidia.get_stdout_pipe()});
-        for (;;) {
-            const [line] = await lines.read_line_async(GLib.PRIORITY_LOW, cancellable);
-            if (line === null)
-                break;
-            const [busy, celsius] = line.split(',').map(value => Number.parseInt(value));
-            this._nvidiaBusy = busy / 100;
-            this._nvidiaHeat = {celsius, limit: 100};
+        const process = this._nvidia, lines = new Gio.DataInputStream({base_stream: process.get_stdout_pipe()});
+        try {
+            for (;;) {
+                const [line] = await lines.read_line_async(GLib.PRIORITY_LOW, cancellable);
+                if (line === null)
+                    break;
+                const [busy, celsius] = line.split(',').map(value => Number.parseInt(value));
+                this._nvidiaBusy = busy / 100;
+                this._nvidiaHeat = {celsius, limit: 100};
+            }
+        } finally {
+            process.force_exit();
+            this._nvidia = null;
         }
-        this._nvidia = null;
     }
 
     stop() {

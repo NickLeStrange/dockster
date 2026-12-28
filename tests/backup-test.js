@@ -9,7 +9,8 @@ import GLib from 'gi://GLib';
 import System from 'system';
 
 import {backUp, hasPassword, listBackups, readBackup, restore, setPassword, writeBackup} from '../dockster@nicklestrange.github.io/shared/backup.js';
-import {dataFile, readFile, writeFile} from '../dockster@nicklestrange.github.io/shared/storage.js';
+import {dataFile, filesIn, infoOf, readFile, removeAll, writeFile} from '../dockster@nicklestrange.github.io/shared/storage.js';
+import {decode} from '../dockster@nicklestrange.github.io/shared/openssl.js';
 import {WrongPassword} from '../dockster@nicklestrange.github.io/shared/vault.js';
 
 let failed = 0;
@@ -73,6 +74,51 @@ const loop = new GLib.MainLoop(null, false);
     const kept = (await listBackups(settings)).map(f => f.get_basename());
     check('five are kept, the newest; other files are left alone', kept.length === 5 && kept[0] === newest.get_basename() && kept.at(-1).includes(kept.length === 5 ? '2020-01-0' : '') &&
         !kept.some(n => n.includes('2020-01-01')) && folder.get_child('mine.txt').query_exists(null), kept);
+
+    // All or nothing.
+    const mode = (path, bits) => GLib.chmod(path.get_path(), bits), maps = dataFile('mindmaps');
+    await writeFile(dataFile('notes.json'), encode('now'));
+    const replaced = async () => (await filesIn(dataFile())).filter(f => f.get_basename().startsWith('replaced'));
+    const other2 = {...await readBackup(file, 'made up backup')}, count = settings.get_int('data-restored');
+    mode(maps, 0o500); // the notes change places first, and then nothing can be moved out of here
+    let stopped = false;
+    await restore(settings, other2).catch(() => (stopped = true));
+    mode(maps, 0o700);
+    check('a backup that can’t be put back whole leaves all as it was', stopped && await text('notes.json') === 'now' && await text('mindmaps', 'a.json') === 'a map' &&
+        await text('clipboard', 'secure', 'new', 'x') === 'piece' && settings.get_int('data-restored') === count);
+    await restore(settings, other2);
+    check('and works once it can', (await text('notes.json')).includes('private note') && !dataFile('restoring').query_exists(null) && !(await replaced()).length);
+    // The dock saves something just as it goes wrong: nothing there was is lost, also not by the next try.
+    await writeFile(dataFile('notes.json'), encode('precious'));
+    const {move_async: moveAsync} = Gio.File.prototype;
+    let moves = 0;
+    Gio.File.prototype.move_async = async function (...args) {
+        await moveAsync.apply(this, args);
+        if (++moves === 1)
+            await writeFile(dataFile('notes.json'), encode('newer'));
+        if (moves === 2)
+            throw new Error('no more');
+    };
+    let went = false;
+    await restore(settings, other2).catch(() => (went = true));
+    Gio.File.prototype.move_async = moveAsync;
+    const [left] = await replaced(), precious = async () => decode(await readFile(left.get_child('notes.json')));
+    const isThere = went && await text('notes.json') === 'newer' && await precious() === 'precious';
+    await restore(settings, other2);
+    check('what can’t be put back stays to be had', isThere && await precious() === 'precious' && (await replaced()).length === 1, [went, moves]);
+    await removeAll(left);
+    mode(maps, 0);
+    let refusedToo = false;
+    settings.set_boolean('backup-due', true);
+    await backUp(settings).catch(() => (refusedToo = true));
+    mode(maps, 0o700);
+    check('what can’t be read isn’t left out in silence', refusedToo && settings.get_boolean('backup-due'));
+    const making = backUp(settings);
+    while (settings.get_boolean('backup-due'))
+        await infoOf(place);
+    settings.set_boolean('backup-due', true); // something changes meanwhile
+    await making;
+    check('a change while it is made is for the next one', settings.get_boolean('backup-due'));
     settings.set_string('backup-folder', `${place.get_uri()}/gone`);
     let said = '';
     await backUp(settings).catch(e => (said = e.message));

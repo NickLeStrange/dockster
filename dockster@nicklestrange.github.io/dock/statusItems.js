@@ -230,10 +230,14 @@ export class StatusItems {
                 Gio.DBusSignalFlags.NONE,
                 (_bus, _sender, _path, _iface, _signal, args) => then(args.deepUnpack()[0])));
         this._watchId = bus.watch_name(WATCHER, Gio.BusNameWatcherFlags.NONE, () => this._readAll(),
-            () => this._clear());
+            () => {
+                this._cancellable?.cancel();
+                this._clear();
+            });
     }
 
     async _readAll() {
+        this._cancellable?.cancel(); // what the one before says doesn't count any more
         const cancellable = this._cancellable = new Gio.Cancellable();
         this._clear();
         try {

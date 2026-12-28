@@ -11,6 +11,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {_} from '../shared/language.js';
+import {findTopic} from '../shared/mindMap.js';
 import {pinsOf, setPinned} from '../shared/mindPins.js';
 import {column, tool} from './controls.js';
 import {Floating} from './floating.js';
@@ -168,12 +169,18 @@ export class MindDesktop {
 
     _clicked(card, x, y) {
         const {mindMaps, stickyNotes} = this._docks, hit = card.hit(x, y), topic = hit?.place.topic;
-        if (hit?.part === 'tick')
-            mindMaps.change(card.map, () => (topic.done = !topic.done));
-        else if (topic?.note && (hit.part === 'note' || !topic.text) && stickyNotes.show(topic.note))
+        if (hit?.part === 'tick') {
+            const {id, done} = topic;
+            mindMaps.change(card.map, map => {
+                const found = findTopic(map, id);
+                if (found)
+                    found.topic.done = !done;
+            });
+        } else if (topic?.note && (hit.part === 'note' || !topic.text) && stickyNotes.show(topic.note)) {
             return;
-        else
+        } else {
             mindMaps.open(card.map);
+        }
     }
 
     // ---- Where they are ----

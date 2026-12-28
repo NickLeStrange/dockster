@@ -113,6 +113,12 @@ class PasswordPane extends St.BoxLayout {
         return this._error.visible ? this._error.text : '';
     }
 
+    clear() {
+        this.entry.text = '';
+        if (this.repeat)
+            this.repeat.text = '';
+    }
+
     _say(problem) {
         this._error.text = problem ?? '';
         this._error.visible = Boolean(problem);
@@ -151,9 +157,7 @@ class PasswordPane extends St.BoxLayout {
         this._button.setLabel(this._action);
         this._say(problem);
         if (problem) {
-            this.entry.text = '';
-            if (this.repeat)
-                this.repeat.text = '';
+            this.clear();
             this.entry.grab_key_focus();
         }
     }

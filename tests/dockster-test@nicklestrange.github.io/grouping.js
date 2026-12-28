@@ -252,6 +252,12 @@ export async function groupingChecks(test, dock, win, {sleep, waitFor}) {
     await sleep(300);
     check('if it can’t be added, that goes away', had === 1 && !dock.items.pending.length && dock.icons.length === 3, `${had} ${dock.items.pending.length}`);
     delete drops._appIsThere;
+    const nothing = Gio.File.new_for_path(`${GLib.get_home_dir()}/nothing.AppImage`), modeOf = file => file.query_info('unix::mode', 0, null).get_attribute_uint32('unix::mode');
+    const [wasMode, iconsBefore] = [modeOf(nothing), dock.icons.length];
+    await drops._pin([nothing], {before: null, area: null});
+    await sleep(300);
+    check('a file that only has the name of one isn’t pinned, nor made a program', modeOf(nothing) === wasMode && dock.icons.length === iconsBefore && !dock.items.pending.length,
+        `${wasMode} ${modeOf(nothing)}, ${iconsBefore} ${dock.icons.length}, ${dock.items.pending.length}`);
     await drops._pin(['Sly', 'broken-thing-2.1'].map(name => Gio.File.new_for_path(`${GLib.get_home_dir()}/${name}.AppImage`)), {before: null, area: null});
     await sleep(800);
     await test._shot('grouping-appimages');

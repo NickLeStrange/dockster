@@ -1308,6 +1308,7 @@ soon as it's ready. If something goes wrong, the dimmed icon goes away and a mes
 **To get rid of it,** right-click it and choose **Uninstall…**. The AppImage file itself stays where it is.
 
 **Good to know**
+- A file that only has the name of an AppImage isn't put on the dock.
 - Only use AppImages from people you trust, as with any app. Dockster allows the file to be started, which your computer otherwise
   asks of you. It doesn't start it until you click it.
 - Did you move or delete the file? Then the icon no longer opens anything. Uninstall it, and drag the file in from its new place.
@@ -1800,10 +1801,12 @@ You also choose what it keeps, how much, and for how long. It starts with a mont
 
 - While it's locked, it goes on collecting what you copy. You see it when you unlock it.
 - It locks a while after you close it, and always when your screen locks.
-- The protected and the unprotected list are separate. When you first turn protection on, your list moves in. If you turn it off
-  later, the protected list waits, locked, until you turn it on again.
+- The protected and the unprotected list are separate. When you turn protection on and unlock it, your unprotected list moves
+  in. If you turn it off later, the protected list waits, locked, until you turn it on again.
 - Dockster knows where files went if you paste them in the Files app, or drop them on a folder on the dock. With other apps
   you only see where they came from.
+- When you first turn protection on, Dockster checks that you typed your login password. On a computer where it can't, it asks
+  for it twice.
 - Passwords copied from Dockster's own password manager are never listed, nor is what other password managers mark as secret.
 </details>
 

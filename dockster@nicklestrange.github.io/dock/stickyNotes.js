@@ -49,7 +49,7 @@ export class StickyNotes {
         });
         this._unlisten = this.notes.listen(() => this._sync());
         this._settings.connectObject('changed::show-notes', () => this._sync(), 'changed::radial-widgets',
-            () => this._sync(), this);
+            () => this._sync(), 'changed::desktop-items', () => this._sync(), this);
         global.display.connectObject(
             'restacked', () => this._restack(),
             'workareas-changed', () => this.place(),
@@ -80,7 +80,9 @@ export class StickyNotes {
 
     /** desktop: on that display's desktop, not on the board. A new one is first, so that it is in view. */
     add({desktop = null, title = ''} = {}) {
-        const {items} = this.notes;
+        const {items, ready} = this.notes;
+        if (!ready) // still being read: it would be gone then
+            return null;
         const note = {id: GLib.uuid_string_random(), title, lines: [PLAIN], colour: randomColour(items[0]?.colour)};
         if (desktop !== null)
             note.desktop = this._freePlace(desktop);

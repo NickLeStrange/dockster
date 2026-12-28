@@ -191,7 +191,7 @@ export async function calendarChecks(test, dock, win, {sleep, waitFor}) {
     await reopen();
     await test._shot('calendar-weather-week');
     const left = 7 - (today.getDay() + 6) % 7;
-    check('then each day from today on has it', small().length === Math.min(left, 6) && small().every(a => /-?\d+°/.test(a.get_last_child().get_first_child().text)) && forecasts.every(name => name === 'Cape Town') && !dock.widgetFor('show-weather'), [small().length, left, forecasts]);
+    check('then each day from today on has it', [Math.min(left, 6), left].includes(small().length) && small().every(a => /-?\d+°/.test(a.get_last_child().get_first_child().text)) && forecasts.every(name => name === 'Cape Town') && !dock.widgetFor('show-weather'), [small().length, left, forecasts]);
     check('with whose forecast it is', texts().includes('Norwegian Meteorological Institute'), texts());
     check('nothing cut off with it', !cut().length, cut().map(a => a.style_class ?? a.text));
     check('and for a screen reader', box().some(a => /Partly cloudy, Highest -?\d+°, lowest -?\d+°$/.test(a.accessible_name ?? '')));

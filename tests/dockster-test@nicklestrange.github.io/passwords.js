@@ -2,8 +2,11 @@
 //
 // The part "passwords" (extension.js): the password manager. All passwords here are made up.
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {click, typist} from './notes.js';
 
@@ -171,7 +174,50 @@ export async function passwordChecks(test, dock, {sleep, waitFor}) {
     bubble.pane.entry.text = bubble.pane.repeat.text = LOGIN;
     await bubble.pane.submit();
     test._check('if it can’t be checked, it’s asked for twice', twice && store.isOpen);
+
+    // It can't be saved; then the dock goes, as when the screen locks, with something typed that isn't saved.
+    const right = store._store._file;
+    store._store._file = Gio.File.new_for_path('/proc/nowhere/index');
+    bubble.edit(null);
+    bubble.fields.title.text = 'On a full disk';
+    click(bubble.generate);
+    await waitFor(() => bubble.status.text, 4000);
+    const says = bubble.status.text;
+    test._check('it doesn’t say “Saved” if it isn’t', says === 'Couldn’t save your passwords', says);
+    bubble.close(false);
+    await store.look();
+    await store.unlock(LOGIN, {sure: true});
+    test._check('and has it all the same, when it is opened again', titles() === 'On a full disk', titles());
+    store._store._file = Gio.File.new_for_path('/proc/nowhere/index');
+    await store.save();
+    const {PasswordStore} = await import(`file://${Main.extensionManager.lookup('dockster@nicklestrange.github.io').path}/dock/passwordStore.js`);
+    await store.lock();
+    const next = new PasswordStore(s, dock.docks.clipboard, () => {}); // as after the screen was locked
+    next.isSystemPassword = store.isSystemPassword;
+    await Promise.all([next.unlock(LOGIN), next.unlock(LOGIN)]);
+    test._check('so has the next dock', next.items.map(i => i.title).join() === 'On a full disk', next.items.length);
+    await next.stop();
+    await store.unlock(LOGIN);
+    await store.save();
+    bubble.open(false);
+    await sleep(300);
+    await store.look();
+    await store.unlock(LOGIN, {sure: true});
+    bubble.edit(null);
+    const listening = store._leaving.size;
+    bubble.fields.title.text = 'Half typed';
+    bubble.fields.password.text = 'made-up-too';
+    s.set_int('passwords-clear-seconds', 60);
+    store.copy('a password');
+    board.set_text(CLIPBOARD, 'something else');
+    await store.stop();
+    await sleep(300);
+    test._check('when the dock goes, only a password is taken off the clipboard', await pasted() === 'something else', await pasted());
+    await store.look();
+    await store.unlock(LOGIN, {sure: true});
+    test._check('and what was being typed is kept', titles() === 'Half typed,On a full disk' && right.query_exists(null), titles());
+    bubble.close(false);
     s.set_boolean('show-passwords', false);
     await sleep(500);
-    test._check('taken off the dock while open, it locks', !store.isOpen);
+    test._check('taken off the dock while open, it locks, and is forgotten', !store.isOpen && !store._leaving.size, listening);
 }

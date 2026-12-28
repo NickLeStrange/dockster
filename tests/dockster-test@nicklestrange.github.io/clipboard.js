@@ -134,7 +134,7 @@ export async function clipboardChecks(test, dock, {sleep, waitFor}) {
     // Locked: still collecting, showing nothing.
     s.set_int('clipboard-ask-again', 0);
     widget().bubble.close(false);
-    await waitFor(() => history.state === 'locked' && !history._vault.unlocked, 5000);
+    await waitFor(() => history.state === 'locked' && !history._place.vault?.unlocked, 5000);
     await copy('while locked');
     board.set_content(CLIPBOARD, 'image/png', new GLib.Bytes(png));
     await sleep(900);
@@ -152,7 +152,7 @@ export async function clipboardChecks(test, dock, {sleep, waitFor}) {
         history.items.map(i => i.text ?? i.kind));
     await test._shot('clipboard-open');
     widget().bubble.close(false);
-    await waitFor(() => !history._vault.unlocked, 5000);
+    await waitFor(() => !history._place.vault?.unlocked, 5000);
 
     // A new login password.
     history.isSystemPassword = async password => password === 'a newer login';
@@ -167,7 +167,7 @@ export async function clipboardChecks(test, dock, {sleep, waitFor}) {
     await press(0xff0d);
     const again = await waitFor(() => history.state === 'open', 8000);
     widget().bubble.close(false);
-    await waitFor(() => !history._vault.unlocked, 5000);
+    await waitFor(() => !history._place.vault?.unlocked, 5000);
     const now = await history.unlock('a newer login');
     test._check('after the login password changed, the old one is asked for once', again && now === null && history.items.length >= 4, `${again} ${now}`);
 
@@ -178,11 +178,165 @@ export async function clipboardChecks(test, dock, {sleep, waitFor}) {
     const wrong = await history.unlock(LOGIN);
     await history.unlock('a newer login');
     test._check('it is there again next time, only for the right password', Boolean(wrong) && history.items.some(i => i.text === 'while locked'), wrong);
+
+    // Closed before it is open; ended while it can't be saved.
+    await history.lock();
+    widget().activate();
+    await sleep(300);
+    pane().entry.text = 'a newer login';
+    const states = [], unlisten = history.listen(() => states.push(history.state)), unlocking = pane().submit();
+    widget().bubble.close(false);
+    await unlocking;
+    const shut = await waitFor(() => history.state === 'locked' && !history._place.vault.unlocked, 3000);
+    unlisten();
+    test._check('closed while it was unlocking, it locks', states.includes('open') && shut && !history._place.store, states);
+    await history.unlock('a newer login');
+    const nowhere = Gio.File.new_for_path('/proc/nowhere/index'), before = history.items.length;
+    history._place.store._file = nowhere;
+    await copy('on a full disk');
+    await waitFor(() => history._place.store._isFailing, 4000);
+    await history.lock();
+    await history.unlock('a newer login');
+    test._check('what couldn’t be saved is still there after it was locked', history.items.length === before + 1 && history.items[0].text === 'on a full disk', history.items.length);
+    s.set_boolean('clipboard-files', false);
+    history.record([from.get_child('report.odt')], 'copy', to);
+    s.set_boolean('clipboard-files', true);
+    test._check('files dropped on the dock aren’t kept if files aren’t wanted', history.items[0].kind === 'text', history.items[0].kind);
+
+    // Limits, also while it is locked; what was left in the open; the same image again.
+    await history.lock();
+    s.set_int('clipboard-max-items', 3);
+    for (let i = 0; i < 5; i++)
+        await copy(`locked ${i}`);
+    await sleep(600);
+    const few = GLib.spawn_command_line_sync(`find ${home}/secure/new -type f`)[1];
+    const pieceCount = new TextDecoder().decode(few).trim().split('\n').length;
+    test._check('locked, no more are kept than the user wants', pieceCount === 3, pieceCount);
+    s.set_int('clipboard-max-items', 50);
+    GLib.mkdir_with_parents(`${home}/public`, 0o700);
+    GLib.file_set_contents(`${home}/public/index`, JSON.stringify([{id: '1-left', time: 1e9 * 2, kind: 'text', text: 'left in the open', mark: 'm'}]));
+    for (let i = 0; i < 2; i++) {
+        board.set_content(CLIPBOARD, 'image/png', new GLib.Bytes(png));
+        await sleep(500);
+        await copy(`between ${i}`);
+    }
+    await history.unlock('a newer login');
+    await waitFor(() => !onDisk(`${home}/public`).includes('left in the open'), 5000);
+    await sleep(700);
+    test._check('what was still in the open moves in as well', history.items.some(i => i.text === 'left in the open') && !onDisk(home).includes('left in the open'));
+    const pictures = new TextDecoder().decode(GLib.spawn_command_line_sync(`find ${home} -name '*.image'`)[1]).trim().split('\n').length;
+    test._check('an image copied twice is there once', history.items.filter(i => i.kind === 'image').length === 1 && pictures === 1, `${pictures}`);
+    s.reset('clipboard-max-items');
+
+    // Quickly from one to the other, and back.
+    s.set_boolean('clipboard-secure', false);
+    s.set_boolean('clipboard-secure', true);
+    s.set_boolean('clipboard-secure', false);
+    s.set_boolean('clipboard-secure', true);
+    await sleep(1200);
+    test._check('switched to and fro, it is locked in the end', history.state === 'locked' && !history._place.store && !history.items.length, history.state);
+
+    // What was copied before there was a password never gets into the open; two tries at once make one vault.
+    history.isSystemPassword = async password => password === LOGIN;
+    await history.startOver();
+    await copy('only for the protected one');
+    const hadIt = history.items.some(i => i.text === 'only for the protected one');
+    s.set_boolean('clipboard-secure', false);
+    await waitFor(() => history.state === 'open', 3000);
+    await sleep(900);
+    test._check('what was to be protected doesn’t get into the open', hadIt && !onDisk(home).includes('only for the protected one'), hadIt);
+    s.set_boolean('clipboard-secure', true);
+    await waitFor(() => history.state === 'new', 3000);
+    await copy('for two at once');
+    await Promise.all([history.unlock(LOGIN), history.unlock(LOGIN)]);
+    await sleep(900);
+    history.reload();
+    await waitFor(() => history.state === 'locked', 3000);
+    await history.unlock(LOGIN);
+    test._check('protected twice at once, it can still be read', history.items.some(i => i.text === 'for two at once'), history.items.map(i => i.text));
+
+    // It can't be saved when what was copied joins the rest; the user removes that; it stays away.
+    await history.lock();
+    await copy('to be removed');
+    const {vault} = history._place, seal = vault.seal;
+    vault.seal = async () => {
+        throw new Error('can\'t save index: Error creating directory /proc/nowhere');
+    };
+    await history.unlock(LOGIN);
+    await waitFor(() => history._place.store._isFailing, 3000);
+    const joined = history.items[0].text;
+    history.remove([history.items[0]]);
+    vault.seal = seal;
+    await sleep(900);
+    await history.lock();
+    await history.unlock(LOGIN);
+    test._check('removed, it doesn’t come back', joined === 'to be removed' && !history.items.some(i => i.text === joined), joined);
+
+    // Read anew while an image is being saved: the last dock doesn't write over what the next one has.
+    const store = history._place.store;
+    board.set_content(CLIPBOARD, 'image/png', new GLib.Bytes(png));
+    await sleep(130);
+    history.reload();
+    await waitFor(() => history.state === 'locked', 3000);
+    await history.unlock(LOGIN);
+    await copy('the newest');
+    await sleep(900);
+    test._check('a store that was left writes nothing any more', !store.ready && !store._saveId && history.items[0].text === 'the newest');
+
+    // A restored list isn't written over by one that couldn't be saved, and is only being read.
+    const index = Gio.File.new_for_path(`${home}/secure/index`), good = index.load_contents(null)[1];
+    history._place.store._file = Gio.File.new_for_path('/proc/nowhere/index');
+    await copy('from before the backup');
+    await waitFor(() => history._place.store._isFailing, 4000);
+    await history.lock();
+    const read = history._readPieces;
+    history._readPieces = async place => {
+        await sleep(900); // longer than it waits before saving
+        return read.call(history, place);
+    };
+    const reading = history.unlock(LOGIN);
+    await waitFor(() => history._place.loading?.ready, 4000);
+    index.replace_contents(good, null, false, 0, null);
+    history.reload();
+    await reading;
+    history._readPieces = read;
+    await sleep(700);
+    const same = index.load_contents(null)[1];
+    test._check('what was put back isn’t written over', same.length === good.length && same.every((byte, i) => byte === good[i]) && history.state === 'locked', history.state);
+
+    // Copied while it is protected, and pasted, or read, when it isn't any more.
+    await history.unlock(LOGIN);
+    from.get_child('secret.odt').replace_contents('x', null, false, 0, null);
+    board.set_content(CLIPBOARD, 'x-special/gnome-copied-files', new GLib.Bytes(new TextEncoder().encode(`copy\n${from.get_uri()}/secret.odt`)));
+    await sleep(500);
+    board.set_text(CLIPBOARD, 'just before');
+    s.set_boolean('clipboard-secure', false);
+    from.get_child('secret.odt').copy(to.get_child('secret.odt'), 0, null, null);
+    await sleep(1200);
+    test._check('nor does it get into the open later', !onDisk(home).includes('secret.odt') && !onDisk(home).includes('just before'));
+    s.set_boolean('clipboard-secure', true);
+    await waitFor(() => history.state === 'locked', 3000);
+
+    // Where the login password can't be checked.
+    history.isSystemPassword = async () => null;
+    await history.startOver();
+    widget().activate();
+    await sleep(300);
+    pane().entry.text = LOGIN;
+    await pane().submit();
+    const twice = pane()?.repeat, isMade = history.state !== 'new';
+    await test._shot('clipboard-twice');
+    pane().entry.text = pane().repeat.text = LOGIN;
+    await pane().submit();
+    test._check('if the login password can’t be checked, it’s asked for twice', twice && !isMade && history.state === 'open', history.state);
+    widget().bubble.close(false);
+    await history.unlock(LOGIN);
+
     history.remove(history.items);
     await sleep(900);
     const images = GLib.spawn_command_line_sync(`find ${home} -name '*.image'`)[1].length;
     test._check('removed, the images are gone too', !history.items.length && !images, images);
     s.set_boolean('show-clipboard', false);
     await copy('off');
-    test._check('off, nothing is kept', !history.items.length && !history._watcher);
+    test._check('off, nothing is kept', !history.items.length && !history._watcher && !history._place);
 }

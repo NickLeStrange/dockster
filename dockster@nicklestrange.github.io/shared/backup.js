@@ -13,7 +13,8 @@ import GLib from 'gi://GLib';
 import {isBrowserAccess, restoreBrowserAccess} from './accessibility.js';
 import {_} from './language.js';
 import {decode, encode, join} from './openssl.js';
-import {dataFile, filesIn, infoOf, readFile, removeFile, writeFile} from './storage.js';
+import {dataFile, filesIn, infoOf, makeFolder, moveFile, readFile, removeAll, removeFile,
+    writeFile} from './storage.js';
 import {UPDATE_KEYS} from './updateKeys.js';
 import {Vault} from './vault.js';
 
@@ -42,8 +43,11 @@ function backupFolder(settings) {
     return uri ? Gio.File.new_for_uri(uri).get_child(FOLDER) : null;
 }
 
-/** Everything in Dockster's folder that belongs in a backup: [{path, file, size}], images last and the newest first. */
-async function dataFiles() {
+/**
+ * Everything in Dockster's folder that belongs in a backup: [{path, file, size}], images last and the newest first.
+ * most: how many bytes of images
+ */
+async function dataFiles(most = MOST_BYTES) {
     const found = [];
     const look = async (file, path) => {
         const info = await infoOf(file, 'standard::type,standard::size');
@@ -60,7 +64,7 @@ async function dataFiles() {
     const isImage = ({path}) => path.endsWith('.image');
     let bytes = 0;
     const images = found.filter(isImage).sort((a, b) => a.path < b.path ? 1 : -1)
-        .filter(({size}) => (bytes += size) <= MOST_BYTES);
+        .filter(({size}) => (bytes += size) <= most);
     return [...found.filter(f => !isImage(f)), ...images];
 }
 
@@ -91,7 +95,8 @@ export async function writeBackup(settings, target) {
 
 /** Those in the user's folder, newest first. */
 export async function listBackups(settings) {
-    const folder = backupFolder(settings), files = folder ? await filesIn(folder) : [];
+    const folder = backupFolder(settings);
+    const files = folder ? await filesIn(folder).catch(() => []) : []; // (its drive may be away)
     const names = files.map(file => file.get_basename()).filter(name => NAME.test(name));
     return names.sort().reverse().map(name => folder.get_child(name));
 }
@@ -99,11 +104,18 @@ export async function listBackups(settings) {
 /** One more in the user's folder; the oldest goes when there are more than five. */
 export async function backUp(settings) {
     const folder = backupFolder(settings);
-    if (!await infoOf(folder.get_parent()))
+    if (!await infoOf(folder.get_parent()).catch(() => null))
         throw new Error(_('The folder for backups isn’t there. If it’s on another drive, connect that first.'));
     const file = folder.get_child(`Dockster ${GLib.DateTime.new_now_local().format('%Y-%m-%d %H.%M.%S')}.dockster`);
-    await writeBackup(settings, file);
-    settings.reset('backup-due');
+    const isDue = settings.get_boolean('backup-due');
+    settings.reset('backup-due'); // first: what changes from now on is for the next one
+    try {
+        await writeBackup(settings, file);
+    } catch (e) {
+        if (isDue)
+            settings.set_boolean('backup-due', true);
+        throw e;
+    }
     for (const old of (await listBackups(settings)).slice(COPIES))
         await removeFile(old);
     return file;
@@ -144,23 +156,64 @@ function restoreSetting(settings, key, text) {
         settings.set_value(key, value);
 }
 
+/**
+ * All of the files, or none: they are written to a folder of their own first, and then change places. Returns the
+ * folder with those there were, which can go then. If one of them can't be put back after a failure, it stays there.
+ */
+async function restoreFiles(files) {
+    const coming = dataFile('restoring'), going = dataFile(`replaced-${Date.now()}`);
+    await removeAll(coming);
+    const moved = [];
+    const move = async (from, to, how) => {
+        await makeFolder(to.get_parent(), {isPrivate: true});
+        await moveFile(from, to, how);
+        moved.push([from, to]);
+    };
+    try {
+        for (const {path, bytes} of files)
+            await writeFile(coming.resolve_relative_path(path), bytes);
+        for (const {path, file} of await dataFiles(Infinity))
+            await move(file, going.resolve_relative_path(path));
+        for (const {path} of files) // (the dock may just have saved one there)
+            await move(coming.resolve_relative_path(path), dataFile(path), {over: true});
+    } catch (e) {
+        let left = 0;
+        for (const [from, to] of moved.reverse()) {
+            await moveFile(to, from).catch(problem => {
+                left++;
+                console.error(`dockster: ${to.get_path()} can't be put back: ${problem.message}`);
+            });
+        }
+        await removeQuietly(coming);
+        if (!left)
+            await removeQuietly(going);
+        throw e;
+    }
+    await removeQuietly(coming);
+    return going;
+}
+
+const removeQuietly = folder =>
+    removeAll(folder).catch(e => console.warn(`dockster: something is left of a backup: ${e.message}`));
+
 /** Puts everything back as it was in it, in place of what there is. */
 export async function restore(settings, backup) {
-    const files = backup.files.filter(({path}) => isOurs(path));
-    const paths = new Set(files.map(({path}) => path));
-    for (const {path, bytes} of files)
-        await writeFile(dataFile(...path.split('/')), bytes);
-    for (const {path, file} of await dataFiles()) { // only now: nothing is lost if the disk is full
-        if (!paths.has(path))
-            await removeFile(file);
-    }
-    if (!await hasPassword()) { // a new PC: backups go on as before
+    const isNewHere = !await hasPassword(); // a new PC: backups go on as before
+    if (isNewHere)
         await writeFile(vaultFile(), encode(JSON.stringify(backup.vault)));
-        const folder = backup.file.get_parent();
-        if (folder?.get_basename() === FOLDER)
-            settings.set_string('backup-folder', folder.get_parent().get_uri());
+    let old;
+    try {
+        old = await restoreFiles(backup.files.filter(({path}) => isOurs(path)));
+    } catch (e) {
+        if (isNewHere)
+            await removeQuietly(vaultFile());
+        throw e;
     }
     settings.set_int('data-restored', settings.get_int('data-restored') % 1000000 + 1); // the dock reads them again
+    await removeQuietly(old);
+    const folder = backup.file.get_parent();
+    if (isNewHere && folder?.get_basename() === FOLDER)
+        settings.set_string('backup-folder', folder.get_parent().get_uri());
     const kept = backup.settings;
     restoreBrowserAccess(settings, kept);
     for (const key of settings.settings_schema.list_keys()) {

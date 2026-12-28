@@ -2870,5 +2870,12 @@
  "It couldn’t be printed: {error}": "تعذّرت الطباعة: {error}",
  "It couldn’t be saved: {error}": "تعذّر الحفظ: {error}",
  "The weather will be on your dock too.": "سيظهر الطقس على المرسى أيضًا.",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "يعرض طقس كل يوم عند عرض يوم أو أسبوع، بقدر ما تصل إليه التوقعات."
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "يعرض طقس كل يوم عند عرض يوم أو أسبوع، بقدر ما تصل إليه التوقعات.",
+ "This file isn’t an AppImage.": "هذا الملف ليس AppImage.",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "لا يستطيع Dockster التحقق من كلمة مرور الدخول على هذا الحاسوب. اكتبها مرتين للتأكد من صحتها: فهي وحدها تفتح حافظتك.",
+ "Couldn’t save what you changed": "تعذّر حفظ ما غيّرته",
+ "Close without saving?": "أتريد الإغلاق دون حفظ؟",
+ "Keep It Open": "إبقاؤها مفتوحة",
+ "Close Without Saving": "إغلاق دون حفظ",
+ "There’s no room for more there": "لا مكان للمزيد هناك"
 }

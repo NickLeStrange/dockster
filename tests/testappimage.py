@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Makes AppImages for the shell test in the home folder: a program that does nothing, then a squashfs image with an app's launcher and
-its picture, linked as real ones have it. One whose links lead out of it, and one that is no AppImage at all.
+its picture, linked as real ones have it. One whose links lead out of it, one with nothing in it, and one that is no AppImage at all.
 With FILE NAME: only one, for a recording."""
 import struct
 import subprocess
@@ -51,4 +51,7 @@ if len(sys.argv) > 1:
     sys.exit()
 make("Some_App-1.0-x86_64.AppImage", "usr/share/icons/someapp.svg")
 make("Sly.AppImage", "../../../../../../etc/passwd")
-(Path.home() / "broken-thing-2.1.AppImage").write_bytes(b"nothing")
+broken = bytearray(HEADER)  # it says what it is, and has nothing in it
+broken[:11] = b"\x7fELF\x02\x01\x01\x00AI\x02"
+(Path.home() / "broken-thing-2.1.AppImage").write_bytes(bytes(broken))
+(Path.home() / "nothing.AppImage").write_bytes(b"nothing")

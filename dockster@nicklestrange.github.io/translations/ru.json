@@ -2840,5 +2840,12 @@
  "It couldn’t be printed: {error}": "Не удалось напечатать: {error}",
  "It couldn’t be saved: {error}": "Не удалось сохранить: {error}",
  "The weather will be on your dock too.": "Погода появится и на доке.",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "Показывает погоду на каждый день, когда вы смотрите день или неделю, насколько хватает прогноза."
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "Показывает погоду на каждый день, когда вы смотрите день или неделю, насколько хватает прогноза.",
+ "This file isn’t an AppImage.": "Этот файл не является AppImage.",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "Dockster не может проверить ваш пароль для входа на этом компьютере. Введите его дважды, чтобы не ошибиться: только он откроет ваш буфер обмена.",
+ "Couldn’t save what you changed": "Не удалось сохранить ваши изменения",
+ "Close without saving?": "Закрыть без сохранения?",
+ "Keep It Open": "Оставить открытым",
+ "Close Without Saving": "Закрыть без сохранения",
+ "There’s no room for more there": "Там больше нет места"
 }

@@ -93,6 +93,18 @@ export async function mindMapChecks(test, dock, win, {sleep, waitFor}) {
     await tap(spot(['train', 'tick']));
     await sleep(300);
     check('a checkbox can be ticked right there', kept('trip').root.children[0].children[0].done === true && !windows().length);
+    const stale = JSON.parse(JSON.stringify(maps.items.find(({id}) => id === 'trip'))), newer = kept('trip');
+    newer.root.children[1].children[0].text = 'Tent and pegs';
+    newer.changed = 5000;
+    put(newer); // its window saves, and at once something is ticked that the dock had before
+    maps.change(stale, map => (map.root.children[1].children[1].done = false));
+    await waitFor(() => kept('trip').root.children[1].children[1].done === false, 3000);
+    check('a tick doesn’t undo what its window has saved meanwhile', kept('trip').root.children[1].children[0].text === 'Tent and pegs');
+    newer.root.children[1].children[0].text = 'Tent';
+    newer.root.children[1].children[1].done = true;
+    newer.changed = 6000;
+    put(newer);
+    await sleep(700);
     await tap(spot(['call']));
     const note = () => stickies.board?.cardOf(docks.notes.items[0]);
     check('a click on a sticky note shows it', note()?.mapped && !windows().length);

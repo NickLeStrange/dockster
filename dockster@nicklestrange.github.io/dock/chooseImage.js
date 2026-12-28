@@ -11,7 +11,7 @@ import {_, N_} from '../shared/language.js';
 const PORTAL = 'org.freedesktop.portal.Desktop', REQUEST = 'org.freedesktop.portal.Request';
 let waiting = null; // stops listening for the answer
 
-/** Nobody waits for an answer any more. */
+/** Nobody waits for an answer any more: its window goes. */
 export function stopChoosing() {
     waiting?.();
 }
@@ -32,16 +32,18 @@ function chooseFile(title, [name, kinds], chosen, failed, cancelled = () => {}) 
         `/org/freedesktop/portal/desktop/request/${bus.get_unique_name().slice(1).replaceAll('.', '_')}/${token}`;
     const id = bus.signal_subscribe(PORTAL, REQUEST, 'Response', path, null, Gio.DBusSignalFlags.NONE,
         (_c, _s, _p, _i, _n, answer) => {
-            stopChoosing();
+            waiting({isAnswered: true});
             const [response, {uris}] = answer.recursiveUnpack();
             if (response === 0 && uris?.length)
                 chosen(uris[0]);
             else
                 cancelled();
         });
-    waiting = () => {
+    waiting = ({isAnswered = false} = {}) => {
         waiting = null;
         bus.signal_unsubscribe(id);
+        if (!isAnswered)
+            bus.call(PORTAL, path, REQUEST, 'Close', null, null, Gio.DBusCallFlags.NONE, -1, null, null);
     };
     const mine = waiting;
     const options = {
@@ -54,7 +56,7 @@ function chooseFile(title, [name, kinds], chosen, failed, cancelled = () => {}) 
                 bus.call_finish(result);
             } catch (e) {
                 if (waiting === mine) {
-                    stopChoosing();
+                    waiting({isAnswered: true});
                     failed(e.message);
                 }
             }

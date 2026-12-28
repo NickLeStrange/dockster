@@ -174,14 +174,17 @@ export class Docks {
         }
     }
 
+    /** connectors: of the displays with a dock, also of one whose dock is still to be made */
     _loadNotes() {
-        this.notes.load().catch(e => console.error(`dockster: can't read the notes: ${e.message}`));
+        this.notesRead = this.notes.load().catch(e => console.error(`dockster: can't read the notes: ${e.message}`));
     }
 
     /** A backup was put back, in the settings window. */
     _reload() {
         splitDelays(this.settings);
+        this.notes.forget();
         this._loadNotes();
+        this.time.alarms.store.forget();
         this.time.alarms.load();
         this.passwords.forget();
         this.clipboard.reload();
@@ -243,6 +246,7 @@ export class Docks {
     _sync() {
         this.connected = displays();
         const wanted = chosenDisplays(this.settings, this.connected, Main.layoutManager.primaryIndex);
+        this.connectors = this.connected.filter(({index}) => wanted.includes(index)).map(({connector}) => connector);
         for (const [index, dock] of this._docks) {
             if (!wanted.includes(index)) {
                 this._docks.delete(index);
@@ -376,7 +380,6 @@ export class Docks {
         this.clearDesktop.stop();
         this._service.stop();
         this.mindDesktop.stop();
-        this.mindMaps.stop();
         this.stickyNotes.destroy();
         this.desktop.destroy();
         this.openClose.destroy();
@@ -405,13 +408,11 @@ export class Docks {
         this.statusItems.stop();
         this.weather.stop();
         this.lookClock.stop();
-        this.ownLooks.destroy();
         this.launchMotion.stop();
         this.time.touched = null;
-        this.notes.stop();
-        this.passwords.stop();
+        this.saved = Promise.all([this.notes, this.passwords, this.clipboard, this.mindMaps, this.ownLooks]
+            .map(kept => kept.stop()));
         this.backups.stop();
-        this.clipboard.stop();
     }
 
     destroy() {
@@ -420,5 +421,7 @@ export class Docks {
         this._docks.clear();
         docks.forEach(dock => dock.destroy());
         this.overviewDash.destroy();
+        this.screenshots.destroy();
+        this.backups.destroy();
     }
 }

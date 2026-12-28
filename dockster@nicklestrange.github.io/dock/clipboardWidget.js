@@ -141,22 +141,21 @@ class ClipboardBubble extends DockBubble {
     close(animate) {
         if (this.isOpen && this.history.state === 'open' && this.dock.settings.get_boolean('clipboard-secure'))
             this._lockLater();
+        this._pane?.clear(); // a password that was only begun
         super.close(animate);
     }
 
     /** In as many minutes as the user wants; at once if none. */
     _lockLater() {
         this._stopWaiting();
-        const lock = () => this.history.lock()
-            .catch(e => console.error(`dockster: can't lock the clipboard: ${e.message}`));
         const minutes = this.dock.settings.get_int('clipboard-ask-again');
         if (!minutes) {
-            lock();
+            this.history.lock();
             return;
         }
         this._lockId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, minutes * 60, () => {
             this._lockId = 0;
-            lock();
+            this.history.lock();
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -172,8 +171,11 @@ class ClipboardBubble extends DockBubble {
     }
 
     _changed() {
-        if (!this.isOpen)
+        if (!this.isOpen) {
+            if (this.history.state !== 'open')
+                this._clearOut(); // nothing of it stays, not even unseen
             return;
+        }
         if (this._list && this.history.state === 'open') {
             this._fill();
             return;
@@ -184,9 +186,13 @@ class ClipboardBubble extends DockBubble {
 
     // ---- Locked ----
 
-    _build(pane = null) {
+    _clearOut() {
         this.empty();
         this._pane = this._list = this._search = null;
+    }
+
+    _build(pane = null) {
+        this._clearOut();
         const {state} = this.history;
         const frame = column('dockster-bubble-frame', {width: Math.min(WIDTH, this.room[0]) * scaleFactor()});
         this.box.add_child(frame);
@@ -213,15 +219,46 @@ class ClipboardBubble extends DockBubble {
             hint: _('Login password'),
             action: fresh ? _('Protect') : _('Unlock'),
             done: async password => {
-                const problem = await this.history.unlock(password);
-                if (problem !== 'changed')
+                const problem = await this._unlocking(this.history.unlock(password));
+                if (!['changed', 'unsure'].includes(problem))
                     return problem;
-                if (this.isOpen) {
-                    this._build(this._askOld(password));
-                    this._focus();
-                }
+                this._askNext(problem === 'changed' ? this._askOld(password) : this._askTwice());
                 return null;
             },
+        });
+    }
+
+    _askNext(pane) {
+        if (this._isGone || !this.isOpen)
+            return;
+        this._build(pane);
+        this._focus();
+    }
+
+    /** Closed meanwhile, it isn't to stay open. */
+    async _unlocking(promise) {
+        try {
+            return await promise;
+        } finally {
+            if (this.history.state === 'open') {
+                if (this._isGone)
+                    this.history.lock();
+                else if (!this.isOpen)
+                    this._lockLater();
+            }
+        }
+    }
+
+    /** Where the login password can't be checked: a slip would lock it for good. */
+    _askTwice() {
+        return new PasswordPane({
+            icon: 'edit-paste',
+            title: _('Type It Twice'),
+            text: _('Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.'),
+            hint: _('Login password'),
+            action: _('Protect'),
+            repeat: true,
+            done: password => this._unlocking(this.history.unlock(password, {sure: true})),
         });
     }
 
@@ -232,7 +269,7 @@ class ClipboardBubble extends DockBubble {
             text: _('Your clipboard is still protected with the one you had before. Type that one once more. If you don’t know it, ' +
                 'you can start again with an empty clipboard.'),
             hint: _('Previous login password'),
-            done: old => this.history.unlockWithOld(old, password),
+            done: old => this._unlocking(this.history.unlockWithOld(old, password)),
             other: {label: _('Start Again, Empty'),
                 run: () => this.history.startOver().catch(e => Main.notifyError(_('Couldn’t empty the clipboard'),
                     e.message))},
@@ -338,6 +375,7 @@ class ClipboardBubble extends DockBubble {
     }
 
     destroy() {
+        this._isGone = true;
         this._unlisten();
         if (this._lockId) {
             this._stopWaiting();

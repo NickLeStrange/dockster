@@ -338,6 +338,31 @@ export async function desktopChecks(test, dock, win, {sleep}) {
     await drop();
     check('unlocked, it can be dragged again', again);
 
+    // ---- A display that isn't there ----
+    const wanted = s.get_value('desktop-items').deepUnpack(), [first] = wanted;
+    const guest = [`folder:${GLib.filename_to_uri(GLib.get_tmp_dir(), null)}`, 'GONE-1', first[2], first[3]];
+    s.set_value('desktop-items', new GLib.Variant('a(ssii)', [guest, ...wanted]));
+    await sleep(900);
+    const spots = desktop._spread().filter(item => [guest[0], first[0]].includes(item.key));
+    const isApart = ([p, q]) => Math.abs(p.x - q.x) >= (p.size[0] + q.size[0]) / 2 || Math.abs(p.y - q.y) >= (p.size[1] + q.size[1]) / 2;
+    check('what was on a display that is gone isn’t on top of others, and keeps its place there', spots.length === 2 && isApart(spots) &&
+        spots.find(({key}) => key === first[0]).x === first[2] && s.get_value('desktop-items').deepUnpack()[0].join() === guest.join(), JSON.stringify(spots));
+    // Two from a larger display, beyond the edge of this one.
+    const far = ['Music', 'Videos'].map((name, i) => [`folder:${GLib.filename_to_uri(`${GLib.get_home_dir()}/${name}`, null)}`, 'GONE-1', 4000 + i * 256, 3000]);
+    far.forEach(([key]) => GLib.mkdir_with_parents(Gio.File.new_for_uri(key.slice(7)).get_path(), 0o755));
+    s.set_value('desktop-items', new GLib.Variant('a(ssii)', [...wanted, ...far]));
+    await sleep(900);
+    const boxes = far.map(([key]) => desktop._areas.map(area => area.itemFor(key)).find(Boolean)).map(item => item && [item.x, item.y, item.width, item.height]);
+    const [p, q] = boxes;
+    check('two that were beyond the edge are next to each other', p && q && (Math.abs(p[0] - q[0]) >= Math.min(p[2], q[2]) - 8 || Math.abs(p[1] - q[1]) >= Math.min(p[3], q[3]) - 8), JSON.stringify(boxes));
+    s.set_value('desktop-items', new GLib.Variant('a(ssii)', wanted));
+    await sleep(600);
+    const {confirm, closeQuestion} = await import(`file://${Main.extensionManager.lookup(DOCK).path}/dock/confirm.js`);
+    const question = confirm({title: 'Sure?', description: '', label: 'Yes', action: () => {}}), isAsking = question.visible;
+    closeQuestion();
+    await sleep(500);
+    check('a question goes with the dock', isAsking && !Main.modalCount, Main.modalCount);
+
     // ---- Off and on ----
     const there = desktop.areas.flatMap(area => area.items).length;
     Main.extensionManager.disableExtension(DOCK);

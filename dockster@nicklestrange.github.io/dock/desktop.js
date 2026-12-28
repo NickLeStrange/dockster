@@ -215,7 +215,7 @@ class DesktopArea extends St.Widget {
 
     // ---- What is on it ----
 
-    /** wanted: [{key, x, y}] */
+    /** wanted: [{key}]; placeAt() says where */
     setItems(wanted) {
         for (const [key, item] of this._items) {
             if (!wanted.some(w => w.key === key))
@@ -236,6 +236,10 @@ class DesktopArea extends St.Widget {
             }
             this._items.get(key)?.syncName();
         }
+    }
+
+    /** wanted: [{key, x, y}] */
+    placeAt(wanted) {
         this._wanted = wanted;
         this.place();
     }
@@ -297,7 +301,7 @@ class DesktopArea extends St.Widget {
         if (key === 'desktop-icon-size') {
             icons.forEach(icon => icon.setIconSize(this.iconSize));
             this.sync();
-            this._desktop.queuePlace();
+            this._desktop.queueSpread();
         } else if (key === 'show-apps-image') {
             icons.filter(icon => icon instanceof ShowAppsButton || icon.key === 'show-start-menu')
                 .forEach(icon => icon.setIconSize(this.iconSize));
@@ -335,6 +339,7 @@ class DesktopArea extends St.Widget {
     }
 });
 
+const snap = v => Math.round(v / GRID) * GRID;
 const installed = ids => ids.map(id => Shell.AppSystem.get_default().lookup_app(id)).filter(Boolean);
 
 export class Desktop {
@@ -422,21 +427,57 @@ export class Desktop {
         const found = monitors.findIndex(m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height);
         const index = found < 0 ? primaryIndex : found, m = monitors[index];
         const {connector} = this.docks.connected.find(display => display.index === index);
-        const scale = scaleFactor(), room = (NAME_ROOM - GRID) * scale;
-        const [width, height] = this._sizeOf(key, shape).map(px => px * scale);
-        const others = this._items.filter(i => i.connector === connector && i.key !== key)
-            .map(item => ({...item, size: this._sizeOf(item.key).map(px => px * scale)}));
-        const taken = (sx, sy) => others.some(({x: ox, y: oy, size}) =>
-            Math.abs(ox - sx) < (width + size[0]) / 2 && Math.abs(oy - sy) < (height + size[1]) / 2);
-        const snap = v => Math.round(v / GRID) * GRID;
-        let [sx, sy] = [snap(x - m.x), snap(y - m.y)];
-        for (let tries = 0; taken(sx, sy) && tries < 500; tries++) {
-            sx += GRID;
-            if (sx > m.width - width / 2)
-                [sx, sy] = [snap((width + room) / 2),
-                    (sy + snap(this._settings.get_int('desktop-icon-size') * scale + room)) % m.height];
+        const size = this._sizeOf(key, shape).map(px => px * scaleFactor());
+        const others = this._spread().filter(item => item.connector === connector && item.key !== key);
+        return {connector, ...this._freeAt(snap(x - m.x), snap(y - m.y), size, others, index)};
+    }
+
+    /**
+     * That place, or the next one that isn't on any of the others, where it can be reached (DesktopArea.place). size:
+     * with that of the others, in px; index: of the display
+     */
+    _freeAt(x, y, size, others, index) {
+        const m = Main.layoutManager.monitors[index], area = Main.layoutManager.getWorkAreaForMonitor(index);
+        const within = (at, start, end) => Math.max(start, Math.min(at, end));
+        const [left, top] = [area.x - m.x + size[0] / 2, area.y - m.y + size[1] / 2 + PADDING * scaleFactor()];
+        const [right, bottom] = [area.x - m.x + area.width - size[0] / 2,
+            area.y - m.y + area.height - size[1] / 2 - NAME_ROOM * scaleFactor()];
+        [x, y] = [within(x, left, right), within(y, top, bottom)];
+        const room = (NAME_ROOM - GRID) * scaleFactor(), [width, height] = size;
+        const down = snap(this._settings.get_int('desktop-icon-size') * scaleFactor() + room);
+        const isTaken = () => others.some(other => Math.abs(other.x - x) < (width + other.size[0]) / 2 &&
+            Math.abs(other.y - y) < (height + other.size[1]) / 2);
+        for (let tries = 0; isTaken() && tries < 500; tries++) {
+            x = snap(x) + GRID;
+            if (x > right)
+                [x, y] = [Math.max(left, snap((width + room) / 2)), snap(y) + down];
+            if (y > bottom)
+                y = top;
         }
-        return {connector, x: sx, y: sy};
+        return {x, y};
+    }
+
+    /**
+     * All of them with where they show for now: [{key, connector, x, y, size}]. Those of a display that isn't there are
+     * on the main one, next to what is there; and so are icons that have become larger than the room between them. The
+     * settings keep the place each had.
+     */
+    _spread() {
+        const {monitors, primaryIndex} = Main.layoutManager, scale = scaleFactor();
+        const connectors = this._areas.map(area => area.connector);
+        const main = this._areas.find(area => area.monitorIndex === primaryIndex)?.connector;
+        const items = this._items.map(item => ({...item, isGuest: !connectors.includes(item.connector),
+            size: this._sizeOf(item.key).map(px => px * scale)}));
+        const shown = [];
+        for (const {isGuest, ...item} of [...items.filter(i => !i.isGuest), ...items.filter(i => i.isGuest)]) {
+            const connector = isGuest ? main : item.connector, area = this._areas.find(a => a.connector === connector);
+            // A widget may become larger and smaller by itself, which isn't to push others about.
+            const others = shown.filter(other => other.connector === connector &&
+                (isGuest || !widgetSetting(other.key) && !widgetSetting(item.key)));
+            const at = area ? this._freeAt(item.x, item.y, item.size, others, area.monitorIndex) : {};
+            shown.push({...item, connector, ...at});
+        }
+        return shown;
     }
 
     /** px of its picture: of one that is here, or of what comes from the dock. */
@@ -518,7 +559,7 @@ export class Desktop {
     }
 
     _stagePlace(key) {
-        const {connector, x, y} = this._items.find(item => item.key === key);
+        const {connector, x, y} = this._spread().find(item => item.key === key);
         const m = this._areas.find(area => area.connector === connector)?.monitor ?? Main.layoutManager.primaryMonitor;
         return {x: m.x + x, y: m.y + y};
     }
@@ -547,11 +588,23 @@ export class Desktop {
                 ? connector
                 : main) === area.connector));
         }
+        this._placeAll();
         this._layer.visible = items.length > 0;
         this._restack();
     }
 
     /** Several settings change together. */
+    _placeAll() {
+        const shown = this._spread();
+        this._areas.forEach(area => area.placeAt(shown.filter(({connector}) => connector === area.connector)));
+    }
+
+    /** How large they are has changed. */
+    queueSpread() {
+        this._mustSpread = true;
+        this.queuePlace();
+    }
+
     _queueShow() {
         this._showId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._showId = 0;
@@ -566,7 +619,11 @@ export class Desktop {
             return;
         this._placeId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._placeId = 0;
-            this._areas.forEach(area => area.place());
+            if (this._mustSpread)
+                this._placeAll();
+            else
+                this._areas.forEach(area => area.place());
+            this._mustSpread = false;
             this._restack();
             this.docks.lookClock.wake(); // they may be beside a window now
             return GLib.SOURCE_REMOVE;

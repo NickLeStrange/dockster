@@ -5,11 +5,15 @@
 
 import GLib from 'gi://GLib';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {MindPainter} from '../shared/mindDraw.js';
-import {readMaps, removeMap, watchMaps, writeMap} from '../shared/mindFiles.js';
+import {readMapOf, readMaps, removeMap, watchMaps, writeMap} from '../shared/mindFiles.js';
 import {isPinned, setPinned} from '../shared/mindPins.js';
 import {openTool} from './ownWindow.js';
+import {Turns} from './turns.js';
 
 const READ_MS = 150; // for all that is written at the same time
 
@@ -18,9 +22,10 @@ export class MindMaps {
         this._docks = docks;
         this._settings = docks.settings;
         this._listeners = new Set();
+        this._turns = new Turns(); // for writing
         this.items = [];
         this._settings.connectObject('changed::show-mindmaps', () => this._sync(), 'changed::radial-widgets',
-            () => this._sync(), this);
+            () => this._sync(), 'changed::desktop-items', () => this._sync(), this);
         this._sync();
     }
 
@@ -68,7 +73,7 @@ export class MindMaps {
 
     _read() {
         const watch = this._watch;
-        readMaps().then(maps => {
+        this._turns.over().then(readMaps).then(maps => {
             if (this._watch !== watch)
                 return;
             this.items = maps;
@@ -96,12 +101,21 @@ export class MindMaps {
         setPinned(this._settings, map.id, on);
     }
 
-    /** edit(map): what it changes is kept */
+    /** edit(map): what it changes is kept. Its window may have saved others since: it is done to those as well. */
     change(map, edit) {
-        edit(map);
-        map.changed = Date.now();
+        const now = changed => {
+            edit(changed);
+            changed.changed = Date.now();
+        };
+        now(map);
         this._tell();
-        this._write(writeMap(map));
+        this._write(async () => {
+            const there = await readMapOf(map.id);
+            if (!there) // deleted
+                return;
+            now(there);
+            await writeMap(there);
+        });
     }
 
     /** Returns what brings it back. */
@@ -110,17 +124,21 @@ export class MindMaps {
         this.pin(map, false);
         this.items = this.items.filter(item => item !== map);
         this._tell();
-        this._write(removeMap(map.id));
+        this._write(() => removeMap(map.id));
         return () => {
             this.items = [map, ...this.items];
             this.pin(map, wasPinned);
             this._tell();
-            this._write(writeMap(map));
+            this._write(() => writeMap(map));
         };
     }
 
-    _write(writing) {
-        writing.catch(e => console.error(`dockster: can't save the mind map: ${e.message}`));
+    /** One at a time, in order. */
+    _write(write) {
+        this._turns.next(write).catch(e => {
+            console.error(`dockster: can't save the mind map: ${e.message}`);
+            Main.notifyError(_('Couldn’t save what you changed'), e.message);
+        });
     }
 
     // ----
@@ -133,9 +151,11 @@ export class MindMaps {
         this._readId = 0;
     }
 
+    /** Returns when all is written. */
     stop() {
         this._leave();
         this._settings.disconnectObject(this);
         this._listeners.clear();
+        return this._turns.over();
     }
 }

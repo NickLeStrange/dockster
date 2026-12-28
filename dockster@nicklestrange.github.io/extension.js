@@ -22,11 +22,14 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Docks} from './dock/docks.js';
 import {stopChoosing} from './dock/chooseImage.js';
+import {closeQuestion} from './dock/confirm.js';
+import {forgetUndo} from './dock/contents.js';
 import {clearColours} from './dock/iconColour.js';
 import {LoginView} from './dock/loginView.js';
 import {BUILTIN_PROVIDERS} from './dock/menu.js';
 import {cancelPending} from './dock/menuProperties.js';
 import {forgetOwnPictures} from './dock/ownPictures.js';
+import {forgetAllUnsaved} from './dock/store.js';
 import {Timekeeper} from './dock/timekeeper.js';
 import {stopSettling} from './dock/windows.js';
 import {languageTag, useLanguage} from './shared/language.js';
@@ -64,6 +67,7 @@ export default class DocksterExtension extends Extension {
         this._loginView.stop();
         this._time.stop();
         this._loginView = this._time = this._settings = null;
+        this._saving?.then(() => this._settings || forgetAllUnsaved());
     }
 
     get time() {
@@ -80,8 +84,11 @@ export default class DocksterExtension extends Extension {
         this._sync();
     }
 
+    /** Not before the last docks have saved what they had: these read it. */
     _sync() {
-        if (Main.sessionMode.isLocked)
+        if (this._saving)
+            this._saving.then(() => this._settings && this._sync());
+        else if (Main.sessionMode.isLocked)
             this._stopDocks();
         else
             this._startDocks();
@@ -110,9 +117,12 @@ export default class DocksterExtension extends Extension {
         this._updates?.stop();
         this._updates = null;
         this._docks.destroy();
+        this._saving = this._docks.saved.catch(e => console.error(e)).then(() => (this._saving = null));
         this._docks = null;
         cancelPending();
         stopChoosing();
+        closeQuestion();
+        forgetUndo();
         stopSettling();
         clearColours();
         forgetOwnPictures();

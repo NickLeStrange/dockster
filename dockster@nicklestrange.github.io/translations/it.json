@@ -2810,5 +2810,12 @@
  "It couldn’t be printed: {error}": "Impossibile stampare: {error}",
  "It couldn’t be saved: {error}": "Impossibile salvare: {error}",
  "The weather will be on your dock too.": "Il meteo sarà anche sulla tua dock.",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "Mostra il meteo di ogni giorno quando guardi un giorno o una settimana, fin dove arrivano le previsioni."
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "Mostra il meteo di ogni giorno quando guardi un giorno o una settimana, fin dove arrivano le previsioni.",
+ "This file isn’t an AppImage.": "Questo file non è un’AppImage.",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "Dockster non può controllare la password di accesso su questo PC. Scrivila due volte, per essere sicuro che sia giusta: solo quella apre i tuoi appunti.",
+ "Couldn’t save what you changed": "Impossibile salvare le tue modifiche",
+ "Close without saving?": "Chiudere senza salvare?",
+ "Keep It Open": "Lascia aperto",
+ "Close Without Saving": "Chiudi senza salvare",
+ "There’s no room for more there": "Lì non c’è posto per altro"
 }

@@ -43,12 +43,22 @@ export class CalendarBubble extends DockBubble {
             this._today = this.day = dayOf(new Date());
             this._view = this._settings.get_string('calendar-view');
             this._events.start();
-            if (this._settings.get_boolean('calendar-weather'))
-                this._stopWeather = this._weather.follow(() => this._queueSync());
+            this._followWeather();
             this._build();
         }
         super.open(animate);
         this._place();
+    }
+
+    /** The month doesn't show it: nothing is asked for that. */
+    _followWeather() {
+        const isWanted = this._view !== 'month' && this._settings.get_boolean('calendar-weather');
+        if (isWanted) {
+            this._stopWeather ??= this._weather.follow(() => this._queueSync());
+        } else {
+            this._stopWeather?.();
+            this._stopWeather = null;
+        }
     }
 
     get _settings() {
@@ -133,6 +143,7 @@ export class CalendarBubble extends DockBubble {
     /** view: 'day', 'week' or 'month' */
     show(view, day = this.day) {
         this._view = view;
+        this._followWeather();
         this.day = day;
         this._chips.sync();
         this._sync();

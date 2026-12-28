@@ -130,6 +130,11 @@ export async function updatesChecks(test, dock, win, {sleep, waitFor}) {
     check('and it says to log out', labels() === 'Not Now,Log Out…' && /^Log out and back in/.test(watch.dialog._text.text), labels());
     watch.dialog.close();
     await waitFor(() => !watch.dialog, 3000);
+    s.set_string('update-state', 'downloading'); // in the settings window, while the screen was locked
+    updates.settle(false);
+    const goesOn = state() === 'downloading';
+    updates.settle(true);
+    check('a download elsewhere goes on after unlocking, but not after logging in', goesOn && state() !== 'downloading', state());
     updates.settle();
     check('until that is done it goes on saying so', state() === 'installed');
     updates._metadata = {...updates._metadata, 'version-name': '9.9.9'};

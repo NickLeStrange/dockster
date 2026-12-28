@@ -159,11 +159,12 @@ function drawCover(p, round) {
     note(p, 0.42, 0.72, 0.58, '#ffffff');
 }
 
-const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
-
 function timeFormat(settings) {
     const chosen = settings.get_string('digital-clock-format');
-    return chosen !== 'system' ? chosen : desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
+    if (chosen !== 'system')
+        return chosen;
+    const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    return desktop.get_string('clock-format') === '12h' ? '12-ampm' : '24';
 }
 
 /** What each shows, given the settings. */

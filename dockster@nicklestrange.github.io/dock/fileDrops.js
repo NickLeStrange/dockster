@@ -230,7 +230,8 @@ export class FileDrops {
         });
         for (const {file, name, pending} of coming) {
             try {
-                const id = await addAppImage(file);
+                const id = await addAppImage(file, cancellable);
+                cancellable.set_error_if_cancelled();
                 await this._appIsThere(id);
                 if (cancellable.is_cancelled())
                     return;
@@ -393,8 +394,10 @@ export class FileDrops {
 
     /** Its icon shows how far it is. */
     _run(action, files, folder) {
-        this._dock.docks.clipboard.record(files, action, folder);
-        this._dock.progress.followFiles(files, folder, () => mover.run(action, files, folder));
+        this._dock.progress.followFiles(files, folder, () => {
+            mover.run(action, files, folder);
+            this._dock.docks.clipboard.record(files, action, folder);
+        });
     }
 
     _ask(icon, files) {

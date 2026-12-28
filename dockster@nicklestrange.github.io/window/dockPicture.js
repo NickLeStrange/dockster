@@ -258,11 +258,9 @@ export const DockPicture = GObject.registerClass({
         const position = settings.get_string('position');
         const across = position === 'top' || position === 'left' ? away : high - thick - away;
         const from = bar || whole > long ? 0 : alignedAt(free ? 'centre' : settings.get_string('dock-alignment'), long - whole, EDGE);
-        const mirrored = !upright && Gtk.get_locale_direction() === Gtk.TextDirection.RTL; // as the real one
-        const place = (along, length, down, thickness) => {
-            const at = mirrored ? long - along - length : along;
-            return upright ? {x: down, y: at, w: thickness, h: length} : {x: at, y: down, w: length, h: thickness};
-        };
+        // (From left to right in any language, as the real one.)
+        const place = (at, length, down, thickness) =>
+            upright ? {x: down, y: at, w: thickness, h: length} : {x: at, y: down, w: length, h: thickness};
         const ends = [], items = areas.flatMap((keys, i) => {
             const room = keys.length ? (lengthOf(keys) - gap) * scale : 0;
             let at = !bar || i === 0 ? from + start * scale : i === 1 ? (whole - room) / 2 : whole - room - end * scale;
@@ -281,10 +279,7 @@ export const DockPicture = GObject.registerClass({
             shift = Math.max(long - whole, Math.min(0, long / 2 - marked[at] - marked[size] / 2));
             [box, ...items].forEach(thing => (thing[at] += shift));
         }
-        const along = (x, y) => {
-            const at = (upright ? y : x) - shift;
-            return mirrored ? long - at : at;
-        };
+        const along = (x, y) => (upright ? y : x) - shift;
         const middleOf = key => {
             const {x, y, w, h} = items.find(item => item.key === key);
             return along(x + w / 2, y + h / 2);

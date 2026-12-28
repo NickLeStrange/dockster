@@ -2810,5 +2810,12 @@
  "It couldn’t be printed: {error}": "پرنٹ نہیں ہو سکا: {error}",
  "It couldn’t be saved: {error}": "محفوظ نہیں ہو سکا: {error}",
  "The weather will be on your dock too.": "موسم آپ کی ڈاک پر بھی ہوگا۔",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "جب آپ کوئی دن یا ہفتہ دیکھیں تو ہر دن کا موسم دکھاتا ہے، جہاں تک پیش گوئی ہو۔"
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "جب آپ کوئی دن یا ہفتہ دیکھیں تو ہر دن کا موسم دکھاتا ہے، جہاں تک پیش گوئی ہو۔",
+ "This file isn’t an AppImage.": "یہ فائل AppImage نہیں ہے۔",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "Dockster اس کمپیوٹر پر آپ کا لاگ ان پاس ورڈ جانچ نہیں سکتا۔ یقین کے لیے اسے دو بار لکھیں: صرف وہی آپ کا کلپ بورڈ کھولتا ہے۔",
+ "Couldn’t save what you changed": "آپ کی تبدیلیاں محفوظ نہ ہو سکیں",
+ "Close without saving?": "محفوظ کیے بغیر بند کریں؟",
+ "Keep It Open": "کھلا رہنے دیں",
+ "Close Without Saving": "محفوظ کیے بغیر بند کریں",
+ "There’s no room for more there": "وہاں مزید کی جگہ نہیں ہے"
 }

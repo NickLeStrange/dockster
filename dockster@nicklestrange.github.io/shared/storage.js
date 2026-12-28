@@ -10,6 +10,7 @@ Gio._promisify(Gio.File.prototype, 'replace_contents_bytes_async', 'replace_cont
 Gio._promisify(Gio.File.prototype, 'delete_async');
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
 Gio._promisify(Gio.File.prototype, 'make_directory_async');
+Gio._promisify(Gio.File.prototype, 'move_async');
 Gio._promisify(Gio.File.prototype, 'query_info_async');
 Gio._promisify(Gio.File.prototype, 'set_attributes_async');
 Gio._promisify(Gio.FileEnumerator.prototype, 'close_async');
@@ -22,12 +23,17 @@ export function dataFile(...path) {
     return Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_data_dir(), 'dockster', ...path]));
 }
 
+const isNotThere = e => [Gio.IOErrorEnum.NOT_FOUND, Gio.IOErrorEnum.NOT_DIRECTORY].some(code =>
+    e.matches(Gio.IOErrorEnum, code));
+
 /** What is known of the file itself, not of what it links to (Gio.FileInfo), or null if there is none. */
 export async function infoOf(file, attributes = 'standard::type') {
     try {
         return await file.query_info_async(attributes, NOFOLLOW_SYMLINKS, GLib.PRIORITY_DEFAULT, null);
-    } catch {
-        return null;
+    } catch (e) {
+        if (isNotThere(e))
+            return null;
+        throw e;
     }
 }
 
@@ -96,4 +102,22 @@ export async function removeFile(file) {
         if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
             throw e;
     }
+}
+
+/** A file, or a folder with all that is in it. */
+export async function removeAll(file) {
+    const info = await infoOf(file);
+    if (info?.get_file_type() === Gio.FileType.DIRECTORY) {
+        await setMode(file, 0o700); // (it may be one that nothing can be removed from)
+        for (const child of await filesIn(file))
+            await removeAll(child);
+    }
+    await removeFile(file);
+}
+
+/** To another place on the same drive, all of it at once. over: in place of what is there, if something is */
+export function moveFile(from, to, {over = false} = {}) {
+    const {NOFOLLOW_SYMLINKS: itself, NO_FALLBACK_FOR_MOVE, OVERWRITE, NONE} = Gio.FileCopyFlags;
+    return from.move_async(to, itself | NO_FALLBACK_FOR_MOVE | (over ? OVERWRITE : NONE), GLib.PRIORITY_DEFAULT, null,
+        null);
 }

@@ -27,6 +27,12 @@ export async function readMaps() {
     return maps.filter(Boolean).sort((a, b) => b.changed - a.changed);
 }
 
+/** That one as it is now, or null if it is gone. */
+export async function readMapOf(id) {
+    const bytes = await readFile(mapFile(id));
+    return bytes && readMap(new TextDecoder().decode(bytes));
+}
+
 export const writeMap = map => writeFile(mapFile(map.id), new TextEncoder().encode(JSON.stringify(map)));
 
 export const removeMap = id => ID.test(id) ? removeFile(mapFile(id)) : Promise.resolve();

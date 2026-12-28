@@ -2795,5 +2795,12 @@
  "It couldn’t be printed: {error}": "无法打印：{error}",
  "It couldn’t be saved: {error}": "无法保存：{error}",
  "The weather will be on your dock too.": "天气也会显示在您的程序坞上。",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "查看某一天或某一周时显示每天的天气，最远到预报所及之日。"
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "查看某一天或某一周时显示每天的天气，最远到预报所及之日。",
+ "This file isn’t an AppImage.": "此文件不是 AppImage。",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "Dockster 无法在这台电脑上核对您的登录密码。请输入两次以确保正确：只有它能打开您的剪贴板。",
+ "Couldn’t save what you changed": "无法保存您的更改",
+ "Close without saving?": "不保存就关闭？",
+ "Keep It Open": "保持打开",
+ "Close Without Saving": "不保存并关闭",
+ "There’s no room for more there": "那里放不下更多了"
 }

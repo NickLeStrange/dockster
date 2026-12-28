@@ -186,8 +186,13 @@ export class Updates {
         }
     }
 
-    /** As GNOME Shell starts: what was left half done, or is done now. */
-    settle() {
+    /**
+     * What was left half done, or is done now. isOver: nothing goes on any more; else what is under way may do so in
+     * the settings window, as after the screen was locked.
+     */
+    settle(isOver) {
+        if (this.isBusy && !isOver)
+            return;
         const {found, state} = this;
         if (!found || !isNewer(found.version, this.version)) {
             if (found || state !== NONE)
@@ -232,6 +237,7 @@ export class Updates {
         if (this.isBusy || this._cancellable || !this.found)
             return; // (or the last one is still being cleared away)
         const cancellable = this._cancellable = new Gio.Cancellable();
+        this._settings.set_string('update-owner', Gio.DBus.session.get_unique_name());
         this._tell(during);
         const id = this._settings.connect('changed::update-state', () => {
             if (this.state !== during)

@@ -68,6 +68,7 @@ export class Screenshots {
     constructor(settings) {
         this._settings = settings;
         this._delays = new Set();
+        this._sources = new Set(); // of what was said
     }
 
     /** The picker, while it is there. */
@@ -134,8 +135,10 @@ export class Screenshots {
         if (path)
             bytes = await this._cut(bytes,
                 path.map(([x, y]) => [Math.round((x - rect.x) * scale), Math.round((y - rect.y) * scale)]));
+        if (this._stopped)
+            return;
         St.Clipboard.get_default().set_content(St.ClipboardType.CLIPBOARD, 'image/png', bytes);
-        if (this._stopped || this._mayNotSave)
+        if (this._mayNotSave)
             return;
         const file = await save(bytes);
         if (this._stopped)
@@ -175,6 +178,8 @@ export class Screenshots {
 
     _tell(file) {
         const source = new MessageTray.Source({title: _('Screenshots'), iconName: 'camera-photo-symbolic'});
+        this._sources.add(source);
+        source.connect('destroy', () => this._sources.delete(source));
         Main.messageTray.add(source);
         const notification = new MessageTray.Notification({
             source,
@@ -193,6 +198,8 @@ export class Screenshots {
     }
 
     _failed(e) {
+        if (this._stopped)
+            return;
         console.error(`dockster: no screenshot: ${e.message}\n${e.stack}`);
         this._picker?.close();
         Main.notifyError(_('Couldn’t take the screenshot'), e.message);
@@ -203,5 +210,10 @@ export class Screenshots {
         this._delays.forEach(id => GLib.Source.remove(id));
         this._delays.clear();
         this._picker?.close();
+    }
+
+    /** What it said goes too. (Not when GNOME ends: its list of notifications is gone before the dock.) */
+    destroy() {
+        this._sources.forEach(source => source.destroy());
     }
 }

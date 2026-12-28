@@ -30,6 +30,7 @@ class PasswordsBubble extends DockBubble {
     constructor(widget) {
         super(widget.dock, widget.menuSource, {styleClass: 'dockster-bubble'});
         this._store = widget.dock.docks.passwords;
+        this._stopListening = this._store.onLeaving(() => this._leaveForm());
     }
 
     open(animate) {
@@ -48,7 +49,7 @@ class PasswordsBubble extends DockBubble {
             this._leaveForm();
             super.close(animate);
             this.empty(); // nothing of them stays, not even unseen
-            this._store.lock().catch(e => Main.notifyError(_('Couldn’t save your passwords'), e.message));
+            this._store.lock();
         }
     }
 
@@ -150,10 +151,10 @@ class PasswordsBubble extends DockBubble {
 
     /** Unless it was closed while it was unlocking. */
     _opened() {
-        if (this.isOpen)
-            this.showList();
-        else
+        if (!this.isOpen)
             this._store.lock();
+        else if (this._store.isOpen) // else it was closed meanwhile, and asks again
+            this.showList();
     }
 
     // ---- All of them ----
@@ -344,8 +345,13 @@ class PasswordsBubble extends DockBubble {
         }
         this._saveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SAVE_AFTER_MS, () => {
             this._saveId = 0;
-            this._keep();
-            this.status.text = _('Saved');
+            const {status} = this;
+            if (this._keep()) {
+                this._store.save().then(isSaved => {
+                    if (status === this.status && this.fields && !this._unsaved && !this._saveId)
+                        status.text = isSaved ? _('Saved') : _('Couldn’t save your passwords');
+                });
+            }
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -389,12 +395,13 @@ class PasswordsBubble extends DockBubble {
         this._stopSaving();
         if (this.fields && this._unsaved)
             this._keep();
-        this.fields = this._item = this._before = null;
+        this.fields = this.status = this._item = this._before = null;
         this._unsaved = false;
     }
 
     destroy() {
         this.close(false);
+        this._stopListening();
         super.destroy();
     }
 }

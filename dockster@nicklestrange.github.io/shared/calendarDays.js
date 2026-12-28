@@ -58,9 +58,10 @@ export function readEvent(text) {
     const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/), said = {};
     const inside = [];
     for (const line of lines) {
-        const [, name, value] = /^([A-Z-]+)(?:;(?:"[^"]*"|[^":])*)?:(.*)$/i.exec(line) ?? [];
+        const [, given, value] = /^([A-Z-]+)(?:;(?:"[^"]*"|[^":])*)?:(.*)$/i.exec(line) ?? [];
+        const name = given?.toUpperCase(); // (it may be written either way)
         if (name === 'BEGIN')
-            inside.push(value);
+            inside.push(value.toUpperCase());
         else if (name === 'END' && inside.pop() === 'VEVENT')
             break; // (the first is the one that was asked for)
         else if (inside.at(-1) === 'VEVENT') // (not one of its alarms)

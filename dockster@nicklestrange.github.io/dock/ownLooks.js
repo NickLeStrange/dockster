@@ -15,7 +15,14 @@ export class OwnLooks {
         this.sync();
     }
 
-    async sync() {
+    /** One at a time, in order: the last one has the last word. */
+    sync() {
+        this._syncing = Promise.resolve(this._syncing).then(() => this._isGone || this._syncNow())
+            .catch(e => console.error(`dockster: the user's own looks: ${e.message}`));
+        return this._syncing;
+    }
+
+    async _syncNow() {
         const wanted = new Set(Object.values(chosenOwn(this._settings)));
         if (!wanted.size && !this._loaded.size)
             return;
@@ -26,9 +33,11 @@ export class OwnLooks {
             } catch (e) {
                 console.warn(`dockster: a look of the user's own can't be used: ${e.message}`);
             }
+            if (this._isGone) {
+                forgetLook(id);
+                return;
+            }
         }
-        if (this._isGone)
-            return;
         for (const id of [...this._loaded].filter(known => !wanted.has(known))) {
             this._loaded.delete(id);
             forgetLook(id);
@@ -38,13 +47,18 @@ export class OwnLooks {
 
     /** A backup was put back. */
     reload() {
-        this._loaded.clear();
+        this._syncing = Promise.resolve(this._syncing).then(() => {
+            this._loaded.forEach(forgetLook);
+            this._loaded.clear();
+        });
         this.sync();
     }
 
-    destroy() {
+    /** Returns when nothing goes on any more. */
+    stop() {
         this._isGone = true;
         this._settings.disconnectObject(this);
         this._loaded.forEach(forgetLook);
+        return this._syncing;
     }
 }

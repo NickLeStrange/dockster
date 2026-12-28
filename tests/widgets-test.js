@@ -65,8 +65,8 @@ const entry = (hours, celsius, icon, more = {}) => ({
     get_value_update: () => [true, noon + hours * 3600], get_icon_name: () => icon, is_daytime: () => !icon.includes('night'),
     get_value_temp: unit => [true, unit === GWeather.TemperatureUnit.FAHRENHEIT ? celsius * 1.8 + 32 : celsius], get_value_apparent: () => [false, 0],
     get_conditions: () => '-', get_sky: () => 'Clear sky', get_humidity: () => '50%', get_wind: () => '-', get_value_wind: unit => [true, unit === GWeather.SpeedUnit.MPH ? 5 : 8, GWeather.WindDirection.N], ...more});
-const info = (entries, name = 'Town') => ({get_forecast_list: () => entries, get_value_sunrise: () => [true, noon - 6 * 3600], get_value_sunset: () => [true, noon + 6 * 3600],
-    get_location_name: () => name, get_attribution: () => 'From <a href="x">them</a>.', location: {get_timezone: () => GLib.TimeZone.new_utc()}});
+const info = (entries, name = 'Town', zone = GLib.TimeZone.new_utc()) => ({get_forecast_list: () => entries, get_value_sunrise: () => [true, noon - 6 * 3600], get_value_sunset: () => [true, noon + 6 * 3600],
+    get_location_name: () => name, get_attribution: () => 'From <a href="x">them</a>.', location: {get_timezone: () => zone}});
 const report = W.readReport(info([entry(0, 20, 'weather-clear'), entry(1, 23.4, 'weather-few-clouds'), entry(8, -0.3, 'weather-clear-night'), entry(24, 9, 'weather-showers'),
     entry(30, 12, 'weather-storm-night'), entry(48, NaN, 'weather-snow')]), 'celsius', noon);
 test('a forecast', [report.entries.length, report.credit, report.entries.map(e => e.kind).join(), report.entries[0].text], [5, 'From them.', 'clear,partly,clear,rain,storm', 'Clear sky']);
@@ -79,6 +79,8 @@ test('it goes on by itself', seen(9), ['0°', 23.4, -0.3, false, 25, 'Tue partly
 test('long after the last of it', seen(500)[0], '12°');
 const later = W.readReport(info([entry(6, 15, 'weather-clear')]), 'celsius', noon + 6 * 3600);
 test('earlier today still counts', [W.viewOf(W.carryOver(later, report), noon + 6 * 3600).high, W.viewOf(W.carryOver(later, {...report, place: 'Elsewhere'}), noon + 6 * 3600).high], [23.4, 15]);
+const india = W.readReport(info([entry(0, 30, 'weather-clear'), entry(1, 30, 'weather-clear')], 'Delhi', GLib.TimeZone.new_offset(19800)), 'celsius', noon);
+test('hours where the time is half an hour off', [false, true].map(twelve => W.viewOf(india, noon, twelve).hours[1].name.toLowerCase()), ['18:30', '6:30 pm']);
 test('no forecast is none', [W.readReport(info([]), 'system', 0), W.degrees(NaN), W.degrees(-0.2)], [null, '–', '0°']);
 test('in Fahrenheit', W.viewOf(W.readReport(info([entry(0, 20, 'weather-clear')]), 'fahrenheit', noon), noon).temp, '68°');
 const firsts = ['johannesb', 'CAPE TOWN', 'sao paulo', 'london canada', 'new york', 'paris'].map(typed => findCities(typed)[0]);

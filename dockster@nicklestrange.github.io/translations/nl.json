@@ -2810,5 +2810,12 @@
  "It couldn’t be printed: {error}": "Afdrukken is niet gelukt: {error}",
  "It couldn’t be saved: {error}": "Opslaan is niet gelukt: {error}",
  "The weather will be on your dock too.": "Het weer komt ook op je dock.",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "Toont het weer van elke dag als je een dag of een week bekijkt, zo ver als de verwachting reikt."
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "Toont het weer van elke dag als je een dag of een week bekijkt, zo ver als de verwachting reikt.",
+ "This file isn’t an AppImage.": "Dit bestand is geen AppImage.",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "Dockster kan je inlogwachtwoord op deze pc niet controleren. Typ het twee keer, zodat het zeker klopt: alleen dat opent je klembord.",
+ "Couldn’t save what you changed": "Kon je wijzigingen niet opslaan",
+ "Close without saving?": "Sluiten zonder op te slaan?",
+ "Keep It Open": "Open laten",
+ "Close Without Saving": "Sluiten zonder op te slaan",
+ "There’s no room for more there": "Daar is geen plaats voor meer"
 }

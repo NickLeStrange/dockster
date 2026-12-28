@@ -129,7 +129,8 @@ add("the installer removes it again, and only it",
 # sandbox, test windows made without a click, any text entry that is first shown with something in it, and the pictures of
 # its icons (without a name) as the display's scale changes.
 GNOME = re.compile(r"colord|experimental feature|Tried to ping window|accountsservice|Set global engine|clutter_input_focus_set_\w+: assertion|"
-                   r"update stage views actor unnamed \[ClutterActor\]")
+                   r"update stage views actor unnamed \[ClutterActor\]|"
+                   r"can't save index: Error creating directory /proc/nowhere")  # (the last: a full disk, as the tests have it)
 # The part "keys" chooses a picture that isn't there. The dock tries it before the disk has answered; GNOME says so, once.
 missing = next((i for i, s in enumerate(log.splitlines()) if "Could not load a pixbuf from icon theme" in s), None) if any(
     "or GNOME’s own if it is gone" in c["name"] for c in data["checks"]) else None

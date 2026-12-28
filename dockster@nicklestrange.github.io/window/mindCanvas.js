@@ -11,7 +11,8 @@ import Gtk from 'gi://Gtk';
 import {parseColour} from '../shared/colours.js';
 import {_, isRightToLeft} from '../shared/language.js';
 import {MindPainter} from '../shared/mindDraw.js';
-import {addTopic, findTopic, isUnder, moveTopic, newTopic, removeTopic, toggleLink} from '../shared/mindMap.js';
+import {addTopic, findTopic, hasRoom, isUnder, LONGEST, moveTopic, newTopic, removeTopic,
+    toggleLink} from '../shared/mindMap.js';
 import {drawingColours} from './style.js';
 
 const [LEAST, MOST] = [0.15, 3]; // zoom
@@ -31,6 +32,7 @@ export const MindCanvas = GObject.registerClass({
         'changed': {}, // the map
         'chosen': {}, // another topic, or there is something else to undo
         'zoomed': {},
+        'full': {}, // nothing more can go there
         'note-clicked': {param_types: [GObject.TYPE_STRING]},
     },
 }, class DocksterMindCanvas extends Gtk.Overlay {
@@ -50,7 +52,7 @@ export const MindCanvas = GObject.registerClass({
             this._placeEntry();
         });
         this.child = this._area;
-        this._entry = new Gtk.Entry({visible: false, css_classes: ['topic-text'], halign: Gtk.Align.START,
+        this._entry = new Gtk.Entry({visible: false, max_length: LONGEST, css_classes: ['topic-text'], halign: Gtk.Align.START,
             valign: Gtk.Align.START});
         this._entry.connect('activate', () => this.stopEditing(true));
         this._entry.connect('changed', () => this._placeEntry());
@@ -142,6 +144,17 @@ export const MindCanvas = GObject.registerClass({
         this._changed();
     }
 
+    /** Something that isn't this window's, and that undoing leaves as it is. edit(map) changes it. */
+    amend(edit) {
+        edit(this.map);
+        for (const kept of [...this._past, ...this._future]) {
+            const map = JSON.parse(kept.map);
+            edit(map);
+            kept.map = JSON.stringify(map);
+        }
+        this.refresh();
+    }
+
     _keep() {
         return {map: JSON.stringify(this.map), chosen: this.chosen};
     }
@@ -194,6 +207,10 @@ export const MindCanvas = GObject.registerClass({
     add({beside = false} = {}) {
         this.stopEditing(true);
         const {topic: chosen, parent, index} = findTopic(this.map, this.chosen);
+        if (!hasRoom(this.map, (beside && parent ? parent : chosen).id)) {
+            this.emit('full');
+            return;
+        }
         this.change(map => beside && parent ? addTopic(map, parent, newTopic(), index + 1).id
             : addTopic(map, chosen, newTopic()).id);
         this.edit({isNew: true});
@@ -201,6 +218,10 @@ export const MindCanvas = GObject.registerClass({
 
     /** topic: made elsewhere, such as from a sticky note */
     addMade(topic) {
+        if (!hasRoom(this.map, this.chosen)) {
+            this.emit('full');
+            return;
+        }
         this.change(map => addTopic(map, findTopic(map, this.chosen).topic, topic).id);
     }
 

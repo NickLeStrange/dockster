@@ -61,6 +61,29 @@ check('what is no map is refused', ['', '[]', '{}', 'null', '{"root":{"id":"../x
     JSON.stringify({root: deep})].map(refused), Array(8).fill(true));
 check('and what doesn’t belong in one is left out', M.readMap('{"id":"../../x","layout":"odd","root":{"id":"a","text":"t","colour":"red;","shape":1,"sign":5,"done":"x","note":"../n","evil":1},"links":[["a","b"],5,["a","a"]]}').root,
     {id: 'a', text: 't', children: []});
+const large = M.newMap('large');
+let last = large.root;
+while (M.hasRoom(large, last.id))
+    last = M.addTopic(large, last, M.newTopic('x'));
+check('as deep as it can be, it can be read again', M.topicsOf(M.readMap(JSON.stringify(large))).length, 61);
+const branch = M.addTopic(large, large.root, M.newTopic('branch', {children: [M.newTopic('twig')]}));
+check('nothing is moved to where it couldn’t be read', M.moveTopic(large, branch.id, M.topicsOf(large).find(({depth}) => depth === 59).topic.id), false);
+while (M.hasRoom(large, large.root.id))
+    M.addTopic(large, large.root, M.newTopic('x'));
+check('nor is one too many', M.topicsOf(M.readMap(JSON.stringify(large))).length, 2000);
+check('and no letter is cut in half', M.readMap(JSON.stringify(M.newMap('💡'.repeat(1200)))).root.text, '💡'.repeat(1000));
+
+const list = M.newMap('list');
+const [one, two, three] = [false, false, false].map(done => M.addTopic(list, list.root, M.newTopic('', {done})));
+const copyOf = m => JSON.parse(JSON.stringify(m)), known = copyOf(list), ticked = copyOf(list);
+[ticked.root.children[0], ticked.root.children[1]].forEach(topic => (topic.done = true));
+delete two.done; // in the window, meanwhile
+three.done = true;
+one.text = 'changed';
+M.takeTicks(list, known, ticked);
+check('only ticks differ, or more than that', [M.isSameButTicks(known, ticked), M.isSameButTicks(known, list)], [true, false]);
+check('a copy’s name isn’t too long', [M.copyName('Trip', name => `${name} (copy)`), [...M.copyName('💡'.repeat(1000), name => `${name} (copy)`)].length], ['Trip (copy)', 1000]);
+check('what was ticked elsewhere meanwhile is taken over, but not over what was changed here', [one.done, one.text, two.done, three.done], [true, 'changed', undefined, true]);
 check('nor a file name of its choosing', M.ID.test(M.readMap('{"id":"../../x","root":{"id":"a","text":"t"}}').id));
 
 let seed = 7;

@@ -2795,5 +2795,12 @@
  "It couldn’t be printed: {error}": "印刷できませんでした: {error}",
  "It couldn’t be saved: {error}": "保存できませんでした: {error}",
  "The weather will be on your dock too.": "天気はドックにも表示されます。",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "日または週の表示で、予報のある日までそれぞれの日の天気を表示します。"
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "日または週の表示で、予報のある日までそれぞれの日の天気を表示します。",
+ "This file isn’t an AppImage.": "このファイルはAppImageではありません。",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "このパソコンではDocksterがログインパスワードを確認できません。間違いのないように2回入力してください。クリップボードを開けるのはこれだけです。",
+ "Couldn’t save what you changed": "変更を保存できませんでした",
+ "Close without saving?": "保存せずに閉じますか？",
+ "Keep It Open": "開いたままにする",
+ "Close Without Saving": "保存せずに閉じる",
+ "There’s no room for more there": "そこにはこれ以上追加できません"
 }

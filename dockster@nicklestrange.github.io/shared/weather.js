@@ -128,7 +128,11 @@ export function clockText(time, report, twelve) {
     return inZone(time, report).format(twelve ? '%-I:%M %p' : '%H:%M');
 }
 
-const hourText = (time, report, twelve) => inZone(time, report).format(twelve ? '%-I %p' : '%H:00');
+/** An hour there; with its minutes too, as some time zones are half an hour apart from the forecast's. */
+function hourText(time, report, twelve) {
+    const at = inZone(time, report);
+    return at.format(!twelve ? '%H:%M' : at.get_minute() ? '%-I:%M %p' : '%-I %p');
+}
 
 /** Some of a day's hours, spread over what is left of it. */
 function someOf(entries, now) {

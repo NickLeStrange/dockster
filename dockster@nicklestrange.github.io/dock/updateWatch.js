@@ -19,6 +19,8 @@ const FIRST_S = 40; // after logging in, which is busy enough
 const AGAIN_S = 1800; // between two times it is seen whether a day has passed
 const DAY_S = 86400;
 
+let isStarting = true; // GNOME Shell is; not when the dock comes back after the screen was locked
+
 export class UpdateWatch {
     /** firstS: when it looks first */
     constructor(extension, settings, firstS = FIRST_S) {
@@ -29,11 +31,25 @@ export class UpdateWatch {
         this._timeoutId = 0;
         if (!this.updates.isPossible)
             return;
-        this.updates.settle();
+        this.updates.settle(isStarting);
+        isStarting = false;
         this._state = this.updates.state;
+        this._followOwner();
         settings.connectObject('changed::update-state', () => this._sync(),
             'changed::look-for-updates', () => this._wait(1), this);
         this._wait(firstS);
+    }
+
+    /** What is under way ends with the program that does it, such as the settings window. */
+    _followOwner() {
+        if (this._ownerId)
+            Gio.DBus.session.unwatch_name(this._ownerId);
+        this._ownerId = 0;
+        const owner = this._settings.get_string('update-owner');
+        if (!this.updates.isBusy || !owner)
+            return;
+        this._ownerId = Gio.DBus.session.watch_name(owner, Gio.BusNameWatcherFlags.NONE, null,
+            () => this.updates.settle(true));
     }
 
     _wait(seconds) {
@@ -69,6 +85,7 @@ export class UpdateWatch {
     _sync() {
         const before = this._state, {state} = this.updates;
         this._state = state;
+        this._followOwner();
         if (state === NONE)
             this._notification?.destroy();
         // Put away while it went on: it says when it wants something.
@@ -117,6 +134,9 @@ export class UpdateWatch {
         if (this._timeoutId)
             GLib.Source.remove(this._timeoutId);
         this._timeoutId = null;
+        if (this._ownerId)
+            Gio.DBus.session.unwatch_name(this._ownerId);
+        this._ownerId = 0;
         this.updates.stop();
         this.dialog?.destroy();
         this._notification?.destroy();

@@ -18,9 +18,15 @@ export function nameFrom(basename) {
     return (plain || basename).replace(/^\p{Ll}/u, first => first.toUpperCase());
 }
 
+const isProgram = bytes => bytes.length >= HEADER && String.fromCharCode(...bytes.slice(1, 4)) === 'ELF';
+
+/** Whether it says of itself that it is an AppImage. */
+export const hasMark = bytes => isProgram(bytes) && String.fromCharCode(...bytes.slice(8, 10)) === 'AI' &&
+    [1, 2].includes(bytes[10]);
+
 /** Where the image begins: right after the program, whose header says how long it is; or null. */
 export function imageOffset(bytes) {
-    if (bytes.length < HEADER || String.fromCharCode(...bytes.slice(1, 4)) !== 'ELF' || bytes[5] !== 1)
+    if (!isProgram(bytes) || bytes[5] !== 1)
         return null;
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
     const [table, size, count] = bytes[4] === 2

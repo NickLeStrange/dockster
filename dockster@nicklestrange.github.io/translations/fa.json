@@ -2810,5 +2810,12 @@
  "It couldn’t be printed: {error}": "چاپ نشد: {error}",
  "It couldn’t be saved: {error}": "ذخیره نشد: {error}",
  "The weather will be on your dock too.": "آب‌وهوا روی داک شما هم خواهد بود.",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "هنگام دیدن یک روز یا یک هفته، آب‌وهوای هر روز را تا جایی که پیش‌بینی می‌رسد نشان می‌دهد."
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "هنگام دیدن یک روز یا یک هفته، آب‌وهوای هر روز را تا جایی که پیش‌بینی می‌رسد نشان می‌دهد.",
+ "This file isn’t an AppImage.": "این پرونده AppImage نیست.",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "Dockster نمی‌تواند گذرواژهٔ ورودتان را در این رایانه بررسی کند. آن را دو بار بنویسید تا از درستی‌اش مطمئن شوید: تنها همان بریده‌دانتان را باز می‌کند.",
+ "Couldn’t save what you changed": "ذخیرهٔ تغییرهایتان ممکن نشد",
+ "Close without saving?": "بدون ذخیره بسته شود؟",
+ "Keep It Open": "باز بماند",
+ "Close Without Saving": "بستن بدون ذخیره",
+ "There’s no room for more there": "آنجا جای بیشتری نیست"
 }

@@ -2825,5 +2825,12 @@
  "It couldn’t be printed: {error}": "לא ניתן היה להדפיס: {error}",
  "It couldn’t be saved: {error}": "לא ניתן היה לשמור: {error}",
  "The weather will be on your dock too.": "מזג האוויר יופיע גם במעגן שלך.",
- "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "מציג את מזג האוויר של כל יום בתצוגת יום או שבוע, עד לאן שהתחזית מגיעה."
+ "Shows each day’s weather when you look at a day or a week, as far ahead as the forecast goes.": "מציג את מזג האוויר של כל יום בתצוגת יום או שבוע, עד לאן שהתחזית מגיעה.",
+ "This file isn’t an AppImage.": "הקובץ הזה אינו AppImage.",
+ "Dockster can’t check your login password on this PC. Type it twice, to be sure that it’s right: only that opens your clipboard.": "Dockster אינו יכול לבדוק את סיסמת הכניסה במחשב הזה. יש להקליד אותה פעמיים, כדי לוודא שהיא נכונה: רק היא פותחת את לוח ההעתקה שלך.",
+ "Couldn’t save what you changed": "לא ניתן היה לשמור את השינויים",
+ "Close without saving?": "לסגור בלי לשמור?",
+ "Keep It Open": "להשאיר פתוח",
+ "Close Without Saving": "לסגור בלי לשמור",
+ "There’s no room for more there": "אין שם מקום לעוד"
 }

@@ -1979,7 +1979,7 @@ export default class DocksterTest extends Extension {
         await sleep(900);
         await this._shot('dock-menu-widgets');
         this._check('widgets are put on the dock from its menu, one after another',
-            choices.length === 21 && dock.widgetFor('show-trash') && dock.widgetFor('show-calendar') && dock.dockMenu.isOpen && ticked() === before + 2,
+            choices.length === 22 && dock.widgetFor('show-trash') && dock.widgetFor('show-calendar') && dock.dockMenu.isOpen && ticked() === before + 2,
             `${choices.length}, ${before}, ${ticked()}, ${dock.dockMenu.isOpen}`);
         pick('Trash');
         pick('Calendar');

@@ -34,31 +34,44 @@ export class OverviewDash {
      */
     _leaveTop(rect) {
         const search = Main.overview.searchEntry?.get_parent();
+        if (!search || !rect && this._margin === undefined)
+            return;
+        this._margin ??= search.margin_top; // as it was
         const top = rect
             ? rect.y + rect.height - Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex).y
             : 0;
-        if (search)
-            search.margin_top = Math.max(0, top);
+        search.margin_top = Math.max(this._margin, top);
+        if (!rect)
+            this._margin = undefined;
     }
 
     _replace(replaced) {
         if (replaced === this._replaced)
             return;
         this._replaced = replaced;
+        const dash = this._dash;
         if (replaced) {
-            this._dash.hide();
+            this._before = { // another extension may have changed it
+                height: dash.natural_height_set ? dash.natural_height : -1,
+                visible: dash.visible,
+                sizing: Object.hasOwn(dash, '_adjustIconSize') ? dash._adjustIconSize : null,
+            };
+            dash.hide();
             // Hidden, its icons are never drawn, and GNOME 50 throws measuring them: nothing to size until it's back.
-            this._dash._adjustIconSize = () => {};
+            dash._adjustIconSize = () => {};
         } else {
-            this._dash.set_height(-1);
-            this._dash.show();
+            const {height, visible, sizing} = this._before;
+            dash.set_height(height);
+            dash.visible = visible;
             // What came while it was hidden has no picture yet, which GNOME needs for measuring: first all that is new,
             // then those.
-            this._dash._redisplay();
-            for (const child of this._dash._box.get_children())
+            dash._redisplay();
+            for (const child of dash._box.get_children())
                 child.child?._delegate?.icon?.ensure_style();
-            delete this._dash._adjustIconSize;
-            this._dash._queueRedisplay();
+            delete dash._adjustIconSize;
+            if (sizing)
+                dash._adjustIconSize = sizing;
+            dash._queueRedisplay();
         }
     }
 

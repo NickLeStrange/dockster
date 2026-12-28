@@ -9,7 +9,7 @@ import GLib from 'gi://GLib';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {_} from '../shared/language.js';
-import {isPinnedKey, isSeparatorKey, SHOW_APPS, SHOW_DESKTOP} from '../shared/layout.js';
+import {isPinnedKey, isSeparatorKey, SHOW_APPS, SHOW_DESKTOP, undone} from '../shared/layout.js';
 import * as Pinned from './pinned.js';
 
 const GROUPS_TYPE = 'a(ssas)';
@@ -74,23 +74,39 @@ export function putOn(settings, key, group = null) {
         settings.set_boolean(switchFor(key), true);
 }
 
+/** isOwn: the user had chosen it; else it was as it usually is */
+function undoSetting(settings, key, before, after, isOwn) {
+    const [was, came, now] = [before, after, settings.get_value(key)].map(value => value.deepUnpack());
+    const value = Array.isArray(was) ? undone(was, came, now) : was;
+    const back = new GLib.Variant(before.get_type_string(), value);
+    if (!isOwn && back.equal(before))
+        settings.reset(key);
+    else
+        settings.set_value(key, back);
+}
+
+const offered = new Set(); // what can still be undone
+
+/** With the dock gone, nothing can. */
+export function forgetUndo() {
+    offered.forEach(notification => notification.destroy());
+}
+
 /** Changes something, and says so with a way to undo it. */
 export function undoable(settings, key, title, change) {
-    const keys = [...CHANGED, switchFor(key)].filter(Boolean);
-    const before = keys.map(k => [k, settings.get_user_value(k)]);
-    const favourites = global.settings.get_strv('favorite-apps');
+    const all = [...[...CHANGED, switchFor(key)].filter(Boolean).map(k => [settings, k]),
+        [global.settings, 'favorite-apps']];
+    const before = all.map(([from, k]) => from.get_value(k)), own = all.map(([from, k]) => from.get_user_value(k));
     change();
+    const after = all.map(([from, k]) => from.get_value(k));
     const source = MessageTray.getSystemSource();
     const notification = new MessageTray.Notification({source, title, isTransient: true, forFeedback: true});
     notification.addAction(_('Undo'), () => {
-        for (const [k, value] of before) {
-            if (value)
-                settings.set_value(k, value);
-            else
-                settings.reset(k);
-        }
-        global.settings.set_strv('favorite-apps', favourites);
+        all.forEach(([from, k], i) => !before[i].equal(after[i]) &&
+            undoSetting(from, k, before[i], after[i], Boolean(own[i])));
     });
+    offered.add(notification);
+    notification.connect('destroy', () => offered.delete(notification));
     source.addNotification(notification);
     return notification;
 }
