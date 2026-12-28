@@ -14,7 +14,8 @@ import GWeather from 'gi://GWeather?version=4.0';
 import {_, N_, isSystemLanguage, dayName} from './language.js';
 import {guessedCountry} from './region.js';
 
-const DAY_S = 86400, NOON = 13;
+const DAY_S = 86400, HOUR_S = 3600, NOON = 13;
+const DAY_HOURS = 6; // of a day, to show
 const {CENTIGRADE, FAHRENHEIT} = GWeather.TemperatureUnit, {KPH, MPH} = GWeather.SpeedUnit;
 const IN_FAHRENHEIT = ['US', 'BS', 'BZ', 'FM', 'KY', 'LR', 'MH', 'PW'];
 const IN_MILES = [...IN_FAHRENHEIT, 'GB', 'MM'];
@@ -53,6 +54,12 @@ const KIND_NAMES = {
 const kindOf = icon => KINDS.find(([part]) => icon?.includes(part))?.[1] ?? 'cloudy';
 
 export const degrees = value => Number.isFinite(value) ? `${Math.round(value) || 0}°` : '–'; // (|| 0: no "-0")
+
+/** Where the setting says it is for: 'here', 'city', or 'ask' if that isn't chosen yet. */
+export function weatherFrom(settings) {
+    const from = settings.get_string('weather-from');
+    return from === 'city' && !settings.get_value('weather-city').deepUnpack()[0] ? 'ask' : from;
+}
 
 /** What the library says, or '' where it has only a dash. */
 const known = text => /[\p{L}\p{N}]/u.test(text ?? '') ? text : '';
@@ -123,7 +130,14 @@ export function clockText(time, report, twelve) {
 
 const hourText = (time, report, twelve) => inZone(time, report).format(twelve ? '%-I %p' : '%H:00');
 
-function daysOf(report, now) {
+/** Some of a day's hours, spread over what is left of it. */
+function someOf(entries, now) {
+    const left = entries.filter(({time}) => time > now - HOUR_S);
+    const step = Math.max(1, Math.ceil(left.length / DAY_HOURS));
+    return left.filter((_entry, i) => i % step === 0);
+}
+
+function daysOf(report, now, twelve) {
     const days = Map.groupBy(report.entries, ({time}) => dayOf(time, report));
     const today = dayOf(now, report);
     return [...days].filter(([day]) => day >= today).map(([day, entries]) => {
@@ -131,9 +145,13 @@ function daysOf(report, now) {
         const fromNoon = ({time}) => Math.abs(inZone(time, report).get_hour() - NOON);
         const weekday = date.get_day_of_week() % 7;
         const values = entries.map(({value}) => value), celsius = entries.map(e => e.celsius);
+        const [noon] = entries.toSorted((a, b) => fromNoon(a) - fromNoon(b));
         return {
+            date: day, text: noon.text,
+            isPart: day !== today && inZone(entries.at(-1).time, report).get_hour() < 12, // (the forecast ends there)
+            hours: someOf(entries, now).map(entry => ({...entry, name: hourText(entry.time, report, twelve)})),
             name: day === today ? _('Today') : dayName(weekday, 'long'), short: dayName(weekday, 'short'),
-            kind: entries.toSorted((a, b) => fromNoon(a) - fromNoon(b))[0].kind,
+            kind: noon.kind,
             high: Math.max(...values), low: Math.min(...values), warmest: Math.max(...celsius),
             coldest: Math.min(...celsius),
         };
@@ -152,7 +170,7 @@ function wayOf({rise, set}, now) {
  */
 export function viewOf(report, now, twelve = false) {
     const at = Math.max(0, report.entries.findLastIndex(({time}) => time <= now));
-    const days = daysOf(report, now), [today] = days;
+    const days = daysOf(report, now, twelve), [today] = days;
     return {
         ...report.entries[at], place: report.place, days,
         temp: degrees(report.entries[at].value), high: today?.high ?? NaN, low: today?.low ?? NaN,

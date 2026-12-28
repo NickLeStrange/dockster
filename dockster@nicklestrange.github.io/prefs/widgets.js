@@ -18,7 +18,7 @@ import {ASK_AGAIN, CALENDAR_CLICKS, CALENDAR_SHOWS, CALENDAR_VIEWS, CLEAR_TIMES,
 import {lookRow} from './lookRow.js';
 import {comboRow, sliderRow, switchRow, unlessLocked, withNow} from './rows.js';
 import {startIconRow} from './startIcon.js';
-import {weatherRows} from './weather.js';
+import {calendarWeatherRow, weatherRows} from './weather.js';
 
 const SOUND_KEYS = ['music-shows', 'music-sound', 'music-sound-look'];
 const BUTTON_HELP = N_('What the button looks like.');
@@ -183,6 +183,15 @@ export function notesGroup(settings) {
         `${_(BUTTON_HELP)} ${_('Classic shows the colours of your notes.')}`)]);
 }
 
+export function mindMapsGroup(settings) {
+    return widgetGroup(settings, {
+        title: _('Mind maps'), description: _('Plan something: one idea in the middle, and all that belongs to it around it.'),
+        key: 'show-mindmaps', on: _('Show mind maps'),
+        help: _('Click the button to see your mind maps, make a new one, or pin one to your desktop. They open in a window of their own, ' +
+            'with five ways to lay them out, and can be printed. Your sticky notes can be part of them.'),
+    }, [lookRow(settings, 'mindmaps-look', _('Mind maps look'), _(BUTTON_HELP))]);
+}
+
 export function musicGroup(settings) {
     const music = widgetGroup(settings, {
         title: _('Music'), description: _('What’s playing, in a music app, a video or your browser.'),
@@ -295,6 +304,7 @@ export function calendarGroup(settings, window) {
         switchRow(settings, 'calendar-holidays', _('Public holidays'),
             _('Shows public and bank holidays. They come from date.nager.at, a free website, which is only told the country and the year.')),
         holidaysRow(settings),
+        calendarWeatherRow(settings, window),
         regionRow(settings),
         calendarApp,
     ]);

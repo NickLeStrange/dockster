@@ -1726,6 +1726,59 @@ Click in a note, and its buttons show at the bottom. Point at a button to see wh
 - **No words selected?** What you choose is for what you type next.
 - **All of the note at once:** press **Ctrl+A** first, or right-click and choose **Select All**.
 
+### Mind maps
+Planning a trip, a party or an essay? Write one idea in the middle, and put everything that belongs to it around it.
+
+![A mind map of a trip, in its window](images/mind-map.png)
+
+**Switch it on first:** in Dockster's settings, on the **Widgets** page, turn on **Show mind maps**. A click on the new button shows a
+picture of each map you have. Click one to open it, or click **New Mind Map**.
+
+![All mind maps, above the dock](images/dock-mind-maps.png)
+
+#### Making one
+Type what it's about and press **Tab**. Now type the first thing that belongs to it. From then on:
+
+| To do this | Do this |
+|---|---|
+| Add something under a topic | Click the topic, then **Add under**, or press **Tab** |
+| Add one next to it | **Add next to**, or press **Enter** |
+| Change what it says | Click it twice, or just start typing |
+| Move it, with all that is under it | Drag it onto the topic it belongs to. To change the order, drop it at the edge of another one |
+| Give it a colour, a shape or a sign | **Look** |
+| Have something to tick off | **Checkbox** |
+| Show that two topics have to do with each other | **Link**, then click the other one. Do the same again to take the link away |
+| Hide what is under a topic | Click the small round sign beside it. It then says how many are hidden |
+| Undo | **Ctrl+Z**, as often as you need |
+
+There's no need to save: it's done by itself. Turn the mouse wheel with **Ctrl** held to see more or less of the map, or drag the
+empty space to go elsewhere. The arrow keys go from topic to topic.
+
+#### Five ways to see it
+The five buttons at the top lay out the same map in another way. Try them: nothing gets lost.
+
+![The same map to both sides, to one side, from the top down, all around, and as a list](images/mind-map-layouts.png)
+
+#### Sticky notes in a map
+Click **Sticky note** and choose one of your [sticky notes](#sticky-notes), or make a new one. It becomes a topic of its own, or goes on
+the topic you've chosen. When you change the note, the map changes too. Click the note in the map to open it.
+
+#### On your desktop
+Click the pin under a map's picture, or choose **Show on the Desktop** from the window's menu. The map stays there, behind your windows.
+
+![A mind map on the desktop](images/mind-map-desktop.png)
+
+- **Move it:** drag it. **Make it larger:** drag an edge or a corner.
+- **Tick something off:** click its checkbox, right there on the desktop.
+- **Change it:** click the map, and it opens in its window.
+- **Take it away:** click its cross. The map itself is kept.
+
+#### Printing and sharing
+Click the printer at the top. The map is made to fit on one page, and the page is turned whichever way suits it best. To send a map to
+someone, choose **Save as PDF** or **Save as Picture** from the menu.
+
+Other programs on your computer can read your mind maps, so don't put passwords in them.
+
 ### Clipboard
 Normally your computer remembers only the last thing you copied. This keeps a list of it all: texts, images, and which files
 you copied from where to where.
@@ -1872,6 +1925,14 @@ in your calendar and the public holidays.
 - **Month** has only the names. Click a day to see all of it.
 
 ![A day with its notes, and a month with only the names](images/dock-calendar-day-month.png)
+
+**See the weather there too.** On the calendar's settings page, turn on **Weather**. Each day of the week then has its weather, as far
+ahead as the forecast goes. **Day** also shows it by the hour.
+
+![A week with the weather of each day](images/dock-calendar-weather.png)
+
+If you haven't used the weather before, you're asked where it should be for: where you are, or a city. The [weather](#weather) then
+comes on your dock too. You can switch that off again and keep it in the calendar only.
 
 **Go to another month or year.** Click the arrows beside the month or the year. In the month view you can also turn the mouse wheel.
 **Today** brings you back.
@@ -2113,7 +2174,7 @@ desktop:
 - **Celsius or Fahrenheit?** The meters use the same as the weather: *Temperature in*, on the same page.
 
 ## Backups
-A backup is a copy of your whole dock in one file: settings, folders, pinned apps, notes, alarms, clipboard and passwords. The file is
+A backup is a copy of your whole dock in one file: settings, folders, pinned apps, notes, mind maps, alarms, clipboard and passwords. The file is
 encrypted, so nobody can read it without your backup password.
 
 **Set it up once,** on the settings' **Backup and updates** page:
@@ -2168,7 +2229,7 @@ message away until the next version; on the **Backup and updates** page it stays
 Changed too much? At the bottom of the settings' **Backup and updates** page, choose **Restore default settings**.
 
 - It asks first, and you can keep your folders.
-- Your pinned apps, notes, clipboard, passwords and backups are always kept.
+- Your pinned apps, notes, mind maps, clipboard, passwords and backups are always kept.
 - It can't be undone, so make a [backup](#backups) first if you're not sure.
 
 Is it only the colours? Use *Default colour* on the **Colours and themes** page instead.

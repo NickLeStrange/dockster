@@ -69,6 +69,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `notes.js`, `stickyNotes.js`, `store.js` | Sticky notes: their widget; all of them, on the board and on the desktop; saving what widgets hold |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
 | `noteEditor.js`, `noteRows.js`, `noteField.js`, `noteTick.js` | Writing in a note: all of it; its lines and tables; the text of one; its checkboxes |
+| `mindMaps.js`, `mindWidget.js`, `mindPanel.js`, `mindDesktop.js` | Mind maps: all there are, for the others; their widget; what opens above it; those on the desktop |
+| `shellService.js` | What Dockster's own windows can ask the dock for, over D-Bus: sticky notes |
 | `floating.js`, `pointerDrag.js` | A panel that can be moved and made larger; dragging with the pointer |
 | `clipboardWidget.js`, `clipboardHistory.js`, `copyWatcher.js`, `copyTargets.js` | The clipboard; what it keeps; reading what is copied; where copied files go |
 | `passwordsWidget.js`, `passwordStore.js`, `systemPassword.js`, `controls.js` | The password manager; what it keeps; checking the login password; asking for one |
@@ -80,7 +82,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js`, `temperature.js` | The widgets, and where the meters' numbers and temperatures come from |
 | `calendarPanel.js`, `calendarViews.js`, `calendarEvents.js` | What opens above the calendar; its day, week and month; what is in the user's calendars (GNOME Shell's own source of events, and Evolution Data Server for their places and notes) |
-| `weather.js`, `weatherWidget.js`, `weatherPanel.js` | Keeping the forecast up to date (GWeather, and GeoClue for the location); the weather on the dock; what opens above it |
+| `weather.js`, `weatherWidget.js`, `weatherPanel.js`, `weatherParts.js` | Keeping the forecast up to date (GWeather, and GeoClue for the location); the weather on the dock; what opens above it; the parts of it that the calendar shows too |
 | **`shared/`** | |
 | `gradients.js`, `colours.js`, `shapes.js`, `dates.js` | Drawing gradients; colours; rounded boxes; dates as text |
 | `dockPlace.js` | The places a dock can be in, for its menu, the settings and `placement.js` |
@@ -106,6 +108,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `videoTitles.js` | What browsers call the window with a video, in their languages |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching on and off what browsers tell others; restoring the defaults; limits |
 | `layout.js`, `categories.js` | Order and places of what is on the dock; kinds of apps |
+| `mindMap.js`, `mindLayout.js`, `mindDraw.js`, `mindFiles.js`, `mindPins.js` | Mind maps: what one is and how it changes; where each topic goes; drawing it, everywhere the same; their files; which are on the desktop |
+| `shellLink.js` | How Dockster's own windows and the dock talk to each other |
 | `noteColours.js`, `noteText.js` | Sticky notes: their colours; what is written in them, with its formatting |
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
 | `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
@@ -125,9 +129,10 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | **`window/`** | |
 | `window.js`, `pages.js`, `search.js` | Dockster's own settings window: the topics at the side, its pages, and finding a setting |
 | `dockPicture.js`, `dragOut.js` | The example of the dock, which also takes widgets; dragging one out of the window |
-| `style.js`, `icons.js` | Its colours and shapes, and the topics' icons |
+| `mindWindow.js`, `mindCanvas.js`, `mindTools.js`, `mindPaper.js` | The mind maps' window; the map in it, to change by mouse and keyboard; its tools; printing, and saving as a PDF or a picture |
+| `style.js`, `icons.js` | The colours and shapes of both windows, and icons of their own |
 | **`tools/`** | |
-| `settings.js` | Starts the settings window |
+| `settings.js`, `mindmaps.js`, `ownSettings.js` | Start the settings window and the mind maps' window; opening Dockster's settings outside GNOME Shell |
 | `play.js` | Plays a sound over and over, louder and louder if asked (GStreamer) |
 | `editor.js`, `sheet.js`, `drawings.js` | The window for drawing on a screenshot (GTK); the picture in it, with room around it; how each kind of drawing looks |
 | `cut.js` | Cuts a freeform screenshot out |

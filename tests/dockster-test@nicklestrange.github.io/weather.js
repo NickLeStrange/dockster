@@ -16,7 +16,7 @@ const BLUR = 'blur-my-shell@aunetx';
 const KINDS = ['partly', 'clear', 'rain', 'storm', 'snow', 'fog'];
 
 /** A forecast for a week from now on, as readReport() makes them. */
-function madeUp(place, unit) {
+export function madeUp(place, unit) {
     const now = GLib.DateTime.new_now_utc().to_unix(), start = now - now % 3600;
     const entries = Array.from({length: 150}, (_v, i) => {
         const hour = (start / 3600 + i) % 24, celsius = 18 - 7 * Math.cos((hour - 3) / 12 * Math.PI) - [0, -4, 2, 5, 9, 6, 3][Math.floor(i / 24)];

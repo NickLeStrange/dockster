@@ -13,6 +13,7 @@ export const WIDGET_NAMES = {
     'show-network': 'Network Meter',
     'show-music': 'Music',
     'show-notes': 'Sticky Notes',
+    'show-mindmaps': 'Mind Maps',
     'show-clipboard': 'Clipboard',
     'show-passwords': 'Passwords',
     'show-screenshot': 'Screenshots',

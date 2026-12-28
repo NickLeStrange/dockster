@@ -31,8 +31,8 @@ import {taskbarGroup} from './taskbar.js';
 import {themesGroup} from './themes.js';
 import {
     alarmsGroup, analogueClockGroup, backgroundAppsGroup, calendarGroup, clipboardGroup, digitalClockGroup,
-    magnifierGroup, metersGroup, musicGroup, notesGroup, notificationsGroup, passwordsGroup, screenshotsGroup,
-    startMenuGroup, trashGroup, trayGroup, weatherGroup, workspacesGroup,
+    magnifierGroup, metersGroup, mindMapsGroup, musicGroup, notesGroup, notificationsGroup, passwordsGroup,
+    screenshotsGroup, startMenuGroup, trashGroup, trayGroup, weatherGroup, workspacesGroup,
 } from './widgets.js';
 import {windowGroupsGroup} from './windowGroups.js';
 
@@ -49,6 +49,7 @@ export const WIDGETS = [
     ]],
     [N_('Notes and safekeeping'), [
         ['show-notes', 'notes-look', notesGroup],
+        ['show-mindmaps', 'mindmaps-look', mindMapsGroup],
         ['show-clipboard', 'clipboard-look', clipboardGroup],
         ['show-passwords', 'passwords-look', passwordsGroup],
         ['show-trash', 'trash-look', trashGroup],

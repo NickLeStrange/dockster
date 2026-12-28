@@ -280,6 +280,7 @@ const MADE = {
         draw: p => plate(p, theme, 0.03, 0.1, 0.8, 0.8),
     }),
     'notes-look': signed(SIGNS.note),
+    'mindmaps-look': signed(SIGNS.map),
     'clipboard-look': signed(SIGNS.clipboard),
     'passwords-look': signed(SIGNS.key),
     'screenshot-look': signed(SIGNS.camera),

@@ -58,6 +58,15 @@ export class StickyNotes {
         this._sync();
     }
 
+    get inUse() {
+        return widgetInUse(this._settings, 'show-notes');
+    }
+
+    /** What is on the desktop is in there, also the mind maps (mindDesktop.js). */
+    get layer() {
+        return this._layer;
+    }
+
     get board() {
         return this._board;
     }
@@ -70,9 +79,9 @@ export class StickyNotes {
     // ---- The notes ----
 
     /** desktop: on that display's desktop, not on the board. A new one is first, so that it is in view. */
-    add({desktop = null} = {}) {
+    add({desktop = null, title = ''} = {}) {
         const {items} = this.notes;
-        const note = {id: GLib.uuid_string_random(), title: '', lines: [PLAIN], colour: randomColour(items[0]?.colour)};
+        const note = {id: GLib.uuid_string_random(), title, lines: [PLAIN], colour: randomColour(items[0]?.colour)};
         if (desktop !== null)
             note.desktop = this._freePlace(desktop);
         items.unshift(note);
@@ -185,6 +194,7 @@ export class StickyNotes {
     /** On this display (its index), in front. */
     openBoard(monitorIndex) {
         Main.overview.hide();
+        this._layerInFront = false;
         const area = Main.layoutManager.getWorkAreaForMonitor(monitorIndex);
         if (this._board) {
             if (this._monitorOf(this._board.box).index !== monitorIndex)
@@ -228,6 +238,25 @@ export class StickyNotes {
         return board;
     }
 
+    /** Brings the note with this id in front, wherever it is; false if it can't. */
+    show(id) {
+        const note = this.notes.items.find(item => item.id === id), floating = note && this.onDesktop(note);
+        if (!note || !this.inUse)
+            return false;
+        Main.overview.hide();
+        if (floating) {
+            this._layer.set_child_above_sibling(floating, null);
+            this._layerInFront = true;
+            this._setFront(false);
+            this._focusOn(floating.card.title);
+        } else {
+            const board = this.openBoard(this._board ? this._monitorOf(this._board.box).index
+                : Main.layoutManager.primaryIndex);
+            this._focusOn(board.cardOf(note).title);
+        }
+        return true;
+    }
+
     /** What a click on the widget does. */
     toggleBoard(monitorIndex) {
         if (this._board && this._inFront && this._monitorOf(this._board.box).index === monitorIndex &&
@@ -259,8 +288,10 @@ export class StickyNotes {
             this._toFocus = null;
             if (actor?.get_stage())
                 actor.grab_key_focus();
-            else if (this._inFront && global.display.focus_window && !global.stage.key_focus)
+            else if ((this._inFront || this._layerInFront) && global.display.focus_window && !global.stage.key_focus) {
+                this._layerInFront = false;
                 this._setFront(false);
+            }
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -277,6 +308,11 @@ export class StickyNotes {
         const {_layer: layer, _board: board} = this;
         if (!layer || !below)
             return;
+        if (this._layerInFront) { // until a window is used
+            if (group.get_last_child() !== layer)
+                group.set_child_above_sibling(layer, null);
+            return;
+        }
         if (below.get_next_sibling() !== layer)
             group.set_child_above_sibling(layer, below);
         if (!board)
@@ -290,7 +326,7 @@ export class StickyNotes {
     // ---- On the desktop ----
 
     _sync() {
-        const on = widgetInUse(this._settings, 'show-notes');
+        const on = this.inUse;
         if (!on)
             this._board?.close();
         const wanted = on ? this.notes.items.filter(note => note.desktop) : [];

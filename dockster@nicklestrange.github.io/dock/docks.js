@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The docks: one on each display the settings choose. What there is only one of, however many docks: following what
-// apps are busy with, their notifications and sounds, browsers' tabs, what is on the desktop, the sticky notes, the
-// effects of minimising, and standing in for GNOME's dash. Each dock has its own menus, previews and hiding, so what is
-// opened on a display stays there.
+// apps are busy with, their notifications and sounds, browsers' tabs, what is on the desktop, the sticky notes and mind
+// maps, the effects of minimising, and standing in for GNOME's dash. Each dock has its own menus, previews and hiding,
+// so what is opened on a display stays there.
 
 import GLib from 'gi://GLib';
 
@@ -35,6 +35,8 @@ import {followOwnPictures} from './ownPictures.js';
 import {Contrast} from './contrast.js';
 import {Magnifier} from './magnifier.js';
 import {MediaPlayers} from './mediaPlayers.js';
+import {MindDesktop} from './mindDesktop.js';
+import {MindMaps} from './mindMaps.js';
 import {MinimizeEffects} from './minimize.js';
 import {OpenCloseEffects} from './openClose.js';
 import {Notices} from './notices.js';
@@ -47,6 +49,7 @@ import {ProgressWatcher} from './progress.js';
 import {RadialDock} from './radialDock.js';
 import {Sounds} from './sounds.js';
 import {StatusItems} from './statusItems.js';
+import {ShellService} from './shellService.js';
 import {StickyNotes} from './stickyNotes.js';
 import {Screenshots} from './screenshot.js';
 import {ClearDesktop} from './showDesktop.js';
@@ -104,6 +107,9 @@ export class Docks {
         this.dragOff = new DragOff(this);
         this.desktop = new Desktop(this);
         this.stickyNotes = new StickyNotes(this);
+        this.mindMaps = new MindMaps(this);
+        this.mindDesktop = new MindDesktop(this);
+        this._service = new ShellService(this);
         this.overviewDash = new OverviewDash(this);
         this.minimizeEffect = new MinimizeEffects(this);
         this.openClose = new OpenCloseEffects(this.settings);
@@ -157,6 +163,7 @@ export class Docks {
         this.desktop.areas.forEach(area => area.onSettingChanged('desktop-panel-colour'));
         this.desktop.refreshWidgets();
         this.pinnedMusic.match();
+        this.mindDesktop.match();
     }
 
     /** As if the settings for them had changed. */
@@ -251,6 +258,7 @@ export class Docks {
         }
         this.desktop.syncDisplays();
         this.stickyNotes.place();
+        this.mindDesktop.place();
         this.overviewDash.sync();
     }
 
@@ -366,6 +374,9 @@ export class Docks {
         this.radial.stop();
         this.dragOff.destroy();
         this.clearDesktop.stop();
+        this._service.stop();
+        this.mindDesktop.stop();
+        this.mindMaps.stop();
         this.stickyNotes.destroy();
         this.desktop.destroy();
         this.openClose.destroy();

@@ -16,7 +16,7 @@ import {average} from '../shared/gradients.js';
 import {GradientFill} from './backdrop.js';
 import {PLAIN_PANEL} from './contrast.js';
 import {coloursOf} from './look.js';
-import {toggleStyleClass} from './util.js';
+import {scaleFactor, toggleStyleClass} from './util.js';
 
 const WANTED = 'bms-popup-blur-target';
 const NOT_WANTED = 'bms-popup-blur-skip';
@@ -74,6 +74,44 @@ export function setInk(actor, look, theme) {
 
 /** This is never blurred itself: what it stands on is. */
 export const setUnblurred = (actor, on) => toggleStyleClass(actor, NOT_WANTED, on);
+
+const CLEAR = 'background-color: transparent; border-color: transparent; box-shadow: none;';
+
+/** Has a panel that isn't opened from the dock look as those that are. */
+export class PanelDress {
+    /** frame: in actor, with GNOME's class for what is in a menu */
+    constructor(docks, actor, frame) {
+        Object.assign(this, {_docks: docks, _actor: actor, _frame: frame});
+    }
+
+    /** What is behind it, or null: only the theme's colour. */
+    get skin() {
+        return this._skin ?? null;
+    }
+
+    /** {colour, radius} of the theme */
+    get theme() {
+        return this._theme;
+    }
+
+    /** Once it is on the stage, and whenever the settings change. Returns the look (panelLook()). */
+    match() {
+        const node = this._frame.get_theme_node(), {red, green, blue} = node.get_background_color();
+        this._theme ??= {colour: [red, green, blue],
+            radius: Math.round(node.get_border_radius(St.Corner.TOPLEFT) / scaleFactor())};
+        const look = panelLook(this._docks, this._theme);
+        setInk(this._actor, look, this._theme);
+        this._skin?.destroy();
+        this._skin = look ? new PanelSkin() : null;
+        if (look) {
+            this._actor.insert_child_at_index(this._skin, 0);
+            this._skin.setLook(look);
+        }
+        setUnblurred(this._frame, Boolean(look));
+        this._frame.set_style(look ? CLEAR : null);
+        return look;
+    }
+}
 
 export const PanelSkin = GObject.registerClass({
     Signals: {'blurred-changed': {}},

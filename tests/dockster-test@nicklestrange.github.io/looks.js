@@ -4,7 +4,7 @@
 // desktop. The first has the widgets' own, the others half of the themes each.
 
 const WIDGETS = ['start-menu', 'workspaces', 'cpu', 'memory', 'notes', 'clipboard', 'passwords', 'screenshot', 'background-apps', 'notifications', 'tray',
-    'weather', 'digital-clock', 'analog-clock', 'calendar', 'trash', 'music', 'magnifier'];
+    'weather', 'digital-clock', 'analog-clock', 'calendar', 'trash', 'music', 'magnifier', 'mindmaps'];
 const ON_DESKTOP = WIDGETS.filter(name => !['workspaces', 'memory', 'background-apps'].includes(name));
 
 /** For each part, which looks of the dock and which of the desktop it has, from one up to another. */
@@ -16,7 +16,7 @@ export async function lookChecks(test, dock, part, {sleep, waitFor}) {
     const choices = key => s.settings_schema.get_key(key).get_range().recursiveUnpack()[1];
     const keys = s.settings_schema.list_keys().filter(key => key.endsWith('-look') && !['stack-look', 'taskbar-tile-look', 'fly-out-look', 'music-sound-look'].includes(key));
     const own = keys.filter(key => !key.startsWith('desktop-')), larger = keys.filter(key => key.startsWith('desktop-'));
-    check('sixty looks each, and more on the desktop', own.length === 17 && larger.length === 7 && own.every(key => choices(key).length === 60) &&
+    check('sixty looks each, and more on the desktop', own.length === 18 && larger.length === 7 && own.every(key => choices(key).length === 60) &&
         larger.every(key => choices(key).length === (key === 'desktop-meter-look' ? 41 : 51)), keys.map(key => `${key} ${choices(key).length}`));
     const boxOf = actor => [...actor.get_transformed_position(), ...actor.get_transformed_size()];
     /** What isn't there, or is over the edges of the screen; a dock at a side is longer than that, and scrolls. */

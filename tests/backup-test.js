@@ -32,6 +32,7 @@ const loop = new GLib.MainLoop(null, false);
     shell.set_strv('favorite-apps', ['a.desktop', 'b.desktop']);
     const image = Uint8Array.from({length: 5000}, (_, i) => i % 256);
     await writeFile(dataFile('notes.json'), encode('[{"title":"a private note"}]'));
+    await writeFile(dataFile('mindmaps', 'a.json'), encode('a map'));
     await writeFile(dataFile('clipboard', 'secure', 'new', 'x'), encode('piece'));
     await writeFile(dataFile('clipboard', 'secure', '1.image'), image);
     await setPassword('made up backup');
@@ -58,7 +59,7 @@ const loop = new GLib.MainLoop(null, false);
     check('settings and pinned apps are back, others at their defaults', settings.get_int('icon-size') === 64 &&
         settings.get_strv('dock-order').length === 2 && settings.get_user_value('show-time') === null && shell.get_strv('favorite-apps').join() === 'a.desktop,b.desktop');
     const back = await readFile(dataFile('clipboard', 'secure', '1.image'));
-    check('so are the files, and only they', (await text('notes.json')).includes('private note') && await text('clipboard', 'secure', 'new', 'x') === 'piece' &&
+    check('so are the files, and only they', (await text('notes.json')).includes('private note') && await text('mindmaps', 'a.json') === 'a map' && await text('clipboard', 'secure', 'new', 'x') === 'piece' &&
         back.every((v, i) => v === image[i]) && back.length === image.length && !dataFile('passwords', 'vault.json').query_exists(null));
     check('a value that isn’t allowed, and a path that leads elsewhere, are left out', settings.get_user_value('hide-time') === null &&
         !dataFile('..', 'outside').query_exists(null) && !dataFile('..', 'x').query_exists(null));

@@ -11,7 +11,8 @@ import {WeatherBubble} from './weatherPanel.js';
 import {DockWidget, openApp} from './widget.js';
 
 const WEATHER_APP = 'org.gnome.Weather.desktop';
-const NOTHING = {
+/** What to say while there is no forecast. */
+export const NOTHING = {
     unset: N_('Weather: click to choose a place'),
     looking: N_('Weather: getting the forecast…'),
     off: N_('Weather: location services are off'),

@@ -13,13 +13,12 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {_} from '../shared/language.js';
 import {displayAt, placeFor} from './keptPlace.js';
 import {MusicPanel} from './musicPanel.js';
-import {panelLook, PanelSkin, setInk, setUnblurred} from './panelSkin.js';
+import {PanelDress} from './panelSkin.js';
 import {onDrag} from './pointerDrag.js';
 import {setReading} from './reading.js';
 import {scaleFactor} from './util.js';
 
 const GAP = 24; // px from the corner, at first
-const CLEAR = 'background-color: transparent; border-color: transparent; box-shadow: none;';
 
 export class PinnedMusic {
     constructor(docks) {
@@ -84,6 +83,7 @@ export class PinnedMusic {
             global.compositor.disable_unredirect();
         this._isOver = isOver;
         Main.ctrlAltTabManager.addGroup(this.actor, _('Music'), 'audio-x-generic-symbolic');
+        this._dress = new PanelDress(this._docks, this.actor, this._frame);
         this.match();
         let start = null;
         onDrag(this.actor, {
@@ -103,21 +103,7 @@ export class PinnedMusic {
 
     /** In the colours of the other panels. */
     match() {
-        if (!this.actor)
-            return;
-        const node = this._frame.get_theme_node(), {red, green, blue} = node.get_background_color();
-        this._theme ??= {colour: [red, green, blue],
-            radius: Math.round(node.get_border_radius(St.Corner.TOPLEFT) / scaleFactor())};
-        const look = panelLook(this._docks, this._theme);
-        setInk(this.actor, look, this._theme);
-        this._skin?.destroy();
-        this._skin = look ? new PanelSkin() : null;
-        if (look) {
-            this.actor.insert_child_at_index(this._skin, 0);
-            this._skin.setLook(look);
-        }
-        setUnblurred(this._frame, Boolean(look));
-        this._frame.set_style(look ? CLEAR : null);
+        this._dress?.match();
     }
 
     _displayWith(x, y) {
@@ -160,8 +146,8 @@ export class PinnedMusic {
     _syncSeen() {
         if (this.actor)
             this._frame.visible = !Main.overview.visible;
-        if (this._skin)
-            this._skin.visible = !Main.overview.visible;
+        if (this._dress?.skin)
+            this._dress.skin.visible = !Main.overview.visible;
     }
 
     _remove() {
@@ -173,7 +159,7 @@ export class PinnedMusic {
         if (this._isOver)
             global.compositor.enable_unredirect();
         this.actor.destroy();
-        this.actor = this.panel = this._frame = this._skin = this._theme = null;
+        this.actor = this.panel = this._frame = this._dress = null;
     }
 
     stop() {

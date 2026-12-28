@@ -444,6 +444,7 @@ Click a widget for its settings and all its looks, or drag it onto your dock. [H
 | Opens with | **Week**, Day, Month | How much of the calendar you see first. You can switch there at any time |
 | Public holidays | **On**, off | Shows public and bank holidays in the calendar. They come from date.nager.at, a free website, which is only told the country and the year |
 | Holidays of | **Same as this PC**, or any of 204 countries | Whose public holidays you see. Same as this PC is your region's country or, if none is set, that of your time zone |
+| Weather | **Off**, on | Each day's weather, when you look at a day or a week. The first time, you're asked where it should be for, and the [weather](#weather) comes on your dock too |
 | Regional format | **Same as this PC**, or any of almost 300 countries and languages | The language, numerals and order of the date, on the calendar and the clocks. Same as this PC is the region set in GNOME or, if none is set, the country of your time zone. Type in the list to search it |
 | Calendar app | **your PC's calendar app**, any app | What **Open Calendar App** opens. Without a calendar app, a click that should open one opens GNOME's calendar in the top bar |
 
@@ -465,6 +466,14 @@ Click a widget for its settings and all its looks, or drag it onto your dock. [H
 |---|---|---|
 | Show sticky notes | **On**, off | All your notes under one button, which shows the colours of the first four. Off: those on the desktop are hidden too |
 | Sticky notes look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Happy note, Notebook, Pencil, Cork board, Scroll, Paper plane, Typewriter, Cat, Bright idea, Octopus, Toast, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like. *Classic* shows the colours of your notes |
+
+### Mind maps
+![The Mind maps section](images/settings-mind-maps.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show mind maps | **Off**, on | A button with all your [mind maps](guide.md#mind-maps). Off: those on the desktop are hidden too, but none are lost |
+| Mind maps look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Bright mind, Tree, Spider, Jellyfish, Dandelion, Treasure map, Planets, Compass, Network, Snowflake, Thought bubbles, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like |
 
 ### Clipboard
 ![The Clipboard section](images/settings-clipboard.png)

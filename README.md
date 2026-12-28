@@ -770,6 +770,17 @@ Everything you copied, to use again. Locked with your login password. [More](doc
 </td>
 </tr>
 <tr>
+<td colspan="2" valign="top">
+
+**Mind maps**
+
+<img src="docs/images/mind-map-layouts.png" alt="The same map in five layouts" width="100%">
+
+Plan anything, in five layouts. With your sticky notes in it, on your desktop, or on paper. [More](docs/guide.md#mind-maps)
+
+</td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 
 **Passwords**

@@ -28,7 +28,11 @@ export function typist(sleep) {
         for (const key of keys.reverse())
             await up(key);
     };
-    return {down, up, press};
+    const type = async text => {
+        for (const letter of text)
+            await press(letter.charCodeAt(0));
+    };
+    return {down, up, press, type};
 }
 
 export async function keyChecks(test, dock, win, {sleep, waitFor}) {

@@ -1606,6 +1606,80 @@
       <default>'classic'</default>
       <summary>What the button of the sticky notes looks like</summary>
     </key>
+    <key name="show-mindmaps" type="b">
+      <default>false</default>
+      <summary>Have mind maps on the dock</summary>
+    </key>
+    <key name="mindmaps-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="line"/>
+        <choice value="soft"/>
+        <choice value="round"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="sticker"/>
+        <choice value="jelly"/>
+        <choice value="gold"/>
+        <choice value="brain"/>
+        <choice value="tree"/>
+        <choice value="spider"/>
+        <choice value="jellyfish"/>
+        <choice value="dandelion"/>
+        <choice value="treasuremap"/>
+        <choice value="planets"/>
+        <choice value="compass"/>
+        <choice value="network"/>
+        <choice value="snowflake"/>
+        <choice value="bubbles"/>
+        <choice value="circuitboard"/>
+        <choice value="hologram"/>
+        <choice value="codeeditor"/>
+        <choice value="blueprint"/>
+        <choice value="pixelquest"/>
+        <choice value="arcadehall"/>
+        <choice value="gaminglights"/>
+        <choice value="legendaryloot"/>
+        <choice value="executive"/>
+        <choice value="marble"/>
+        <choice value="swissposter"/>
+        <choice value="dragonfire"/>
+        <choice value="ancientrunes"/>
+        <choice value="thunderstorm"/>
+        <choice value="starship"/>
+        <choice value="spacestation"/>
+        <choice value="liquidchrome"/>
+        <choice value="neoncity"/>
+        <choice value="glitched"/>
+        <choice value="streettech"/>
+        <choice value="solargarden"/>
+        <choice value="greenhouse"/>
+        <choice value="windvalley"/>
+        <choice value="rainbowpride"/>
+        <choice value="progresspride"/>
+        <choice value="transpride"/>
+        <choice value="bipride"/>
+        <choice value="lesbianpride"/>
+        <choice value="gaypride"/>
+        <choice value="panpride"/>
+        <choice value="nonbinarypride"/>
+        <choice value="acepride"/>
+        <choice value="aropride"/>
+        <choice value="genderfluidpride"/>
+        <choice value="intersexpride"/>
+        <choice value="furryfox"/>
+        <choice value="furrywolf"/>
+        <choice value="furrypaws"/>
+        <choice value="femboy"/>
+        <choice value="catboy"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the button of the mind maps looks like</summary>
+    </key>
+    <key name="mindmaps-pinned" type="a(ssiiii)">
+      <default>[]</default>
+      <summary>Mind maps on the desktop: [id, display, x, y, width, height]</summary>
+    </key>
     <key name="notes-window" type="(iiii)">
       <default>(0, 0, 0, 0)</default>
       <summary>Where the sticky notes were last, from the corner of the room there is, and how large; a width of 0: as usual</summary>
@@ -2092,6 +2166,10 @@
     <key name="calendar-country" type="s">
       <default>''</default>
       <summary>Whose public holidays those are, as ZA; empty: this PC's own country</summary>
+    </key>
+    <key name="calendar-weather" type="b">
+      <default>false</default>
+      <summary>Show each day's weather in the calendar's fly-out, once a place is chosen (weather-from)</summary>
     </key>
     <key name="calendar-look" type="s">
       <choices>

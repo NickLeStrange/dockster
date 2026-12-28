@@ -48,6 +48,14 @@ window.dockster.dark { ${variables(DARK)} }
 .dockster .choice:checked, .dockster flowboxchild:selected .look { box-shadow: inset 0 0 0 3px var(--accent-bg-color); }
 .scene { border-radius: 18px; color: #ffffff; }
 
+.dockster .maps > row { border-radius: 12px; padding: 8px 14px; margin: 1px 0; }
+.dockster .maps { background: none; padding: 0 10px 10px; }
+.dockster .maps > row:selected { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.dockster .maps > row:selected .dim-label { color: inherit; }
+.colour { min-width: 26px; min-height: 26px; padding: 0; border-radius: 99px; }
+.dockster .topic-text { background: var(--card-bg-color); color: var(--card-fg-color); }
+.sign { padding: 2px; min-width: 32px; min-height: 32px; font-size: 1.2em; }
+
 .hint { background: rgba(20, 15, 40, 0.85); color: #ffffff; border-radius: 99px; padding: 6px 16px; }
 .dockster .widget-card { background: var(--card-bg-color); border-radius: 18px; }
 .dockster .widget-card > button { border-radius: 18px 18px 0 0; padding: 0; background: none; font-weight: normal; }
@@ -56,6 +64,13 @@ window.dockster.dark { ${variables(DARK)} }
 .dockster .found { animation: dockster-found 1.6s ease-out; }
 @keyframes dockster-found { from { background: var(--accent-bg-color); } to { background: transparent; } }
 `;
+
+/** The colours behind what is drawn, and of what is chosen. */
+export function drawingColours() {
+    const {dark, high_contrast: isPlain} = Adw.StyleManager.get_default();
+    const [plain, own] = dark ? ['#222226', DARK] : ['#fafafb', LIGHT];
+    return {back: isPlain ? plain : own.back, accent: isPlain ? '#3584e4' : own.accent};
+}
 
 /** Dresses the window, and follows the PC from light to dark and back. */
 export function dress(window) {

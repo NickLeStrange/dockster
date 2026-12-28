@@ -11,12 +11,12 @@ import {_, N_} from '../shared/language.js';
 import {roundedBox} from '../shared/shapes.js';
 import {clockText, degrees} from '../shared/weather.js';
 import {drawScene, warmth} from '../shared/weatherSky.js';
-import {drawSign, palette} from '../shared/weatherSigns.js';
 import {button, column, paragraph, scrolling, symbolic, tool} from './controls.js';
 import {Face} from './face.js';
 import {DockBubble} from './popup.js';
 import {arrow} from './reading.js';
 import {scaleFactor} from './util.js';
+import {label, makeHours, makeSign, row} from './weatherParts.js';
 import {openApp} from './widget.js';
 
 const {CENTER, END, START} = Clutter.ActorAlign;
@@ -31,13 +31,6 @@ const PROBLEMS = {
         N_('It didn’t come. Check that you’re online. Dockster tries again every few minutes by itself.')],
 };
 
-const row = (params = {}) => new St.BoxLayout({x_expand: true, ...params});
-const label = (text, styleClass = '', params = {}) => new St.Label({
-    text,
-    style_class: styleClass,
-    y_align: CENTER,
-    ...params,
-});
 
 export class WeatherBubble extends DockBubble {
     constructor(widget) {
@@ -191,7 +184,7 @@ export class WeatherBubble extends DockBubble {
     _addForecast(frame, view) {
         const {report} = this._weather, twelve = this.dock.docks.time.halves;
         frame.add_child(this._makeScene(view));
-        frame.add_child(this._makeHours(view.hours.slice(0, HOURS)));
+        frame.add_child(makeHours(view.hours.slice(0, HOURS), this._isLight));
         frame.add_child(this._makeDays(view.days.slice(0, DAYS)));
         const sun = report.sun &&
             [report.sun.rise, report.sun.set].map(time => clockText(time, report, twelve)).join(' – ');
@@ -239,24 +232,6 @@ export class WeatherBubble extends DockBubble {
         return isLight(this.colour);
     }
 
-    _sign(what, size) {
-        const colours = palette(this._isLight);
-        return new Face(size, size, (cr, w, h) => drawSign(cr, what, 0, 0, Math.min(w, h), colours));
-    }
-
-    _makeHours(hours) {
-        const box = row({style_class: 'dockster-weather-part'});
-        box.layout_manager.homogeneous = true;
-        for (const hour of hours) {
-            const cell = column('dockster-weather-hour', {x_expand: true});
-            cell.add_child(label(hour.name, 'dockster-copy-note', {x_align: CENTER}));
-            cell.add_child(new St.Bin({child: this._sign(hour, 30), x_align: CENTER}));
-            cell.add_child(label(degrees(hour.value), '', {x_align: CENTER}));
-            box.add_child(cell);
-        }
-        return box;
-    }
-
     /** A line for each, with a bar from its lowest to its highest, on the scale of all of them. */
     _makeDays(days) {
         const box = column('dockster-weather-part', {x_expand: true}), grey = this._isLight ? 0 : 1;
@@ -266,7 +241,7 @@ export class WeatherBubble extends DockBubble {
         for (const day of days) {
             const line = row({style: 'spacing: 10px;'});
             line.add_child(label(day.name, '', {x_expand: true}));
-            line.add_child(this._sign({kind: day.kind, day: true}, 24));
+            line.add_child(makeSign({kind: day.kind, day: true}, 24, this._isLight));
             line.add_child(label(degrees(day.low), 'dockster-weather-low'));
             line.add_child(new St.Bin({y_align: CENTER, child: new Face(110, 6, (cr, w, h) => {
                 roundedBox(cr, 0, 0, w, h, h / 2);

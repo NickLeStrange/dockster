@@ -9,6 +9,7 @@ import {BackgroundAppsWidget} from './backgroundApps.js';
 import {MagnifierWidget} from './magnifierWidget.js';
 import {MusicWidget} from './musicWidget.js';
 import {NotificationsWidget} from './notificationsWidget.js';
+import {MindMapsWidget} from './mindWidget.js';
 import {NotesWidget} from './notes.js';
 import {PasswordsWidget} from './passwordsWidget.js';
 import {ScreenshotWidget} from './screenshotWidget.js';
@@ -21,7 +22,7 @@ import {WorkspacesWidget} from './workspaces.js';
 /** The settings of what they look like. */
 export const WIDGET_LOOKS =
     new RegExp('^((background-apps|trash|calendar|digital-clock|analog-clock|tray|meter|workspaces)-|' +
-        '(notifications|weather|notes|clipboard|passwords|screenshot|magnifier|music|start-menu|desktop-\\w+)-look$|animated-looks$)');
+        '(notifications|weather|notes|mindmaps|clipboard|passwords|screenshot|magnifier|music|start-menu|desktop-\\w+)-look$|animated-looks$)');
 
 /** [the setting that switches it on, what it is] */
 export const WIDGETS = [
@@ -30,6 +31,7 @@ export const WIDGETS = [
     ...METERS,
     ['show-music', MusicWidget],
     ['show-notes', NotesWidget],
+    ['show-mindmaps', MindMapsWidget],
     ['show-clipboard', ClipboardWidget],
     ['show-passwords', PasswordsWidget],
     ['show-screenshot', ScreenshotWidget],

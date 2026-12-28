@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Keeps the forecast up to date for the weather widgets, with GNOME's own library: it asks the Norwegian Meteorological
-// Institute, as GNOME's clock and Weather app do. Only while a widget is there, and only once the user has said for
-// where: where they are, as GNOME's location service has it (to the nearest city), or a city of their choice.
+// Keeps the forecast up to date for the weather widgets and the calendar, with GNOME's own library: it asks the
+// Norwegian Meteorological Institute, as GNOME's clock and Weather app do. Only while one of them shows it, and
+// only once the user has said for where: where they are, as GNOME's location service has it (to the nearest city),
+// or a city of their choice.
 
 import Geoclue from 'gi://Geoclue';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GWeather from 'gi://GWeather?version=4.0';
 
-import {carryOver, readReport, viewOf} from '../shared/weather.js';
+import {carryOver, readReport, viewOf, weatherFrom} from '../shared/weather.js';
 
 Gio._promisify(Geoclue.Simple, 'new');
 
@@ -155,8 +156,7 @@ export class Weather {
     // ---- For where ----
 
     get _from() {
-        const from = this._settings.get_string('weather-from');
-        return from === 'city' && !this._city.name ? 'ask' : from;
+        return weatherFrom(this._settings);
     }
 
     useLocation() {
@@ -265,7 +265,7 @@ export class Weather {
         this._listeners.forEach(changed => changed());
     }
 
-    /** No widget is there any more, or the dock goes. */
+    /** Nothing shows it any more, or the dock goes. */
     stop() {
         this._cancellable?.cancel();
         this._cancellable = null;

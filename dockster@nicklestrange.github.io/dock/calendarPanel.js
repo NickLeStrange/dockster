@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // What a click on the calendar opens: a day, a week or a month, with what is in the user's calendars and the public
-// holidays. The month and the year are always there to go back and forth.
+// holidays, and the weather if they like. The month and the year are always there to go back and forth.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -19,6 +19,7 @@ import {DockBubble} from './popup.js';
 import {arrow} from './reading.js';
 import {chips} from './timeControls.js';
 import {scaleFactor} from './util.js';
+import {NOTHING} from './weatherWidget.js';
 import {notches} from './wheel.js';
 
 const {CENTER} = Clutter.ActorAlign;
@@ -32,6 +33,7 @@ export class CalendarBubble extends DockBubble {
         this._widget = widget;
         this._events = new CalendarEvents(() => this._queueSync());
         this._holidays = new Holidays(() => this._queueSync());
+        this._weather = widget.dock.docks.weather;
         this.connect('open-state-changed', (_m, open) => !open && this._stop());
     }
 
@@ -41,6 +43,8 @@ export class CalendarBubble extends DockBubble {
             this._today = this.day = dayOf(new Date());
             this._view = this._settings.get_string('calendar-view');
             this._events.start();
+            if (this._settings.get_boolean('calendar-weather'))
+                this._stopWeather = this._weather.follow(() => this._queueSync());
             this._build();
         }
         super.open(animate);
@@ -58,6 +62,8 @@ export class CalendarBubble extends DockBubble {
     _stop() {
         this._events.stop();
         this._holidays.stop();
+        this._stopWeather?.();
+        this._stopWeather = null;
         if (this._syncId)
             GLib.Source.remove(this._syncId);
         this._syncId = 0;
@@ -96,6 +102,21 @@ export class CalendarBubble extends DockBubble {
 
     holidaysOn(day) {
         return this._holidays.on(dayKey(day));
+    }
+
+    /** {days, place, credit, problem}: the forecast, or why there is none; null if it isn't to be seen here. */
+    _findWeather() {
+        const {state, report} = this._weather;
+        if (!this._stopWeather || state === 'unset' || state === 'looking')
+            return null;
+        const {days = [], place} = this._weather.view(this.dock.docks.time.halves) ?? {};
+        return {days, place, credit: report?.credit, problem: report ? null : _(NOTHING[state])};
+    }
+
+    /** The weather on a day (shared/weather.js), if it is known. */
+    weatherOn(day) {
+        const key = dayKey(day);
+        return this.weather?.days.find(({date, isPart}) => date === key && !isPart) ?? null;
     }
 
     get clockText() {
@@ -212,6 +233,7 @@ export class CalendarBubble extends DockBubble {
         const isSame = this._shown === `${this._view} ${dayKey(this.day)}`;
         const at = old?.vadjustment?.value; // more came in: stay where they had scrolled to
         this._theirs = isSame && at !== this._scrolledTo ? at ?? null : null;
+        this.weather = this._findWeather();
         const made = MAKE[this._view](this);
         if (hadFocus) // (what they pressed goes away)
             this._chips.get_children().find(chip => chip.checked)?.grab_key_focus();

@@ -98,6 +98,11 @@ const DOCK = {
         scroll: 'Scroll', paperplane: 'Paper plane',
         typewriter: 'Typewriter', cat: 'Cat', lightbulb: 'Bright idea', octopus: 'Octopus', toast: 'Toast',
     },
+    'mindmaps-look': {
+        ...BUTTON, brain: 'Bright mind', tree: 'Tree', spider: 'Spider', jellyfish: 'Jellyfish',
+        dandelion: 'Dandelion', treasuremap: 'Treasure map', planets: 'Planets', compass: 'Compass',
+        network: 'Network', snowflake: 'Snowflake', bubbles: 'Thought bubbles',
+    },
     'clipboard-look': {
         ...BUTTON, happy: 'Happy clipboard', scissors: 'Scissors', glue: 'Pot of glue', paperclip: 'Paper clip',
         peg: 'Clothes peg', stapler: 'Stapler',

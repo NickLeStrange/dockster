@@ -12,6 +12,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {hand} from './desktop.js';
 import {items} from './displays.js';
 import {typist} from './keys.js';
+import {madeUp} from './weather.js';
 
 const BLUR = 'blur-my-shell@aunetx', EDS = 'org.gnome.evolution.dataserver', CALENDAR = 'system-calendar';
 const all = actor => [actor, ...actor.get_children().flatMap(all)];
@@ -163,6 +164,59 @@ export async function calendarChecks(test, dock, win, {sleep, waitFor}) {
     check('Escape closes it', !bubble().isOpen);
     check('GNOME’s own calendar has its days back', await waitFor(() => dateMenu._eventSource.getEvents(today, tomorrow).length === 4, 5000));
     check('and nothing goes on', !bubble()._events._source && !bubble()._events._opened.size && !bubble()._syncId);
+
+    // ---- With the weather ----
+    const {weather} = dock.docks, forecasts = [], reopen = async () => {
+        bubble().close(false);
+        await sleep(300);
+        await mouse.click(widget());
+        await waitFor(() => texts().includes('High Street'), 6000);
+        await sleep(700);
+    };
+    let online = true;
+    weather._ask = async ({name}, unit) => {
+        forecasts.push(name);
+        return online ? madeUp(name, unit) : null;
+    };
+    const small = () => box().filter(a => a.has_style_class_name?.('dockster-calendar-weather'));
+    s.set_value('weather-city', new GLib.Variant('(sdd)', ['Cape Town', -33.9, 18.4]));
+    s.set_string('weather-from', 'city');
+    await reopen();
+    check('no weather unless they want it', !small().length && !forecasts.length && !weather._listeners.size, forecasts);
+    s.set_boolean('calendar-weather', true);
+    s.set_string('weather-from', 'ask');
+    await reopen();
+    check('nor before there is a place', !small().length && !forecasts.length);
+    s.set_string('weather-from', 'city');
+    await reopen();
+    await test._shot('calendar-weather-week');
+    const left = 7 - (today.getDay() + 6) % 7;
+    check('then each day from today on has it', small().length === Math.min(left, 6) && small().every(a => /-?\d+°/.test(a.get_last_child().get_first_child().text)) && forecasts.every(name => name === 'Cape Town') && !dock.widgetFor('show-weather'), [small().length, left, forecasts]);
+    check('with whose forecast it is', texts().includes('Norwegian Meteorological Institute'), texts());
+    check('nothing cut off with it', !cut().length, cut().map(a => a.style_class ?? a.text));
+    check('and for a screen reader', box().some(a => /Partly cloudy, Highest -?\d+°, lowest -?\d+°$/.test(a.accessible_name ?? '')));
+    await mouse.click(named('Later'));
+    await sleep(300);
+    check('and next week as far as it goes', small().length === Math.min(7, 7 - left) || small().length === Math.min(7, 7 - left) - 1, small().length);
+    await mouse.click(named('Today'));
+    await mouse.click(named('Day'));
+    await sleep(400);
+    await test._shot('calendar-weather-day');
+    check('a day has it in words, and by the hour', /Partly cloudy · Highest -?\d+°, lowest -?\d+°\|Cape Town/.test(texts()) && box().filter(a => a.has_style_class_name?.('dockster-weather-hour')).length <= 6 && !cut().length, texts());
+    await mouse.click(named('Earlier'));
+    check('a day gone by has none', !texts().includes('Cape Town'), texts());
+    await mouse.click(named('Today'));
+    await mouse.click(named('Month'));
+    check('a month has none', !/\d°/.test(texts()) && !box().some(a => /°/.test(a.accessible_name ?? '')), texts());
+    bubble().close(false);
+    check('and nothing goes on afterwards', !weather._listeners.size && !weather._tickId && !bubble()._stopWeather && !bubble()._syncId);
+    online = false;
+    weather._report = null;
+    await reopen();
+    check('it says when there is no forecast', texts().includes('no forecast') && !small().length, texts());
+    bubble().close(false);
+    ['calendar-weather', 'weather-from', 'weather-city'].forEach(k => s.reset(k));
+    await sleep(300);
 
     // ---- What it opens with, and the app ----
     s.set_string('calendar-view', 'month');

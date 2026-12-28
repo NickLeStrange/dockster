@@ -13,6 +13,7 @@ import {scaleFactor} from './util.js';
 /** By what the windows' programs call themselves. */
 const OWN = {
     'io.github.nicklestrange.dockster.Screenshot': ['applets-screenshooter', 'camera-photo-symbolic'],
+    'io.github.nicklestrange.dockster.MindMaps': ['x-office-drawing', 'x-office-drawing-symbolic'],
     'io.github.nicklestrange.dockster.Settings': ['preferences-system', 'preferences-system-symbolic'],
 };
 

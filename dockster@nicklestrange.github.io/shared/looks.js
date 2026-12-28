@@ -37,6 +37,7 @@ const OWN = {
     'background-apps-look': BACKGROUNDS,
     'start-menu-look': STARTS,
     'notes-look': BUTTONS.notes,
+    'mindmaps-look': BUTTONS.mindmaps,
     'clipboard-look': BUTTONS.clipboard,
     'passwords-look': BUTTONS.passwords,
     'screenshot-look': BUTTONS.screenshot,

@@ -64,6 +64,7 @@ import {languageChecks} from './language.js';
 import {lookChecks} from './looks.js';
 import {weatherChecks} from './weather.js';
 import {calendarChecks} from './calendar.js';
+import {mindMapChecks} from './mindMaps.js';
 import {windowChecks} from './windows.js';
 import {backgroundChecks} from './background.js';
 
@@ -2550,6 +2551,8 @@ export default class DocksterTest extends Extension {
             await motionChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'calendar') {
             await calendarChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'mindmaps') {
+            await mindMapChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'weather') {
             await weatherChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'windows') {

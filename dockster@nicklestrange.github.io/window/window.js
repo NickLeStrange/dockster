@@ -13,7 +13,7 @@ import {iconButton, lockedBanner} from '../prefs/rows.js';
 import {TOPICS} from '../prefs/topics.js';
 import {_, isRightToLeft, languageTag, N_, useLanguage} from '../shared/language.js';
 import {DockPicture, withHint} from './dockPicture.js';
-import {TopicIcon} from './icons.js';
+import {LineIcon} from './icons.js';
 import {makePage, PAGE_IDS, pageFor, WIDEST, words} from './pages.js';
 import {entriesOf, results} from './search.js';
 import {dress} from './style.js';
@@ -138,7 +138,7 @@ class SettingsWindow extends Adw.ApplicationWindow {
         this._topics = new Gtk.ListBox({css_classes: ['topics']});
         for (const {id, title} of [HOME, ...TOPICS]) {
             const line = new Gtk.Box({spacing: 12});
-            line.append(new TopicIcon(id));
+            line.append(new LineIcon(id));
             line.append(words(_(title), [], {natural_wrap_mode: Gtk.NaturalWrapMode.NONE}));
             const row = new Gtk.ListBoxRow({child: line});
             row.topic = id;

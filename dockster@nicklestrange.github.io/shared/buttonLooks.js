@@ -9,6 +9,7 @@ import {mix} from './colours.js';
 import {CAMERAS} from './cameraLooks.js';
 import {CLIPBOARDS} from './clipboardLooks.js';
 import {MAGNIFIERS} from './magnifierLooks.js';
+import {MINDMAPS} from './mindMapLooks.js';
 import {NOTES} from './noteLooks.js';
 import {PASSWORDS} from './passwordLooks.js';
 import {Looks} from './pen.js';
@@ -22,6 +23,13 @@ export const SIGNS = {
         p.line([[0.74, 0.6], [0.56, 0.6], [0.56, 0.8]], line, colour);
         p.line([[0.37, 0.36], [0.63, 0.36]], line, colour);
         p.line([[0.37, 0.5], [0.52, 0.5]], line, colour);
+    },
+    map(p, colour, line) {
+        p.box(0.16, 0.39, 0.25, 0.22, 0.08, colour, {line});
+        p.path('M0.41 0.5 L0.64 0.5 M0.41 0.5 Q0.54 0.5 0.54 0.38 Q0.54 0.25 0.64 0.25 ' +
+            'M0.41 0.5 Q0.54 0.5 0.54 0.62 Q0.54 0.75 0.64 0.75', colour, {line});
+        for (const y of [0.25, 0.5, 0.75])
+            p.disc(0.74, y, 0.075, colour, {line});
     },
     clipboard(p, colour, line) {
         p.line([[0.4, 0.25], [0.27, 0.25], [0.27, 0.82], [0.73, 0.82], [0.73, 0.25], [0.6, 0.25]], line, colour);
@@ -129,6 +137,13 @@ export const BUTTONS = {
         paperplane: {up: 0.04, over: 0.04, turn: 0.012, seconds: 2.6}, toast: {up: 0.035, seconds: 1.4},
         corkboard: {turn: 0.004, seconds: 3},
             cat: {turn: 0.006, seconds: 2.4},
+    }),
+    mindmaps: looks(SIGNS.map, [214, 86, 153], ['#e66ba8', '#9141ac'], MINDMAPS, {
+        brain: {size: 0.03, seconds: 2.2}, tree: {y: 0.95, turn: 0.012, seconds: 2.8},
+        spider: {up: 0.03, seconds: 2.4}, jellyfish: {up: 0.04, seconds: 2.6},
+        dandelion: {y: 0.95, turn: 0.02, seconds: 3}, treasuremap: {turn: 0.008, seconds: 2.8},
+        planets: {size: 0.02, seconds: 3}, compass: {turn: 0.01, seconds: 2.4},
+        network: {size: 0.02, seconds: 2.6}, snowflake: {turn: 0.03, seconds: 4}, bubbles: {up: 0.02, seconds: 2.2},
     }),
     clipboard: looks(SIGNS.clipboard, [53, 162, 150], ['#62a0ea', '#1a5fb4'], CLIPBOARDS, {
         happy: {turn: 0.012, seconds: 2.2}, glue: {y: 0.92, turn: 0.012, seconds: 2},
