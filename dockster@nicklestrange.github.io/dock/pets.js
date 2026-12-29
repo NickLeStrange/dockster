@@ -54,11 +54,6 @@ export class Pets {
         return this._settings;
     }
 
-    /** The widgets on the desktop, behind the windows; or null. */
-    get desktopLayer() {
-        return this._docks.desktop?.layer ?? null;
-    }
-
     get clock() {
         return this._docks.lookClock;
     }
@@ -255,11 +250,6 @@ export class Pets {
         return Boolean(this._layer?.visible);
     }
 
-    /** Whether a window there is as high as can be, so that it would cover what stands at the bottom. */
-    isCoveredOn({index}) {
-        return this._watch.on(index).some(window => window.maximized_vertically);
-    }
-
     /** What there is to stand on has changed. */
     forget() {
         this._seen.clear();
@@ -316,7 +306,8 @@ export class Pets {
         if (Boolean(dock) === this._isInFront)
             return;
         this._isInFront = Boolean(dock);
-        Main.layoutManager.uiGroup.set_child_above_sibling(this._layer, dock || global.window_group);
+        Main.layoutManager.uiGroup.set_child_above_sibling(this._layer,
+            dock || this.care?.layer || global.window_group);
     }
 
     _lookAt(display) {

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The pet's bowls, litter box, cat tree and cardboard box on the screen: a click fills or cleans one, or sends the pet
-// there, and they can be dragged along the ground. They stand behind the windows, or before them while a maximised one
-// would cover them all; one that the pet uses comes to the front meanwhile. How full they are is part of what the pet
-// has in mind (petMind.js).
+// there, and they can be dragged along the ground. They stand before the windows, as the pet does; one that the pet
+// uses comes to the pet's own layer meanwhile. How full they are is part of what the pet has in mind (petMind.js).
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -42,13 +41,11 @@ export class PetCare {
         this._raised = new Set();
         this._fumeId = this._fume = 0;
         this._back = new St.Widget({layout_manager: new Clutter.FixedLayout()});
-        this._isAbove = false; // the windows
-        global.window_group.add_child(this._back);
+        Main.layoutManager.uiGroup.insert_child_above(this._back, global.window_group);
         setPlaced(this._back);
         this._back.connect('destroy', () => (this._back = null)); // (also at logout)
         this._things = Object.fromEntries(kinds.map(kind => [kind, this._make(kind)]));
-        global.display.connectObject('restacked', () => this._restack(), this);
-        this._restack();
+        this.syncShown();
     }
 
     _make(kind) {
@@ -115,6 +112,11 @@ export class PetCare {
         this._pets.pet?.see(kind);
     }
 
+    /** Where they stand, behind the pet. */
+    get layer() {
+        return this._back;
+    }
+
     /** Whether there is one. */
     has(kind) {
         return kind in this._things;
@@ -141,7 +143,6 @@ export class PetCare {
         const display = this._display, {px, paws} = this._pets, places = this._places;
         if (!display || !this._back)
             return;
-        this._syncAbove(display);
         for (const thing of Object.values(this._things)) {
             const {kind, actor} = thing, home = HOMES[kind] * px;
             const x = display.x + (places[kind] === undefined ? home < 0 ? display.width + home : home
@@ -192,9 +193,9 @@ export class PetCare {
         this._syncFumes();
     }
 
-    // ---- In front of the windows, or behind ----
+    // ---- In the pet's layer, or behind it ----
 
-    /** The pet goes there: that one in front of all windows, and of the pet unless that gets onto it. */
+    /** The pet goes there: that one in front of the others, and of the pet unless that gets onto it. */
     raise(kind) {
         this.lower();
         if (this._raised.has(kind))
@@ -204,7 +205,7 @@ export class PetCare {
         this._pets.forget();
     }
 
-    /** Behind the windows again, but for what the pet is on, or the user has hold of. */
+    /** Behind the pet again, but for what the pet is on, or the user has hold of. */
     lower() {
         for (const kind of this._raised) {
             if (this._things[kind].isDragged || kind === 'tree' && this._isAtTree(this._pets.pet) ||
@@ -254,7 +255,7 @@ export class PetCare {
             this.raise('tree');
     }
 
-    /** What the tree has to be on, as in petGround.js; only while it is in front. */
+    /** What the tree has to be on, as in petGround.js; only while the pet uses it. */
     get perches() {
         const {tree} = this._things, {px} = this._pets;
         return !this._raised.has('tree') || tree.isDragged ? [] : Object.entries(PERCHES).map(([part, {high, x}]) => {
@@ -280,32 +281,10 @@ export class PetCare {
         }
     }
 
-    /** Before the windows, if one is maximised there. */
-    _syncAbove(display) {
-        const isAbove = this._pets.isCoveredOn(display);
-        if (isAbove === this._isAbove)
-            return;
-        this._isAbove = isAbove;
-        this._back.get_parent().remove_child(this._back);
-        if (isAbove)
-            Main.layoutManager.uiGroup.insert_child_above(this._back, global.window_group);
-        else
-            global.window_group.insert_child_above(this._back, Main.layoutManager._backgroundGroup);
-        this._restack();
-        this.syncShown();
-    }
-
-    /** Before the windows, it is only there while the pet is. */
+    /** Only while the pet is: not in the overview, nor in full screen. */
     syncShown() {
         if (this._back)
-            this._back.visible = !this._isAbove || this._pets.isShown;
-    }
-
-    /** Just over what else is on the desktop. */
-    _restack() {
-        const layer = this._pets.desktopLayer;
-        if (!this._isAbove && layer && this._back && this._back.get_previous_sibling() !== layer)
-            global.window_group.set_child_above_sibling(this._back, layer);
+            this._back.visible = this._pets.isShown;
     }
 
     // ---- In the box ----
@@ -374,7 +353,6 @@ export class PetCare {
 
     destroy() {
         this._stopFumes();
-        global.display.disconnectObject(this);
         Object.values(this._things).forEach(({actor, front}) => {
             front?.destroy();
             actor?.destroy();

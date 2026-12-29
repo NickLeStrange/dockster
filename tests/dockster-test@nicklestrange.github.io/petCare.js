@@ -46,8 +46,8 @@ export async function petCareChecks(test, dock, win, {sleep, waitFor}) {
     care.place();
     check('two bowls and a box stand on the ground', ['food', 'water', 'litter'].every(kind => thing(kind).actor.mapped &&
         care.spot(kind).y > m.y + m.height - 120), ['food', 'water', 'litter'].map(kind => care.spot(kind)));
-    check('behind the windows', care._back.get_parent() === global.window_group &&
-        global.window_group.get_children().indexOf(care._back) < global.window_group.get_children().indexOf(win.get_compositor_private()));
+    const layers = Main.layoutManager.uiGroup.get_children();
+    check('in front of the windows, behind the cat', layers.indexOf(global.window_group) < layers.indexOf(care._back) && layers.indexOf(care._back) < layers.indexOf(pets._layer));
     const bowlAt = care.spot('food').x;
     await mouse.move(...middle('food'));
     await mouse.button('PRESSED');
@@ -72,7 +72,7 @@ export async function petCareChecks(test, dock, win, {sleep, waitFor}) {
     await quick(() => mind.supplies.food < 2, 20);
     check('then there is less in it', mind.supplies.food === 1 && mind.food > 0.7, mind.state);
     cat().follow('sit');
-    check('and the bowl is behind the windows again', thing('food').actor.get_parent() === care._back);
+    check('and the bowl is behind the cat again', thing('food').actor.get_parent() === care._back);
     Object.assign(mind, rested, {relief: 0.1, _passing: null});
     cat().follow('toilet');
     await quick(() => cat()._shown.move === 'stepin', 60);

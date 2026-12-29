@@ -226,8 +226,8 @@ export async function petPlayChecks(test, dock, win, {sleep, waitFor}) {
     win.move_resize_frame(false, m.x + 500, m.y + 150, 600, 420);
     await sleep(400);
     await calm();
-    check('a cat tree stands behind the windows', tree().actor.mapped && tree().actor.get_parent() === care._back);
-    check('hidden behind something, it isn’t something to stand on', !care.perches.length);
+    check('a cat tree stands behind the cat', tree().actor.mapped && tree().actor.get_parent() === care._back);
+    check('not in use, it isn’t something to stand on', !care.perches.length);
     const climbTree = async part => {
         cat()._plan = null;
         cat().follow('perch');
@@ -237,7 +237,7 @@ export async function petPlayChecks(test, dock, win, {sleep, waitFor}) {
     for (let i = 0; i < 8 && !isUp; i++)
         isUp = await climbTree('top');
     check('it gets up to the top', isUp, [where(), cat().on]);
-    check('with the tree in front of the windows', tree().actor.get_parent() === pets._layer &&
+    check('with the tree in the cat’s own layer', tree().actor.get_parent() === pets._layer &&
         pets._layer.get_children().indexOf(tree().actor) < pets._layer.get_children().indexOf(cat().actor));
     cat().follow('sit');
     await sleep(600);

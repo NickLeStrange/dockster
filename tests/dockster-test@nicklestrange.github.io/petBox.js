@@ -2,6 +2,7 @@
 //
 // The part "pet-box" (extension.js): the cat's cardboard box, and the ball on its tree.
 
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
@@ -93,15 +94,30 @@ export async function petBoxChecks(test, dock, win, {sleep, waitFor}) {
     await quick(() => !isIn() && cat()._step.kind === 'walk', 20);
     check('for anything else it first jumps out', !isIn() && Math.abs(cat().x - box().x) > 20 * pets.px, where());
 
-    // ---- A maximised window ----
+    // ---- Windows over them ----
     const all = () => Object.values(care._things).map(({actor}) => actor), {uiGroup} = Main.layoutManager;
-    const isBefore = () => care._back.get_parent() === uiGroup && uiGroup.get_children().indexOf(care._back) > uiGroup.get_children().indexOf(global.window_group);
+    const isBefore = () => {
+        const layers = uiGroup.get_children();
+        return layers.indexOf(care._back) > layers.indexOf(global.window_group) && layers.indexOf(care._back) < layers.indexOf(pets._layer) &&
+            all().every(actor => actor.mapped);
+    };
+    /** What a click there would get. */
+    const isOnTop = ({x, y}) => box().actor.contains(global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y - 8));
     await calm();
-    check('they stand behind a window that isn’t maximised', care._back.get_parent() === global.window_group);
-    win.maximize();
-    await waitFor(isBefore, 4000);
+    win.move_resize_frame(false, m.x + 60, m.y + 200, m.width - 120, m.height - 200);
     await sleep(500);
-    check('a maximised one doesn’t cover them', isBefore() && all().every(actor => actor.mapped));
+    win.raise();
+    await sleep(300);
+    check('a large window that isn’t maximised doesn’t cover them', isBefore() && isOnTop(box()));
+    await test._shot('pet-large-window');
+    pets.isInFront = true;
+    const wasInFront = uiGroup.get_children().indexOf(pets._layer) > uiGroup.get_children().indexOf(care._back) + 1;
+    pets.isInFront = false;
+    check('and after the cat reached over the dock, they are still behind the cat', wasInFront && isBefore());
+    win.maximize();
+    await waitFor(() => win.is_maximized(), 4000);
+    await sleep(500);
+    check('nor does a maximised one', isBefore() && isOnTop(box()));
     await test._shot('pet-maximised');
     await mouse.move(box().x, box().y - 8);
     await mouse.button('PRESSED');
@@ -160,11 +176,8 @@ export async function petBoxChecks(test, dock, win, {sleep, waitFor}) {
     check('and goes on', cat().doing !== 'wake' && Boolean(cat()._timerId || cat()._isFollowing), where());
     s.set_boolean('pet-toys', false);
     win.unmaximize();
-    await waitFor(() => care._back.get_parent() === global.window_group, 4000);
-    await sleep(300);
-    const layers = global.window_group.get_children();
-    check('no longer maximised, they are behind the windows again', layers.includes(care._back) && layers.indexOf(care._back) < layers.indexOf(win.get_compositor_private()) &&
-        layers.indexOf(care._back) > layers.indexOf(Main.layoutManager._backgroundGroup), layers.map(String));
+    await sleep(500);
+    check('and they stay in front', isBefore());
     win.move_resize_frame(false, m.x + 900, m.y + 100, 600, 420);
 
     // ---- The ball on its tree ----

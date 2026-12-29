@@ -2265,7 +2265,7 @@ they've had enough and race off.
 
 **The zoomies:** they race about, and kick off from the sides of your windows and of the screen.
 
-**Food, water and a litter box:** two bowls and a litter box stand at the bottom of your screen, behind your windows. Your cat finds the way
+**Food, water and a litter box:** two bowls and a litter box stand at the bottom of your screen, in front of your windows. Your cat finds the way
 by themselves, and it's up to you to keep everything in order.
 
 ![A cat eats from their bowl, sits in their litter box, gets out and covers what they did with a paw; the box has fumes until it is cleaned](images/petcare.gif)
@@ -2275,7 +2275,7 @@ by themselves, and it's up to you to keep everything in order.
 | Fill a bowl | Click it |
 | Clean the litter box | Click it. You can see when it needs that: a used one has fumes, and more of them the dirtier it is |
 | Put one somewhere else | Drag it along the bottom of the screen |
-| Do it while a window is in the way | Click the cat's button on the dock, then the round button beside **Food**, **Water** or **Litter box** |
+| Do it from the dock | Click the cat's button on the dock, then the round button beside **Food**, **Water** or **Litter box** |
 
 **In the litter box** your cat steps in over the rim, digs a hole, and sits down for a moment of peace. Then they step out, have a sniff, and rake litter
 over what they left behind with one front paw. A small mound stays, and that keeps smelling until you clean the box.
@@ -2321,8 +2321,7 @@ windows**. If you'd rather not look after them, turn off **Needs food, water and
 turned off as well.
 
 **Good to know**
-- When you maximise a window, the bowls, the box and the tree move in front of it, so that it doesn't cover them. Is one in your way there? Drag it
-  along, or switch it off.
+- No window covers the bowls, the box or the tree. Is one of them in your way? Drag it along, or switch it off.
 - They never get in the way of a click: only the cat can be clicked, not the space around them.
 - While something fills a screen, such as a film or a game, your cat sleeps, and nothing of them runs: the film or the game gets all of your
   computer. Afterwards they wake up, rested and no hungrier than before. They also hide while you see all your windows.
