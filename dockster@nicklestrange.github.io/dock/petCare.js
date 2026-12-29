@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The pet's bowls, litter box, cat tree and cardboard box on the screen: a click fills or cleans one, or sends the pet
-// there, and they can be dragged along the ground. They stand behind the windows; one that the pet uses comes to the
-// front meanwhile. How full they are is part of what the pet has in mind (petMind.js).
+// there, and they can be dragged along the ground. They stand behind the windows, or before them while a maximised one
+// would cover them all; one that the pet uses comes to the front meanwhile. How full they are is part of what the pet
+// has in mind (petMind.js).
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {_, N_} from '../shared/language.js';
 import {groundAt, landing} from '../shared/petGround.js';
@@ -39,6 +42,7 @@ export class PetCare {
         this._raised = new Set();
         this._fumeId = this._fume = 0;
         this._back = new St.Widget({layout_manager: new Clutter.FixedLayout()});
+        this._isAbove = false; // the windows
         global.window_group.add_child(this._back);
         setPlaced(this._back);
         this._back.connect('destroy', () => (this._back = null)); // (also at logout)
@@ -137,6 +141,7 @@ export class PetCare {
         const display = this._display, {px, paws} = this._pets, places = this._places;
         if (!display || !this._back)
             return;
+        this._syncAbove(display);
         for (const thing of Object.values(this._things)) {
             const {kind, actor} = thing, home = HOMES[kind] * px;
             const x = display.x + (places[kind] === undefined ? home < 0 ? display.width + home : home
@@ -275,10 +280,31 @@ export class PetCare {
         }
     }
 
+    /** Before the windows, if one is maximised there. */
+    _syncAbove(display) {
+        const isAbove = this._pets.isCoveredOn(display);
+        if (isAbove === this._isAbove)
+            return;
+        this._isAbove = isAbove;
+        this._back.get_parent().remove_child(this._back);
+        if (isAbove)
+            Main.layoutManager.uiGroup.insert_child_above(this._back, global.window_group);
+        else
+            global.window_group.insert_child_above(this._back, Main.layoutManager._backgroundGroup);
+        this._restack();
+        this.syncShown();
+    }
+
+    /** Before the windows, it is only there while the pet is. */
+    syncShown() {
+        if (this._back)
+            this._back.visible = !this._isAbove || this._pets.isShown;
+    }
+
     /** Just over what else is on the desktop. */
     _restack() {
         const layer = this._pets.desktopLayer;
-        if (layer && this._back && this._back.get_previous_sibling() !== layer)
+        if (!this._isAbove && layer && this._back && this._back.get_previous_sibling() !== layer)
             global.window_group.set_child_above_sibling(this._back, layer);
     }
 

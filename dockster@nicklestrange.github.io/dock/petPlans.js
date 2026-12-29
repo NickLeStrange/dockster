@@ -21,7 +21,7 @@ const [AT_BALL, UNDER_BALL] = [20, 17]; // px of the drawing beside it, up on th
 const SWINGS = 7; // how hard it taps that
 const [AT_CARTON, OUT_OF] = [44, 25]; // px of the drawing from the cardboard box's middle; how high it has to jump
 // What it does in there:
-const AT_HOME = new Set(['sit', 'look', 'wash', 'sleep', 'enjoy', 'warn', 'swat', 'box', 'peep', 'rummage', 'unbox', 'drop']);
+const AT_HOME = new Set(['sit', 'look', 'wash', 'sleep', 'enjoy', 'warn', 'swat', 'box', 'peep', 'rummage', 'unbox', 'drop', 'wake']);
 const LOOKS_ROUND = 90; // px of the drawing it goes on a window to see what is there
 const TO_WALL = 12; // and as it scratches one
 const WASHES = ['washpaw', 'washside', 'washback'];
@@ -601,6 +601,14 @@ const PLANS = {
             yield* atPost(pet); // as cats do when they wake up
     },
     /** To somewhere else on what it is on, now and then over to what is beside it. */
+    /** Something filled the screen meanwhile (pets.js). */
+    * wake(pet) {
+        yield stay(isInBox(pet) ? 'doze' : 'curl', about(1.5));
+        yield once('blink');
+        if (!isInBox(pet))
+            yield once('stretch');
+        yield stay('sit', about(2));
+    },
     * stroll(pet) {
         const beside = ways(pet).filter(({to, jump: over}) => over && !to.part);
         if (beside.length && random() < 0.4)

@@ -93,6 +93,80 @@ export async function petBoxChecks(test, dock, win, {sleep, waitFor}) {
     await quick(() => !isIn() && cat()._step.kind === 'walk', 20);
     check('for anything else it first jumps out', !isIn() && Math.abs(cat().x - box().x) > 20 * pets.px, where());
 
+    // ---- A maximised window ----
+    const all = () => Object.values(care._things).map(({actor}) => actor), {uiGroup} = Main.layoutManager;
+    const isBefore = () => care._back.get_parent() === uiGroup && uiGroup.get_children().indexOf(care._back) > uiGroup.get_children().indexOf(global.window_group);
+    await calm();
+    check('they stand behind a window that isn’t maximised', care._back.get_parent() === global.window_group);
+    win.maximize();
+    await waitFor(isBefore, 4000);
+    await sleep(500);
+    check('a maximised one doesn’t cover them', isBefore() && all().every(actor => actor.mapped));
+    await test._shot('pet-maximised');
+    await mouse.move(box().x, box().y - 8);
+    await mouse.button('PRESSED');
+    await mouse.button('RELEASED');
+    await away();
+    check('and they can be clicked there', cat().doing === 'box', where());
+    Main.overview.show();
+    await sleep(700);
+    check('in the overview they are out of the way', !care._back.mapped);
+    Main.overview.hide();
+    await sleep(900);
+    check('and back after that', isBefore() && care._back.mapped);
+
+    // ---- Something fills the screen ----
+    const fills = async () => {
+        win.make_fullscreen();
+        return waitFor(() => pets.isPaused, 4000);
+    };
+    const back = async () => {
+        win.unmake_fullscreen();
+        await waitFor(() => !pets.isPaused, 4000);
+        await sleep(200);
+    };
+    const followers = () => [cat().actor, ...pets.toys?.all.map(({actor}) => actor) ?? []].filter(actor => dock.docks.lookClock._followers.has(actor)).length;
+    s.set_boolean('pet-toys', true);
+    await calm();
+    mind.supplies.litter = 2; // it has fumes
+    care.sync();
+    cat().follow('zoomies');
+    const [yarn] = pets.toys.all;
+    pets.toys.push(yarn, 400, -300);
+    await sleep(300);
+    check('all of it moves', followers() >= 2 && care._fumeId > 0, [followers(), care._fumeId]);
+    await fills();
+    await sleep(300);
+    mind.energy = 0.3;
+    const food = mind.food;
+    const runs = () => [cat()._timerId, care._fumeId, care.ball._timerId, pets._moodId, followers(), pets.voice._sound ?? 0];
+    check('full screen: the cat sleeps, out of sight, and nothing at all runs', cat().isAsleep && !cat().actor.mapped && !care._back.mapped && runs().every(id => !id), [where(), runs()]);
+    let lived = 0;
+    const {_live: live} = cat();
+    cat()._live = function (...args) {
+        lived++;
+        live.apply(this, args);
+    };
+    pets.forget();
+    cat().look();
+    pets.call();
+    await sleep(1500);
+    check('and it stays so', lived === 0 && cat().isAsleep && runs().every(id => !id), [lived, where(), runs()]);
+    delete cat()._live;
+    cat()._pausedAt -= 300e6; // five minutes ago
+    await back();
+    check('after that the cat wakes up, rested and no hungrier', cat().doing === 'wake' && cat().actor.mapped && mind.energy > 0.8 && Math.abs(mind.food - food) < 0.01 && pets._moodId > 0, [where(), mind.energy, food, mind.food]);
+    await quick(() => cat().doing !== 'wake', 20);
+    check('and goes on', cat().doing !== 'wake' && Boolean(cat()._timerId || cat()._isFollowing), where());
+    s.set_boolean('pet-toys', false);
+    win.unmaximize();
+    await waitFor(() => care._back.get_parent() === global.window_group, 4000);
+    await sleep(300);
+    const layers = global.window_group.get_children();
+    check('no longer maximised, they are behind the windows again', layers.includes(care._back) && layers.indexOf(care._back) < layers.indexOf(win.get_compositor_private()) &&
+        layers.indexOf(care._back) > layers.indexOf(Main.layoutManager._backgroundGroup), layers.map(String));
+    win.move_resize_frame(false, m.x + 900, m.y + 100, 600, 420);
+
     // ---- The ball on its tree ----
     await calm();
     const {ball} = care, tree = () => care._things.tree;

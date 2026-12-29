@@ -89,7 +89,7 @@ export class Pet {
     }
 
     get canMove() {
-        return this._pets.clock.time > 0;
+        return this._pets.clock.time > 0 && !this._pets.isPaused;
     }
 
     /** Its toys (petToys.js), or null. */
@@ -443,7 +443,7 @@ export class Pet {
             return;
         }
         clock.leave(this.actor);
-        if (!mapped)
+        if (!mapped || this._pets.isPaused)
             return;
         const [ms] = MOVES[this._shown.move];
         this._timerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(20, ms - this._shown.since), () => {
@@ -463,8 +463,31 @@ export class Pet {
             this._go();
     }
 
+    /** Asleep where it is, and nothing runs any more, until resume(). */
+    pause() {
+        this._isHeld = this.isCalled = false;
+        this._tidy();
+        if (!this.on)
+            this._land(landing(this.surfaces, this.x, this.y));
+        this._plan = planFor(this, 'wake');
+        this._blend = null;
+        this._begin({kind: 'stay', move: this.care?.isInBox() ? 'doze' : 'curl', seconds: 1});
+        this.actor.reactive = false;
+        this._pausedAt = GLib.get_monotonic_time();
+        this._go();
+    }
+
+    /** It slept well, and wakes up. */
+    resume() {
+        this.mind.rest((GLib.get_monotonic_time() - this._pausedAt) / 1e6);
+        this.actor.reactive = true;
+        this.follow(this.on ? 'wake' : 'drop');
+    }
+
     /** Something changed around it. */
     look() {
+        if (this._pets.isPaused)
+            return;
         if (this._needsGround && !this.isHeld && !this.on)
             this.follow('drop');
         const ids = this.surfaces.filter(({rect}) => rect).map(({rect}) => rect.id), before = this._windows;

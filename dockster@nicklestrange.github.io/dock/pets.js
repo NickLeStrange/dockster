@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Has the pet on the screen while its widget is somewhere and it isn't in bed. It is over the windows and under the
-// dock, and out of sight in the overview and wherever something fills the screen.
+// dock, and out of sight in the overview. While something fills a screen, such as a game, it is asleep, and nothing
+// runs.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -37,6 +38,8 @@ export class Pets {
         this.pet = this.care = this.toys = null;
         this.voice = new PetVoice(this._settings);
         this._isInFront = false; // of the dock
+        this.isPaused = false; // something fills a screen
+        this._moodId = 0;
         this._kinds = '';
         this._listeners = new Set();
         this._seen = new Map(); // display -> what there is to stand on, and since when
@@ -90,7 +93,7 @@ export class Pets {
     call() {
         const {pet} = this;
         this.isInBed = false; // (it drops in from above)
-        if (pet && !pet.isHeld)
+        if (pet && !pet.isHeld && !this.isPaused)
             pet.follow('come');
     }
 
@@ -153,17 +156,28 @@ export class Pets {
         const lookAgain = () => {
             this._seen.clear();
             this.syncShown();
+            if (this.isPaused)
+                return;
             this.pet?.look();
             this.toys?.look();
         };
         this._watch = new WindowWatch(lookAgain);
-        global.display.connectObject('in-fullscreen-changed', lookAgain, 'workareas-changed', () => {
+        global.display.connectObject('in-fullscreen-changed', () => {
+            this._syncPaused();
+            lookAgain();
+        }, 'workareas-changed', () => {
             this._comeBack();
             lookAgain();
         }, this);
         Main.overview.connectObject('showing', () => this.syncShown(true), 'hidden', () => this.syncShown(false), this);
         this.pet = new Pet(this, this._layer, at
             ? {x: at.x + at.width * (0.3 + Math.random() * 0.4), y: at.y + at.height * 0.4} : {x: 0, y: 0});
+        this._watchMood();
+        this.syncShown();
+        this._syncPaused();
+    }
+
+    _watchMood() {
         let passed = 0;
         this._moodId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, MOOD_S, () => {
             if (this.mind.mood !== this._mood)
@@ -172,11 +186,38 @@ export class Pets {
                 this._save();
             return GLib.SOURCE_CONTINUE;
         });
-        this.syncShown();
+    }
+
+    _stopMood() {
+        if (this._moodId)
+            GLib.Source.remove(this._moodId);
+        this._moodId = 0;
+    }
+
+    /** A game or a film gets all of the computer. */
+    _syncPaused() {
+        const isPaused = Main.layoutManager.monitors.some(monitor => monitor.inFullscreen);
+        if (isPaused === this.isPaused)
+            return;
+        this.isPaused = isPaused;
+        this._seen.clear();
+        if (isPaused) {
+            this._stopMood();
+            this.voice.hush();
+            this._save();
+            this.pet.pause();
+            this.toys?.look();
+        } else {
+            this._watchMood();
+            this.pet.resume();
+        }
+        this.care?.sync();
+        this.tell();
     }
 
     _end() {
-        GLib.Source.remove(this._moodId);
+        this._stopMood();
+        this.isPaused = false;
         this._watch.stop();
         global.display.disconnectObject(this);
         Main.overview.disconnectObject(this);
@@ -194,6 +235,7 @@ export class Pets {
     syncShown(isOverview = Main.overview.visible) {
         if (this.pet && this._layer)
             this._layer.visible = !isOverview && !this.displayAt(this.pet.x, this.pet.y)?.inFullscreen;
+        this.care?.syncShown();
     }
 
     /** Its display is gone. */
@@ -207,6 +249,16 @@ export class Pets {
     }
 
     // ---- Where it is ----
+
+    /** Whether the layer with the pet can be seen. */
+    get isShown() {
+        return Boolean(this._layer?.visible);
+    }
+
+    /** Whether a window there is as high as can be, so that it would cover what stands at the bottom. */
+    isCoveredOn({index}) {
+        return this._watch.on(index).some(window => window.maximized_vertically);
+    }
 
     /** What there is to stand on has changed. */
     forget() {

@@ -2321,8 +2321,11 @@ windows**. If you'd rather not look after them, turn off **Needs food, water and
 turned off as well.
 
 **Good to know**
+- When you maximise a window, the bowls, the box and the tree move in front of it, so that it doesn't cover them. Is one in your way there? Drag it
+  along, or switch it off.
 - They never get in the way of a click: only the cat can be clicked, not the space around them.
-- They hide while something fills the screen, such as a film or a game, and while you see all your windows.
+- While something fills a screen, such as a film or a game, your cat sleeps, and nothing of them runs: the film or the game gets all of your
+  computer. Afterwards they wake up, rested and no hungrier than before. They also hide while you see all your windows.
 - With animations off, or while your PC saves power, they stay where they are: they sit, nap and wash, but don't walk.
 - Nothing bad can happen to them. They never get ill, and they don't get hungry while your PC is off or while you've sent them to bed.
 

@@ -88,6 +88,13 @@ export class PetMind {
             this._passing = null;
     }
 
+    /** It slept for so many seconds, and needed nothing. */
+    rest(seconds) {
+        this.energy = between(this.energy + seconds / SLEPT_IN);
+        this.patience = between(this.patience + seconds / CALM_IN);
+        this._passing = null;
+    }
+
     _feel(mood, left) {
         this._passing = {mood, left};
     }

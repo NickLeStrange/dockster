@@ -78,7 +78,7 @@ export class PetToys {
         this._place(toy);
         if (!actor.mapped || toy.isHeld || isStill(toy, this._surfaces(toy), px))
             return;
-        if (!clock.time) {
+        if (!clock.time || this._pets.isPaused) {
             this._settle(toy);
             return;
         }
@@ -99,7 +99,7 @@ export class PetToys {
         toy.last = now;
         if (!toy.isMoving)
             return;
-        if (!toy.isHeld && !this._pets.clock.time)
+        if (!toy.isHeld && (!this._pets.clock.time || this._pets.isPaused))
             this._settle(toy);
         else if (seconds > 0 && !toy.isHeld)
             this._move(toy, seconds);
@@ -158,7 +158,7 @@ export class PetToys {
 
     /** What they lie on may have changed. */
     look() {
-        this.all.forEach(toy => this._wake(toy));
+        this.all.forEach(toy => toy.isMoving && this._pets.isPaused ? this._beat(toy) : this._wake(toy));
     }
 
     /** Those on the pet's display. */
