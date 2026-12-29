@@ -32,7 +32,7 @@ import {themesGroup} from './themes.js';
 import {
     alarmsGroup, analogueClockGroup, backgroundAppsGroup, calendarGroup, clipboardGroup, digitalClockGroup,
     magnifierGroup, metersGroup, mindMapsGroup, musicGroup, notesGroup, notificationsGroup, passwordsGroup,
-    screenshotsGroup, startMenuGroup, startupGroup, trashGroup, trayGroup, weatherGroup, workspacesGroup,
+    petGroup, screenshotsGroup, startMenuGroup, startupGroup, trashGroup, trayGroup, weatherGroup, workspacesGroup,
 } from './widgets.js';
 import {windowGroupsGroup} from './windowGroups.js';
 
@@ -64,6 +64,7 @@ export const WIDGETS = [
         ['show-screenshot', 'screenshot-look', screenshotsGroup],
         ['show-magnifier', 'magnifier-look', magnifierGroup],
         ['show-startup', 'startup-look', startupGroup],
+        ['show-pet', 'pet-look', petGroup],
         [null, 'meter-look', metersGroup], // (several, each with a switch)
     ]],
 ];

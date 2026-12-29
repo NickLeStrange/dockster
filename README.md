@@ -94,6 +94,19 @@ A taskbar when you want one, a dock when you don’t.
 </tr>
 </table>
 
+## New: meet the cat
+
+<div align="center">
+
+<img src="docs/images/petbox.gif" alt="A calico cat jumps at the red ball on their tree, then hides in a cardboard box, peeps over the rim, and falls asleep in it" width="70%">
+
+**A small cat moves in with you.** They climb your windows, make your apps wobble, hide in their box,<br>
+and purr when you pet them. There are nine cats to choose from, and yours has a mood of their own.
+
+[**Meet the cat →**](docs/cat.md)
+
+</div>
+
 ## What is it?
 
 Dockster is the bar at the edge of your screen, where you open apps and switch between them. It starts out as a *taskbar*, along the
@@ -777,6 +790,17 @@ Everything you copied, to use again. Locked with your login password. [More](doc
 <img src="docs/images/mind-map-layouts.png" alt="The same map in five layouts" width="100%">
 
 Plan anything, in five layouts. With your sticky notes in it, on your desktop, or on paper. [More](docs/guide.md#mind-maps)
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top" align="center">
+
+**Desktop pet**
+
+<img src="docs/images/pet.gif" alt="A cat walks over the dock, is petted, and climbs a window" width="80%">
+
+A cat that lives on your screen. Pet them, pick them up, throw their toys, keep their bowls full and their litter box clean, and see what mood they're in. [Meet the cat](docs/cat.md)
 
 </td>
 </tr>

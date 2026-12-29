@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// How the buttons for the notes, the clipboard, the passwords, screenshots, the magnifier and the startup apps look: a
-// sign of what they are in one of a few styles, or a character of their own (noteLooks.js, clipboardLooks.js,
-// passwordLooks.js, cameraLooks.js, magnifierLooks.js, startupLooks.js).
+// How the buttons for the notes, the clipboard, the passwords, screenshots, the magnifier, the startup apps and the pet
+// look: a sign of what they are in one of a few styles, or a character of their own (noteLooks.js, clipboardLooks.js,
+// passwordLooks.js, cameraLooks.js, magnifierLooks.js, startupLooks.js, petLooks.js).
 // 'classic' is made by the widgets themselves.
 
 import {mix} from './colours.js';
@@ -13,6 +13,7 @@ import {MINDMAPS} from './mindMapLooks.js';
 import {NOTES} from './noteLooks.js';
 import {PASSWORDS} from './passwordLooks.js';
 import {Looks} from './pen.js';
+import {PETS} from './petLooks.js';
 import {STARTUPS} from './startupLooks.js';
 
 const WHITE = '#ffffff';
@@ -60,6 +61,12 @@ export const SIGNS = {
         p.line([[0.63, 0.48], [0.74, 0.6], [0.74, 0.72], [0.6, 0.64]], line, colour);
         p.disc(0.5, 0.39, 0.055, colour, {line});
         p.line([[0.5, 0.75], [0.5, 0.86]], line, colour);
+    },
+    paw(p, colour, line) {
+        p.path('M0.5 0.5 C0.61 0.5 0.7 0.61 0.69 0.7 C0.68 0.79 0.58 0.75 0.5 0.75 C0.42 0.75 0.32 0.79 0.31 0.7 ' +
+            'C0.3 0.61 0.39 0.5 0.5 0.5 Z', colour, {line});
+        for (const [x, y] of [[0.25, 0.47], [0.41, 0.32], [0.59, 0.32], [0.75, 0.47]])
+            p.disc(x, y, 0.055, colour, {line});
     },
 };
 
@@ -178,5 +185,13 @@ export const BUTTONS = {
         coffee: {turn: 0.008, seconds: 2.6}, sprout: {y: 0.95, turn: 0.012, seconds: 2.8},
         racecar: {up: 0.01, seconds: 0.5}, sneaker: {y: 0.85, turn: 0.014, seconds: 1},
         popper: {x: 0.1, y: 0.9, turn: 0.01, seconds: 1.4}, robot: {turn: 0.008, seconds: 2.2},
+    }),
+    pet: looks(SIGNS.paw, [232, 128, 58], ['#ffb86b', '#e8702a'], PETS, {
+        pawprint: {size: 0.03, seconds: 2.2}, milk: {turn: 0.008, seconds: 2.4},
+        gingercat: {turn: 0.012, seconds: 2.2}, blackcat: {turn: 0.012, seconds: 2.6},
+        siamese: {turn: 0.012, seconds: 2.4},
+        boxcat: {turn: 0.006, seconds: 2}, wool: {turn: 0.03, seconds: 2.4}, fish: {over: 0.03, seconds: 2},
+        toymouse: {over: 0.035, seconds: 1.4}, loaf: {size: 0.02, seconds: 3},
+        collar: {y: 0.1, turn: 0.016, seconds: 1.8},
     }),
 };

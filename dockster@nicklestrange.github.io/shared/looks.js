@@ -43,6 +43,7 @@ const OWN = {
     'screenshot-look': BUTTONS.screenshot,
     'magnifier-look': BUTTONS.magnifier,
     'startup-look': BUTTONS.startup,
+    'pet-look': BUTTONS.pet,
     'music-look': MUSIC,
     // On the desktop; each may also be 'same', as on the dock.
     'desktop-digital-look': DESKTOP_CLOCKS,

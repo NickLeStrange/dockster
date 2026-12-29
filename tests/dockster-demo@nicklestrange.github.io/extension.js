@@ -88,7 +88,7 @@ export default class DocksterDemo extends Extension {
     _start(view = VIEW) {
         this._showCursor();
         const {width, height} = global.stage;
-        const area = [Math.round((width - view.width) / 2), height - view.height, view.width, view.height];
+        const area = [view.x ?? Math.round((width - view.width) / 2), height - view.height, view.width, view.height];
         const start = GLib.get_monotonic_time();
         this._taken = [];
         this._pending = new Set();
@@ -1955,6 +1955,258 @@ export default class DocksterDemo extends Extension {
         await this._click(bubble.start);
         await this._move([this._at[0] + 90, this._at[1] + 40], 500);
         await sleep(7300);
+    }
+
+    /** The cat on the dock, petted, picked up, and on a window. */
+    async _pet() {
+        this.settings.set_string('pet-name', 'Miso');
+        this.settings.set_boolean('show-pet', true);
+        this.settings.set_boolean('icon-zoom', false);
+        await this._open(PIN.calculator, {x: 420, y: 410, width: 400, height: 440});
+        await sleep(1500);
+        const {pets} = this.dock.docks, {pet, mind} = pets, m = this.dock.monitor;
+        const over = (dx, dy = 0.45) => {
+            const {x, y, width, height} = pet.actor;
+            return [x + width * dx, y + height * dy];
+        };
+        const until = (doing, step) => waitFor(() => pet.doing !== doing || pet._step.kind === step, 9000);
+        pet.x = m.x + m.width / 2 + 60;
+        pet.y = this.dock.placement.shownRect().y - 60;
+        pet.follow('drop');
+        await sleep(300);
+        this._start({width: 1100, height: 800});
+        await sleep(900);
+        pet.turnTo(pet.x + 100);
+        pet._plan = [{kind: 'walk', move: 'walk', x: pet.x + 110}, {kind: 'stay', move: 'sit', seconds: 9}].values();
+        pet._next();
+        pet._go();
+        await sleep(2800);
+        mind.patience = 1;
+        for (let i = 0; i < 7; i++)
+            await this._move(over(i % 2 ? 0.8 : 0.35), 330);
+        await sleep(700);
+        await this._button('PRESSED');
+        await this._move([m.x + 340, m.y + 560], 1500);
+        await sleep(500);
+        await this._button('RELEASED');
+        await sleep(300);
+        await this._move([m.x + 960, m.y + 480], 800);
+        await waitFor(() => pet.on && pet.doing === 'drop' && pet._step.move === 'sit', 4000);
+        pet.follow('explore');
+        await until('climb', 'climb');
+        await waitFor(() => pet.on?.rect && pet._step.kind === 'stay', 12000);
+        await sleep(900);
+        pet.follow('down');
+        await waitFor(() => pet._shown.move === 'land', 15000);
+        await sleep(1500);
+    }
+
+    /** The zoomies: off a window, and off the side of the display. */
+    async _petzoomies() {
+        this.settings.set_boolean('show-pet', true);
+        this.settings.set_boolean('icon-zoom', false);
+        const m = this.dock.monitor, win = await this._open(PIN.calculator, {x: 420, y: 410, width: 400, height: 440});
+        await sleep(1500);
+        const {pet} = this.dock.docks.pets, {x} = win.get_frame_rect();
+        Object.assign(pet, {x: x - 170, y: m.y + m.height - 100});
+        pet.follow('drop');
+        await sleep(1500);
+        this._start({width: m.width, height: 560});
+        await sleep(300);
+        pet.follow('zoomies');
+        await waitFor(() => pet.doing !== 'zoomies' || pet._shown.move === 'rest', 25000);
+        await sleep(900);
+    }
+
+    /** From one window to the next, to see what is there. */
+    async _petexplore() {
+        this.settings.set_boolean('show-pet', true);
+        this.settings.set_boolean('pet-needs', false);
+        this.settings.set_boolean('pet-toys', false);
+        this.settings.set_boolean('pet-tree', false);
+        this.settings.set_string('pet-coat', 'calico');
+        this.settings.set_boolean('icon-zoom', false);
+        const m = this.dock.monitor;
+        await this._open(PIN.files, {x: 40, y: 330, width: 420, height: 330});
+        await this._open(PIN.calculator, {x: 830, y: 290, width: 320, height: 370});
+        await this._open(PIN.editor, {x: 500, y: 430, width: 330, height: 230});
+        await sleep(1200);
+        const {pet, mind} = this.dock.docks.pets, been = new Set();
+        Object.assign(mind, {energy: 0.9, fun: 0.9, love: 0.9, _random: () => 0.99});
+        Object.assign(pet, {x: m.x + 330, y: m.y + 250});
+        pet.follow('drop');
+        await sleep(1500);
+        this._start({width: m.width, height: m.height - 40});
+        for (let i = 0; i < 5 && been.size < 3; i++) {
+            pet.follow('explore');
+            await waitFor(() => {
+                if (pet.on?.rect)
+                    been.add(pet.on.rect.id);
+                return been.size === 3 || pet.doing !== 'explore';
+            }, 60000);
+        }
+        await sleep(2600);
+    }
+
+    /** With the apps on the dock, and two more ways to play with a toy. */
+    async _petfun() {
+        this.settings.set_boolean('show-pet', true);
+        this.settings.set_boolean('pet-needs', false);
+        this.settings.set_boolean('pet-tree', false);
+        this.settings.set_string('pet-coat', 'calico');
+        this.settings.set_boolean('icon-zoom', false);
+        await sleep(1200);
+        const {pets} = this.dock.docks, {pet, mind, toys} = pets, m = this.dock.monitor, [yarn, mouse] = toys.all;
+        const dock = this.dock.placement.shownRect(), toDock = dock.y - 60, isOver = plan => () => pet.doing !== plan;
+        Object.assign(mind, {energy: 0.9, fun: 0.9, love: 0.9, _random: () => 0.99});
+        Object.assign(yarn, {x: dock.x + 260, y: toDock, vx: 0, vy: 0});
+        Object.assign(mouse, {x: m.x + 20, y: toDock, vx: 0, vy: 0});
+        toys.look();
+        Object.assign(pet, {x: dock.x + 60, y: toDock});
+        pet.follow('drop');
+        await sleep(1800);
+        const chance = Math.random;
+        let turn = 0;
+        Math.random = () => [0.3, 0.9, 0.5, 0.2, 0.7][turn++ % 5]; // two or three apps, and not for long
+        this._start({width: 620, height: 260});
+        pet.follow('icons');
+        await waitFor(isOver('icons'), 40000);
+        for (const plan of ['wrestle', 'bring']) {
+            pet.thrown = yarn;
+            pet.follow(plan);
+            await waitFor(() => pet.doing !== plan || ['rest', 'sit'].includes(pet._shown.move) && !pet.toy, 30000);
+            await sleep(900);
+        }
+        Math.random = chance;
+        await sleep(900);
+    }
+
+    /** The ball on its tree, and its cardboard box. */
+    async _petbox() {
+        for (const key of ['pet-needs', 'pet-toys', 'icon-zoom'])
+            this.settings.set_boolean(key, false);
+        this.settings.set_string('pet-coat', 'calico');
+        this.settings.set_boolean('show-pet', true);
+        await sleep(1200);
+        const {pet, mind} = this.dock.docks.pets, m = this.dock.monitor, floor = m.y + m.height - 8;
+        this.settings.set_value('pet-places', new GLib.Variant('a{sd}', {tree: 0.05, box: 0.195}));
+        Object.assign(mind, {energy: 0.9, fun: 0.9, love: 0.9, _random: () => 0.99});
+        Object.assign(pet, {x: m.x + 190, y: floor - 20});
+        pet.follow('drop');
+        await sleep(1800);
+        const chance = Math.random;
+        let turn = 0;
+        Math.random = () => [0.4, 0.3, 0.6][turn++ % 3];
+        this._start({x: 0, width: 460, height: 260});
+        pet.follow('ball');
+        await waitFor(() => pet.doing !== 'ball', 40000);
+        Math.random = () => 0.4;
+        pet.follow('box');
+        await waitFor(() => pet.doing !== 'box', 40000);
+        mind.energy = 0.05;
+        pet.follow('sleep');
+        await sleep(6500);
+        Math.random = chance;
+    }
+
+    /** It plays with its yarn, and goes to its tree: up, asleep, and to the post. */
+    async _petplay() {
+        this.settings.set_boolean('show-pet', true);
+        this.settings.set_boolean('pet-needs', false);
+        this.settings.set_string('pet-coat', 'calico');
+        this.settings.set_boolean('icon-zoom', false);
+        await sleep(1200);
+        const {pets} = this.dock.docks, {pet, mind, care, toys} = pets, m = this.dock.monitor, floor = m.y + m.height - 8;
+        this.settings.set_value('pet-places', new GLib.Variant('a{sd}', {tree: 0.15}));
+        Object.assign(mind, {energy: 0.9, fun: 0.5, love: 0.9, _random: () => 0.5});
+        const [yarn, mouse] = toys.all, once = move => ({kind: 'once', move});
+        Object.assign(yarn, {x: m.x + 130, y: floor, vx: 0, vy: 0});
+        Object.assign(mouse, {x: m.x + 40, y: floor, vx: 0, vy: 0});
+        Object.assign(pet, {x: m.x + 90, y: floor - 20});
+        pet.follow('drop');
+        await sleep(1600);
+        this._start({width: 560, height: 330, x: m.x});
+        pet.thrown = yarn;
+        pet.follow('play');
+        await waitFor(() => pet.doing !== 'play' || pet._shown.move === 'rest', 12000);
+        for (let i = 0; i < 5 && pet.on?.part !== 'top'; i++) {
+            pet.follow('perch');
+            await waitFor(() => pet.on?.part && pet._shown.move === 'sit', 7000);
+        }
+        await sleep(700);
+        pet._plan = [{kind: 'stay', move: 'rest', seconds: 0.7}, {kind: 'stay', move: 'curl', seconds: 60}].values();
+        pet._next();
+        pet._go();
+        await sleep(5000);
+        pet._plan = [once('stretch')].values();
+        pet._next();
+        pet._go();
+        await sleep(1900);
+        pet.follow('down');
+        await waitFor(() => !pet.on?.part && pet.on, 6000);
+        care.raise('tree');
+        for (let i = 0; i < 6 && pet._shown.move !== 'scratch'; i++) {
+            pet.follow('scratch');
+            await waitFor(() => pet._shown.move === 'scratch' || pet.doing !== 'scratch', 7000);
+        }
+        await sleep(2600);
+    }
+
+    /** It eats, and goes to its litter box; that has fumes, and is cleaned. */
+    async _petcare() {
+        this.settings.set_boolean('show-pet', true);
+        this.settings.set_string('pet-coat', 'calico');
+        this.settings.set_int('pet-size', 3);
+        this.settings.set_boolean('icon-zoom', false);
+        await sleep(1200);
+        const {pets} = this.dock.docks, {pet, mind, care} = pets, m = this.dock.monitor;
+        this.settings.set_value('pet-places', new GLib.Variant('a{sd}', {food: 0.035, water: 0.09, litter: 0.24}));
+        Object.assign(mind, {food: 0.2, water: 0.9, relief: 0.9, energy: 0.9, fun: 0.9, love: 0.9, _random: () => 0.5});
+        care.sync();
+        Object.assign(pet, {x: m.x + m.width * 0.16, y: m.y + m.height - 40});
+        pet.follow('drop');
+        await sleep(1400);
+        this._start({width: 560, height: 330, x: m.x});
+        pet.follow('eat');
+        await waitFor(() => mind.supplies.food < 3, 15000);
+        await sleep(1200);
+        mind.relief = 0.1;
+        pet.follow('toilet');
+        await waitFor(() => care._things.litter.poops[0]?.covered === 1, 30000);
+        await sleep(1300);
+        mind.supplies.litter = 3;
+        care.sync();
+        pet.follow('sit');
+        pet.x = m.x + m.width * 0.13;
+        pet.y = care.spot('litter').y;
+        pet.follow('sit');
+        await sleep(3500);
+        await this._move([care.spot('litter').x, care.spot('litter').y - 20], 900);
+        await sleep(400);
+        care.tend('litter');
+        await sleep(1500);
+    }
+
+    /** What the cat does by itself: washing, after its tail, and asleep. */
+    async _petways() {
+        this.settings.set_boolean('show-pet', true);
+        this.settings.set_int('pet-size', 3);
+        this.settings.set_boolean('icon-zoom', false);
+        await sleep(1500);
+        const {pet} = this.dock.docks.pets, m = this.dock.monitor;
+        pet.x = m.x + m.width / 2 - 20;
+        pet.y = this.dock.placement.shownRect().y - 60;
+        pet.follow('drop');
+        await sleep(1500);
+        const once = move => ({kind: 'once', move}), stay = (move, seconds) => ({kind: 'stay', move, seconds});
+        pet._plan = [stay('sit', 1), once('washpaw'), once('washside'), once('washback'), stay('sit', 0.5), once('chase'),
+            once('chase'), once('chase'), once('chase'), once('flop'), stay('chew', 2.2), stay('rest', 0.8), stay('curl', 6),
+            stay('rest', 0.6), stay('loaf', 5.4), stay('rest', 0.6), stay('back', 9)].values();
+        pet._next();
+        pet._go();
+        this._start({width: 640, height: 330});
+        await waitFor(() => pet._shown.move === 'back', 40000);
+        await sleep(6500);
     }
 
     async _screenshot() {

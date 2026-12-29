@@ -54,7 +54,8 @@ TITLES = {
     "show-apps": "Show the button", "workspaces-look": "Workspace switcher look",
     "show-start-menu": "Show a start menu", "start-menu-replaces": "Use it instead of Show Apps", "start-menu-picture": "Your picture",
     "start-menu-name": "Your name", "start-menu-new": "Point out new apps", "start-menu-categories": "Categories",
-    "start-menu-hidden-categories": "Choose categories", "show-notes": "Show sticky notes", "show-startup": "Show startup apps", "startup-look": "Startup apps look", "show-mindmaps": "Show mind maps", "mindmaps-look": "Mind maps look",
+    "start-menu-hidden-categories": "Choose categories", "show-notes": "Show sticky notes", "show-startup": "Show startup apps", "startup-look": "Startup apps look", "show-pet": "Show the desktop pet", "pet-look": "Pet button look", "pet-name": "Name", "pet-coat": "Cat", "pet-nature": "Nature",
+    "pet-size": "Size of the pet", "pet-climbs": "Climbs on windows", "pet-needs": "Needs food, water and a litter box", "pet-toys": "Toys", "pet-tree": "Cat tree", "pet-box": "Cardboard box", "pet-sounds": "Meows and purrs", "show-mindmaps": "Show mind maps", "mindmaps-look": "Mind maps look",
     "show-clipboard": "Show the clipboard", "clipboard-secure": "Protect it", "clipboard-ask-again": "Ask for the password again",
     "clipboard-text": "Keep texts", "clipboard-images": "Keep images", "clipboard-files": "Keep a record of files",
     "clipboard-keep-hours": "Keep things for", "clipboard-max-items": "How many to keep",
@@ -118,7 +119,8 @@ SHOWN = {"same": "Same as on the dock", "classic": "Classic", "gnome": "GNOME", 
         
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "night": "Night", "row": "Row", "numbers": "Numbers", "ring": "Rings"}
-SHOWN_FOR = {"resource-manager": "The one on your PC", "dock-alignment": "In the middle", "dock-places": "A button", "panels-gradient-angle": "0",  # (the table has the dock's; below that of the panels is what theirs is)
+SHOWN_FOR = {"pet-name": "Empty", "pet-coat": "Ginger tabby", "pet-nature": "Playful", "pet-size": "Medium",
+             "resource-manager": "The one on your PC", "dock-alignment": "In the middle", "dock-places": "A button", "panels-gradient-angle": "0",  # (the table has the dock's; below that of the panels is what theirs is)
              "desktop-panel-colour": "Dark grey", "panels-colour": "Dark grey", "panels-gradient-colours": "Red to yellow",
              "start-menu-animation": "The usual one", "panels-animation": "The usual one", "menus-animation": "The same as the fly-outs", "panels-style": "The usual ones", "panels-fill": "One colour",
              "show-desktop-opens": "Shows the overview", "icon-motion": "None", "indicator-arrival": "None", "indicator-motion": "None", "language": "Same as this PC", "trash-look": "Same as your icons", "taskbar-tile-look": "Coloured glass", "fly-out-look": "Solid arrow", "notifications-look": "Speech bubble", "background-apps-look": "All in one",
@@ -135,7 +137,7 @@ SHOWN_FOR = {"resource-manager": "The one on your PC", "dock-alignment": "In the
              "displays": "All displays", "dodge-distance": "10", "hide-animation": "Slide and fade", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "calendar-country": "Same as this PC", "calendar-click": "A calendar on the dock", "calendar-view": "Week", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"own-separators", "mindmaps-pinned", "update-info", "update-state", "update-problem", "update-progress", "update-checked", "update-told", "update-closed", "update-owner", "delays-split", "music-place", "own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
+INTERNAL = {"pet-in-bed", "pet-state", "pet-places", "own-separators", "mindmaps-pinned", "update-info", "update-state", "update-problem", "update-progress", "update-checked", "update-told", "update-closed", "update-owner", "delays-split", "music-place", "own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))
@@ -197,7 +199,8 @@ for key, name, code in [("calendar-shows", "CALENDAR_SHOWS", None), ("digital-cl
                         ("pip-skip-unit", "SKIP_UNITS", None), ("position", "POSITIONS", None), ("dock-alignment", "ALIGNED_ACROSS", None), ("dock-alignment", "ALIGNED_DOWN", None),
                         ("launch-effect", "LAUNCH_EFFECTS", "    none: {\n" + motions.partition("const LAUNCH")[2].partition("= {")[2]),
                         ("hover-effect", "HOVER_EFFECTS", "    none: {\n" + motions.partition("const HOVER")[2].partition("= {")[2]),
-                        ("weather-from", "WEATHER_FROM", None), ("shift-click", "APP_CLICKS", None), ("ctrl-click", "APP_CLICKS", None),
+                        ("weather-from", "WEATHER_FROM", None), ("pet-coat", "PET_COATS", (EXTENSION / "shared/petCoats.js").read_text().partition("COATS = ")[2].replace(": coat(", ": {")),
+                        ("pet-nature", "PET_NATURES", (EXTENSION / "shared/petMind.js").read_text().partition("NATURES = ")[2]), ("shift-click", "APP_CLICKS", None), ("ctrl-click", "APP_CLICKS", None),
                         ("click-in-use", "CLICKS_IN_USE", None), ("wheel-on-app", "APP_WHEELS", None), ("show-drives", "DRIVE_CHOICES", None),
                         ("music-shows", "MUSIC_SHOWS", None), ("music-sound-look", "SOUND_LOOKS", None), ("magnifier-shape", "MAGNIFIER_SHAPES", None), ("contrast", "CONTRAST_CHOICES", None), ("icon-tint", "ICON_TINTS", None), ("indicator-colour", "INDICATOR_COLOURS", None), ("weather-unit", "WEATHER_UNITS", None),
                         ("show-desktop-opens", "SHOW_DESKTOP_OPENS", None), ("icon-motion", "ICON_MOTIONS", None), ("indicator-motion", "INDICATOR_MOTIONS", None),

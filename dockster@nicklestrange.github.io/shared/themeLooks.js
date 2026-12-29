@@ -286,6 +286,7 @@ const MADE = {
     'screenshot-look': signed(SIGNS.camera),
     'magnifier-look': signed(SIGNS.lens),
     'startup-look': signed(SIGNS.rocket),
+    'pet-look': signed(SIGNS.paw),
     'music-look': theme => {
         const over = top(theme), size = (1 - over) * 0.66;
         return player({

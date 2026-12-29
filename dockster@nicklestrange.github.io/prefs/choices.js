@@ -536,6 +536,17 @@ export const AROUND = [
     ['own', 'Your own colour', 'the one you choose below.'],
     ['transparent', 'See-through', 'whatever it’s pasted on shows.'],
 ];
+export const PET_COATS = [
+    ['ginger', 'Ginger tabby'], ['grey', 'Grey tabby'], ['tuxedo', 'Tuxedo'], ['siamese', 'Siamese'],
+    ['calico', 'Calico'], ['bengal', 'Bengal'], ['russian', 'Russian Blue'], ['black', 'Black'],
+    ['white', 'White with odd eyes'],
+];
+export const PET_NATURES = [
+    ['playful', 'Playful', 'loves to hunt your pointer, and gets the zoomies when petted too much.'],
+    ['calm', 'Calm', 'likes to sleep and rest, and can be petted for long.'],
+    ['grumpy', 'Grumpy', 'has soon had enough of petting, and says so.'],
+];
+export const PET_SIZES = [[1, 'Small'], [2, 'Medium'], [3, 'Large']];
 export const MAGNIFIER_SHAPES = [
     ['screen', 'The whole screen', 'everything gets larger, and the view follows the pointer.'],
     ['lens', 'A lens', 'only what’s around the pointer gets larger, as under a magnifying glass.'],

@@ -290,6 +290,9 @@
 .dockster-mind-pinned { padding: 8px; spacing: 4px; margin: 0; }
 .dockster-mind-header { spacing: 4px; padding-left: 8px; font-weight: bold; }
 
+/* How the pet is (petPanel.js) */
+.dockster-pet-need { spacing: 4px; }
+
 /* Startup apps (startupPanel.js) */
 .dockster-startup-rows { spacing: 2px; }
 .dockster-startup-row { spacing: 8px; padding: 5px 6px; }

@@ -557,6 +557,26 @@ Click a widget for its settings and all its looks, or drag it onto your dock. [H
 | Show startup apps | **Off**, on | A button that shows [what starts when you log in](guide.md#startup-apps), apps and services, to add, switch off, stop or remove |
 | Startup apps look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Rocket, Rooster, Sunrise, Morning coffee, Sprout, Traffic light, Racing car, Running shoe, Jack-in-the-box, Party popper, Robot, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like |
 
+### Desktop pet
+![The Desktop pet section](images/settings-desktop-pet.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Show the desktop pet | **Off**, on | [A cat](guide.md#desktop-pet) that lives on your screen, with a button on the dock that shows how they are |
+| Name | **Empty** | What their button calls them. Without a name it's *Your cat* |
+| Cat | **Ginger tabby**, Grey tabby, Tuxedo, Siamese, Calico, Bengal, Russian Blue, Black, White with odd eyes | What it looks like |
+| Nature | **Playful**, Calm, Grumpy | What it likes to do, and how much petting it likes |
+| Needs food, water and a litter box | **On**, off | [Two bowls and a litter box](guide.md#desktop-pet) at the bottom of the screen, for you to fill and clean |
+| Toys | **On**, off | [A ball of yarn and a toy mouse](guide.md#desktop-pet), to play with and to throw |
+| Meows and purrs | **On**, off | [What they say](guide.md#desktop-pet): they purr when you pet them, and meow when they want something |
+| Cardboard box | **On**, off | [A box](guide.md#desktop-pet) to hide, play and sleep in |
+| Cat tree | **On**, off | [A cat tree](guide.md#desktop-pet) to sleep on, look about from, and scratch |
+| Size of the pet | **Medium**, Small, Large | How large they are on your screen |
+| Climbs on windows | **On**, off | Whether it goes on top of your windows, or stays at the bottom of the screen |
+| Pet button look | **Classic**, Line, Soft tile, Round, Glass, Neon sign, Sticker, Jelly, Gold, Paw print, Ginger cat, Black cat, Siamese cat, Cat in a box, Ball of wool, Fish, Toy mouse, Bowl of milk, Cat loaf, Collar with a bell, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the button looks like |
+
+Right-click its button and choose **Go to Bed** to have it out of sight until you call it.
+
 ### System performance
 ![The System performance section](images/settings-system-performance.png)
 

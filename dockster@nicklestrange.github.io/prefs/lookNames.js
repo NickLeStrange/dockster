@@ -128,6 +128,11 @@ const DOCK = {
         sprout: 'Sprout', trafficlight: 'Traffic light', racecar: 'Racing car', sneaker: 'Running shoe',
         jackbox: 'Jack-in-the-box', popper: 'Party popper', robot: 'Robot',
     },
+    'pet-look': {
+        ...BUTTON, pawprint: 'Paw print', gingercat: 'Ginger cat', blackcat: 'Black cat', siamese: 'Siamese cat',
+        boxcat: 'Cat in a box', wool: 'Ball of wool', fish: 'Fish', toymouse: 'Toy mouse', milk: 'Bowl of milk',
+        loaf: 'Cat loaf', collar: 'Collar with a bell',
+    },
     'music-look': {
         classic: 'Classic', card: 'Card', light: 'White', glass: 'Glass', neon: 'Neon sign', record: 'Vinyl record',
         disc: 'Shiny disc', cassette: 'Cassette tape', radio: 'Old radio', boombox: 'Boombox',

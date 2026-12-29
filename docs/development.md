@@ -70,6 +70,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `turns.js` | Reading and writing one after the other |
 | `noteBoard.js`, `noteCard.js`, `noteTools.js`, `noteMenus.js` | The board; one note; its buttons; its menus and the list of fonts |
 | `noteEditor.js`, `noteRows.js`, `noteField.js`, `noteTick.js` | Writing in a note: all of it; its lines and tables; the text of one; its checkboxes |
+| `petWidget.js`, `pets.js`, `pet.js`, `petPlans.js`, `petCare.js`, `petToys.js`, `petVoice.js`, `petPicture.js` | The desktop pet: its button; whether and where it is there; the pet itself, which moves and can be petted; what it does, step by step; its bowls, litter box and tree; its toys; its sounds; its pictures |
 | `startupWidget.js`, `startupPanel.js`, `startup.js`, `userServices.js` | Startup apps: their widget; what opens above it; what starts with the session and what can be done with it; the services, through systemd |
 | `mindMaps.js`, `mindWidget.js`, `mindPanel.js`, `mindDesktop.js` | Mind maps: all there are, for the others; their widget; what opens above it; those on the desktop |
 | `shellService.js` | What Dockster's own windows can ask the dock for, over D-Bus: sticky notes |
@@ -111,6 +112,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `videoTitles.js` | What browsers call the window with a video, in their languages |
 | `accessibility.js`, `defaults.js`, `limits.js` | Switching on and off what browsers tell others; restoring the defaults; limits |
 | `layout.js`, `categories.js` | Order and places of what is on the dock; kinds of apps |
+| `petModel.js`, `petPoses.js`, `petThings.js`, `petToy.js`, `petCoats.js`, `petSigns.js`, `petMind.js`, `petGround.js`, `petLooks.js` | The desktop pet: draws it in pixels; how it is held in each move; all the things it has; how a toy rolls and bounces; its colours; the signs over its head; its needs and moods; what it can stand on; the button's looks |
 | `autostart.js`, `units.js`, `startupLooks.js` | Startup apps: the launchers in the autostart folders; what is made of what systemd says; the button's looks |
 | `drawings.js`, `layers.js`, `drawingTools.js` | Drawing on a screenshot or on the screen: how each kind of drawing looks; all of them, as layers to be changed; the names and pictures of the tools |
 | `mindMap.js`, `mindLayout.js`, `mindDraw.js`, `mindFiles.js`, `mindPins.js` | Mind maps: what one is and how it changes; where each topic goes; drawing it, everywhere the same; their files; which are on the desktop |
@@ -144,7 +146,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `cut.js` | Cuts a freeform screenshot out |
 | `backup.js` | Makes a backup for the dock |
 | **`icons/`** | The icon of the mind maps' window on the dock |
-| **`sounds/`** | The ten sounds. `python3 tests/make-sounds.py` calculates them again; it needs `ffmpeg` |
+| **`sounds/`** | The sounds: ten for alarms and the stopwatch, five for the cat. `python3 tests/make-sounds.py` calculates them again; it needs `ffmpeg` |
 
 ## Testing
 `just lint` takes seconds. `just test` installs the dock with its installer and drives it in two headless GNOME Shells:

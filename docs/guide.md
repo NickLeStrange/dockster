@@ -34,6 +34,7 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | Read or clear my notifications | [Notifications on the dock](#notifications-on-the-dock) |
 | See the weather | [Weather](#weather) |
 | Choose which apps start when I log in | [Startup apps](#startup-apps) |
+| Have a cat on my screen | [Desktop pet](#desktop-pet) |
 | Set an alarm, or time something | [Alarms](#alarms) · [Stopwatch](#stopwatch) |
 | Take a screenshot and draw on it | [Screenshots](#screenshots) |
 | Record a video of my screen | [Recording your screen](#recording-your-screen) |
@@ -2210,6 +2211,120 @@ in **Soap bubbles**, or on the wagons of a **Train**. In the other ten they're a
   AppIndicators* in the **Extensions** app; Dockster then takes over its work.
 - An app you opened before switching the widget on may need to be closed and opened again.
 - Not every app has such an icon. Some only have one if you switch it on in the app's own settings.
+
+### Desktop pet
+A cat for your screen. They walk about, wash, nap, chase your pointer or their own tail, and climb your windows. In a hurry? See the
+highlights in [Meet the cat](cat.md).
+
+![A cat walks over the dock, is petted, picked up and dropped, climbs a window, and jumps down again](images/pet.gif)
+
+**Switch it on first:** in Dockster's settings, on the **Widgets** page, turn on **Show the desktop pet**. Your cat drops in, and their button
+appears on the dock.
+
+| To do this | Do this |
+|---|---|
+| Pet them | Move the pointer back and forth over them: over their ears, their back or their behind |
+| Pick them up | Drag them. Let go, and they land on what's below |
+| See how they feel | Click their button on the dock. Just pointing at it says, for example, *Miso: Playful* |
+| Call them | Click their button, then **Call** |
+| Have them out of the way | Click their button, then **Go to Bed**. **Get Up** brings them back |
+
+![The cat's fly-out: their picture, name and mood, bars for their happiness, energy, food, water and litter box, and switches](images/dock-pet.png)
+
+**How is your cat?** A click on their button shows their mood, and a bar for each thing they need: the fuller the bar, the better. A short **Food**
+bar means they're hungry, for example. The round buttons beside the bars fill their bowls and clean their litter box. With the switches below you
+turn their toys, their tree, their box, their sounds and more on or off.
+
+**What they feel** depends on you. Pet them and they're happy; leave them alone and they get bored, or even sad. They get sleepy too, and then
+they take a nap. When they're bored they hunt your pointer, or run round after their own tail.
+
+![A cat washes their paw, side and back, chases their tail until they fall over, and sleeps in three ways](images/petways.gif)
+
+**What they do by themselves:** they wash their ears with a paw, and lick their side and back. They sleep curled up, as a loaf, or flat on their
+back with their paws in the air, if you've petted them enough. A Z floats up while they sleep, and unless they're curled up there's a bubble at
+their nose. Before they jump off a window they look how far down it is, and from a high one they think twice.
+
+![A calico cat goes from one window to the next, sniffs about on each, and looks over the edge](images/petexplore.gif)
+
+**They're curious.** Open a window, and your cat may well come to see it. They go from one window to the next, sniff about, and look over the
+edge. Once they've seen every window, they lose interest for a while.
+
+![A calico cat taps two apps on the dock, which wobble; then they kick their yarn, and bring it as a present](images/petfun.gif)
+
+**They play with your dock:** they tap an app with a paw, or jump on it, and the icon wobbles. That doesn't open the app, and they don't do it
+while your pointer is on the dock.
+
+**What they say:** they purr when you pet them, and answer when you call them. They meow when they bring you something, or when a bowl is empty.
+Their sounds are as loud as your system's other sounds. While notifications are off they only answer you.
+
+**Petting too much:** they flick their tail first. That's your warning. Go on, and they get the zoomies or they get angry; which one depends on
+their nature. An angry cat swats at you, claws out: leave them alone for half a minute and all is forgiven, or keep at it and after three swats
+they've had enough and race off.
+
+![A cat with the zoomies races about, and kicks off a window and the side of the screen](images/petzoomies.gif)
+
+**The zoomies:** they race about, and kick off from the sides of your windows and of the screen.
+
+**Food, water and a litter box:** two bowls and a litter box stand at the bottom of your screen, behind your windows. Your cat finds the way
+by themselves, and it's up to you to keep everything in order.
+
+![A cat eats from their bowl, sits in their litter box, gets out and covers what they did with a paw; the box has fumes until it is cleaned](images/petcare.gif)
+
+| To do this | Do this |
+|---|---|
+| Fill a bowl | Click it |
+| Clean the litter box | Click it. You can see when it needs that: a used one has fumes, and more of them the dirtier it is |
+| Put one somewhere else | Drag it along the bottom of the screen |
+| Do it while a window is in the way | Click the cat's button on the dock, then the round button beside **Food**, **Water** or **Litter box** |
+
+**In the litter box** your cat steps in over the rim, digs a hole, and sits down for a moment of peace. Then they step out, have a sniff, and rake litter
+over what they left behind with one front paw. A small mound stays, and that keeps smelling until you clean the box.
+
+A full bowl is enough for three meals, and the box for three visits. If something is empty or dirty when your cat needs it, they sit down beside
+it, look at you, and show a fish, a drop or something else over their head. A cat that's very hungry is hangry: they've had enough of petting much
+sooner, and get angry.
+
+![The Desktop pet section of the settings](images/settings-desktop-pet.png)
+
+**Toys, a cat tree and a cardboard box:** there's a ball of yarn and a toy mouse to play with. A cat tree and a box stand at the bottom of your
+screen.
+
+![A calico cat bats a ball of yarn about, climbs their cat tree, scratches the post, and sleeps on top](images/petplay.gif)
+
+| To do this | Do this |
+|---|---|
+| Throw a toy | Drag it, and let go while you move. It bounces and rolls, and your cat may run after it |
+| Put a toy down | Drag it, hold still, and let go |
+| Send your cat up their tree | Click the tree, or drop the cat onto it |
+| Send your cat into their box | Click the box, or drop the cat into it |
+| Move the tree or the box | Drag it along the bottom of the screen. If the cat sits in the box, they ride along |
+
+**Three ways to play:** your cat bats a toy about. They lie on their back with one in their arms, and kick it with both back feet. Or they carry one
+to your pointer as a present, and meow.
+
+![A calico cat jumps at the red ball on their tree, then hides in a cardboard box, peeps over the rim, and falls asleep in it](images/petbox.gif)
+
+**The ball on the tree:** a red ball hangs from it on a string. Your cat sniffs at it, bats it from the tree, and jumps at it from below. It
+swings until it hangs still again.
+
+**The box:** your cat jumps in and plays hide and seek: down they go, and then two eyes look over the rim. They rummage about in there, and the box
+shakes. They may well fall asleep in it too, with only their head showing.
+
+Your cat likes to sleep on top of their tree, and to scratch the post when they wake up. They also scratch your windows. That leaves marks for a
+few seconds, but your windows are fine.
+
+**Which cat?** There are nine: a ginger tabby, a grey tabby, a tuxedo cat, a Siamese, a calico, a Bengal, a Russian Blue, a black cat, and a
+white one with a blue eye and a yellow one.
+
+You choose their name, what they look like, their nature and their size. If you'd rather not have them on your windows, turn off **Climbs on
+windows**. If you'd rather not look after them, turn off **Needs food, water and a litter box**; the bowls and the box then go away. **Toys**, **Cat tree**, **Cardboard box** and **Meows and purrs** can be
+turned off as well.
+
+**Good to know**
+- They never get in the way of a click: only the cat can be clicked, not the space around them.
+- They hide while something fills the screen, such as a film or a game, and while you see all your windows.
+- With animations off, or while your PC saves power, they stay where they are: they sit, nap and wash, but don't walk.
+- Nothing bad can happen to them. They never get ill, and they don't get hungry while your PC is off or while you've sent them to bed.
 
 ### Startup apps
 See everything that starts by itself when you log in, and decide what may. A PC that has less to start is ready sooner.

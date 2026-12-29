@@ -30,6 +30,7 @@ import {LaunchMotion} from './launchMotion.js';
 import {Listening} from './listening.js';
 import {LookClock} from './lookClock.js';
 import {OwnLooks} from './ownLooks.js';
+import {Pets} from './pets.js';
 import {openTool} from './ownWindow.js';
 import {followOwnPictures} from './ownPictures.js';
 import {Contrast} from './contrast.js';
@@ -103,6 +104,7 @@ export class Docks {
         this.screenshots = new Screenshots(this.settings);
         this.lookClock = new LookClock(this);
         this.listening = new Listening(this);
+        this.pets = new Pets(this);
         this.magnifier = new Magnifier(this);
         this.launchMotion = new LaunchMotion(this);
         this.dragOff = new DragOff(this);
@@ -407,6 +409,7 @@ export class Docks {
         this.assistive.stop();
         this.statusItems.stop();
         this.weather.stop();
+        this.pets.stop();
         this.lookClock.stop();
         this.launchMotion.stop();
         this.time.touched = null;

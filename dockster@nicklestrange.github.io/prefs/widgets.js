@@ -14,7 +14,8 @@ import {_, N_} from '../shared/language.js';
 import {widgetInUse} from '../shared/layout.js';
 import {appRow, isOfKind} from './apps.js';
 import {AROUND, ASK_AGAIN, CALENDAR_CLICKS, CALENDAR_SHOWS, CALENDAR_VIEWS, CLEAR_TIMES, CLOCK_CLICKS, KEEP_COUNTS,
-    KEEP_TIMES, MAGNIFIER_SHAPES, METER_SHOWS, MUSIC_SHOWS, SOUND_LOOKS, TIME_FORMATS} from './choices.js';
+    KEEP_TIMES, MAGNIFIER_SHAPES, METER_SHOWS, MUSIC_SHOWS, PET_COATS, PET_NATURES, PET_SIZES,
+    SOUND_LOOKS, TIME_FORMATS} from './choices.js';
 import {colourRow} from './colours.js';
 import {lookRow} from './lookRow.js';
 import {comboRow, sliderRow, switchRow, unlessLocked, withNow} from './rows.js';
@@ -200,6 +201,40 @@ export function startupGroup(settings) {
         help: _('Click the button to see the apps that start with your session, add others, switch them off or remove them. ' +
             'Services, the small programs without a window, have a list of their own.'),
     }, [lookRow(settings, 'startup-look', _('Startup apps look'), _(BUTTON_HELP))]);
+}
+
+function petNameRow(settings) {
+    const row = new Adw.EntryRow({title: _('Name'), text: settings.get_string('pet-name'), show_apply_button: true});
+    row.connect('apply', () => settings.set_string('pet-name', row.text.trim()));
+    return row;
+}
+
+export function petGroup(settings) {
+    return widgetGroup(settings, {
+        title: _('Desktop pet'), description: _('A cat that lives on your screen.'),
+        key: 'show-pet', on: _('Show the desktop pet'),
+        help: _('They walk along the bottom of the screen, over your dock and on your windows. Move the pointer over them to pet them, or drag them to pick them up. ' +
+            'Click their button to see how they feel, to call them, or to send them to bed.'),
+    }, [
+        petNameRow(settings),
+        comboRow(settings, 'pet-coat', _('Cat'), _('What they look like.'), PET_COATS),
+        comboRow(settings, 'pet-nature', _('Nature'), _('What they like to do.'), PET_NATURES),
+        comboRow(settings, 'pet-size', _('Size of the pet'), _('How large they are on your screen.'), PET_SIZES),
+        switchRow(settings, 'pet-climbs', _('Climbs on windows'),
+            _('They jump and climb on top of your windows. Turn this off to keep them at the bottom of the screen.')),
+        switchRow(settings, 'pet-needs', _('Needs food, water and a litter box'),
+            _('Two bowls and a litter box stand at the bottom of the screen. Click a bowl to fill it, and the box to clean it; drag them to where you want them. ' +
+                'The cat gets hungry about every other hour while your PC is on. Nothing bad happens if you forget, but they will tell you.')),
+        switchRow(settings, 'pet-toys', _('Toys'),
+            _('A ball of yarn and a toy mouse. The cat bats them about, and you can throw them: drag one, and let go while you move.')),
+        switchRow(settings, 'pet-tree', _('Cat tree'),
+            _('To sleep on, to look about from, and to scratch. Click it to send the cat there, or drag it to where you want it.')),
+        switchRow(settings, 'pet-box', _('Cardboard box'),
+            _('To hide, play and sleep in. Click it to send the cat there, or drag it to where you want it; the cat rides along.')),
+        switchRow(settings, 'pet-sounds', _('Meows and purrs'),
+            _('They purr when you pet them, and meow when they want something. The sounds are as loud as your system’s other sounds.')),
+        lookRow(settings, 'pet-look', _('Pet button look'), _(BUTTON_HELP)),
+    ]);
 }
 
 export function musicGroup(settings) {

@@ -40,7 +40,7 @@ export const WIDGET_KINDS = {
     notifications: {keys: ['notifications-look'], width: 1, fields: {}, states: ['waiting', 'quiet']},
     trash: {keys: ['trash-look'], width: 1, fields: {}, states: ['empty', 'full']},
     button: {keys: ['notes-look', 'mindmaps-look', 'clipboard-look', 'passwords-look', 'screenshot-look',
-        'magnifier-look', 'startup-look'],
+        'magnifier-look', 'startup-look', 'pet-look'],
         width: 1, fields: {}, states: []},
     start: {keys: ['start-menu-look'], width: 1, fields: {}, states: [], icon: [0.19, 0.19, 0.62]},
     tray: {keys: ['tray-look'], width: 1.75, fields: {}, states: [],

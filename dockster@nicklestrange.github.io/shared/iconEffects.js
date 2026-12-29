@@ -337,6 +337,13 @@ export const ATTENTION = {
     pose: ({p}) => ({turn: 16 * sin(4 * TURN * p) * (1 - p), wide: 1 + 0.12 * bump(p), tall: 1 + 0.12 * bump(p)}),
 };
 
+/** For an icon that the pet plays with (dock/petPlans.js). */
+export const JIGGLE = {
+    period: 0.7,
+    rests: true,
+    pose: ({p}) => ({turn: 10 * sin(3 * TURN * p) * (1 - p), ...squash(-0.14 * sin(2 * TURN * p) * (1 - p))}),
+};
+
 export const launchEffect = name => LAUNCH[name] ?? null;
 export const hoverEffect = name => HOVER[name] ?? null;
 

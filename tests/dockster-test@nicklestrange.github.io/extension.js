@@ -67,6 +67,11 @@ import {weatherChecks} from './weather.js';
 import {calendarChecks} from './calendar.js';
 import {mindMapChecks} from './mindMaps.js';
 import {startupChecks} from './startup.js';
+import {petChecks} from './pet.js';
+import {petCareChecks} from './petCare.js';
+import {petBoxChecks} from './petBox.js';
+import {petPanelChecks} from './petPanel.js';
+import {petPlayChecks} from './petPlay.js';
 import {windowChecks} from './windows.js';
 import {backgroundChecks} from './background.js';
 
@@ -1981,7 +1986,7 @@ export default class DocksterTest extends Extension {
         await sleep(900);
         await this._shot('dock-menu-widgets');
         this._check('widgets are put on the dock from its menu, one after another',
-            choices.length === 23 && dock.widgetFor('show-trash') && dock.widgetFor('show-calendar') && dock.dockMenu.isOpen && ticked() === before + 2,
+            choices.length === 24 && dock.widgetFor('show-trash') && dock.widgetFor('show-calendar') && dock.dockMenu.isOpen && ticked() === before + 2,
             `${choices.length}, ${before}, ${ticked()}, ${dock.dockMenu.isOpen}`);
         pick('Trash');
         pick('Calendar');
@@ -2559,6 +2564,16 @@ export default class DocksterTest extends Extension {
             await mindMapChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'startup') {
             await startupChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'pet') {
+            await petChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'pet-box') {
+            await petBoxChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'pet-panel') {
+            await petPanelChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'pet-play') {
+            await petPlayChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'pet-care') {
+            await petCareChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'weather') {
             await weatherChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'windows') {

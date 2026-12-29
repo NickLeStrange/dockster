@@ -2869,6 +2869,145 @@
       <default>'classic'</default>
       <summary>What the button of the startup apps looks like</summary>
     </key>
+    <key name="show-pet" type="b">
+      <default>false</default>
+      <summary>Have a pet on the screen, and its button on the dock</summary>
+    </key>
+    <key name="pet-look" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="line"/>
+        <choice value="soft"/>
+        <choice value="round"/>
+        <choice value="glass"/>
+        <choice value="neon"/>
+        <choice value="sticker"/>
+        <choice value="jelly"/>
+        <choice value="gold"/>
+        <choice value="pawprint"/>
+        <choice value="gingercat"/>
+        <choice value="blackcat"/>
+        <choice value="siamese"/>
+        <choice value="boxcat"/>
+        <choice value="wool"/>
+        <choice value="fish"/>
+        <choice value="toymouse"/>
+        <choice value="milk"/>
+        <choice value="loaf"/>
+        <choice value="collar"/>
+        <choice value="circuitboard"/>
+        <choice value="hologram"/>
+        <choice value="codeeditor"/>
+        <choice value="blueprint"/>
+        <choice value="pixelquest"/>
+        <choice value="arcadehall"/>
+        <choice value="gaminglights"/>
+        <choice value="legendaryloot"/>
+        <choice value="executive"/>
+        <choice value="marble"/>
+        <choice value="swissposter"/>
+        <choice value="dragonfire"/>
+        <choice value="ancientrunes"/>
+        <choice value="thunderstorm"/>
+        <choice value="starship"/>
+        <choice value="spacestation"/>
+        <choice value="liquidchrome"/>
+        <choice value="neoncity"/>
+        <choice value="glitched"/>
+        <choice value="streettech"/>
+        <choice value="solargarden"/>
+        <choice value="greenhouse"/>
+        <choice value="windvalley"/>
+        <choice value="rainbowpride"/>
+        <choice value="progresspride"/>
+        <choice value="transpride"/>
+        <choice value="bipride"/>
+        <choice value="lesbianpride"/>
+        <choice value="gaypride"/>
+        <choice value="panpride"/>
+        <choice value="nonbinarypride"/>
+        <choice value="acepride"/>
+        <choice value="aropride"/>
+        <choice value="genderfluidpride"/>
+        <choice value="intersexpride"/>
+        <choice value="furryfox"/>
+        <choice value="furrywolf"/>
+        <choice value="furrypaws"/>
+        <choice value="femboy"/>
+        <choice value="catboy"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>What the button of the pet looks like</summary>
+    </key>
+    <key name="pet-coat" type="s">
+      <choices>
+        <choice value="ginger"/>
+        <choice value="grey"/>
+        <choice value="tuxedo"/>
+        <choice value="siamese"/>
+        <choice value="calico"/>
+        <choice value="bengal"/>
+        <choice value="russian"/>
+        <choice value="black"/>
+        <choice value="white"/>
+      </choices>
+      <default>'ginger'</default>
+      <summary>What the pet looks like</summary>
+    </key>
+    <key name="pet-nature" type="s">
+      <choices>
+        <choice value="playful"/>
+        <choice value="calm"/>
+        <choice value="grumpy"/>
+      </choices>
+      <default>'playful'</default>
+      <summary>What the pet likes to do</summary>
+    </key>
+    <key name="pet-name" type="s">
+      <default>''</default>
+      <summary>What the pet is called</summary>
+    </key>
+    <key name="pet-size" type="i">
+      <range min="1" max="3"/>
+      <default>2</default>
+      <summary>Pixels of the screen for one of the pet's</summary>
+    </key>
+    <key name="pet-climbs" type="b">
+      <default>true</default>
+      <summary>The pet goes on top of windows</summary>
+    </key>
+    <key name="pet-needs" type="b">
+      <default>true</default>
+      <summary>The pet has bowls and a litter box, and needs them</summary>
+    </key>
+    <key name="pet-toys" type="b">
+      <default>true</default>
+      <summary>There are toys for the pet</summary>
+    </key>
+    <key name="pet-sounds" type="b">
+      <default>true</default>
+      <summary>The pet meows and purrs</summary>
+    </key>
+    <key name="pet-box" type="b">
+      <default>true</default>
+      <summary>There is a cardboard box for the pet</summary>
+    </key>
+    <key name="pet-tree" type="b">
+      <default>true</default>
+      <summary>There is a cat tree</summary>
+    </key>
+    <key name="pet-state" type="a{sd}">
+      <default>{}</default>
+      <summary>How the pet and its bowls were</summary>
+    </key>
+    <key name="pet-places" type="a{sd}">
+      <default>{}</default>
+      <summary>Where its bowls, litter box and tree are, as parts of the display's width</summary>
+    </key>
+    <key name="pet-in-bed" type="b">
+      <default>false</default>
+      <summary>The pet is out of sight until it is called</summary>
+    </key>
     <key name="show-background-apps" type="b">
       <default>true</default>
       <summary>Show the icons of apps that run in the background on the dock</summary>
