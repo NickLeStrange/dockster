@@ -101,6 +101,7 @@ export class DockKeys {
         dock.keysShown = true; // it comes out, with what is hidden
         dock.redisplay();
         dock.autohide.update();
+        dock.skin?.syncKeys();
         this._label();
         this._showHint();
         this._wait();
@@ -111,9 +112,19 @@ export class DockKeys {
         const keys = keysInOrder(this._settings.get_string('dock-keys-style'), Object.keys(this._actions));
         this._items = new Map(this._dock.usableItems.slice(0, keys.length).map((item, i) => [keys[i], item]));
         for (const [key, item] of this._items) {
-            item.frame.showKey(key.toUpperCase());
-            item.opacity = isHidden(this._settings, hiddenBy(item)) ? 110 : 255;
+            this._placeOf(item).showKey(key.toUpperCase());
+            this._fade(item);
         }
+    }
+
+    /** What shows its key: a meter may be at an end of a super theme. */
+    _placeOf(item) {
+        return this._dock.skin?.endOf(item) ?? item.frame;
+    }
+
+    _fade(item) {
+        const actor = this._dock.skin?.endOf(item) ?? item;
+        actor.opacity = isHidden(this._settings, hiddenBy(item)) ? 110 : 255;
     }
 
     _showHint() {
@@ -189,9 +200,11 @@ export class DockKeys {
 
     /** Shows which one it is. */
     _pick(picked) {
-        this._picked?.item.frame.showKey(this._picked.key.toUpperCase());
+        if (this._picked)
+            this._placeOf(this._picked.item).showKey(this._picked.key.toUpperCase());
         this._picked = picked;
-        picked?.item.frame.showKey(picked.key.toUpperCase(), true);
+        if (picked)
+            this._placeOf(picked.item).showKey(picked.key.toUpperCase(), true);
     }
 
     _use(item) {
@@ -207,7 +220,7 @@ export class DockKeys {
             this._docks.sounds.toggle(apps);
         } else if (action === 'hide') {
             toggleHidden(this._settings, hiddenBy(item), item.labelText, {quiet: true});
-            item.opacity = isHidden(this._settings, hiddenBy(item)) ? 110 : 255;
+            this._fade(item);
         }
         if (!this._held)
             this.close();
@@ -224,7 +237,7 @@ export class DockKeys {
     close({gone = false} = {}) {
         if (!this._dock)
             return;
-        const dock = this._dock;
+        const dock = this._dock, ends = dock.skin?.endItems.map(item => dock.skin.endOf(item)) ?? [];
         this._dock = null;
         if (this._idleId)
             GLib.Source.remove(this._idleId);
@@ -241,7 +254,12 @@ export class DockKeys {
             item.frame.showKey(null);
             item.opacity = 255;
         }
+        for (const end of ends) {
+            end.showKey(null);
+            end.opacity = 255;
+        }
         dock.keysShown = false;
+        dock.skin?.syncKeys();
         dock.queueRedisplay();
         dock.autohide.queueCheck();
     }

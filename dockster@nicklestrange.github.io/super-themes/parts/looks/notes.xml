@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sticky notes in other looks -->
+<widgets>
+<widget for="notes" look="notebook">
+  <plate x="18" y="5" w="72" h="90" round="8" material="sign" bevel="6" shadow="5"/>
+  <plate x="74" y="5" w="8" h="90" material="accent" bevel="3"/>
+  <repeat count="5" y-step="16"><plate x="9" y="15" w="20" h="7" round="3.5" material="accent" bevel="3" shadow="3"/></repeat>
+  <plate x="36" y="22" w="32" h="16" round="4" material="sign" bevel="2.4" carve="yes"/>
+</widget>
+<widget for="notes" look="pencil">
+  <group x="50" y="50" turn="45"><group x="-50" y="-50">
+    <plate x="37" y="1" w="26" h="16" round="7" material="accent" bevel="6" shadow="4"/>
+    <plate x="37" y="15" w="26" h="56" material="sign" bevel="7" shadow="5"/>
+    <plate d="M 46 17 V 70 M 54 17 V 70" stroke="2" material="sign" bevel="1" carve="yes"/>
+    <plate d="M 37 71 H 63 L 50 100 Z" material="accent" bevel="6" shadow="4"/>
+    <fill d="M 45 89 H 55 L 50 100 Z" fill="#17120d"/>
+  </group></group>
+</widget>
+<widget for="notes" look="corkboard">
+  <plate x="3" y="9" w="94" h="82" round="6" material="sign" bevel="5" shadow="5"/>
+  <plate x="13" y="19" w="74" h="62" round="3" material="sign" bevel="3" carve="yes"/>
+  <group x="34" y="48" turn="-8"><plate x="-15" y="-18" w="30" h="34" round="2" material="accent" bevel="3" shadow="4"/></group>
+  <group x="67" y="51" turn="7"><plate x="-14" y="-19" w="28" h="32" round="2" material="accent" bevel="3" shadow="4"/></group>
+  <plate cx="33" cy="33" r="5" material="sign" bevel="4" shadow="3"/><plate cx="68" cy="36" r="5" material="sign" bevel="4" shadow="3"/>
+</widget>
+<widget for="notes" look="scroll">
+  <plate x="19" y="14" w="62" h="72" material="sign" bevel="4" shadow="5"/>
+  <repeat count="4" y-step="12"><plate x="30" y="30" w="40" h="4.6" round="2.3" material="accent" bevel="2"/></repeat>
+  <repeat count="2" y-step="70"><plate x="9" y="7" w="82" h="16" round="8" material="sign" bevel="7" shadow="5"/><plate cx="9" cy="15" r="7" material="accent" bevel="5" shadow="3"/><plate cx="91" cy="15" r="7" material="accent" bevel="5" shadow="3"/></repeat>
+</widget>
+<widget for="notes" look="paperplane">
+  <plate d="M 97 6 L 40 62 L 44 95 L 58 73 Z" material="accent" bevel="4" shadow="4"/>
+  <plate d="M 97 6 L 3 44 L 32 58 Z" material="sign" bevel="4" shadow="4"/>
+  <plate d="M 97 6 L 48 65 L 78 82 Z" material="sign" bevel="5" shadow="5"/>
+</widget>
+<widget for="notes" look="typewriter">
+  <plate x="26" y="3" w="48" h="40" round="3" material="accent" bevel="3" shadow="4"/>
+  <repeat count="2" y-step="10"><plate x="34" y="13" w="32" h="4" round="2" material="accent" bevel="1.6" carve="yes"/></repeat>
+  <plate x="6" y="36" w="88" h="14" round="7" material="sign" bevel="6" shadow="4"/>
+  <plate d="M 16 48 H 84 L 95 92 H 5 Z" material="sign" bevel="6" shadow="5"/>
+  <repeat count="4" x-step="16"><plate cx="26" cy="63" r="5" material="accent" bevel="4" shadow="2"/></repeat>
+  <repeat count="5" x-step="16"><plate cx="18" cy="78" r="5" material="accent" bevel="4" shadow="2"/></repeat>
+</widget>
+<widget for="notes" look="cat"><use part="cat-head"/><use part="cat-face"/></widget>
+<widget for="notes" look="lightbulb"><use part="lightbulb"/></widget>
+<widget for="notes" look="octopus">
+  <mirror at="50">
+    <plate d="M 30 58 C 26 78 14 76 6 88" stroke="10" ends="round" material="sign" bevel="5" shadow="4"/>
+    <plate d="M 42 62 C 42 80 34 84 30 95" stroke="10" ends="round" material="sign" bevel="5" shadow="4"/>
+  </mirror>
+  <plate d="M 50 4 C 78 4 86 24 82 42 C 78 60 66 68 50 68 C 34 68 22 60 18 42 C 14 24 22 4 50 4 Z" material="sign" bevel="12" shadow="5"/>
+  <mirror at="50"><fill cx="37" cy="42" r="8" fill="#f6f0dc"/><fill cx="39" cy="43" r="4.4" fill="#17120d"/><plate cx="30" cy="20" r="4" material="accent" bevel="3"/></mirror>
+</widget>
+<widget for="notes" look="toast">
+  <plate d="M 26 8 H 74 C 98 8 98 36 84 40 V 84 C 84 91 80 94 74 94 H 26 C 20 94 16 91 16 84 V 40 C 2 36 2 8 26 8 Z" material="sign" bevel="7" shadow="5"/>
+  <plate d="M 38 36 H 62 V 60 H 38 Z" material="accent" bevel="6" shadow="3"/>
+</widget>
+</widgets>

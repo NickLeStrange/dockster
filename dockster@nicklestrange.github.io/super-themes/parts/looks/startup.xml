@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Startup apps in other looks -->
+<widgets>
+<widget for="startup" look="sunrise">
+  <repeat count="7" turn="30" cx="50" cy="66"><plate d="M 8 63 L 22 66 L 8 69 Z" material="accent" bevel="2.4" shadow="2"/></repeat>
+  <plate d="M 20 68 C 20 30 80 30 80 68 Z" material="accent" bevel="12" shadow="5"/>
+  <plate x="3" y="66" w="94" h="10" round="5" material="sign" bevel="5" shadow="4"/><plate x="18" y="82" w="64" h="9" round="4.5" material="sign" bevel="4" shadow="4"/>
+</widget>
+<widget for="startup" look="coffee"><use part="steam"/><use part="coffee"/></widget>
+<widget for="startup" look="sprout">
+  <plate d="M 50 62 V 34" stroke="6" material="sign" bevel="3" shadow="3"/>
+  <plate d="M 50 38 C 46 14 26 8 8 12 C 10 32 28 44 50 38 Z" material="sign" bevel="6" shadow="4"/><plate d="M 50 34 C 52 10 74 2 92 6 C 92 26 72 40 50 34 Z" material="sign" bevel="6" shadow="4"/>
+  <plate d="M 24 66 H 76 L 68 96 H 32 Z" material="accent" bevel="7" shadow="5"/><plate x="19" y="59" w="62" h="12" round="5" material="accent" bevel="5" shadow="4"/>
+</widget>
+<widget for="startup" look="trafficlight"><use part="traffic-light"/></widget>
+<widget for="startup" look="racecar">
+  <plate d="M 2 66 C 4 52 20 52 30 48 C 36 36 60 34 68 46 L 86 48 V 32 H 97 V 72 H 6 C 3 72 2 70 2 66 Z" material="sign" bevel="8" shadow="5"/>
+  <fill d="M 40 47 C 44 41 54 41 58 47 Z" fill="#17120d"/><plate x="24" y="55" w="50" h="6" round="3" material="accent" bevel="3"/>
+  <repeat count="2" x-step="52"><fill cx="24" cy="74" r="15" fill="#17120d"/><plate cx="24" cy="74" r="13" inner-r="7" material="accent" bevel="3" shadow="3"/></repeat>
+</widget>
+<widget for="startup" look="sneaker">
+  <plate d="M 8 26 C 20 34 28 30 36 22 C 48 44 64 52 84 54 C 95 56 97 66 96 76 H 6 C 4 60 4 42 8 26 Z" material="sign" bevel="7" shadow="5"/>
+  <plate x="3" y="73" w="94" h="13" round="6" material="accent" bevel="5" shadow="4"/>
+  <repeat count="3" x-step="11" y-step="7"><plate d="M 38 40 L 47 32" stroke="4.4" ends="round" material="accent" bevel="2" shadow="2"/></repeat>
+</widget>
+<widget for="startup" look="jackbox">
+  <plate d="M 50 54 L 40 48 L 60 42 L 44 36" stroke="5" ends="round" material="accent" bevel="2.4" shadow="3"/>
+  <plate cx="50" cy="24" r="16" material="sign" bevel="9" shadow="4"/><plate d="M 34 16 L 50 -2 L 66 16 Z" material="accent" bevel="5" shadow="3"/>
+  <mirror at="50"><fill cx="44" cy="23" r="3" fill="#17120d"/></mirror><fill d="M 43 31 C 47 35 53 35 57 31" stroke="2.8" ends="round" fill="#17120d"/>
+  <plate x="14" y="54" w="72" h="42" round="5" material="sign" bevel="7" shadow="5"/><plate d="M 50 60 L 62 75 L 50 90 L 38 75 Z" material="accent" bevel="5" shadow="2"/>
+</widget>
+<widget for="startup" look="popper">
+  <plate d="M 6 94 L 28 34 L 66 72 Z" material="sign" bevel="8" shadow="5"/><plate d="M 21 54 L 46 80 M 14 74 L 27 87" stroke="6" material="accent" bevel="3"/>
+  <plate d="M 50 46 C 60 30 50 22 58 8 M 60 54 C 74 46 80 56 94 46" stroke="5" ends="round" material="accent" bevel="2.4" shadow="3"/>
+  <plate cx="78" cy="18" r="6" material="sign" bevel="5" shadow="3"/><plate cx="36" cy="14" r="5" material="accent" bevel="4" shadow="3"/><plate cx="86" cy="72" r="5" material="sign" bevel="4" shadow="3"/><plate cx="70" cy="34" r="4.4" material="sign" bevel="3" shadow="2"/>
+</widget>
+<widget for="startup" look="robot"><use part="robot-head"/><use part="robot-face"/></widget>
+<widget for="startup" look="rooster">
+  <plate d="M 38 20 C 34 6 46 4 48 12 C 52 2 62 4 60 14 C 68 8 74 16 66 26 Z" material="accent" bevel="5" shadow="3"/>
+  <plate d="M 50 14 C 72 14 74 32 72 44 C 84 60 80 95 50 95 C 20 95 16 60 28 44 C 26 32 28 14 50 14 Z" material="sign" bevel="10" shadow="5"/>
+  <plate d="M 42 38 H 58 L 50 54 Z" material="accent" bevel="5" shadow="3"/><plate d="M 45 54 C 40 68 60 68 55 54 Z" material="accent" bevel="4" shadow="2"/>
+  <mirror at="50"><fill cx="38" cy="33" r="4.4" fill="#17120d"/><plate d="M 26 62 C 18 74 26 86 36 88 C 38 76 36 66 26 62 Z" material="accent" bevel="4" shadow="2"/></mirror>
+</widget>
+</widgets>

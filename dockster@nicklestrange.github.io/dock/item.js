@@ -30,7 +30,8 @@ class DockItem extends St.Button {
         this._delegate = this; // drag source: GNOME's dash and app grid read `source.app`
         this.image = new IconImage(size => this.makePicture(size));
         this.syncTint();
-        this._frame = new IconFrame(dock, this.makeContent());
+        this.filling = this.makeContent();
+        this._frame = new IconFrame(dock, this.filling);
         this.set_child(this._frame);
         this.connect('clicked', (_button, button) => {
             dock.previews.close();
@@ -142,6 +143,7 @@ class DockItem extends St.Button {
     vfunc_allocate(box) {
         super.vfunc_allocate(box);
         const {x1, y1} = this.frame.get_allocation_box();
+        this.slot?.allocate(x1, y1); // (superSkin.js)
         for (const under of [this._tile, this._ground])
             under?.allocate(new Clutter.ActorBox({
                 x1: -x1,

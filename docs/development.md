@@ -83,6 +83,11 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `screenshot.js`, `screenshotPicker.js`, `screenshotWidget.js`, `savedNotices.js` | Taking and saving a screenshot; choosing what to take, or to record; the camera; the messages that something is saved |
 | `recorder.js`, `recordingCanvas.js`, `recordingTools.js` | Recording a video, with GNOME's own recorder (`org.gnome.Shell.Screencast`); drawing on the screen meanwhile; the bar for that |
 | `backgroundApps.js`, `statusItems.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; their menus; where they report to (StatusNotifierItem) |
+| `superSkin.js`, `superSign.js`, `superPanels.js` | [Super themes](super-themes.md): the bar, slots, orbs and corners of a dock; the look of each widget; the frame and colours of fly-outs |
+| `superLoading.js` | Keeps a dock out of sight until its super theme's pictures are there, and shows how far that is |
+| `superSlot.js`, `radialSkin.js` | The slot one thing stands in; the radial dock in a super theme |
+| `superLook.js`, `superMotion.js`, `superShader.js`, `liquid.js`, `shaderEffect.js` | Showing one thing of a super theme, with all that moves in it; how it moves; a theme's own shaders; the liquid in orbs; shaders, in each version of GNOME |
+| `quiet.js` | Rest for everything while a window fills a screen |
 | `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js`, `temperature.js` | The widgets, and where the meters' numbers and temperatures come from |
 | `calendarPanel.js`, `calendarViews.js`, `calendarEvents.js` | What opens above the calendar; its day, week and month; what is in the user's calendars (GNOME Shell's own source of events, and Evolution Data Server for their places and notes) |
@@ -91,6 +96,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `gradients.js`, `colours.js`, `shapes.js`, `dates.js` | Drawing gradients; colours; rounded boxes; dates as text |
 | `dockPlace.js` | The places a dock can be in, for its menu, the settings and `placement.js` |
 | `language.js` | Which language to use, and the texts, dates and numbers in it |
+| `superXml.js`, `superTheme.js`, `superShader.js`, `superPath.js`, `superLight.js`, `superText.js` | Reading a super theme's XML; what it says, and what is wrong with it; which shaders are safe; its shapes, light and writing |
+| `superThemes.js`, `superWidgets.js`, `superPictures.js` | Which super themes there are; whose look a widget has; having pictures made and keeping them (`tools/superForge.js`, a program of its own, draws them) |
 | `ownLooks.js` | Looks that the user made: what can be in them, and checking it ([how they are written](own-looks.md)) |
 | `looks.js`, `pen.js`, `moving.js` | All looks of the widgets, by their setting; what they are drawn with; which of the chosen ones move |
 | `digitalLooks.js`, `analogLooks.js`, `calendarLooks.js`, `meterLooks.js`, `bellLooks.js`, `trashLooks.js`, `trayLooks.js`, `workspaceLooks.js`, `startLooks.js`, `backgroundLooks.js` | The looks of each widget |
@@ -119,6 +126,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `shellLink.js` | How Dockster's own windows and the dock talk to each other |
 | `noteColours.js`, `noteText.js` | Sticky notes: their colours; what is written in them, with its formatting |
 | `alarmTimes.js`, `alarmSounds.js` | When an alarm rings next; the built-in sounds |
+| `pngFile.js` | Writes a picture, and notices when that fails |
 | `storage.js`, `openssl.js`, `vault.js`, `backup.js` | Dockster's own files; encryption with the `openssl` program; vaults that a password opens; backups |
 | **`prefs/`** | |
 | `topics.js` | All settings by topic: both settings windows are made from it |

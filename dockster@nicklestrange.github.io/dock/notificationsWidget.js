@@ -43,7 +43,8 @@ class NoticesBubble extends DockBubble {
         header.add_child(this.quiet);
         frame.add_child(header);
         this.list = new NoticeList(notices, null,
-            {most: Math.min(ROWS, Math.floor((this.room[1] - 120) / 84)), opened: () => this.close()});
+            {most: Math.min(ROWS, Math.floor((this.room[1] - 120) / 84)), opened: () => this.close(),
+                time: this.dock.docks.time});
         this._none = paragraph(_('Nothing new. Notifications from your apps show up here.'),
             {style_class: 'dockster-stack-note'});
         frame.add_child(this.list);

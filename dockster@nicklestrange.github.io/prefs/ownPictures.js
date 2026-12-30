@@ -10,6 +10,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import {_} from '../shared/language.js';
+import {writePng} from '../shared/pngFile.js';
 
 const LARGEST = 512, LARGEST_FRAME = 256, LARGEST_SHEET = 4096; // px
 const MOST_FRAMES = 60;
@@ -100,7 +101,7 @@ export function makePicture(files, folder, name, {isSheet = false} = {}) {
     });
     cr.$dispose();
     GLib.mkdir_with_parents(folder.get_path(), 0o700);
-    sheet.writeToPNG(folder.get_child(name).get_path());
+    writePng(sheet, folder.get_child(name).get_path());
     return {
         picture: name,
         frames: frames.length,

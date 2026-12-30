@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The calendar in other looks -->
+<widgets>
+<define name="day-dark"><text field="day" x="0" y="0" w="70" h="50" size="50" weight="700" colour="#ffffff" align="middle" shadow="4"/></define>
+<define name="hollow"><fill x="0" y="0" w="70" h="50" round="6" fill="#1c1712 #0c0a08" opacity="0.85"/><use part="day-dark"/></define>
+<widget for="calendar" look="notebook"><plate x="14" y="5" w="78" h="90" round="8" material="sign" bevel="6" shadow="5"/><repeat count="5" y-step="16"><plate x="5" y="15" w="20" h="7" round="3.5" material="accent" bevel="3" shadow="3"/></repeat><group x="30" y="26" scale="0.8"><use part="hollow"/></group></widget>
+<widget for="calendar" look="tearoff">
+  <plate d="M 10 24 H 90 V 78 L 74 95 H 10 Z" material="sign" bevel="5" shadow="5"/><plate d="M 74 95 V 78 H 90 Z" material="accent" bevel="3" shadow="3"/><plate x="6" y="6" w="88" h="22" round="6" material="accent" bevel="6" shadow="4"/><mirror at="50"><fill cx="30" cy="17" r="4" fill="#17120d"/></mirror><group x="17" y="33" scale="0.94"><use part="hollow"/></group>
+</widget>
+<widget for="calendar" look="blocks"><plate x="4" y="14" w="92" h="66" round="8" material="sign" bevel="8" shadow="5"/><plate x="2" y="80" w="96" h="14" round="4" material="accent" bevel="5" shadow="4"/><group x="13" y="21" scale="1.05"><use part="hollow"/></group></widget>
+<widget for="calendar" look="cat"><use part="cat-head"/><group x="20" y="38" scale="0.86"><use part="hollow"/></group></widget>
+<widget for="calendar" look="bear">
+  <mirror at="50"><plate cx="22" cy="22" r="17" material="sign" bevel="8" shadow="4"/><plate cx="22" cy="22" r="8" material="accent" bevel="5"/></mirror><plate d="M 50 12 C 80 12 93 34 93 56 C 93 80 74 95 50 95 C 26 95 7 80 7 56 C 7 34 20 12 50 12 Z" material="sign" bevel="10" shadow="5"/><group x="18" y="34" scale="0.92"><use part="hollow"/></group>
+</widget>
+<widget for="calendar" look="polaroid"><group x="50" y="50" turn="-5"><plate x="-41" y="-46" w="82" h="92" round="4" material="sign" bevel="4" shadow="5"/><group x="-34" y="-37" scale="0.97"><use part="hollow"/></group><plate x="-26" y="24" w="52" h="7" round="3.5" material="accent" bevel="3"/></group></widget>
+<widget for="calendar" look="stamp">
+  <repeat count="6" x-step="15.6"><plate cx="11" cy="8" r="7" material="sign" bevel="3" shadow="3"/><plate cx="11" cy="92" r="7" material="sign" bevel="3" shadow="3"/></repeat><repeat count="6" y-step="15.6"><plate cx="8" cy="11" r="7" material="sign" bevel="3" shadow="3"/><plate cx="92" cy="11" r="7" material="sign" bevel="3" shadow="3"/></repeat><plate x="8" y="8" w="84" h="84" material="sign" bevel="3"/><plate x="14" y="14" w="72" h="72" hole="3" material="accent" bevel="1.4"/><group x="17" y="26" scale="0.94"><use part="hollow"/></group>
+</widget>
+<widget for="calendar" look="cake">
+  <repeat count="3" x-step="20"><plate x="27" y="14" w="6" h="22" round="2" material="accent" bevel="3" shadow="2"/><glow cx="30" cy="9" r="11" colour="#ffb84a" opacity="1" animate="flicker" seconds="1.5"/><fill d="M 30 2 C 35 9 33 14 30 14 C 27 14 25 9 30 2 Z" fill="#fff4b0 #ff9a2a"/></repeat>
+  <plate x="6" y="34" w="88" h="56" round="8" material="sign" bevel="8" shadow="5"/><plate d="M 6 42 C 6 34 12 32 16 32 H 84 C 90 32 94 34 94 42 C 88 54 82 42 76 48 C 68 56 60 42 50 48 C 42 54 34 42 26 48 C 18 54 12 46 6 42 Z" material="accent" bevel="4" shadow="3"/><plate x="1" y="88" w="98" h="9" round="4.5" material="sign" bevel="4" shadow="3"/><group x="24" y="50" scale="0.74"><use part="hollow"/></group>
+</widget>
+<widget for="calendar" look="ghost"><use part="ghost"/><group x="22" y="26" scale="0.8"><use part="hollow"/></group></widget>
+<widget for="calendar" look="ticket"><plate d="M 3 20 H 97 V 40 C 86 40 86 60 97 60 V 80 H 3 V 60 C 14 60 14 40 3 40 Z" material="sign" bevel="6" shadow="5"/><repeat count="5" y-step="12"><fill x="20" y="24" w="3" h="6" fill="#17120d"/></repeat><group x="27" y="27" scale="0.86"><use part="hollow"/></group></widget>
+<widget for="calendar" look="leaf"><plate d="M 50 2 C 88 18 98 50 82 80 C 72 94 60 92 50 88 C 40 92 28 94 18 80 C 2 50 12 18 50 2 Z" material="sign" bevel="9" shadow="5"/><plate d="M 50 84 V 98" stroke="6" ends="round" material="accent" bevel="3" shadow="3"/><group x="19" y="32" scale="0.88"><use part="hollow"/></group></widget>
+<widget for="calendar" look="moon"><plate cx="50" cy="50" r="47" material="sign" bevel="13" shadow="5"/><plate cx="24" cy="22" r="7" material="sign" bevel="3" carve="yes"/><plate cx="72" cy="84" r="6" material="sign" bevel="3" carve="yes"/><group x="16" y="25" scale="0.97"><use part="hollow"/></group></widget>
+<widget for="calendar" look="gift"><mirror at="50"><plate d="M 49 24 C 40 2 18 2 18 14 C 18 24 34 26 49 24 Z" stroke="7" material="accent" bevel="3.4" shadow="4"/></mirror><plate x="8" y="24" w="84" h="72" round="5" material="sign" bevel="7" shadow="5"/><plate x="43" y="24" w="14" h="72" material="accent" bevel="4"/><group x="18" y="37" scale="0.92"><use part="hollow"/></group></widget>
+</widgets>

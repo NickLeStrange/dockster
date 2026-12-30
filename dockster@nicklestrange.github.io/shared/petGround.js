@@ -1,38 +1,54 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // What the pet can stand on: the floor of a display, the dock, and as much of the upper edges of windows as shows.
-// Each is {y, left, right, rect}: rect is of the window (with its id), or null; with a `part` it is a perch of the
+// Each is {y, left, right, rect}: rect is of the window (with its id), or null, and `sides` how far down its left and
+// its right side show, before another window covers them, or what clings there; with a `part` it is a perch of the
 // cat tree (petCare.js); the dock has isDock. All in px of the screen.
 
 const NARROWEST = 30, HEADROOM = 40, HALF = 18; // px of the drawing
 const NEAR = 3;
 const [EDGE, OUT] = [7, 22]; // px of the drawing: from its middle to its paws at an edge, and to where it lands
+const [BESIDE, ONTO] = [34, 8]; // px of the drawing: the room it takes as it climbs, off the window's side and on it
 const [HIGH, WIDE] = [70, 100]; // as far as it can jump, in px of the drawing
 
 /** Without what is hidden from `from` to `to`. */
 const without = (parts, from, to) => parts.flatMap(([left, right]) =>
     [[left, Math.min(right, from)], [Math.max(left, to), right]].filter(([a, b]) => b > a));
 
+/** How far down the sides of a window show, with those before it: [left, right], as y. */
+function shownSides({x, y, width, height}, before, px) {
+    return [[x - BESIDE * px, x + ONTO * px], [x + width - ONTO * px, x + width + BESIDE * px]].map(([from, to]) =>
+        before.filter(over => over.x < to && over.x + over.width > from && over.y + over.height > y)
+            .reduce((shown, over) => Math.min(shown, Math.max(y, over.y)), y + height));
+}
+
 /**
  * display: its {x, y, width, height}; floor: how far down it can be used; dock: the rectangle of one at the bottom, or
- * null; windows: their rectangles, the lowest first; px: of the screen for one of the drawing
+ * null, with {before, after}: px at its ends that something higher takes, and {beside}: that sticks out as far past it;
+ * windows: their rectangles, the lowest first; px: of the screen for one of the drawing
  */
 export function surfacesOf({display, floor, dock = null, windows = [], px}) {
     const {y: top} = display, out = [], half = HALF * px;
     const left = display.x + half, right = display.x + display.width - half; // all of it stays on the screen
     const add = (y, parts, rect = null, more = {}) => parts.filter(([a, b]) => b - a >= NARROWEST * px)
         .forEach(([a, b]) => out.push({y, left: a, right: b, rect, ...more}));
-    if (dock)
-        add(dock.y, [[Math.max(left, dock.x), Math.min(right, dock.x + dock.width)]], null, {isDock: true});
-    add(floor, dock ? without([[left, right]], dock.x - half, dock.x + dock.width + half) : [[left, right]]);
+    if (dock) {
+        const {before = 0, after = 0, beside = [0, 0]} = dock, clear = taken => taken && taken + half;
+        const [from, to] = [dock.x, dock.x + dock.width];
+        add(dock.y, [[Math.max(left, from + clear(before)), Math.min(right, to - clear(after))]], null,
+            {isDock: true, taken: dock.beside ? null : [before, after]});
+        add(floor, without([[left, right]], from - beside[0] - half, to + beside[1] + half));
+    } else {
+        add(floor, [[left, right]]);
+    }
     windows.forEach((rect, i) => {
         const {x, y} = rect;
         if (y - HEADROOM * px < top || y > (dock ? dock.y : floor) - NEAR)
             return;
-        const parts = windows.slice(i + 1).filter(over => over.y < y && over.y + over.height > y)
+        const before = windows.slice(i + 1), parts = before.filter(over => over.y < y && over.y + over.height > y)
             .reduce((shown, over) => without(shown, over.x, over.x + over.width),
                 [[Math.max(left, x), Math.min(right, x + rect.width)]]);
-        add(y, parts, rect);
+        add(y, parts, rect, {sides: shownSides(rect, before, px)});
     });
     return out;
 }
@@ -82,14 +98,14 @@ export function walls(on, surfaces, display, px) {
         out.push({x: display.x + 1, faces: -1, bottom: on.y});
     if (on.right >= display.x + display.width - half)
         out.push({x: display.x + display.width - 1, faces: 1, bottom: on.y});
-    for (const {rect, y, left, right} of surfaces) {
-        const bottom = rect && Math.min(on.y, rect.y + rect.height);
-        if (!rect || rect === on.rect || on.y - y < tall || on.y - bottom > low)
+    for (const {rect, sides, y, left, right} of surfaces) {
+        if (!rect || rect === on.rect || on.y - y < tall)
             continue;
-        if (left === rect.x)
-            out.push({x: left, faces: 1, bottom});
-        if (right === rect.x + rect.width)
-            out.push({x: right, faces: -1, bottom});
+        const [toLeft, toRight] = sides.map(shown => Math.min(on.y, shown));
+        if (left === rect.x && on.y - toLeft <= low)
+            out.push({x: left, faces: 1, bottom: toLeft});
+        if (right === rect.x + rect.width && on.y - toRight <= low)
+            out.push({x: right, faces: -1, bottom: toRight});
     }
     return out.filter(({x, faces}) => (faces > 0 ? x - on.left : on.right - x) >= room);
 }
@@ -114,16 +130,18 @@ export function jump(on, to, x, px) {
         .sort((a, b) => Math.abs(a.from - x) - Math.abs(b.from - x))[0] ?? (to.rect ? straight : null);
 }
 
+/** Whether there is the side of a window to hold on to, and nothing before it. */
+export const canCling = (surfaces, x, y) => surfaces.some(({rect, sides}) => rect &&
+    (rect.x === x && y <= sides[0] || rect.x + rect.width === x && y <= sides[1]));
+
 /** The side of a window it can climb from where it is: {x, faces: 1 or -1, bottom}, or null. */
 export function wall(on, to, display, px) {
-    const {rect} = to, room = 34 * px;
+    const {rect, sides} = to, room = BESIDE * px;
     if (!rect || to.y >= on.y)
         return null;
-    const bottom = Math.min(on.y, rect.y + rect.height);
-    if (on.y - bottom > HIGH * px)
-        return null;
     return [{x: rect.x, faces: 1, at: to.left}, {x: rect.x + rect.width, faces: -1, at: to.right}]
-        .filter(({x, faces, at}) => at === x && isOver(on, x) &&
+        .map((side, i) => ({...side, bottom: Math.min(on.y, sides[i])}))
+        .filter(({x, faces, at, bottom}) => at === x && isOver(on, x) && bottom > to.y && on.y - bottom <= HIGH * px &&
             (faces > 0 ? x - display.x : display.x + display.width - x) >= room)
-        .map(({x, faces}) => ({x, faces, bottom}))[0] ?? null;
+        .map(({x, faces, bottom}) => ({x, faces, bottom}))[0] ?? null;
 }

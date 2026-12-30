@@ -146,10 +146,12 @@ export function badgesFor(settings, {count, sound, media}) {
     return [...places];
 }
 
-/** How high badges are on an icon of this size: as set, but so that those in one place fit beside each other. */
-export function badgeHeight(settings, size, badges) {
+/**
+ * How high badges are on an icon of this size: as set, but so that those in one place fit beside each other. least: px
+ */
+export function badgeHeight(settings, size, badges, least = 12) {
     const wide = badges.reduce((sum, b) => sum + badgeAspect(b.shape, typeof b.what === 'string' ? b.what : ''), 0);
-    return Math.round(Math.min(Math.max(12, size * settings.get_int('badge-size') / 100), size * 1.1 / wide));
+    return Math.round(Math.min(Math.max(least, size * settings.get_int('badge-size') / 100), size * 1.1 / wide));
 }
 
 /** Where a row of badges of this size goes on an icon, [x, y]. */

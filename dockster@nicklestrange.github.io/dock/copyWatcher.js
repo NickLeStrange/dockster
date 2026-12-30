@@ -2,7 +2,6 @@
 //
 // Reads what is copied, once an app says that it copied something. What a password manager marks as secret isn't read.
 
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
@@ -92,4 +91,3 @@ export function fingerprint(content) {
 }
 
 export const copyText = text => clipboard().set_text(CLIPBOARD, text);
-export const nameOf = uri => GLib.filename_display_name(Gio.File.new_for_uri(uri).get_basename() ?? uri);

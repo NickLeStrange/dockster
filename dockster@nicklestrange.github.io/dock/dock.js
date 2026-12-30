@@ -17,6 +17,7 @@ import St from 'gi://St';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {isLight} from '../shared/colours.js';
 import {isUpright} from '../shared/dockPlace.js';
 import {_} from '../shared/language.js';
 import {followAccent} from './accent.js';
@@ -45,6 +46,7 @@ import {setPlaced} from './reading.js';
 import {ShowAppsButton} from './showApps.js';
 import {ShowDesktopButton} from './showDesktop.js';
 import {SolidBackground} from './solid.js';
+import {SuperSkin} from './superSkin.js';
 import {holdsFocus, scaleFactor, toggleStyleClass} from './util.js';
 import {scrollWorkspaces} from './wheel.js';
 import {WidgetDrops} from './widgetDrops.js';
@@ -77,7 +79,7 @@ class Dockster extends St.BoxLayout {
         this.windows = new DockWindows(this);
         this.colours = new DockColours(this);
         this.arrangement = new Arrangement(this);
-        this.look = new DockLook(this, () => this._onLightChanged());
+        this.look = new DockLook(this, () => this.onLightChanged());
         this.fit = new Fit(this);
         this.keysShown = false; // dockKeys.js: what is hidden shows too
 
@@ -112,6 +114,7 @@ class Dockster extends St.BoxLayout {
         this.syncSpacing();
         this.applyPosition();
         this.redisplay();
+        this.skin = new SuperSkin(this);
         this.autohide.syncRadial();
     }
 
@@ -127,7 +130,7 @@ class Dockster extends St.BoxLayout {
             return Clutter.EVENT_STOP;
         });
         this.connect('scroll-event', (_actor, event) => scrollWorkspaces(this.settings, event));
-        this.connect('key-press-event', (_actor, event) => this._leaveByKey(event));
+        this.connect('key-press-event', (_actor, event) => this.onKey(event));
         global.stage.connectObject('notify::key-focus', () => this._syncKeyFocus(), this);
         this._appSystem.connectObject(
             'installed-changed', () => this.queueRedisplay(),
@@ -172,7 +175,7 @@ class Dockster extends St.BoxLayout {
 
     /** Icons grow under the pointer; beside titles there is no room for that. */
     get zooms() {
-        return this.settings.get_boolean('icon-zoom') && !this.titleWidth;
+        return this.settings.get_boolean('icon-zoom') && !this.titleWidth && !this.skin?.on;
     }
 
     /** How large icons can get, times their size: 1 with the zoom off. */
@@ -247,12 +250,19 @@ class Dockster extends St.BoxLayout {
     }
 
     /** Not while it is hidden, or a fullscreen window is over it (GNOME takes it away then). */
-    get isSeen() {
+    get isThere() {
         return this.mapped && this.autohide.inSight;
+    }
+
+    /** The same, but not while it rests behind a game or a film either (quiet.js). */
+    get isSeen() {
+        return this.isThere && !this.docks.quiet.on;
     }
 
     /** What moves on it waits until it can be seen. */
     syncSeen() {
+        this.docks.quiet.sync();
+        this.skin?.syncSeen();
         this.docks.lookClock.wake();
         this._allItems.forEach(item => item.syncSeen?.());
         this._markedIcons.forEach(icon => icon.frame.progress.syncSeen(this.isSeen));
@@ -306,7 +316,7 @@ class Dockster extends St.BoxLayout {
     /** What can be used, by keyboard too: the same, but for lines, and the icons of single windows. */
     get usableItems() {
         return this.zoomItems.filter(item => (item.placeKey || item.window) && item !== this.showDesktop &&
-            !(item instanceof OwnSeparator));
+            !(item instanceof OwnSeparator)).concat(this.skin?.endItems ?? []);
     }
 
     /** What moves when the icons zoom: everything shown on the dock but the taskbar's spacers. */
@@ -372,12 +382,13 @@ class Dockster extends St.BoxLayout {
 
     // ---- Colours ----
 
-    /** The background is. */
+    /** The background is, or what a super theme puts there. */
     get isLight() {
-        return this.look.isLight;
+        const ink = this.skin?.ink;
+        return ink ? !isLight(ink) : this.look.isLight;
     }
 
-    _onLightChanged() {
+    onLightChanged() {
         toggleStyleClass(this, 'dockster-light', this.isLight);
         this.syncSeparators();
         this.syncMarks();
@@ -427,6 +438,7 @@ class Dockster extends St.BoxLayout {
         this.syncSeparators();
         this.refreshWidgets();
         this.syncMarks(); // icons that move do so away from the edge
+        this.skin?.load(); // (it is for the bottom only)
         this.placement.syncPanel(); // (another display may be the one with the top bar)
     }
 
@@ -461,6 +473,7 @@ class Dockster extends St.BoxLayout {
         for (const icon of this._allItems)
             icon.setIconSize(this.iconSize);
         this.syncMarks(); // as long as the icons are wide
+        this.skin?.sync();
     }
 
     syncTitles() {
@@ -494,6 +507,7 @@ class Dockster extends St.BoxLayout {
     refreshWidgets() {
         for (const item of [...this.widgets, this.flyOut])
             item.refresh();
+        this.skin?.sync();
         this.placement.queueUpdate(); // their widths may have changed, though not the taskbar's own
     }
 
@@ -566,15 +580,17 @@ class Dockster extends St.BoxLayout {
 
     /** While the keyboard is on it, it is out. */
     _syncKeyFocus() {
-        const has = holdsFocus(this);
+        const has = holdsFocus(this) || Boolean(this.skin?.hasKeys);
         if (has === Boolean(this._hasKeys))
             return;
         this._hasKeys = has;
         this.autohide.update();
     }
 
-    /** Escape goes back to the window that was in use. */
-    _leaveByKey(event) {
+    /** Escape goes back to the window that was in use. Also from what a super theme has at its ends. */
+    onKey(event) {
+        if (this.skin?.goByKey(event))
+            return Clutter.EVENT_STOP;
         if (event.get_key_symbol() !== Clutter.KEY_Escape || Main.overview.visible)
             return Clutter.EVENT_PROPAGATE;
         global.display.focus_default_window(event.get_time());
@@ -633,6 +649,7 @@ class Dockster extends St.BoxLayout {
             this.zoom.reset();
         this.syncBadges(); // (their windows may be others now: windowGroups.js)
         this.autohide.queueCheck();
+        this.skin?.sync();
         this.placement.queueUpdate();
     }
 
@@ -641,6 +658,7 @@ class Dockster extends St.BoxLayout {
     /** Everything that is going on or listened to; not the actors: GNOME may be destroying them. */
     _stop() {
         this.disconnect(this._mappedId);
+        this.skin?.stop();
         this.autohide.stop();
         this.previews.destroy();
         this.zoom.destroy();

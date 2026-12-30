@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The desktop pet in other looks -->
+<widgets>
+<widget for="pet" look="gingercat"><use part="cat-head"/><repeat count="3" x-step="11"><plate d="M 39 25 V 36" stroke="5" ends="round" material="accent" bevel="2.4"/></repeat><use part="cat-face"/></widget>
+<widget for="pet" look="blackcat">
+  <plate d="M 74 88 C 100 84 94 56 84 50" stroke="8" ends="round" material="sign" bevel="4" shadow="4"/>
+  <plate d="M 50 44 C 72 48 78 74 76 95 H 24 C 22 74 28 48 50 44 Z" material="sign" bevel="8" shadow="5"/>
+  <group x="22" y="2" scale="0.56"><use part="cat-head"/><use part="cat-face"/></group><plate x="34" y="52" w="32" h="7" round="3.5" material="accent" bevel="3" shadow="2"/>
+</widget>
+<widget for="pet" look="boxcat">
+  <group x="18" y="4" scale="0.64"><use part="cat-head"/><use part="cat-face"/></group>
+  <mirror at="50"><plate d="M 14 54 L 0 66 L 8 74 L 18 62 Z" material="accent" bevel="4" shadow="3"/></mirror>
+  <plate x="12" y="54" w="76" h="42" round="3" material="accent" bevel="6" shadow="5"/><plate x="44" y="54" w="12" h="42" material="sign" bevel="3"/>
+</widget>
+<widget for="pet" look="wool">
+  <plate d="M 66 84 C 82 98 88 80 97 92" stroke="5" ends="round" material="sign" bevel="2.4" shadow="3"/>
+  <plate cx="48" cy="48" r="42" material="sign" bevel="16" shadow="5"/>
+  <plate d="M 14 32 C 36 28 62 46 74 78 M 24 18 C 48 18 76 36 86 62 M 8 50 C 28 46 48 60 56 88" stroke="4.4" ends="round" material="accent" bevel="2"/><plate d="M 80 24 C 56 28 30 52 20 78 M 62 10 C 40 18 18 36 9 58" stroke="3.4" ends="round" material="sign" bevel="1.6" carve="yes"/>
+</widget>
+<widget for="pet" look="fish"><use part="fish"/></widget>
+<widget for="pet" look="toymouse">
+  <plate d="M 80 70 C 100 70 98 46 84 40 C 74 34 78 20 92 20" stroke="5" ends="round" material="accent" bevel="2.4" shadow="3"/>
+  <plate d="M 4 74 C 10 40 40 34 62 40 C 82 46 88 62 86 80 H 12 C 6 80 4 78 4 74 Z" material="sign" bevel="10" shadow="5"/>
+  <plate cx="42" cy="40" r="15" material="sign" bevel="5" shadow="4"/><plate cx="42" cy="40" r="8" material="accent" bevel="4"/><fill cx="22" cy="60" r="4.4" fill="#17120d"/><plate cx="6" cy="72" r="5" material="accent" bevel="4"/>
+</widget>
+<widget for="pet" look="milk">
+  <plate d="M 50 26 C 80 26 96 34 96 44 C 96 56 78 62 50 62 C 22 62 4 56 4 44 C 4 34 20 26 50 26 Z" material="sign" bevel="5" shadow="4"/>
+  <fill d="M 50 33 C 74 33 86 38 86 44 C 86 51 74 55 50 55 C 26 55 14 51 14 44 C 14 38 26 33 50 33 Z" fill="#ffffff #dfe6ee"/>
+  <plate d="M 4 46 C 10 60 90 60 96 46 L 84 84 C 82 88 78 89 74 89 H 26 C 22 89 18 88 16 84 Z" material="sign" bevel="8" shadow="5"/>
+  <group x="39" y="63" scale="0.22"><use part="paw"/></group>
+</widget>
+<widget for="pet" look="loaf">
+  <plate d="M 26 40 C 60 30 97 44 96 70 C 96 88 88 90 76 90 H 20 C 8 90 6 80 8 66 Z" material="sign" bevel="12" shadow="5"/>
+  <plate d="M 62 42 V 54 M 74 46 V 57 M 85 54 V 63" stroke="5" ends="round" material="accent" bevel="2.4"/><group x="2" y="10" scale="0.6"><use part="cat-head"/><use part="cat-face"/></group>
+</widget>
+<widget for="pet" look="collar">
+  <plate d="M 50 8 C 84 8 96 26 96 42 C 96 62 76 72 50 72 C 24 72 4 62 4 42 C 4 26 16 8 50 8 Z" stroke="12" material="accent" bevel="5" shadow="5"/>
+  <plate cx="50" cy="78" r="18" material="sign" bevel="11" shadow="5"/><fill x="38" y="78" w="24" h="4" round="2" fill="#17120d"/><fill cx="50" cy="87" r="4" fill="#17120d"/>
+</widget>
+</widgets>

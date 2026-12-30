@@ -29,6 +29,14 @@ export async function backupChecks(test, dock, {sleep, waitFor}) {
     backups.notification.activate();
     await sleep(200);
     test._check('later changes, also of notes, ask whether to make one', title === 'Your dock has changed' && !(await B.listBackups(s)).length, title);
+    await sleep(300);
+    backups._stopWaiting();
+    s.reset('backup-due');
+    const states = {'pet-state': ['a{sd}', {food: 0.5}], 'pet-places': ['a{sd}', {food: 0.2}], 'music-place': ['(sii)', ['x', 1, 2]]};
+    Object.entries(states).forEach(([key, [type, value]]) => s.set_value(key, new GLib.Variant(type, value)));
+    await sleep(200);
+    test._check('what changes by itself is no reason for one', !s.get_boolean('backup-due') && !backups._id);
+    docks.notes.changed();
     s.set_string('backup-when', 'auto');
     const made = await waitFor(() => !s.get_boolean('backup-due'), 8000);
     await sleep(1500);

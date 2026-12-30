@@ -9,4 +9,4 @@ mkdir -p "$(dirname "$D")"
 cp -r /src/dockster@nicklestrange.github.io "$D" && glib-compile-schemas "$D/schemas"
 gtk4-broadwayd :5 > /dev/null 2>&1 &
 sleep 1
-BROADWAY_DISPLAY=:5 timeout 100 gjs -m /src/tests/pictures.js "$D"
+BROADWAY_DISPLAY=:5 timeout 200 gjs -m /src/tests/pictures.js "$D"

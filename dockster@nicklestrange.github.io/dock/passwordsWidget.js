@@ -102,6 +102,8 @@ class PasswordsBubble extends DockBubble {
                     this._opened();
                 } else if (this.isOpen && problem === 'changed') {
                     this._askOld(password);
+                } else if (this.isOpen && problem === 'damaged') {
+                    this._offerNew(_('It is damaged'), _('Nobody can open what’s in here any more, and that includes Dockster. If you have a backup, you can bring it back in the settings. Or start again, empty.'));
                 } else if (this.isOpen && problem === 'unsure') {
                     this._askLogin({
                         title: _('Type It Twice'), action: _('Protect'), repeat: true,
@@ -132,14 +134,19 @@ class PasswordsBubble extends DockBubble {
     }
 
     _forgotten() {
+        this._offerNew(_('Forgot the Previous One?'),
+            _('Without it, nobody can open what’s in here, and that includes Dockster. You can start again, but the passwords ' +
+                'you kept here are then gone for good.'));
+    }
+
+    _offerNew(title, text) {
         this._page(frame => {
             frame.add_child(new St.Label({
-                text: _('Forgot the Previous One?'),
+                text: title,
                 style_class: 'dockster-unlock-title',
                 x_align: Clutter.ActorAlign.CENTER,
             }));
-            frame.add_child(paragraph(_('Without it, nobody can open what’s in here, and that includes Dockster. You can start again, but the passwords ' +
-                'you kept here are then gone for good.'), {style_class: 'dockster-unlock-text'}));
+            frame.add_child(paragraph(text, {style_class: 'dockster-unlock-text'}));
             const begin = () => this._begin().catch(e => console.error(`dockster: the passwords: ${e.message}`));
             frame.add_child(button(_('Back'), null, begin, 'dockster-suggested'));
             frame.add_child(button(_('Delete Them and Start Again'), null, async () => {

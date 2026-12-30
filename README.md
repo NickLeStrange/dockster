@@ -94,7 +94,22 @@ A taskbar when you want one, a dock when you don’t.
 </tr>
 </table>
 
-## New: meet the cat
+## New: super themes (experimental)
+
+<div align="center">
+
+<img src="docs/images/super-themes/four.png" alt="A taskbar in four super themes: iron and gold with a red and a blue orb, slate and brass, a moonlit garden, and a wooden tray with cups" width="100%">
+
+**Turn the whole dock into something else.** Your apps sit in slots, meters become glowing orbs,<br>
+and the widgets, menus and fly-outs come along. Choose one of four, or make your own.
+
+They're off until you switch them on, and still being tested.
+
+[**Make your own super theme →**](docs/super-themes.md)
+
+</div>
+
+## Meet the cat
 
 <div align="center">
 

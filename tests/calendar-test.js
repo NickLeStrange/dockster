@@ -50,6 +50,9 @@ const event = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Dentist\r\nLOCATION;LA
     'BEGIN:VALARM\r\nDESCRIPTION:Beep\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nLOCATION:Elsewhere\r\nEND:VEVENT\r\nEND:VCALENDAR';
 check('where it is, and the notes', readEvent(event), {place: '12 High Street, Upstairs', notes: 'Bring the card\nand a;b'});
 check('notes written as a web page', readEvent('BEGIN:VEVENT\nDESCRIPTION:<p>Hello &amp; <b>welcome</b></p><br>1 < 2\nEND:VEVENT').notes, 'Hello & welcome\n\n1 < 2');
+const began = GLib.get_monotonic_time();
+readEvent(`BEGIN:VEVENT\nDESCRIPTION:<p>${'<a '.repeat(100000)}\nEND:VEVENT`);
+check('a strange note keeps nobody waiting', GLib.get_monotonic_time() - began < 500000, true);
 check('nothing said', readEvent('BEGIN:VEVENT\nDESCRIPTION:\nBEGIN:VALARM\nDESCRIPTION:Beep\nEND:VALARM\nEND:VEVENT'), {place: '', notes: ''});
 check('its names may be in small letters', readEvent('begin:vevent\nlocation:Here\ndescription:Two\nend:vevent'), {place: 'Here', notes: 'Two'});
 check('no event at all', readEvent('nonsense'), {place: '', notes: ''});

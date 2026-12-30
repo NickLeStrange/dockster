@@ -426,7 +426,9 @@ export class Desktop {
         const {monitors, primaryIndex} = Main.layoutManager;
         const found = monitors.findIndex(m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height);
         const index = found < 0 ? primaryIndex : found, m = monitors[index];
-        const {connector} = this.docks.connected.find(display => display.index === index);
+        const connector = this.docks.connected.find(display => display.index === index)?.connector;
+        if (!m || !connector)
+            return null;
         const size = this._sizeOf(key, shape).map(px => px * scaleFactor());
         const others = this._spread().filter(item => item.connector === connector && item.key !== key);
         return {connector, ...this._freeAt(snap(x - m.x), snap(y - m.y), size, others, index)};
@@ -494,8 +496,8 @@ export class Desktop {
         const group = readPinned(this._settings).find(entry => entry.key === key)?.group;
         if (group)
             this._setGroup(group);
-        this._set(key, at, shape);
-        takeOff(this._settings, key);
+        if (this._set(key, at, shape))
+            takeOff(this._settings, key);
     }
 
     /** To another place; an app may come from an app folder here. */
@@ -506,7 +508,10 @@ export class Desktop {
     }
 
     _set(key, at, shape) {
-        this._items = [...this._items.filter(item => item.key !== key), {key, ...this._spot(at, key, shape)}];
+        const spot = this._spot(at, key, shape);
+        if (spot)
+            this._items = [...this._items.filter(item => item.key !== key), {key, ...spot}];
+        return Boolean(spot);
     }
 
     /** Off the desktop, also out of an app folder on it. */

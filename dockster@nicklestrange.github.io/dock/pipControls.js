@@ -5,14 +5,15 @@
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 
 import {_, n_} from '../shared/language.js';
 import {arrow} from './reading.js';
+import {LOUDEST, setTogether, volumesOf} from './sounds.js';
 import {iconFor} from './volumePanel.js';
-import {LOUDEST} from './sounds.js';
 
 const FADE_IN_MS = 200, FADE_OUT_MS = 350;
 const ICON = 18, LARGE = 26; // px
@@ -55,9 +56,11 @@ class PipControls extends St.BoxLayout {
         this.slider.connect('drag-begin', () => {
             this.dragging = true;
             this._sounds().forEach(sound => sound.remember());
+            this._from = volumesOf(this._sounds());
         });
         this.slider.connect('drag-end', () => {
             this.dragging = false;
+            this._from = null;
             this.sync();
         });
         this._valueId = this.slider.connect('notify::value', () => this._setVolume(this.slider.value));
@@ -66,6 +69,7 @@ class PipControls extends St.BoxLayout {
         this._gap = new St.Widget({x_expand: true});
         this._line([earlier, this.play, later, this.mute, this.slider, this._gap, this.crop, this.full]);
         this.sync();
+        this._letThrough(true);
     }
 
     _line(children) {
@@ -105,7 +109,7 @@ class PipControls extends St.BoxLayout {
     }
 
     _setVolume(value) {
-        this._sounds().forEach(sound => (sound.volume = value));
+        setTogether(this._from ?? volumesOf(this._sounds()), value);
         this._showVolume(value, value === 0);
     }
 
@@ -171,6 +175,11 @@ class PipControls extends St.BoxLayout {
         this.crop.visible = this.mute.visible = width >= ROOM_FOR_ALL;
     }
 
+    /** Out of sight, a press on it is meant for the picture. */
+    _letThrough(on) {
+        Shell.util_set_hidden_from_pick(this, on);
+    }
+
     get shown() {
         return Boolean(this._shown);
     }
@@ -179,6 +188,7 @@ class PipControls extends St.BoxLayout {
         if (on === this._shown)
             return;
         this._shown = on;
+        this._letThrough(!on);
         this.ease({
             opacity: on ? 255 : 0,
             duration: on ? FADE_IN_MS : FADE_OUT_MS,

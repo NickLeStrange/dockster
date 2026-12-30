@@ -5,6 +5,8 @@
 
 import Cairo from 'cairo';
 
+import {writePng} from '../shared/pngFile.js';
+
 const [path, points] = ARGV;
 const picture = Cairo.ImageSurface.createFromPNG(path);
 const cut = new Cairo.ImageSurface(Cairo.Format.ARGB32, picture.getWidth(), picture.getHeight());
@@ -14,4 +16,4 @@ cr.closePath();
 cr.setSourceSurface(picture, 0, 0);
 cr.fill();
 cr.$dispose();
-cut.writeToPNG(path);
+writePng(cut, path);

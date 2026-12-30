@@ -111,5 +111,31 @@ for (let round = 0; round < 60; round++) {
 }
 check('no two on top of each other, in any layout', [...new Set(problems)], []);
 
+// The canvas without its window: a new topic that is still empty goes by itself, and nothing else with it.
+{
+    const {MindCanvas} = await import(`file://${GLib.get_current_dir()}/dockster@nicklestrange.github.io/window/mindCanvas.js`);
+    const canvas = {_past: [], _future: [], _changed() {}, _keep: MindCanvas.prototype._keep, emit() {},
+        _entry: {text: '', is_focus: () => false, get_focus_child: () => null}};
+    for (const name of ['change', '_change', 'remove', 'set', 'stopEditing'])
+        canvas[name] = MindCanvas.prototype[name];
+    const plans = canvas.map = M.newMap('all'), branch = M.addTopic(plans, plans.root, M.newTopic('plans'));
+    ['one', 'two'].forEach(text => M.addTopic(plans, branch, M.newTopic(text)));
+    const add = () => {
+        canvas.chosen = branch.id;
+        canvas.change(all => M.addTopic(all, M.findTopic(all, branch.id).topic, M.newTopic()).id);
+        canvas._writing = {id: canvas.chosen, isNew: true};
+    };
+    add();
+    canvas.remove();
+    check('deleting a new, empty topic takes only that', shape(canvas.map.root), 'all(plans(one two))');
+    add();
+    canvas.set('colour', 'red');
+    check('and nothing else gets what was meant for it', [shape(canvas.map.root), M.findTopic(canvas.map, branch.id).topic.colour === 'red'],
+        ['all(plans(one two))', false]);
+    canvas.chosen = branch.id;
+    canvas.remove();
+    check('one that is there goes with all under it', shape(canvas.map.root), 'all');
+}
+
 print(failed ? `${failed} failed` : 'mind maps: all as it should be');
 System.exit(failed ? 1 : 0);

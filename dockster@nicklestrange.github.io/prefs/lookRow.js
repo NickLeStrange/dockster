@@ -12,12 +12,15 @@ import Pango from 'gi://Pango';
 import {_} from '../shared/language.js';
 import {chooseLook} from '../shared/moving.js';
 import {chooseOwn, lookName, ownId, ownLook, ownName, replaceOwn} from '../shared/ownLooks.js';
+import {LOOKS} from '../shared/looks.js';
 import {drawFitting, lookAspect, lookMoves, ON_DOCK} from '../shared/lookPictures.js';
+import {chooseOrdinary} from '../shared/superWidgets.js';
 import {ownNames, removeLook} from './lookFiles.js';
 import {canChange, changeLook, giveLook, makeLook, openLook} from './lookMaker.js';
 import {LOOK_NAMES} from './lookNames.js';
 import {drawOnDock, pictureTime, preview, whileShown, withPreview} from './preview.js';
 import {iconButton, withNow} from './rows.js';
+import {paintWorn, SUPER_KEYS, superPage, superTitle, wornAspect, wornLook, wornShowsSound} from './superLooks.js';
 
 const WIDEST = 130; // px, of the picture on the row
 const [PICTURE_WIDTH, PICTURE_HEIGHT] = [118, 64];
@@ -26,8 +29,13 @@ const SAME = 'same'; // as on the dock
 
 const titleOf = (key, name) => ownLook(name)?.name ?? _(LOOK_NAMES[key][name]);
 
+/** Only what is on the dock can have the look of a super theme. */
+const onDock = key => !key.startsWith('desktop-');
+
 /** What the look is called that a widget has now. */
 export function lookTitle(settings, key) {
+    if (wornLook(settings, key))
+        return superTitle(settings, key);
     const name = lookName(settings, key), title = titleOf(key, name);
     return lookMoves(settings, key, name) ? _('{look} (animated)', {look: title}) : title;
 }
@@ -102,8 +110,9 @@ function looksPage(settings, key, animated, {chosen, ownButtons, made}) {
      * The chosen one is marked, if it is on this page, and no other: going to one with the keyboard would mark that.
      */
     const mark = () => {
-        const name = lookName(settings, key);
-        const now = lookMoves(settings, key, name) === animated ? buttons.find(button => button.name === name) : null;
+        const name = wornLook(settings, key) ? null : lookName(settings, key);
+        const isHere = name && lookMoves(settings, key, name) === animated;
+        const now = isHere ? buttons.find(button => button.name === name) : null;
         if (now && !now.is_selected())
             grid.select_child(now);
         else if (!now && grid.get_selected_children().length)
@@ -148,6 +157,13 @@ export class LookChooser {
             }));
             stack.add_titled_with_icon(this._pages.get(animated).page, `${animated}`, name, icon);
         }
+        if (onDock(key)) {
+            this._super = superPage(settings, key, () => {
+                this._mark();
+                this._offerSound();
+            });
+            stack.add_titled_with_icon(this._super.page, 'super', _('Super themes'), 'starred-symbolic');
+        }
         this.switcher = new Adw.ViewSwitcher({stack, policy: Adw.ViewSwitcherPolicy.WIDE, halign: Gtk.Align.CENTER});
         const add = new Gtk.Button({child: new Adw.ButtonContent({icon_name: 'list-add-symbolic',
             label: _('Make your own')})});
@@ -155,28 +171,61 @@ export class LookChooser {
         this.buttons = [add, iconButton('folder-open-symbolic', _('Open a look from a folder'), () =>
             openLook(this._key, stack, id => this._added(id), problem => this._tell(problem)))];
         this.chosen = this._show();
+        stack.connect('map', () => { // (a super theme may have been turned on or off since)
+            if (wornLook(this._settings, this._key) !== this._worn)
+                this._show();
+        });
     }
 
     /** The page with the chosen one, which it returns. */
     _show() {
+        this._worn = wornLook(this._settings, this._key);
+        if (this._worn) {
+            this.stack.visible_child_name = 'super';
+            this._mark();
+            return this._super.mark();
+        }
         const animated = lookMoves(this._settings, this._key, lookName(this._settings, this._key));
         this.stack.visible_child_name = `${animated}`;
         return this._mark().get(animated);
     }
 
     _mark() {
+        this._super?.mark();
         return new Map([...this._pages].map(([animated, {mark}]) => [animated, mark()]));
     }
 
     _choose(name, animated) {
         chooseLook(this._settings, this._key, name, animated && name !== SAME);
+        if (this._super)
+            chooseOrdinary(this._settings, this._key);
         this._mark();
+        this._offerSound();
+    }
+
+    /** A look that is about the sound of the music stands still until the user lets Dockster listen. */
+    _offerSound() {
+        const {_settings: settings, _key: key} = this;
+        const needsIt = wornLook(settings, key) ? wornShowsSound(settings, key)
+            : LOOKS[key].get(lookName(settings, key))?.hears;
+        this._offer?.dismiss();
+        this._offer = null;
+        if (!needsIt || settings.get_boolean('music-sound') || !GLib.find_program_in_path('pw-record'))
+            return;
+        this._offer = new Adw.Toast({button_label: _('Turn On'), timeout: 20});
+        this._offer.custom_title = new Gtk.Label({wrap: true, xalign: 0, label: _(
+            'Let this look move with the music? Dockster then listens to your music app, never to your microphone.')});
+        this._offer.connect('button-clicked', () => settings.set_boolean('music-sound', true));
+        this._around.add_toast(this._offer);
+    }
+
+    get _around() {
+        return this.stack.get_ancestor(Adw.ToastOverlay) ?? this.stack.get_root();
     }
 
     /** In the dialog, or else the window, it is in. */
     _tell(text) {
-        const around = this.stack.get_ancestor(Adw.ToastOverlay) ?? this.stack.get_root();
-        around.add_toast(new Adw.Toast({title: GLib.markup_escape_text(text, -1), timeout: 8}));
+        this._around.add_toast(new Adw.Toast({title: GLib.markup_escape_text(text, -1), timeout: 8}));
     }
 
     /** One of the user's own is there now, instead of `old` if it was changed. */
@@ -184,6 +233,8 @@ export class LookChooser {
         if (old)
             replaceOwn(this._settings, old, id);
         chooseOwn(this._settings, this._key, id);
+        if (this._super)
+            chooseOrdinary(this._settings, this._key);
         if (old)
             removeLook(this._settings, old);
         this._pages.forEach(({fill}) => fill());
@@ -237,15 +288,20 @@ export function lookRow(settings, key, title, help, also = []) {
     const row = new Adw.ActionRow({title, activatable: true});
     const name = () => lookName(settings, key);
     const moves = () => lookMoves(settings, key, name());
-    const aspect = () => lookAspect(settings, key, name());
+    const worn = () => wornLook(settings, key);
+    const aspect = () => worn() ? wornAspect(settings, key) : lookAspect(settings, key, name());
     row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
     row.connect('activated', () => showLooks(settings, key, title, row));
     const sync = () => (row.subtitle = GLib.markup_escape_text(withNow(help, lookTitle(settings, key)), -1));
     sync();
     row.lookKey = key;
-    const keys = [key, 'animated-looks', 'own-looks', ...ON_DOCK[key] ? [ON_DOCK[key]] : []];
+    const keys = [key, 'animated-looks', 'own-looks', ...onDock(key) ? SUPER_KEYS : [], ...ON_DOCK[key] ? [ON_DOCK[key]] : []];
     keys.forEach(changed => settings.connect(`changed::${changed}`, sync));
-    return withPreview(row, preview(settings, [...keys, ...also],
-        (cr, w, h) => drawFitting(cr, w, h, settings, key, name(), moves() ? pictureTime() : 0),
-        aspect, WIDEST, moves));
+    const area = preview(settings, [...keys, ...also], (cr, w, h) => {
+        if (worn())
+            paintWorn(cr, w, h, settings, key, () => area.queue_draw());
+        else
+            drawFitting(cr, w, h, settings, key, name(), moves() ? pictureTime() : 0);
+    }, aspect, WIDEST, moves);
+    return withPreview(row, area);
 }

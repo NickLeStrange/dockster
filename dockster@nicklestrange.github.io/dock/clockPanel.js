@@ -280,7 +280,7 @@ export class ClockBubble extends DockBubble {
             chosen,
             pick: () => {
                 this.close(false); // the window for choosing one would be under this
-                const back = () => this.open(false);
+                const back = () => this._isGone || this.open(false);
                 chooseMusic(_('Music for the alarm'), uri => {
                     if (uri)
                         chosen(uri);
@@ -376,6 +376,7 @@ export class ClockBubble extends DockBubble {
     }
 
     destroy() {
+        this._isGone = true;
         this._cancelTick();
         this._stopListening();
         super.destroy();

@@ -140,6 +140,22 @@ One look for everything, or your own colours for each part.
 
 ![The page Colours and themes](images/settings-page-colours.png)
 
+### Super themes
+Turn the whole dock into something else, with slots, orbs and moving light. For a dock or taskbar at the bottom of the screen. [How to make your own](super-themes.md)
+
+> [!NOTE]
+> Super themes are experimental. They're still being tested, and a theme you make now may need small changes later.
+
+![The Super themes section](images/settings-super-themes.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Use a super theme | **Off**, on | On: the dock, its widgets and its fly-outs wear the super theme. Off: they look as GNOME does, with your colours |
+| Super theme | **Gravelight**, Lagoon, Moon Garden, Tea House, your own | Gravelight is iron, gold and glowing orbs. Lagoon is slate, brass and mother-of-pearl. Moon Garden is leaves, moons and fireflies. Tea House is wood, porcelain and tea |
+| Make room for windows | **On**, off | On: tall corners and orbs shrink down into the bar while a window is maximised, or over them. Off: they always stay up |
+| Make your own | | **Copy and Edit** makes a copy of the theme above, and opens it for you to change |
+| Your themes | | **Open Folder** shows the folder with your own themes. Put themes from others there too |
+
 ### Themes
 Give all your widgets [the same look](guide.md#forty-themes-for-a-whole-dock) with one click. **Undo** takes it back. You can still change each widget afterwards.
 
@@ -601,6 +617,15 @@ You set [alarms](guide.md#alarms) and the [stopwatch](guide.md#stopwatch), and c
 | Clicking a clock opens | **Alarms and stopwatch**, Your clocks app | What a click on either clock does. The other one is in its right-click menu |
 | Snooze time | **10** minutes (1–60) | How long an alarm waits before it rings again when you press Snooze |
 
+### Super themes for widgets
+A [super theme](super-themes.md) has a look for each widget too, and they wear it by themselves. To choose for one widget, click it and go to the page **Super themes** of its looks. Under **Themes** you choose whose look it has, and under **Look** which one: each theme has the usual one and about ten more.
+
+![The Super themes for widgets section](images/settings-super-themes-for-widgets.png)
+
+| Setting | Choices (default first) | What it does |
+|---|---|---|
+| Widgets wear | **The super theme of the dock**, Their ordinary looks, one of the super themes | What all your widgets look like. With a theme chosen here they keep that look whatever the dock wears |
+
 ## Music and video
 What’s playing, how loud it is, and a video in a corner.
 
@@ -615,7 +640,7 @@ What's playing, in a music app, a video or your browser. [How to use it](guide.m
 |---|---|---|
 | Show the music | **Off**, on | Click it for the song, its cover and how far it is, and to pause, skip or go back |
 | Music on the dock shows | **Cover and title**, The cover | A dock at the side of the screen only has room for the cover |
-| Music look | **Classic**, Card, White, Glass, Neon sign, Vinyl record, Shiny disc, Cassette tape, Old radio, Boombox, Pocket player, Headphones, Cat, Robot, Northern lights, Sheet music, Piano, Stage lights, Bubblegum, Terminal, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the music looks like on the dock |
+| Music look | **Classic**, Card, White, Glass, Neon sign, Vinyl record, Shiny disc, Cassette tape, Old radio, Boombox, Pocket player, Headphones, Cat, Robot, Northern lights, Sheet music, Piano, Stage lights, Bubblegum, Terminal, [Equaliser, Sound wave, Ring, Light matrix](guide.md#see-the-sound), or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What the music looks like on the dock |
 | Music on the desktop | **Same as on the dock**, Now playing, Poster, Record player, Boombox, Cassette tape, Jukebox, Concert, Gramophone, Cat band, Pocket player, or one of [forty themes](guide.md#forty-themes-for-a-whole-dock) | What it looks like once you've [dragged it onto your desktop](guide.md#larger-widgets-on-your-desktop) |
 | Show the sound | **Off**, on | [Bars that move with the music](guide.md#see-the-sound). Dockster listens to your music app only, and only while you can see them; never to your microphone |
 | Look of the sound | **Bars**, Bars from the middle, Blocks, Dots, Wave, Hills, Icicles, Rainbow, Glow | How the sound is drawn |

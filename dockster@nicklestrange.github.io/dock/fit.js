@@ -21,7 +21,7 @@ export class Fit {
 
     get _wantedTitle() {
         const {settings, vertical} = this._dock;
-        return settings.get_boolean('taskbar') && !vertical && settings.get_boolean('taskbar-titles')
+        return settings.get_boolean('taskbar') && !vertical && !this._dock.skin?.on && settings.get_boolean('taskbar-titles')
             ? settings.get_int('taskbar-title-width')
             : 0;
     }
@@ -63,6 +63,11 @@ export class Fit {
         const dock = this._dock, along = dock.vertical ? 'height' : 'width', scale = scaleFactor();
         if (!dock.monitor)
             return [Infinity, Infinity];
+        if (dock.skin?.on) { // all of it is as large as the icons say
+            const wide = (dock.placement.naturalSize()[0] + dock.skin.outside) * this._wantedIcon / this.iconSize;
+            return [wide <= this._room ? Infinity
+                : Math.max(LEAST_ICON, Math.floor(this._wantedIcon * this._room / wide)), Infinity];
+        }
         const items = dock.zoomItems.filter(item => item.image?.get_stage() && item !== dock.showDesktop);
         const titles = items.filter(item => item.frame.hasTitle).length;
         const icons = items.reduce((sum, item) => sum + item.image[along], 0);

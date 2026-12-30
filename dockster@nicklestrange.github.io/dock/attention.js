@@ -39,7 +39,8 @@ export class Attention {
             'unmanaged', () => this._remove(window), this);
         this._show(window, {comesOut: true});
         this._timeoutId ||= GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, AGAIN_S, () => {
-            this._windows.forEach(other => this._show(other));
+            if (!this._docks.quiet.on)
+                this._windows.forEach(other => this._show(other));
             return GLib.SOURCE_CONTINUE;
         });
     }

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The clipboard in other looks -->
+<widgets>
+<widget for="clipboard" look="scissors">
+  <plate d="M 40 62 L 78 4 C 84 14 82 24 76 32 L 50 68 Z" material="sign" bevel="5" shadow="4"/>
+  <plate d="M 60 62 L 22 4 C 16 14 18 24 24 32 L 50 68 Z" material="sign" bevel="5" shadow="4"/>
+  <mirror at="50"><plate cx="28" cy="78" r="18" inner-r="9.5" material="accent" bevel="4.4" shadow="5"/></mirror>
+  <plate cx="50" cy="53" r="4.4" material="accent" bevel="3"/>
+</widget>
+<widget for="clipboard" look="glue">
+  <plate d="M 34 26 C 14 30 12 44 12 56 V 82 C 12 90 18 95 26 95 H 74 C 82 95 88 90 88 82 V 56 C 88 44 86 30 66 26 Z" material="sign" bevel="9" shadow="5"/>
+  <plate x="29" y="9" w="42" h="20" round="6" material="accent" bevel="6" shadow="4"/>
+  <plate x="22" y="50" w="56" h="28" round="5" material="accent" bevel="3"/>
+  <plate d="M 50 57 V 71 M 43 64 H 57" stroke="5" ends="round" material="sign" bevel="2.4"/>
+</widget>
+<widget for="clipboard" look="paperclip">
+  <group x="50" y="50" turn="35"><plate d="M 10 -18 V 22 C 10 38 -12 38 -12 22 V -26 C -12 -48 22 -48 22 -26 V 24 C 22 52 -24 52 -24 24 V -14" stroke="7.4" ends="round" material="sign" bevel="3.6" shadow="5"/></group>
+</widget>
+<widget for="clipboard" look="peg">
+  <group x="50" y="50" turn="20">
+    <plate d="M -3 -46 H -15 L -19 40 L -11 48 L -4 8 Z" material="sign" bevel="5" shadow="4"/><plate d="M 3 -46 H 15 L 19 40 L 11 48 L 4 8 Z" material="sign" bevel="5" shadow="4"/>
+    <plate x="-22" y="-14" w="44" h="13" round="6" material="accent" bevel="5" shadow="4"/>
+  </group>
+</widget>
+<widget for="clipboard" look="stapler">
+  <plate x="4" y="76" w="92" h="13" round="6" material="sign" bevel="5" shadow="5"/>
+  <plate d="M 12 58 L 90 40 L 93 54 L 16 74 Z" material="accent" bevel="4" shadow="3"/>
+  <plate d="M 6 50 C 10 36 28 30 78 16 C 92 14 96 26 92 38 L 14 62 C 6 64 4 58 6 50 Z" material="sign" bevel="8" shadow="5"/>
+  <plate cx="18" cy="64" r="8" material="accent" bevel="6" shadow="3"/>
+</widget>
+<widget for="clipboard" look="sandwich">
+  <plate d="M 8 70 H 92 C 92 88 86 92 78 92 H 22 C 14 92 8 88 8 70 Z" material="sign" bevel="7" shadow="5"/>
+  <plate d="M 4 62 C 14 54 20 70 32 62 C 42 54 50 70 62 62 C 74 54 82 70 96 62 V 72 H 4 Z" material="accent" bevel="4" shadow="3"/>
+  <plate x="8" y="48" w="84" h="11" round="5" material="accent" bevel="4" shadow="3"/>
+  <plate d="M 50 8 C 80 8 94 24 94 44 C 94 48 92 50 88 50 H 12 C 8 50 6 48 6 44 C 6 24 20 8 50 8 Z" material="sign" bevel="10" shadow="5"/>
+  <plate cx="34" cy="26" r="3" material="accent" bevel="2"/><plate cx="52" cy="20" r="3" material="accent" bevel="2"/><plate cx="68" cy="28" r="3" material="accent" bevel="2"/>
+</widget>
+<widget for="clipboard" look="magnet">
+  <plate d="M 8 8 H 34 V 50 C 34 72 66 72 66 50 V 8 H 92 V 52 C 92 108 8 108 8 52 Z" material="sign" bevel="8" shadow="5"/>
+  <mirror at="50"><plate x="8" y="8" w="26" h="20" material="accent" bevel="5" shadow="2"/></mirror>
+</widget>
+<widget for="clipboard" look="copier">
+  <plate x="28" y="4" w="44" h="28" round="3" material="accent" bevel="3" shadow="4"/>
+  <plate x="5" y="26" w="90" h="50" round="9" material="sign" bevel="7" shadow="5"/>
+  <plate x="16" y="36" w="42" h="8" round="4" material="sign" bevel="2.4" carve="yes"/><plate cx="80" cy="41" r="5.4" material="accent" bevel="4"/>
+  <fill x="18" y="56" w="64" h="10" round="3" fill="#17120d"/><plate x="25" y="60" w="50" h="35" round="3" material="accent" bevel="3" shadow="4"/>
+</widget>
+<widget for="clipboard" look="crab">
+  <mirror at="50">
+    <plate d="M 24 56 L 8 62 M 24 68 L 8 78 M 30 76 L 18 92" stroke="6" ends="round" material="sign" bevel="3" shadow="3"/>
+    <plate d="M 26 46 L 16 34" stroke="7" ends="round" material="sign" bevel="3" shadow="3"/>
+    <plate d="M 18 36 C 2 34 0 14 12 6 L 16 20 L 28 10 C 34 24 28 36 18 36 Z" material="accent" bevel="6" shadow="4"/>
+    <plate d="M 42 42 V 30" stroke="5" material="sign" bevel="2.4"/>
+  </mirror>
+  <plate d="M 50 38 C 76 38 86 50 86 60 C 86 76 70 84 50 84 C 30 84 14 76 14 60 C 14 50 24 38 50 38 Z" material="sign" bevel="11" shadow="5"/>
+  <mirror at="50"><fill cx="42" cy="27" r="7" fill="#f6f0dc"/><fill cx="43" cy="27" r="3.6" fill="#17120d"/></mirror>
+  <plate d="M 40 66 C 44 73 56 73 60 66" stroke="3.6" ends="round" material="sign" bevel="1.6" carve="yes"/>
+</widget>
+</widgets>

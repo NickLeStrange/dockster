@@ -84,6 +84,20 @@ export const SOUNDS = {
     },
 };
 
+/** Those a look can ask for by itself (musicLooks.js, and <sound> in a super theme). */
+export const ALL_SOUNDS = {
+    ...SOUNDS,
+    /** All round something: the bass at the bottom, the same on both sides. */
+    ring(p, levels, [x, y, w, h], colour, options) {
+        const all = fewer(levels, 13), r = Math.min(w, h) / 2, inner = r * 0.68, each = Math.PI / all.length;
+        all.forEach((level, i) => [-1, 1].forEach(side => {
+            const angle = Math.PI / 2 + side * (i + 0.5) * each, out = inner + (r - inner) * Math.max(0.14, level);
+            p.line([inner, out].map(far => [x + w / 2 + far * Math.cos(angle), y + h / 2 + far * Math.sin(angle)]),
+                r * 0.095, colour, options);
+        }));
+    },
+};
+
 /** The one behind the cover: a light that grows with the bass. */
 export const GLOW = 'glow';
 

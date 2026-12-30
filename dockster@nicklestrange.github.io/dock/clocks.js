@@ -24,6 +24,7 @@ class TimeWidget extends DockWidget {
         this._clock = new GnomeDesktop.WallClock({time_only: true});
         // (it also follows the clock being set, the time zone and waking up)
         this._clock.connectObject('notify::clock', () => this.tick(), 'notify::timezone', () => this.tick(), this);
+        dock.docks.quiet.follow(this, () => this.refresh());
         this.refresh();
     }
 
@@ -36,7 +37,7 @@ class TimeWidget extends DockWidget {
     }
 
     refresh() {
-        this._clock.force_seconds = this.withSeconds;
+        this._clock.force_seconds = this.withSeconds && !this.dock.docks.quiet.on;
         super.refresh();
     }
 
@@ -65,6 +66,7 @@ class TimeWidget extends DockWidget {
     }
 
     stop() {
+        this.dock.docks.quiet.leave(this);
         this._clock?.disconnectObject(this);
         this._clock = null;
     }

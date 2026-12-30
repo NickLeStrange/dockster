@@ -42,6 +42,7 @@ export class LookClock {
         this._timeline = new Clutter.Timeline({actor: global.stage, duration: 1000, repeat_count: -1});
         this._timeline.connect('new-frame', () => this._frame());
         this._battery = new Battery(() => this.wake());
+        docks.quiet.follow(this, () => this.wake());
         this._docks.settings.connectObject('changed::looks-save-battery', () => this.wake(), this);
         this._watch = null; // of the windows, while they are over all that moves
         this._lookId = 0;
@@ -107,7 +108,7 @@ export class LookClock {
     }
 
     get _isWanted() {
-        return this._allowed && [...this._followers.keys()].some(actor => actor.mapped);
+        return this._allowed && !this._docks.quiet.on && [...this._followers.keys()].some(actor => actor.mapped);
     }
 
     _start() {
@@ -147,7 +148,7 @@ export class LookClock {
     /** What can be seen, and how much there is to draw. */
     _look() {
         this._sinceSeen = 0;
-        this._seen = this._allowed
+        this._seen = this._allowed && !this._docks.quiet.on
             ? [...this._followers.keys()].filter(actor => actor.mapped && this._isSeen(actor))
             : [];
         const drawn = this._seen.filter(actor => actor instanceof St.DrawingArea);
@@ -188,7 +189,7 @@ export class LookClock {
     }
 
     _isSeen(actor) {
-        if (this._docks.all.some(dock => !dock.isSeen && dock.contains(actor)))
+        if (this._docks.all.some(dock => !dock.isSeen && (dock.contains(actor) || dock.skin?.holds(actor))))
             return false;
         return !this._docks.desktop?.layer?.contains(actor) || !this._isCovered(actor);
     }

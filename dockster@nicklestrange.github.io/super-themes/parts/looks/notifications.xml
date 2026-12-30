@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Notifications in other looks: what is waiting glows, and Do Not Disturb has a bar across -->
+<widgets>
+<define name="quiet-bar"><state when="quiet"><plate d="M 12 12 L 88 90" stroke="9" ends="round" material="accent" bevel="4.5" shadow="5"/></state></define>
+<define name="waiting-light"><state when="waiting"><glow cx="50" cy="50" r="58" inner-r="34" blur="10" colour="#ffffff" opacity="0.45" animate="pulse" seconds="2.4"/></state></define>
+<widget for="notifications" look="bubble">
+  <use part="waiting-light"/><plate d="M 20 8 H 80 C 92 8 97 16 97 26 V 54 C 97 66 90 72 80 72 H 48 L 26 95 V 72 H 20 C 8 72 3 66 3 54 V 26 C 3 16 8 8 20 8 Z" material="sign" bevel="8" shadow="5"/>
+  <repeat count="3" x-step="21"><plate cx="29" cy="40" r="7" material="accent" bevel="6" shadow="2"/></repeat><use part="quiet-bar"/>
+</widget>
+<widget for="notifications" look="desk">
+  <use part="waiting-light"/><plate cx="50" cy="19" r="7" material="accent" bevel="5" shadow="3"/><plate d="M 12 72 C 12 14 88 14 88 72 Z" material="sign" bevel="13" shadow="5"/><plate x="4" y="72" w="92" h="16" round="6" material="accent" bevel="6" shadow="5"/><use part="quiet-bar"/>
+</widget>
+<widget for="notifications" look="mailbox">
+  <use part="waiting-light"/><plate x="43" y="66" w="14" h="31" material="accent" bevel="5" shadow="4"/><plate d="M 26 18 H 74 C 90 18 97 30 97 44 V 70 H 26 Z" material="sign" bevel="8" shadow="5"/><plate d="M 3 44 C 3 10 46 10 46 44 V 70 H 3 Z" material="sign" bevel="5" shadow="4"/>
+  <fill d="M 11 44 C 11 22 38 22 38 44 V 62 H 11 Z" fill="#17120d"/><state when="waiting"><plate x="10" y="40" w="30" h="20" round="2" material="accent" bevel="3" shadow="3"/><plate d="M 78 44 V 12 H 93" stroke="6" material="accent" bevel="3" shadow="3"/></state><use part="quiet-bar"/>
+</widget>
+<widget for="notifications" look="letter">
+  <use part="waiting-light"/><plate x="3" y="17" w="94" h="68" round="7" material="sign" bevel="6" shadow="5"/><plate d="M 6 82 L 38 50 M 94 82 L 62 50" stroke="3.6" material="sign" bevel="1.6" carve="yes"/><plate d="M 6 20 H 94 L 50 60 Z" material="sign" bevel="5" shadow="5"/><plate cx="50" cy="53" r="12" material="accent" bevel="6" shadow="4"/><use part="quiet-bar"/>
+</widget>
+<widget for="notifications" look="cat"><use part="waiting-light"/><use part="cat-head"/><use part="cat-face"/><plate cx="50" cy="91" r="8" material="accent" bevel="6" shadow="3"/><use part="quiet-bar"/></widget>
+<widget for="notifications" look="owl"><use part="waiting-light"/><use part="owl"/><use part="owl-eyes"/><use part="quiet-bar"/></widget>
+<widget for="notifications" look="ghost"><use part="waiting-light"/><use part="ghost"/><use part="quiet-bar"/></widget>
+<widget for="notifications" look="duck">
+  <use part="waiting-light"/><plate d="M 6 56 C 24 66 34 50 36 40 C 26 14 66 4 70 28 C 72 40 62 46 64 52 C 80 50 90 50 95 40 C 100 70 86 90 54 90 C 24 90 6 80 6 56 Z" material="sign" bevel="10" shadow="5"/>
+  <plate d="M 68 26 C 80 24 88 28 90 33 C 82 38 74 38 68 35 Z" material="accent" bevel="4" shadow="3"/><plate d="M 34 64 C 46 58 62 62 66 70 C 58 80 40 80 34 64 Z" material="accent" bevel="5" shadow="2"/><fill cx="57" cy="25" r="4.4" fill="#17120d"/><use part="quiet-bar"/>
+</widget>
+<widget for="notifications" look="robot"><use part="robot-head"/><use part="robot-face"/><state when="waiting"><glow cx="50" cy="11" r="22" colour="#ff6a5a" opacity="0.9" animate="blink" seconds="1.4"/></state><use part="quiet-bar"/></widget>
+<widget for="notifications" look="lantern"><use part="lantern"/><state when="waiting"><glow cx="50" cy="48" r="44" colour="#ffd27a" opacity="0.7" animate="flicker" seconds="2"/></state><use part="quiet-bar"/></widget>
+<widget for="notifications" look="gift">
+  <use part="waiting-light"/><mirror at="50"><plate d="M 49 26 C 40 2 18 2 18 16 C 18 26 34 28 49 26 Z" stroke="7" material="accent" bevel="3.4" shadow="4"/></mirror>
+  <plate x="12" y="44" w="76" h="51" round="4" material="sign" bevel="7" shadow="5"/><plate x="6" y="26" w="88" h="22" round="5" material="sign" bevel="6" shadow="4"/><plate x="42" y="26" w="16" h="69" material="accent" bevel="4" shadow="2"/><use part="quiet-bar"/>
+</widget>
+<widget for="notifications" look="saucer">
+  <state when="waiting"><fill d="M 34 58 L 16 97 H 84 L 66 58 Z" fill="#c8ffd8" opacity="0.5"/></state><plate d="M 28 42 C 28 8 72 8 72 42 Z" material="accent" bevel="9" shadow="4"/>
+  <plate d="M 50 34 C 82 34 98 42 98 50 C 98 60 78 66 50 66 C 22 66 2 60 2 50 C 2 42 18 34 50 34 Z" material="sign" bevel="8" shadow="5"/><repeat count="4" x-step="20"><plate cx="20" cy="50" r="5" material="accent" bevel="4"/></repeat><use part="quiet-bar"/>
+</widget>
+</widgets>

@@ -11,7 +11,7 @@ import St from 'gi://St';
 import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 
 import {_} from '../shared/language.js';
-import {LOUDEST} from './sounds.js';
+import {LOUDEST, setTogether, volumesOf} from './sounds.js';
 
 export function iconFor(volume, silent) {
     const level = silent
@@ -44,7 +44,7 @@ class VolumeRow extends St.BoxLayout {
         this.slider.connect('drag-begin', () => {
             this.dragging = true;
             sounds().forEach(sound => sound.remember());
-            this._from = this._volumes();
+            this._from = volumesOf(this._sounds());
         });
         this.slider.connect('drag-end', () => {
             this.dragging = false;
@@ -54,18 +54,8 @@ class VolumeRow extends St.BoxLayout {
         this._valueId = this.slider.connect('notify::value', () => this._set(this.slider.value));
     }
 
-    _volumes() {
-        return this._sounds().map(sound => [sound, sound.silent ? 0 : sound.volume]);
-    }
-
-    /** Several keep their loudness beside each other. */
     _set(value) {
-        const from = this._from ?? this._volumes();
-        const most = Math.max(...from.map(([, volume]) => volume));
-        for (const [sound, volume] of from) {
-            if (volume || !most) // one that is muted stays so
-                sound.volume = most ? volume / most * value : value;
-        }
+        setTogether(this._from ?? volumesOf(this._sounds()), value);
         this._say(value, value === 0);
     }
 
@@ -85,7 +75,7 @@ class VolumeRow extends St.BoxLayout {
         this.title.text = title ?? '';
         this.title.visible = Boolean(title);
         this.slider.accessible_name = title ? _('Volume of {name}', {name: title}) : _('Volume');
-        const volumes = this._volumes().map(([, volume]) => volume);
+        const volumes = volumesOf(this._sounds()).map(([, volume]) => volume);
         if (this.dragging || !volumes.length)
             return; // the hand knows better than what comes back a moment later
         const value = Math.max(...volumes);

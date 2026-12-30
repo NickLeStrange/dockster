@@ -963,6 +963,25 @@
       <summary>What dropping files on a folder on the dock does</summary>
       <description>Ctrl copies and Shift moves, whichever this is.</description>
     </key>
+    <key name="super-themes" type="b">
+      <default>false</default>
+      <summary>Dress the dock in a super theme</summary>
+      <description>Bars, slots and orbs from an XML file, instead of GNOME's plain look. For a dock at the bottom.</description>
+    </key>
+    <key name="super-lower" type="b">
+      <default>true</default>
+      <summary>Tall ends of a super theme make room for windows</summary>
+      <description>Corners and orbs that stand up above the bar shrink into it while a window is maximised, or where they are.</description>
+    </key>
+    <key name="super-widgets" type="a{ss}">
+      <default>{}</default>
+      <summary>Widgets that don't go along with the super theme</summary>
+      <description>The setting of a widget's look, or * for all: the name of another super theme, or "own" for its ordinary look.</description>
+    </key>
+    <key name="super-theme" type="s">
+      <default>'gravelight'</default>
+      <summary>Which super theme: the name of its file, without .xml</summary>
+    </key>
     <key name="blur-my-shell" type="b">
       <default>true</default>
       <summary>Let the Blur my Shell extension blur behind the dock</summary>
@@ -1995,6 +2014,10 @@
         <choice value="stage"/>
         <choice value="bubblegum"/>
         <choice value="terminal"/>
+        <choice value="equaliser"/>
+        <choice value="soundwave"/>
+        <choice value="soundring"/>
+        <choice value="ledmatrix"/>
         <choice value="circuitboard"/>
         <choice value="hologram"/>
         <choice value="codeeditor"/>

@@ -109,6 +109,8 @@ export async function pipChecks(test, dock, win, {sleep, waitFor}) {
     await away();
     await sleep(900);
     check('and out again when it goes', controls.opacity === 0);
+    const [playX, playY] = controls.play.get_transformed_position();
+    check('out of sight they are in nobody’s way', !controls.contains(global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, playX + 8, playY + 8)));
 
     // ---- Moving it, and its size ----
     const from = box();

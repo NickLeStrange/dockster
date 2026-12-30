@@ -12,8 +12,9 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {_, N_, n_, dateText} from '../shared/language.js';
+import {nameOf} from '../shared/storage.js';
 import {button, column, paragraph, PasswordPane, scrolling, symbolic, tool} from './controls.js';
-import {nameOf, putBack} from './copyWatcher.js';
+import {putBack} from './copyWatcher.js';
 import {DockBubble} from './popup.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
@@ -23,19 +24,19 @@ const AT_ONCE = 50; // rows
 const THUMBNAIL = 96;
 const KINDS = [['', N_('All')], ['text', N_('Text')], ['image', N_('Images')], ['files', N_('Files')]];
 
-/** How long ago, in a few words. */
-function ago(time) {
+/** How long ago, in a few words. clock: timekeeper.js */
+function ago(time, clock) {
     const then = GLib.DateTime.new_from_unix_local(time), today = GLib.DateTime.new_now_local();
     const minutes = Math.floor(today.difference(then) / GLib.TIME_SPAN_MINUTE);
     if (minutes < 1)
         return _('Just now');
     if (minutes < 60)
         return _('{minutes} min ago', {minutes});
-    const day = d => d.format('%x');
+    const day = d => d.format('%x'), at = clock.clockText(new Date(time * 1000));
     if (day(then) === day(today))
-        return _('Today, {time}', {time: then.format('%H:%M')});
-    return day(then) === day(today.add_days(-1)) ? _('Yesterday, {time}', {time: then.format('%H:%M')})
-        : `${dateText(time * 1000, {dateStyle: 'long'})}, ${then.format('%H:%M')}`;
+        return _('Today, {time}', {time: at});
+    return day(then) === day(today.add_days(-1)) ? _('Yesterday, {time}', {time: at})
+        : `${dateText(time * 1000, {dateStyle: 'long'})}, ${at}`;
 }
 
 /** A folder, short: ~/Documents. */
@@ -87,7 +88,7 @@ class CopyRow extends St.BoxLayout {
         words.add_child(text);
         if (item.kind === 'files')
             words.add_child(paragraph(journey(item), {style_class: 'dockster-copy-note'}));
-        words.add_child(new St.Label({text: ago(item.time), style_class: 'dockster-copy-note'}));
+        words.add_child(new St.Label({text: ago(item.time, bubble.clock), style_class: 'dockster-copy-note'}));
         const content = new St.BoxLayout({style: 'spacing: 12px;', x_expand: true});
         this._picture = new St.Bin({child: symbolic({text: 'edit-paste', image: 'image-x-generic',
             files: 'folder'}[item.kind], 20),
@@ -126,6 +127,7 @@ class ClipboardBubble extends DockBubble {
     constructor(widget) {
         super(widget.dock, widget.menuSource, {styleClass: 'dockster-bubble'});
         this.history = widget.dock.docks.clipboard;
+        this.clock = widget.dock.docks.time;
         this._kind = '';
         this._unlisten = this.history.listen(() => this._changed());
     }
@@ -141,7 +143,7 @@ class ClipboardBubble extends DockBubble {
     close(animate) {
         if (this.isOpen && this.history.state === 'open' && this.dock.settings.get_boolean('clipboard-secure'))
             this._lockLater();
-        this._pane?.clear(); // a password that was only begun
+        this._pane?.clear?.(); // a password that was only begun
         super.close(animate);
     }
 
@@ -220,9 +222,11 @@ class ClipboardBubble extends DockBubble {
             action: fresh ? _('Protect') : _('Unlock'),
             done: async password => {
                 const problem = await this._unlocking(this.history.unlock(password));
-                if (!['changed', 'unsure'].includes(problem))
+                const next = {changed: () => this._askOld(password), unsure: () => this._askTwice(),
+                    damaged: () => this._sayDamaged()}[problem];
+                if (!next)
                     return problem;
-                this._askNext(problem === 'changed' ? this._askOld(password) : this._askTwice());
+                this._askNext(next());
                 return null;
             },
         });
@@ -270,10 +274,23 @@ class ClipboardBubble extends DockBubble {
                 'you can start again with an empty clipboard.'),
             hint: _('Previous login password'),
             done: old => this._unlocking(this.history.unlockWithOld(old, password)),
-            other: {label: _('Start Again, Empty'),
-                run: () => this.history.startOver().catch(e => Main.notifyError(_('Couldn’t empty the clipboard'),
-                    e.message))},
+            other: {label: _('Start Again, Empty'), run: () => this._startOver()},
         });
+    }
+
+    _startOver() {
+        this.history.startOver().catch(e => Main.notifyError(_('Couldn’t empty the clipboard'), e.message));
+    }
+
+    /** No password opens it any more. */
+    _sayDamaged() {
+        const page = column('dockster-unlock', {x_expand: true});
+        page.add_child(new St.Label({text: _('It is damaged'), style_class: 'dockster-unlock-title',
+            x_align: Clutter.ActorAlign.CENTER}));
+        page.add_child(paragraph(_('Nobody can open what’s in here any more, and that includes Dockster. If you have a backup, you can bring it back in the settings. Or start again, empty.'),
+            {style_class: 'dockster-unlock-text'}));
+        page.add_child(button(_('Start Again, Empty'), null, () => this._startOver(), 'dockster-destructive'));
+        return page;
     }
 
     // ---- What was copied ----

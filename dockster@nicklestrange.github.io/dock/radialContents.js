@@ -7,6 +7,7 @@ import Shell from 'gi://Shell';
 
 import {_} from '../shared/language.js';
 import {RUNNING, SHOW_APPS, widgetKey} from '../shared/layout.js';
+import {nameOf} from '../shared/storage.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {AppGroupIcon} from './appGroups.js';
 import {DockAppIcon} from './appIcon.js';
@@ -52,7 +53,7 @@ export class RadialContents {
         if (key === SHOW_APPS)
             return _('Show Apps');
         if (folderUri(key))
-            return decodeURIComponent(folderUri(key).split('/').findLast(Boolean));
+            return nameOf(folderUri(key));
         const widget = WIDGET_NAMES[widgetSetting(key)];
         if (widget)
             return _(widget);

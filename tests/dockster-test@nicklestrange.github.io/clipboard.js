@@ -317,6 +317,19 @@ export async function clipboardChecks(test, dock, {sleep, waitFor}) {
     s.set_boolean('clipboard-secure', true);
     await waitFor(() => history.state === 'locked', 3000);
 
+    // The vault is damaged: no password opens it, so it offers to start again.
+    history._place.vault._locked = 'AAAA';
+    widget().activate();
+    await sleep(300);
+    pane().entry.text = LOGIN;
+    await pane().submit();
+    const page = widget().bubble._pane;
+    await test._shot('clipboard-damaged');
+    page.get_last_child().emit('clicked', 0);
+    test._check('damaged, it says so and offers to start again', !page.entry &&
+        await waitFor(() => history.state === 'new', 3000), history.state);
+    widget().bubble.close(false);
+
     // Where the login password can't be checked.
     history.isSystemPassword = async () => null;
     await history.startOver();

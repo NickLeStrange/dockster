@@ -29,7 +29,7 @@ export class PinnedMusic {
                 this._sync();
             else if (key === 'music-over-fullscreen')
                 this._remake();
-            else if (/^(panels-|transparen)/.test(key))
+            else if (/^(panels-|transparen|super-)/.test(key))
                 this.match();
         }, this);
         Main.layoutManager.connectObject('monitors-changed', () => this._place(), this);
@@ -92,8 +92,9 @@ export class PinnedMusic {
             ended: () => {
                 start = null;
                 const {x, y, width, height} = this.actor;
-                this._settings.set_value('music-place',
-                    new GLib.Variant('(sii)', placeFor(this._docks, {x, y, width, height})));
+                const place = placeFor(this._docks, {x, y, width, height});
+                if (place)
+                    this._settings.set_value('music-place', new GLib.Variant('(sii)', place));
             },
         });
         this.actor.connect('notify::size', () => start || this._queuePlace()); // (not under the user's hand)

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dockster's own sign for each widget. A theme with <widgets material="gold" accent="ruby"/> has all of these, made of
+     that: "sign" stands for its material and "accent" for its accent. What a theme describes itself takes their place. -->
+<widgets>
+<!-- For a <badge>: what its button does, or whether sound plays -->
+<define name="badge-signs">
+  <state when="playing"><fill x="31" y="27" w="14" h="46" round="2" fill="#ffffff"/><fill x="55" y="27" w="14" h="46" round="2" fill="#ffffff"/></state>
+  <state when="paused"><fill d="M 36 24 L 76 50 L 36 76 Z" fill="#ffffff"/></state>
+  <state when="sound">
+    <fill d="M 20 40 L 33 40 L 50 24 L 50 76 L 33 60 L 20 60 Z" fill="#ffffff"/>
+    <fill d="M 59 37 C 67 44 67 56 59 63" stroke="7" ends="round" fill="#ffffff"/>
+    <fill d="M 69 27 C 83 40 83 60 69 73" stroke="7" ends="round" fill="#ffffff"/>
+  </state>
+  <state when="silent">
+    <fill d="M 20 40 L 33 40 L 50 24 L 50 76 L 33 60 L 20 60 Z" fill="#ffffff"/>
+    <fill d="M 61 39 L 81 61 M 81 39 L 61 61" stroke="8" ends="round" fill="#ff8a80"/>
+  </state>
+</define>
+<widget for="start-menu">
+  <mirror at="50"><mirror at="50" way="down">
+    <plate x="12" y="12" w="33" h="33" round="9" material="sign" bevel="7" shadow="4"/>
+  </mirror></mirror>
+</widget>
+<widget for="notes">
+  <plate d="M 14 14 H 86 V 62 L 62 86 H 14 Z" material="sign" bevel="6" shadow="5"/>
+  <plate d="M 62 86 V 62 H 86 Z" material="accent" bevel="4" shadow="3"/>
+  <repeat count="3" y-step="15"><plate x="27" y="29" w="44" h="5" round="2.5" material="sign" bevel="2" carve="yes"/></repeat>
+</widget>
+<widget for="mindmaps">
+  <plate d="M 50 50 L 20 22 M 50 50 L 82 26 M 50 50 L 24 80 M 50 50 L 78 78" stroke="6" ends="round" material="sign" bevel="3" shadow="4"/>
+  <plate cx="20" cy="22" r="13" material="sign" bevel="8" shadow="4"/>
+  <plate cx="82" cy="26" r="11" material="sign" bevel="7" shadow="4"/>
+  <plate cx="24" cy="80" r="11" material="sign" bevel="7" shadow="4"/>
+  <plate cx="78" cy="78" r="13" material="sign" bevel="8" shadow="4"/>
+  <plate cx="50" cy="50" r="19" material="sign" bevel="6" shadow="5"/>
+  <plate cx="50" cy="50" r="11" material="accent" bevel="9"/>
+</widget>
+<widget for="clipboard">
+  <plate x="17" y="16" w="66" h="76" round="9" material="sign" bevel="6" shadow="5"/>
+  <repeat count="3" y-step="16"><plate x="31" y="42" w="38" h="5" round="2.5" material="sign" bevel="2" carve="yes"/></repeat>
+  <plate x="33" y="6" w="34" h="22" round="8" material="accent" bevel="7" shadow="4"/>
+</widget>
+<widget for="passwords">
+  <plate d="M 30 48 V 34 C 30 8 70 8 70 34 V 48" stroke="10" material="sign" bevel="5" shadow="5"/>
+  <plate x="17" y="42" w="66" h="50" round="10" material="sign" bevel="7" shadow="5"/>
+  <plate d="M 50 54 C 60 54 61 65 55 69 L 58 82 H 42 L 45 69 C 39 65 40 54 50 54 Z" material="accent" bevel="5" shadow="2"/>
+</widget>
+<widget for="trash">
+  <state when="items"><plate d="M 28 28 L 40 8 L 54 20 L 66 6 L 74 28 Z" material="accent" bevel="6" shadow="3"/></state>
+  <state when="full"><plate d="M 20 30 L 32 4 L 50 14 L 68 0 L 82 30 Z" material="accent" bevel="7" shadow="3"/></state>
+  <plate d="M 20 36 H 80 L 73 92 H 27 Z" material="sign" bevel="6" shadow="5"/>
+  <repeat count="3" x-step="14"><plate x="33.5" y="47" w="5" h="35" round="2.5" material="sign" bevel="2" carve="yes"/></repeat>
+  <plate x="13" y="25" w="74" h="12" round="6" material="sign" bevel="5" shadow="4"/>
+  <state when="full"><glow cx="50" cy="20" r="46" colour="#ff4a2a" opacity="0.7" animate="pulse" seconds="1.6"/></state>
+</widget>
+<widget for="music">
+  <plate d="M 34 74 V 20 L 82 10 V 64" stroke="9" material="sign" bevel="4.5" shadow="5"/>
+  <plate d="M 34 20 L 82 10 V 25 L 34 35 Z" material="sign" bevel="4" shadow="3"/>
+  <plate cx="25" cy="76" r="14" material="sign" bevel="8" shadow="4"/>
+  <plate cx="73" cy="66" r="14" material="sign" bevel="8" shadow="4"/>
+  <state when="song">
+    <cover x="4" y="4" w="92" h="92" round="8"/>
+    <plate x="1" y="1" w="98" h="98" round="11" hole="5" material="sign" bevel="2.5" shadow="4"/>
+  </state>
+</widget>
+<widget for="music-wide" width="440">
+  <cover x="4" y="4" w="92" h="92" round="8"/>
+  <plate x="1" y="1" w="98" h="98" round="11" hole="5" material="sign" bevel="2.5" shadow="4"/>
+  <text field="title" x="112" y="5" w="322" h="46" size="38" weight="600" colour="#ffffff" shadow="3"/>
+  <text field="artist" x="112" y="50" w="322" h="44" size="34" weight="500" colour="#dedede" shadow="3"/>
+</widget>
+<widget for="notifications">
+  <plate d="M 50 8 C 26 8 24 34 23 50 C 22 63 16 68 12 74 H 88 C 84 68 78 63 77 50 C 76 34 74 8 50 8 Z" material="sign" bevel="9" shadow="5"/>
+  <plate cx="50" cy="83" r="10" material="accent" bevel="8" shadow="4"/>
+  <state when="quiet"><plate d="M 14 12 L 86 90" stroke="9" ends="round" material="accent" bevel="4.5" shadow="5"/></state>
+  <state when="waiting"><glow cx="50" cy="83" r="34" colour="#ffffff" opacity="0.7" animate="pulse" seconds="2.4"/></state>
+</widget>
+<widget for="workspaces" width="46">
+  <plate cx="23" cy="50" r="15" material="sign" bevel="5" carve="yes"/>
+  <state when="current">
+    <plate cx="23" cy="50" r="20" material="sign" bevel="6" shadow="4"/>
+    <plate cx="23" cy="50" r="12" material="accent" bevel="10"/>
+  </state>
+</widget>
+<widget for="tray">
+  <repeat count="3" y-step="28"><plate x="8" y="18" w="84" h="8" round="4" material="sign" bevel="3" shadow="3"/></repeat>
+  <plate cx="68" cy="22" r="12" material="accent" bevel="8" shadow="4"/>
+  <plate cx="32" cy="50" r="12" material="accent" bevel="8" shadow="4"/>
+  <plate cx="60" cy="78" r="12" material="accent" bevel="8" shadow="4"/>
+</widget>
+<widget for="screenshot">
+  <plate d="M 32 24 L 39 12 H 61 L 68 24 Z" material="sign" bevel="5" shadow="4"/>
+  <plate x="6" y="22" w="88" h="64" round="11" material="sign" bevel="7" shadow="5"/>
+  <plate cx="50" cy="54" r="24" inner-r="17" material="sign" bevel="4" shadow="4"/>
+  <plate cx="50" cy="54" r="17" material="accent" bevel="14"/>
+  <plate cx="81" cy="35" r="4" material="accent" bevel="3"/>
+</widget>
+<widget for="magnifier">
+  <plate d="M 62 62 L 88 88" stroke="14" ends="round" material="sign" bevel="7" shadow="5"/>
+  <fill cx="42" cy="42" r="28" fill="#cfe8ff" opacity="0.22"/>
+  <plate cx="42" cy="42" r="35" inner-r="26" material="sign" bevel="4.5" shadow="5"/>
+  <plate d="M 26 40 C 28 30 34 25 42 25" stroke="4" ends="round" material="accent" bevel="2"/>
+</widget>
+<widget for="startup">
+  <plate d="M 32 60 C 20 62 14 76 16 90 C 26 88 34 84 38 74 Z" material="accent" bevel="6" shadow="3"/>
+  <plate d="M 68 60 C 80 62 86 76 84 90 C 74 88 66 84 62 74 Z" material="accent" bevel="6" shadow="3"/>
+  <plate d="M 50 4 C 74 22 74 54 64 80 H 36 C 26 54 26 22 50 4 Z" material="sign" bevel="9" shadow="5"/>
+  <plate cx="50" cy="40" r="10" material="accent" bevel="8" shadow="2"/>
+  <glow cx="50" cy="90" r="22" colour="#ff9a3a" opacity="0.8" animate="flicker" seconds="1.4"/>
+</widget>
+<widget for="pet">
+  <plate d="M 50 46 C 66 46 78 62 78 74 C 78 88 62 88 50 84 C 38 88 22 88 22 74 C 22 62 34 46 50 46 Z" material="sign" bevel="8" shadow="5"/>
+  <mirror at="50">
+    <plate d="M 38 10 C 48 10 48 38 39 40 C 28 40 28 12 38 10 Z" material="sign" bevel="6" shadow="4"/>
+    <plate d="M 14 32 C 24 28 30 50 22 56 C 12 58 4 38 14 32 Z" material="sign" bevel="6" shadow="4"/>
+  </mirror>
+</widget>
+<define name="sun">
+  <repeat count="8" turn="45" cx="50" cy="50"><plate d="M 50 4 L 56 20 H 44 Z" material="accent" bevel="4" shadow="3"/></repeat>
+  <plate cx="50" cy="50" r="25" material="accent" bevel="16" shadow="4"/>
+</define>
+<define name="moon"><plate d="M 58 8 C 20 14 20 86 66 90 C 86 88 92 72 92 66 C 58 78 40 34 58 8 Z" material="sign" bevel="10" shadow="5"/></define>
+<define name="cloud"><plate d="M 26 76 C 4 76 4 48 24 48 C 24 24 58 18 64 40 C 84 34 98 54 88 68 C 84 76 78 76 74 76 Z" material="sign" bevel="9" shadow="6"/></define>
+<define name="high-cloud"><group y="-14"><use part="cloud"/></group></define>
+<define name="behind"><state when="day"><group x="38" y="0" scale="0.56"><use part="sun"/></group></state><state when="night"><group x="44" y="0" scale="0.5"><use part="moon"/></group></state></define>
+<define name="drop"><plate d="M 0 0 C 8 12 8 20 0 21 C -8 20 -8 12 0 0 Z" material="accent" bevel="5" shadow="2"/></define>
+<define name="weather-now">
+  <state when="clear"><state when="day"><use part="sun"/></state><state when="night"><use part="moon"/></state></state>
+  <state when="partly"><use part="behind"/><use part="cloud"/></state>
+  <state when="cloudy"><group x="26" y="2" scale="0.7"><use part="cloud"/></group><use part="cloud"/></state>
+  <state when="showers"><use part="behind"/><use part="high-cloud"/><repeat count="2" x-step="26"><group x="36" y="68"><use part="drop"/></group></repeat></state>
+  <state when="rain"><use part="high-cloud"/><repeat count="3" x-step="22"><group x="27" y="68"><use part="drop"/></group></repeat></state>
+  <state when="storm"><use part="high-cloud"/><plate d="M 52 54 L 36 76 H 48 L 42 98 L 66 70 H 54 L 60 54 Z" material="accent" bevel="4" shadow="4"/><glow cx="50" cy="76" r="36" colour="#fff0a0" opacity="0.6" animate="flicker" seconds="0.9"/></state>
+  <state when="snow"><use part="high-cloud"/><repeat count="3" x-step="23"><plate cx="27" cy="80" r="7" material="accent" bevel="5" shadow="2"/></repeat></state>
+  <state when="fog"><use part="high-cloud"/><repeat count="2" y-step="13"><plate x="14" y="72" w="72" h="7" round="3.5" material="sign" bevel="3" shadow="3"/></repeat></state>
+  <state when="wind"><plate d="M 8 40 H 62 C 82 40 80 14 62 18 M 8 58 H 78 C 98 58 94 88 74 82 M 18 76 H 52" stroke="8" ends="round" material="sign" bevel="4" shadow="4"/></state>
+</define>
+<widget for="weather"><use part="weather-now"/></widget>
+<widget for="calendar">
+  <plate x="8" y="13" w="84" h="80" round="9" material="sign" bevel="6" shadow="5"/>
+  <fill x="15" y="37" w="70" h="49" round="4" fill="#1c1712 #0c0a08" opacity="0.88"/>
+  <repeat count="2" x-step="40"><plate x="26" y="5" w="8" h="18" round="4" material="accent" bevel="4" shadow="3"/></repeat>
+  <text field="day" x="15" y="38" w="70" h="48" size="48" weight="700" colour="#ffffff" align="middle" shadow="3"/>
+</widget>
+<widget for="analog-clock">
+  <plate cx="50" cy="50" r="49" inner-r="40" material="sign" bevel="4.5" shadow="5"/>
+  <fill cx="50" cy="50" r="41" fill="#1c1712 #0c0a08"/>
+  <fill cx="50" cy="50" r="41" inner="9" fill="#000000" opacity="0.8"/>
+  <repeat count="12" turn="30" cx="50" cy="50"><plate x="48.5" y="13" w="3" h="8" round="1.5" material="sign" bevel="1.4"/></repeat>
+  <hand field="hour" cx="50" cy="50"><plate d="M 46.5 54 L 48 27 H 52 L 53.5 54 Z" material="sign" bevel="2" shadow="3"/></hand>
+  <hand field="minute" cx="50" cy="50"><plate d="M 47.5 56 L 48.8 15 H 51.2 L 52.5 56 Z" material="sign" bevel="1.6" shadow="3"/></hand>
+  <state when="seconds"><hand field="second" cx="50" cy="50"><plate x="49.2" y="14" w="1.6" h="44" material="accent" bevel="0.8" shadow="2"/></hand></state>
+  <plate cx="50" cy="50" r="5" material="accent" bevel="4" shadow="2"/>
+</widget>
+<widget for="digital-clock" width="200">
+  <text field="time" x="4" y="10" w="192" h="78" size="78" weight="700" colour="#ffffff" align="middle" shadow="4"/>
+</widget>
+<widget for="background-apps" width="90">
+  <plate x="3" y="8" w="84" h="84" round="20" material="sign" bevel="6" shadow="5"/>
+  <fill x="12" y="17" w="66" h="66" round="13" fill="#1c1712 #0c0a08" opacity="0.88"/>
+  <apps x="20" y="25" w="50" h="50"/>
+</widget>
+</widgets>

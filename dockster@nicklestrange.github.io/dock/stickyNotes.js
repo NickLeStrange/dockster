@@ -361,7 +361,7 @@ export class StickyNotes {
                 this.bringBack([note]);
                 return;
             }
-            note.desktop = this._placeFor(floating.box);
+            note.desktop = this._placeFor(floating.box) ?? note.desktop;
             this.notes.changed({quietly: true});
         });
         // The one in use is on top of the others.
@@ -412,10 +412,12 @@ export class StickyNotes {
         return Main.layoutManager.getWorkAreaForMonitor(this._monitorAt(x, y).index);
     }
 
-    /** As a note keeps it. */
+    /** As a note keeps it; null while no display is connected. */
     _placeFor(box) {
         const m = this._monitorOf(box);
-        const {connector} = this.docks.connected.find(display => display.index === m.index);
+        const connector = this.docks.connected.find(display => display.index === m?.index)?.connector;
+        if (!connector)
+            return null;
         const [x, y, width, height] = [box.x - m.x, box.y - m.y, box.width,
             box.height].map(v => Math.round(v / scaleFactor()));
         return {connector, x, y, width, height};

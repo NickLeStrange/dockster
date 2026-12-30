@@ -43,11 +43,26 @@ class Meter extends DockWidget {
         this.settings.connectObject('changed::meter-shows', anew, 'changed::desktop-meter-shows', anew,
             'changed::weather-unit', anew, this);
         this.refresh();
+        dock.docks.quiet.follow(this, () => this._syncMeasuring());
+        this._syncMeasuring();
+    }
+
+    /** Again and again, but not during a game or a film. */
+    _syncMeasuring() {
+        this._stopMeasuring();
+        if (this.dock.docks.quiet.on)
+            return;
         this._measure();
         this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, EVERY_S, () => {
             this._measure();
             return GLib.SOURCE_CONTINUE;
         });
+    }
+
+    _stopMeasuring() {
+        if (this._timeoutId)
+            GLib.Source.remove(this._timeoutId);
+        this._timeoutId = 0;
     }
 
     get value() {
@@ -123,10 +138,8 @@ class Meter extends DockWidget {
 
     stop() {
         this.settings.disconnectObject(this);
-        if (this._timeoutId) {
-            GLib.Source.remove(this._timeoutId);
-            this._timeoutId = 0;
-        }
+        this.dock.docks.quiet.leave(this);
+        this._stopMeasuring();
         this._cancellable.cancel();
         this._source.stop();
     }

@@ -4,6 +4,7 @@
 // Drawn along its own length, so each style is the same for a dock at the bottom and one on a side.
 
 import Cairo from 'cairo';
+import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -83,8 +84,34 @@ class DockSeparator extends St.DrawingArea {
         this.queue_repaint();
     }
 
+    /** Drawn by a super theme (superSkin.js): {width, height, key, make: gives an actor}, or null: as ever */
+    dress(look) {
+        if (look?.key === this._dressed)
+            return;
+        this._dressed = look?.key;
+        this.destroy_all_children();
+        const actor = look?.make();
+        if (actor)
+            this.add_child(actor);
+        if (look)
+            this.set_size(look.width, look.height);
+        else
+            this.set_size(-1, -1);
+        this.queue_repaint();
+    }
+
+    /** (a drawing area doesn't give what is in it a place) */
+    vfunc_allocate(box) {
+        super.vfunc_allocate(box);
+        this.get_first_child()?.allocate(new Clutter.ActorBox());
+    }
+
     vfunc_repaint() {
         const cr = this.get_context();
+        if (this._dressed !== undefined) {
+            cr.$dispose();
+            return;
+        }
         const [width, height] = this.get_surface_size();
         if (this._flat) {
             // Turned on its side: what is drawn down goes across.

@@ -48,6 +48,8 @@ export class PictureInPicture {
                 this._syncOwn();
         }, this);
         Main.layoutManager.connectObject('monitors-changed', () => {
+            if (!Main.layoutManager.primaryMonitor) // none at all: until there is one again
+                return;
             this._pip?.put(this._place(this._pip.aspect));
             this._own?.put();
         }, this);
@@ -313,8 +315,9 @@ export class PictureInPicture {
     }
 
     _remember(rect) {
-        this._settings.set_value('pip-place',
-            new GLib.Variant('(siii)', [...placeFor(this._docks, rect), Math.round(rect.width)]));
+        const place = placeFor(this._docks, rect);
+        if (place)
+            this._settings.set_value('pip-place', new GLib.Variant('(siii)', [...place, Math.round(rect.width)]));
     }
 
     close() {

@@ -67,6 +67,10 @@ class Host {
         return this._dock.edgeRect();
     }
 
+    get_resource_scale() {
+        return this._dock.get_resource_scale();
+    }
+
     get monitor() {
         return this._dock.monitor;
     }

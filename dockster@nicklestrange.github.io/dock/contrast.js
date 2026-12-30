@@ -9,6 +9,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {inContrast} from '../shared/superWidgets.js';
 import {toggleStyleClass} from './util.js';
 
 const CLASS = 'dockster-contrast';
@@ -31,8 +32,7 @@ export class Contrast {
     }
 
     get _wanted() {
-        const when = this._settings.get_string('contrast');
-        return when === 'always' || when === 'gnome' && St.Settings.get().high_contrast;
+        return inContrast(this._settings, St.Settings.get().high_contrast);
     }
 
     _sync() {

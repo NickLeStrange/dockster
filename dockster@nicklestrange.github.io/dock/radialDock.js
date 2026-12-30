@@ -37,9 +37,11 @@ export class RadialDock {
         ring.connect('closed', () => {
             if (this._ring === ring)
                 this._ring = null;
+            this._docks.quiet.sync();
         });
         if (ring.open())
             this._ring = ring;
+        this._docks.quiet.sync(); // (it can be over a game)
     }
 
     /** Notifications, sounds, windows and what apps are busy with. */

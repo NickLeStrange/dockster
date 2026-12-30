@@ -73,12 +73,12 @@ export class Placement {
 
     /** Where a dock at the top has its edge: below GNOME's top bar, if that is there. px of the screen */
     get topEdge() {
-        return this._dock.monitor.y + Math.round(this._panel.value);
+        return (this._dock.monitor?.y ?? 0) + Math.round(this._panel.value);
     }
 
     /** px between the dock and its screen edge */
     get gap() {
-        return this._dock.settings.get_boolean('floating') ? GAP : 0;
+        return this._dock.settings.get_boolean('floating') && !this._dock.skin?.on ? GAP : 0;
     }
 
     /**
@@ -142,7 +142,8 @@ export class Placement {
     _wantsTaskbar() {
         if (this.hasAreas)
             return true;
-        if (this._dock.free.on || !this._dock.settings.get_boolean('stretch') || Main.overview.visible ||
+        if (this._dock.free.on || this._dock.skin?.on || !this._dock.settings.get_boolean('stretch') ||
+            Main.overview.visible ||
             Main.overview.animationInProgress)
             return false;
         const index = this._dock.monitorIndex;
@@ -159,7 +160,13 @@ export class Placement {
      * of the dock's, no point of the one is nearer to the other than that.
      */
     _syncCorners() {
-        const dock = this._dock, [width, height] = this.naturalSize();
+        const dock = this._dock;
+        if (dock.skin?.on) {
+            const {padding, spacing} = dock.skin.room;
+            dock.set_style(`padding: ${padding.map(px => `${px}px`).join(' ')}; spacing: ${spacing}px;`);
+            return;
+        }
+        const [width, height] = this.naturalSize();
         const thickness = (dock.vertical ? width : height) / scaleFactor();
         this._ownRadius = Math.floor(thickness / 2 * dock.settings.get_int('corner-roundness') / 100);
         const more = this.hasAreas ? 0 : Math.max(0, this._ownRadius - ITEM_RADIUS - USUAL);
@@ -275,6 +282,7 @@ export class Placement {
         else
             dock.set_size(-1, -1); // its own size
         dock.look.backdrop.setRect(rect);
+        dock.skin?.place();
         const radius = this._ownRadius * (1 - p);
         if (radius !== this.cornerRadius) {
             this.cornerRadius = radius;

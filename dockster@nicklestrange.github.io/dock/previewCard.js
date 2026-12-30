@@ -17,9 +17,10 @@ import {appPicture} from './appPictures.js';
 import {PRIMARY_AND_MIDDLE} from './buttons.js';
 import {pipPicture} from './pipPicture.js';
 import {ProgressBar} from './progressBar.js';
+import {scaleFactor} from './util.js';
 
 const APP_ICON = 16;
-const ICON_ROOM = APP_ICON + 6, CLOSE_ROOM = 30, PIP_ROOM = 24; // px of the title's row
+const ICON_ROOM = APP_ICON + 6, CLOSE_ROOM = 30, PIP_ROOM = 24; // px of CSS of the title's row
 
 export const PreviewCard = GObject.registerClass(
 class PreviewCard extends St.Button {
@@ -62,7 +63,7 @@ class PreviewCard extends St.Button {
         const title = new St.Label({style_class: 'dockster-preview-title', text: this._window.get_title() ?? '',
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
-            width: this._width - CLOSE_ROOM - (withIcon ? ICON_ROOM : 0) - (plays ? PIP_ROOM : 0)});
+            width: this._width - (CLOSE_ROOM + (withIcon ? ICON_ROOM : 0) + (plays ? PIP_ROOM : 0)) * scaleFactor()});
         title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         header.add_child(title);
         const add = (child, name, clicked) => {

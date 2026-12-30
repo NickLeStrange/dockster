@@ -24,6 +24,7 @@ import {angleOf, nearness, pagesOf, RADIAL_ANIMATIONS, ringRadius, towards} from
 import {Backdrop} from './backdrop.js';
 import {RadialContents} from './radialContents.js';
 import {RadialHost} from './radialHost.js';
+import {RadialSkin} from './radialSkin.js';
 import {arrow, setPlaced} from './reading.js';
 import {notches} from './wheel.js';
 import {reducedMotion, scaleFactor, toggleStyleClass} from './util.js';
@@ -71,12 +72,13 @@ export const Radial = GObject.registerClass({
         this._contents = new RadialContents(dock);
         this._pages = pagesOf(this._contents.sections, this._settings.get_int('radial-items'));
         this._page = 0;
+        this._skin = dock.skin?.on ? new RadialSkin(dock.skin, () => this._dress()) : null;
         this._measure();
         this._host = new RadialHost(this, dock, this._iconSize, {
             hovered: item => this._sayName(item),
             used: () => this._used(),
             menuChanged: () => this._menuChanged(),
-        });
+        }, this._skin);
         this._build();
         this._timeline = new Clutter.Timeline({actor: this, duration: 1000, repeat_count: -1});
         this._timeline.connect('new-frame', () => this._frame());
@@ -92,8 +94,9 @@ export const Radial = GObject.registerClass({
         const most = Math.max(4, ...this._pages.map(({keys}) => keys.length));
         const zoom = this._zooms ? (this._dock.iconZoomMax - 1) * 0.5 : 0;
         const sizes = size => {
-            const length = (size + 18) * scale, radius = ringRadius(most, length);
-            return {size, length, radius, outer: radius + length * (0.72 + zoom)};
+            const length = (this._skin?.lengthOf(size) ?? size + 18) * scale, radius = ringRadius(most, length);
+            const rim = this._skin ? this._skin.rimOf(size) * scale : length * 0.72;
+            return {size, length, radius, outer: radius + rim + length * zoom};
         };
         const fits = ({outer}) => outer * 2 + MARGIN * 2 * scale <= height &&
             (outer + (ARROW + ARROW_GAP * 2) * scale) * 2 <= width;
@@ -102,6 +105,8 @@ export const Radial = GObject.registerClass({
             found = sizes(found.size - 2);
         [this._iconSize, this._length, this._radius, this._outer] = [found.size, found.length, found.radius,
             found.outer];
+        if (this._skin)
+            this._skin.iconSize = found.size;
     }
 
     _build() {
@@ -125,7 +130,8 @@ export const Radial = GObject.registerClass({
             height: this.height,
         });
         toggleStyleClass(this._ring, 'dockster-zooms', this._zooms);
-        toggleStyleClass(this, 'dockster-light', this._dock.isLight);
+        toggleStyleClass(this._ring, 'dockster-super', Boolean(this._skin));
+        toggleStyleClass(this, 'dockster-light', this._dock.isLight && !this._panel);
         this.add_child(this._ring);
 
         const size = ARROW * scale, off = outer + ARROW_GAP * scale;
@@ -149,6 +155,8 @@ export const Radial = GObject.registerClass({
             this.add_child(button);
             return button;
         });
+        for (const actor of this._panel ? [this._text, ...this.arrows] : [])
+            actor.add_style_class_name('dockster-super-panel');
     }
 
     /** Under it: the screen a little darker, and its disc. */
@@ -170,12 +178,48 @@ export const Radial = GObject.registerClass({
         });
         this._disc.connectObject('blurred-changed', () => this._syncDisc(), this);
         this._syncDisc();
+        this._dress();
+    }
+
+    /** What fly-outs look like in the super theme, or null. */
+    get _panel() {
+        return this._skin?.theme.panelStyle() ?? null;
+    }
+
+    /** All that is the super theme's, as far as its pictures are there. */
+    _dress() {
+        if (!this._skin || !this._disc)
+            return;
+        [...this._items, ...this._leaving].forEach(({item}) => this._skin.dress(item));
+        for (const [i, button] of this.arrows.entries()) {
+            const look = button.has_style_class_name('dockster-super-arrow') ? null
+                : this._skin.makeArrow(button, button.width, i === 0);
+            if (look) {
+                button.add_style_class_name('dockster-super-arrow');
+                button.set_child(look);
+            }
+        }
+        if (this._art)
+            return;
+        this._art = this._skin.makeDisc(this._outer, this._radius);
+        if (!this._art)
+            return;
+        const {x, y, _middle: [cx, cy], _outer: outer} = this;
+        this._art.set_position(Math.round(x + cx - outer), Math.round(y + cy - outer));
+        this.get_parent().insert_child_above(this._art, this._disc);
+        this._draw();
     }
 
     /** As the dock's: blurred, only a colour the user has chosen goes over it (DockLook.sync). */
     _syncDisc() {
         const {colour, gradient, opacity, chosen} = this._dock.look.background;
-        const {blurred} = this._disc;
+        const {blurred} = this._disc, {_panel: panel} = this;
+        if (panel) {
+            const tint = {opacity: blurred ? 0 : panel.opacity, tint: blurred ? panel.opacity : 0};
+            this._disc.setLook({colour: panel.colour, gradient: null, ...tint,
+                radius: this._outer / scaleFactor(), edge: null});
+            return;
+        }
         this._disc.setLook({
             colour,
             gradient: blurred && !chosen ? null : gradient,
@@ -200,6 +244,7 @@ export const Radial = GObject.registerClass({
             item.setIconSize(this._iconSize);
             item.setZoomPivot(0.5, 0.5);
             item.sync();
+            this._skin?.dress(item);
             return {item, n: i, angle: angleOf(i, keys.length), zoom: 0};
         });
         this._title.text = page
@@ -320,7 +365,9 @@ export const Radial = GObject.registerClass({
         this._veil?.destroy();
         this._disc?.disconnectObject(this);
         this._disc?.destroy();
-        this._veil = this._disc = null;
+        this._art?.destroy();
+        this._skin?.stop();
+        this._veil = this._disc = this._art = null;
         super.destroy();
     }
 
@@ -354,7 +401,7 @@ export const Radial = GObject.registerClass({
         if (camera && global.get_pointer()[2] & Clutter.ModifierType.BUTTON3_MASK)
             return;
         if (camera)
-            [this, this._veil, this._disc].forEach(actor => actor.hide());
+            [this, this._veil, this._disc, this._art].forEach(actor => actor?.hide());
         this._closeId ||= global.compositor.get_laters().add(Meta.LaterType.IDLE, () => {
             this._closeId = 0;
             if (!this._host.menuManager.activeMenu)
@@ -467,7 +514,8 @@ export const Radial = GObject.registerClass({
     _draw() {
         const {_animation: animation, _come: come} = this, disc = animation.disc(come);
         this._veil.opacity = Math.round(255 * come);
-        this._disc.set({opacity: Math.round(255 * disc.alpha), scale_x: disc.scale, scale_y: disc.scale});
+        for (const actor of [this._disc, this._art].filter(Boolean))
+            actor.set({opacity: Math.round(255 * disc.alpha), scale_x: disc.scale, scale_y: disc.scale});
         for (const actor of [this._text, ...this.arrows])
             actor.opacity = Math.round(255 * Math.max(0, come * 2 - 1));
         const e = this._leaving.length ? 1 - (1 - this._turned) ** 3 : 1;

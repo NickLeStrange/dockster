@@ -52,7 +52,7 @@ all('dock-digital-clocks', 'digital-clock-look', [124, 54]);
 all('dock-analog-clocks', 'analog-clock-look', [124, 64]);
 all('dock-weather', 'weather-look', [124, 56]);
 all('dock-background-looks', 'background-apps-look', [124, 56]);
-all('dock-music-looks', 'music-look', [150, 44]);
+all('dock-music-looks', 'music-look', [150, 44], [0, 24]);
 all('dock-desktop-music', 'desktop-music-look', [150, 104], [1, 11]);
 all('dock-desktop-meters', 'desktop-meter-look', [150, 104], [11, 41]);
 

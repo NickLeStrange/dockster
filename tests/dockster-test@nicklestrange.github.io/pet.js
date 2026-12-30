@@ -137,6 +137,41 @@ export async function petChecks(test, dock, win, {sleep, waitFor}) {
     cat().y = m.y + 480;
     cat().follow('drop');
     await settled();
+    // ---- Another window comes before that ----
+    Gio.Subprocess.new(['python3', '/tmp/src/tests/testapp.py', 'io.github.dockster.Front', 'In Front'], Gio.SubprocessFlags.NONE);
+    const inFront = () => global.get_window_actors().map(({meta_window: w}) => w).find(w => w.title === 'In Front');
+    const front = await waitFor(inFront, 9000);
+    await sleep(600);
+    front.move_resize_frame(false, m.x + 1000, m.y + 600, 500, 380);
+    win.activate(global.get_current_time());
+    await sleep(500);
+    cat().x = m.x + 240;
+    cat().y = m.y + m.height - 200;
+    cat().follow('drop');
+    await settled();
+    cat().follow('explore');
+    await waitFor(() => cat()._step.kind === 'climb', 9000);
+    await sleep(500);
+    front.move_resize_frame(false, m.x + 100, m.y + 600, 1100, 380);
+    front.activate(global.get_current_time());
+    await waitFor(() => cat()._step.kind !== 'climb', 1500);
+    check('a window comes before the one it climbs: it lets go', ['fall', 'stay', 'once'].includes(cat()._step.kind) &&
+        !near(cat().y, m.y + 500), where());
+    await settled();
+    await sleep(300);
+    const hidden = pets.surfacesAt(cat().x, cat().y).find(one => one.rect?.id === win.get_id());
+    check('it knows how far down that one shows', hidden?.y === m.y + 500 && hidden.sides.every(y => y === front.get_frame_rect().y),
+        JSON.stringify([hidden, front.get_frame_rect().y]));
+    await test._shot('pet-window-behind');
+    front.delete(global.get_current_time());
+    await waitFor(() => !inFront(), 4000);
+    win.activate(global.get_current_time());
+    await sleep(500);
+    cat().x = m.x + 500;
+    cat().y = m.y + 460;
+    cat().follow('drop');
+    await waitFor(() => cat().on?.rect, 4000);
+
     cat().follow('rest');
     win.move_resize_frame(false, m.x + 300, m.y + 650, 600, 270);
     await waitFor(() => near(cat().y, m.y + 650), 4000);

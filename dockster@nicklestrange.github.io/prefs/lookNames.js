@@ -138,6 +138,7 @@ const DOCK = {
         disc: 'Shiny disc', cassette: 'Cassette tape', radio: 'Old radio', boombox: 'Boombox',
         pocketplayer: 'Pocket player', headphones: 'Headphones', cat: 'Cat', robot: 'Robot', aurora: 'Northern lights',
         sheet: 'Sheet music', piano: 'Piano', stage: 'Stage lights', bubblegum: 'Bubblegum', terminal: 'Terminal',
+        equaliser: 'Equaliser', soundwave: 'Sound wave', soundring: 'Ring', ledmatrix: 'Light matrix',
     },
 };
 

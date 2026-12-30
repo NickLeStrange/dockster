@@ -27,7 +27,7 @@ export class DockColours {
 
     /** What is drawn straight on the dock, [r, g, b]. */
     get ink() {
-        return this._dock.isLight ? DARK : LIGHT;
+        return this._dock.skin?.ink ?? (this._dock.isLight ? DARK : LIGHT);
     }
 
     /** Behind a bar of progress. */
@@ -71,7 +71,7 @@ export class DockColours {
     tile(app) {
         const {isTaskbar} = this._dock;
         const settings = this._settings;
-        return isTaskbar && settings.get_boolean('taskbar-tiles') &&
+        return isTaskbar && !this._dock.skin?.on && settings.get_boolean('taskbar-tiles') &&
             settings.get_string('taskbar-tile-look') === 'glass'
             ? this._ofIcon(app, this._dock.isLight) : null;
     }

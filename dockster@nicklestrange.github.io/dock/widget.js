@@ -22,6 +22,7 @@ import {DockItem} from './item.js';
 import {carry, LookPicture, repaint} from './lookPicture.js';
 import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
+import {SuperSign} from './superSign.js';
 import {scaleFactor} from './util.js';
 
 const SAME = 'same'; // on the desktop as on the dock
@@ -143,12 +144,22 @@ class DockWidget extends DockItem {
         return look?.looks.get(look.name).aspect ?? 1;
     }
 
+    /** Its look in a super theme, {theme, pictures, element, aspect}, or null: one of its ordinary looks. */
+    get superLook() {
+        return this.dock.isDesktop ? null : this.dock.docks.superWidgets.lookFor(this);
+    }
+
     get shownAspect() {
+        const {superLook} = this;
+        if (superLook)
+            return this.dock.vertical ? 1 : superLook.aspect;
         return this.desktopLook ? this.desktopShape.aspect : this.dock.vertical ? 1 : this.aspect;
     }
 
     /** px it is high: on the desktop some looks are larger than an icon. */
     get shownSize() {
+        if (this.dock.skin?.on)
+            return this.dock.skin.widgetSize;
         return Math.round(this.dock.iconSize * (this.desktopLook ? this.desktopShape.size : 1));
     }
 
@@ -167,7 +178,9 @@ class DockWidget extends DockItem {
     }
 
     makePicture(size) {
-        const {_card: card, desktopLook} = this;
+        const {_card: card, desktopLook, superLook} = this;
+        if (superLook)
+            return new SuperSign(this, size, superLook);
         if (card)
             return this._makeCard(size, card);
         return desktopLook
@@ -228,6 +241,7 @@ class DockWidget extends DockItem {
         this.sync();
         this.image.setSize(this.shownSize, this.dock.iconZoomMax, this.shownAspect);
         this.image.zoomed = this.scale_x > 1.01;
+        this.dock.skin?.refit(this);
         this.syncLabel();
     }
 
@@ -235,6 +249,7 @@ class DockWidget extends DockItem {
     repaint() {
         this._data = {};
         this.image.pictures.forEach(repaint);
+        this.dock.skin?.syncItem(this);
         this.syncLabel();
     }
 

@@ -13,6 +13,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {_} from '../shared/language.js';
 import {PipControls} from './pipControls.js';
+import {fingerOf} from './pointerDrag.js';
 import {notches} from './wheel.js';
 import {scaleFactor} from './util.js';
 
@@ -190,12 +191,14 @@ class PipWindow extends St.Widget {
         if (this._goneId)
             GLib.Source.remove(this._goneId);
         this._goneId = 0;
-        if (this.hover && !this._choosing)
+        const isNear = this.hover || this._isTouched;
+        if (isNear && !this._choosing)
             this.controls.fade(true);
         if (this.hover && !this.isFull)
             return;
-        this._goneId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this.hover ? STILL_MS : LEAVE_MS, () => {
+        this._goneId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, isNear ? STILL_MS : LEAVE_MS, () => {
             this._goneId = 0;
+            this._isTouched = false;
             if (this.controls.dragging || this._drag)
                 return GLib.SOURCE_REMOVE; // (letting go looks again)
             this.controls.fade(false);
@@ -215,14 +218,24 @@ class PipWindow extends St.Widget {
     }
 
     vfunc_event(event) {
+        if (this._drag && fingerOf(event) !== this._drag.finger) // another one
+            return Clutter.EVENT_PROPAGATE;
         switch (event.type()) {
         case EventType.BUTTON_PRESS:
             if (global.stage.get_event_actor(event) !== this)
                 return Clutter.EVENT_PROPAGATE; // one of the controls
             return event.get_button() === Clutter.BUTTON_PRIMARY ? this._pressed(event) : Clutter.EVENT_STOP;
+        case EventType.TOUCH_BEGIN:
+            if (this._drag || global.stage.get_event_actor(event) !== this)
+                return Clutter.EVENT_PROPAGATE;
+            this._isTouched = true; // no pointer comes to it, which would show the controls
+            return this._pressed(event);
         case EventType.MOTION:
+        case EventType.TOUCH_UPDATE:
             return this._motion(event);
         case EventType.BUTTON_RELEASE:
+        case EventType.TOUCH_END:
+        case EventType.TOUCH_CANCEL:
             return this._released();
         case EventType.SCROLL:
             this.controls.turn(notches(event) * VOLUME_STEP);
@@ -246,6 +259,7 @@ class PipWindow extends St.Widget {
             this.remove_all_transitions();
             this._drag = {from: [x, y], rect: {...this.rect}, edges: this._edgesAt(x, y), moved: false};
         }
+        this._drag.finger = fingerOf(event);
         this._drag.grab = global.stage.grab(this);
         return Clutter.EVENT_STOP;
     }
@@ -312,6 +326,7 @@ class PipWindow extends St.Widget {
 
     /** All of the window, to draw a box on it. */
     choose() {
+        this._endChoosing();
         this.userChose = true;
         this._choosing = true;
         this.controls.fade(false);

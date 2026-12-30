@@ -9,13 +9,16 @@
 import GLib from 'gi://GLib';
 
 import {_} from './language.js';
-import {decode, decrypt, decryptWith, encode, encrypt, encryptFor, join, lock, makeKeys, randomKey, signature,
-    unlock} from './openssl.js';
+import {canEncrypt, decode, decrypt, decryptWith, encode, encrypt, encryptFor, join, lock, makeKeys, randomKey,
+    signature, unlock} from './openssl.js';
 
 const MAGIC = encode('DOCKSTER1');
 const SIGNATURE = 64;
+const SALTED = 'Salted__'; // how all that OpenSSL locks with a password begins
 
 export class WrongPassword extends Error {}
+
+export class DamagedVault extends Error {}
 
 export class Vault {
     /** description: what toJSON gave, or make one with Vault.create */
@@ -41,10 +44,16 @@ export class Vault {
         return this._secret !== null;
     }
 
+    /** Throws WrongPassword; DamagedVault, which no password opens; or something else. */
     async unlock(password) {
+        if (!canEncrypt())
+            throw new Error(_('This needs the program OpenSSL. Install the package “openssl” first.'));
+        const locked = GLib.base64_decode(this._locked ?? '');
+        if (decode(locked.subarray(0, SALTED.length)) !== SALTED || locked.length % 16)
+            throw new DamagedVault(_('It is damaged'));
         let secret = null;
         try {
-            secret = decode(await unlock(password, GLib.base64_decode(this._locked)));
+            secret = decode(await unlock(password, locked));
         } catch {
             // a wrong password makes nonsense, which OpenSSL mostly notices
         }

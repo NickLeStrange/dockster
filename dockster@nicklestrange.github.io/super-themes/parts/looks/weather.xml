@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The weather in other looks: each shows it as it is now -->
+<widgets>
+<widget for="weather" look="ring"><plate cx="50" cy="50" r="49" inner-r="42" material="sign" bevel="3" shadow="5"/><fill cx="50" cy="50" r="42.4" fill="#4a6a8c #1c2c40"/><state when="night"><fill cx="50" cy="50" r="42.4" fill="#1c2444 #0a0c1c"/></state><group x="20" y="20" scale="0.6"><use part="weather-now"/></group></widget>
+<widget for="weather" look="card" width="170">
+  <plate x="2" y="6" w="166" h="88" round="16" material="sign" bevel="6" shadow="5"/><fill x="10" y="14" w="150" h="72" round="10" fill="#3a4c60 #18222e"/><group x="14" y="17" scale="0.66"><use part="weather-now"/></group><text field="temp" x="82" y="26" w="74" h="48" size="42" weight="700" colour="#ffffff" align="middle" shadow="4"/>
+</widget>
+<widget for="weather" look="window">
+  <plate x="6" y="4" w="88" h="86" round="4" material="sign" bevel="6" shadow="5"/><fill x="15" y="13" w="70" h="68" fill="#4a6a8c #1c2c40"/><state when="night"><fill x="15" y="13" w="70" h="68" fill="#1c2444 #0a0c1c"/></state><group x="21" y="18" scale="0.58"><use part="weather-now"/></group>
+  <plate d="M 50 12 V 82 M 14 47 H 86" stroke="4" material="sign" bevel="2" shadow="3"/><plate x="1" y="86" w="98" h="11" round="4" material="accent" bevel="5" shadow="4"/>
+</widget>
+<widget for="weather" look="snowglobe">
+  <fill cx="50" cy="44" r="41" fill="#6a90b0 #24384e"/><state when="night"><fill cx="50" cy="44" r="41" fill="#28345e #0e1226"/></state><group x="23" y="13" scale="0.56"><use part="weather-now"/></group><plate cx="50" cy="44" r="43" inner-r="39" material="accent" bevel="2" shadow="4"/><fill d="M 20 34 C 24 22 32 15 42 12" stroke="4.4" ends="round" fill="#ffffff" opacity="0.6"/><plate d="M 22 78 H 78 L 87 97 H 13 Z" material="sign" bevel="6" shadow="5"/>
+</widget>
+<widget for="weather" look="thermometer">
+  <group x="34" y="4" scale="0.62"><use part="weather-now"/></group><plate x="8" y="4" w="22" h="70" round="11" material="sign" bevel="5" shadow="4"/><plate cx="19" cy="78" r="18" material="sign" bevel="6" shadow="5"/><fill x="15" y="26" w="8" h="50" round="4" fill="#ff7a5a #c02818"/><fill cx="19" cy="78" r="10.5" fill="#ff7a5a #a01810" direction="out"/><group x="34" y="60"><text field="temp" x="0" y="0" w="66" h="38" size="34" weight="700" colour="#ffffff" align="middle" shadow="6"/></group>
+</widget>
+<widget for="weather" look="television">
+  <plate d="M 34 4 L 50 20 L 68 2" stroke="5" ends="round" material="accent" bevel="2.4" shadow="3"/><plate x="4" y="18" w="92" h="74" round="12" material="sign" bevel="7" shadow="5"/><fill x="12" y="26" w="64" h="58" round="8" fill="#4a6a8c #1c2c40"/><state when="night"><fill x="12" y="26" w="64" h="58" round="8" fill="#1c2444 #0a0c1c"/></state><group x="18" y="29" scale="0.52"><use part="weather-now"/></group><plate cx="86" cy="40" r="4.6" material="accent" bevel="4"/><plate cx="86" cy="55" r="4.6" material="accent" bevel="4"/>
+</widget>
+<widget for="weather" look="porthole">
+  <plate cx="50" cy="50" r="48" inner-r="34" material="sign" bevel="6" shadow="5"/><fill cx="50" cy="50" r="34.6" fill="#4a6a8c #1c2c40"/><state when="night"><fill cx="50" cy="50" r="34.6" fill="#1c2444 #0a0c1c"/></state><group x="25" y="25" scale="0.5"><use part="weather-now"/></group><repeat count="8" turn="45" cx="50" cy="50"><plate cx="50" cy="9" r="4.2" material="accent" bevel="3.4" shadow="2"/></repeat>
+</widget>
+<widget for="weather" look="balloon">
+  <plate d="M 38 70 L 42 82 M 62 70 L 58 82" stroke="3" material="sign" bevel="1.4"/><plate d="M 50 2 C 84 2 92 24 92 36 C 92 54 68 62 62 72 H 38 C 32 62 8 54 8 36 C 8 24 16 2 50 2 Z" material="sign" bevel="8" shadow="5"/><fill cx="50" cy="35" r="26" fill="#4a6a8c #1c2c40"/><group x="28" y="13" scale="0.44"><use part="weather-now"/></group><plate x="37" y="81" w="26" h="17" round="4" material="accent" bevel="5" shadow="3"/>
+</widget>
+<widget for="weather" look="friend"><use part="weather-now"/><mirror at="50"><fill cx="41" cy="56" r="4.6" fill="#17120d"/></mirror><fill d="M 43 66 C 47 71 53 71 57 66" stroke="3.6" ends="round" fill="#17120d"/></widget>
+<widget for="weather" look="postcard">
+  <group x="50" y="50" turn="-5"><plate x="-46" y="-36" w="92" h="72" round="3" material="sign" bevel="4" shadow="5"/><fill x="-40" y="-30" w="80" h="60" fill="#4a6a8c #1c2c40"/><group x="-38" y="-27" scale="0.54"><use part="weather-now"/></group><text field="temp" x="2" y="-8" w="40" h="34" size="30" weight="700" colour="#ffffff" align="middle" shadow="4"/><plate x="22" y="-32" w="18" h="20" round="1" material="accent" bevel="2.4" shadow="2"/></group>
+</widget>
+</widgets>

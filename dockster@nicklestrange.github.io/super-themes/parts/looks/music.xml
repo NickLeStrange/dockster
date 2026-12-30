@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The music in other looks. What turns does so as long as it plays. -->
+<widgets>
+<define name="vinyl"><plate cx="50" cy="50" r="46" material="sign" bevel="5" shadow="5"/><fill cx="50" cy="50" r="41" fill="#2c2a2e #121114" direction="out"/><plate cx="50" cy="50" r="37" inner-r="36" material="sign" bevel="0.6"/><plate cx="50" cy="50" r="30" inner-r="29" material="sign" bevel="0.6"/><fill d="M 22 32 L 40 44 L 32 22 Z M 78 68 L 60 56 L 68 78 Z" fill="#ffffff" opacity="0.16"/></define>
+<define name="label"><plate cx="50" cy="50" r="17" material="accent" bevel="5" shadow="2"/><state when="song"><cover x="34" y="34" w="32" h="32" round="16"/></state><plate cx="50" cy="50" r="3.4" material="sign" bevel="2"/></define>
+<define name="speaker"><plate cx="0" cy="0" r="17" material="sign" bevel="4" shadow="3"/><fill cx="0" cy="0" r="13" fill="#3a342c #17120d" direction="out"/><plate cx="0" cy="0" r="6" material="accent" bevel="5"/></define>
+<widget for="music" look="record">
+  <state when="playing"><group cx="50" cy="50" animate="turn" seconds="6"><use part="vinyl"/></group></state><use part="vinyl"/><use part="label"/>
+  <plate d="M 92 6 V 34 L 74 52" stroke="5" ends="round" material="accent" bevel="2.4" shadow="4"/><plate cx="92" cy="8" r="7" material="sign" bevel="5" shadow="3"/>
+</widget>
+<widget for="music" look="disc">
+  <plate cx="50" cy="50" r="46" inner-r="8" material="sign" bevel="3" shadow="5"/>
+  <group cx="50" cy="50" animate="turn" seconds="14"><fill d="M 50 50 L 14 26 C 20 16 28 10 36 8 Z M 50 50 L 86 74 C 80 84 72 90 64 92 Z" fill="#ffffff" opacity="0.4"/><fill d="M 50 50 L 92 32 C 94 40 95 46 94 54 Z M 50 50 L 8 68 C 6 60 5 54 6 46 Z" fill="#b8a0ff" opacity="0.4"/></group>
+  <plate cx="50" cy="50" r="16" inner-r="7" material="accent" bevel="3" shadow="2"/>
+</widget>
+<widget for="music" look="cassette">
+  <use part="cassette"/><repeat count="2" x-step="36"><group x="32" y="41"><use part="reel"/></group></repeat>
+  <state when="playing"><repeat count="2" x-step="36"><group cx="32" cy="41" animate="turn" seconds="4"><group x="32" y="41"><use part="reel"/></group></group></repeat></state>
+</widget>
+<widget for="music" look="radio">
+  <plate d="M 74 24 L 90 3" stroke="4" ends="round" material="accent" bevel="2" shadow="3"/><plate d="M 28 26 C 28 12 62 12 62 26" stroke="5" material="accent" bevel="2.4" shadow="3"/>
+  <plate x="4" y="23" w="92" h="66" round="13" material="sign" bevel="8" shadow="5"/><group x="32" y="56" scale="1.2"><use part="speaker"/></group>
+  <fill x="59" y="36" w="28" h="13" round="4" fill="#ffe2a0 #b8782c"/><fill x="73" y="36" w="2" h="13" fill="#a01810"/><plate cx="66" cy="68" r="7" material="accent" bevel="5" shadow="2"/><plate cx="82" cy="68" r="7" material="accent" bevel="5" shadow="2"/>
+</widget>
+<widget for="music" look="boombox">
+  <plate d="M 18 28 V 11 H 82 V 28" stroke="6" ends="round" material="accent" bevel="3" shadow="3"/><plate x="2" y="26" w="96" h="62" round="8" material="sign" bevel="7" shadow="5"/>
+  <repeat count="2" x-step="50"><group x="25" y="60" scale="1.12"><use part="speaker"/></group></repeat><fill x="36" y="33" w="28" h="8" round="2" fill="#17120d"/>
+  <repeat count="4" x-step="9"><plate x="8" y="32" w="6" h="5" round="1.5" material="accent" bevel="2"/></repeat><plate x="44" y="50" w="12" h="20" round="3" material="accent" bevel="3"/>
+</widget>
+<widget for="music" look="headphones">
+  <plate d="M 14 64 V 48 C 14 -2 86 -2 86 48 V 64" stroke="9" material="sign" bevel="4.4" shadow="5"/>
+  <mirror at="50"><plate x="4" y="50" w="26" h="42" round="11" material="accent" bevel="8" shadow="5"/><plate x="21" y="53" w="11" h="36" round="5" material="sign" bevel="4" shadow="3"/></mirror>
+</widget>
+<widget for="music" look="pocketplayer">
+  <plate x="19" y="3" w="62" h="94" round="11" material="sign" bevel="7" shadow="5"/><fill x="27" y="12" w="46" h="34" round="4" fill="#cfe6d8 #5c8a78"/><state when="song"><cover x="33" y="12" w="34" h="34" round="3"/></state>
+  <plate cx="50" cy="70" r="19" material="accent" bevel="4" shadow="3"/><plate cx="50" cy="70" r="7.4" material="sign" bevel="4" shadow="1"/>
+</widget>
+<widget for="music" look="sheet">
+  <plate x="12" y="4" w="76" h="92" round="4" material="sign" bevel="4" shadow="5"/>
+  <repeat count="2" y-step="42"><repeat count="4" y-step="8"><plate x="19" y="17" w="62" h="2" material="sign" bevel="0.9" carve="yes"/></repeat></repeat>
+  <plate d="M 38 38 V 14 M 64 34 V 10 M 38 14 L 64 10" stroke="4" material="accent" bevel="1.8" shadow="2"/><plate cx="33" cy="38" r="6.4" material="accent" bevel="5" shadow="2"/><plate cx="59" cy="34" r="6.4" material="accent" bevel="5" shadow="2"/>
+  <plate d="M 52 80 V 56" stroke="4" material="accent" bevel="1.8" shadow="2"/><plate cx="47" cy="80" r="6.4" material="accent" bevel="5" shadow="2"/>
+</widget>
+<widget for="music" look="piano">
+  <plate x="3" y="14" w="94" h="74" round="7" material="sign" bevel="6" shadow="5"/><plate x="9" y="20" w="82" h="12" round="3" material="accent" bevel="4"/>
+  <fill x="9" y="36" w="82" h="46" fill="#ffffff #e2dccc"/><repeat count="5" x-step="13.7"><fill x="21.9" y="36" w="1.6" h="46" fill="#6a6258"/></repeat>
+  <repeat count="2" x-step="13.7"><fill x="18" y="36" w="9" h="28" round="1.5" fill="#17120d"/></repeat><repeat count="3" x-step="13.7"><fill x="59" y="36" w="9" h="28" round="1.5" fill="#17120d"/></repeat>
+</widget>
+<widget for="music" look="cat">
+  <use part="cat-head"/><use part="cat-face"/><plate d="M 10 54 C 6 4 94 4 90 54" stroke="7" material="accent" bevel="3.4" shadow="4"/><mirror at="50"><plate x="1" y="46" w="17" h="30" round="8" material="accent" bevel="6" shadow="4"/></mirror>
+</widget>
+<widget for="music" look="robot"><use part="robot-head"/><use part="robot-face"/><state when="playing"><glow cx="50" cy="50" r="34" colour="#8affd0" opacity="0.5" animate="pulse" seconds="1"/></state></widget>
+<widget for="music" look="stage">
+  <mirror at="50"><fill d="M 20 20 L 6 88 H 58 Z" fill="#ffe8a0" opacity="0.4"/><group x="20" y="16" turn="-12"><plate x="-11" y="-9" w="22" h="20" round="5" material="accent" bevel="5" shadow="4"/></group></mirror>
+  <plate x="4" y="3" w="92" h="7" round="3.5" material="sign" bevel="3" shadow="3"/><plate x="4" y="86" w="92" h="10" round="4" material="sign" bevel="4" shadow="4"/>
+  <plate d="M 50 56 V 88" stroke="4.6" material="sign" bevel="2" shadow="3"/><plate x="42" y="34" w="16" h="26" round="8" material="sign" bevel="6" shadow="4"/><plate x="41" y="47" w="18" h="4" round="2" material="accent" bevel="1.8"/>
+</widget>
+<!-- About the sound. Those for music-wide have the words of the theme between the cover and the sound. -->
+<define name="screen"><plate x="0" y="0" w="150" h="96" round="13" material="sign" bevel="5" shadow="5"/><fill x="8" y="8" w="134" h="80" round="7" fill="#1c1712 #0a0806"/></define>
+<define name="framed-cover"><cover x="4" y="4" w="92" h="92" round="8"/><plate x="1" y="1" w="98" h="98" round="11" hole="5" material="sign" bevel="2.5" shadow="4"/></define>
+<define name="ringed-cover"><plate cx="50" cy="50" r="31" material="accent" bevel="6" shadow="3"/><state when="song"><cover x="20" y="20" w="60" h="60" round="30"/></state></define>
+<define name="small-screen"><plate x="2" y="4" w="96" h="92" round="14" material="sign" bevel="5" shadow="5"/><fill x="10" y="12" w="80" h="76" round="8" fill="#1c1712 #0a0806"/></define>
+<widget for="music" look="equaliser"><use part="small-screen"/><sound like="bars" x="17" y="19" w="66" h="62" material="accent" lit="yes"/></widget>
+<widget for="music-wide" look="equaliser" width="600"><use part="framed-cover"/><group x="446" y="2"><use part="screen"/></group><sound like="bars" x="462" y="17" w="118" h="66" material="accent" lit="yes"/></widget>
+<widget for="music" look="soundwave"><sound like="mirror" x="2" y="4" w="96" h="92" material="sign"/></widget>
+<widget for="music-wide" look="soundwave" width="600"><use part="framed-cover"/><sound like="mirror" x="448" y="6" w="148" h="88" material="sign"/></widget>
+<widget for="music" look="soundring"><use part="ringed-cover"/><sound like="ring" x="0" y="0" w="100" h="100" material="sign"/></widget>
+<widget for="music-wide" look="soundring" width="440"><use part="ringed-cover"/><sound like="ring" x="0" y="0" w="100" h="100" material="sign"/></widget>
+<widget for="music" look="ledmatrix"><use part="small-screen"/><sound like="blocks" x="16" y="17" w="68" h="66" fill="#ff6a5a #ffd24a #5cff8a #5cff8a"/></widget>
+<widget for="music-wide" look="ledmatrix" width="600"><use part="framed-cover"/><group x="446" y="2"><use part="screen"/></group><sound like="blocks" x="460" y="16" w="122" h="68" fill="#ff6a5a #ffd24a #5cff8a #5cff8a"/></widget>
+</widgets>

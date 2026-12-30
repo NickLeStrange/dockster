@@ -71,6 +71,7 @@ export const NoteCard = GObject.registerClass({
             this._syncHint();
         });
         this.editor.connect('moved', () => this._keepInView());
+        this.editor.connect('full', () => Main.notify('Dockster', _('There’s no room for more there')));
         this._hint = new St.Label({
             text: _('Write something…'),
             style_class: 'dockster-note-hint',

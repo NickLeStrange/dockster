@@ -37,6 +37,15 @@
 /* Those the user has added: wide enough to click on. */
 .dockster-own-separator { min-width: 12px; }
 .dockster-vertical .dockster-own-separator { min-width: 0; min-height: 12px; }
+/* In a super theme (superSkin.js) each thing stands in a slot of the theme's. */
+.dockster.dockster-super .dockster-item, .dockster.dockster-super .dockster-item:hover, .dockster.dockster-super .dockster-item:focus,
+.dockster.dockster-super .dockster-item:active { padding: 0; background-color: transparent; box-shadow: none; border-width: 0; }
+.dockster-radial-ring.dockster-super .dockster-item, .dockster-radial-ring.dockster-super .dockster-item:hover, .dockster-radial-ring.dockster-super .dockster-item:focus,
+.dockster-radial-ring.dockster-super .dockster-item:active { padding: 0; background-color: transparent; box-shadow: none; border-width: 0; }
+.dockster-radial-arrow.dockster-super-arrow, .dockster-radial-arrow.dockster-super-arrow:hover, .dockster-radial-arrow.dockster-super-arrow:focus,
+.dockster-radial-arrow.dockster-super-arrow:active { padding: 0; background-color: transparent; border-width: 0; box-shadow: none; }
+.dockster.dockster-super .dockster-separator { margin: 0; }
+.dockster.dockster-super .dockster-item.dockster-show-desktop { border-color: transparent; }
 /* The marks of an app's windows (indicators.js): under its icon, or on the side the dock's class says. */
 .dockster-marks { spacing: 3px; height: 5px; margin-top: 3px; }
 .dockster-marks-top .dockster-item { padding: 2px 4px 4px 4px; }
@@ -479,3 +488,8 @@
 .dockster-contrast .dockster-weather-note, .dockster-contrast .dockster-weather-credit { opacity: 1; }
 .dockster-contrast .dockster-volume-title, .dockster-contrast .dockster-stack-note { color: #ffffff; }
 .dockster-contrast .dockster-group-tile, .dockster-contrast .dockster-workspace-tile { background-color: #2a2a2a; border: 1px solid #ffffff; }
+
+/* While a super theme is loading (superLoading.js) */
+.dockster-loading { background-color: rgba(30, 30, 30, 0.92); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 12px 20px 16px; margin-bottom: 32px; spacing: 10px; }
+.dockster-loading-track { height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.18); }
+.dockster-loading-fill { height: 6px; border-radius: 3px; background-color: -st-accent-color; }

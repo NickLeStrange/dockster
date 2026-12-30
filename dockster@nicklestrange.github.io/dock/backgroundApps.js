@@ -21,6 +21,7 @@ import {carry, LookPicture} from './lookPicture.js';
 import {besidePointer, DockBubble, DockPopup} from './popup.js';
 import {rectOf} from './standOff.js';
 import {StatusMenu} from './statusMenu.js';
+import {SuperSign} from './superSign.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
 
@@ -153,7 +154,9 @@ class BackgroundAppsWidget extends DockWidget {
 
     /** All of them behind one icon: as set, or where there is only room for one. */
     get isSingle() {
-        return Boolean(this.dock.onlySquares) || isTogether(this._look);
+        const {superLook} = this;
+        return Boolean(this.dock.onlySquares) ||
+            (superLook ? superLook.element.get('together') === 'yes' : isTogether(this._look));
     }
 
     get labelText() {
@@ -175,13 +178,15 @@ class BackgroundAppsWidget extends DockWidget {
     }
 
     refresh() {
-        const {vertical, iconSize: size} = this.dock;
+        const {vertical, iconSize, skin} = this.dock, size = skin?.on ? skin.widgetSize : iconSize;
         const scale = scaleFactor();
-        const {items, isSingle} = this;
+        const {items, isSingle, superLook} = this;
         this._over = null;
         this._cells.destroy_all_children();
         this._cells.orientation = vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
-        if (isSingle || !items.length) {
+        if (superLook && items.length) {
+            this._addSigns(superLook, size, isSingle ? [null] : items);
+        } else if (isSingle || !items.length) {
             this._cells.add_child(this._makeTile(size, items));
         } else {
             const drawn = this._look !== 'icons';
@@ -204,6 +209,19 @@ class BackgroundAppsWidget extends DockWidget {
         this._syncOver();
         this.sync();
         this.syncLabel();
+    }
+
+    /** Those of a super theme (superSign.js): one for each, or [null]: one for all. */
+    _addSigns(superLook, size, items) {
+        items.forEach((item, index) => {
+            const cell = new St.Widget({style_class: item ? 'dockster-background-cell' : '',
+                layout_manager: new Clutter.BinLayout()});
+            cell.item = item;
+            cell.add_child(new SuperSign(this, size, superLook, index));
+            toggleStyleClass(cell, 'dockster-background-urgent', Boolean(item?.isUrgent));
+            this._cells.add_child(cell);
+        });
+        this.dock.skin?.refit(this);
     }
 
     /** One of them in a look with a drawing for each. */

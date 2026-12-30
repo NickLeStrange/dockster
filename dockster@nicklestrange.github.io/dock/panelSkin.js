@@ -16,6 +16,7 @@ import {average} from '../shared/gradients.js';
 import {GradientFill} from './backdrop.js';
 import {PLAIN_PANEL} from './contrast.js';
 import {coloursOf} from './look.js';
+import {PanelFrame} from './superFrame.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 
 const WANTED = 'bms-popup-blur-target';
@@ -25,13 +26,16 @@ const BLURRED = 'bms-popup-blurred';
 export const AT_ONCE = 'bms-redraw-blur-instant';
 
 /**
- * How panels look: {colour, gradient, opacity, radius, blur, isChosen, isPlain}, or null: as the theme has them. theme:
- * {colour, radius} of that
+ * How panels look: {colour, gradient, opacity, radius, blur, isChosen, isPlain, dress: a super theme's
+ * (superPanels.js)}, or null: as the theme has them. theme: {colour, radius} of that
  */
 export function panelLook(docks, theme) {
     const {settings} = docks;
     if (docks.contrast.on)
         return {...theme, ...PLAIN_PANEL};
+    const {look: superLook} = docks.superPanels;
+    if (superLook)
+        return {...superLook, blur: settings.get_boolean('panels-blur')};
     const style = settings.get_string('panels-style');
     const opacity = 1 - settings.get_int('panels-transparency') / 100;
     const own = {
@@ -67,7 +71,8 @@ export const mainColour = ({colour, gradient}) => gradient ? average(gradient.co
 /** What is on a panel shows on it, also where the theme is dark and the panel light, or the other way round. */
 export function setInk(actor, look, theme) {
     const light = look && isLight(mainColour(look));
-    const differs = Boolean(look) && light !== isLight(theme.colour);
+    toggleStyleClass(actor, 'dockster-super-panel', look?.dress);
+    const differs = Boolean(look) && !look.dress && light !== isLight(theme.colour); // (a super theme says it all)
     toggleStyleClass(actor, 'dockster-panel-light', differs && light);
     toggleStyleClass(actor, 'dockster-panel-dark', differs && !light);
 }
@@ -108,7 +113,7 @@ export class PanelDress {
             this._skin.setLook(look);
         }
         setUnblurred(this._frame, Boolean(look));
-        this._frame.set_style(look ? CLEAR : null);
+        this._frame.set_style(look ? `${CLEAR}${look.dress ? ` padding: ${look.dress.padding}px;` : ''}` : null);
         return look;
     }
 }
@@ -136,6 +141,12 @@ export const PanelSkin = GObject.registerClass({
         this._wasBlurred = false;
     }
 
+    /** Its frame reaches over its edges. */
+    vfunc_allocate(box) {
+        super.vfunc_allocate(box);
+        this._frame?.place(box.get_width(), box.get_height());
+    }
+
     get wantsBlur() {
         return this.has_style_class_name(WANTED);
     }
@@ -152,8 +163,12 @@ export const PanelSkin = GObject.registerClass({
         toggleStyleClass(this, WANTED, blur && opacity < 1);
         const edge = look.isPlain || !isLight(mainColour(look)) ? [255, 255, 255] : [0, 0, 0];
         this.set_style(`background-color: ${cssColour(colour, gradient ? 0 : alpha)}; border-radius: ${radius}px; ` +
-            `border: ${look.isPlain ? '2px' : '1px'} solid ` +
+            `border: ${look.isPlain ? '2px' : look.dress ? '0' : '1px'} solid ` +
             `${cssColour(edge, look.isPlain ? 1 : 0.14 * Math.min(1, opacity * 2))};`);
+        this._frame?.destroy();
+        this._frame = look.dress ? new PanelFrame(look.dress) : null;
+        if (this._frame)
+            this.add_child(this._frame);
         if (gradient) {
             if (!this._fill) {
                 this._fill = new GradientFill({x_expand: true, y_expand: true});

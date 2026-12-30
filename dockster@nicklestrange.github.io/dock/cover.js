@@ -49,7 +49,9 @@ function coverOf({cover, title}) {
         if (covers.size >= MOST)
             covers.delete(covers.keys().next().value);
         covers.set(key, load(cover).then(picture => {
-            if (covers.has(key))
+            if (!picture)
+                covers.delete(key); // it may be there the next time
+            else if (covers.has(key))
                 covers.set(key, picture);
             return picture;
         }));

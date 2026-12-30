@@ -65,8 +65,9 @@ export async function makeFolder(folder, {isPrivate = false} = {}) {
         if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS)) // (made by something else just now)
             throw e;
     }
-    if (isPrivate)
-        await setMode(folder, 0o700);
+    if (isPrivate) {
+        await setModeIfPossible(folder, 0o700);
+    }
 }
 
 /** Who can read, change and start it, as for chmod. */
@@ -74,6 +75,19 @@ export function setMode(file, mode) {
     const info = new Gio.FileInfo();
     info.set_attribute_uint32('unix::mode', mode);
     return file.set_attributes_async(info, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null);
+}
+
+/** What a file or folder is called, also with letters that aren't UTF-8. */
+export const nameOf = uri => GLib.filename_display_name(Gio.File.new_for_uri(uri).get_basename() ?? uri);
+
+/** Folders on some servers have no such thing. */
+async function setModeIfPossible(file, mode) {
+    try {
+        await setMode(file, mode);
+    } catch (e) {
+        if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_SUPPORTED))
+            throw e;
+    }
 }
 
 /** What is in the file (Uint8Array), or null if there is none. */
@@ -108,7 +122,7 @@ export async function removeFile(file) {
 export async function removeAll(file) {
     const info = await infoOf(file);
     if (info?.get_file_type() === Gio.FileType.DIRECTORY) {
-        await setMode(file, 0o700); // (it may be one that nothing can be removed from)
+        await setModeIfPossible(file, 0o700); // (it may be one that nothing can be removed from)
         for (const child of await filesIn(file))
             await removeAll(child);
     }

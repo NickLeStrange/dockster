@@ -25,26 +25,26 @@ function plainBody({body, useBodyMarkup}) {
     }
 }
 
-function agoText(datetime) {
+function agoText(datetime, clockText) {
     const minutes = Math.floor(GLib.DateTime.new_now_local().difference(datetime) / 60e6);
     if (minutes < 1)
         return _('Just now');
     if (minutes < 60)
         return _('{minutes} min ago', {minutes});
-    return minutes < 1440
-        ? datetime.format('%H:%M')
-        : `${dateText(datetime.to_unix() * 1000, {day: 'numeric', month: 'short'})}, ${datetime.format('%H:%M')}`;
+    const ms = datetime.to_unix() * 1000, time = clockText(new Date(ms));
+    return minutes < 1440 ? time : `${dateText(ms, {day: 'numeric', month: 'short'})}, ${time}`;
 }
 
 export const NoticeList = GObject.registerClass(
 class NoticeList extends St.BoxLayout {
-    /** apps: whose, or null for all; most: how many show at once; opened(): one was clicked */
-    constructor(notices, apps, {most, opened}) {
+    /** apps: whose, or null for all; most: how many show at once; opened(): one was clicked; time: timekeeper.js */
+    constructor(notices, apps, {most, opened, time}) {
         super({orientation: Clutter.Orientation.VERTICAL, style_class: 'dockster-notices'});
         this._notices = notices;
         this._apps = apps;
         this._most = most;
         this._opened = opened;
+        this._time = time;
         this._rows = column('dockster-notices-rows');
         this._clear = button(_('Clear All'), null, () => this.clear(), 'dockster-notices-clear');
         this.add_child(scrolling(this._rows));
@@ -88,7 +88,7 @@ class NoticeList extends St.BoxLayout {
             text.add_child(said);
         }
         const from = this._apps?.length === 1 ? '' : `${source.title} · `;
-        text.add_child(new St.Label({text: `${from}${agoText(notification.datetime)}`,
+        text.add_child(new St.Label({text: `${from}${agoText(notification.datetime, date => this._time.clockText(date))}`,
             style_class: 'dockster-notice-when'}));
         const box = new St.BoxLayout({style: 'spacing: 10px;', x_expand: true, x_align: Clutter.ActorAlign.FILL});
         const gicon = notification.gicon ?? source.icon;

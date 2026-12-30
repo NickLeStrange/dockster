@@ -7,7 +7,7 @@ import {BALL, drawBall, drawFront, drawFumes, drawMarks, drawThing, drawToy, RIM
 import System from 'system';
 
 import {COATS} from '../dockster@nicklestrange.github.io/shared/petCoats.js';
-import {jump, landing, standingOn, surfacesOf, wall, walls} from '../dockster@nicklestrange.github.io/shared/petGround.js';
+import {canCling, jump, landing, standingOn, surfacesOf, wall, walls} from '../dockster@nicklestrange.github.io/shared/petGround.js';
 import {PetMind} from '../dockster@nicklestrange.github.io/shared/petMind.js';
 import {drawPet, FEET, HEIGHT, WIDTH} from '../dockster@nicklestrange.github.io/shared/petModel.js';
 import {between, climbed, MOVES, RUNS, SLEEPS, turning, WALKS, highOver, OVER} from '../dockster@nicklestrange.github.io/shared/petPoses.js';
@@ -247,6 +247,9 @@ let ground = surfacesOf({display, floor, dock, windows: [low, high], px});
 check('a window’s edge, as far as no other covers it', at(ground, low).join() === '600,200,500', at(ground, low));
 check('the one in front all of it', at(ground, high).join() === '300,500,1000', at(ground, high));
 check('the dock, and the floor beside it', at(ground, null).join(';') === '930,500,1100;1000,36,464;1000,1136,1564', at(ground, null));
+const ended = {...dock, before: 50, after: 40, beside: [100, 60]};
+check('not behind what stands at the ends of the dock', at(surfacesOf({display, floor, dock: ended, px}), null).join(';') ===
+    '930,586,1024;1000,36,364;1000,1196,1564', at(surfacesOf({display, floor, dock: ended, px}), null));
 check('nothing where its head would be off the screen', !at(surfacesOf({display, floor, windows: [{x: 0, y: 30, width: 900, height: 600}], px}), undefined).length &&
     surfacesOf({display, floor, windows: [{x: 0, y: 30, width: 900, height: 600}], px}).length === 1);
 check('it falls on the first thing below', landing(ground, 600, 100).y === 300 && landing(ground, 600, 310).y === 930);
@@ -261,6 +264,18 @@ const behind = {y: 400, left: 200, right: 1200, rect: {id: 1}}, before = {y: 600
 check('down onto a window that is before the one it is on', jump(behind, before, 600, px)?.to === 600 &&
     !jump(behind, {...before, rect: null}, 600, px), jump(behind, before, 600, px));
 check('no climbing where there is no room beside a window', !wall(base, surfacesOf({display, floor, windows: [{x: 0, y: 500, width: 1600, height: 500}], px}).find(s => s.rect), display, px));
+
+// Windows one behind another: `tall` shows over the one in front.
+const tall = {x: 300, y: 200, width: 700, height: 700}, front = {x: 100, y: 500, width: 1200, height: 500};
+const layered = surfacesOf({display, floor, windows: [tall, front], px}), ofWindow = rect => layered.find(s => s.rect === rect);
+const [bottomOf] = layered.filter(s => !s.rect);
+check('it doesn’t climb a side that is behind another window', ofWindow(tall) && !wall(bottomOf, ofWindow(tall), display, px) &&
+    !walls(bottomOf, layered, display, px).some(({x}) => x === 300 || x === 1000), wall(bottomOf, ofWindow(tall), display, px));
+const over = wall(ofWindow(front), ofWindow(tall), display, px);
+check('but from the one in front up what shows of it', over?.x === 300 && over.bottom === 500, over);
+check('it holds on only where the side shows', canCling(layered, 300, 400) && !canCling(layered, 300, 700) && !canCling(layered, 310, 400));
+const beside = surfacesOf({display, floor, windows: [tall, {x: 0, y: 100, width: 299, height: 900}], px});
+check('nor where it would hang over the window in front', beside.find(s => s.rect === tall).sides.join() === '200,900', beside.find(s => s.rect === tall));
 const sides = walls(base, ground, display, px);
 check('it can kick itself off the sides of a window and of the display', [display.x + 1, 200, display.x + display.width - 1]
     .every(x => sides.some(side => side.x === x)), sides);

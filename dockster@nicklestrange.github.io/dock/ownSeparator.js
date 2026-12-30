@@ -41,6 +41,12 @@ class OwnSeparator extends St.Button {
         this._line.set({x_align: vertical ? FILL : CENTER, y_align: vertical ? CENTER : FILL});
     }
 
+    /** As DockSeparator's: a super theme has it look like the others, or in a way of its own. */
+    dress(look) {
+        this._worn = look;
+        this._line.dress(look);
+    }
+
     get menu() {
         return this._menu ?? null;
     }
@@ -64,7 +70,10 @@ class OwnSeparator extends St.Button {
         const [, vertical] = this._look, line = new DockSeparator();
         line.setLook(...this._look);
         line.set({x_align: vertical ? FILL : CENTER, y_align: vertical ? CENTER : FILL});
-        line.set(vertical ? {width: size} : {height: size});
+        if (this._worn)
+            line.dress(this._worn);
+        else
+            line.set(vertical ? {width: size} : {height: size});
         return line;
     }
 

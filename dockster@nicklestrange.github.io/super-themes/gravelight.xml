@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every size is in units: 100 is the side of an app's slot, whatever size the dock has. w and h are the width and
+     height of what is being drawn, so things can stretch: "w/2", "w-20". -->
+<supertheme format="1" id="gravelight" name="Gravelight" author="Dockster">
+
+  <colours>
+    <colour name="night" value="#07060a"/>
+    <colour name="ember" value="#ff7a2a"/>
+    <colour name="bone" value="#e9d9b6"/>
+    <colour name="blood" value="#d01620"/>
+    <colour name="mana" value="#2a6cff"/>
+  </colours>
+
+  <!-- What things are made of. The engine lights them: grain is how rough, shine how much they gleam. -->
+  <light from="-125" height="42" colour="#ffe3bd"/>
+  <material name="iron" dark="#08070a" base="#3b3739" light="#a79c93" grain="0.55" size="5" shine="0.55" gloss="26" wear="0.5" patina="#4a3024" patina-amount="0.28"/>
+  <material name="steel" dark="#0d0c10" base="#5a5558" light="#d9d0c6" grain="0.3" size="4" shine="0.9" gloss="34" wear="0.6"/>
+  <material name="gold" dark="#2a1405" base="#94642a" light="#ffdf9a" grain="0.25" size="4" shine="0.95" gloss="30" wear="0.5" patina="#3d2412" patina-amount="0.4"/>
+  <material name="stone" dark="#060507" base="#211e22" light="#5d565a" grain="1.1" size="9" shine="0.08" gloss="8" wear="0.35"/>
+  <material name="ruby" dark="#2a0204" base="#b3141a" light="#ffb09a" grain="0" shine="1.6" gloss="48"/>
+  <material name="sapphire" dark="#030a2c" base="#1f4fd0" light="#b9dcff" grain="0" shine="1.6" gloss="48"/>
+  <material name="amber" dark="#3a1200" base="#e06a14" light="#ffe9b0" grain="0" shine="1.5" gloss="44"/>
+
+  <!-- The bar itself -->
+  <focus round="8"/>
+
+  <dock height="136" slots-at="25" padding="30" gap="9" bleed="80">
+    <state when="raised"><fill x="-60" y="-26" w="w+120" h="60" fill="night" opacity="0.75" blur="16"/></state>
+    <plate x="-70" y="10" w="w+140" h="132" material="stone" bevel="7" shadow="10"/>
+    <fill x="-70" y="24" w="w+140" h="102" fill="#050407" opacity="0.62"/>
+    <fill x="-70" y="24" w="w+140" h="102" inner="16" fill="#000000" opacity="0.95"/>
+    <!-- A taskbar has room between the apps and the widgets: runes in the stone -->
+    <repeat every="54" from="27" to="w" layout="taskbar">
+      <plate d="M 0 58 L 7 75 L 0 92 L -7 75 Z M 0 66 L -3.6 75 L 0 84 L 3.6 75 Z" material="iron" bevel="2.4" carve="yes"/>
+      <plate x="13" y="74" w="28" h="2" material="iron" bevel="1" carve="yes"/>
+    </repeat>
+    <plate x="-70" y="4" w="w+140" h="18" material="iron" bevel="6" shadow="7"/>
+    <plate x="-70" y="21" w="w+140" h="3.4" material="gold" bevel="1.7" shadow="3"/>
+    <plate x="-70" y="127" w="w+140" h="14" material="iron" bevel="5" shadow="5"/>
+    <plate x="-70" y="125" w="w+140" h="3" material="gold" bevel="1.5"/>
+    <!-- The strip of experience: how full the battery is -->
+    <plate x="l+10" y="8.6" w="r-l-20" h="8" round="4" material="iron" bevel="3" carve="yes"/>
+    <bar field="battery" x="l+12" y="10.2" w="r-l-24" h="4.8" fill="#fff0b8 #e08a1c #7a2f05" colour="ember"/>
+    <repeat every="108" from="54" to="w-40">
+      <plate cx="0" cy="12.6" r="6.6" material="gold" bevel="4" shadow="3"/>
+      <plate cx="0" cy="12.6" r="2.6" material="iron" bevel="2" carve="yes"/>
+    </repeat>
+    <!-- The crest in the middle. It makes room for windows, too -->
+    <state when="raised">
+    <mirror at="w/2">
+      <plate d="M {w/2} 6 C {w/2+34} 2 {w/2+66} 4 {w/2+108} 16 C {w/2+84} 24 {w/2+40} 28 {w/2} 27 Z" material="iron" bevel="7" shadow="7"/>
+      <plate d="M {w/2+22} 6 C {w/2+36} -16 {w/2+66} -18 {w/2+70} -2 C {w/2+72} 8 {w/2+58} 10 {w/2+57} 1" stroke="8" ends="round" material="iron" bevel="4" shadow="5"/>
+      <plate d="M {w/2+22} 6 C {w/2+36} -16 {w/2+66} -18 {w/2+70} -2 C {w/2+72} 8 {w/2+58} 10 {w/2+57} 1" stroke="3" ends="round" material="gold" bevel="1.5" shadow="2"/>
+    </mirror>
+    <plate d="M {w/2} -36 L {w/2+21} -4 L {w/2} 32 L {w/2-21} -4 Z" material="gold" bevel="7" shadow="8"/>
+    <plate d="M {w/2} -21 L {w/2+12} -4 L {w/2} 18 L {w/2-12} -4 Z" material="amber" bevel="9"/>
+    <glow cx="w/2" cy="-3" r="40" colour="ember" opacity="0.75" animate="pulse" seconds="4.5"/>
+    <sparks x="w/2-60" y="8" w="120" rise="90" count="9" colour="ember" seconds="5"/>
+    </state>
+    <state when="lowered">
+      <plate d="M {w/2-44} 13 L {w/2} 3 L {w/2+44} 13 L {w/2} 24 Z" material="gold" bevel="5" shadow="5"/>
+      <plate d="M {w/2-24} 13 L {w/2} 7 L {w/2+24} 13 L {w/2} 20 Z" material="amber" bevel="5"/>
+    </state>
+  </dock>
+
+  <!-- Parts that are used more than once -->
+  <define name="socket">
+    <plate x="-1" y="-1" w="w+2" h="h+2" cut="9" material="iron" bevel="5" shadow="6"/>
+    <fill x="8" y="8" w="w-16" h="h-16" cut="4" fill="#2b2328 #0a080b" direction="down"/>
+  </define>
+  <define name="frame">
+    <fill x="8" y="8" w="w-16" h="h-16" cut="4" inner="15" fill="#000000" opacity="0.9"/>
+    <plate x="7" y="7" w="w-14" h="h-14" cut="4" hole="2.6" material="gold" bevel="1.4" shadow="2"/>
+    <mirror at="w/2"><mirror at="h/2" way="down">
+      <plate x="-2" y="-2" w="18" h="18" round="6" material="steel" bevel="5" shadow="4"/>
+      <plate cx="7" cy="7" r="3.2" material="gold" bevel="2.6" shadow="1"/>
+    </mirror></mirror>
+  </define>
+  <define name="lit">
+    <state when="hover">
+      <glow x="6" y="6" w="w-12" h="h-12" hole="5" blur="7" colour="#ffc26a" opacity="0.95"/>
+      <sheen x="8" y="8" w="w-16" h="h-16" opacity="0.4" seconds="2.2"/>
+    </state>
+  </define>
+
+  <!-- Every app sits in a slot -->
+  <slot for="app" width="100" bleed="40">
+    <use part="socket"/>
+    <icon inset="11"/>
+    <use part="frame"/>
+    <state when="running">
+      <plate d="M {w/2} {h-15} L {w/2+9} {h-3} L {w/2} {h+8} L {w/2-9} {h-3} Z" material="gold" bevel="4" shadow="3"/>
+      <plate d="M {w/2} {h-9} L {w/2+4.6} {h-3} L {w/2} {h+3} L {w/2-4.6} {h-3} Z" material="amber" bevel="4"/>
+      <glow cx="w/2" cy="h-4" r="24" colour="ember" opacity="0.8" animate="flicker" seconds="1.7"/>
+    </state>
+    <state when="focused">
+      <plate x="4" y="4" w="w-8" h="h-8" cut="7" hole="4.6" material="gold" bevel="2.3" shadow="2"/>
+      <glow x="6" y="6" w="w-12" h="h-12" hole="4" blur="6" colour="ember" opacity="0.9" animate="pulse" seconds="3"/>
+      <sparks x="14" y="h-4" w="w-28" rise="62" count="7" colour="#ffb45a" seconds="2.8"/>
+    </state>
+    <state when="urgent">
+      <glow x="2" y="2" w="w-4" h="h-4" hole="8" blur="9" colour="#ff2418" opacity="1" animate="pulse" seconds="1.1"/>
+    </state>
+    <text field="key" x="13" y="11" w="22" h="26" size="23" weight="700" colour="#f6ead0" shadow="2"/>
+    <use part="lit"/>
+  </slot>
+
+  <!-- Widgets that are one button: Dockster's sign for each, in gold -->
+  <slot for="widget" width="100" bleed="40">
+    <use part="socket"/>
+    <symbol inset="17"/>
+    <use part="frame"/>
+    <use part="lit"/>
+  </slot>
+
+  <!-- The start menu has a seal of its own -->
+  <slot for="start" width="112" bleed="50">
+    <plate cx="w/2" cy="50" r="54" material="iron" bevel="9" shadow="8"/>
+    <repeat count="8" turn="45" cx="w/2" cy="50"><plate cx="w/2" cy="1.5" r="3.4" material="gold" bevel="2.6" shadow="2"/></repeat>
+    <plate cx="w/2" cy="50" r="44" inner-r="40.5" material="gold" bevel="1.8" shadow="2"/>
+    <fill cx="w/2" cy="50" r="40" fill="#4a1a10 #0a0506" direction="out"/>
+    <fill cx="w/2" cy="50" r="40" inner="14" fill="#000000" opacity="0.9"/>
+    <glow cx="w/2" cy="50" r="38" colour="ember" opacity="0.5" animate="pulse" seconds="3.8"/>
+    <symbol inset="17"/>
+    <state when="hover">
+      <glow cx="w/2" cy="50" r="52" inner-r="38" blur="8" colour="#ffb45a" opacity="1"/>
+      <sparks x="20" y="80" w="72" rise="110" count="14" colour="#ffb45a" seconds="2.2"/>
+    </state>
+  </slot>
+
+  <!-- A clock is a tablet, twice as wide -->
+  <slot for="clock" width="216" bleed="40">
+    <use part="socket"/>
+    <text field="time" x="12" y="11" w="w-24" h="40" size="48" weight="700" fill="#fff6dc #f0c680 #c08a48" align="middle" shadow="4"/>
+    <plate x="40" y="55" w="w-80" h="2.4" material="gold" bevel="1.2"/>
+    <plate d="M {w/2} 50 L {w/2+7} 56 L {w/2} 62 L {w/2-7} 56 Z" material="ruby" bevel="4"/>
+    <text field="date" x="12" y="61" w="w-24" h="28" size="25" colour="#ecdcbc" align="middle" spacing="1.5" shadow="2"/>
+    <use part="frame"/>
+    <use part="lit"/>
+  </slot>
+
+  <separator width="30" bleed="30">
+    <plate x="w/2-5" y="0" w="10" h="100" material="steel" bevel="4.5" shadow="7"/>
+    <plate x="w/2-8" y="2" w="16" h="8" round="3" material="gold" bevel="3" shadow="3"/>
+    <plate x="w/2-8" y="90" w="16" h="8" round="3" material="gold" bevel="3" shadow="3"/>
+    <plate d="M {w/2} 34 L {w/2+11} 50 L {w/2} 66 L {w/2-11} 50 Z" material="gold" bevel="4" shadow="4"/>
+    <plate d="M {w/2} 40 L {w/2+6.5} 50 L {w/2} 60 L {w/2-6.5} 50 Z" material="ruby" bevel="6"/>
+    <glow cx="w/2" cy="50" r="20" colour="blood" opacity="0.55" animate="pulse" seconds="5"/>
+  </separator>
+
+  <!-- The meters. Two stand at the ends of the bar; any other is a small one, in the row. -->
+  <define name="orb-ring">
+    <fill cx="140" cy="140" r="104" inner="26" fill="#000000" opacity="0.85"/>
+    <plate cx="140" cy="140" r="128" inner-r="101" material="iron" bevel="10" shadow="12"/>
+    <repeat count="36" turn="10" cx="140" cy="140">
+      <plate d="M 139 17 L 141 17 L 141.4 26 L 138.6 26 Z" material="iron" bevel="1.4" carve="yes"/>
+    </repeat>
+    <plate cx="140" cy="140" r="130" inner-r="125.5" material="gold" bevel="2.2" shadow="3"/>
+    <plate cx="140" cy="140" r="105" inner-r="99" material="gold" bevel="3" shadow="5"/>
+    <repeat count="4" turn="90" cx="140" cy="140">
+      <group x="140" y="140" turn="45">
+        <plate x="-17" y="-133" w="34" h="42" round="11" material="steel" bevel="8" shadow="9"/>
+        <plate x="-10" y="-127" w="20" h="30" round="6" material="steel" bevel="3" carve="yes"/>
+        <plate cx="0" cy="-112" r="6" material="gold" bevel="4.6" shadow="3"/>
+      </group>
+    </repeat>
+  </define>
+  <define name="orb-foot">
+    <plate d="M 62 226 L 218 226 L 250 288 L 30 288 Z" material="stone" bevel="8" shadow="10"/>
+    <plate d="M 40 262 L 240 262 L 254 290 L 26 290 Z" material="iron" bevel="6" shadow="6"/>
+    <plate x="46" y="259" w="188" h="4" material="gold" bevel="2" shadow="2"/>
+  </define>
+  <define name="orb-words">
+    <state when="numbers">
+      <text field="value" x="60" y="108" w="160" h="46" size="54" weight="700" colour="#ffffff" align="middle" shadow="7"/>
+      <text field="name" x="60" y="156" w="160" h="30" size="27" weight="600" colour="#f6ead0" align="middle" spacing="1" shadow="5"/>
+    </state>
+  </define>
+
+  <define name="jewel-dock">
+    <plate d="M 96 26 C 108 2 172 2 184 26 C 172 36 160 38 140 38 C 120 38 108 36 96 26 Z" material="iron" bevel="8" shadow="8"/>
+    <plate cx="140" cy="10" r="21" material="gold" bevel="7" shadow="6"/>
+    <plate cx="140" cy="10" r="14.500" material="iron" bevel="3" carve="yes"/>
+  </define>
+
+  <!-- Life -->
+  <orb for="cpu" layout="dock" place="left" size="280" bleed="110" lowered="126" shows="free">
+    <use part="orb-foot"/>
+    <glow cx="140" cy="140" r="136" inner-r="100" blur="13" colour="blood" opacity="0.42" animate="pulse" seconds="4"/>
+    <fill cx="140" cy="140" r="104" fill="#080406"/>
+    <liquid cx="140" cy="140" r="101" deep="#2a0004" colour="#b80c14" bright="#ff7a4a" speed="1" veins="0.42" bubbles="0.7"/>
+    <use part="orb-ring"/>
+    <use part="jewel-dock"/>
+    <plate cx="140" cy="10" r="13" material="ruby" bevel="12"/>
+    <state when="low">
+      <glow cx="140" cy="140" r="126" inner-r="98" blur="9" colour="#ff2a1a" opacity="0.5" animate="pulse" seconds="1.2"/>
+    </state>
+    <use part="orb-words"/>
+  </orb>
+
+  <!-- Mana -->
+  <orb for="memory" layout="dock" place="right" size="280" bleed="110" lowered="126" shows="free">
+    <use part="orb-foot"/>
+    <glow cx="140" cy="140" r="136" inner-r="100" blur="13" colour="mana" opacity="0.42" animate="pulse" seconds="5"/>
+    <fill cx="140" cy="140" r="104" fill="#04050a"/>
+    <liquid cx="140" cy="140" r="101" deep="#020a34" colour="#1546c8" bright="#7fd4ff" speed="0.75" veins="0.7" bubbles="0.35"/>
+    <use part="orb-ring"/>
+    <use part="jewel-dock"/>
+    <plate cx="140" cy="10" r="13" material="sapphire" bevel="12"/>
+    <state when="low">
+      <glow cx="140" cy="140" r="126" inner-r="98" blur="9" colour="#ff2a1a" opacity="0.5" animate="pulse" seconds="1.2"/>
+    </state>
+    <use part="orb-words"/>
+  </orb>
+
+  <!-- ==== The corners of a taskbar: there the glass is sunk into a bastion that climbs the side of the screen and
+       sweeps down into the bar. Drawn for the left; the right one is the same, turned over.
+       A <corner> can have any shape and size, on a dock, a taskbar or both, and needs nothing in it. ==== -->
+  <define name="bastion">
+    <plate d="M -30 310 L -30 -34 L 26 -34 C 34 -18 46 -10 66 -12 C 112 -18 164 -10 204 18 C 246 48 264 88 278 118 C 290 142 308 153 342 157 L 342 310 Z" material="stone" bevel="13" shadow="16"/>
+    <!-- Relief in the stone -->
+    <plate d="M 44 28 C 70 4 126 -2 164 12 M 236 74 C 252 96 256 122 274 144 C 288 160 306 168 334 170" stroke="3" ends="round" material="iron" bevel="1.5" carve="yes"/>
+    <plate d="M 312 184 C 290 188 268 200 262 226 C 258 246 274 258 287 249 C 297 241 291 228 281 232" stroke="6" ends="round" material="gold" bevel="3" shadow="4"/>
+    <plate d="M 312 276 C 300 277 288 270 280 262 M 300 187 C 296 200 302 208 311 208 M 262 226 C 252 246 240 262 222 276" stroke="4.4" ends="round" material="gold" bevel="2.2" shadow="3"/>
+    <plate d="M 36 52 C 30 30 44 12 62 16 C 76 20 74 36 62 35" stroke="5" ends="round" material="gold" bevel="2.5" shadow="4"/>
+    <plate d="M 34 240 C 32 262 46 278 66 274 C 78 270 76 256 65 257" stroke="5" ends="round" material="gold" bevel="2.5" shadow="4"/>
+    <!-- Its edge: iron, with gold along it -->
+    <plate d="M 22 -34 C 32 -16 46 -10 66 -12 C 112 -18 164 -10 204 18 C 246 48 264 88 278 118 C 290 142 308 153 346 157" stroke="17" material="iron" bevel="8" shadow="9"/>
+    <plate d="M 32 -7 C 44 3 58 1 72 0 C 114 -4 158 2 195 28 C 234 58 252 96 267 124 C 280 148 302 166 346 169" stroke="3" material="gold" bevel="1.5" shadow="3"/>
+    <plate d="M 26 -44 C 40 -30 52 -26 70 -27 C 118 -34 172 -24 214 6 C 258 38 276 80 291 110 C 301 130 308 139 318 143" stroke="8" material="steel" bevel="4" shadow="6"/>
+    <plate cx="98" cy="-15" r="6" material="gold" bevel="4.8" shadow="3"/>
+    <plate cx="238" cy="47" r="6" material="gold" bevel="4.8" shadow="3"/>
+    <plate cx="285" cy="131" r="6" material="gold" bevel="4.8" shadow="3"/>
+    <!-- The pillar at the side of the screen -->
+    <plate x="-30" y="-50" w="51" h="360" material="iron" bevel="8" shadow="12"/>
+    <plate x="-30" y="-62" w="58" h="16" round="4" material="iron" bevel="6" shadow="7"/>
+    <plate x="-30" y="-48" w="54" h="4" material="gold" bevel="2" shadow="2"/>
+    <repeat count="3" y-step="104">
+      <plate d="M -30 -34 L 25 -34 L 28 -27 L 25 -20 L -30 -20 Z" material="gold" bevel="4" shadow="5"/>
+      <plate d="M 4 0 L 12 22 L 4 58 L -4 22 Z" material="iron" bevel="4" carve="yes"/>
+    </repeat>
+    <!-- A post where it meets the bar -->
+    <plate x="318" y="152" w="24" h="160" material="steel" bevel="7" shadow="10"/>
+    <plate x="313" y="146" w="34" h="12" round="4" material="iron" bevel="5" shadow="6"/>
+    <plate cx="330" cy="137" r="12" material="gold" bevel="10" shadow="6"/>
+    <plate d="M 315 164 L 345 164 L 347 170 L 345 176 L 315 176 L 313 170 Z" material="gold" bevel="4" shadow="4"/>
+    <plate d="M 315 272 L 345 272 L 347 278 L 345 284 L 315 284 L 313 278 Z" material="gold" bevel="4" shadow="4"/>
+    <plate d="M 330 204 L 338 225 L 330 246 L 322 225 Z" material="gold" bevel="4" shadow="4"/>
+    <plate d="M 330 211 L 335 225 L 330 239 L 325 225 Z" material="amber" bevel="5"/>
+  </define>
+  <define name="well">
+    <!-- The way down to the glass, in steps -->
+    <plate cx="142" cy="146" r="121" inner-r="96" material="iron" bevel="9" shadow="8"/>
+    <plate cx="142" cy="146" r="112" inner-r="94" material="stone" bevel="9" carve="yes"/>
+    <repeat count="24" turn="15" cx="142" cy="146">
+      <plate d="M 140.4 34 L 143.6 34 L 143.2 45 L 140.8 45 Z" material="gold" bevel="1.4" shadow="2"/>
+    </repeat>
+    <plate cx="142" cy="146" r="122.500" inner-r="119" material="gold" bevel="1.7" shadow="3"/>
+    <plate cx="142" cy="146" r="100" inner-r="94.500" material="gold" bevel="2.7" shadow="5"/>
+    <fill cx="142" cy="146" r="97" fill="#050406"/>
+  </define>
+  <define name="grip">
+    <fill cx="142" cy="146" r="96" inner="30" fill="#000000" opacity="0.92"/>
+    <repeat count="4" turn="90" cx="142" cy="146">
+      <group x="142" y="146" turn="45">
+        <plate x="-17" y="-127" w="34" h="42" round="11" material="steel" bevel="8" shadow="9"/>
+        <plate x="-10" y="-121" w="20" h="30" round="6" material="steel" bevel="3" carve="yes"/>
+        <plate cx="0" cy="-106" r="6" material="gold" bevel="4.6" shadow="3"/>
+      </group>
+    </repeat>
+  </define>
+  <define name="crest">
+    <plate d="M 78 6 C 92 -34 192 -34 206 6 C 192 24 174 30 142 30 C 110 30 92 24 78 6 Z" material="iron" bevel="10" shadow="10"/>
+    <mirror at="142"><plate d="M 116 -10 C 100 -16 88 -4 94 6 C 99 13 108 8 104 2" stroke="4" ends="round" material="gold" bevel="2" shadow="3"/></mirror>
+    <plate cx="142" cy="0" r="27" material="gold" bevel="9" shadow="7"/>
+    <plate cx="142" cy="0" r="19" material="iron" bevel="3" carve="yes"/>
+  </define>
+
+  <corner side="left" layout="taskbar" width="346" height="292" overlap="12" bleed="120" lowered="120">
+    <use part="bastion"/>
+    <use part="well"/>
+    <!-- Nothing in it: a shut eye of stone -->
+    <state when="empty">
+      <plate cx="142" cy="146" r="95" material="stone" bevel="30" raise="16"/>
+      <plate d="M 64 146 C 96 100 188 100 220 146 C 188 192 96 192 64 146 Z M 82 146 C 108 176 176 176 202 146 C 176 116 108 116 82 146 Z" material="iron" bevel="5" shadow="5"/>
+      <plate cx="142" cy="146" r="20" material="ruby" bevel="16" shadow="5"/>
+    </state>
+  </corner>
+  <orb for="cpu" layout="taskbar" place="left" width="346" height="292" overlap="12" bleed="120" shows="free">
+    <liquid cx="142" cy="146" r="95" deep="#2a0004" colour="#b80c14" bright="#ff7a4a" speed="1" veins="0.42" bubbles="0.7"/>
+    <use part="grip"/>
+    <use part="crest"/>
+    <plate cx="142" cy="0" r="17.500" material="ruby" bevel="16"/>
+    <glow cx="142" cy="146" r="124" inner-r="94" blur="12" colour="blood" opacity="0.2" animate="pulse" seconds="4"/>
+    <glow cx="142" cy="0" r="38" colour="blood" opacity="0.5" animate="pulse" seconds="4"/>
+    <sparks x="60" y="20" w="180" rise="120" count="8" colour="ember" seconds="5"/>
+    <state when="low"><glow cx="142" cy="146" r="122" inner-r="94" blur="9" colour="#ff2a1a" opacity="0.6" animate="pulse" seconds="1.2"/></state>
+    <state when="numbers">
+      <text field="value" x="62" y="114" w="160" h="46" size="54" weight="700" colour="#ffffff" align="middle" shadow="7"/>
+      <text field="name" x="62" y="162" w="160" h="30" size="27" weight="600" colour="#f6ead0" align="middle" spacing="1" shadow="5"/>
+    </state>
+  </orb>
+  <corner side="right" layout="taskbar" width="346" height="292" overlap="12" bleed="120" lowered="120">
+    <group flip="w/2">
+      <use part="bastion"/>
+      <use part="well"/>
+    <!-- Nothing in it: a shut eye of stone -->
+    <state when="empty">
+      <plate cx="142" cy="146" r="95" material="stone" bevel="30" raise="16"/>
+      <plate d="M 64 146 C 96 100 188 100 220 146 C 188 192 96 192 64 146 Z M 82 146 C 108 176 176 176 202 146 C 176 116 108 116 82 146 Z" material="iron" bevel="5" shadow="5"/>
+      <plate cx="142" cy="146" r="20" material="sapphire" bevel="16" shadow="5"/>
+    </state>
+    </group>
+  </corner>
+  <orb for="memory" layout="taskbar" place="right" width="346" height="292" overlap="12" bleed="120" shows="free">
+    <liquid cx="204" cy="146" r="95" deep="#020a34" colour="#1546c8" bright="#7fd4ff" speed="0.75" veins="0.7" bubbles="0.35"/>
+    <group flip="w/2">
+      <use part="grip"/>
+      <use part="crest"/>
+      <plate cx="142" cy="0" r="17.500" material="sapphire" bevel="16"/>
+    </group>
+    <glow cx="204" cy="146" r="124" inner-r="94" blur="12" colour="mana" opacity="0.2" animate="pulse" seconds="5"/>
+    <glow cx="204" cy="0" r="38" colour="mana" opacity="0.5" animate="pulse" seconds="5"/>
+    <sparks x="106" y="20" w="180" rise="120" count="8" colour="#6aa8ff" seconds="6"/>
+    <state when="low"><glow cx="204" cy="146" r="122" inner-r="94" blur="9" colour="#ff2a1a" opacity="0.6" animate="pulse" seconds="1.2"/></state>
+    <state when="numbers">
+      <text field="value" x="124" y="114" w="160" h="46" size="54" weight="700" colour="#ffffff" align="middle" shadow="7"/>
+      <text field="name" x="124" y="162" w="160" h="30" size="27" weight="600" colour="#f6ead0" align="middle" spacing="1" shadow="5"/>
+    </state>
+  </orb>
+
+  <!-- While a window needs the room: the rails of the bar run on to the edge of the screen, and hold the glass between them -->
+  <define name="inset">
+    <mirror at="74"><mirror at="75" way="down">
+      <plate d="M 74 21 L 156 21 C 138 26 128 35 119 50 L 74 50 Z" material="iron" bevel="5" shadow="6"/>
+      <plate d="M 153 25 C 138 29 129 38 121 50" stroke="2.8" ends="round" material="gold" bevel="1.4" shadow="2"/>
+    </mirror></mirror>
+    <plate cx="74" cy="75" r="58" inner-r="44" material="iron" bevel="6" shadow="8"/>
+    <plate cx="74" cy="75" r="53" inner-r="50.6" material="gold" bevel="1.2" shadow="2"/>
+    <repeat count="8" turn="45" cx="74" cy="75"><plate cx="74" cy="23.2" r="4" material="gold" bevel="3" shadow="2"/></repeat>
+    <fill cx="74" cy="75" r="46" fill="#050406"/>
+    <state when="empty">
+      <plate cx="74" cy="75" r="45" material="stone" bevel="14" raise="8"/>
+      <plate cx="74" cy="75" r="11" material="amber" bevel="9" shadow="4"/>
+    </state>
+  </define>
+  <corner side="left" when="lowered" layout="taskbar" width="150" height="136" overlap="0" bleed="40"><use part="inset"/></corner>
+  <corner side="right" when="lowered" layout="taskbar" width="150" height="136" overlap="0" bleed="40">
+    <group flip="w/2"><use part="inset"/></group>
+  </corner>
+  <orb for="cpu" when="lowered" layout="taskbar" place="left" width="150" height="136" overlap="0" bleed="40" shows="free">
+    <liquid cx="74" cy="75" r="45" deep="#2a0004" colour="#b80c14" bright="#ff7a4a" speed="1" veins="0.42" bubbles="0.7"/>
+    <fill cx="74" cy="75" r="45" inner="13" fill="#000000" opacity="0.8"/>
+    <plate cx="74" cy="75" r="47" inner-r="43.6" material="gold" bevel="1.7" shadow="3"/>
+    <plate cx="74" cy="14" r="9" material="gold" bevel="4" shadow="4"/>
+    <plate cx="74" cy="14" r="6" material="ruby" bevel="5"/>
+    <glow cx="74" cy="14" r="16" colour="blood" opacity="0.5" animate="pulse" seconds="4"/>
+    <state when="hover"><glow cx="74" cy="75" r="58" inner-r="45" blur="7" colour="#ffc26a" opacity="0.8"/></state>
+    <state when="low"><glow cx="74" cy="75" r="57" inner-r="44" blur="6" colour="#ff2a1a" opacity="0.6" animate="pulse" seconds="1.2"/></state>
+    <state when="numbers"><text field="value" x="32" y="59" w="84" h="32" size="32" weight="700" colour="#ffffff" align="middle" shadow="5"/></state>
+  </orb>
+  <orb for="memory" when="lowered" layout="taskbar" place="right" width="150" height="136" overlap="0" bleed="40" shows="free">
+    <liquid cx="76" cy="75" r="45" deep="#020a34" colour="#1546c8" bright="#7fd4ff" speed="0.75" veins="0.7" bubbles="0.35"/>
+    <fill cx="76" cy="75" r="45" inner="13" fill="#000000" opacity="0.8"/>
+    <plate cx="76" cy="75" r="47" inner-r="43.6" material="gold" bevel="1.7" shadow="3"/>
+    <plate cx="76" cy="14" r="9" material="gold" bevel="4" shadow="4"/>
+    <plate cx="76" cy="14" r="6" material="sapphire" bevel="5"/>
+    <glow cx="76" cy="14" r="16" colour="mana" opacity="0.5" animate="pulse" seconds="4"/>
+    <state when="hover"><glow cx="76" cy="75" r="58" inner-r="45" blur="7" colour="#ffc26a" opacity="0.8"/></state>
+    <state when="low"><glow cx="76" cy="75" r="57" inner-r="44" blur="6" colour="#ff2a1a" opacity="0.6" animate="pulse" seconds="1.2"/></state>
+    <state when="numbers"><text field="value" x="34" y="59" w="84" h="32" size="32" weight="700" colour="#ffffff" align="middle" shadow="5"/></state>
+  </orb>
+
+  <define name="small-orb">
+    <fill cx="50" cy="50" r="41" inner="12" fill="#000000" opacity="0.8"/>
+    <plate cx="50" cy="50" r="53" inner-r="39" material="iron" bevel="6" shadow="6"/>
+    <plate cx="50" cy="50" r="42" inner-r="38.6" material="gold" bevel="1.7" shadow="3"/>
+    <repeat count="8" turn="45" cx="50" cy="50"><plate cx="50" cy="3.5" r="3.2" material="gold" bevel="2.4" shadow="2"/></repeat>
+    <text field="name" x="13" y="36" w="74" h="28" size="26" weight="700" colour="#ffffff" align="middle" shadow="4"/>
+    <state when="hover"><glow cx="50" cy="50" r="50" inner-r="38" blur="7" colour="#ffc26a" opacity="0.9"/></state>
+  </define>
+  <orb for="gpu" place="row" size="100" bleed="40" shows="free">
+    <liquid cx="50" cy="50" r="40" deep="#18042e" colour="#7a1fc0" bright="#f09aff" speed="1" veins="1" bubbles="0.5"/>
+    <use part="small-orb"/>
+  </orb>
+  <orb for="network" place="row" size="100" bleed="40" shows="used">
+    <liquid cx="50" cy="50" r="40" deep="#02211c" colour="#0c8a68" bright="#a4ffd6" speed="1.4" veins="0.9" bubbles="0.9"/>
+    <use part="small-orb"/>
+  </orb>
+  <orb for="*" place="row" size="100" bleed="40" shows="free">
+    <liquid cx="50" cy="50" r="40" deep="#2e1200" colour="#c06a10" bright="#ffe08a" speed="0.7" veins="0.8" bubbles="0.4"/>
+    <use part="small-orb"/>
+  </orb>
+
+  <!-- The weather: these parts take the place of those in Dockster's signs -->
+  <define name="sun">
+    <repeat count="8" turn="45" cx="50" cy="50"><plate d="M 50 4 L 56 20 H 44 Z" material="gold" bevel="4" shadow="3"/></repeat>
+    <plate cx="50" cy="50" r="25" material="amber" bevel="16" shadow="4"/>
+  </define>
+  <define name="cloud"><plate d="M 26 76 C 4 76 4 48 24 48 C 24 24 58 18 64 40 C 84 34 98 54 88 68 C 84 76 78 76 74 76 Z" material="steel" bevel="9" shadow="6"/></define>
+  <define name="drop"><plate d="M 0 0 C 8 12 8 20 0 21 C -8 20 -8 12 0 0 Z" material="sapphire" bevel="5" shadow="2"/></define>
+
+  <!-- Widgets: Dockster's own signs in gold, with rubies. Weather and the clock are different here -->
+  <widgets material="gold" accent="ruby">
+    <widget for="start-menu">
+      <repeat count="4" turn="90" cx="50" cy="50"><plate d="M 50 2 L 60 40 L 50 50 L 40 40 Z" material="gold" bevel="7" shadow="4"/></repeat>
+      <repeat count="4" turn="90" cx="50" cy="50"><group x="50" y="50" turn="45"><plate d="M 0 -34 L 6 -8 L 0 0 L -6 -8 Z" material="steel" bevel="4" shadow="3"/></group></repeat>
+      <plate cx="50" cy="50" r="13" material="gold" bevel="4" shadow="4"/>
+      <plate cx="50" cy="50" r="9" material="ruby" bevel="8"/>
+    </widget>
+    <widget for="magnifier">
+      <plate d="M 62 62 L 88 88" stroke="14" ends="round" material="iron" bevel="7" shadow="5"/>
+      <fill cx="42" cy="42" r="28" fill="#2a6cff #0a1c4a" opacity="0.5"/>
+      <plate cx="42" cy="42" r="35" inner-r="26" material="gold" bevel="4.5" shadow="5"/>
+      <plate d="M 26 40 C 28 30 34 25 42 25" stroke="4" ends="round" material="steel" bevel="2"/>
+    </widget>
+  </widgets>
+
+  <!-- Fly-outs and menus -->
+  <panel colour="#131013" opacity="0.94" ink="bone" accent="#d9a050" accent-ink="#1a0f06" button="#2a2226" round="4" frame="34" padding="22" bleed="24">
+    <plate x="-4" y="-4" w="w+8" h="h+8" round="8" hole="10" material="iron" bevel="5" shadow="8"/>
+    <plate x="6" y="6" w="w-12" h="h-12" hole="2.4" material="gold" bevel="1.2" shadow="2"/>
+    <fill x="8" y="8" w="w-16" h="h-16" inner="12" fill="#000000" opacity="0.7"/>
+    <!-- Embers that rise from the lower edge, and rubies that glow. What moves keeps its place on a panel of any size. -->
+    <glow x="10" y="h-14" w="w-20" h="8" blur="14" colour="ember" opacity="0.5" animate="flicker" seconds="1.6"/>
+    <sparks x="16" y="h-4" w="w-32" rise="70" count="9" colour="ember" seconds="5"/>
+    <mirror at="w/2"><mirror at="h/2" way="down">
+      <plate x="-9" y="-9" w="28" h="28" round="9" material="steel" bevel="7" shadow="5"/>
+      <plate cx="5" cy="5" r="6" material="gold" bevel="3" shadow="2"/>
+      <plate cx="5" cy="5" r="3.6" material="ruby" bevel="3"/>
+    </mirror></mirror>
+    <group animate="pulse" seconds="4"><mirror at="w/2"><mirror at="h/2" way="down">
+      <glow cx="5" cy="5" r="22" colour="blood" opacity="0.8"/>
+    </mirror></mirror></group>
+  </panel>
+  <crest width="150" height="44" rise="24" bleed="30">
+    <mirror at="w/2">
+      <plate d="M 75 12 C 98 8 120 14 146 24 C 122 32 98 36 75 34 Z" material="iron" bevel="6" shadow="6"/>
+      <plate d="M 84 14 C 100 -4 118 0 116 12 C 114 20 104 18 106 12" stroke="4" ends="round" material="gold" bevel="2" shadow="3"/>
+    </mirror>
+    <plate d="M 75 0 L 88 22 L 75 44 L 62 22 Z" material="gold" bevel="5" shadow="6"/>
+    <plate d="M 75 10 L 82 22 L 75 34 L 68 22 Z" material="ruby" bevel="6"/>
+    <glow cx="75" cy="22" r="34" colour="blood" opacity="0.7" animate="pulse" seconds="4"/>
+  </crest>
+
+  <!-- The radial dock: a wheel of stone and iron. m is how far from its middle the slots are -->
+  <radial bleed="50">
+    <plate cx="w/2" cy="w/2" r="w/2-4" inner-r="m-66" material="stone" bevel="10" shadow="14"/>
+    <fill cx="w/2" cy="w/2" r="m+62" inner-r="m-62" fill="#050407" opacity="0.62"/>
+    <plate cx="w/2" cy="w/2" r="w/2-2" inner-r="w/2-24" material="iron" bevel="8" shadow="8"/>
+    <plate cx="w/2" cy="w/2" r="w/2-26" inner-r="w/2-29.4" material="gold" bevel="1.7" shadow="3"/>
+    <plate cx="w/2" cy="w/2" r="m-58" inner-r="m-74" material="iron" bevel="6" shadow="7"/>
+    <plate cx="w/2" cy="w/2" r="m-75" inner-r="m-78" material="gold" bevel="1.5" shadow="2"/>
+    <repeat count="24" turn="15" cx="w/2" cy="w/2">
+      <plate cx="w/2" cy="13" r="6.6" material="gold" bevel="4" shadow="3"/>
+    </repeat>
+    <repeat count="4" turn="90" cx="w/2" cy="w/2">
+      <plate d="M {w/2} -10 L {w/2+16} 13 L {w/2} 40 L {w/2-16} 13 Z" material="gold" bevel="6" shadow="7"/>
+      <plate d="M {w/2} 0 L {w/2+9} 13 L {w/2} 30 L {w/2-9} 13 Z" material="amber" bevel="7"/>
+      <glow cx="w/2" cy="13" r="26" colour="ember" opacity="0.5" animate="pulse" seconds="4.5"/>
+    </repeat>
+  </radial>
+
+  <!-- The arrow beside the wheel, pointing right: the other is its mirror image -->
+  <arrow width="100" height="100" bleed="30">
+    <plate cx="50" cy="50" r="46" material="iron" bevel="7" shadow="8"/>
+    <plate cx="50" cy="50" r="36" inner-r="33" material="gold" bevel="1.5" shadow="2"/>
+    <fill cx="50" cy="50" r="32" fill="#050407" opacity="0.8"/>
+    <plate d="M 40 28 L 62 50 L 40 72 L 46 50 Z" material="gold" bevel="4" shadow="4"/>
+    <state when="hover">
+      <plate d="M 40 28 L 62 50 L 40 72 L 46 50 Z" material="amber" bevel="5"/>
+      <glow cx="50" cy="50" r="40" colour="ember" opacity="0.8" animate="pulse" seconds="2"/>
+    </state>
+  </arrow>
+
+  <!-- On the corners of an icon: how many notifications wait, and the buttons for its sound and music -->
+  <define name="badge-rim">
+    <fill x="-5" y="-5" w="w+10" h="110" round="55" fill="#000000" opacity="0.7" blur="4"/>
+    <plate x="0" y="0" w="w" h="100" round="50" material="gold" bevel="7"/>
+  </define>
+  <badge for="count" bleed="20">
+    <use part="badge-rim"/>
+    <fill x="9" y="9" w="w-18" h="82" round="41" fill="#a80f16"/>
+    <text field="count" x="10" y="10" w="w-20" h="80" size="76" weight="800" font="Cantarell, Adwaita Sans, Sans" colour="#ffffff" align="middle"/>
+  </badge>
+  <badge for="sound media" bleed="20">
+    <use part="badge-rim"/>
+    <fill x="9" y="9" w="w-18" h="82" round="41" fill="#15131a"/>
+    <use part="badge-signs"/>
+    <state when="hover"><glow x="4" y="4" w="w-8" h="92" round="46" hole="6" blur="6" colour="#ffffff" opacity="0.9"/></state>
+  </badge>
+</supertheme>

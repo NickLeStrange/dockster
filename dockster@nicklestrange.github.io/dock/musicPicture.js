@@ -6,9 +6,10 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import {cssColour, parseColour} from '../shared/colours.js';
-import {drawSound, isBehind, WIDE} from '../shared/musicLooks.js';
+import {drawSound, isBehind, WIDE, withSound} from '../shared/musicLooks.js';
 import {ownId} from '../shared/ownLooks.js';
 import {drawPart, Pen} from '../shared/pen.js';
+import {sampleLevels} from '../shared/soundLooks.js';
 import {silence} from '../shared/spectrum.js';
 import {Cover} from './cover.js';
 import {Face} from './face.js';
@@ -20,12 +21,18 @@ function soundBeside(p, d, ink) {
     drawSound(p, d, [left, 0.68, Math.max(0.3, p.width - left - 0.12), 0.24], ink, [x, y, size]);
 }
 
+/** How strong the sound is now; without leave to listen, an example that stands still. */
+export function levelsNow({listening, lookClock, players: {current}}) {
+    if (!listening.wanted)
+        return sampleLevels();
+    return (lookClock.time ? listening.levelsOf(current) : null) ?? silence();
+}
+
 /** draw(cr, w, h, levels): how strong the sound is now; again and again while it plays and can be seen. */
 export function soundFace(docks, width, height, draw) {
-    const {listening, lookClock: clock, players: {current}} = docks;
-    const levels = () => (clock.time ? listening.levelsOf(current) : null) ?? silence();
-    const face = new Face(width, height, (cr, w, h) => draw(cr, w, h, levels()));
-    if (current?.playing)
+    const {lookClock: clock, players: {current}} = docks;
+    const face = new Face(width, height, (cr, w, h) => draw(cr, w, h, levelsNow(docks)));
+    if (current?.playing && docks.listening.wanted)
         clock.follow(face, () => face.queue_repaint(), {always: true, isSteady: true});
     return face;
 }
@@ -50,7 +57,8 @@ function onRecord(cover, clock, seconds) {
 }
 
 /** size: how high; width: for that; data: from songData(); ink: of what is straight on the dock; clock: if it moves */
-export function musicPicture(docks, size, width, {look: chosen, name, data, ink, clock}) {
+export function musicPicture(docks, size, width, {look: chosen, name, data: song, ink, clock}) {
+    const data = withSound(chosen, song);
     const isOwn = Boolean(ownId(name));
     const player = docks.players.current;
     const colour = parseColour(chosen.colour ?? '') ?? ink;

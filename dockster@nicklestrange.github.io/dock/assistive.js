@@ -33,9 +33,20 @@ export class Assistive {
             this._cancellable);
     }
 
+    /** Once more the next time, if it can't be reached or goes away. */
+    async _connected() {
+        try {
+            const bus = await this._connect();
+            bus.connectObject('closed', () => (this._bus = null), this);
+            return bus;
+        } catch (e) {
+            this._bus = null;
+            throw e;
+        }
+    }
+
     async _send([name, path], iface, method, args) {
-        this._bus ??= this._connect();
-        const bus = await this._bus;
+        const bus = await (this._bus ??= this._connected());
         const reply = await bus.call(name, path, iface, method, args, null, Gio.DBusCallFlags.NONE, TIMEOUT_MS,
             this._cancellable);
         return reply.recursiveUnpack();
@@ -159,7 +170,10 @@ export class Assistive {
 
     stop() {
         this._cancellable.cancel();
-        this._bus?.then(bus => bus.close(null, null), () => {});
+        this._bus?.then(bus => {
+            bus.disconnectObject(this);
+            bus.close(null, null);
+        }, () => {});
         this._bus = null;
     }
 }

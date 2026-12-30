@@ -118,10 +118,12 @@ class Player {
         }
     }
 
-    seekTo(position) {
+    async seekTo(position) {
         const track = this._get('Metadata')?.['mpris:trackid'];
-        if (track)
+        if (typeof track === 'string' && GLib.Variant.is_object_path(track))
             this._do('SetPosition', new GLib.Variant('(ox)', [track, Math.round(position)]));
+        else // some name it otherwise
+            this.skip((position - await this.position()) / 1000);
     }
 
     playPause() {
@@ -130,7 +132,7 @@ class Player {
 
     /** ms: ahead, or back if it is less than 0 */
     skip(ms) {
-        this._do('Seek', new GLib.Variant('(x)', [ms * 1000]));
+        this._do('Seek', new GLib.Variant('(x)', [Math.round(ms * 1000)]));
     }
 
     _do(method, params) {

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The theme that the guide builds step by step: docs/super-themes.md. -->
+<supertheme name="Lagoon">
+  <colours>
+    <colour name="foam" value="#d8fff4"/>
+    <colour name="glow" value="#38e0c8"/>
+  </colours>
+  <light from="-115" height="46" colour="#eaffff"/>
+  <material name="slate" dark="#0a151b" base="#2b444e" light="#9dbcc2" grain="0.5" size="5" shine="0.3" gloss="16" wear="0.5"/>
+  <material name="brass" dark="#4a2c0c" base="#b98a3c" light="#fff0b8" grain="0.12" size="4" shine="1.1" gloss="26"
+    patina="#2f8f78" patina-amount="0.45"/>
+  <material name="pearl" dark="#7f9aa0" base="#dbe9e6" light="#ffffff" shine="0.9" gloss="40"/>
+  <material name="deep" dark="#02080b" base="#0d2229" light="#2b5560" grain="0.4" size="6" shine="0.2"/>
+  <define name="ring">
+    <fill cx="50" cy="50" r="40" fill="#02090c"/>
+  </define>
+  <define name="rim">
+    <plate cx="50" cy="50" r="50" inner-r="38" material="brass" bevel="6" shadow="6"/>
+    <plate cx="50" cy="50" r="45.5" inner-r="42.5" material="deep" bevel="1.4" carve="yes"/>
+  </define>
+  <define name="cliff">
+    <plate d="M -30 260 L -30 0 C 40 -14 120 -6 168 34 C 206 66 214 118 262 126 L 262 260 Z" material="slate" bevel="12" shadow="14"/>
+    <plate d="M -30 12 C 40 -2 112 6 158 44 C 194 76 204 130 262 138" stroke="4" material="brass" bevel="2" shadow="3"/>
+    <plate cx="112" cy="136" r="96" inner-r="84" material="brass" bevel="6" shadow="6"/>
+    <repeat count="16" turn="22.5" cx="112" cy="136">
+      <plate cx="112" cy="46" r="4" material="pearl" bevel="3.5" shadow="2"/>
+    </repeat>
+    <fill cx="112" cy="136" r="85" fill="#02090c"/>
+    <state when="empty">
+      <plate cx="112" cy="136" r="84" material="deep" bevel="30"/>
+    </state>
+  </define>
+  <focus round="14"/>
+
+  <dock height="124" slots-at="12" padding="16" gap="8" bleed="60">
+    <plate w="w" h="h" round="24" material="slate" bevel="7" shadow="10"/>
+    <plate x="5" y="5" w="w-10" h="h-10" round="20" hole="3" material="brass" bevel="1.8" shadow="2"/>
+
+    <!-- A pearl every 60, from end to end -->
+    <repeat every="60" from="40" to="w-40">
+      <plate cx="0" cy="6.5" r="4" material="pearl" bevel="3.5" shadow="2"/>
+    </repeat>
+
+    <!-- A shell in the middle: one feather, turned nine times, and a pearl -->
+    <repeat count="9" turn="18" cx="w/2" cy="8">
+      <group x="w/2" y="8" turn="-72">
+        <plate d="M -3 0 C -10 -22 -8 -36 0 -42 C 8 -36 10 -22 3 0 Z" material="brass" bevel="5" shadow="4"/>
+      </group>
+    </repeat>
+    <plate cx="w/2" cy="4" r="12" material="pearl" bevel="11" shadow="5"/>
+    <glow cx="w/2" cy="-8" r="60" colour="glow" opacity="0.4" animate="pulse" seconds="5"/>
+  </dock>
+  <slot for="*" bleed="40">
+    <plate w="w" h="h" round="20" material="slate" bevel="6" shadow="5"/>
+    <fill x="8" y="8" w="w-16" h="h-16" round="14" fill="#123039 #050d11"/>
+    <fill x="8" y="8" w="w-16" h="h-16" round="14" inner="10" fill="#000000" opacity="0.8"/>
+    <icon inset="17"/>
+    <plate x="6" y="6" w="w-12" h="h-12" round="15" hole="3" material="brass" bevel="1.8" shadow="2"/>
+    <state when="running">
+      <plate cx="w/2" cy="h-3" r="6" material="pearl" bevel="5" shadow="3"/>
+      <glow cx="w/2" cy="h-3" r="18" colour="glow" opacity="0.7"/>
+    </state>
+    <state when="focused">
+      <glow x="6" y="6" w="w-12" h="h-12" round="15" hole="4" blur="5" colour="glow" opacity="0.9" animate="pulse" seconds="3"/>
+    </state>
+    <state when="hover">
+      <glow cx="w/2" cy="h/2" r="58" colour="foam" opacity="0.35"/>
+      <sheen x="8" y="8" w="w-16" h="h-16" opacity="0.5" seconds="0.8"/>
+    </state>
+    <state when="urgent">
+      <glow w="w" h="h" round="20" hole="8" blur="9" colour="#ff6a3c" animate="pulse" seconds="1"/>
+    </state>
+  </slot>
+  <slot for="clock" width="210" bleed="40">
+    <plate w="w" h="h" round="20" material="slate" bevel="6" shadow="5"/>
+    <fill x="8" y="8" w="w-16" h="h-16" round="14" fill="#123039 #050d11"/>
+    <text field="time" x="12" y="12" w="w-24" h="42" size="44" weight="600" fill="#ffffff #7fe0d0" align="middle" shadow="3"/>
+    <text field="date" x="12" y="58" w="w-24" h="27" size="23" weight="600" colour="#c8fff2" align="middle" spacing="1" shadow="2"/>
+    <plate x="6" y="6" w="w-12" h="h-12" round="15" hole="3" material="brass" bevel="1.8" shadow="2"/>
+  </slot>
+  <slot for="widget" bleed="40">
+    <plate w="w" h="h" round="20" material="slate" bevel="6" shadow="5"/>
+    <fill x="8" y="8" w="w-16" h="h-16" round="14" fill="#123039 #050d11"/>
+    <symbol inset="19"/>
+    <plate x="6" y="6" w="w-12" h="h-12" round="15" hole="3" material="brass" bevel="1.8" shadow="2"/>
+    <state when="hover"><glow cx="w/2" cy="h/2" r="58" colour="foam" opacity="0.35"/></state>
+  </slot>
+  <separator width="22" bleed="20">
+    <repeat count="4" y-step="24">
+      <plate cx="w/2" cy="14" r="4.5" material="pearl" bevel="4" shadow="3"/>
+    </repeat>
+  </separator>
+  <orb for="*" place="row" size="100" bleed="40" shows="used">
+    <use part="ring"/>
+    <liquid cx="50" cy="50" r="38" deep="#04282a" colour="#12a08c" bright="#a8ffe8" veins="0.5" bubbles="0.6"/>
+    <use part="rim"/>
+    <text field="name" x="14" y="37" w="72" h="26" size="24" weight="700" colour="#ffffff" align="middle" shadow="4"/>
+  </orb>
+  <orb for="cpu" layout="dock" place="left" size="230" overlap="24" bleed="70" shows="free">
+    <group scale="2.3">
+      <use part="ring"/>
+      <liquid cx="50" cy="50" r="38" deep="#3a0c02" colour="#e0561c" bright="#ffd08a" veins="0.5" bubbles="0.7"/>
+      <use part="rim"/>
+      <state when="hover">
+        <text field="value" x="18" y="31" w="64" h="24" size="22" weight="700" colour="#ffffff" align="middle" shadow="4"/>
+        <text field="name" x="18" y="55" w="64" h="13" size="11" weight="600" colour="#c8fff2" align="middle" shadow="3"/>
+      </state>
+      <state when="low">
+        <glow cx="50" cy="50" r="50" inner-r="38" blur="5" colour="#ff3a1a" opacity="0.7" animate="pulse" seconds="1.2"/>
+      </state>
+    </group>
+  </orb>
+  <orb for="memory" layout="dock" place="right" size="230" overlap="24" bleed="70" shows="free">
+    <group scale="2.3">
+      <use part="ring"/>
+      <liquid cx="50" cy="50" r="38" deep="#03103a" colour="#1f6ad8" bright="#a0e8ff" veins="0.7" bubbles="0.4" speed="0.8"/>
+      <use part="rim"/>
+      <state when="hover">
+        <text field="value" x="18" y="31" w="64" h="24" size="22" weight="700" colour="#ffffff" align="middle" shadow="4"/>
+        <text field="name" x="18" y="55" w="64" h="13" size="11" weight="600" colour="#c8fff2" align="middle" shadow="3"/>
+      </state>
+    </group>
+  </orb>
+  <orb for="cpu" layout="taskbar" place="left" width="250" height="250" overlap="6" bleed="60" shows="free">
+    <liquid cx="112" cy="136" r="84" deep="#3a0c02" colour="#e0561c" bright="#ffd08a" veins="0.5" bubbles="0.7"/>
+    <state when="hover">
+      <text field="value" x="42" y="112" w="140" h="44" size="38" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+    </state>
+  </orb>
+  <orb for="memory" layout="taskbar" place="right" width="250" height="250" overlap="6" bleed="60" shows="free">
+    <liquid cx="138" cy="136" r="84" deep="#03103a" colour="#1f6ad8" bright="#a0e8ff" veins="0.7" bubbles="0.4" speed="0.8"/>
+    <state when="hover">
+      <text field="value" x="68" y="112" w="140" h="44" size="38" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+    </state>
+  </orb>
+  <corner side="left" layout="taskbar" width="250" height="250" overlap="6" bleed="60">
+    <use part="cliff"/>
+  </corner>
+  <corner side="right" layout="taskbar" width="250" height="250" overlap="6" bleed="60">
+    <group flip="w/2"><use part="cliff"/></group>
+  </corner>
+  <!-- While a window needs the room -->
+  <define name="pool">
+    <plate cx="68" cy="62" r="54" inner-r="45" material="brass" bevel="5" shadow="6"/>
+    <repeat count="12" turn="30" cx="68" cy="62">
+      <plate cx="68" cy="12.5" r="3" material="pearl" bevel="2.6" shadow="2"/>
+    </repeat>
+    <fill cx="68" cy="62" r="46" fill="#02090c"/>
+    <state when="empty">
+      <plate cx="68" cy="62" r="45" material="deep" bevel="16"/>
+    </state>
+  </define>
+  <corner side="left" when="lowered" layout="taskbar" width="140" height="124" overlap="0" bleed="30">
+    <use part="pool"/>
+  </corner>
+  <corner side="right" when="lowered" layout="taskbar" width="140" height="124" overlap="0" bleed="30">
+    <group flip="w/2"><use part="pool"/></group>
+  </corner>
+  <orb for="cpu" when="lowered" layout="taskbar" place="left" width="140" height="124" overlap="0" bleed="30" shows="free">
+    <liquid cx="68" cy="62" r="45" deep="#3a0c02" colour="#e0561c" bright="#ffd08a" veins="0.5" bubbles="0.7"/>
+  </orb>
+  <orb for="memory" when="lowered" layout="taskbar" place="right" width="140" height="124" overlap="0" bleed="30" shows="free">
+    <liquid cx="72" cy="62" r="45" deep="#03103a" colour="#1f6ad8" bright="#a0e8ff" veins="0.7" bubbles="0.4" speed="0.8"/>
+  </orb>
+  <widgets material="pearl" accent="brass">
+    <widget for="notes">
+      <plate d="M 14 14 H 86 V 62 L 62 86 H 14 Z" material="pearl" bevel="6" shadow="5"/>
+      <plate d="M 62 86 V 62 H 86 Z" material="brass" bevel="4" shadow="3"/>
+      <plate d="M 28 34 C 36 26 42 42 50 34 C 58 26 64 42 72 34 M 28 52 C 36 44 42 60 50 52" stroke="4" ends="round" material="brass" bevel="2"/>
+    </widget>
+    <widget for="trash">
+      <state when="items"><plate cx="50" cy="26" r="12" material="pearl" bevel="10" shadow="4"/></state>
+      <state when="full">
+        <repeat count="3" x-step="18"><plate cx="32" cy="24" r="12" material="pearl" bevel="10" shadow="4"/></repeat>
+        <glow cx="50" cy="24" r="46" colour="#ff6a3c" opacity="0.7" animate="pulse" seconds="1.6"/>
+      </state>
+      <plate d="M 14 34 H 86 C 86 70 72 90 50 90 C 28 90 14 70 14 34 Z" material="brass" bevel="9" shadow="5"/>
+    </widget>
+  </widgets>
+  <panel colour="#0b1a20" opacity="0.92" ink="foam" accent="glow" accent-ink="#04181a" button="#17333c" round="20" frame="40" padding="22" bleed="24">
+    <!-- Light that comes down through the water, and bubbles that rise -->
+    <shader x="6" y="6" w="w-12" h="h-12" round="16" colour="glow foam" opacity="0.3" speed="0.5">
+      float lean = p.x * 0.012 + uv.y * 0.9;
+      float rays = noise(vec2(lean * 2.0 + time * 0.25, time * 0.2)) * noise(vec2(lean * 5.0 - time * 0.3, 3.0));
+      result = vec4(mix(colour2, colour, uv.y), smoothstep(0.15, 0.7, rays) * pow(1.0 - uv.y, 1.6));
+    </shader>
+    <sparks x="16" y="h-8" w="w-32" rise="90" count="8" colour="foam" seconds="7"/>
+    <plate x="-5" y="-5" w="w+10" h="h+10" round="25" hole="11" material="slate" bevel="5" shadow="9"/>
+    <plate x="3" y="3" w="w-6" h="h-6" round="18" hole="3" material="brass" bevel="1.5" shadow="2"/>
+    <mirror at="w/2"><mirror at="h/2" way="down">
+      <plate cx="7" cy="7" r="8" material="pearl" bevel="7" shadow="4"/>
+    </mirror></mirror>
+  </panel>
+  <crest width="110" height="46" rise="30" bleed="30">
+    <repeat count="7" turn="24" cx="55" cy="38">
+      <group x="55" y="38" turn="-72"><plate d="M -3 0 C -10 -14 -7 -28 0 -34 C 7 -28 10 -14 3 0 Z" material="brass" bevel="4" shadow="3"/></group>
+    </repeat>
+    <plate cx="55" cy="36" r="9" material="pearl" bevel="8" shadow="4"/>
+    <glow cx="55" cy="36" r="26" colour="glow" opacity="0.7" animate="pulse" seconds="5"/>
+  </crest>
+
+  <!-- On the corners of an icon: how many notifications wait, and the buttons for its sound and music -->
+  <define name="badge-rim">
+    <fill x="-5" y="-5" w="w+10" h="110" round="55" fill="#000000" opacity="0.7" blur="4"/>
+    <plate x="0" y="0" w="w" h="100" round="50" material="brass" bevel="7"/>
+  </define>
+  <badge for="count" bleed="20">
+    <use part="badge-rim"/>
+    <fill x="9" y="9" w="w-18" h="82" round="41" fill="#c23a1c"/>
+    <text field="count" x="10" y="10" w="w-20" h="80" size="76" weight="800" font="Cantarell, Adwaita Sans, Sans" colour="#ffffff" align="middle"/>
+  </badge>
+  <badge for="sound media" bleed="20">
+    <use part="badge-rim"/>
+    <fill x="9" y="9" w="w-18" h="82" round="41" fill="#0b2a33"/>
+    <use part="badge-signs"/>
+    <state when="hover"><glow x="4" y="4" w="w-8" h="92" round="46" hole="6" blur="6" colour="#ffffff" opacity="0.9"/></state>
+  </badge>
+</supertheme>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Meters in other looks. over-0 to over-90: it is that much busy, or more. gauge: how far a needle turns -->
+<widgets>
+<define name="rocket">
+  <plate d="M 32 60 C 20 62 14 76 16 90 C 26 88 34 84 38 74 Z" material="accent" bevel="6" shadow="3"/>
+  <plate d="M 68 60 C 80 62 86 76 84 90 C 74 88 66 84 62 74 Z" material="accent" bevel="6" shadow="3"/>
+  <plate d="M 50 4 C 74 22 74 54 64 80 H 36 C 26 54 26 22 50 4 Z" material="sign" bevel="9" shadow="5"/>
+  <plate cx="50" cy="40" r="10" material="accent" bevel="8" shadow="2"/>
+</define>
+<widget for="meter" look="ring">
+  <plate cx="50" cy="50" r="49" inner-r="33" material="sign" bevel="4" shadow="5"/><plate cx="50" cy="50" r="45" inner-r="37" material="sign" bevel="2" carve="yes"/>
+  <state when="over-0"><group x="50" y="50" turn="0"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-10"><group x="50" y="50" turn="36"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-20"><group x="50" y="50" turn="72"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-30"><group x="50" y="50" turn="108"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-40"><group x="50" y="50" turn="144"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-50"><group x="50" y="50" turn="180"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-60"><group x="50" y="50" turn="216"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-70"><group x="50" y="50" turn="252"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-80"><group x="50" y="50" turn="288"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <state when="over-90"><group x="50" y="50" turn="324"><plate d="M 1.5 -41 C 10 -40.6 17 -38 22.6 -34" stroke="6.4" material="accent" bevel="2.6"/></group></state>
+  <text field="name" x="4" y="32" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="speedometer">
+  <plate cx="50" cy="50" r="49" inner-r="41" material="sign" bevel="4" shadow="5"/><fill cx="50" cy="50" r="41.6" fill="#2a241c #0c0a08" direction="out"/>
+  <repeat count="8" turn="36" cx="50" cy="50"><group x="50" y="50" turn="-126"><plate x="-1.6" y="-38" w="3.2" h="9" round="1.6" material="sign" bevel="1.4"/></group></repeat>
+  <hand field="gauge" cx="50" cy="50"><plate d="M 45.6 56 L 48.6 16 H 51.4 L 54.4 56 Z" material="accent" bevel="2.4" shadow="4"/></hand>
+  <plate cx="50" cy="50" r="7" material="sign" bevel="5" shadow="3"/>
+  <text field="name" x="4" y="62" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="thermometer">
+  <plate x="36" y="2" w="28" h="66" round="14" material="sign" bevel="5" shadow="5"/><plate cx="50" cy="72" r="24" material="sign" bevel="7" shadow="5"/><fill x="44" y="10" w="12" h="54" round="6" fill="#17120d"/>
+  <state when="over-0"><plate x="45" y="54.0" w="10" h="12.0" round="5" material="accent" bevel="3"/></state>
+  <state when="over-10"><plate x="45" y="49.4" w="10" h="16.6" round="5" material="accent" bevel="3"/></state>
+  <state when="over-20"><plate x="45" y="44.8" w="10" h="21.2" round="5" material="accent" bevel="3"/></state>
+  <state when="over-30"><plate x="45" y="40.2" w="10" h="25.8" round="5" material="accent" bevel="3"/></state>
+  <state when="over-40"><plate x="45" y="35.6" w="10" h="30.4" round="5" material="accent" bevel="3"/></state>
+  <state when="over-50"><plate x="45" y="31.0" w="10" h="35.0" round="5" material="accent" bevel="3"/></state>
+  <state when="over-60"><plate x="45" y="26.4" w="10" h="39.6" round="5" material="accent" bevel="3"/></state>
+  <state when="over-70"><plate x="45" y="21.8" w="10" h="44.2" round="5" material="accent" bevel="3"/></state>
+  <state when="over-80"><plate x="45" y="17.2" w="10" h="48.8" round="5" material="accent" bevel="3"/></state>
+  <state when="over-90"><plate x="45" y="12.6" w="10" h="53.4" round="5" material="accent" bevel="3"/></state>
+  <plate cx="50" cy="72" r="17" material="accent" bevel="10"/>
+  <text field="name" x="4" y="62" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="battery">
+  <plate x="36" y="1" w="28" h="12" round="4" material="accent" bevel="4" shadow="3"/><plate x="17" y="9" w="66" h="88" round="11" material="sign" bevel="6" shadow="5"/><fill x="26" y="18" w="48" h="70" round="5" fill="#17120d"/>
+  <state when="over-0"><plate x="28" y="81.0" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-10"><plate x="28" y="74.3" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-20"><plate x="28" y="67.6" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-30"><plate x="28" y="60.9" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-40"><plate x="28" y="54.2" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-50"><plate x="28" y="47.5" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-60"><plate x="28" y="40.8" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-70"><plate x="28" y="34.1" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-80"><plate x="28" y="27.4" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <state when="over-90"><plate x="28" y="20.7" w="44" h="5.6" round="1.6" material="accent" bevel="2.2"/></state>
+  <text field="name" x="4" y="36" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="bar">
+  <plate x="3" y="8" w="94" h="38" round="12" material="sign" bevel="5" shadow="5"/><fill x="10" y="15" w="80" h="24" round="6" fill="#17120d"/>
+  <state when="over-0"><plate x="12.0" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-10"><plate x="19.7" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-20"><plate x="27.4" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-30"><plate x="35.1" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-40"><plate x="42.8" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-50"><plate x="50.5" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-60"><plate x="58.2" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-70"><plate x="65.9" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-80"><plate x="73.6" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <state when="over-90"><plate x="81.3" y="17" w="6.8" h="20" round="1.6" material="accent" bevel="2.6"/></state>
+  <text field="name" x="4" y="54" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="graph">
+  <plate x="3" y="3" w="94" h="62" round="9" material="sign" bevel="5" shadow="5"/><fill x="10" y="10" w="80" h="48" round="4" fill="#17120d"/>
+  <state when="over-0"><plate x="12.0" y="50" w="6" h="6" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-10"><plate x="19.7" y="46" w="6" h="10" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-20"><plate x="27.4" y="42" w="6" h="14" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-30"><plate x="35.1" y="38" w="6" h="18" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-40"><plate x="42.8" y="34" w="6" h="22" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-50"><plate x="50.5" y="30" w="6" h="26" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-60"><plate x="58.2" y="26" w="6" h="30" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-70"><plate x="65.9" y="22" w="6" h="34" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-80"><plate x="73.6" y="18" w="6" h="38" round="1.5" material="accent" bevel="2.4"/></state>
+  <state when="over-90"><plate x="81.3" y="14" w="6" h="42" round="1.5" material="accent" bevel="2.4"/></state>
+  <text field="name" x="4" y="63" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="blocks">
+  <state when="over-0"><plate x="14" y="52.0" w="34" h="11.4" round="3" material="sign" bevel="4" shadow="3"/></state>
+  <state when="over-10"><plate x="52" y="52.0" w="34" h="11.4" round="3" material="accent" bevel="4" shadow="3"/></state>
+  <state when="over-20"><plate x="14" y="39.6" w="34" h="11.4" round="3" material="accent" bevel="4" shadow="3"/></state>
+  <state when="over-30"><plate x="52" y="39.6" w="34" h="11.4" round="3" material="sign" bevel="4" shadow="3"/></state>
+  <state when="over-40"><plate x="14" y="27.2" w="34" h="11.4" round="3" material="sign" bevel="4" shadow="3"/></state>
+  <state when="over-50"><plate x="52" y="27.2" w="34" h="11.4" round="3" material="accent" bevel="4" shadow="3"/></state>
+  <state when="over-60"><plate x="14" y="14.8" w="34" h="11.4" round="3" material="accent" bevel="4" shadow="3"/></state>
+  <state when="over-70"><plate x="52" y="14.8" w="34" h="11.4" round="3" material="sign" bevel="4" shadow="3"/></state>
+  <state when="over-80"><plate x="14" y="2.4" w="34" h="11.4" round="3" material="sign" bevel="4" shadow="3"/></state>
+  <state when="over-90"><plate x="52" y="2.4" w="34" h="11.4" round="3" material="accent" bevel="4" shadow="3"/></state>
+  <plate x="5" y="64" w="90" h="7" round="3.5" material="sign" bevel="3" shadow="4"/>
+  <text field="name" x="4" y="66" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="lights">
+  <plate x="22" y="0" w="56" h="66" round="10" material="sign" bevel="5" shadow="5"/>
+  <repeat count="5" y-step="11.6"><fill cx="39" cy="9.6" r="4.8" fill="#17120d"/><fill cx="61" cy="9.6" r="4.8" fill="#17120d"/></repeat>
+  <state when="over-0"><glow cx="39" cy="56.0" r="10" colour="#5cff8a" opacity="0.8"/><fill cx="39" cy="56.0" r="4.4" fill="#8affae"/></state>
+  <state when="over-10"><glow cx="61" cy="56.0" r="10" colour="#5cff8a" opacity="0.8"/><fill cx="61" cy="56.0" r="4.4" fill="#8affae"/></state>
+  <state when="over-20"><glow cx="39" cy="44.4" r="10" colour="#5cff8a" opacity="0.8"/><fill cx="39" cy="44.4" r="4.4" fill="#8affae"/></state>
+  <state when="over-30"><glow cx="61" cy="44.4" r="10" colour="#5cff8a" opacity="0.8"/><fill cx="61" cy="44.4" r="4.4" fill="#8affae"/></state>
+  <state when="over-40"><glow cx="39" cy="32.8" r="10" colour="#5cff8a" opacity="0.8"/><fill cx="39" cy="32.8" r="4.4" fill="#8affae"/></state>
+  <state when="over-50"><glow cx="61" cy="32.8" r="10" colour="#ffd24a" opacity="0.8"/><fill cx="61" cy="32.8" r="4.4" fill="#ffe07a"/></state>
+  <state when="over-60"><glow cx="39" cy="21.2" r="10" colour="#ffd24a" opacity="0.8"/><fill cx="39" cy="21.2" r="4.4" fill="#ffe07a"/></state>
+  <state when="over-70"><glow cx="61" cy="21.2" r="10" colour="#ffd24a" opacity="0.8"/><fill cx="61" cy="21.2" r="4.4" fill="#ffe07a"/></state>
+  <state when="over-80"><glow cx="39" cy="9.6" r="10" colour="#ff5a4a" opacity="0.8"/><fill cx="39" cy="9.6" r="4.4" fill="#ff7a6a"/></state>
+  <state when="over-90"><glow cx="61" cy="9.6" r="10" colour="#ff5a4a" opacity="0.8"/><fill cx="61" cy="9.6" r="4.4" fill="#ff7a6a"/></state>
+  <text field="name" x="4" y="65" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="coffee">
+  <use part="coffee"/><fill d="M 22 41 H 70 V 66 C 70 78 60 83 46 83 C 32 83 22 78 22 66 Z" fill="#17120d" opacity="0.85"/>
+  <state when="over-0"><fill x="27" y="78.0" w="38" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-10"><fill x="23" y="74.2" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-20"><fill x="23" y="70.4" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-30"><fill x="23" y="66.6" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-40"><fill x="23" y="62.8" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-50"><fill x="23" y="59.0" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-60"><fill x="23" y="55.2" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-70"><fill x="23" y="51.4" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-80"><fill x="23" y="47.6" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-90"><fill x="23" y="43.8" w="46" h="4.4" fill="#c88a4a"/></state>
+  <state when="over-50"><use part="steam"/></state>
+  <text field="name" x="0" y="46" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="heart">
+  <plate d="M 50 95 C 12 70 2 50 4 32 C 8 6 40 4 50 26 C 60 4 92 6 96 32 C 98 50 88 70 50 95 Z" material="sign" bevel="6" shadow="5"/><fill d="M 50 84 C 20 64 12 48 13 34 C 16 14 42 14 50 38 C 58 14 84 14 87 34 C 88 48 80 64 50 84 Z" fill="#17120d"/>
+  <state when="over-0"><plate d="M 45 80 H 55 L 50 83 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-10"><plate d="M 37 74 H 63 L 57 79 H 43 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-20"><plate d="M 30 68 H 70 L 65 73 H 35 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-30"><plate d="M 24 62 H 76 L 72 67 H 28 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-40"><plate d="M 20 56 H 80 L 77 61 H 23 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-50"><plate d="M 17 50 H 83 L 81 55 H 19 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-60"><plate d="M 15 44 H 85 L 84 49 H 16 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-70"><plate d="M 14 38 H 48 L 50 43 L 52 38 H 86 V 43 H 14 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-80"><plate d="M 14 32 H 46 L 48 37 H 14 Z M 54 32 H 86 V 37 H 52 Z" material="accent" bevel="2.4"/></state>
+  <state when="over-90"><plate d="M 17 26 H 41 L 45 31 H 15 Z M 59 26 H 83 L 85 31 H 55 Z" material="accent" bevel="2.4"/></state>
+  <text field="name" x="4" y="34" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="rocket">
+  <group x="0" y="0" scale="0.66"><group x="26" y="0"><use part="rocket"/></group></group><plate x="4" y="6" w="14" h="58" round="7" material="sign" bevel="4" shadow="4"/><fill x="8" y="10" w="6" h="50" round="3" fill="#17120d"/>
+  <state when="over-0"><plate cx="11" cy="57.0" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-10"><plate cx="11" cy="52.2" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-20"><plate cx="11" cy="47.4" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-30"><plate cx="11" cy="42.6" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-40"><plate cx="11" cy="37.8" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-50"><plate cx="11" cy="33.0" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-60"><plate cx="11" cy="28.2" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-70"><plate cx="11" cy="23.4" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-80"><plate cx="11" cy="18.6" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-90"><plate cx="11" cy="13.8" r="2.9" material="accent" bevel="2"/></state>
+  <state when="over-50"><sparks x="42" y="62" w="16" rise="-26" count="6" colour="#ffb45a" seconds="0.9"/></state>
+  <text field="name" x="4" y="64" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+<widget for="meter" look="moon">
+  <plate cx="50" cy="50" r="48" material="sign" bevel="6" shadow="5"/><fill cx="50" cy="50" r="40" fill="#17120d"/>
+  <state when="over-0"><plate x="37.4" y="82.0" w="25.1" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-10"><plate x="25.2" y="74.4" w="49.6" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-20"><plate x="18.9" y="66.8" w="62.2" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-30"><plate x="15.2" y="59.2" w="69.6" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-40"><plate x="13.3" y="51.6" w="73.3" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-50"><plate x="13.1" y="44.0" w="73.8" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-60"><plate x="14.4" y="36.4" w="71.3" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-70"><plate x="17.4" y="28.8" w="65.3" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-80"><plate x="22.6" y="21.2" w="54.7" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <state when="over-90"><plate x="32.0" y="13.6" w="36.0" h="7" round="2.4" material="accent" bevel="2.4"/></state>
+  <text field="name" x="4" y="32" w="92" h="36" size="30" weight="700" colour="#ffffff" align="middle" shadow="6"/>
+</widget>
+</widgets>

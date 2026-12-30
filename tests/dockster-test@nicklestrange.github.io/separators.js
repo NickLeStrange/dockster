@@ -77,6 +77,8 @@ export async function separatorsChecks(test, dock, _win, {sleep, waitFor}) {
     await mouse.drop();
     await away();
     check('it can be dragged elsewhere', names().slice(0, 3).join() === `${TEST},${OTHER},|`, names().join());
+    check('where one of Dockster’s own was it takes that place: there aren’t two together', names()[3] !== '-' && !auto.mapped, names().join());
+    await test._shot('separators-one');
     s.set_boolean('separators', false);
     await sleep(400);
     check('it stays when those between the sections are switched off', names().filter(name => name === '|').length === 1 && !names().includes('-'), names().join());
@@ -118,6 +120,9 @@ export async function separatorsChecks(test, dock, _win, {sleep, waitFor}) {
     const kept = await remove(first);
     check('they go one by one', kept.length === 1 && own().length === 1 && !own().includes(first), names().join());
     await away();
+    s.set_strv('dock-order', [TEST, own()[0].placeKey, OTHER]);
+    await waitFor(() => auto.mapped, 2000);
+    await sleep(300);
     await mouse.click(auto, BUTTON_SECONDARY);
     await waitFor(() => dock.dockMenu.isOpen, 2000);
     check('those between the sections have no menu of their own', auto.mapped && dock.dockMenu.isOpen && !auto.menu);
@@ -129,6 +134,39 @@ export async function separatorsChecks(test, dock, _win, {sleep, waitFor}) {
     await test._shot('separators-off');
     await mouse.drop();
     check('dragged off the dock, it goes', await waitFor(() => !own().length, 2000), names().join());
+
+    // ---- In a super theme ----
+    s.set_strv('own-separators', ['separator:1']);
+    s.set_strv('dock-order', [TEST, 'separator:1', OTHER]);
+    await waitFor(() => own().length === 1, 3000);
+    for (const [i, theme] of ['gravelight', 'teahouse', 'lagoon', 'moongarden'].entries()) {
+        s.set_string('super-theme', theme);
+        s.set_boolean('super-themes', true);
+        s.set_boolean('taskbar', i % 2 === 1);
+        const [first, usual] = [() => own()[0]?._line, () => dock.items.separators.find(line => line.mapped && !own().includes(line))];
+        if (i % 2) { // a taskbar has its own
+            s.set_strv('own-separators', ['separator:1']);
+            s.set_strv('taskbar-order', [TEST, 'separator:1', OTHER]);
+        }
+        await waitFor(() => dock.skin.on && dock.skin.name === theme && first()?.get_first_child() &&
+            (i % 2 || usual()?.get_first_child()), 25000);
+        await sleep(700);
+        const [a, b] = [first(), usual()], middle = actor => actor.get_transformed_position()[1] + actor.height / 2;
+        if (i % 2 && !b) // it is the only one there
+            check(`${theme}: one that was added has the theme’s look`, a?.get_first_child() && a.height === Math.round(100 * dock.skin.unit), a?.height);
+        else
+            check(`${theme}: one that was added looks like the others`, a?.get_first_child() && b && a._dressed === b._dressed && a.width === b.width &&
+            a.height === b.height && Math.abs(middle(a) - middle(b)) < 2, a && b && [a._dressed, b._dressed, a.width, b.width, a.height, b.height, middle(a), middle(b)].join());
+        const picture = own()[0]?.makePicture(32);
+        check(`${theme}: also while it is dragged`, picture?._dressed === a?._dressed && picture.get_first_child());
+        picture?.destroy();
+        await test._shot(`separators-super-${theme}`);
+    }
+    s.set_boolean('taskbar', false);
+    s.set_boolean('super-themes', false);
+    await sleep(900);
+    check('without the theme it is a plain one again', own().every(one => one._line._dressed === undefined && !one._line.get_first_child()));
+    ['super-themes', 'super-theme', 'taskbar', 'taskbar-order'].forEach(key => s.reset(key));
     ['own-separators', 'hide-mode', 'icon-zoom', 'item-spacing', 'dock-order', 'show-notes', 'show-digital-clock', 'taskbar-apps'].forEach(key => s.reset(key));
     await sleep(500);
 }

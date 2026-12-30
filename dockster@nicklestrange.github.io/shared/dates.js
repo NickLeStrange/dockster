@@ -54,6 +54,10 @@ export function dayText(date, tag) {
     return {weekday: part({weekday: 'long'}), day: part({day: 'numeric', month: 'long'})};
 }
 
+/** As short as goes, such as 'Fri 25 Dec'. */
+export const shortDate = (date, tag) => new Intl.DateTimeFormat(localeFor(tag),
+    {calendar: 'gregory', weekday: 'short', day: 'numeric', month: 'short'}).format(date);
+
 /** For the calendar's fly-out: parts of a date, all of the calendar that has years such as 2026. */
 export function calendarWords(date, tag) {
     const locale = localeFor(tag);

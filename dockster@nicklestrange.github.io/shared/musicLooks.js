@@ -7,7 +7,7 @@
 // They show {title, artist, playing, levels: of the sound, or null, sound: how to draw that}.
 
 import {Looks} from './pen.js';
-import {drawGlow, GLOW, SOUNDS} from './soundLooks.js';
+import {ALL_SOUNDS, drawGlow, GLOW, sampleLevels} from './soundLooks.js';
 
 const WHITE = '#ffffff', DARK = '#1b1d26';
 export const WIDE = 3.6;
@@ -33,20 +33,25 @@ export function songWords(p, {title, artist}, [x, y, w, h], ink, {middle = false
 /** Whether it goes behind the cover. */
 export const isBehind = d => d.sound === GLOW;
 
+/** For a look that is about the sound: that is always there, drawn its own way. */
+export const withSound = ({hears}, d) => hears ? {...d, sound: hears, levels: d.levels ?? sampleLevels()} : d;
+
 /** The sound in its box, or behind the cover. */
 export function drawSound(p, d, box, colour, [x, y, size, isRound], options) {
     if (isBehind(d))
         drawGlow(p, d.levels, [x, y, size], isRound, colour);
     else
-        (SOUNDS[d.sound] ?? SOUNDS.bars)(p, d.levels, box, colour, options);
+        (ALL_SOUNDS[d.sound] ?? ALL_SOUNDS.bars)(p, d.levels, box, colour, options);
 }
 
 /**
  * art(p, w, d, ink): what is behind it; over(p, w, d, ink): what is before it; ink, accent: of the words and the
  * sound, or null: as on the dock; left, right: how far from the edges the words are
+ * hears: how the sound is drawn, for a look that is about that; soundAt: [x, y, w, h] for it beside the words, with
+ * minus x: from the right
  */
 export function player({art, over, cover = [0.09, 0.09, 0.82], isRound = false, ink = null, accent = null,
-    second = undefined, left = 1.06, right = 0.18, top = 0.17, bottom = top, options = {}, ...more}) {
+    second = undefined, left = 1.06, right = 0.18, top = 0.17, bottom = top, options = {}, soundAt = null, ...more}) {
     const [x, y, size] = cover;
     return {
         aspect: WIDE, cover, isRound, colour: ink, ...more,
@@ -54,17 +59,26 @@ export function player({art, over, cover = [0.09, 0.09, 0.82], isRound = false, 
         sound(p, d, dockInk) {
             const colour = accent ?? ink ?? dockInk;
             const isWide = p.width > 1.5, high = 1 - top - bottom;
+            if (soundAt && (isWide || more.hears === 'ring')) {
+                const [from, ...rest] = soundAt;
+                drawSound(p, d, [from < 0 ? p.width + from : from, ...rest], colour, [x, y, size, isRound]);
+                return;
+            }
+            if (more.hears)
+                p.box(x, y, size, size, size * 0.1, DARK, {alpha: 0.6}); // (the cover is behind it)
             const box = isWide
                 ? [left, top + high * 0.7, p.width - left - right, high * 0.3]
-                : [x + size * 0.12, y + size * 0.55, size * 0.76, size * 0.36];
+                : more.hears ? [x + size * 0.1, y + size * 0.14, size * 0.8, size * 0.72]
+                    : [x + size * 0.12, y + size * 0.55, size * 0.76, size * 0.36];
             drawSound(p, d, box, isWide || isBehind(d) ? colour : WHITE, [x, y, size, isRound]);
         },
         front(p, d, dockInk) {
             over?.(p, p.width, d, dockInk);
             if (p.width < 1.5)
                 return;
-            const high = 1 - top - bottom;
-            songWords(p, d, [left, top, p.width - left - right, high * (d.levels && !isBehind(d) ? 0.62 : 1)],
+            const makesRoom = d.levels && !soundAt && !isBehind(d); // for the sound under them
+            const high = (1 - top - bottom) * (makesRoom ? 0.62 : 1);
+            songWords(p, d, [left, top, p.width - left - right, high],
                 ink ?? dockInk,
                 {second, ...options});
         },
@@ -325,6 +339,24 @@ export const MUSIC = new Looks({
             ['#ff5f57', '#febc2e', '#28c840'].forEach((colour, i) => p.disc(0.11 + i * 0.09, 0.085, 0.028, colour));
             p.box(w - 0.2, 0.8, 0.09, 0.03, 0, '#7dffb0', {alpha: p.now(1.1, 0.55) ? 1 : 0.25});
         },
+    }),
+    // These are about the sound, which has a place of its own beside the words.
+    equaliser: player({
+        ink: WHITE, accent: ['#ffd93d', '#ff7a45'], cover: [0.12, 0.12, 0.76], aspect: 5.4, top: 0.1,
+        hears: 'bars', soundAt: [-1.62, 0.14, 1.44, 0.72], right: 1.76,
+        art: (p, w) => panel(p, w, 0.2, ['#343846', DARK]),
+    }),
+    soundwave: player({
+        cover: [0.05, 0.05, 0.9], aspect: 5.4, top: 0.1,
+        hears: 'mirror', soundAt: [-1.6, 0.06, 1.52, 0.88], right: 1.74,
+    }),
+    soundring: player({
+        cover: [0.19, 0.19, 0.62], isRound: true, hears: 'ring', soundAt: [0, 0, 1, 1], left: 1.14, top: 0.1,
+    }),
+    ledmatrix: player({
+        ink: '#d9ffe6', accent: '#3ddc84', cover: [0.12, 0.12, 0.76], aspect: 5.4, top: 0.1,
+        hears: 'blocks', soundAt: [-1.62, 0.12, 1.46, 0.76], right: 1.76,
+        art: (p, w) => panel(p, w, 0.1, ['#17201b', '#0a0f0c']),
     }),
 }).rocking({classic: {turn: 0.004, size: 0.015, seconds: 2.4}});
 

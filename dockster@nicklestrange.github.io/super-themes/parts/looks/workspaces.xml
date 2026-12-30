@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A mark for each workspace in other looks -->
+<widgets>
+<widget for="workspaces" look="paws" width="50"><group x="7" y="32" scale="0.36"><use part="paw"/></group><state when="current"><group x="-3" y="22" scale="0.56"><use part="paw"/></group><glow cx="25" cy="50" r="30" colour="#ffffff" opacity="0.35"/></state></widget>
+<widget for="workspaces" look="planets" width="54"><plate cx="27" cy="50" r="13" material="sign" bevel="10" shadow="3"/><state when="current"><group x="-7" y="16" scale="0.68"><use part="planet"/></group></state></widget>
+<widget for="workspaces" look="dice" width="54">
+  <plate x="8" y="31" w="38" h="38" round="8" material="sign" bevel="5" shadow="4"/><state when="current"><plate x="3" y="26" w="48" h="48" round="10" material="accent" bevel="6" shadow="4"/></state>
+  <text field="number" x="4" y="30" w="46" h="40" size="34" weight="700" colour="#ffffff" align="middle" shadow="4"/>
+</widget>
+<widget for="workspaces" look="lilypads" width="54">
+  <plate d="M 27 50 L 46 40 C 52 58 40 70 27 70 C 12 70 4 60 4 50 C 4 38 14 30 27 30 C 34 30 38 32 41 35 Z" material="sign" bevel="4" shadow="4"/>
+  <state when="current"><group x="3" y="26" scale="0.48"><use part="flower"/></group></state>
+</widget>
+<widget for="workspaces" look="bulbs" width="50"><group x="8" y="32" scale="0.34"><use part="lightbulb"/></group><state when="current"><glow cx="25" cy="42" r="34" colour="#ffe08a" opacity="0.8"/><group x="-1" y="20" scale="0.52"><use part="lightbulb"/></group></state></widget>
+<widget for="workspaces" look="sweets" width="60">
+  <mirror at="30"><plate d="M 18 50 L 4 38 V 62 Z" material="accent" bevel="4" shadow="3"/></mirror><plate cx="30" cy="50" r="15" material="sign" bevel="9" shadow="4"/>
+  <state when="current"><plate cx="30" cy="50" r="20" material="accent" bevel="12" shadow="4"/><plate d="M 20 38 C 32 42 36 54 32 68 M 34 32 C 44 40 46 50 44 62" stroke="4" ends="round" material="sign" bevel="1.8"/></state>
+</widget>
+<widget for="workspaces" look="ghosts" width="50"><group x="8" y="33" scale="0.34"><use part="ghost"/></group><state when="current"><group x="-1" y="22" scale="0.52" cx="25" cy="50"><use part="ghost"/></group><glow cx="25" cy="50" r="32" colour="#ffffff" opacity="0.3"/></state></widget>
+<widget for="workspaces" look="houses" width="54">
+  <plate x="11" y="46" w="32" h="26" round="2" material="sign" bevel="5" shadow="4"/><plate d="M 27 24 L 50 48 H 4 Z" material="accent" bevel="5" shadow="4"/><fill x="21" y="53" w="12" h="12" round="2" fill="#17120d"/>
+  <state when="current"><fill x="21" y="53" w="12" h="12" round="2" fill="#fff0a8 #ffb84a"/><glow cx="27" cy="59" r="26" colour="#ffc85a" opacity="0.9"/></state>
+</widget>
+<widget for="workspaces" look="flowers" width="50"><plate cx="25" cy="50" r="10" material="sign" bevel="7" shadow="3"/><state when="current"><group x="-3" y="22" scale="0.56"><use part="flower"/></group></state></widget>
+<widget for="workspaces" look="train" width="58">
+  <plate x="4" y="36" w="50" h="26" round="5" material="sign" bevel="5" shadow="4"/><repeat count="2" x-step="26"><plate cx="16" cy="66" r="7" material="sign" bevel="4" shadow="3"/></repeat>
+  <state when="current"><plate x="4" y="36" w="50" h="26" round="5" material="accent" bevel="5" shadow="4"/><repeat count="2" x-step="17"><fill x="14" y="42" w="12" h="12" round="2" fill="#fff0a8 #ffb84a"/></repeat></state>
+</widget>
+</widgets>

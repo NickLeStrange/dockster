@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSION = ROOT / "dockster@nicklestrange.github.io"
 TITLES = {
+    "super-lower": "Make room for windows", "super-themes": "Use a super theme", "super-theme": "Super theme", "super-widgets": "Widgets wear",
     "language": "Language",
     "show-desktop-opens": "Clicking that button", "icon-motion": "All the time", "looks-pause": "Pause while you point at something",
     "looks-save-battery": "Battery saving",
@@ -119,7 +120,7 @@ SHOWN = {"same": "Same as on the dock", "classic": "Classic", "gnome": "GNOME", 
         
          "number": "A number", "top-right": "Top right", "bottom-right": "Bottom right", "circle": "Round", "#e01b24": "Red", "#3d3846": "Dark grey",
          "night": "Night", "row": "Row", "numbers": "Numbers", "ring": "Rings"}
-SHOWN_FOR = {"pet-name": "Empty", "pet-coat": "Ginger tabby", "pet-nature": "Playful", "pet-size": "Medium",
+SHOWN_FOR = {"super-theme": "Gravelight", "super-widgets": "The super theme of the dock", "pet-name": "Empty", "pet-coat": "Ginger tabby", "pet-nature": "Playful", "pet-size": "Medium",
              "resource-manager": "The one on your PC", "dock-alignment": "In the middle", "dock-places": "A button", "panels-gradient-angle": "0",  # (the table has the dock's; below that of the panels is what theirs is)
              "desktop-panel-colour": "Dark grey", "panels-colour": "Dark grey", "panels-gradient-colours": "Red to yellow",
              "start-menu-animation": "The usual one", "panels-animation": "The usual one", "menus-animation": "The same as the fly-outs", "panels-style": "The usual ones", "panels-fill": "One colour",

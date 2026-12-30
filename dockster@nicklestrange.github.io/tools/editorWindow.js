@@ -16,6 +16,7 @@ import {draw} from '../shared/drawings.js';
 import {COLOURS, partsOfColour} from '../shared/drawingTools.js';
 import {_} from '../shared/language.js';
 import {Layers} from '../shared/layers.js';
+import {writePng} from '../shared/pngFile.js';
 import {Around, beside} from './around.js';
 import {EditorTools} from './editorTools.js';
 import {LayerList} from './layerList.js';
@@ -302,15 +303,22 @@ class Editor extends Adw.ApplicationWindow {
         cr.paint();
         this.layers.draw(cr);
         cr.$dispose();
-        surface.writeToPNG(file.get_path());
+        writePng(surface, file.get_path());
     }
 
     copy() {
         const [temporary, stream] = Gio.File.new_tmp('dockster-XXXXXX.png');
         stream.close(null);
-        this._write(temporary);
-        const [, bytes] = temporary.load_contents(null);
-        temporary.delete(null);
+        let bytes;
+        try {
+            this._write(temporary);
+            [, bytes] = temporary.load_contents(null);
+        } catch (e) {
+            this._say(e.message);
+            return;
+        } finally {
+            temporary.delete(null);
+        }
         this.get_clipboard().set_content(Gdk.ContentProvider.new_for_bytes('image/png', new GLib.Bytes(bytes)));
         this._say(_('Copied. You can paste it now.'));
     }

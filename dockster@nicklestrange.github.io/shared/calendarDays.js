@@ -41,11 +41,13 @@ export function partOfDay({date, end}, day) {
 /** Whether an event {date, end} is for whole days, from midnight to midnight. */
 export const isWholeDays = ({date, end}) => end > date && dayOf(date) >= date && dayOf(end) >= end;
 
+const LONGEST_RAW = 10000; // letters of a note: more isn't shown, and would keep the desktop waiting
 const ESCAPED = {n: '\n', N: '\n'};
 const ENTITIES = {amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'"};
 
 /** Without the HTML that some calendars write their notes in. */
-function plain(text) {
+function plain(raw) {
+    const text = raw.slice(0, LONGEST_RAW);
     const words = /<\/?[a-z][^>]*>/i.test(text)
         ? text.replace(/<(br|\/p|\/div|\/li)\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, '')
             .replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_all, name) => ENTITIES[name])

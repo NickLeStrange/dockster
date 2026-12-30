@@ -34,6 +34,10 @@ import {accessChecks} from './access.js';
 import {magnifierChecks} from './magnifier.js';
 import {musicChecks} from './music.js';
 import {musicBarsChecks} from './musicBars.js';
+import {musicSoundChecks} from './musicSound.js';
+import {mendedChecks} from './mended.js';
+import {superFramesChecks} from './superFrames.js';
+import {superKeysChecks} from './superKeys.js';
 import {musicMoreChecks} from './musicMore.js';
 import {noteChecks} from './notes.js';
 import {noticeChecks} from './notices.js';
@@ -59,6 +63,12 @@ import {taskbarChecks} from './taskbar.js';
 import {topChecks} from './top.js';
 import {topBarChecks} from './topBar.js';
 import {separatorsChecks} from './separators.js';
+import {superMoreChecks} from './superMore.js';
+import {superPictureChecks} from './superPictures.js';
+import {superChecks} from './superThemes.js';
+import {superReadableChecks} from './superReadable.js';
+import {superSmallChecks} from './superSmall.js';
+import {superWidgetChecks} from './superWidgets.js';
 import {trimChecks} from './trim.js';
 import {updatesChecks} from './updates.js';
 import {languageChecks} from './language.js';
@@ -2473,7 +2483,25 @@ export default class DocksterTest extends Extension {
         Main.overview.hide();
         const win = await waitFor(() => global.get_window_actors().map(a => a.meta_window)
             .find(w => w.get_title() === 'Dockster Test'), 20000);
-        if (PART === 'effects') {
+        if (PART === 'super') {
+            await superChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'super-more') {
+            await superMoreChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'super-pictures') {
+            await superPictureChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'super-readable') {
+            await superReadableChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'super-frames') {
+            await superFramesChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'mended') {
+            await mendedChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'super-keys') {
+            await superKeysChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'super-small') {
+            await superSmallChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'super-widgets') {
+            await superWidgetChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'effects') {
             await this._effectChecks(dock, win);
         } else if (PART === 'drag') {
             await this._dragChecks(dock, win);
@@ -2544,6 +2572,8 @@ export default class DocksterTest extends Extension {
             await separatorsChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'updates') {
             await updatesChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'music-sound') {
+            await musicSoundChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'music-bars') {
             await musicBarsChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'music-more') {

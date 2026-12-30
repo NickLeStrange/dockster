@@ -304,7 +304,8 @@ export class DragPreview {
         if (gap === null || this._onto) {
             this._frame?.ease({opacity: 0, duration: MOVE_MS});
         } else {
-            const like = boxes.find(b => b.item.setZoom).item.get_allocation_box();
+            const {width: x2, height: y2} = dock.look.backdrop.boxActor; // with nothing on the dock yet
+            const like = boxes.find(b => b.item.setZoom)?.item.get_allocation_box() ?? {x1: 0, y1: 0, x2, y2};
             const place = dock.vertical ? {x: like.x1, y: gap} : {x: gap, y: like.y1};
             if (!this._frame) {
                 this._frame = new St.Bin({style_class: 'dockster-drop-frame', opacity: 0});

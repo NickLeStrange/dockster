@@ -10,6 +10,7 @@ import Gtk from 'gi://Gtk';
 
 import {_, listText} from '../shared/language.js';
 import {togglePlace} from '../shared/layout.js';
+import {nameOf} from '../shared/storage.js';
 import {WIDGET_NAMES} from '../shared/widgetNames.js';
 import {FALLBACK_ICON} from './apps.js';
 import {listRows, unlessLocked} from './rows.js';
@@ -32,7 +33,7 @@ function describe(settings, key) {
     if (key === 'fly-out')
         return named(_('The fly-out’s arrow'), 'pan-up-symbolic');
     if (key.startsWith('folder:'))
-        return named(decodeURIComponent(key.split('/').at(-1)), 'folder');
+        return named(nameOf(key.slice('folder:'.length)), 'folder');
     if (key.startsWith('widget:'))
         return named(_('{name} (widget)', {name: _(WIDGET_NAMES[key.slice('widget:'.length)] ?? key)}),
             'applications-utilities-symbolic');

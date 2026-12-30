@@ -13,6 +13,7 @@ import {iconSizeRow, lockRow} from '../prefs/place.js';
 import {pictureTime, whileShown} from '../prefs/preview.js';
 import {unlessLocked} from '../prefs/rows.js';
 import {themesGroup} from '../prefs/themes.js';
+import {paintWorn, SUPER_KEYS, superWidgetsGroup, wornLook} from '../prefs/superLooks.js';
 import {TOPICS, WIDGETS} from '../prefs/topics.js';
 import {alarmsGroup} from '../prefs/widgets.js';
 import {_} from '../shared/language.js';
@@ -126,6 +127,12 @@ function lookPicture(settings, look) {
     const area = new Gtk.DrawingArea({content_height: STAGE_HEIGHT, css_classes: ['stage']});
     const name = () => lookName(settings, look), moves = () => lookMoves(settings, look, name());
     area.set_draw_func((_area, cr, w, h) => {
+        if (wornLook(settings, look)) {
+            cr.translate(16, (h - LOOK_HEIGHT) / 2);
+            paintWorn(cr, w - 32, LOOK_HEIGHT, settings, look, () => area.queue_draw());
+            cr.$dispose();
+            return;
+        }
         const room = Math.min(w - 32, LOOK_HEIGHT * lookAspect(settings, look, name()));
         cr.translate((w - room) / 2, (h - LOOK_HEIGHT) / 2);
         drawFitting(cr, room, LOOK_HEIGHT, settings, look, name(), moves() ? pictureTime() : 0);
@@ -141,7 +148,7 @@ function widgetCard({settings, picture}, [key, look], show) {
     const about = words('', ['dim-label', 'caption'], {wrap: false, ellipsize: 3});
     const sync = () => (about.label = lookTitle(settings, look));
     sync();
-    [look, 'own-looks'].forEach(changed => settings.connect(`changed::${changed}`, sync));
+    [look, 'own-looks', ...SUPER_KEYS].forEach(changed => settings.connect(`changed::${changed}`, sync));
     const texts = column(2, [words(nameOf(key), ['heading'], {wrap: false, ellipsize: 3}), about],
         {margin_top: 12, margin_bottom: 14, margin_start: 16, margin_end: key ? 76 : 16});
     const button = new Gtk.Button({child: column(0, [lookPicture(settings, look), texts])});
@@ -161,6 +168,7 @@ function widgetsPage(context, {title, about}, show) {
     return {page: scrolling(_(title), _(about), [
         ...WIDGETS.map(([kind, widgets]) => column(12, [words(_(kind), ['kind']),
             grid(widgets.map(widget => widgetCard(context, widget, show)), 4)])),
+        superWidgetsGroup(context.settings),
         alarmsGroup(context.settings),
     ])};
 }

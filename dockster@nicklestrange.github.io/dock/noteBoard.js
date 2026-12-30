@@ -182,7 +182,8 @@ export const NoteBoard = GObject.registerClass({
         this.insert_child_at_index(this._skin, 0);
         this._skin.setLook(look);
         setUnblurred(this.panel, true);
-        this.panel.set_style('background-color: transparent; border-color: transparent; box-shadow: none;');
+        this.panel.set_style('background-color: transparent; border-color: transparent; box-shadow: none;' +
+            `${look.dress ? ` padding: ${look.dress.padding}px;` : ''}`);
     }
 
     /** Where it comes from. */

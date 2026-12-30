@@ -6,7 +6,7 @@
 import GLib from 'gi://GLib';
 import System from 'system';
 
-import {Vault, WrongPassword} from '../dockster@nicklestrange.github.io/shared/vault.js';
+import {DamagedVault, Vault, WrongPassword} from '../dockster@nicklestrange.github.io/shared/vault.js';
 
 let failed = 0;
 const check = (name, ok, detail = '') => {
@@ -66,6 +66,18 @@ const loop = new GLib.MainLoop(null, false);
     check('locked, it has no key left in memory', !changed._sealing && !changed._keys.size);
     await changed.unlock('another one');
     check('and all of it can be read later', same(await changed.open(whileOpen), every) && same(await changed.open(whileLocked), every));
+
+    // What is wrong is told apart from a wrong password.
+    const broken = {...JSON.parse(JSON.stringify(vault))}, sealedKey = Object.keys(broken).find(key => key === 'secret') ?? 'secret';
+    for (const value of [broken[sealedKey].slice(0, 20), GLib.base64_encode(new Uint8Array(64)), undefined]) {
+        const why = await new Vault({...broken, [sealedKey]: value}).unlock(password).then(() => null, e => e);
+        check('a damaged one says so', why instanceof DamagedVault, why);
+    }
+    const path = GLib.getenv('PATH');
+    GLib.setenv('PATH', '/nowhere', true);
+    const missing = await new Vault(broken).unlock(password).then(() => null, e => e);
+    GLib.setenv('PATH', path, true);
+    check('and without OpenSSL that is what it says', missing?.message.includes('OpenSSL') && !(missing instanceof WrongPassword), missing);
 })().catch(e => check('no errors', false, `${e}\n${e.stack}`)).finally(() => loop.quit());
 loop.run();
 System.exit(failed ? 1 : 0);

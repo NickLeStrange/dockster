@@ -210,9 +210,9 @@ export class Updates {
 
     /** Asks GitHub for the newest version. Throws if it can't be reached, or has none. */
     async look() {
-        this._settings.set_int64('update-checked', GLib.get_real_time() / 1e6);
         const message = Soup.Message.new('GET', this._metadata.releases);
         const bytes = await this._session().send_and_read_async(message, GLib.PRIORITY_DEFAULT, null);
+        this._settings.set_int64('update-checked', GLib.get_real_time() / 1e6); // (no answer: it asks again soon)
         if (message.status_code !== Soup.Status.OK)
             throw new Problem('missing', `GitHub says ${message.status_code}`);
         const release = releaseFrom(new TextDecoder().decode(bytes.toArray()), this._metadata.url);

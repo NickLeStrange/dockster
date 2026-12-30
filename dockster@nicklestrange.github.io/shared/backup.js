@@ -22,10 +22,13 @@ export const COPIES = 5;
 const FOLDER = 'Dockster Backups';
 const NAME = /^Dockster \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.dockster$/;
 const MOST_BYTES = 200 * 1024 * 1024; // of copied images: the newest
-const DATA = ['notes.json', 'mindmaps', 'alarms.json', 'clipboard', 'passwords', 'looks'];
+const FIRST_DATA = ['notes.json', 'mindmaps', 'alarms.json', 'clipboard', 'passwords', 'looks'];
+const DATA = [...FIRST_DATA, 'super-themes']; // a backup says which of them it knew
 /** Dockster's own notes to itself, and what belongs to this PC. */
 export const NOT_BACKED_UP = [...UPDATE_KEYS, 'accessibility-was-off', 'start-known-apps', 'backup-folder', 'backup-offered',
     'backup-due', 'data-restored'];
+/** What changes all the time, and by itself: in a backup, but no reason for one. */
+export const NO_REASON = ['pet-state', 'pet-places', 'pet-in-bed', 'notes-window', 'music-place', 'pip-place'];
 
 const vaultFile = () => dataFile('backup.json');
 const shell = () => new Gio.Settings({schema_id: 'org.gnome.shell'});
@@ -45,9 +48,9 @@ function backupFolder(settings) {
 
 /**
  * Everything in Dockster's folder that belongs in a backup: [{path, file, size}], images last and the newest first.
- * most: how many bytes of images
+ * most: how many bytes of images; names: which of DATA
  */
-async function dataFiles(most = MOST_BYTES) {
+async function dataFiles(most = MOST_BYTES, names = DATA) {
     const found = [];
     const look = async (file, path) => {
         const info = await infoOf(file, 'standard::type,standard::size');
@@ -59,9 +62,9 @@ async function dataFiles(most = MOST_BYTES) {
             found.push({path, file, size: info.get_size()});
         }
     };
-    for (const name of DATA)
+    for (const name of names)
         await look(dataFile(name), name);
-    const isImage = ({path}) => path.endsWith('.image');
+    const isImage = ({path}) => path.endsWith('.image') || path.startsWith('super-themes/') && !path.endsWith('.xml');
     let bytes = 0;
     const images = found.filter(isImage).sort((a, b) => a.path < b.path ? 1 : -1)
         .filter(({size}) => (bytes += size) <= most);
@@ -86,7 +89,7 @@ export async function writeBackup(settings, target) {
         contents.push(bytes);
     }
     const list = encode(JSON.stringify({made: new Date().toISOString(), settings: chosen,
-        pinned: shell().get_strv('favorite-apps'), files}));
+        pinned: shell().get_strv('favorite-apps'), data: DATA, files}));
     const length = new Uint8Array(4);
     new DataView(length.buffer).setUint32(0, list.length);
     const sealed = await vault.seal(join(length, list, ...contents));
@@ -159,8 +162,9 @@ function restoreSetting(settings, key, text) {
 /**
  * All of the files, or none: they are written to a folder of their own first, and then change places. Returns the
  * folder with those there were, which can go then. If one of them can't be put back after a failure, it stays there.
+ * names: which of DATA the backup knew; the others stay as they are
  */
-async function restoreFiles(files) {
+async function restoreFiles(files, names) {
     const coming = dataFile('restoring'), going = dataFile(`replaced-${Date.now()}`);
     await removeAll(coming);
     const moved = [];
@@ -172,7 +176,7 @@ async function restoreFiles(files) {
     try {
         for (const {path, bytes} of files)
             await writeFile(coming.resolve_relative_path(path), bytes);
-        for (const {path, file} of await dataFiles(Infinity))
+        for (const {path, file} of await dataFiles(Infinity, names))
             await move(file, going.resolve_relative_path(path));
         for (const {path} of files) // (the dock may just have saved one there)
             await move(coming.resolve_relative_path(path), dataFile(path), {over: true});
@@ -203,7 +207,8 @@ export async function restore(settings, backup) {
         await writeFile(vaultFile(), encode(JSON.stringify(backup.vault)));
     let old;
     try {
-        old = await restoreFiles(backup.files.filter(({path}) => isOurs(path)));
+        const knew = Array.isArray(backup.data) ? DATA.filter(name => backup.data.includes(name)) : FIRST_DATA;
+        old = await restoreFiles(backup.files.filter(({path}) => isOurs(path)), knew);
     } catch (e) {
         if (isNewHere)
             await removeQuietly(vaultFile());

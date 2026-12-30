@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The magnifier in other looks -->
+<widgets>
+<define name="big-glass"><fill cx="0" cy="0" r="19" fill="#cfe8ff" opacity="0.3"/><plate cx="0" cy="0" r="23" inner-r="17" material="sign" bevel="3" shadow="4"/><fill d="M -10 -3 C -9 -8 -6 -10 -2 -11" stroke="3.4" ends="round" fill="#ffffff" opacity="0.8"/></define>
+<widget for="magnifier" look="detective">
+  <plate d="M 12 50 C 12 18 34 9 50 9 C 66 9 88 18 88 50 Z" material="sign" bevel="8" shadow="5"/>
+  <plate d="M 2 48 C 24 40 76 40 98 48 C 90 62 10 62 2 48 Z" material="accent" bevel="6" shadow="4"/><plate cx="50" cy="8" r="6" material="accent" bevel="5"/>
+  <group x="50" y="78" scale="0.76"><use part="big-glass"/><plate d="M 17 17 L 30 28" stroke="9" ends="round" material="accent" bevel="4" shadow="3"/></group>
+</widget>
+<widget for="magnifier" look="spectacles">
+  <plate d="M 42 50 C 46 43 54 43 58 50" stroke="6" ends="round" material="sign" bevel="3" shadow="3"/>
+  <mirror at="50"><plate d="M 6 46 L 12 24" stroke="6" ends="round" material="accent" bevel="3" shadow="3"/><group x="25" y="56" scale="1.02"><use part="big-glass"/></group></mirror>
+</widget>
+<widget for="magnifier" look="owl"><use part="owl"/><use part="owl-eyes"/></widget>
+<widget for="magnifier" look="telescope">
+  <plate d="M 48 58 L 26 96 M 50 58 V 97 M 52 58 L 74 96" stroke="6" ends="round" material="accent" bevel="3" shadow="4"/>
+  <group x="50" y="42" turn="-28"><plate x="-46" y="-8" w="30" h="16" round="4" material="sign" bevel="6" shadow="4"/><plate x="-20" y="-12" w="34" h="24" round="4" material="sign" bevel="8" shadow="4"/><plate x="10" y="-17" w="36" h="34" round="5" material="sign" bevel="10" shadow="5"/><plate x="6" y="-18" w="8" h="36" round="3" material="accent" bevel="4"/><plate x="41" y="-19" w="8" h="38" round="3" material="accent" bevel="4"/></group>
+</widget>
+<widget for="magnifier" look="microscope">
+  <plate d="M 56 26 C 92 34 92 76 58 82" stroke="10" material="sign" bevel="5" shadow="5"/>
+  <plate x="14" y="82" w="76" h="14" round="6" material="sign" bevel="6" shadow="5"/><plate x="18" y="66" w="46" h="8" round="4" material="accent" bevel="4" shadow="3"/>
+  <group x="42" y="34" turn="-14"><plate x="-11" y="-20" w="22" h="40" round="5" material="sign" bevel="8" shadow="5"/><plate x="-8" y="-32" w="16" h="13" round="3" material="accent" bevel="5" shadow="3"/><plate x="-6" y="19" w="12" h="12" round="3" material="accent" bevel="4" shadow="3"/></group>
+</widget>
+<widget for="magnifier" look="monocle">
+  <plate d="M 62 66 C 74 78 58 86 70 97" stroke="4.4" ends="round" material="accent" bevel="2" shadow="3"/>
+  <group x="42" y="42" scale="1.68"><use part="big-glass"/></group>
+</widget>
+<widget for="magnifier" look="ant">
+  <mirror at="50"><plate d="M 42 48 L 18 36 L 8 46 M 42 54 L 14 60 L 8 72 M 44 62 L 22 76 L 20 92 M 46 20 C 40 8 34 6 28 8" stroke="4.4" ends="round" material="sign" bevel="2" shadow="3"/></mirror>
+  <plate d="M 50 60 C 68 60 72 74 70 82 C 66 98 34 98 30 82 C 28 74 32 60 50 60 Z" material="sign" bevel="11" shadow="5"/><plate cx="50" cy="51" r="11" material="accent" bevel="8" shadow="4"/><plate cx="50" cy="30" r="15" material="sign" bevel="9" shadow="4"/>
+  <mirror at="50"><fill cx="44" cy="27" r="4" fill="#ffffff"/><fill cx="44.6" cy="26" r="2" fill="#17120d"/></mirror>
+</widget>
+<widget for="magnifier" look="snail">
+  <plate d="M 14 40 L 10 20 M 22 40 L 28 22" stroke="4.4" ends="round" material="accent" bevel="2" shadow="2"/>
+  <plate d="M 6 50 C 6 34 30 34 30 50 V 70 H 84 C 96 72 97 86 88 88 H 24 C 12 88 6 78 6 66 Z" material="accent" bevel="8" shadow="5"/>
+  <group x="60" y="46" scale="1.12"><use part="snail-shell"/></group><fill cx="16" cy="50" r="4" fill="#17120d"/>
+</widget>
+<widget for="magnifier" look="fishbowl">
+  <fill cx="50" cy="54" r="40" fill="#bfe8f4 #2f8fb4" opacity="0.7"/>
+  <group x="50" y="58" animate="slide" seconds="7" amount="8"><group x="-25" y="-25" scale="0.5"><use part="fish"/></group></group>
+  <plate d="M 28 18 C 4 34 2 72 28 90 H 72 C 98 72 96 34 72 18" stroke="6" material="sign" bevel="3" shadow="4"/><plate x="22" y="11" w="56" h="10" round="5" material="accent" bevel="4" shadow="3"/>
+</widget>
+<widget for="magnifier" look="flower"><use part="flower"/></widget>
+</widgets>

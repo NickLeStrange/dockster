@@ -11,7 +11,7 @@ import {dateWords, dayText, monthPage, numericDate, pageText, timeText} from './
 import {_, n_} from './language.js';
 import {LOOKS} from './looks.js';
 import {isAnimated} from './moving.js';
-import {inOrder, note} from './musicLooks.js';
+import {inOrder, note, withSound} from './musicLooks.js';
 import {lookName, ownId} from './ownLooks.js';
 import {drawPart, Looks, Pen, placed} from './pen.js';
 import {sampleLevels} from './soundLooks.js';
@@ -269,7 +269,7 @@ export function drawLook(cr, w, h, settings, wantedKey, wantedName, time = 0, da
     }
     const shows = data ?? (ownId(name) ? sampleData(settings, key).at(-1) : dataFor(settings, key, time > 0));
     if (ON_DOCK[key] === 'music-look' || key === 'music-look') {
-        drawMusic(new Pen(cr, w, h, lookAspect(settings, key, name), time), look, shows);
+        drawMusic(new Pen(cr, w, h, lookAspect(settings, key, name), time), look, withSound(look, shows));
         return;
     }
     cr.save();

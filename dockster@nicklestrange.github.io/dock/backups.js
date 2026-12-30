@@ -8,7 +8,7 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
-import {hasPassword, NOT_BACKED_UP} from '../shared/backup.js';
+import {hasPassword, NO_REASON, NOT_BACKED_UP} from '../shared/backup.js';
 import {_} from '../shared/language.js';
 import {tool} from './ownWindow.js';
 
@@ -22,7 +22,7 @@ export class Backups {
         this._settings = docks.settings;
         this.wait = WAIT_S; // the tests don't
         this._settings.connectObject('changed', (_s, key) => {
-            if (!NOT_BACKED_UP.includes(key))
+            if (!NOT_BACKED_UP.includes(key) && !NO_REASON.includes(key))
                 this.changed();
         }, this);
         if (this._settings.get_boolean('backup-due')) // logged out before it was made

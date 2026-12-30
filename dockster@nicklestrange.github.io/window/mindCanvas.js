@@ -137,6 +137,10 @@ export const MindCanvas = GObject.registerClass({
     /** edit(map): changes it, and may return the id of the topic to choose. */
     change(edit) {
         this.stopEditing(true);
+        this._change(edit);
+    }
+
+    _change(edit) {
         this._past.push(this._keep());
         this._past.splice(0, this._past.length - MOST_UNDO);
         this._future = [];
@@ -226,18 +230,23 @@ export const MindCanvas = GObject.registerClass({
     }
 
     remove() {
-        const {parent, index} = findTopic(this.map, this.chosen);
+        const id = this.chosen;
+        this.stopEditing(true); // (a new one that is still empty goes with that)
+        const {parent, index} = findTopic(this.map, id) ?? {};
         if (!parent)
             return;
-        this.change(map => {
-            removeTopic(map, this.chosen);
+        this._change(map => {
+            removeTopic(map, id);
             return (parent.children[index] ?? parent.children[index - 1] ?? parent).id;
         });
     }
 
     /** key: of a topic; undefined takes it away */
     set(key, value, id = this.chosen) {
-        this.change(map => {
+        this.stopEditing(true);
+        if (!findTopic(this.map, id))
+            return;
+        this._change(map => {
             const {topic} = findTopic(map, id);
             if (value === undefined)
                 delete topic[key];

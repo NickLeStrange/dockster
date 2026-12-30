@@ -34,6 +34,7 @@ const LATE_CHECK_MS = 400;
 const REVEAL_MS = 2000; // how long it stays out if the pointer doesn't come
 const PRESSURE_THRESHOLD = 100; // px of pointer push, as the hot corner uses
 const PRESSURE_TIMEOUT_MS = 1000;
+const APPEAR_MS = 400; // with its theme, once that is there
 const EDGE_STRIP_PX = 1; // visible part when hidden: hovering it reveals the dock too
 
 const {EASE_IN_QUAD, EASE_OUT_QUAD} = Clutter.AnimationMode;
@@ -88,7 +89,7 @@ export class AutoHide {
 
     /** Not even the overview or the pointer bring it. */
     get _gone() {
-        return this._only && this._dock.settings.get_string('radial-dock') === 'never';
+        return this._isLoading || this._only && this._dock.settings.get_string('radial-dock') === 'never';
     }
 
     /** A window fills its display, and it may come out over that. */
@@ -146,6 +147,8 @@ export class AutoHide {
 
     /** Decide whether the dock should be shown now. */
     wantShown() {
+        if (this._isLoading)
+            return false;
         if (!this._gone && (Main.overview.visible || Main.overview.animationInProgress))
             return true;
         if (this._dock.busy || this._revealed || !this._leaving && (this._dock.hover || this._held))
@@ -173,6 +176,30 @@ export class AutoHide {
             this._cancelHide();
             this._hide();
         }
+    }
+
+    /** Out of sight at once, until appear(): its super theme isn't ready (superLoading.js). */
+    vanish() {
+        this._isLoading = true;
+        this._cancelHide();
+        this._dock.previews.close();
+        this._dock.remove_all_transitions();
+        this._moving = this._shown = false;
+        this._settleHidden();
+        this._removeBarrier();
+        this._dock.syncSeen();
+    }
+
+    /** It fades in, if it is to be seen now. */
+    appear() {
+        if (!this._isLoading)
+            return;
+        this._isLoading = false;
+        this._settleHidden();
+        this._setupBarrier();
+        this._fadesIn = true;
+        this.update();
+        this._fadesIn = false;
     }
 
     get away() {
@@ -205,8 +232,10 @@ export class AutoHide {
         // else asks (auto-hide, "Never", or while the dock is revealed or hovered).
         this._watch?.follow();
         this._dock.placement.syncTaskbar(); // first: the space the dock needs depends on it
-        if (this._watch)
+        if (this._watch) {
             this._dock.solid.sync(this._watch);
+            this._dock.skin?.syncLow(this._watch);
+        }
         this._dock.zoom.wake(); // a menu may have closed, or the pointer left meanwhile
         this._syncHeld();
         if (this._leaving || this._held && !this._dock.hover)
@@ -295,7 +324,7 @@ export class AutoHide {
     }
 
     _show() {
-        const dock = this._dock, animation = this._animation;
+        const dock = this._dock, animation = this._fadesIn ? ANIMATIONS.fade : this._animation;
         const inPlace = Object.entries(REST).every(([name, value]) => dock[name] === value);
         if (this._shown && (inPlace || this._moving))
             return;
@@ -305,7 +334,8 @@ export class AutoHide {
             this._setPivot(animation.centred);
             dock.set(this._awayState(animation));
         }
-        this._move(REST, 'show-time', animation.back ?? EASE_OUT_QUAD);
+        this._move(REST, this._fadesIn ? APPEAR_MS : this._dock.settings.get_int('show-time'),
+            animation.back ?? EASE_OUT_QUAD);
         dock.syncSeen();
     }
 
@@ -314,9 +344,12 @@ export class AutoHide {
             return;
         this._shown = false;
         this._dock.previews.close();
+        if (!this._dock.monitor) // none is connected
+            return;
         const animation = this._animation;
         this._setPivot(animation.centred);
-        this._move(this._awayState(animation), 'hide-time', animation.away ?? EASE_IN_QUAD);
+        this._move(this._awayState(animation), this._dock.settings.get_int('hide-time'),
+            animation.away ?? EASE_IN_QUAD);
     }
 
     /** Where an animation takes it. */
@@ -338,11 +371,11 @@ export class AutoHide {
             : {bottom: [0.5, 1], top: [0.5, 0], left: [0, 0.5], right: [1, 0.5]}[this._dock.position]);
     }
 
-    _move(to, time, mode) {
+    _move(to, duration, mode) {
         this._moving = true;
         easeSteadily(this._dock, {
             ...to,
-            duration: this._dock.settings.get_int(time),
+            duration,
             mode,
             onStopped: finished => {
                 if (!finished)

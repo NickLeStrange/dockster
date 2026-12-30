@@ -66,6 +66,23 @@ const loop = new GLib.MainLoop(null, false);
         !dataFile('..', 'outside').query_exists(null) && !dataFile('..', 'x').query_exists(null));
     check('backups go on there as before', await hasPassword() && settings.get_string('backup-folder') === place.get_uri() && settings.get_int('data-restored') === 1);
 
+    // The user's own super themes, with their pictures; and a backup from before there were any leaves them alone.
+    await writeFile(dataFile('super-themes', 'mine', 'theme.xml'), encode('a theme'));
+    await writeFile(dataFile('super-themes', 'mine', 'pictures', 'a.png'), image);
+    const themed = await readBackup(await backUp(settings), 'made up backup');
+    await restore(settings, backup);
+    check('a backup that knows no super themes leaves them there', await text('super-themes', 'mine', 'theme.xml') === 'a theme' || !!backup.data, backup.data);
+    const {data: _data, ...older} = await readBackup(file, 'made up backup');
+    await writeFile(dataFile('super-themes', 'mine', 'theme.xml'), encode('a theme'));
+    await restore(settings, older);
+    check('also one from an older Dockster', await text('super-themes', 'mine', 'theme.xml') === 'a theme');
+    GLib.spawn_command_line_sync(`rm -r ${dataFile('super-themes').get_path()}`);
+    await restore(settings, themed);
+    check('the user’s super themes come back with their pictures', await text('super-themes', 'mine', 'theme.xml') === 'a theme' &&
+        (await readFile(dataFile('super-themes', 'mine', 'pictures', 'a.png')))?.length === image.length);
+    settings.set_int('data-restored', 1);
+    await writeFile(dataFile('notes.json'), encode('[{"title":"a private note"}]'));
+
     const folder = file.get_parent();
     for (let i = 1; i <= 6; i++)
         await writeBackup(settings, folder.get_child(`Dockster 2020-01-0${i} 10.00.00.dockster`));

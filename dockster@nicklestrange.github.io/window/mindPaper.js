@@ -8,6 +8,7 @@ import Gtk from 'gi://Gtk';
 
 import {_} from '../shared/language.js';
 import {MindPainter} from '../shared/mindDraw.js';
+import {writePng} from '../shared/pngFile.js';
 
 Gio._promisify(Gtk.FileDialog.prototype, 'save', 'save_finish');
 
@@ -58,7 +59,7 @@ export function writePicture(file, map, notes) {
     const sharp = Math.min(SHARP, LARGEST / Math.max(...size)), [w, h] = size.map(length => Math.round(length * sharp));
     const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, w, h);
     draw(surface, painter, map, w, h);
-    surface.writeToPNG(file.get_path());
+    writePng(surface, file.get_path());
 }
 
 /** Asks where to; null if the user would rather not. */

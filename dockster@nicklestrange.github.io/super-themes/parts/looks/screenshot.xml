@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Screenshots in other looks -->
+<widgets>
+<widget for="screenshot" look="instant">
+  <plate x="24" y="60" w="52" h="37" round="3" material="accent" bevel="3" shadow="4"/><fill x="30" y="72" w="40" h="18" fill="#4a7a8c #17262c"/>
+  <plate d="M 18 10 H 82 L 94 40 V 72 H 6 V 40 Z" material="sign" bevel="7" shadow="5"/>
+  <plate cx="50" cy="40" r="20" inner-r="14" material="accent" bevel="3.4" shadow="4"/><fill cx="50" cy="40" r="14.5" fill="#6a8a9c #0c1216" direction="out"/>
+  <plate x="70" y="18" w="13" h="10" round="3" material="accent" bevel="3"/><fill x="18" y="64" w="64" h="4" round="2" fill="#17120d"/>
+</widget>
+<widget for="screenshot" look="lens">
+  <plate cx="50" cy="50" r="47" material="sign" bevel="8" shadow="5"/>
+  <repeat count="24" turn="15" cx="50" cy="50"><plate x="48.6" y="5" w="2.8" h="8" material="sign" bevel="1.2" carve="yes"/></repeat>
+  <plate cx="50" cy="50" r="34" inner-r="28" material="accent" bevel="3" shadow="3"/><fill cx="50" cy="50" r="28.5" fill="#7a5ab0 #1c3c5c #070b10" direction="out"/>
+  <fill d="M 34 40 C 38 32 44 29 50 29" stroke="5" ends="round" fill="#ffffff" opacity="0.7"/><fill cx="62" cy="62" r="4" fill="#ffffff" opacity="0.4"/>
+</widget>
+<widget for="screenshot" look="film">
+  <plate x="44" y="22" w="52" h="60" round="3" material="accent" bevel="3" shadow="4"/>
+  <repeat count="4" x-step="12"><fill x="53" y="27" w="6" h="7" round="1.5" fill="#17120d"/><fill x="53" y="70" w="6" h="7" round="1.5" fill="#17120d"/></repeat>
+  <fill x="54" y="40" w="36" h="24" round="2" fill="#17120d"/>
+  <plate x="10" y="14" w="38" h="76" round="6" material="sign" bevel="10" shadow="5"/>
+  <repeat count="2" y-step="72"><plate x="6" y="9" w="46" h="10" round="4" material="sign" bevel="4" shadow="4"/></repeat><plate x="20" y="3" w="18" h="8" round="3" material="accent" bevel="3"/>
+</widget>
+<widget for="screenshot" look="photo">
+  <group x="50" y="50" turn="-6">
+    <plate x="-40" y="-44" w="80" h="88" round="4" material="sign" bevel="4" shadow="5"/>
+    <fill x="-32" y="-36" w="64" h="58" fill="#ffd9a0 #e88a6a #5a4a7c"/><fill cx="14" cy="-14" r="9" fill="#fff4cc"/>
+    <fill d="M -32 22 V 6 L -14 -12 L 4 8 L 14 0 L 32 16 V 22 Z" fill="#2a3a4c"/>
+  </group>
+</widget>
+<widget for="screenshot" look="eye">
+  <plate d="M 2 50 C 22 14 78 14 98 50 C 78 86 22 86 2 50 Z" material="sign" bevel="7" shadow="5"/>
+  <fill d="M 13 50 C 30 26 70 26 87 50 C 70 74 30 74 13 50 Z" fill="#f6f0dc"/>
+  <plate cx="50" cy="50" r="19" material="accent" bevel="9" shadow="2"/><fill cx="50" cy="50" r="9" fill="#17120d"/><fill cx="56" cy="43" r="4" fill="#ffffff"/>
+</widget>
+<widget for="screenshot" look="movie">
+  <plate cx="30" cy="24" r="20" material="sign" bevel="7" shadow="4"/><plate cx="66" cy="22" r="17" material="sign" bevel="7" shadow="4"/>
+  <plate cx="30" cy="24" r="6" material="accent" bevel="5"/><plate cx="66" cy="22" r="5" material="accent" bevel="4"/>
+  <plate d="M 70 58 L 97 42 V 88 L 70 74 Z" material="accent" bevel="5" shadow="4"/>
+  <plate x="5" y="42" w="68" h="48" round="9" material="sign" bevel="7" shadow="5"/>
+  <plate cx="24" cy="66" r="9" material="accent" bevel="6" shadow="2"/>
+</widget>
+<widget for="screenshot" look="binoculars">
+  <plate x="38" y="30" w="24" h="20" round="5" material="accent" bevel="5" shadow="3"/>
+  <mirror at="50"><plate d="M 22 10 H 42 L 46 64 H 6 Z" material="sign" bevel="7" shadow="5"/><plate x="21" y="6" w="22" h="10" round="4" material="accent" bevel="4" shadow="3"/>
+  <plate cx="26" cy="72" r="22" material="sign" bevel="6" shadow="5"/><fill cx="26" cy="72" r="14" fill="#8ab8cc #1c3440" direction="out"/><fill d="M 18 68 C 20 63 23 62 26 62" stroke="3.4" ends="round" fill="#ffffff" opacity="0.8"/></mirror>
+</widget>
+<widget for="screenshot" look="periscope">
+  <plate d="M 36 74 V 30 C 36 8 52 6 62 6 H 78 V 36 H 60 V 74 Z" material="sign" bevel="8" shadow="5"/>
+  <plate cx="78" cy="21" r="17" material="accent" bevel="5" shadow="4"/><fill cx="78" cy="21" r="10.5" fill="#8ab8cc #1c3440" direction="out"/>
+  <plate d="M 4 78 C 14 70 20 86 32 78 C 42 70 52 86 64 78 C 74 70 84 86 96 78 V 95 H 4 Z" material="accent" bevel="5" shadow="4"/>
+</widget>
+<widget for="screenshot" look="birdie">
+  <plate d="M 50 52 V 74" stroke="5" material="sign" bevel="2.4"/><plate x="14" y="70" w="72" h="26" round="7" material="sign" bevel="6" shadow="5"/><plate cx="50" cy="83" r="8" material="accent" bevel="6"/>
+  <plate d="M 70 34 L 94 28 L 74 48 Z" material="accent" bevel="4" shadow="3"/>
+  <plate cx="52" cy="34" r="24" material="sign" bevel="12" shadow="5"/><plate d="M 30 28 L 10 36 L 30 42 Z" material="accent" bevel="4" shadow="2"/>
+  <plate d="M 54 34 C 62 28 72 34 70 44 C 62 50 54 44 54 34 Z" material="accent" bevel="4"/><fill cx="41" cy="28" r="4.6" fill="#17120d"/>
+</widget>
+</widgets>

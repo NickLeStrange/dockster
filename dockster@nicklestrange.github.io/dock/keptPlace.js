@@ -13,7 +13,7 @@ export function displayAt(docks, connector) {
     return at && Main.layoutManager.monitors[at.index] || null;
 }
 
-/** [connector, x, y] for a place {x, y, width, height} on the stage. */
+/** [connector, x, y] for a place {x, y, width, height} on the stage; null while no display is connected. */
 export function placeFor(docks, {x, y, width, height}) {
     const index = global.display.get_monitor_index_for_rect(new Mtk.Rectangle({
         x: Math.round(x),
@@ -22,6 +22,8 @@ export function placeFor(docks, {x, y, width, height}) {
         height: Math.round(height),
     }));
     const m = Main.layoutManager.monitors[index];
+    if (!m)
+        return null;
     const connector = docks.connected.find(display => display.index === index)?.connector ?? '';
     return [connector, Math.round(x - m.x), Math.round(y - m.y)];
 }

@@ -27,6 +27,7 @@ If you meet a word you don't know, look in [Words explained](#words-explained).
 | See all my open windows, or my empty desktop | [The show desktop button](#the-show-desktop-button) |
 | Change how the start menu looks and opens | [The start menu and everything that opens](#the-start-menu-and-everything-that-opens) |
 | Make my own look for a widget | [Make your own look](own-looks.md) |
+| Turn the whole dock into something else | [Super themes](super-themes.md) |
 | See chat and cloud apps that keep running | [Background apps](#background-apps) |
 | Get rid of the bar at the top | [Hiding the top bar](#hiding-the-top-bar) |
 | Change how it looks | [Colours](#colours-and-gradients) · [Marks under icons](#marks-under-the-icons) · [Window animations](#window-animations) |
@@ -160,13 +161,13 @@ A separator is a thin line that keeps things apart, such as your work apps from 
 
 - **Add one:** right-click the dock between two icons, and choose **Add Separator**. It goes where you clicked. You can add as many
   as you like.
-- **Move one:** drag it.
+- **Move one:** drag it. Where Dockster already has a line of its own, yours takes its place.
 - **Remove one:** right-click it and choose **Remove Separator**.
 
 ![Right-clicking a separator to remove it](images/separator-menu.png)
 
 They look like the lines Dockster itself puts between your apps, folders and widgets, and change with the
-[Separator style](settings.md#dock-colour) you choose. Dockster's own lines are switched on and off in the settings, so they have no menu. A dock and a
+[Separator style](settings.md#dock-colour) you choose, or those of your [super theme](super-themes.md). Dockster's own lines are switched on and off in the settings, so they have no menu. A dock and a
 taskbar each have separators of their own.
 
 ### Taking things off the dock
@@ -463,7 +464,7 @@ Press **Ctrl + Alt + Tab** until **Dock** is chosen, and let go. If the dock was
 
 | Press | To |
 |---|---|
-| **The arrow keys** | Go from icon to icon. The one you're on has a bright edge |
+| **The arrow keys** | Go from icon to icon. The one you're on has a bright edge, or a white ring in a [super theme](super-themes.md) |
 | **Enter** | Open it |
 | **The Menu key**, or **Shift + F10** | Open its menu |
 | **Escape** | Go back to your window |
@@ -482,7 +483,7 @@ switches a hotkey off.
 ## Easier to see, hear and reach
 **High contrast.** Switch on *High Contrast* in GNOME's own settings, under **Accessibility**, and the dock goes along: it turns black, with a white
 edge, and so does everything that opens from it. The marks under your apps are at their brightest, and what you point at gets a clear white
-frame. Your own colours are kept, and come back when you switch it off.
+frame. Your own colours are kept, and come back when you switch it off. So does your [super theme](super-themes.md).
 
 ![The dock in high contrast, with the start menu open](images/dock-high-contrast.png)
 
@@ -1544,7 +1545,7 @@ You can put a widget exactly where you want it, straight from the settings.
 - **Nothing happens?** Your dock may be [locked](#locking-the-dock).
 
 ### Sixty looks for every widget
-Plain, pretty or silly: every widget has twenty looks of its own, and [forty themes](#forty-themes-for-a-whole-dock) that all widgets share.
+Plain, pretty or silly: every widget has twenty looks of its own or more, and [forty themes](#forty-themes-for-a-whole-dock) that all widgets share.
 
 ![Widgets in some of their looks](images/dock-looks.png)
 
@@ -1865,7 +1866,7 @@ do depends on the app: some have no next song, or don't say how far they are.
 Click *Music look* and choose one of [sixty](#sixty-looks-for-every-widget): a record that turns, a boombox, a cat that holds the cover, a piano… On
 [your desktop](#larger-widgets-on-your-desktop) it has looks of its own, under *Music on the desktop*: a record player, a jukebox, a concert.
 
-![The music in its twenty looks](images/dock-music-looks.png)
+![The music in its twenty-four looks](images/dock-music-looks.png)
 
 ![The music's larger looks on the desktop](images/dock-desktop-music.png)
 
@@ -1874,6 +1875,12 @@ Turn on *Show the sound*, and bars jump up and down with your music, on the dock
 kinds, such as a wave, hills, blocks, or a glow behind the cover.
 
 ![The nine ways to show the sound](images/dock-sound-looks.png)
+
+**Want to see more of it?** Four *Music looks* are all about the sound: **Equaliser**, **Sound wave**, **Ring** and **Light matrix**. The sound gets
+a place of its own there, so the song's title stays easy to read. A [super theme](super-themes.md) has the same four, in its own style: click
+*Music look*, then **Super themes**. When you choose one, a message offers to let it move with the music, which turns on *Show the sound*. Until you do, the bars stand still.
+
+![Choosing a look that shows the sound](images/settings-choose-sound-look.png)
 
 **What does it listen to?** Only to what your music app plays, and only while the music plays and you can see the bars. It never uses your
 microphone, and it saves and sends nothing. That's also why it's off until you switch it on.
@@ -2395,8 +2402,8 @@ desktop:
 - **Celsius or Fahrenheit?** The meters use the same as the weather: *Temperature in*, on the same page.
 
 ## Backups
-A backup is a copy of your whole dock in one file: settings, folders, pinned apps, notes, mind maps, alarms, clipboard and passwords. The file is
-encrypted, so nobody can read it without your backup password.
+A backup is a copy of your whole dock in one file: settings, folders, pinned apps, notes, mind maps, alarms, clipboard,
+passwords, and the looks and super themes you made yourself. The file is encrypted, so nobody can read it without your backup password.
 
 **Set it up once,** on the settings' **Backup and updates** page:
 1. Choose *Where to keep it*. A USB stick or another drive is best, in case your computer breaks.
@@ -2414,7 +2421,7 @@ kept.
 > Your passwords and your protected clipboard stay locked inside a backup, with the login password you had when you made it.
 > If your login password is different now, each asks for the old one once.
 
-If your clipboard is very large, only the newest 200 MB of its images go into a backup.
+If you have very many pictures, in your clipboard and in super themes of your own, 200 MB of them go into a backup.
 
 ## Updating Dockster
 When there's a newer version, Dockster tells you, once. Click the message to see what's new.

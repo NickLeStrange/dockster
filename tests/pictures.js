@@ -185,6 +185,50 @@ picture(window, 'choose weather on the desktop');
 window.visible_dialog.force_close();
 await settle();
 
+// The looks of super themes, for one widget and for all.
+settings.set_boolean('super-themes', true);
+await go('colours');
+picture(group('Super themes'), 'super themes');
+await go('widget:show-weather');
+const looks = firstIn(shown(), w => w instanceof Adw.ViewStack);
+await scrollTo(looks.get_parent());
+await settle(4000); // (the pictures are being made)
+check(looks.visible_child_name === 'super', 'a widget that goes along with a super theme shows those looks first');
+picture(window, 'choose super theme');
+const lists = firstIn(looks.visible_child, w => w instanceof Gtk.FlowBox);
+await scrollTo(looks.visible_child.get_last_child());
+await settle(6000);
+const drawn = [...looks.visible_child.get_last_child()].length;
+check(lists && drawn > 9, 'a theme has many looks for a widget', drawn);
+picture(window, 'choose super look');
+
+// A look about the sound of the music offers to let it move.
+await go('widget:show-music');
+const musicLooks = firstIn(shown(), w => w instanceof Adw.ViewStack);
+const offered = () => firstIn(window, w => w instanceof Gtk.Label && w.get_mapped() && w.label.startsWith('Let this look move'));
+const choose = async name => {
+    const child = firstIn(musicLooks.visible_child, w => w instanceof Gtk.FlowBoxChild && w.name === name);
+    child?.activate();
+    await settle(2500);
+    return Boolean(child);
+};
+for (const page of ['false', 'super']) {
+    musicLooks.visible_child_name = page;
+    await settle(4000);
+    check(await choose('equaliser') && offered(), `a look about the sound offers to turn it on (${page})`);
+    if (page === 'super')
+        picture(window, 'choose sound look');
+    check(await choose('record') && !offered(), `one that isn't about it doesn't (${page})`);
+}
+await choose('equaliser');
+firstIn(offered().get_ancestor(Adw.ToastOverlay), w => w instanceof Gtk.Button && w.get_mapped() && w.label === 'Turn On').emit('clicked');
+check(settings.get_boolean('music-sound'), 'and the button turns it on');
+['music-sound', 'music-look', 'super-widgets'].forEach(key => settings.reset(key));
+await go('widgets');
+await settle(6000);
+picture(group('Super themes for widgets'), 'super themes for widgets');
+settings.reset('super-themes');
+
 // A widget on its way to the example of the dock.
 await go('widgets');
 settings.set_boolean('taskbar', false);

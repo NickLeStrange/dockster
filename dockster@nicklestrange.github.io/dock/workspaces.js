@@ -20,6 +20,7 @@ import {lookName} from '../shared/ownLooks.js';
 import {PLAIN_MOVES} from '../shared/workspaceLooks.js';
 import {Face} from './face.js';
 import {carry} from './lookPicture.js';
+import {SuperSign} from './superSign.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget} from './widget.js';
 import {sendTo} from './windows.js';
@@ -91,6 +92,11 @@ class WorkspacesWidget extends DockWidget {
         this._marks.set_size(vertical ? iconSize * scale : -1, vertical ? -1 : iconSize * scale);
         this._marks.destroy_all_children();
         this._shown = this._active;
+        const {superLook} = this;
+        if (superLook) {
+            this._addSigns(superLook);
+            return;
+        }
         if (look.drawn) {
             this._addDrawn(look.drawn);
             return;
@@ -139,6 +145,14 @@ class WorkspacesWidget extends DockWidget {
         this.syncLabel();
     }
 
+    /** Those of a super theme (superSign.js). */
+    _addSigns(superLook) {
+        for (let index = 0; index < global.workspace_manager.n_workspaces; index++)
+            this._marks.add_child(new SuperSign(this, this.shownSize, superLook, index));
+        this.dock.skin?.refit(this);
+        this.syncLabel();
+    }
+
     _syncDrawn() {
         const active = this._active, marks = this._marks.get_children();
         marks.forEach(mark => mark.queue_repaint());
@@ -166,6 +180,11 @@ class WorkspacesWidget extends DockWidget {
 
     _sync(animate = true) {
         const active = this._active, {vertical} = this.dock, look = this._look;
+        if (this.superLook) {
+            this._marks.get_children().forEach(mark => mark.syncSign());
+            this.syncLabel();
+            return;
+        }
         if (look.drawn) {
             this._syncDrawn();
             return;

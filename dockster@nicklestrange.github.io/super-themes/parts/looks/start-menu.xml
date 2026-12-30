@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The start menu in other looks -->
+<widgets>
+<widget for="start-menu" look="disc">
+  <plate cx="50" cy="50" r="46" material="sign" bevel="8" shadow="5"/>
+  <plate cx="50" cy="50" r="35" inner-r="31" material="accent" bevel="2" shadow="2"/>
+  <mirror at="50"><mirror at="50" way="down"><plate x="33" y="33" w="13" h="13" round="4" material="accent" bevel="4" shadow="2"/></mirror></mirror>
+</widget>
+<widget for="start-menu" look="cookie">
+  <plate d="M 60 6 C 58 18 68 24 78 22 C 78 34 86 40 95 42 C 100 72 78 96 50 96 C 24 96 4 76 4 50 C 4 22 30 0 60 6 Z" material="sign" bevel="9" shadow="5"/>
+  <plate cx="32" cy="34" r="8" material="accent" bevel="6"/><plate cx="56" cy="46" r="7" material="accent" bevel="5"/>
+  <plate cx="28" cy="62" r="7" material="accent" bevel="5"/><plate cx="52" cy="76" r="8" material="accent" bevel="6"/><plate cx="76" cy="62" r="6.5" material="accent" bevel="5"/>
+</widget>
+<widget for="start-menu" look="planet"><use part="planet"/></widget>
+<widget for="start-menu" look="paw"><use part="paw"/></widget>
+<widget for="start-menu" look="shield">
+  <plate d="M 50 4 C 62 14 76 17 90 16 C 92 54 80 82 50 97 C 20 82 8 54 10 16 C 24 17 38 14 50 4 Z" material="sign" bevel="8" shadow="5"/>
+  <plate d="M 50 20 V 80 M 24 42 H 76" stroke="10" material="accent" bevel="5" shadow="3"/>
+</widget>
+<widget for="start-menu" look="gem">
+  <plate d="M 24 14 H 76 L 97 40 L 50 95 L 3 40 Z" material="accent" bevel="5" shadow="5"/>
+  <plate d="M 24 14 L 34 40 L 50 14 L 66 40 L 76 14 M 3 40 H 97 M 34 40 L 50 95 L 66 40" stroke="3" material="accent" bevel="1.4" carve="yes"/>
+  <plate d="M 24 14 H 76 L 97 40 L 50 95 L 3 40 Z" stroke="5" material="sign" bevel="2.4"/>
+</widget>
+<widget for="start-menu" look="flower"><use part="flower"/></widget>
+<widget for="start-menu" look="cloud"><group x="0" y="-2" scale="1.02"><use part="cloud"/></group></widget>
+<widget for="start-menu" look="television">
+  <plate d="M 34 6 L 50 24 L 68 4" stroke="5" ends="round" material="accent" bevel="2.4" shadow="3"/>
+  <plate x="5" y="22" w="90" h="66" round="12" material="sign" bevel="7" shadow="5"/>
+  <fill x="14" y="32" w="56" h="46" round="9" fill="#2c4a52 #0a1418"/>
+  <plate cx="82" cy="42" r="6" material="accent" bevel="5"/><plate cx="82" cy="60" r="6" material="accent" bevel="5"/>
+  <mirror at="50"><plate d="M 28 88 L 22 97" stroke="7" ends="round" material="sign" bevel="3"/></mirror>
+</widget>
+<widget for="start-menu" look="balloon">
+  <mirror at="50"><plate d="M 36 66 L 42 82" stroke="3" material="sign" bevel="1.4"/></mirror>
+  <plate d="M 50 3 C 78 3 86 22 86 34 C 86 50 66 60 60 70 H 40 C 34 60 14 50 14 34 C 14 22 22 3 50 3 Z" material="sign" bevel="10" shadow="5"/>
+  <plate d="M 50 4 C 62 16 62 52 54 69 H 46 C 38 52 38 16 50 4 Z" material="accent" bevel="5"/>
+  <plate x="37" y="80" w="26" h="17" round="4" material="accent" bevel="5" shadow="3"/>
+</widget>
+<widget for="start-menu" look="sun"><use part="sun"/></widget>
+<widget for="start-menu" look="heart">
+  <plate d="M 50 92 C 14 68 4 48 6 32 C 10 8 40 6 50 28 C 60 6 90 8 94 32 C 96 48 86 68 50 92 Z" material="sign" bevel="13" shadow="5"/>
+  <plate d="M 22 38 C 20 26 28 20 36 22" stroke="6" ends="round" material="accent" bevel="3"/>
+</widget>
+<widget for="start-menu" look="medal">
+  <mirror at="50"><plate d="M 22 3 H 44 L 58 42 L 44 50 Z" material="accent" bevel="4" shadow="3"/></mirror>
+  <plate cx="50" cy="66" r="31" material="sign" bevel="8" shadow="5"/>
+  <plate d="M 50 46 L 56 59 L 70 61 L 60 71 L 62 85 L 50 78 L 38 85 L 40 71 L 30 61 L 44 59 Z" material="accent" bevel="5" shadow="2"/>
+</widget>
+</widgets>

@@ -8,12 +8,16 @@ import St from 'gi://St';
 import {DockMenus} from './popup.js';
 
 export class RadialHost {
-    /** dock: the real one; size: of the icons; does: {hovered(item), used(item), menuChanged()} */
-    constructor(actor, dock, size, does) {
+    /**
+     * dock: the real one; size: of the icons; does: {hovered(item), used(item), menuChanged()};
+     * skin: radialSkin.js, if it wears a super theme
+     */
+    constructor(actor, dock, size, does, skin = null) {
         this._dock = dock;
         this.docks = dock.docks;
         this.settings = dock.settings;
         this.iconSize = size;
+        this.skin = skin;
         this.vertical = this.onlySquares = true; // everything is as wide as it is high
         this.menuManager = new DockMenus(actor);
         this.autohide = {queueCheck: does.menuChanged};
@@ -28,6 +32,10 @@ export class RadialHost {
 
     get monitorIndex() {
         return this._dock.monitorIndex;
+    }
+
+    get_resource_scale() {
+        return this._dock.get_resource_scale();
     }
 
     get iconZoomMax() {

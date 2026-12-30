@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A second theme, to see how little it takes: a wooden tray with porcelain dishes and glass bowls of tea. -->
+<supertheme format="1" id="teahouse" name="Tea House" author="Dockster">
+  <light from="-115" height="52" colour="#fff6e2"/>
+  <material name="wood" dark="#3a1c0c" base="#a8683a" light="#f0c48e" grain="0.5" size="7" streak="14" shine="0.25" gloss="18" patina="#6e3a1a" patina-amount="0.6"/>
+  <material name="china" dark="#9aa39c" base="#ece9df" light="#ffffff" grain="0.05" size="20" shine="0.5" gloss="40"/>
+  <material name="leaf" dark="#1d3a1c" base="#5c8f4a" light="#d6f0b0" grain="0.1" shine="0.4" gloss="24"/>
+
+  <focus round="50"/>
+
+  <dock height="128" slots-at="14" padding="30" gap="12" bleed="50">
+    <plate layout="dock" x="0" y="0" w="w" h="122" round="40" material="wood" bevel="12" shadow="16"/>
+    <plate layout="dock" x="14" y="10" w="w-28" h="102" round="32" material="wood" bevel="8" carve="yes"/>
+    <plate layout="taskbar" x="-40" y="0" w="w+80" h="150" material="wood" bevel="12" shadow="16"/>
+    <plate layout="taskbar" x="-40" y="10" w="w+80" h="108" material="wood" bevel="8" carve="yes"/>
+  </dock>
+  <define name="dish">
+    <plate x="2" y="2" w="w-4" h="96" round="48" material="china" bevel="9" shadow="9"/>
+    <fill x="12" y="12" w="w-24" h="76" round="38" inner="8" fill="#6a6f66" opacity="0.4"/>
+  </define>
+  <define name="lit">
+    <state when="hover"><glow cx="w/2" cy="50" r="52" inner-r="44" blur="6" colour="#d6ffb0" opacity="0.9"/></state>
+  </define>
+  <slot for="app" width="100" bleed="30">
+    <use part="dish"/>
+    <icon inset="21"/>
+    <state when="running"><plate d="M {w/2-13} 101 C {w/2-6} 92 {w/2+6} 92 {w/2+13} 101 C {w/2+6} 108 {w/2-6} 108 {w/2-13} 101 Z" material="leaf" bevel="5" shadow="3"/></state>
+    <state when="focused"><plate cx="w/2" cy="50" r="49" inner-r="44" material="leaf" bevel="2.4"/></state>
+    <state when="urgent"><glow cx="w/2" cy="50" r="52" inner-r="42" blur="6" colour="#ff6a4a" animate="pulse" seconds="1.3"/></state>
+    <use part="lit"/>
+  </slot>
+  <slot for="widget" width="100" bleed="30">
+    <use part="dish"/>
+    <symbol inset="23" colour="#3d5a34"/>
+    <use part="lit"/>
+  </slot>
+  <slot for="clock" width="200" bleed="30">
+    <plate x="2" y="8" w="w-4" h="84" round="42" material="china" bevel="9" shadow="9"/>
+    <text field="time" x="10" y="15" w="w-20" h="38" size="42" weight="600" colour="#3d5a34" align="middle"/>
+    <text field="date" x="10" y="55" w="w-20" h="25" size="21" weight="600" colour="#4c5344" align="middle"/>
+  </slot>
+  <!-- Corners with nothing in them: a post of the tray, with a leaf cut into it -->
+  <define name="post">
+    <plate x="-30" y="-14" w="104" h="180" round="30" material="wood" bevel="14" shadow="14"/>
+    <plate d="M 14 98 C 10 58 26 32 60 26 C 62 64 48 90 14 98 Z" material="leaf" bevel="9" shadow="4"/>
+    <plate d="M 14 98 C 26 76 38 56 52 38" stroke="2.4" ends="round" material="leaf" bevel="1.2" carve="yes"/>
+  </define>
+  <corner side="left" layout="taskbar" width="76" height="128" overlap="0" bleed="40"><use part="post"/></corner>
+  <corner side="right" layout="taskbar" width="76" height="128" overlap="0" bleed="40"><group flip="w/2"><use part="post"/></group></corner>
+
+  <separator width="22" bleed="20">
+    <repeat count="4" y-step="22"><plate cx="w/2" cy="17" r="5" material="leaf" bevel="5" shadow="3"/></repeat>
+  </separator>
+  <orb for="*" place="row" size="100" bleed="40" shows="used">
+    <liquid cx="50" cy="50" r="44" deep="#3a4a10" colour="#8aa82e" bright="#f2ffb0" speed="0.5" veins="0.35" bubbles="0.3"/>
+    <plate cx="50" cy="50" r="50" inner-r="43" material="china" bevel="3.4" shadow="7"/>
+    <text field="name" x="10" y="38" w="80" h="24" size="22" weight="700" colour="#ffffff" align="middle" shadow="3"/>
+    <use part="lit"/>
+  </orb>
+
+  <!-- Widgets: Dockster's own signs, cut from leaves, with wood -->
+  <material name="blossom" dark="#8a2a4a" base="#e07a98" light="#ffe0e8" shine="0.4" gloss="24"/>
+  <widgets material="leaf" accent="blossom">
+    <widget for="music-wide" width="440">
+      <cover x="4" y="4" w="92" h="92" round="30"/>
+      <plate x="1" y="1" w="98" h="98" round="32" hole="5" material="leaf" bevel="2.5" shadow="4"/>
+      <text field="title" x="112" y="5" w="300" h="46" size="38" weight="600" colour="#2f4a28"/>
+      <text field="artist" x="112" y="50" w="300" h="44" size="34" weight="500" colour="#4c5344"/>
+    </widget>
+  </widgets>
+
+  <panel colour="#f3eee0" opacity="0.96" ink="#3a3a2c" accent="#5c8f4a" accent-ink="#ffffff" button="#e4dcc6" round="22" frame="40" padding="22" bleed="24">
+    <plate x="-6" y="-6" w="w+12" h="h+12" round="28" hole="14" material="wood" bevel="7" shadow="10"/>
+    <fill x="8" y="8" w="w-16" h="h-16" round="18" inner="8" fill="#5a4a2a" opacity="0.35"/>
+    <!-- A twig in each upper corner sways in the wind -->
+    <mirror at="w/2">
+      <group x="-3" y="-3" scale="0.78" cx="2" cy="2" animate="sway" amount="7" seconds="5">
+        <plate d="M 2 2 C 14 6 24 14 30 26" stroke="2.4" ends="round" material="leaf" bevel="1.2" shadow="2"/>
+        <plate d="M 12 6 C 20 -4 32 -4 38 2 C 32 10 20 12 12 6 Z M 6 10 C 2 22 6 32 14 36 C 18 26 16 16 6 10 Z" material="leaf" bevel="3" shadow="3"/>
+        <plate d="M 28 22 C 36 22 42 30 40 40 C 32 40 26 32 28 22 Z" material="leaf" bevel="3" shadow="3"/>
+      </group>
+    </mirror>
+  </panel>
+
+  <!-- The radial dock: a round tray, with a mat in it -->
+  <radial bleed="40">
+    <plate cx="w/2" cy="w/2" r="w/2-4" material="wood" bevel="14" shadow="12"/>
+    <plate cx="w/2" cy="w/2" r="w/2-20" material="wood" bevel="8" carve="yes"/>
+    <plate cx="w/2" cy="w/2" r="m-64" material="china" bevel="8" shadow="7"/>
+    <plate cx="w/2" cy="w/2" r="m-74" inner-r="m-77" material="leaf" bevel="1.5"/>
+  </radial>
+
+  <!-- On the corners of an icon: how many notifications wait, and the buttons for its sound and music -->
+  <define name="badge-rim">
+    <fill x="-5" y="-5" w="w+10" h="110" round="55" fill="#000000" opacity="0.7" blur="4"/>
+    <plate x="0" y="0" w="w" h="100" round="50" material="china" bevel="7"/>
+  </define>
+  <badge for="count" bleed="20">
+    <use part="badge-rim"/>
+    <fill x="9" y="9" w="w-18" h="82" round="41" fill="#b03a5c"/>
+    <text field="count" x="10" y="10" w="w-20" h="80" size="76" weight="800" font="Cantarell, Adwaita Sans, Sans" colour="#ffffff" align="middle"/>
+  </badge>
+  <badge for="sound media" bleed="20">
+    <use part="badge-rim"/>
+    <fill x="9" y="9" w="w-18" h="82" round="41" fill="#3a5a30"/>
+    <use part="badge-signs"/>
+    <state when="hover"><glow x="4" y="4" w="w-8" h="92" round="46" hole="6" blur="6" colour="#ffffff" opacity="0.9"/></state>
+  </badge>
+</supertheme>

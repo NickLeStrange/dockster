@@ -385,7 +385,8 @@ export class PreviewController {
         const skin = new PanelSkin();
         layers.add_child(skin);
         layers.add_child(content);
-        content.set_style('background-color: transparent; border-color: transparent;');
+        content.set_style('background-color: transparent; border-color: transparent;' +
+            `${look.dress ? ` padding: ${look.dress.padding}px;` : ''}`);
         skin.setLook(look);
         setInk(layers, look, THEME);
         return layers;
@@ -418,7 +419,8 @@ export class PreviewController {
             });
         }
         if (noticed)
-            this._notices = new NoticeList(docks.notices, apps, {most: MOST_NOTICES, opened: () => this.close()});
+            this._notices = new NoticeList(docks.notices, apps,
+                {most: MOST_NOTICES, opened: () => this.close(), time: docks.time});
         const box = new St.BoxLayout({
             style_class: 'dockster-previews',
             reactive: true,
@@ -516,7 +518,9 @@ export class PreviewController {
         const [width, height] = [m.width - 3 * GAP - (vertical ? this._dock.width + this._away : GAP),
             m.height - Main.layoutManager.panelBox.height - 3 * GAP -
                 (vertical ? GAP : this._dock.height + this._away)];
-        const fits = [(width / across - CARD) / PREVIEW_W, (height / down - CARD - TITLE) / PREVIEW_H];
+        const px = scaleFactor();
+        const fits = [(width / across - CARD * px) / (PREVIEW_W * px),
+            (height / down - (CARD + TITLE) * px) / (PREVIEW_H * px)];
         // (in one row, only the way it runs matters)
         const room = rows > 1 ? Math.min(...fits) : fits[vertical ? 1 : 0];
         return Math.min(this.settings.get_int('preview-size') / 100, room);
@@ -538,7 +542,7 @@ export class PreviewController {
 
     /** [width, height] of each window's picture: the size set, or as large as lets them all fit on the screen. */
     _previewSize(count, rows = 1) {
-        const scale = this._previewScale(count, rows);
+        const scale = this._previewScale(count, rows) * scaleFactor();
         return [PREVIEW_W, PREVIEW_H].map(v => Math.floor(v * scale));
     }
 

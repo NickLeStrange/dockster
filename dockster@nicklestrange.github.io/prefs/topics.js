@@ -27,6 +27,8 @@ import {attentionGroup, popupsGroup} from './popups.js';
 import {radialGroup} from './radial.js';
 import {solidGroup} from './solid.js';
 import {stacksGroup} from './stacks.js';
+import {superWidgetsGroup} from './superLooks.js';
+import {superThemesGroup} from './superThemes.js';
 import {taskbarGroup} from './taskbar.js';
 import {themesGroup} from './themes.js';
 import {
@@ -88,7 +90,8 @@ export const TOPICS = [
         id: 'colours',
         title: N_('Colours and themes'),
         about: N_('One look for everything, or your own colours for each part.'),
-        groups: ({settings}) => [themesGroup(settings), backgroundGroup(settings), solidGroup(settings),
+        groups: ({settings}) => [superThemesGroup(settings), themesGroup(settings), backgroundGroup(settings),
+            solidGroup(settings),
             iconColoursGroup(settings), separatorsGroup(settings), panelColoursGroup(settings),
             desktopPanelGroup(settings)],
     },
@@ -112,7 +115,8 @@ export const TOPICS = [
         id: 'widgets',
         title: N_('Widgets'),
         about: N_('Small helpers on your dock. Click one to change how it looks, or drag it onto your dock.'),
-        groups: ({settings, window}) => [...widgetGroups(settings, window), alarmsGroup(settings)],
+        groups: ({settings, window}) => [superWidgetsGroup(settings), ...widgetGroups(settings, window),
+            alarmsGroup(settings)],
     },
     {
         id: 'media',

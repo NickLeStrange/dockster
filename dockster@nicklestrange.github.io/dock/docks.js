@@ -52,9 +52,13 @@ import {Sounds} from './sounds.js';
 import {StatusItems} from './statusItems.js';
 import {ShellService} from './shellService.js';
 import {StickyNotes} from './stickyNotes.js';
+import {Quiet} from './quiet.js';
 import {Screenshots} from './screenshot.js';
 import {ClearDesktop} from './showDesktop.js';
 import {Store} from './store.js';
+import {SuperLoading} from './superLoading.js';
+import {SuperPanels} from './superPanels.js';
+import {SuperWidgets} from './superSign.js';
 import {TopBar} from './topBar.js';
 import {Weather} from './weather.js';
 import {WindowGroups} from './windowGroups.js';
@@ -102,7 +106,11 @@ export class Docks {
         this.statusItems = new StatusItems();
         this.weather = new Weather(this.settings);
         this.screenshots = new Screenshots(this.settings);
+        this.quiet = new Quiet(this);
         this.lookClock = new LookClock(this);
+        this.superWidgets = new SuperWidgets(this);
+        this.superPanels = new SuperPanels(this);
+        this.superLoading = new SuperLoading(this);
         this.listening = new Listening(this);
         this.pets = new Pets(this);
         this.magnifier = new Magnifier(this);
@@ -158,6 +166,7 @@ export class Docks {
     _syncContrast() {
         for (const dock of this.all) {
             dock.previews.close();
+            dock.skin?.load(); // (a super theme is set aside meanwhile)
             dock.look.makeBackdrop();
             dock.syncMarks();
             dock.refreshWidgets();
@@ -271,6 +280,7 @@ export class Docks {
     _add(index) {
         const dock = new Dock(this, index);
         this._docks.set(index, dock);
+        dock.skin.load();
         // GNOME destroys actors directly at logout or shutdown, without turning the extension off.
         dock.connect('destroy', () => {
             if (this._docks.get(index) !== dock)
@@ -410,7 +420,11 @@ export class Docks {
         this.statusItems.stop();
         this.weather.stop();
         this.pets.stop();
+        this.superWidgets.stop();
+        this.superPanels.stop();
+        this.superLoading.stop();
         this.lookClock.stop();
+        this.quiet.stop();
         this.launchMotion.stop();
         this.time.touched = null;
         this.saved = Promise.all([this.notes, this.passwords, this.clipboard, this.mindMaps, this.ownLooks]

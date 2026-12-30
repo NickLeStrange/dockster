@@ -139,13 +139,15 @@ export class PetCare {
     }
 
     /** On the ground of the display that the pet is on. */
-    place(surfaces = this._pets.surfacesOn(this._display)) {
+    place(known = null) {
         const display = this._display, {px, paws} = this._pets, places = this._places;
         if (!display || !this._back)
             return;
+        const surfaces = known ?? this._pets.surfacesOn(display);
+        const [before, after] = surfaces.find(({taken}) => taken)?.taken ?? [0, 0]; // by the corners of a taskbar
         for (const thing of Object.values(this._things)) {
             const {kind, actor} = thing, home = HOMES[kind] * px;
-            const x = display.x + (places[kind] === undefined ? home < 0 ? display.width + home : home
+            const x = display.x + (places[kind] === undefined ? home < 0 ? display.width - after + home : before + home
                 : places[kind] * display.width);
             const ground = groundAt(surfaces, x);
             if (!ground || !actor)

@@ -19,6 +19,8 @@ export function repaint(picture) {
         picture.repaint();
     else if (picture instanceof Face)
         picture.queue_repaint();
+    else
+        picture.syncSign?.(); // of a super theme (superSign.js)
 }
 
 /**

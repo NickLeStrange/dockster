@@ -57,7 +57,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
         const {settings} = dock.docks;
         movePopup(this._boxPointer, settings, this.motionKind, this.isBubble);
         this._settingsId = settings.connect('changed',
-            (_s, key) => /^(panels-|transparen)/.test(key) && this._forget());
+            (_s, key) => /^(panels-|transparen|super-)/.test(key) && this._forget());
         this.actor.connect('notify::visible', () => this._isStale && !this.actor.visible && this._forget());
         // At logout GNOME only takes away what is there.
         this._logoutId = Main.uiGroup.connect('destroy', () => this.actor.get_parent() || this.actor.destroy());
@@ -123,7 +123,7 @@ export class DockPopup extends PopupMenu.PopupMenu {
             return;
         }
         this._setSkin(look);
-        this._content.set_style(look ? CLEAR : null);
+        this._content.set_style(look ? `${CLEAR}${look.dress ? ` padding: ${look.dress.padding}px;` : ''}` : null);
     }
 
     /** What is behind it, or null: the theme's own. */

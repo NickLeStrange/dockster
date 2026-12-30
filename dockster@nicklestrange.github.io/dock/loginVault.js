@@ -4,16 +4,21 @@
 // systemPassword.js's; the tests have their own.
 
 import {_, N_} from '../shared/language.js';
-import {WrongPassword} from '../shared/vault.js';
+import {DamagedVault, WrongPassword} from '../shared/vault.js';
 
 export const NOT_YOURS = N_('That isn’t your login password.');
 
-/** Returns what is wrong, or null; 'changed' if this is the login password now, but wasn't when the vault was made. */
+/**
+ * Returns what is wrong, or null; 'changed' if this is the login password now, but wasn't when the vault was made;
+ * 'damaged' if nothing opens it any more, so that all that is left is to start again.
+ */
 export async function openWithLogin(vault, password, isSystemPassword) {
     try {
         await vault.unlock(password);
         return null;
     } catch (e) {
+        if (e instanceof DamagedVault)
+            return await isSystemPassword(password) === false ? _(NOT_YOURS) : 'damaged';
         if (!(e instanceof WrongPassword))
             throw e;
         return await isSystemPassword(password) ? 'changed' : _(NOT_YOURS);

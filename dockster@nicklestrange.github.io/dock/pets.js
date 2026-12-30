@@ -124,10 +124,13 @@ export class Pets {
         const kinds = [...isOn('pet-needs') ? NEEDS : [], ...isOn('pet-tree') ? ['tree'] : [],
             ...isOn('pet-box') ? ['box'] : []];
         if (this._kinds !== kinds.join()) {
+            const hadCare = Boolean(this.care);
             this.care?.destroy();
             this.care = kinds.length ? new PetCare(this, this._layer, kinds) : null;
             this._kinds = kinds.join();
             this._seen.clear();
+            if (hadCare)
+                this.pet.follow('drop'); // it may have been on its way to one that is gone
         }
         this.care?.sync();
         if (isOn('pet-toys') === Boolean(this.toys)) {
@@ -282,7 +285,7 @@ export class Pets {
 
     /** The dock that it can walk on there, if there is one. */
     _dockOn(index) {
-        return this._docks.all.find(one => one.monitorIndex === index && one.side === St.Side.BOTTOM && one.isSeen);
+        return this._docks.all.find(one => one.monitorIndex === index && one.side === St.Side.BOTTOM && one.isThere);
     }
 
     /** The apps on the dock it is on or could go to: [{icon, x}], x: its middle; none while the pointer is there. */
@@ -319,7 +322,7 @@ export class Pets {
         return surfacesOf({
             display: {x, y, width, height},
             floor: (dock ? y + height : area.y + area.height) - lift,
-            dock: shown ? {x: shown.x, y: shown.y - lift, width: shown.width} : null,
+            dock: shown ? {x: shown.x, y: shown.y - lift, width: shown.width, ...dock.skin?.ends} : null,
             windows: windows.map(w => [w.get_frame_rect(), w.get_id()])
                 .map(([r, id]) => ({x: r.x, y: r.y, width: r.width, height: r.height, id})),
             px: this.px,

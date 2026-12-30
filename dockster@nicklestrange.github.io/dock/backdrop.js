@@ -173,7 +173,13 @@ class DockBackdrop extends Backdrop {
 
     _follow() {
         const {translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible} = this._dock;
-        this.set({translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible});
+        this.set({translation_x, translation_y, scale_x, scale_y, pivot_point, opacity,
+            visible: visible && !this._dock.skin?.on});
+    }
+
+    /** A super theme has a bar of its own. */
+    syncVisible() {
+        this._follow();
     }
 
     /** Without the dock's slide in and out. */

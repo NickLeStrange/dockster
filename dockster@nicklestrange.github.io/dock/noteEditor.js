@@ -14,6 +14,7 @@ import {EMPTY_TABLE, makeRow, NoteLine} from './noteRows.js';
 import {holdsFocus} from './util.js';
 
 const HISTORY = 100; // steps to undo
+const MOST_LINES = 500, MOST_LETTERS = 50000; // in a note: with more, the desktop would stand still
 const BURST_US = 1000000; // typing with no longer a pause is one step
 const DOUBLE_MS = 400; // between two clicks
 const {EVENT_PROPAGATE, EVENT_STOP, ModifierType} = Clutter;
@@ -29,9 +30,10 @@ const STYLE_KEYS = {b: 'b', i: 'i', u: 'u'};
 
 let copied = null; // {text, lines}: what was copied last from a note, with its formatting
 
-/** Signals: changed: what is written; moved: where the cursor is, or what is selected */
+/** Signals: changed: what is written; moved: where the cursor is, or what is selected; full: not all that was to be
+ * pasted fits */
 export const NoteEditor = GObject.registerClass({
-    Signals: {'changed': {}, 'moved': {}},
+    Signals: {'changed': {}, 'moved': {}, 'full': {}},
 }, class NoteEditor extends St.BoxLayout {
     constructor(lines) {
         super({
@@ -550,9 +552,24 @@ export const NoteEditor = GObject.registerClass({
         });
     }
 
+    /** As many of these lines as there is still room for. */
+    _fitting(lines) {
+        const rows = MOST_LINES - this.get_children().length + 1;
+        let letters = MOST_LETTERS - plainText(this.lines).length;
+        const fitting = lines.slice(0, Math.max(1, rows)).filter(line => (letters -= plainText([line]).length) >= 0);
+        if (fitting.length < lines.length)
+            this.emit('full');
+        return fitting;
+    }
+
     /** Lines, where the cursor is: the first goes into the line that is there. */
-    insert(lines) {
+    insert(all) {
         this._removeSelected();
+        const lines = this._fitting(all);
+        if (!lines.length) {
+            this._changed();
+            return;
+        }
         const field = this._field, row = this._rowOf(field), {at, length} = field;
         if (lines.length === 1 || row.kind === 'table') {
             const cell = lines.length === 1 ? lines[0] : {text: lines.map(line => line.text).join(' '), marks: []};

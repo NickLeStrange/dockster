@@ -157,6 +157,26 @@ export async function passwordChecks(test, dock, {sleep, waitFor}) {
     test._check('after the login password changed, only the new one opens it', old && now === null && Boolean(before), `${old} ${now} ${before}`);
     bubble.close(false);
 
+    // The vault is damaged: no password opens it, so it offers to start again.
+    const vaultFile = Gio.File.new_for_path(`${GLib.get_user_data_dir()}/dockster/passwords/vault.json`);
+    const whole = new TextDecoder().decode(vaultFile.load_contents(null)[1]);
+    GLib.file_set_contents(vaultFile.get_path(), JSON.stringify({...JSON.parse(whole), secret: 'AAAA'}));
+    await store.look();
+    const slip = await store.unlock('not the login');
+    widget().activate();
+    await waitFor(asks, 3000);
+    await sleep(200);
+    await type('a newer login');
+    await press(0xff0d);
+    const offers = await waitFor(() => bubble._frame.get_last_child()?.accessible_name === 'Delete Them and Start Again' ||
+        !asks(), 5000);
+    await sleep(200);
+    await test._shot('passwords-damaged');
+    test._check('damaged, it says so and offers to start again', offers && !bubble.pane?.error && slip !== 'damaged', slip);
+    bubble.close(false);
+    GLib.file_set_contents(vaultFile.get_path(), whole);
+    await store.look();
+
     widget().activate();
     await waitFor(asks, 3000);
     bubble._forgotten();

@@ -24,6 +24,18 @@ const BEFORE = 0.5; // the volume a sound gets back, if it isn't known
 
 export const LOUDEST = 1.5; // times full volume
 
+/** [[sound, its volume]], 0 for a muted one */
+export const volumesOf = sounds => sounds.map(sound => [sound, sound.silent ? 0 : sound.volume]);
+
+/** from: volumesOf(), before it began. The loudest gets that volume, and the others keep theirs beside it. */
+export function setTogether(from, value) {
+    const most = Math.max(...from.map(([, volume]) => volume));
+    for (const [sound, volume] of from) {
+        if (volume || !most) // one that is muted stays so
+            sound.volume = most ? volume / most * value : value;
+    }
+}
+
 /** One sound of an app. */
 class Sound {
     constructor(sounds, stream) {

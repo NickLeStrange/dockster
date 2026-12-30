@@ -151,7 +151,8 @@ def startup(_app):
         sound = song if "song" in sys.argv else tone
         with wave.open("/tmp/film.wav", "wb") as out:
             out.setparams((1, 2, RATE, 0, "NONE", ""))
-            out.writeframes(b"".join(struct.pack("<h", int(sound(i))) for i in range(RATE * (40 if sound is song else 200))))
+            tune = b"".join(struct.pack("<h", int(sound(i))) for i in range(RATE * (40 if sound is song else 200)))
+            out.writeframes(tune * (5 if sound is song else 1))
         subprocess.Popen(["pw-play", "-P", f'{{media.name="{TITLE}"}}', "/tmp/film.wav"])
 
 

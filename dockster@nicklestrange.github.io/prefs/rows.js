@@ -52,7 +52,7 @@ export function sliderRow(settings, key, title, subtitle, {lower, upper, step, m
         adjustment: new Gtk.Adjustment({lower, upper, step_increment: step, page_increment: step * 2}),
         draw_value: true,
         value_pos: Gtk.PositionType.RIGHT,
-        digits: 0,
+        digits: step < 1 ? 2 : 0, // (it rounds to them)
         width_request: 200,
         valign: Gtk.Align.CENTER,
     });

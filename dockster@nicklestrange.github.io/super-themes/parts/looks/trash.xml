@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The trash in other looks -->
+<widgets>
+<define name="papers">
+  <state when="items"><plate cx="40" cy="22" r="13" material="accent" bevel="5" shadow="3"/><plate cx="59" cy="24" r="11" material="accent" bevel="5" shadow="3"/></state>
+  <state when="full"><plate cx="30" cy="22" r="13" material="accent" bevel="5" shadow="3"/><plate cx="70" cy="22" r="13" material="accent" bevel="5" shadow="3"/><plate cx="50" cy="14" r="14" material="accent" bevel="5" shadow="3"/></state>
+</define>
+<widget for="trash" look="steel">
+  <use part="papers"/><plate x="17" y="32" w="66" h="62" round="6" material="sign" bevel="9" shadow="5"/>
+  <repeat count="2" y-step="22"><plate x="15" y="46" w="70" h="7" round="3.5" material="sign" bevel="3" shadow="3"/></repeat>
+  <mirror at="50"><plate d="M 17 40 C 6 42 6 58 17 58" stroke="5" material="accent" bevel="2.4" shadow="3"/></mirror><plate x="12" y="26" w="76" h="9" round="4.5" material="sign" bevel="4" shadow="4"/>
+</widget>
+<widget for="trash" look="pedal">
+  <use part="papers"/><plate d="M 22 34 H 78 V 82 C 78 92 22 92 22 82 Z" material="sign" bevel="11" shadow="5"/><plate x="17" y="28" w="66" h="10" round="5" material="accent" bevel="4" shadow="4"/>
+  <plate x="37" y="88" w="26" h="9" round="4" material="accent" bevel="4" shadow="4"/><plate x="34" y="48" w="6" h="30" round="3" material="sign" bevel="2.4" carve="yes"/>
+</widget>
+<widget for="trash" look="wheelie">
+  <use part="papers"/><plate d="M 16 32 H 84 L 77 88 H 26 Z" material="sign" bevel="7" shadow="5"/><plate x="10" y="25" w="82" h="11" round="5" material="sign" bevel="5" shadow="4"/><plate x="80" y="20" w="15" h="9" round="4" material="accent" bevel="4" shadow="3"/>
+  <plate d="M 38 50 H 62 L 58 70 H 42 Z" material="accent" bevel="4"/><plate cx="72" cy="88" r="10" material="accent" bevel="6" shadow="4"/>
+</widget>
+<widget for="trash" look="basket">
+  <use part="papers"/><plate d="M 14 32 H 86 L 76 95 H 24 Z" material="sign" bevel="5" shadow="5"/>
+  <fill d="M 22 40 H 78 L 71 88 H 29 Z" fill="#17120d" opacity="0.75"/><plate d="M 34 38 L 38 90 M 50 38 V 90 M 66 38 L 62 90 M 20 52 H 80 M 23 70 H 77" stroke="4.6" material="sign" bevel="2.2" shadow="2"/><plate x="9" y="26" w="82" h="10" round="5" material="accent" bevel="4" shadow="4"/>
+</widget>
+<widget for="trash" look="recycling">
+  <use part="papers"/><plate d="M 14 34 H 86 L 78 95 H 22 Z" material="sign" bevel="7" shadow="5"/><plate x="8" y="27" w="84" h="11" round="5" material="sign" bevel="5" shadow="4"/>
+  <repeat count="3" turn="120" cx="50" cy="66"><plate d="M 41 57 L 50 44 L 59 57" stroke="6" material="accent" bevel="2.8" shadow="2"/><plate d="M 64 51 L 62 63 L 53 57 Z" material="accent" bevel="2.4"/></repeat>
+</widget>
+<widget for="trash" look="monster">
+  <use part="papers"/><plate d="M 10 50 C 6 28 18 26 26 34 C 34 24 42 28 50 34 C 58 28 66 24 74 34 C 82 26 94 28 90 50 V 80 C 90 98 10 98 10 80 Z" material="sign" bevel="9" shadow="5"/>
+  <mirror at="50"><fill cx="33" cy="48" r="8.6" fill="#f6f0dc"/><fill cx="35" cy="49" r="4.4" fill="#17120d"/></mirror>
+  <fill d="M 22 64 H 78 C 78 88 22 88 22 64 Z" fill="#17120d"/><repeat count="5" x-step="11"><fill d="M 23 64 H 33 L 28 72 Z" fill="#f6f0dc"/></repeat>
+</widget>
+<widget for="trash" look="catbox">
+  <use part="papers"/><state when="empty"><group x="22" y="2" scale="0.56"><use part="cat-head"/><use part="cat-face"/></group></state>
+  <mirror at="50"><plate d="M 14 44 L 0 56 L 8 64 L 18 52 Z" material="accent" bevel="4" shadow="3"/></mirror><plate x="12" y="42" w="76" h="53" round="3" material="sign" bevel="6" shadow="5"/><group x="37" y="56" scale="0.26"><use part="paw"/></group>
+</widget>
+<widget for="trash" look="toilet">
+  <plate x="22" y="4" w="56" h="38" round="6" material="sign" bevel="7" shadow="4"/><plate x="60" y="12" w="11" h="6" round="3" material="accent" bevel="3"/>
+  <state when="items"><plate cx="50" cy="42" r="12" material="accent" bevel="5" shadow="3"/></state><state when="full"><plate cx="38" cy="38" r="13" material="accent" bevel="5" shadow="3"/><plate cx="62" cy="38" r="13" material="accent" bevel="5" shadow="3"/></state>
+  <plate d="M 32 60 H 68 L 64 96 H 36 Z" material="sign" bevel="7" shadow="4"/><plate d="M 10 48 H 90 C 90 70 74 78 50 78 C 26 78 10 70 10 48 Z" material="sign" bevel="9" shadow="5"/><plate x="6" y="42" w="88" h="10" round="5" material="accent" bevel="4" shadow="4"/>
+</widget>
+<widget for="trash" look="shredder">
+  <state when="items"><plate x="30" y="2" w="40" h="34" material="accent" bevel="3" shadow="3"/></state><state when="full"><plate x="24" y="0" w="52" h="36" material="accent" bevel="3" shadow="3"/></state>
+  <plate x="5" y="26" w="90" h="28" round="8" material="sign" bevel="7" shadow="5"/><fill x="18" y="36" w="64" h="5" round="2.5" fill="#17120d"/><plate cx="83" cy="46" r="3.6" material="accent" bevel="3"/>
+  <repeat count="6" x-step="11"><plate d="M 23 54 V 88" stroke="6" material="accent" bevel="2.4" shadow="2"/></repeat><plate d="M 14 54 V 95 H 86 V 54" stroke="5" material="sign" bevel="2.4" shadow="3"/>
+</widget>
+<widget for="trash" look="volcano">
+  <state when="full"><sparks x="36" y="28" w="28" rise="34" count="8" colour="#ff9a3a" seconds="1.8"/></state><plate d="M 36 26 H 64 L 96 95 H 4 Z" material="sign" bevel="9" shadow="5"/>
+  <state when="items"><plate d="M 36 26 H 64 L 68 46 L 60 40 L 54 56 L 46 40 L 38 48 L 33 34 Z" material="accent" bevel="4"/></state>
+  <state when="full"><plate d="M 34 22 H 66 L 80 72 L 66 50 L 56 82 L 46 48 L 34 74 L 28 38 Z" material="accent" bevel="5"/><glow cx="50" cy="26" r="30" colour="#ff7a2a" opacity="0.8" animate="flicker" seconds="1.2"/></state>
+  <state when="empty"><fill d="M 38 28 H 62 L 58 34 H 42 Z" fill="#17120d"/></state>
+</widget>
+<widget for="trash" look="robot"><group y="22" scale="0.78" x="11"><use part="robot-head"/><use part="robot-face"/></group><state when="items"><plate cx="22" cy="20" r="11" material="accent" bevel="5" shadow="3"/></state><state when="full"><plate cx="22" cy="20" r="12" material="accent" bevel="5" shadow="3"/><plate cx="78" cy="20" r="12" material="accent" bevel="5" shadow="3"/></state></widget>
+<widget for="trash" look="cauldron">
+  <state when="items"><plate cx="40" cy="24" r="7" material="accent" bevel="5" shadow="2"/><plate cx="60" cy="18" r="5" material="accent" bevel="4" shadow="2"/></state><state when="full"><repeat count="4" x-step="15"><plate cx="28" cy="24" r="10" material="accent" bevel="7" shadow="3"/></repeat><glow cx="50" cy="20" r="34" colour="#8aff6a" opacity="0.6" animate="pulse" seconds="2"/></state>
+  <mirror at="50"><plate d="M 24 84 L 16 97" stroke="8" ends="round" material="sign" bevel="4" shadow="3"/></mirror><plate d="M 14 36 C 0 62 14 92 50 92 C 86 92 100 62 86 36 Z" material="sign" bevel="13" shadow="5"/><plate x="9" y="28" w="82" h="12" round="6" material="sign" bevel="5" shadow="4"/>
+</widget>
+</widgets>

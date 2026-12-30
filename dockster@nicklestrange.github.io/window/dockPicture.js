@@ -12,6 +12,7 @@ import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import Gtk from 'gi://Gtk';
 
+import {paintWorn, wornLook} from '../prefs/superLooks.js';
 import {FALLBACK_ICON, pictureAt} from '../prefs/apps.js';
 import {drawFitting, lookAspect, lookMoves} from '../shared/lookPictures.js';
 import {pictureTime, whileShown} from '../prefs/preview.js';
@@ -26,6 +27,7 @@ import {lookName} from '../shared/ownLooks.js';
 import {ownIcon} from '../shared/perApp.js';
 import {putWidget} from '../shared/putWidget.js';
 import {roundedBox} from '../shared/shapes.js';
+import {inContrast} from '../shared/superWidgets.js';
 import {lookKeyOf, WIDGET_NAMES} from '../shared/widgetNames.js';
 
 const HEIGHT = 190; // px
@@ -289,9 +291,13 @@ export const DockPicture = GObject.registerClass({
 
     // ---- How it looks ----
 
+    /** In high contrast; there are no super themes then. */
+    get _isPlain() {
+        return inContrast(this._settings, Adw.StyleManager.get_default().high_contrast);
+    }
+
     _drawBackground(cr, {x, y, w, h}, round) {
-        const settings = this._settings, contrast = settings.get_string('contrast');
-        const plain = contrast === 'always' || contrast === 'gnome' && Adw.StyleManager.get_default().high_contrast;
+        const settings = this._settings, plain = this._isPlain;
         const see = settings.get_boolean('transparent') ? 1 - settings.get_int('transparency') / 100 : 1;
         const {red, green, blue} = Adw.StyleManager.get_default().get_accent_color_rgba();
         const own = parseColour(settings.get_string('dock-colour')) ?? [30, 30, 30];
@@ -326,6 +332,8 @@ export const DockPicture = GObject.registerClass({
         if (key === FLY_OUT) {
             const arrow = settings.get_string('fly-out-look');
             drawArrow(cr, w, h, arrow === 'arrow' ? 'chevron' : arrow, [255, 255, 255], settings.get_string('position'));
+        } else if (look && !this._isPlain && wornLook(settings, look)) {
+            paintWorn(cr, w, h, settings, look, () => this.queue_draw());
         } else if (look) {
             const name = this._lookNameOf(key), moves = lookMoves(settings, look, name);
             this._moves ||= moves;

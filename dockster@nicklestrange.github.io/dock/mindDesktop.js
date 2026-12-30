@@ -88,7 +88,7 @@ export class MindDesktop {
         this._settings.connectObject('changed', (_settings, key) => {
             if (key === 'mindmaps-pinned')
                 this._sync();
-            else if (/^(panels-|transparen)/.test(key))
+            else if (/^(panels-|transparen|super-)/.test(key))
                 this.match();
         }, this);
         global.display.connectObject('workareas-changed', () => this.place(), this);
@@ -192,7 +192,10 @@ export class MindDesktop {
     }
 
     _keep(id, box) {
-        const [connector, x, y] = placeFor(this._docks, box), scale = scaleFactor();
+        const place = placeFor(this._docks, box), scale = scaleFactor();
+        if (!place)
+            return;
+        const [connector, x, y] = place;
         setPinned(this._settings, id, true, {connector, x: x / scale, y: y / scale, width: box.width / scale,
             height: box.height / scale});
     }

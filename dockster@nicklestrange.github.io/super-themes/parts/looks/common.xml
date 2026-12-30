@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What several looks have in common. As in signs.xml, "sign" and "accent" stand for the materials of the theme. -->
+<widgets>
+<define name="cat-head">
+  <mirror at="50">
+    <plate d="M 14 46 L 17 10 L 44 25 Z" material="sign" bevel="5" shadow="4"/>
+    <plate d="M 21 32 L 23 20 L 33 26 Z" material="accent" bevel="3"/>
+  </mirror>
+  <plate d="M 50 20 C 78 20 91 38 91 58 C 91 80 73 92 50 92 C 27 92 9 80 9 58 C 9 38 22 20 50 20 Z" material="sign" bevel="10" shadow="5"/>
+</define>
+<define name="cat-face">
+  <mirror at="50">
+    <fill cx="32" cy="53" r="8" fill="#17120d"/><fill cx="34" cy="50" r="2.6" fill="#ffffff"/>
+    <fill d="M 50 74 C 46 82 39 80 37 76" stroke="3.4" ends="round" fill="#17120d"/>
+    <fill d="M 22 68 L 5 64 M 22 74 L 6 78" stroke="2.6" ends="round" fill="#17120d"/>
+  </mirror>
+  <plate d="M 43 64 H 57 L 50 73 Z" material="accent" bevel="3"/>
+</define>
+<define name="robot-head">
+  <plate d="M 50 30 V 14" stroke="6" material="sign" bevel="3" shadow="3"/>
+  <plate cx="50" cy="11" r="8" material="accent" bevel="6" shadow="3"/>
+  <mirror at="50"><plate x="3" y="46" w="12" h="24" round="5" material="accent" bevel="4" shadow="3"/></mirror>
+  <plate x="11" y="26" w="78" h="66" round="14" material="sign" bevel="7" shadow="5"/>
+</define>
+<define name="robot-face">
+  <fill x="20" y="38" w="60" h="24" round="11" fill="#17120d"/>
+  <mirror at="50"><plate cx="36" cy="50" r="8" material="accent" bevel="6"/></mirror>
+  <repeat count="5" x-step="8"><plate x="31.5" y="71" w="5" h="11" round="2" material="sign" bevel="2" carve="yes"/></repeat>
+</define>
+<define name="owl">
+  <mirror at="50">
+    <plate d="M 18 34 L 14 6 L 42 20 Z" material="sign" bevel="5" shadow="4"/>
+    <plate d="M 17 44 C 2 54 6 82 22 88 Z" material="accent" bevel="5" shadow="4"/>
+  </mirror>
+  <plate d="M 50 12 C 76 12 86 30 86 54 C 86 80 70 95 50 95 C 30 95 14 80 14 54 C 14 30 24 12 50 12 Z" material="sign" bevel="9" shadow="5"/>
+  <repeat count="3" x-step="13"><plate d="M 31 73 C 31 80 43 80 43 73" stroke="3.4" ends="round" material="sign" bevel="1.6" carve="yes"/></repeat>
+</define>
+<define name="owl-eyes">
+  <mirror at="50">
+    <plate cx="33" cy="42" r="17" inner-r="12" material="accent" bevel="3" shadow="3"/>
+    <fill cx="33" cy="42" r="12.5" fill="#f6f0dc"/><fill cx="35" cy="43" r="6.5" fill="#17120d"/>
+  </mirror>
+  <plate d="M 44 50 H 56 L 50 63 Z" material="accent" bevel="4" shadow="2"/>
+</define>
+<define name="planet">
+  <plate d="M 12 66 C -6 54 34 28 66 20 C 100 12 102 32 88 42" stroke="6" ends="round" material="accent" bevel="3" shadow="3"/>
+  <plate cx="50" cy="50" r="30" material="sign" bevel="20" shadow="5"/>
+  <plate d="M 12 66 C 24 78 72 62 88 42" stroke="7" ends="round" material="accent" bevel="3.4" shadow="4"/>
+</define>
+<define name="paw">
+  <plate d="M 50 46 C 66 46 78 62 78 74 C 78 88 62 88 50 84 C 38 88 22 88 22 74 C 22 62 34 46 50 46 Z" material="sign" bevel="8" shadow="5"/>
+  <mirror at="50">
+    <plate d="M 38 10 C 48 10 48 38 39 40 C 28 40 28 12 38 10 Z" material="accent" bevel="6" shadow="4"/>
+    <plate d="M 14 32 C 24 28 30 50 22 56 C 12 58 4 38 14 32 Z" material="accent" bevel="6" shadow="4"/>
+  </mirror>
+</define>
+<define name="flower">
+  <repeat count="8" turn="45" cx="50" cy="50"><plate d="M 50 40 C 36 26 40 4 50 4 C 60 4 64 26 50 40 Z" material="sign" bevel="6" shadow="3"/></repeat>
+  <plate cx="50" cy="50" r="17" material="accent" bevel="12" shadow="4"/>
+</define>
+<define name="cassette">
+  <plate x="4" y="16" w="92" h="68" round="8" material="sign" bevel="6" shadow="5"/>
+  <plate x="14" y="24" w="72" h="34" round="5" material="accent" bevel="3"/>
+  <fill x="22" y="31" w="56" h="20" round="10" fill="#17120d"/>
+  <plate d="M 26 84 L 32 66 H 68 L 74 84 Z" material="sign" bevel="3" carve="yes"/>
+</define>
+<define name="reel"><plate cx="0" cy="0" r="8" inner-r="3" material="sign" bevel="2.4"/><repeat count="3" turn="120" cx="0" cy="0"><plate x="-1.6" y="-8" w="3.2" h="7" material="sign" bevel="1"/></repeat></define>
+<define name="traffic-light">
+  <plate d="M 50 78 V 98" stroke="8" material="sign" bevel="4" shadow="4"/>
+  <plate x="26" y="3" w="48" h="82" round="13" material="sign" bevel="7" shadow="5"/>
+  <repeat count="3" y-step="25"><fill cx="50" cy="19" r="11" fill="#17120d"/></repeat>
+  <fill cx="50" cy="19" r="8.5" fill="#ff6a5a #a01810" direction="out"/>
+  <fill cx="50" cy="44" r="8.5" fill="#ffd868 #a87408" direction="out"/>
+  <fill cx="50" cy="69" r="8.5" fill="#8af08a #14782a" direction="out"/>
+</define>
+<define name="dice">
+  <plate x="10" y="10" w="80" h="80" round="16" material="sign" bevel="9" shadow="5"/>
+  <mirror at="50"><mirror at="50" way="down"><plate cx="30" cy="30" r="8" material="accent" bevel="5"/></mirror></mirror>
+  <plate cx="50" cy="50" r="8" material="accent" bevel="5"/>
+</define>
+<define name="coffee">
+  <plate d="M 72 44 C 98 40 98 78 68 74" stroke="8" ends="round" material="sign" bevel="4" shadow="4"/>
+  <plate d="M 14 34 H 78 V 66 C 78 84 66 90 46 90 C 26 90 14 84 14 66 Z" material="sign" bevel="9" shadow="5"/>
+</define>
+<define name="steam"><repeat count="3" x-step="17"><plate d="M 29 28 C 21 21 37 15 29 6" stroke="5" ends="round" material="accent" bevel="2.4" shadow="2"/></repeat></define>
+<define name="fish">
+  <plate d="M 66 50 L 96 26 C 90 42 90 58 96 74 Z" material="accent" bevel="6" shadow="4"/>
+  <plate d="M 36 32 C 44 12 62 16 66 30 Z" material="accent" bevel="4" shadow="3"/>
+  <plate d="M 4 52 C 14 28 52 20 78 50 C 52 80 14 76 4 52 Z" material="sign" bevel="10" shadow="5"/>
+  <fill cx="22" cy="47" r="5.4" fill="#17120d"/>
+  <plate d="M 38 36 C 46 46 46 58 38 68" stroke="4" ends="round" material="sign" bevel="2" carve="yes"/>
+</define>
+<define name="lantern">
+  <plate d="M 50 2 V 14" stroke="5" material="accent" bevel="2.4"/>
+  <plate x="32" y="12" w="36" h="10" round="4" material="accent" bevel="4" shadow="3"/>
+  <plate d="M 50 18 C 84 18 90 36 90 48 C 90 62 82 78 50 78 C 18 78 10 62 10 48 C 10 36 16 18 50 18 Z" material="sign" bevel="12" shadow="5"/>
+  <mirror at="50"><plate d="M 38 20 C 26 34 26 62 38 76" stroke="3" material="sign" bevel="1.4" carve="yes"/></mirror>
+  <plate x="32" y="74" w="36" h="9" round="4" material="accent" bevel="4" shadow="3"/>
+  <repeat count="3" x-step="9"><plate x="39" y="83" w="4" h="14" round="2" material="accent" bevel="2" shadow="2"/></repeat>
+</define>
+<define name="train">
+  <plate d="M 68 30 L 64 8 H 86 L 82 30 Z" material="accent" bevel="5" shadow="4"/>
+  <plate x="6" y="14" w="40" h="58" round="6" material="sign" bevel="6" shadow="5"/>
+  <fill x="14" y="24" w="24" h="20" round="4" fill="#17120d"/>
+  <plate x="38" y="30" w="56" h="42" round="12" material="sign" bevel="9" shadow="5"/>
+  <repeat count="3" x-step="29"><plate cx="21" cy="78" r="13" material="accent" bevel="6" shadow="4"/><plate cx="21" cy="78" r="5" material="sign" bevel="4"/></repeat>
+</define>
+<define name="snail-shell"><plate cx="0" cy="0" r="28" material="sign" bevel="14" shadow="5"/><plate d="M 0 0 C 8 -10 18 0 12 10 C 2 22 -18 14 -17 -3 C -15 -20 8 -25 20 -14" stroke="4.4" ends="round" material="accent" bevel="2" shadow="1"/></define>
+<define name="lightbulb">
+  <plate d="M 50 5 C 74 5 86 24 82 42 C 79 54 68 58 66 72 H 34 C 32 58 21 54 18 42 C 14 24 26 5 50 5 Z" material="accent" bevel="14" shadow="5"/>
+  <repeat count="2" y-step="10"><plate x="33" y="74" w="34" h="8" round="4" material="sign" bevel="4" shadow="3"/></repeat>
+  <plate x="42" y="93" w="16" h="6" round="3" material="sign" bevel="3"/>
+</define>
+<define name="ghost">
+  <plate d="M 50 6 C 80 6 86 30 86 52 V 94 L 74 82 L 62 94 L 50 82 L 38 94 L 26 82 L 14 94 V 52 C 14 30 20 6 50 6 Z" material="sign" bevel="10" shadow="5"/>
+  <mirror at="50"><fill d="M 35 34 C 44 34 44 54 35 54 C 26 54 26 34 35 34 Z" fill="#17120d"/></mirror>
+</define>
+</widgets>

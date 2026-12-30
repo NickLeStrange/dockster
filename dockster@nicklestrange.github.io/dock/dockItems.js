@@ -108,7 +108,10 @@ export class DockItems {
         return [...left, before, ...centre, after, ...right];
     }
 
-    /** A line on either side of the running apps, the folders and the widgets, for those that are together. */
+    /**
+     * A line on either side of the running apps, the folders and the widgets, for those that are together; not
+     * where the user has put one.
+     */
     _withSeparators(items) {
         if (!this._settings.get_boolean('separators'))
             return items;
@@ -124,7 +127,7 @@ export class DockItems {
         for (const [separator, belongs] of sections) {
             const first = items.findIndex(belongs), last = items.findLastIndex(belongs);
             const together = items.slice(first, last + 1).every(item => belongs(item) || item instanceof OwnSeparator);
-            if (first > 0 && together)
+            if (first > 0 && together && !(items[first - 1] instanceof OwnSeparator))
                 at.set(items[first], separator);
         }
         return items.flatMap(item => at.has(item) ? [at.get(item), item] : [item]);

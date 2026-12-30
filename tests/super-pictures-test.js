@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The pictures of super themes, and pictures that are written at all: what is damaged, missing or made twice at once
+// comes right by itself, and what can't be made isn't tried for ever. Run by super-pictures-test.sh.
+
+import Cairo from 'cairo';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import System from 'system';
+
+import {writePng} from '../dockster@nicklestrange.github.io/shared/pngFile.js';
+import {SuperPictures} from '../dockster@nicklestrange.github.io/shared/superPictures.js';
+import {SuperTheme} from '../dockster@nicklestrange.github.io/shared/superTheme.js';
+import {copyTheme, themeTitle, userFolder} from '../dockster@nicklestrange.github.io/shared/superThemes.js';
+
+let failed = 0;
+const check = (name, isRight, detail = '') => {
+    print(`${isRight ? 'PASS' : 'FAIL'} ${name} ${isRight ? '' : detail}`);
+    failed += !isRight;
+};
+const exists = path => GLib.file_test(path, GLib.FileTest.EXISTS);
+const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+    resolve();
+    return GLib.SOURCE_REMOVE;
+}));
+const waitFor = async (is, ms = 30000) => {
+    for (let waited = 0; waited < ms && !is(); waited += 50)
+        await sleep(50);
+    return Boolean(is());
+};
+const home = GLib.get_home_dir();
+
+function pngChecks() {
+    const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, 40, 30), path = `${home}/a.png`;
+    const fails = to => {
+        try {
+            writePng(surface, to);
+            return false;
+        } catch (e) {
+            return e.message.length > 0;
+        }
+    };
+    check('a picture is written', !fails(path) && Cairo.ImageSurface.createFromPNG(path).getWidth() === 40 && !exists(`${path}.part`));
+    check('one that can’t be is said', fails(`${home}/no such folder/a.png`));
+    const modeOf = () => Gio.File.new_for_path(path).query_info('unix::mode', 0, null).get_attribute_uint32('unix::mode') & 0o777;
+    GLib.chmod(path, 0o600);
+    writePng(surface, path);
+    check('one only the user could read stays so', modeOf() === 0o600 && !exists(`${path}.part`), modeOf().toString(8));
+    GLib.mkdir_with_parents(`${path}.part/in the way`, 0o755);
+    check('if it fails, the one before stays', fails(path) && Cairo.ImageSurface.createFromPNG(path).getHeight() === 30);
+}
+
+const theme = (slot, name = 'Test') => `<supertheme name="${name}"><material name="m"/><dock height="80"/><slot for="*" width="60" height="60">${slot}</slot></supertheme>`;
+const GOOD = '<plate w="w" h="h" material="m"/>';
+
+function open(text, path = `${home}/theme.xml`) {
+    GLib.file_set_contents(path, text);
+    const said = {made: 0, wrong: []}, read = new SuperTheme(text);
+    const pictures = new SuperPictures(path, read, {made: () => said.made++, failed: message => said.wrong.push(message)});
+    const job = (w, element = read.things.findIndex(e => e.name === 'slot')) => ({element, w, h: 60, scale: 1, layout: 'dock'});
+    return {pictures, said, job, folder: pictures._folder};
+}
+
+async function pictureChecks() {
+    pngChecks();
+    const {pictures, said, job, folder} = open(theme(GOOD));
+    pictures.get(job(60));
+    check('its pictures are made', await waitFor(() => pictures.get(job(60)) && !pictures.isBusy) && said.made === 1 && !said.wrong.length, said.wrong);
+    const look = pictures.get(job(60)).folder;
+
+    // Damaged, as after a crash
+    GLib.file_set_contents(`${look}/look.json`, '');
+    const again = open(theme(GOOD));
+    again.pictures.get(again.job(60));
+    check('damaged ones are made again, once', await waitFor(() => again.pictures.get(again.job(60)) && !again.pictures.isBusy) &&
+        again.pictures.asked === 1 && !again.said.wrong.length, `${again.pictures.asked} ${again.said.wrong}`);
+
+    // Cleared away while they are used
+    GLib.spawn_command_line_sync(`rm -r ${folder}`);
+    check('those that were cleared away come back', !pictures.get(job(60)) && await waitFor(() => pictures.get(job(60))));
+
+    // Two at once
+    const [one, two] = [open(theme(GOOD, 'Two')), open(theme(GOOD, 'Two'))], sizes = [61, 62, 63, 64, 65, 66, 67, 68];
+    for (const {pictures: all, job: jobOf} of [one, two])
+        sizes.forEach(w => all.get(jobOf(w)));
+    const isDone = ({pictures: all, job: jobOf}) => !all.isBusy && sizes.every(w => all.get(jobOf(w)));
+    check('two docks can make the same ones', await waitFor(() => isDone(one) && isDone(two)) &&
+        !one.said.wrong.length && !two.said.wrong.length, [...one.said.wrong, ...two.said.wrong].join());
+    const left = Gio.File.new_for_path(one.folder).enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null);
+    check('and leave nothing behind', ![...left].some(info => info.get_name().endsWith('.part')));
+
+    // One that can't be made, beside one that can
+    const odd = open(theme(`${GOOD}<fill x="0" y="0" w="unknown" h="4" fill="#fff"/>`).replace('</supertheme>',
+        `<separator width="20" height="60">${GOOD}</separator></supertheme>`));
+    odd.pictures.get(odd.job(60));
+    odd.pictures.get(odd.job(20, new SuperTheme(theme('')).things.length));
+    await waitFor(() => odd.said.wrong.length && !odd.pictures.isBusy);
+    check('one that is wrong doesn’t keep the others from showing', odd.said.made === 1 && odd.said.wrong.length === 1, JSON.stringify(odd.said));
+    odd.pictures.get(odd.job(60));
+    await sleep(300);
+    check('and isn’t tried for ever', !odd.pictures.isBusy && odd.pictures.asked === 2, odd.pictures.asked);
+
+    // A program that is ended takes only the one it was at with it
+    const many = open(theme(GOOD, 'Many')), widths = Array.from({length: 30}, (_v, i) => 100 + i);
+    widths.forEach(w => many.pictures.get(many.job(w)));
+    await waitFor(() => many.pictures._processes.length, 5000);
+    many.pictures._processes[0].force_exit();
+    await waitFor(() => many.said.wrong.length && !many.pictures.isBusy);
+    const made = widths.filter(w => many.pictures.get(many.job(w))).length;
+    check('one that is ended takes no more than one picture with it', made >= 29, made);
+
+    // The one in use is never the one that goes
+    const cache = Gio.File.new_for_path(folder).get_parent().get_path();
+    GLib.spawn_command_line_sync(`touch -d 2001-01-01 ${folder}`);
+    const used = open(theme(GOOD));
+    await sleep(300);
+    for (let i = 0; i < 12; i++) {
+        GLib.mkdir_with_parents(`${cache}/${`${i}`.padStart(64, '0')}`, 0o700);
+        GLib.spawn_command_line_sync(`touch -d 2020-01-${10 + i} ${cache}/${`${i}`.padStart(64, '0')}`);
+    }
+    const other = open(theme(GOOD, 'Other'));
+    other.pictures.get(other.job(60));
+    await waitFor(() => other.pictures.get(other.job(60)) && !other.pictures.isBusy);
+    check('those of a theme that is used stay', exists(used.folder) && !exists(`${cache}/${'0'.repeat(64)}`));
+
+    // Names in single quotes
+    GLib.mkdir_with_parents(`${userFolder().get_path()}/quoted`, 0o755);
+    GLib.file_set_contents(`${userFolder().get_path()}/quoted/a.svg`, '<svg/>');
+    GLib.file_set_contents(`${userFolder().get_path()}/quoted/theme.xml`,
+        `<supertheme format='1' name='Salt &amp; "Sea"'><material name='m'/><dock/><slot for='*'><image file='a.svg'/></slot></supertheme>`);
+    const copy = copyTheme('quoted');
+    check('a theme in single quotes has its title and pictures, also as a copy', themeTitle('quoted') === 'Salt & "Sea"' &&
+        themeTitle(copy) === 'My Salt & "Sea"' && userFolder().get_child(copy).get_child('a.svg').query_exists(null), themeTitle(copy));
+}
+
+const loop = new GLib.MainLoop(null, false);
+pictureChecks().catch(e => check('no errors', false, `${e}\n${e.stack}`)).finally(() => loop.quit());
+loop.run();
+System.exit(failed ? 1 : 0);

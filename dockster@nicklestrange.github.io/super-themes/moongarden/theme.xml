@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made of pictures: everything in the folder "pictures" was drawn as SVG. PNG, JPG and WebP work just the same.
+     The guide is docs/super-themes.md. -->
+<supertheme name="Moon Garden">
+  <colours>
+    <colour name="mint" value="#6fd0ae"/>
+    <colour name="cream" value="#ffeeb0"/>
+    <colour name="night" value="#121a3c"/>
+  </colours>
+  <material name="moonstone" dark="#4a5490" base="#b9c4f0" light="#ffffff" shine="0.6" gloss="30"/>
+  <material name="leaf" dark="#1f5a4c" base="#6fcfa6" light="#dcffee" shine="0.4" gloss="20"/>
+
+  <define name="tile">
+    <image file="pictures/tile.svg"/>
+    <state when="hover"><image file="pictures/tile-light.svg" animate="pulse" seconds="2"/></state>
+  </define>
+
+  <!-- fit="frame": the corners of the picture stay as they are, and only what is between them gets longer -->
+  <focus round="24"/>
+
+  <dock height="124" slots-at="13" padding="22" gap="8" bleed="60" lower-seconds="0.5">
+    <image file="pictures/bar.svg" h="h" fit="frame" slice="50 60" scale="1"/>
+    <!-- Northern lights, in a few lines for the graphics card -->
+    <shader x="8" y="8" w="w-16" h="h-16" round="20" colour="mint #5a7cff" opacity="0.55" speed="0.6">
+      float wave = clouds(vec2(p.x * 0.006 + time * 0.05, time * 0.08));
+      float band = 1.0 - smoothstep(0.0, 0.5, abs(uv.y - 0.2 - wave * 0.6));
+      float rays = 0.6 + 0.4 * noise(vec2(p.x * 0.05 + time * 0.3, uv.y));
+      result = vec4(mix(colour, colour2, uv.y + wave - 0.4), band * rays * 0.7);
+    </shader>
+    <!-- Six pictures side by side in one file, shown one after the other -->
+    <state when="raised">
+      <repeat every="420" from="260" to="w-200">
+        <group animate="slide" amount="26" seconds="9">
+          <image file="pictures/firefly.svg" x="-20" y="-26" w="40" h="40" frames="6" seconds="0.9" animate="float" amount="5"/>
+        </group>
+      </repeat>
+    </state>
+  </dock>
+
+  <slot for="app" bleed="30">
+    <use part="tile"/>
+    <icon inset="17"/>
+    <state when="running"><image file="pictures/sprout.svg" x="34" y="84" w="32" h="19"/></state>
+    <state when="focused"><image file="pictures/tile-light.svg"/></state>
+    <state when="urgent"><image file="pictures/tile-light.svg" animate="blink" seconds="0.8"/></state>
+  </slot>
+  <slot for="widget" bleed="30">
+    <use part="tile"/>
+    <symbol inset="24"/>
+  </slot>
+  <slot for="clock" width="190" bleed="30">
+    <image file="pictures/tile.svg" fit="frame" slice="30"/>
+    <text field="time" x="10" y="13" w="170" h="40" size="43" weight="600" colour="cream" align="middle"/>
+    <text field="date" x="10" y="56" w="170" h="27" size="23" weight="600" colour="#dbe2ff" align="middle"/>
+  </slot>
+  <separator width="24" bleed="10"><image file="pictures/separator.svg"/></separator>
+
+  <!-- A moon that fills with light -->
+  <define name="moon">
+    <image cx="90" cy="90" r="88" file="pictures/moon-dark.svg"/>
+    <image cx="90" cy="90" r="88" file="pictures/moon-light.svg" field="level"/>
+  </define>
+  <orb for="cpu" layout="dock" place="left" size="230" overlap="30" bleed="60" lowered="118"><use part="orb"/></orb>
+  <orb for="memory" layout="dock" place="right" size="230" overlap="30" bleed="60" lowered="118"><use part="orb"/></orb>
+  <define name="orb">
+    <group x="25" y="25"><use part="moon"/></group>
+    <group cx="115" cy="115" animate="turn" seconds="90"><image file="pictures/wreath.svg" w="230" h="230"/></group>
+    <fill x="70" y="93" w="90" h="44" round="22" fill="#141a3c" opacity="0.72"/>
+    <text field="value" x="70" y="96" w="90" h="38" size="36" weight="700" colour="#ffffff" shadow="5" align="middle"/>
+  </define>
+  <orb for="*" place="row" size="100" bleed="20">
+    <group scale="0.555"><use part="moon"/></group>
+    <fill x="14" y="34" w="72" h="32" round="16" fill="#141a3c" opacity="0.72"/>
+    <text field="name" x="16" y="37" w="68" h="26" size="24" weight="700" colour="#ffffff" shadow="5" align="middle"/>
+  </orb>
+
+  <!-- The corners of a taskbar: a hill, with the moon over it -->
+  <define name="wreathed-moon">
+    <use part="moon"/>
+    <group x="-25" y="-25" cx="115" cy="115" animate="turn" seconds="120"><image file="pictures/wreath.svg" w="230" h="230"/></group>
+    <fill x="43" y="67" w="94" h="46" round="23" fill="#141a3c" opacity="0.72"/>
+    <text field="value" x="43" y="70" w="94" h="40" size="38" weight="700" colour="#ffffff" shadow="5" align="middle"/>
+  </define>
+  <define name="visitor">
+    <image file="pictures/firefly.svg" w="48" h="48" frames="6" seconds="0.8" animate="float" amount="9"/>
+  </define>
+  <orb for="cpu" layout="taskbar" place="left" width="300" height="260" overlap="10" bleed="60" lowered="118">
+    <image file="pictures/hill.svg"/>
+    <group x="20" y="54"><use part="wreathed-moon"/></group>
+    <group x="225" y="40"><use part="visitor"/></group>
+  </orb>
+  <orb for="memory" layout="taskbar" place="right" width="300" height="260" overlap="10" bleed="60" lowered="118">
+    <group flip="w/2"><image file="pictures/hill.svg"/></group>
+    <group x="100" y="54"><use part="wreathed-moon"/></group>
+    <group x="30" y="34"><use part="visitor"/></group>
+  </orb>
+
+  <!-- While a window needs the room: the moon alone, set into the bar -->
+  <define name="low-moon">
+    <group scale="0.5"><use part="wreathed-moon"/></group>
+  </define>
+  <orb for="cpu" when="lowered" layout="taskbar" place="left" width="130" height="124" overlap="0" bleed="20">
+    <group x="20" y="17"><use part="low-moon"/></group>
+  </orb>
+  <orb for="memory" when="lowered" layout="taskbar" place="right" width="130" height="124" overlap="0" bleed="20">
+    <group x="20" y="17"><use part="low-moon"/></group>
+  </orb>
+
+  <!-- Dockster's own signs in moonstone, and one that is a picture -->
+  <widgets material="moonstone" accent="leaf">
+    <widget for="notes"><image file="pictures/note.svg"/></widget>
+  </widgets>
+
+  <!-- Fly-outs: leaves at the corners, and a lantern that swings -->
+  <panel colour="#182250" opacity="0.92" ink="#e6ebff" accent="#6fd0ae" accent-ink="#10183a" button="#2c3a78" round="22"
+    frame="50" padding="18" bleed="20">
+    <shader x="8" y="8" w="w-16" h="h-16" round="20" colour="mint #5a7cff" opacity="0.35" speed="0.6">
+      float wave = clouds(vec2(p.x * 0.006 + time * 0.05, time * 0.08));
+      float band = 1.0 - smoothstep(0.0, 0.35, abs(uv.y - 0.05 - wave * 0.4));
+      result = vec4(mix(colour, colour2, uv.y * 2.0), band * (0.6 + 0.4 * noise(vec2(p.x * 0.05 + time * 0.3, uv.y))));
+    </shader>
+    <image file="pictures/frame.svg" fit="frame" slice="50"/>
+    <group animate="slide" amount="16" seconds="9">
+      <image file="pictures/firefly.svg" x="24" y="h-22" w="30" h="30" frames="6" seconds="0.9" animate="float" amount="5"/>
+    </group>
+  </panel>
+  <crest at="top-right" width="60" height="90" rise="40" bleed="30">
+    <group cx="30" cy="0" animate="sway" amount="7" seconds="4">
+      <glow cx="30" cy="48" r="44" colour="cream" opacity="0.5" animate="flicker" seconds="3"/>
+      <image file="pictures/lantern.svg"/>
+    </group>
+  </crest>
+
+  <!-- The radial dock -->
+  <radial gap="10" rim="40" bleed="40">
+    <image file="pictures/wheel.svg"/>
+  </radial>
+  <arrow bleed="20">
+    <image file="pictures/arrow.svg"/>
+    <state when="hover"><glow cx="50" cy="50" r="52" colour="cream" opacity="0.6"/></state>
+  </arrow>
+
+  <!-- On the corners of an icon: how many notifications wait, and the buttons for its sound and music -->
+  <define name="badge-rim">
+    <fill x="-5" y="-5" w="w+10" h="110" round="55" fill="#000000" opacity="0.7" blur="4"/>
+    <plate x="0" y="0" w="w" h="100" round="50" material="leaf" bevel="7"/>
+  </define>
+  <badge for="count" bleed="20">
+    <use part="badge-rim"/>
+    <fill x="9" y="9" w="w-18" h="82" round="41" fill="#b8325e"/>
+    <text field="count" x="10" y="10" w="w-20" h="80" size="76" weight="800" font="Cantarell, Adwaita Sans, Sans" colour="#ffffff" align="middle"/>
+  </badge>
+  <badge for="sound media" bleed="20">
+    <use part="badge-rim"/>
+    <fill x="9" y="9" w="w-18" h="82" round="41" fill="#1b2658"/>
+    <use part="badge-signs"/>
+    <state when="hover"><glow x="4" y="4" w="w-8" h="92" round="46" hole="6" blur="6" colour="#ffffff" opacity="0.9"/></state>
+  </badge>
+</supertheme>

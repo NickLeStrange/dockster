@@ -9,7 +9,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import {FEET, HEIGHT, MIDDLE, WIDTH} from '../shared/petModel.js';
-import {landing, standingOn} from '../shared/petGround.js';
+import {canCling, landing, standingOn} from '../shared/petGround.js';
 import {RIM} from '../shared/petThings.js';
 import {between, climbed, highOver, into, isSleep, MOVES, RUNS, turning, WALKS} from '../shared/petPoses.js';
 import {makeMarks, makePicture, makeSign, PetPictures} from './petPicture.js';
@@ -314,8 +314,8 @@ export class Pet {
     }
 
     _climb({y, fromX, fromY, passed}) {
-        if (!this.surfaces.some(({rect}) => rect && (rect.x === fromX || rect.x + rect.width === fromX))) {
-            this.follow('drop'); // the window went from under its claws
+        if (!canCling(this.surfaces, fromX, this.y)) {
+            this.follow('drop'); // the window went from under its claws, or behind another
             return false;
         }
         this.y = Math.max(y, fromY - climbed(passed) * this.px);

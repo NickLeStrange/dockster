@@ -227,7 +227,12 @@ class IconFrame extends St.BoxLayout {
             toggleStyleClass(button, 'dockster-in-use', Boolean(focused));
             button.setOpen?.(focused ?? windows[0]?.app ?? null, Boolean(focused));
         }
-        const place = {isAround: 'around' in style, side};
+        const place = {isAround: 'around' in style, side}, {skin} = this._dock;
+        if (skin?.on) { // the slot shows it
+            this.marks.hide();
+            skin.syncItem(button);
+            return place;
+        }
         if (!windows.length)
             return place;
         if (isDrawn)
