@@ -2,9 +2,13 @@
 //
 // Has the radial dock (radial.js) come and go, by its hotkey, and tells it what changes meanwhile.
 
+import GLib from 'gi://GLib';
+
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {Radial} from './radial.js';
+import {prepareRing, Radial} from './radial.js';
+
+const PREPARE_MS = 700; // after a change: often more follow
 
 export class RadialDock {
     constructor(docks) {
@@ -14,8 +18,24 @@ export class RadialDock {
         this._settings.connectObject('changed', (_settings, key) => {
             if (key !== 'pip-place')
                 this._ring?.queueRefresh();
+            if (/^(radial-|icon-zoom|key-radial)/.test(key))
+                this.prepareSoon();
         }, this);
         Main.layoutManager.connectObject('monitors-changed', () => this._ring?.close({now: true}), this);
+    }
+
+    /** What is on the docks, or their theme, may be another: what a super theme has for the ring is made beforehand. */
+    prepareSoon() {
+        this._prepareId ||= GLib.timeout_add(GLib.PRIORITY_LOW, PREPARE_MS, () => {
+            this._prepareId = 0;
+            this.prepare();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    prepare() {
+        if (this._settings.get_strv('key-radial').length)
+            this._docks.all.filter(dock => dock.skin?.on && dock.monitor).forEach(prepareRing);
     }
 
     /** The ring that is there, or null. */
@@ -54,6 +74,9 @@ export class RadialDock {
     }
 
     stop() {
+        if (this._prepareId)
+            GLib.Source.remove(this._prepareId);
+        this._prepareId = 0;
         this.close();
         this._settings.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);

@@ -87,7 +87,7 @@ export class Hotkeys {
         if (!id)
             return;
         const there = this._docks.all.map(dock => dock.iconFor(id)).find(Boolean);
-        const group = there?.group ? there : null;
+        const group = there?.group ? there : null; // (not the button with more apps)
         const key = group ? group.key : id;
         if (there || isHidden(this._settings, key))
             toggleHidden(this._settings, key, group ? group.group.name : app.get_name());

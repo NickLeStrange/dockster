@@ -50,8 +50,10 @@ export class WindowIcons {
         return this._dock.settings.get_boolean('stack-windows');
     }
 
+    /** Not one there is no room for (moreApps.js). */
     iconFor(window) {
-        return this._icons.get(window) ?? null;
+        const icon = this._icons.get(window);
+        return icon?.visible ? icon : null;
     }
 
     /** An app's windows if each has an icon of its own, in order; else null. */

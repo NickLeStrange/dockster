@@ -9,6 +9,7 @@ import {_} from '../shared/language.js';
 import {ownId} from '../shared/ownLooks.js';
 import {MusicBubble} from './musicBubble.js';
 import {musicPicture, songData} from './musicPicture.js';
+import {scaleFactor} from './util.js';
 import {DockWidget} from './widget.js';
 
 export const MusicWidget = GObject.registerClass(
@@ -42,10 +43,29 @@ class MusicWidget extends DockWidget {
             : songData(this.dock.docks, _('Nothing is playing'));
     }
 
+    /** Whether the user wants to see the title, and there is one. */
+    get _hasTitle() {
+        return Boolean(this.player) && !this.dock.vertical && this.settings.get_string('music-shows') === 'cover-title';
+    }
+
+    /** There may be no room for it (fit.js). */
+    get showsTitle() {
+        return this._hasTitle && !this.dock.fit?.isTight;
+    }
+
     /** Only the cover, if there is no more to show; one the user made is as wide as it is. */
     get aspect() {
-        const isWhole = this.player && this.settings.get_string('music-shows') === 'cover-title';
-        return isWhole || ownId(this.look.name) ? super.aspect : 1;
+        return this.showsTitle || ownId(this.look.name) ? super.aspect : 1;
+    }
+
+    /** px of the stage that the title takes on the dock, or would */
+    get titleRoom() {
+        if (!this._hasTitle || !this.visible)
+            return 0;
+        const {superWidgets} = this.dock.docks, whole = superWidgets.lookFor(this, true);
+        const more = whole ? whole.aspect - superWidgets.lookFor(this, false).aspect
+            : ownId(this.look.name) ? 0 : super.aspect - 1;
+        return Math.max(0, more) * this.shownSize * scaleFactor();
     }
 
     _makeDrawn(size, width, {looks, name, clock}, onDesktop) {

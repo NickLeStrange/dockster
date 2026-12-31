@@ -13,7 +13,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `places.js`, `windows.js` | The “Show On” menu; centring windows and sending them to workspaces |
 | `dock.js`, `arrangement.js` | Puts the contents together; their order, and the area or fly-out each is in |
 | `dockItems.js`, `dockWindows.js`, `dockColours.js` | What is on the dock, kept up to date; which windows go with which app; the colours of marks and of what is drawn on the background |
-| `fit.js`, `hideAnimations.js` | Icons and titles that get smaller when there is no room; the ways to hide |
+| `fit.js`, `moreApps.js`, `hideAnimations.js` | What happens when there is no room; the button with the apps that don't fit; the ways to hide |
 | `dockSettings.js`, `look.js` | What to do when a setting changes; how the background looks |
 | `placement.js`, `backdrop.js` | Where the dock is, its size and stretching, and the three areas of a taskbar; its background, in a shape Blur my Shell recognises |
 | `freeDock.js` | A dock that isn't at an edge: dragging it, and where it was put |

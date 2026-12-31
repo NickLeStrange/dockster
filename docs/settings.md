@@ -76,7 +76,8 @@ How big the icons are, and how much [room there is around them](guide.md#room-ar
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Icon size | **48** (24–96) | How big the icons are, in pixels. The dock grows and shrinks with them |
-| Shrink to fit | **On**, off | On: the icons get [smaller when there are too many](guide.md#when-the-dock-gets-full) for your screen, and bigger again when there's room. Off: some may not fit |
+| Make everything fit | **On**, off | On: when there are too many apps for your screen, some go [under a button](guide.md#when-the-dock-gets-full), first those you haven't pinned. They come back when there's room. Off: some may not fit |
+| Make the icons smaller instead | **Off**, on | On: all icons shrink until they fit, and grow again when there's room. Off: they keep their size |
 | Float above the edge | **On**, off | On: a small gap between the dock and the edge of the screen. Off: the dock sits right against the edge, with square corners there |
 | Stretch when a window is maximised | **On**, off | On: the dock becomes a [taskbar](guide.md#stretching-when-a-window-fills-the-screen) while a window fills the screen |
 | Skinny dock | **Off**, on | On: the dock is as thin as it can be, hardly thicker than its icons |

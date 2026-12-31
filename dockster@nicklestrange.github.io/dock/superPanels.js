@@ -9,7 +9,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import {cssColour} from '../shared/colours.js';
-import {frameJobs} from './superFrame.js';
+import {frameJobs, PanelFrame} from './superFrame.js';
 
 const FOLDER = GLib.build_filenamev([GLib.get_user_cache_dir(), 'dockster', 'super-themes']);
 
@@ -91,6 +91,13 @@ export class SuperPanels {
         this._setSheet(css);
         if (this._style)
             frameJobs(skin).forEach(job => skin.pictures.get(job)); // made before the first one opens
+    }
+
+    /** The frame is read and cut (superFrame.js), so the first thing that opens needn't wait for it. */
+    prepare() {
+        const {look} = this;
+        if (look)
+            new PanelFrame(look.dress).destroy();
     }
 
     _setSheet(css) {

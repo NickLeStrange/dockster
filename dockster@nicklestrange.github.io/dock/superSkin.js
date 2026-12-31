@@ -295,6 +295,7 @@ export class SuperSkin {
     _refit() {
         const dock = this._dock;
         dock.docks.superPanels.sync();
+        dock.docks.radial?.prepareSoon();
         toggleStyleClass(dock, 'dockster-super', this.on);
         dock.look.backdrop.syncVisible();
         dock.syncZoomSetting();
@@ -437,7 +438,8 @@ export class SuperSkin {
         this._syncing = true;
         const dock = this._dock;
         this._hidden = (this._hidden ?? []).filter(widget => dock.widgets.includes(widget)); // others are gone
-        const items = dock.zoomItems.concat(this._hidden);
+        // (those there is no room for are ready for when there is)
+        const items = [...new Set([...dock.zoomItems, ...this._hidden, ...dock.moreApps.waiting])];
         const atEnds = SIDES.flatMap(side => this._endParts(side)).map(({widget}) => widget).filter(Boolean);
         this._hidden.filter(widget => !atEnds.includes(widget)).forEach(widget => widget.show());
         this._hidden = atEnds;

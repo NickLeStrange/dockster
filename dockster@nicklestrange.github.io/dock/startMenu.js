@@ -55,6 +55,8 @@ const LEAST_HEIGHT = 320;
 const COLUMN_GAP = 6;
 const [ALL, NEW] = ['all', 'new'];
 const SIZE_KEY = 'start-menu-size';
+// the settings that say what is in it
+const CONTENTS = /^(app-icons|start-known-apps|start-menu-(picture|name|categories|files|hidden-categories|new))$/;
 
 const collator = new Intl.Collator(undefined, {sensitivity: 'base', numeric: true});
 
@@ -163,6 +165,11 @@ class StartBubble extends DockBubble {
         this._widget = widget;
         this.newApps = widget.newApps;
         this._category = ALL;
+        this._rows = new Map(); // app -> AppRow, as they are needed
+        this._built = null; // what it was made for; null: it has to be made again
+        const outdated = () => (this._built = null);
+        this._contentsId = this.dock.settings.connect('changed', (_s, key) => CONTENTS.test(key) && outdated());
+        this._appsId = Shell.AppSystem.get_default().connect('installed-changed', outdated);
         // or it gets no events first
         this._row = new St.BoxLayout({style_class: 'dockster-start-panes', reactive: true});
         this._over = new St.Widget({layout_manager: new Clutter.BinLayout()});
@@ -185,13 +192,33 @@ class StartBubble extends DockBubble {
 
     open(animate) {
         if (!this.isOpen)
-            this._build();
+            this._getReady();
         super.open(animate);
         if (this.isOpen)
             this._search.grab_key_focus();
     }
 
-    /** Made each time: apps, folders and settings may have changed. */
+    /** The pointer comes to its button: what takes long is done before the click. */
+    foresee() {
+        if (!this.isOpen && !this.actor.visible)
+            this._getReady();
+    }
+
+    /** As it is when it opens. It is only made again if something in it has changed: that would hold up the opening. */
+    _getReady() {
+        const madeFor = [scaleFactor(), ...commonFolders().flat()].join();
+        if (this._built !== madeFor) {
+            this._build();
+            this._built = madeFor;
+            return;
+        }
+        this._appMenu?.destroy();
+        this._appMenu = null;
+        this._grips.sync(this.dock.position);
+        this._setSize(this._savedSize);
+        this._choose(ALL);
+    }
+
     _build() {
         const {settings} = this.dock;
         const hidden = settings.get_strv('start-menu-hidden-categories');
@@ -207,6 +234,7 @@ class StartBubble extends DockBubble {
         this._appMenu?.destroy(); // it hangs from a row
         this._appMenu = null;
         this._row.destroy_all_children();
+        this._forgetRows();
         this._category = ALL;
         if (this._categorised)
             this._row.add_child(this._makeCategories(hidden));
@@ -259,7 +287,7 @@ class StartBubble extends DockBubble {
         this._appIcon = size[1] >= tall ? LARGE_APP_ICON : APP_ICON; // (the larger if all apps fit like that)
         this._columnWidth = Math.floor((apps - (across - 1) * COLUMN_GAP) / across) * scale;
         if (known !== this._appIcon)
-            this._list.get_children().forEach(row => row.app && row.setIconSize(this._appIcon));
+            this._rows.forEach(row => row.setIconSize(this._appIcon));
         if (across !== this._across) {
             this._across = across;
             this._arrange(this._list.get_children());
@@ -390,15 +418,31 @@ class StartBubble extends DockBubble {
     }
 
     _fill() {
-        this._list.destroy_all_children();
-        const apps = this._found();
-        this._arrange(apps.length
-            ? apps.map(app => new AppRow(this, app))
-            : [new St.Label({text: _('No apps found'), style_class: 'dockster-stack-note'})]);
+        const before = this._list.get_children(), rows = this._found().map(app => this._rowFor(app));
+        before.filter(child => !child.app).forEach(note => note.destroy());
+        if (!rows.length)
+            rows.push(new St.Label({text: _('No apps found'), style_class: 'dockster-stack-note'}));
+        if (rows.length !== before.length || rows.some((row, i) => row !== before[i]))
+            this._arrange(rows);
         this._scroll.vadjustment.value = 0;
         for (const [key, row] of this._categoryRows ?? [])
             toggleStyleClass(row, 'dockster-start-chosen', key === this._category && !this._search.text);
         this._files.find(this._findsFiles ? this._search.text.trim() : '');
+    }
+
+    _rowFor(app) {
+        if (!this._rows.has(app)) {
+            const row = new AppRow(this, app);
+            row.connect('destroy', () => this._rows.delete(app));
+            this._rows.set(app, row);
+        }
+        return this._rows.get(app);
+    }
+
+    /** Also those that don't show now. */
+    _forgetRows() {
+        this._rows.forEach(row => row.destroy());
+        this._rows.clear();
     }
 
     close(animate) {
@@ -526,7 +570,10 @@ class StartBubble extends DockBubble {
     }
 
     destroy() {
+        this.dock.settings.disconnect(this._contentsId);
+        Shell.AppSystem.get_default().disconnect(this._appsId);
         this._appMenu?.destroy();
+        this._forgetRows();
         super.destroy();
     }
 }
@@ -536,6 +583,7 @@ class StartMenu extends DockWidget {
     constructor(dock, key) {
         super(dock, key);
         this.newApps = new NewApps(this.settings);
+        this.connect('notify::hover', () => this.hover && this.foresee());
         this.refresh();
     }
 
@@ -576,9 +624,17 @@ class StartMenu extends DockWidget {
         return this._bubble ?? null;
     }
 
-    activate() {
+    foresee() {
+        this._ready.foresee();
+    }
+
+    get _ready() {
         this._bubble ??= new StartBubble(this);
-        this._bubble.toggle();
+        return this._bubble;
+    }
+
+    activate() {
+        this._ready.toggle();
     }
 
     addMenuItems(menu) {

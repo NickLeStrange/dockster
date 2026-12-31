@@ -108,6 +108,36 @@ export async function startChecks(test, dock, {sleep, waitFor}) {
     test._check('which goes with it', bubble.isOpen && !row.has_style_class_name('dockster-start-chosen'));
     bubble.close(false);
 
+    // ---- The next times ----
+    const reopen = async () => {
+        await sleep(500);
+        start().activate();
+        await sleep(500);
+        return rows();
+    };
+    const again = await reopen(), all = again.map(r => r.app.get_name());
+    check('opened again it is as at first: all apps, and nothing typed', all.join() === names.join() && bubble._search.text === '' &&
+        bubble._categoryRows.get('all').has_style_class_name('dockster-start-chosen') && bubble._scroll.vadjustment.value === 0, all.length);
+    bubble._categoryRows.get('Game').emit('clicked', Clutter.BUTTON_PRIMARY);
+    await sleep(200);
+    bubble.close(false);
+    let before = again, now = await reopen();
+    const isSame = () => now.length === before.length && now.every((r, i) => r === before[i]);
+    for (let i = 0; i < 3 && !isSame(); i++) { // (GNOME may still tell of the apps this added)
+        bubble.close(false);
+        [before, now] = [now, await reopen()];
+    }
+    check('with the same rows, not made again', isSame(), now.length);
+    bubble.close(false);
+    await entry('org.test.Later', 'Later On', 'Utility;');
+    await sleep(500);
+    const more = await reopen();
+    check('but an app that is installed meanwhile is there', more.some(r => r.app.get_name() === 'Later On' && texts(r).includes('New')), more.length);
+    bubble.newApps.opened('org.test.Later.desktop');
+    bubble.close(false);
+    check('and is new no longer once it was opened', (await reopen()).every(r => r.app.get_name() !== 'Later On' || !texts(r).includes('New')));
+    bubble.close(false);
+
     // ---- As large as you like ----
     new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
     const pull = async (name, dx, dy) => {

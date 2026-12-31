@@ -6,6 +6,7 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import {widgetSetting} from './contents.js';
 import {isMeter} from './superSign.js';
 import {Slot} from './superSlot.js';
 import {scaleFactor} from './util.js';
@@ -13,11 +14,11 @@ import {scaleFactor} from './util.js';
 const APART = 6, RIM = 45; // units between two slots, and from them to the edge of the disc
 
 export class RadialSkin {
-    /** skin: the dock's; made(): there are new pictures */
-    constructor(skin, made) {
+    /** skin: the dock's; made(): there are new pictures; null: it only prepares some */
+    constructor(skin, made = null) {
         this._skin = skin;
         this.iconSize = 0;
-        this._stopWaiting = skin.pictures.follow(made);
+        this._stopWaiting = made && skin.pictures.follow(made);
     }
 
     get on() {
@@ -86,14 +87,48 @@ export class RadialSkin {
         return item.dock.docks.superWidgets.followsDock(item);
     }
 
+    // ---- What pictures it needs (superPictures.js) ----
+
+    _job(element, w, h, more) {
+        return {element: this.theme.things.indexOf(element), w, h, scale: this.unit * this.density, layout: 'dock',
+            ...more};
+    }
+
+    _slotJob(element) {
+        return this._job(element, 100, 100);
+    }
+
+    _discJob(outer, radius) {
+        const {unit} = this, w = 2 * outer / unit;
+        return this._job(this.theme.radial, w, w, {m: radius / unit});
+    }
+
+    _arrowJob(size) {
+        const {arrow} = this.theme, {width, height} = this.theme.sizeOf(arrow);
+        return this._job(arrow, width, height, {scale: size / Math.max(width, height) * this.density});
+    }
+
+    /** Has them all made. outer, radius: as for makeDisc(); arrow: px; keys: of what will be on the ring */
+    prepare({outer, radius, arrow, keys}) {
+        const {theme} = this;
+        const orbs = keys.map(widgetSetting).filter(key => key && isMeter({key}))
+            .map(key => theme.widget(key.replace('show-', '')));
+        const jobs = [...['app', 'start', 'widget'].map(kind => theme.slot(kind, 'dock')), ...orbs].filter(Boolean)
+            .map(element => this._slotJob(element));
+        if (theme.radial)
+            jobs.push(this._discJob(outer, radius));
+        if (theme.arrow)
+            jobs.push(this._arrowJob(arrow));
+        jobs.forEach(job => this.pictures.get(job));
+    }
+
     dress(item) {
         const element = this._elementFor(item);
         if (!element)
             return;
         const {theme, unit} = this, side = Math.round(100 * unit);
         item.set_size(side, side);
-        const job = {element: theme.things.indexOf(element), w: 100, h: 100, scale: unit * this.density, layout: 'dock'};
-        const look = this.pictures.get(job);
+        const job = this._slotJob(element), look = this.pictures.get(job);
         item.filling.opacity = theme.find(element, 'icon') || theme.find(element, 'symbol') ? 255 : 0;
         item.filling.style = this._skin.inkStyle;
         if (look)
@@ -129,11 +164,9 @@ export class RadialSkin {
 
     /** The disc, or null: the theme has none, or it is being made. outer: to its edge; radius: to the slots; px */
     makeDisc(outer, radius) {
-        const {theme, unit, density} = this, w = 2 * outer / unit;
-        if (!theme.radial)
+        if (!this.theme.radial)
             return null;
-        const look = this.pictures.get({element: theme.things.indexOf(theme.radial), w, h: w, m: radius / unit,
-            scale: unit * density, layout: 'dock'});
+        const look = this.pictures.get(this._discJob(outer, radius));
         if (!look)
             return null;
         const disc = new St.Widget({name: 'docksterRadialDisc', layout_manager: new Clutter.FixedLayout(),
@@ -145,12 +178,11 @@ export class RadialSkin {
 
     /** What an arrow (St.Button, `size` px) looks like, or null, as with makeDisc(). isBack: turned over */
     makeArrow(button, size, isBack) {
-        const {theme, density} = this;
+        const {theme} = this;
         if (!theme.arrow)
             return null;
         const {width, height} = theme.sizeOf(theme.arrow), scale = size / Math.max(width, height);
-        const look = this.pictures.get({element: theme.things.indexOf(theme.arrow), w: width, h: height,
-            scale: scale * density, layout: 'dock'});
+        const look = this.pictures.get(this._arrowJob(size));
         if (!look)
             return null;
         const holder = new St.Widget({layout_manager: new Clutter.FixedLayout(), width: size, height: size,
@@ -165,6 +197,6 @@ export class RadialSkin {
     }
 
     stop() {
-        this._stopWaiting();
+        this._stopWaiting?.();
     }
 }

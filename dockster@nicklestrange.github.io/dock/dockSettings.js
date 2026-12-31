@@ -30,7 +30,7 @@ const CHANGES = [
     [['over-fullscreen'], dock => dock.syncFullscreen()],
     [['radial-dock'], dock => dock.autohide.syncRadial()],
     [['icon-size'], dock => dock.resizeIcons()],
-    [['fit-icons'], place],
+    [['fit-icons', 'shrink-icons'], place],
     [['icon-tint', 'icon-tint-colour'], dock => dock.syncTints()],
     [['icon-zoom', 'icon-zoom-size'], dock => {
         dock.syncZoomSetting();

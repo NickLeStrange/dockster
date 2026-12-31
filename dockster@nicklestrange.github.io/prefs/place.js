@@ -103,8 +103,12 @@ export function spacingGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Size and spacing'),
         description: _('How big the icons are, and how much empty room there is, in pixels (the tiny dots your screen is made of).')});
     group.add(iconSizeRow(settings));
-    group.add(switchRow(settings, 'fit-icons', _('Shrink to fit'),
-        _('Makes the icons smaller when there are too many for your screen, and larger again when there’s room. Off: some may not fit.')));
+    group.add(switchRow(settings, 'fit-icons', _('Make everything fit'),
+        _('When there are too many apps for your screen, some go under a button: first those you haven’t pinned. Off: some may not fit.')));
+    const shrink = switchRow(settings, 'shrink-icons', _('Make the icons smaller instead'),
+        _('All icons shrink until they fit, and grow again when there’s room. Off: they keep their size.'));
+    settings.bind('fit-icons', shrink, 'sensitive', Gio.SettingsBindFlags.GET);
+    group.add(shrink);
     for (const row of [
         switchRow(settings, 'floating', _('Float above the edge'),
             _('Leaves a small gap between the dock and the edge of the screen. Off: the dock touches the edge.')),

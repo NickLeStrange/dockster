@@ -188,8 +188,8 @@ export class SuperWidgets {
         return Boolean(this._shape(widget));
     }
 
-    /** {theme, pictures, element, aspect}, or null: it has an ordinary look */
-    lookFor(widget) {
+    /** {theme, pictures, element, aspect}, or null: it has an ordinary look; isWide: with the title of a song */
+    lookFor(widget, isWide = Boolean(widget.showsTitle)) {
         const {dock} = widget, {settings} = this._docks, lookKey = lookKeyOf(widget.key), kind = nameOf(widget);
         const name = superLookOf(settings, lookKey);
         if (!name || this._docks.contrast.on || !dock.skin?.on && !choiceOf(settings, lookKey))
@@ -200,8 +200,6 @@ export class SuperWidgets {
         const found = this._theme(name, dock);
         if (!found)
             return null;
-        const isWide = kind === 'music' && widget.player && !dock.vertical &&
-            settings.get_string('music-shows') === 'cover-title';
         const element = this._shape(widget, isWide) ?? (isWide && found.theme.widget('music-wide') || found.theme.widget(kind));
         if (!element)
             return null;

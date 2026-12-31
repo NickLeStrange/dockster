@@ -52,7 +52,7 @@ export class DockItems {
      * Makes the icons that are missing and removes those that have to go. Returns all that is on the dock, in order.
      */
     sync() {
-        const {arrangement, flyOut, showDesktop} = this._dock;
+        const {arrangement, flyOut, moreApps, showDesktop} = this._dock;
         const {pinned, running, beside} = this._syncPinnedAndRunning();
         this.running = running;
         this.pending.filter(({isDone}) => isDone).forEach(item => this._remove(item));
@@ -69,7 +69,7 @@ export class DockItems {
         byKey.set(Layout.SHOW_DESKTOP, showDesktop); // (in the order only on a taskbar)
 
         const lay = (keys, area = null) => {
-            const inOrder = keys.flatMap(key => key === Layout.RUNNING ? running : byKey.get(key) ?? []);
+            const inOrder = keys.flatMap(key => key === Layout.RUNNING ? [...running, moreApps] : byKey.get(key) ?? []);
             // An app's other windows, if they have icons of their own, come right after it.
             const withWindows = this._withSeparators(inOrder).flatMap(item => [item, ...beside.get(item.app) ?? []]);
             return this._withPending(withWindows, area);
@@ -122,7 +122,8 @@ export class DockItems {
             [this._separators.widgets, isWidget],
         ];
         if (this._settings.get_boolean('separator-running'))
-            sections.unshift([this._separators.running, icon => this.running.includes(icon)]);
+            sections.unshift([this._separators.running, icon => this.running.includes(icon) ||
+                icon === this._dock.moreApps && this.running.length > 0]);
         const at = new Map(); // before which item -> which line
         for (const [separator, belongs] of sections) {
             const first = items.findIndex(belongs), last = items.findLastIndex(belongs);
@@ -136,6 +137,7 @@ export class DockItems {
     _remove(icon) {
         this._dock.previews.forget(icon);
         this._dock.fileDrops.forget(icon);
+        this._dock.moreApps.forget(icon);
         icon.destroy();
     }
 

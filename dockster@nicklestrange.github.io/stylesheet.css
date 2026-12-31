@@ -229,6 +229,7 @@
 .dockster-stack .popup-menu-content { padding: 10px 8px 8px 8px; }
 .dockster-stack-header { spacing: 12px; padding: 0 8px 8px 8px; }
 .dockster-stack-title { font-weight: bold; }
+.dockster-more-apps { font-weight: bold; text-align: center; }
 .dockster-stack-open { padding: 4px 12px; }
 .dockster-stack-name { min-width: 180px; font-weight: bold; }
 .dockster-stack-edit { icon-size: 14px; }

@@ -5,6 +5,7 @@
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -223,6 +224,44 @@ export async function superMoreChecks(test, dock, win, {sleep, waitFor}) {
     await press(Clutter.KEY_Escape);
     await waitFor(() => !radial.ring, 4000);
     await sleep(600);
+    const wornBefore = skin.name;
+    // It is made beforehand, also when there are more things on it: it never opens in the usual look first.
+    const pins = global.settings.get_strv('favorite-apps'), others = Shell.AppSystem.get_default().get_installed()
+        .filter(app => app.should_show() && !pins.includes(app.get_id())).map(app => app.get_id());
+    for (const more of [0, 3, 6]) {
+        global.settings.set_strv('favorite-apps', [...pins, ...others.slice(0, more)]);
+        await sleep(1600);
+        await waitFor(() => !dock.skin.pictures.isBusy, 20000);
+        const {asked} = dock.skin.pictures;
+        radial.toggle(dock);
+        const {ring: now} = radial;
+        check(`with ${more} more, it opens in its theme at once`, now._art && now.items.length > more && now.items.every(item => item.slot) &&
+            now.arrows.every(button => button.has_style_class_name('dockster-super-arrow')) && dock.skin.pictures.asked === asked,
+        `${Boolean(now._art)}, ${now.items.filter(item => item.slot).length} of ${now.items.length}, ${dock.skin.pictures.asked - asked} asked for`);
+        await sleep(700);
+        radial.toggle(dock);
+        await waitFor(() => !radial.ring, 4000);
+        await sleep(700);
+    }
+    global.settings.set_strv('favorite-apps', pins);
+    // While a theme loads, all that will open is prepared as well.
+    s.set_boolean('show-start-menu', true);
+    await sleep(800);
+    s.set_string('super-theme', skin.name === 'moongarden' ? 'teahouse' : 'moongarden');
+    await waitFor(() => docks.superLoading.has(dock), 5000);
+    await waitFor(() => !docks.superLoading.has(dock), 40000);
+    const {asked: before} = skin.pictures;
+    radial.toggle(dock);
+    const {ring: first} = radial, start = dock.widgetFor('show-start-menu');
+    check('with another theme, the radial dock and the start menu are ready when the dock comes back', first._art && first.items.every(item => item.slot) &&
+        skin.pictures.asked === before && !skin.pictures.isBusy && start.bubble?._rows.size > 0, `${Boolean(first._art)}, ${skin.pictures.asked - before} asked for, ${start.bubble?._rows.size} rows`);
+    await sleep(700);
+    radial.toggle(dock);
+    await waitFor(() => !radial.ring, 4000);
+    s.set_boolean('show-start-menu', false);
+    s.set_string('super-theme', wornBefore);
+    await waitFor(() => skin.name === wornBefore && idle(), 40000);
+    await sleep(700);
     check('nothing of it is left', !Main.uiGroup.get_children().some(({name}) => name?.startsWith('docksterRadial')));
 
     win.make_fullscreen();

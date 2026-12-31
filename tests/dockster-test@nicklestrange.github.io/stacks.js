@@ -138,7 +138,10 @@ export async function stackChecks(test, dock, win, {sleep, waitFor}) {
         .filter(key => s.settings_schema.has_key(key));
     wide.forEach(key => s.set_boolean(key, true));
     s.set_int('item-spacing', s.settings_schema.get_key('item-spacing').get_range().recursiveUnpack()[1][1]);
-    await sleep(1000);
+    Main.activateWindow(icon().windows[0]); // what is in use is on the dock, however full
+    await sleep(1500);
+    const [total] = dock.placement.naturalSize();
+    check('with widgets alone too many, icons get smaller, and all fits', total <= m.width && dock.iconSize < 96, `${total} of ${m.width}; ${dock.iconSize}`);
     await mouse.over(icon());
     const full = await waitFor(isOut, 5000);
     await test._shot('stack-full');

@@ -47,14 +47,18 @@ export const AppGroupIcon = GObject.registerClass(
 class AppGroupIcon extends DockItem {
     /** entry: from pinned.js; apps: those of its apps that are installed (Shell.App) */
     constructor(dock, entry, apps) {
-        super(dock, {styleClass: 'dockster-group'});
-        this.key = entry.key;
+        super(dock, {styleClass: 'dockster-group', draggable: Boolean(entry)});
+        this.key = entry?.key ?? null;
         this.apps = [];
-        this.update(entry, apps);
+        this.update(entry ?? {}, apps);
+    }
+
+    get title() {
+        return this.group.name;
     }
 
     get labelText() {
-        return this.group.name;
+        return this.title;
     }
 
     makePicture(size) {
@@ -86,21 +90,25 @@ class AppGroupIcon extends DockItem {
 
     /** Marks: for the windows of all its apps. */
     sync() {
-        this.setSpokenName(this.group.name, this.apps);
+        this.setSpokenName(this.title, this.apps);
         this._frame.show(this.apps.flatMap(app => this.dock.windowsFor(app).map(window => ({app, window}))));
         // The tasks of all of them, in the colour of the first that says how far it is, or is busy.
         const states = this.apps.map(app => this.dock.progressOf(app));
         const working = this.apps[states.findIndex(s => typeof s === 'number')] ?? this.apps[states.indexOf('busy')] ??
             this.apps[0];
         this._frame.showProgress(combine(states), this.dock.markColours(working));
-        this._frame.showBadges(this.dock.docks.windowGroups.withMembers(this.apps), this.group.name);
+        this._frame.showBadges(this.dock.docks.windowGroups.withMembers(this.apps), this.title);
         for (const item of this._stack?.items ?? [])
             item.sync();
     }
 
+    makeStack() {
+        return new AppGroupStack(this, this.menuSource);
+    }
+
     /** Fans the apps out above the folder, or closes them again. naming: ready to type its name */
     toggleStack({naming = false} = {}) {
-        this._stack ??= new AppGroupStack(this, this.menuSource);
+        this._stack ??= this.makeStack();
         if (this._stack.isOpen && !naming) {
             this._stack.close();
             return this._stack;
@@ -152,7 +160,7 @@ class AppGroupIcon extends DockItem {
 });
 
 /** One app in the stack. */
-const AppGroupItem = GObject.registerClass(
+export const AppGroupItem = GObject.registerClass(
 class AppGroupItem extends St.Button {
     constructor(groupIcon, app) {
         super({
@@ -162,7 +170,7 @@ class AppGroupItem extends St.Button {
             accessible_name: app.get_name(),
         });
         this._delegate = this; // DND source
-        this.inFolder = true;
+        this.inFolder = Boolean(groupIcon.group);
         this.dock = groupIcon.dock;
         this.app = app;
         const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});

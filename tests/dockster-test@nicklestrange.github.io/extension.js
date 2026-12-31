@@ -2,7 +2,7 @@
 //
 // Drives Dockster in a throwaway headless GNOME Shell and writes what it finds to $DOCKSTER_TEST_OUT; tests/shell.sh
 // starts it and checks the pictures. $DOCKSTER_TEST_PART is what to test: effects, dock, drag, files, progress, widgets, extras, desktop, sound, keys, apps,
-// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, recording, stacks, taskbar, top, pip, radial, solid, flyout, grouping, settings, media, mouse, fitting, finding, music, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
+// displays (two of them), hiding, hiding-more, hiding-two (displays), start (the start menu), notes, clipboard, passwords, backup, topbar, notices, alarms, screenshot, recording, stacks, taskbar, top, pip, radial, solid, flyout, grouping, settings, media, mouse, fitting, more-apps, finding, music, trim, background, popups, language, fresh (as just installed), clicks (many of them), or scales, with $DOCKSTER_TEST_SCALES (1,1.25).
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -32,6 +32,7 @@ import {mouseChecks} from './mouse.js';
 import {movingChecks} from './moving.js';
 import {accessChecks} from './access.js';
 import {magnifierChecks} from './magnifier.js';
+import {moreAppsChecks} from './moreApps.js';
 import {musicChecks} from './music.js';
 import {musicBarsChecks} from './musicBars.js';
 import {musicSoundChecks} from './musicSound.js';
@@ -67,6 +68,7 @@ import {superMoreChecks} from './superMore.js';
 import {superPictureChecks} from './superPictures.js';
 import {superChecks} from './superThemes.js';
 import {superReadableChecks} from './superReadable.js';
+import {superFittingChecks} from './superFitting.js';
 import {superSmallChecks} from './superSmall.js';
 import {superWidgetChecks} from './superWidgets.js';
 import {trimChecks} from './trim.js';
@@ -2497,6 +2499,10 @@ export default class DocksterTest extends Extension {
             await mendedChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'super-keys') {
             await superKeysChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'more-apps') {
+            await moreAppsChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'super-fitting') {
+            await superFittingChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'super-small') {
             await superSmallChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'super-widgets') {

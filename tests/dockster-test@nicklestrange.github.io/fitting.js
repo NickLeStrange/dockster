@@ -51,6 +51,7 @@ export async function fittingChecks(test, dock, win, {sleep, waitFor}) {
     s.reset('taskbar-title-width');
 
     // ---- Too much for the screen ----
+    s.set_boolean('shrink-icons', true);
     const folder = `${GLib.get_home_dir()}/.local/share/applications`, ids = Array.from({length: MANY}, (_v, i) => `org.test.Many${i}`);
     ids.forEach(id => GLib.file_set_contents(`${folder}/${id}.desktop`, `[Desktop Entry]\nType=Application\nName=${id}\nExec=true\nIcon=folder\n`));
     await waitFor(() => Shell.AppSystem.get_default().lookup_app(`${ids.at(-1)}.desktop`), 10000);
@@ -102,6 +103,8 @@ export async function fittingChecks(test, dock, win, {sleep, waitFor}) {
     await settle();
     await settle();
     check('with room again, all is as large as it was', dock.iconSize === wanted && await steady(), dock.iconSize);
+
+    s.reset('shrink-icons');
 
     // ---- The line around it ----
     const border = () => dock.look.backdrop._border?.get_theme_node(), widths = () => [0, 1, 2, 3].map(side => border()?.get_border_width(side)).join();

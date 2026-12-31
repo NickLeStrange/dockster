@@ -39,6 +39,37 @@ const MARGIN = 24; // px between the ring and the edge of the screen
 const ARROW = 44, ARROW_GAP = 14; // px
 const plain = text => text.toLocaleLowerCase();
 
+const isStill = () => !St.Settings.get().enable_animations || reducedMotion();
+const zooms = settings => settings.get_boolean('icon-zoom') && !isStill();
+
+const pagesFor = (contents, settings) => pagesOf(contents.sections, settings.get_int('radial-items'));
+
+/** Its icons as large as is set, or as fits on the screen. skin: a RadialSkin, or null */
+function sizeOfRing(dock, pages, skin) {
+    const {settings, monitor: {width, height}} = dock, scale = scaleFactor();
+    const most = Math.max(4, ...pages.map(({keys}) => keys.length));
+    const zoom = zooms(settings) ? (dock.iconZoomMax - 1) * 0.5 : 0;
+    const sizes = size => {
+        const length = (skin?.lengthOf(size) ?? size + 18) * scale, radius = ringRadius(most, length);
+        const rim = skin ? skin.rimOf(size) * scale : length * 0.72;
+        return {size, length, radius, outer: radius + rim + length * zoom};
+    };
+    const fits = ({outer}) => outer * 2 + MARGIN * 2 * scale <= height &&
+        (outer + (ARROW + ARROW_GAP * 2) * scale) * 2 <= width;
+    let found = sizes(settings.get_int('radial-icon-size'));
+    while (!fits(found) && found.size > 24)
+        found = sizes(found.size - 2);
+    return found;
+}
+
+/** Has the pictures made that a super theme has for the ring, so that they are there when it opens. */
+export function prepareRing(dock) {
+    const skin = new RadialSkin(dock.skin), pages = pagesFor(new RadialContents(dock), dock.settings);
+    const {size, radius, outer} = sizeOfRing(dock, pages, skin);
+    skin.iconSize = size;
+    skin.prepare({outer, radius, arrow: ARROW * scaleFactor(), keys: pages.flatMap(({keys}) => keys)});
+}
+
 export const Radial = GObject.registerClass({
     Signals: {'closed': {}},
 }, class Radial extends St.Widget {
@@ -70,7 +101,7 @@ export const Radial = GObject.registerClass({
         this._items = []; // [{item, angle, zoom}]
         this._leaving = []; // those of the page before
         this._contents = new RadialContents(dock);
-        this._pages = pagesOf(this._contents.sections, this._settings.get_int('radial-items'));
+        this._pages = pagesFor(this._contents, this._settings);
         this._page = 0;
         this._skin = dock.skin?.on ? new RadialSkin(dock.skin, () => this._dress()) : null;
         this._measure();
@@ -87,22 +118,8 @@ export const Radial = GObject.registerClass({
 
     // ---- What it looks like ----
 
-    /** As large as is set, or as fits on the screen. */
     _measure() {
-        const scale = scaleFactor();
-        const {width, height} = this;
-        const most = Math.max(4, ...this._pages.map(({keys}) => keys.length));
-        const zoom = this._zooms ? (this._dock.iconZoomMax - 1) * 0.5 : 0;
-        const sizes = size => {
-            const length = (this._skin?.lengthOf(size) ?? size + 18) * scale, radius = ringRadius(most, length);
-            const rim = this._skin ? this._skin.rimOf(size) * scale : length * 0.72;
-            return {size, length, radius, outer: radius + rim + length * zoom};
-        };
-        const fits = ({outer}) => outer * 2 + MARGIN * 2 * scale <= height &&
-            (outer + (ARROW + ARROW_GAP * 2) * scale) * 2 <= width;
-        let found = sizes(this._settings.get_int('radial-icon-size'));
-        while (!fits(found) && found.size > 24)
-            found = sizes(found.size - 2);
+        const found = sizeOfRing(this._dock, this._pages, this._skin);
         [this._iconSize, this._length, this._radius, this._outer] = [found.size, found.length, found.radius,
             found.outer];
         if (this._skin)
@@ -309,11 +326,11 @@ export const Radial = GObject.registerClass({
     // ---- Coming and going ----
 
     get _still() {
-        return !St.Settings.get().enable_animations || reducedMotion();
+        return isStill();
     }
 
     get _zooms() {
-        return this._settings.get_boolean('icon-zoom') && !this._still;
+        return zooms(this._settings);
     }
 
     get _animation() {

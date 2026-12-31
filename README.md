@@ -885,7 +885,7 @@ It follows high contrast, works with the keyboard alone and [talks to screen rea
 - **A peek at a window**, at its full size, when you rest the pointer on its small picture
 - **Icons that wiggle** when an app needs you, also on a hidden dock
 - **Window titles** beside the icons on a taskbar, if you like
-- **Icons that shrink** when there are too many for your screen
+- **A button for more apps** when there are too many for your screen, so your icons keep their size
 - **Files too** when you search in the start menu
 - **Straight to your desktop** when you log in
 - **Keep on Top** for a window that should stay in front

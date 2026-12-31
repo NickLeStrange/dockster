@@ -165,10 +165,12 @@ export const PanelSkin = GObject.registerClass({
         this.set_style(`background-color: ${cssColour(colour, gradient ? 0 : alpha)}; border-radius: ${radius}px; ` +
             `border: ${look.isPlain ? '2px' : look.dress ? '0' : '1px'} solid ` +
             `${cssColour(edge, look.isPlain ? 1 : 0.14 * Math.min(1, opacity * 2))};`);
-        this._frame?.destroy();
-        this._frame = look.dress ? new PanelFrame(look.dress) : null;
-        if (this._frame)
-            this.add_child(this._frame);
+        if (!look.dress || !this._frame?.isFor(look.dress)) { // (drawing one takes long)
+            this._frame?.destroy();
+            this._frame = look.dress ? new PanelFrame(look.dress) : null;
+            if (this._frame)
+                this.add_child(this._frame);
+        }
         if (gradient) {
             if (!this._fill) {
                 this._fill = new GradientFill({x_expand: true, y_expand: true});

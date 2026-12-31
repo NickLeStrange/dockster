@@ -2,6 +2,9 @@
 //
 // While the pictures of a super theme are being made or read, the dock stays out of sight, and a small sign says so.
 // Once all are there, the dock fades in. The sign takes no clicks: whatever is under it can be used meanwhile.
+//
+// What will open from the dock is prepared then too, so that nothing has to wait for it later: the radial dock, the
+// frame of fly-outs and menus, and the start menu.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -78,6 +81,12 @@ export class SuperLoading {
         this._docksAt.add(dock);
         dock.autohide.vanish();
         this._settled = 0;
+        this._toPrepare = [
+            () => this._docks.radial?.prepare(), // (what is on the dock may be known only now)
+            () => this._docks.superPanels.prepare(),
+            () => this._docksAt.forEach(one => one.widgetFor('show-start-menu')?.foresee()),
+        ];
+        this._hasAsked = false;
         if (this._tickId)
             return;
         this._since = GLib.get_monotonic_time();
@@ -92,11 +101,19 @@ export class SuperLoading {
     }
 
     _tick() {
+        if (!this._hasAsked) {
+            this._hasAsked = true;
+            this._try(() => this._docks.radial?.prepare()); // early: the bar counts its pictures too
+        }
         const waiting = [...this._docksAt], ms = (GLib.get_monotonic_time() - this._since) / 1000;
         const pictures = new Set([...waiting.map(dock => dock.skin.pictures), ...this._docks.superWidgets.pictures]);
         const all = [...pictures].filter(Boolean);
         const isBusy = all.some(one => one.isBusy) || waiting.some(dock => dock.mapped && !dock.width);
         this._settled = isBusy ? 0 : this._settled + 1;
+        if (this._settled >= SETTLED_TICKS && this._toPrepare.length && ms < LONGEST_MS) {
+            this._try(this._toPrepare.shift()); // one at a time: the sign goes on moving
+            return GLib.SOURCE_CONTINUE;
+        }
         if (this._settled >= SETTLED_TICKS || ms > LONGEST_MS) {
             this._tickId = 0;
             this._docksAt.clear();
@@ -112,6 +129,15 @@ export class SuperLoading {
         }
         this._sign?.show(this._part);
         return GLib.SOURCE_CONTINUE;
+    }
+
+    /** Whatever happens, the dock has to come back. */
+    _try(prepare) {
+        try {
+            prepare();
+        } catch (e) {
+            console.warn(`dockster: not prepared: ${e.message}`);
+        }
     }
 
     _end() {

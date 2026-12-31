@@ -539,9 +539,29 @@ turns back into a dock. To stop that, turn off *Stretch when a window is maximis
 *Auto-hide* to **Never**. Would you like a taskbar all the time? See the next part.
 
 ### When the dock gets full
-Do you have more apps open than fit on the screen? The icons get a little smaller, so that they all stay in view. Close a few, and they
-grow back to the size you chose. If you'd rather keep them the same size, turn off *Shrink to fit* on the settings' **Dock and taskbar** page. They
-never get so small that you can't make them out, so with a very great many some may still not fit.
+Do you have more apps than fit on the screen? Your icons keep their size, on a dock and on a taskbar. The apps there is no room for go
+under a small button beside the others, with a number that says how many are in it.
+
+![A full taskbar with the button at its end, and the apps in it shown above it](images/dock-more-apps.png)
+
+**Click the button** to see them. They work as they do on the dock: click one to go to it, or right-click it for its menu. The app you go to
+gets a place on the dock itself, and another one goes under the button for it.
+
+**What goes under it first?** Dockster makes room in this order:
+
+1. If a song's title is on the dock, it goes. Only its picture stays, and a click on it still shows the rest.
+2. If the taskbar shows window titles, they get shorter.
+3. Open apps that you haven't pinned go under the button. The one you used longest ago goes first.
+4. Only if your pinned apps don't fit by themselves, the last of those go too.
+
+The app you're using always stays on the dock. If your widgets alone are too much for the screen, the icons do get smaller, just as much as
+needed.
+
+Close a few apps, and everything comes back by itself.
+
+**Would you rather have smaller icons?** On the settings' **Dock and taskbar** page, under **Size and spacing**, turn on *Make the icons
+smaller instead*. All icons then shrink until they fit. If you'd like nothing to be done at all, turn off *Make everything fit*; some icons may
+then be off the screen.
 
 ## Room around your icons
 You decide how much empty room there is on the dock or taskbar: around the icons, and between them.

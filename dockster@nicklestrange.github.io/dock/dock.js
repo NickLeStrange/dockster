@@ -20,6 +20,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {isLight} from '../shared/colours.js';
 import {isUpright} from '../shared/dockPlace.js';
 import {_} from '../shared/language.js';
+import {MoreAppsIcon} from './moreApps.js';
 import {followAccent} from './accent.js';
 import {Arrangement} from './arrangement.js';
 import {AutoHide} from './autohide.js';
@@ -91,6 +92,7 @@ class Dockster extends St.BoxLayout {
         this._delegate = this.iconDrops.delegate;
         this.showApps = new ShowAppsButton(this);
         this.flyOut = new FlyOut(this); // the arrow, with the widgets kept behind it
+        this.moreApps = new MoreAppsIcon(this); // those there is no room for
         this.showDesktop = new ShowDesktopButton(this);
 
         // Space for windows is reserved by an actor of its own (placement.js), not by the dock itself.
@@ -298,7 +300,7 @@ class Dockster extends St.BoxLayout {
     }
 
     get appIcons() {
-        return [...this.icons, ...this.windowIcons.all, ...this.groupIcons];
+        return [...this.icons, ...this.windowIcons.all, ...this.groupIcons, this.moreApps];
     }
 
     /** An icon's length along the dock with the room around it, px. */
@@ -315,8 +317,8 @@ class Dockster extends St.BoxLayout {
 
     /** What can be used, by keyboard too: the same, but for lines, and the icons of single windows. */
     get usableItems() {
-        return this.zoomItems.filter(item => (item.placeKey || item.window) && item !== this.showDesktop &&
-            !(item instanceof OwnSeparator)).concat(this.skin?.endItems ?? []);
+        return this.zoomItems.filter(item => (item.placeKey || item.window || item === this.moreApps) &&
+            item !== this.showDesktop && !(item instanceof OwnSeparator)).concat(this.skin?.endItems ?? []);
     }
 
     /** What moves when the icons zoom: everything shown on the dock but the taskbar's spacers. */
@@ -330,9 +332,9 @@ class Dockster extends St.BoxLayout {
             ...this.widgets.filter(widget => widget.isTrash && widget.dock === this)];
     }
 
-    /** The app's icon, or that of the folder it is in. */
+    /** The app's icon, or that of what it is in. */
     iconFor(appId) {
-        return this.items.apps.get(appId) ?? this.groupWith(appId);
+        return this.moreApps.holds(appId) ? this.moreApps : this.items.apps.get(appId) ?? this.groupWith(appId);
     }
 
     /** The icon of the app folder this app is in, or null. */
@@ -531,6 +533,8 @@ class Dockster extends St.BoxLayout {
             if (icon.frame.showsWindow(focus) || icon.frame.showsWindow(last))
                 icon.sync();
         }
+        if (this.moreApps.visible)
+            this.placement.queueUpdate(); // what is in use is on the dock itself
         this.autohide.queueCheck();
     }
 
@@ -650,6 +654,7 @@ class Dockster extends St.BoxLayout {
         this.syncBadges(); // (their windows may be others now: windowGroups.js)
         this.autohide.queueCheck();
         this.skin?.sync();
+        this.docks.radial?.prepareSoon();
         this.placement.queueUpdate();
     }
 
@@ -667,6 +672,7 @@ class Dockster extends St.BoxLayout {
         this.fileDrops.stop();
         this.widgetDrops.stop();
         this.free.stop();
+        this.fit.stop();
         this.placement.stop();
         this.solid.stop();
         if (this._redisplayId) {

@@ -600,7 +600,11 @@
     </key>
     <key name="fit-icons" type="b">
       <default>true</default>
-      <summary>Icons get smaller when the dock is longer than the screen</summary>
+      <summary>When the dock is longer than the screen, some apps go under a button</summary>
+    </key>
+    <key name="shrink-icons" type="b">
+      <default>false</default>
+      <summary>Icons get smaller instead</summary>
     </key>
     <key name="drag-off" type="s">
       <choices>

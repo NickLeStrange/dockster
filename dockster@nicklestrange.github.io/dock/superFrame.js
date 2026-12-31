@@ -33,25 +33,51 @@ export function frameJobs({theme, density}) {
 /** [from, length] of its three parts, on something `whole` px long */
 const parts = (whole, corner) => [[0, corner], [corner, whole - 2 * corner], [whole - corner, corner]];
 
-/** The nine parts of a picture. */
+/**
+ * The nine parts of a picture. Each has itself mirrored after it, both ways, so there is no seam where it starts anew,
+ * and nothing of its far side shows at its edge: repeating one is much faster than having Cairo mirror it each time.
+ */
 function cut(picture, corner) {
-    const spans = parts(picture.getWidth(), corner);
+    const spans = parts(picture.getWidth(), corner), turns = [1, -1];
     return spans.map(([y, h]) => spans.map(([x, w]) => {
-        const piece = new Cairo.ImageSurface(Cairo.Format.ARGB32, w, h), cr = new Cairo.Context(piece);
-        cr.setSourceSurface(picture, -x, -y);
-        cr.paint();
+        const piece = new Cairo.ImageSurface(Cairo.Format.ARGB32, 2 * w, 2 * h);
+        const cr = new Cairo.Context(piece);
+        for (const sy of turns) {
+            for (const sx of turns) {
+                cr.save();
+                cr.rectangle(sx < 0 ? w : 0, sy < 0 ? h : 0, w, h);
+                cr.clip();
+                cr.translate(sx < 0 ? 2 * w : 0, sy < 0 ? 2 * h : 0);
+                cr.scale(sx, sy);
+                cr.setSourceSurface(picture, -x, -y);
+                cr.paint();
+                cr.restore();
+            }
+        }
         cr.$dispose();
         return piece;
     }));
 }
 
+const cutBefore = new WeakMap(); // look -> Map(which of its pictures -> those, cut)
+
+/** Reading and cutting takes long, and each thing that opens has a frame: once for all of them. */
+function cutOnce(look, which, corner, open) {
+    if (!cutBefore.has(look))
+        cutBefore.set(look, new Map());
+    const known = cutBefore.get(look);
+    if (!known.has(which))
+        known.set(which, open().map(picture => cut(picture, corner)));
+    return known.get(which);
+}
+
 /** Pictures cut in nine, one of them at a time. */
 const Nine = GObject.registerClass(
 class Nine extends St.DrawingArea {
-    constructor(pictures, corner) {
+    constructor(pieces, corner) {
         super();
         this._corner = corner;
-        this._all = pictures.map(picture => cut(picture, corner));
+        this._all = pieces;
         this._at = 0;
     }
 
@@ -71,12 +97,12 @@ class Nine extends St.DrawingArea {
             if (w <= 0 || h <= 0)
                 return;
             const pattern = new Cairo.SurfacePattern(piece);
-            pattern.setExtend(Cairo.Extend.REFLECT); // so there is no seam where it starts anew
+            pattern.setExtend(Cairo.Extend.REPEAT);
             cr.save();
             cr.rectangle(x, y, w, h);
             cr.clip();
             // (a corner that doesn't fit loses what is towards the middle)
-            cr.translate(i === 2 ? x + w - piece.getWidth() : x, j === 2 ? y + h - piece.getHeight() : y);
+            cr.translate(i === 2 ? x + w - piece.getWidth() / 2 : x, j === 2 ? y + h - piece.getHeight() / 2 : y);
             cr.setSource(pattern);
             cr.paint();
             cr.restore();
@@ -104,6 +130,7 @@ class PanelFrame extends St.Widget {
     constructor({skin}) {
         super({reactive: false, layout_manager: new Clutter.FixedLayout()});
         this._skin = skin;
+        this._madeFor = PanelFrame._sizesOf(skin);
         this._jobs = frameJobs(skin);
         this._places = []; // place(width, height), for all on it
         this.connect('destroy', () => {
@@ -113,6 +140,15 @@ class PanelFrame extends St.Widget {
         });
         if (!this._read())
             this._stopWaiting = skin.pictures.follow(() => this._read() && this.queue_relayout());
+    }
+
+    static _sizesOf({theme, density}) {
+        return [theme, density, scaleFactor()];
+    }
+
+    /** Whether it is still as this has it: {skin} */
+    isFor({skin}) {
+        return skin === this._skin && PanelFrame._sizesOf(skin).every((v, i) => v === this._madeFor[i]);
     }
 
     _read() {
@@ -140,7 +176,7 @@ class PanelFrame extends St.Widget {
         let still = [];
         const drawStill = () => {
             if (still.length)
-                this._addNine(parent, [this._together(still)]);
+                this._addNine(parent, still, () => [this._together(still)]);
             still = [];
         };
         for (const layer of layers) {
@@ -182,8 +218,10 @@ class PanelFrame extends St.Widget {
         return actor;
     }
 
-    _addNine(parent, pictures) {
-        return this._addWhole(parent, new Nine(pictures, this._corner));
+    /** open(): the pictures of these layers */
+    _addNine(parent, layers, open) {
+        const which = layers.map(({file, opacity}) => `${file} ${opacity}`).join();
+        return this._addWhole(parent, new Nine(cutOnce(this._look, which, this._corner, open), this._corner));
     }
 
     _move(actor, layer) {
@@ -199,14 +237,14 @@ class PanelFrame extends St.Widget {
             .map(v => v / density);
         const spans = isWide(w, this._side) || isWide(h, this._side);
         if (layer.kind === 'glow') {
-            this._move(this._addNine(parent, [this._open(layer)]), layer);
+            this._move(this._addNine(parent, [layer], () => [this._open(layer)]), layer);
         } else if (layer.kind === 'group' && spans) {
             const actor = this._addWhole(parent, new St.Widget({layout_manager: new Clutter.FixedLayout()}));
             this._addAll(actor, layer.layers);
             this._turnRound(actor, layer.x / density, layer.y / density);
             this._move(actor, layer);
         } else if (layer.kind === 'image' && spans) {
-            const actor = this._addNine(parent, this._framesOf(layer)), {clock} = this._skin;
+            const actor = this._addNine(parent, [layer], () => this._framesOf(layer)), {clock} = this._skin;
             actor.set_pivot_point(0.5, 0.5);
             this._move(actor, layer);
             if (layer.frames > 1) {
