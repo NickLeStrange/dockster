@@ -7,6 +7,8 @@ import Gio from 'gi://Gio';
 
 import {parseColour} from './colours.js';
 import {ALL_SOUNDS} from './soundLooks.js';
+import {Parts, PLACED} from './superParts.js';
+import {PATTERNS} from './superPattern.js';
 import {readShader} from './superShader.js';
 import {readXml, ThemeError} from './superXml.js';
 
@@ -34,9 +36,13 @@ const SIZES = {
     ...Object.fromEntries(['overlap', 'rise', 'slots-at'].map(key => [key, [-1000, 1000]])),
     'lowered': [10, 4000], 'lower-seconds': [0, 5], 'opacity': [0, 1],
 };
-const SOFT = ['blur', 'shadow', 'inner', 'bevel'];
+/** The same for numbers of a material */
+const LAID = {'joint': [0, 100], 'joint-depth': [0, 3], 'vary': [0, 1], 'shades': [0, 16], 'pixels': [0, 50]};
+const TAKES = ['turns', 'any'];
+const SOFT = ['blur', 'shadow', 'inner', 'bevel', 'outline'];
 export const SOFTEST = 100; // the most of those: what they cost grows with it
 const METERS = ['cpu', 'memory', 'disk', 'gpu', 'network'];
+const LONGEST_SUM = 1000; // numbers and signs in it
 const FONT = /^[\w ,-]*$/;
 const LAYOUTS = ['dock', 'taskbar'];
 const OWN_PARTS = Gio.File.new_for_uri(import.meta.url).resolve_relative_path('../../super-themes/parts');
@@ -48,7 +54,7 @@ export function calc(text, known, line) {
     const tokens = String(text).match(/\d*\.?\d+|[A-Za-z]+|[-+*/()]|\S/g) ?? [];
     let i = 0;
     const fail = () => {
-        throw new ThemeError(`“${text}” isn’t a size`, line);
+        throw new ThemeError(`“${String(text).slice(0, 60)}” isn’t a size`, line);
     };
     const atom = () => {
         const token = tokens[i++];
@@ -76,13 +82,24 @@ export function calc(text, known, line) {
             value = tokens[i++] === '+' ? value + product() : value - product();
         return value;
     };
+    if (tokens.length > LONGEST_SUM)
+        fail();
     const value = sum();
     return i < tokens.length || !Number.isFinite(value) ? fail() : value;
 }
 
+/** Whether this is a sum, and not only a number or a word */
+function isSum(text) {
+    try {
+        return /[-+*/]/.test(text) && Number.isFinite(calc(text, {w: 1, h: 1, l: 1, r: 1, m: 1}));
+    } catch {
+        return false;
+    }
+}
+
 /** The names of its pictures; also if there is something wrong with it, which readXml() wouldn't have. */
 export function picturesOf(text) {
-    const names = [...text.matchAll(/\sfile\s*=\s*(["'])(.*?)\1/g)].map(([, , name]) => name);
+    const names = [...text.matchAll(/\s[\w.-]+\s*=\s*(["'])(.*?)\1/g)].map(([, , name]) => name);
     return [...new Set(names)].filter(name => PICTURE.test(name)).slice(0, MOST_PICTURES);
 }
 
@@ -104,6 +121,7 @@ export class SuperTheme {
             throw new ThemeError('A theme starts with <supertheme>', this.root.line);
         this.name = this.root.get('name', '');
         this._colours = new Map(this._all('colours').flatMap(e => e.children).map(e => [e.get('name'), e.get('value')]));
+        this._filled = new Parts(isSum);
         this.parts = new Map(this._all('define').map(e => [e.get('name'), e]));
         this.light = this._readLight(this._all('light')[0]);
         this.materials = new Map(this._all('material').map(e => [e.get('name'), this._readMaterial(e)]));
@@ -156,7 +174,15 @@ export class SuperTheme {
         return {
             way: [Math.cos(from) * Math.cos(up), Math.sin(from) * Math.cos(up), Math.sin(up)],
             colour: this.colour(e?.get('colour') ?? '#ffffff', e?.line),
+            shades: this._laid(e, 'shades', 0), pixels: this._laid(e, 'pixels', 0),
         };
+    }
+
+    _laid(e, key, usual) {
+        const value = this.number(e, key, usual), [least, most] = LAID[key];
+        if (value < least || value > most)
+            throw new ThemeError(`${key} is from ${least} to ${most}`, e.line);
+        return value;
     }
 
     /** The ring round what the keyboard is on: it has to show on anything, whatever a theme says of it or not. */
@@ -175,7 +201,24 @@ export class SuperTheme {
             grain: n('grain', 0), size: Math.max(0.5, n('size', 5)), streak: Math.max(0.1, n('streak', 1)),
             shine: n('shine', 0.5), gloss: n('gloss', 24), wear: n('wear', 0),
             patina: e.has('patina') ? colour('patina') : null, amount: n('patina-amount', 0.4),
+            turn: n('turn', 0) * Math.PI / 180, pattern: this._readPattern(e),
+            shades: this._laid(e, 'shades', this.light.shades), pixels: this._laid(e, 'pixels', this.light.pixels),
         };
+    }
+
+    /** What it is laid of, or null */
+    _readPattern(e) {
+        const name = e.get('pattern');
+        if (!name)
+            return null;
+        if (!Object.hasOwn(PATTERNS, name))
+            throw new ThemeError(`pattern is one of: ${Object.keys(PATTERNS).join(', ')}`, e.line);
+        const usual = PATTERNS[name], sizes = e.get('pattern-size', `${usual.w} ${usual.h}`).trim().split(/\s+/);
+        const [w, h = w] = sizes.map(size => calc(size, {}, e.line));
+        if (Math.min(w, h) < 2 || Math.max(w, h) > 1000)
+            throw new ThemeError('pattern-size is from 2 to 1000', e.line);
+        return {at: usual.at, w, h, joint: this._laid(e, 'joint', usual.joint), depth: this._laid(e, 'joint-depth', 1),
+            vary: this._laid(e, 'vary', 0.12), colour: this.colour(e.get('joint-colour', e.get('dark', '#808080')), e.line)};
     }
 
     /**
@@ -213,7 +256,8 @@ export class SuperTheme {
             if (!['about', 'colours', 'light', 'material', 'widgets', 'define'].includes(e.name))
                 this._checkSizes(e);
             if (!['about', 'colours', 'light', 'material', 'widgets'].includes(e.name))
-                e.children.forEach(child => this._checkPart(child, e.name === 'define' ? [e] : []));
+                (e.name === 'define' ? this._filled.fill(e) : e).children
+                    .forEach(child => this._checkPart(child, e.name === 'define' ? [e.get('name')] : []));
         }
         this._widgets.forEach(e => this._checkSizes(e));
         this._widgets.forEach(e => e.children.forEach(child => this._checkPart(child)));
@@ -282,7 +326,7 @@ export class SuperTheme {
         this.files.set(name, stamp);
     }
 
-    /** around: the parts it is in. Each part is gone through once, however often it is used. */
+    /** around: names of the parts it is in. Each part is gone through once, however often it is used. */
     _checkPart(e, around = []) {
         if (!PARTS.includes(e.name))
             throw new ThemeError(`There is no <${e.name}>`, e.line);
@@ -298,6 +342,10 @@ export class SuperTheme {
             throw new ThemeError(`animate is one of: ${MOVES.join(', ')}`, e.line);
         if ((e.name === 'icon' || e.name === 'symbol') && this.number(e, 'inset', 0) > 45)
             throw new ThemeError('inset is 45 at most', e.line);
+        if (e.name === 'repeat' && e.has('take') && !TAKES.includes(e.get('take')))
+            throw new ThemeError(`take is one of: ${TAKES.join(', ')}`, e.line);
+        if (e.has('outline-colour'))
+            this.colour(e.get('outline-colour'), e.line);
         for (const key of SOFT) {
             if (Number(e.get(key)) > SOFTEST) // (one that is worked out later ends there)
                 throw new ThemeError(`${key} is ${SOFTEST} at most`, e.line);
@@ -306,22 +354,39 @@ export class SuperTheme {
             this.colour(e.get('colour'), e.line);
         if (e.name === 'plate' || e.name === 'symbol' && e.has('material'))
             this.material(e);
-        if (e.name === 'use') {
-            const part = this.part(e);
-            if (around.includes(part))
-                throw new ThemeError(`The part “${e.get('part')}” uses itself`, e.line);
-            if (!this._checked.has(part))
-                part.children.forEach(child => this._checkPart(child, [...around, part]));
-            this._checked.add(part);
-        }
+        if (e.name === 'use')
+            this._checkUse(e, around);
         e.children.forEach(child => this._checkPart(child, around));
     }
 
+    /** The part as it is, then with the settings it gets here: what is wrong with those is told with this line. */
+    _checkUse(e, around) {
+        const name = e.get('part'), part = this.part(e), usual = this._filled.fill(this.parts.get(name));
+        if (around.includes(name))
+            throw new ThemeError(`The part “${name}” uses itself`, e.line);
+        for (const one of [usual, part]) {
+            if (this._checked.has(one))
+                continue;
+            try {
+                one.children.forEach(child => this._checkPart(child, [...around, name]));
+            } catch (error) {
+                throw one === usual || !(error instanceof ThemeError) ? error : new ThemeError(error.what, e.line);
+            }
+            this._checked.add(one);
+        }
+    }
+
+    /** The part that a <use/> is for, with its settings filled in */
     part(e) {
         const name = e.get('part'), part = this.parts.get(name);
         if (!part)
             throw new ThemeError(`There is no part “${name}”`, e.line);
-        return part;
+        return this._filled.fill(part, e);
+    }
+
+    /** Whether it says where the part goes */
+    isPlaced(e) {
+        return PLACED.some(key => e.has(key));
     }
 
     /** The first element of this name in another, also in the parts that uses; or null. */

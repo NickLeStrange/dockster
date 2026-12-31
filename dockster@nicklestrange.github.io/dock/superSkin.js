@@ -19,6 +19,7 @@ import {shortDate} from '../shared/dates.js';
 import {pictureFolders} from '../shared/superTheme.js';
 import {isBuiltIn, readTheme, themeFile} from '../shared/superThemes.js';
 import {wornTheme} from '../shared/superWidgets.js';
+import {watchFile, watchFolder} from '../shared/watching.js';
 import {PRIMARY_AND_SECONDARY} from './buttons.js';
 import {SuperLook} from './superLook.js';
 import {isMeter, meterNow} from './superSign.js';
@@ -274,22 +275,20 @@ export class SuperSkin {
             return;
         this._stopWatching();
         this._watched = all;
-        const {WATCH_MOVES} = Gio.FileMonitorFlags;
-        this._monitors = [file.monitor_file(WATCH_MOVES, null),
-            ...folders.map(folder => folder.monitor_directory(WATCH_MOVES, null))];
-        this._monitors.forEach(monitor => monitor.connect('changed', () => {
+        const changed = () => {
             this._loadId ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
                 this._loadId = 0;
                 this._told = null;
                 this.load();
                 return GLib.SOURCE_REMOVE;
             });
-        }));
+        };
+        this._watches = [watchFile(file, changed), ...folders.map(folder => watchFolder(folder, changed))];
     }
 
     _stopWatching() {
-        this._monitors?.forEach(monitor => monitor.cancel());
-        this._monitors = this._watched = null;
+        this._watches?.forEach(stop => stop());
+        this._watches = this._watched = null;
     }
 
     /** All sizes on the dock are others now. */

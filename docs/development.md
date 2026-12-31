@@ -96,8 +96,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `gradients.js`, `colours.js`, `shapes.js`, `dates.js` | Drawing gradients; colours; rounded boxes; dates as text |
 | `dockPlace.js` | The places a dock can be in, for its menu, the settings and `placement.js` |
 | `language.js` | Which language to use, and the texts, dates and numbers in it |
-| `superXml.js`, `superTheme.js`, `superShader.js`, `superPath.js`, `superLight.js`, `superText.js` | Reading a super theme's XML; what it says, and what is wrong with it; which shaders are safe; its shapes, light and writing |
-| `superThemes.js`, `superWidgets.js`, `superPictures.js` | Which super themes there are; whose look a widget has; having pictures made and keeping them (`tools/superForge.js`, a program of its own, draws them) |
+| `superXml.js`, `superTheme.js`, `superParts.js`, `superShader.js`, `superPath.js`, `superLight.js`, `superPattern.js`, `superText.js` | Reading a super theme's XML; what it says, and what is wrong with it; parts with settings; which shaders are safe; its shapes, light, bricks and writing |
+| `superThemes.js`, `superWidgets.js`, `superPictures.js`, `superLookFile.js` | Which super themes there are; whose look a widget has; having pictures made and keeping them, and looking them over before they are shown (`tools/superForge.js`, a program of its own, draws them) |
 | `ownLooks.js` | Looks that the user made: what can be in them, and checking it ([how they are written](own-looks.md)) |
 | `looks.js`, `pen.js`, `moving.js` | All looks of the widgets, by their setting; what they are drawn with; which of the chosen ones move |
 | `digitalLooks.js`, `analogLooks.js`, `calendarLooks.js`, `meterLooks.js`, `bellLooks.js`, `trashLooks.js`, `trayLooks.js`, `workspaceLooks.js`, `startLooks.js`, `backgroundLooks.js` | The looks of each widget |
@@ -122,6 +122,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `petModel.js`, `petPoses.js`, `petThings.js`, `petToy.js`, `petCoats.js`, `petSigns.js`, `petMind.js`, `petGround.js`, `petLooks.js` | The desktop pet: draws it in pixels; how it is held in each move; all the things it has; how a toy rolls and bounces; its colours; the signs over its head; its needs and moods; what it can stand on; the button's looks |
 | `autostart.js`, `units.js`, `startupLooks.js` | Startup apps: the launchers in the autostart folders; what is made of what systemd says; the button's looks |
 | `drawings.js`, `layers.js`, `drawingTools.js` | Drawing on a screenshot or on the screen: how each kind of drawing looks; all of them, as layers to be changed; the names and pictures of the tools |
+| `watching.js` | Following changes in files and folders; if Linux allows no more of that, all goes on without |
 | `mindMap.js`, `mindLayout.js`, `mindDraw.js`, `mindFiles.js`, `mindPins.js` | Mind maps: what one is and how it changes; where each topic goes; drawing it, everywhere the same; their files; which are on the desktop |
 | `shellLink.js` | How Dockster's own windows and the dock talk to each other |
 | `noteColours.js`, `noteText.js` | Sticky notes: their colours; what is written in them, with its formatting |

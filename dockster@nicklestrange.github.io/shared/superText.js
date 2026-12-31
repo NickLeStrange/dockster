@@ -19,10 +19,12 @@ export const rgb = colour => colour.map(v => v / 255);
 
 /**
  * One line, smaller if it wouldn't fit. The rest: what superForge.js says of a <text>
+ * room: px left round its box for shadow and outline
  * least: px that can still be read. What is smaller gets as large as its box is high, and what is too long for that is
  * cut short.
  */
-export function write(cr, text, {w, h, size: wanted, weight, align, spacing, shadow, font, colours, least = 0}) {
+export function write(cr, text, {w, h, size: wanted, weight, align, spacing, shadow, outline = 0, outlineColour,
+    room = shadow, font, colours, least = 0}) {
     const size = Math.max(wanted, Math.min(least, h)), isSmall = size < least * SMALL;
     const layout = PangoCairo.create_layout(cr);
     const description = Pango.FontDescription.from_string(font || (isSmall ? CLEAR_FONT : FONT));
@@ -44,8 +46,8 @@ export function write(cr, text, {w, h, size: wanted, weight, align, spacing, sha
     const fit = Math.min(1, w / Math.max(1, width));
     const isDigits = /^[\d:%.,\s]+$/.test(text);
     const top = isDigits ? h / 2 - (ink.y + ink.height / 2) * fit : (h - height * fit) / 2; // (digits have no tails)
-    cr.translate(shadow + (align === 'middle' ? (w - width * fit) / 2 : align === 'end' ? w - width * fit : 0),
-        shadow + top);
+    cr.translate(room + (align === 'middle' ? (w - width * fit) / 2 : align === 'end' ? w - width * fit : 0),
+        room + top);
     cr.scale(fit, fit);
     for (let i = SHADOWS; shadow && i; i--) {
         cr.save();
@@ -57,6 +59,13 @@ export function write(cr, text, {w, h, size: wanted, weight, align, spacing, sha
         cr.strokePreserve();
         cr.fill();
         cr.restore();
+    }
+    if (outline && !PICTOGRAPH.test(text)) {
+        PangoCairo.layout_path(cr, layout);
+        cr.setSourceRGBA(...rgb(outlineColour), 1);
+        cr.setLineJoin(Cairo.LineJoin.ROUND);
+        cr.setLineWidth(2 * outline);
+        cr.stroke();
     }
     const shades = new Cairo.LinearGradient(0, ink.y, 0, ink.y + ink.height);
     colours.forEach((colour, i) => shades.addColorStopRGBA(i / Math.max(1, colours.length - 1), ...rgb(colour), 1));

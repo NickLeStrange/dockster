@@ -9,25 +9,20 @@ import GdkPixbuf from 'gi://GdkPixbuf';
 import GLib from 'gi://GLib';
 
 import {blur, lit} from '../shared/superLight.js';
+import {LARGEST, MOST_FRAMES, MOST_LAYERS, MOST_SHADERS, MOST_SPARKS} from '../shared/superLookFile.js';
 import {tracePath} from '../shared/superPath.js';
 import {readShader} from '../shared/superShader.js';
 import {calc, SOFTEST} from '../shared/superTheme.js';
 import {ThemeError} from '../shared/superXml.js';
 import {Images} from './superImages.js';
+import {copiesOf, moved, scaled, turned} from './superMatrix.js';
+import {enlarged, inSquares} from './superSquares.js';
 
 const TURN = 2 * Math.PI, RAD = Math.PI / 180;
-const MOST = 400; // times something is repeated
-const MOST_DRAWN = 8000, MOST_LAYERS = 300; // in one thing, all repeats and parts counted
-const LARGEST = 40e6; // px of one picture
-const MOST_FRAMES = 60, MOST_SHADERS = 8, MOST_ON_FRAME = 24; // that move, on the frame of fly-outs
+const MOST_DRAWN = 8000; // in one thing, all repeats and parts counted
+const MOST_ON_FRAME = 24; // that move, on the frame of fly-outs
+const LARGEST_SQUARE = 50; // units
 const CAPS = {butt: Cairo.LineCap.BUTT, round: Cairo.LineCap.ROUND, square: Cairo.LineCap.SQUARE};
-
-/** [a, b, c, d, e, f], as SVG has them: first `n`, then `m` */
-const times = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
-    m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
-const moved = (m, x, y) => times(m, [1, 0, 0, 1, x, y]);
-const scaled = (m, x, y = x) => times(m, [x, 0, 0, y, 0, 0]);
-const turned = (m, a) => times(m, [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]);
 
 const pixbufOf = (px, w, h) =>
     GdkPixbuf.Pixbuf.new_from_bytes(new GLib.Bytes(px), GdkPixbuf.Colorspace.RGB, true, 8, w, h, w * 4);
@@ -104,7 +99,7 @@ export class Painter {
             return;
         switch (e.name) {
         case 'use':
-            this._all(this.theme.part(e), matrix, layers);
+            this._all(this.theme.part(e), this.theme.isPlaced(e) ? this._inGroup(e, matrix) : matrix, layers);
             break;
         case 'shader':
             layers.push(this._shader(e, matrix));
@@ -125,11 +120,12 @@ export class Painter {
             break;
         }
         case 'repeat': {
-            const every = n('every', 0), from = n('from', 0), cx = n('cx', 0), cy = n('cy', 0);
-            const count = every > 0 ? Math.floor((n('to', w) - from) / every) + 1 : n('count', 1);
-            for (let i = 0; i < Math.min(MOST, count); i++)
-                this._all(e, moved(turned(moved(matrix, cx, cy), n('turn', 0) * RAD * i),
-                    from - cx + (every || n('x-step', 0)) * i, n('y-step', 0) * i - cy), layers);
+            const {_luck: luck = 0} = this;
+            for (const copy of copiesOf(e, matrix, this._n.bind(this), w, luck)) {
+                this._luck = copy.luck;
+                copy.children.forEach(child => this._add(child, copy.matrix, layers));
+            }
+            this._luck = luck;
             break;
         }
         case 'state':
@@ -206,8 +202,9 @@ export class Painter {
 
     /**
      * The shape as {alpha, x, y, w, h}, in px of the picture, with `room` px round it; null if there is nothing of it.
+     * grow: with an outline of so many units
      */
-    _mask(e, matrix, room = 1) {
+    _mask(e, matrix, room = 1, grow = 0) {
         const surface = this._surface(), cr = new Cairo.Context(surface);
         this._use(cr, matrix);
         this._trace(cr, e);
@@ -218,15 +215,20 @@ export class Painter {
         this._use(cr, matrix);
         cr.setSourceRGBA(1, 1, 1, 1);
         if (line) {
-            cr.setLineWidth(line);
+            cr.setLineWidth(line + 2 * grow);
             cr.setLineCap(CAPS[e.get('ends')] ?? Cairo.LineCap.BUTT);
             cr.setLineJoin(Cairo.LineJoin.ROUND);
+            cr.stroke();
+        } else if (grow) {
+            cr.fillPreserve();
+            cr.setLineWidth(2 * grow);
+            cr.setMiterLimit(3);
             cr.stroke();
         } else {
             cr.fill();
         }
         cr.$dispose();
-        const more = room + line * px;
+        const more = room + (line + 2 * grow) * px;
         const x = Math.floor(x1 - more), y = Math.floor(y1 - more);
         const w = Math.ceil(x2 + more) - x, h = Math.ceil(y2 + more) - y;
         const left = Math.max(0, x), top = Math.max(0, y);
@@ -240,6 +242,21 @@ export class Painter {
                 alpha[to++] = px4[from];
         }
         return {alpha, x, y, w, h};
+    }
+
+    /** The same in squares of so many units, or as it is without. */
+    _squared(mask, pixels) {
+        const {scale, bleed} = this, from = Math.round(bleed * scale);
+        const size = Math.round(Math.min(LARGEST_SQUARE, pixels) * scale);
+        return mask && size > 1 ? inSquares(mask, size, from, from) : mask;
+    }
+
+    /** What is under a shape with an outline: {mask, ink: sets its colour}, or null */
+    _outline(e, matrix, pixels) {
+        const grow = this._soft(e, 'outline', 0);
+        const mask = grow > 0 && this._squared(this._mask(e, matrix, 1, grow), pixels);
+        const colour = this.theme.colour(e.get('outline-colour', '#000000'), e.line).map(v => v / 255);
+        return mask ? {mask, ink: cr => cr.setSourceRGBA(...colour, 1)} : null;
     }
 
     _use(cr, [a, b, c, d, e, f]) {
@@ -271,11 +288,12 @@ export class Painter {
 
     _plate(target, e, matrix) {
         const n = (key, usual) => this._n(e, key, usual), {scale, theme} = this, shadow = this._soft(e, 'shadow', 0) * scale;
-        const mask = this._mask(e, matrix);
+        const material = theme.material(e), {pixels} = material, mask = this._squared(this._mask(e, matrix), pixels);
         if (!mask)
             return;
-        const {alpha, x, y, w, h} = mask, bevel = this._soft(e, 'bevel', 4), [lx, ly] = theme.light.way;
+        const bevel = this._soft(e, 'bevel', 4), [lx, ly] = theme.light.way, line = this._outline(e, matrix, pixels);
         if (shadow > 0) {
+            const {alpha, x, y, w, h} = line?.mask ?? mask;
             const room = Math.ceil(shadow * 1.6), wide = w + 2 * room, high = h + 2 * room;
             const under = new Uint8Array(wide * high);
             for (let j = 0; j < h; j++)
@@ -287,16 +305,20 @@ export class Painter {
                 h: high,
             });
         }
-        const px = lit(alpha, w, h, theme.material(e), theme.light, {
+        if (line)
+            this._through(target, line.ink, line.mask.alpha, line.mask);
+        const {x, y, w, h, small} = mask, size = small ? w / small.w : 1, one = small ?? mask;
+        const px = lit(one.alpha, one.w, one.h, material, theme.light, {
             bevel,
             raise: n('raise', bevel * 0.75),
             carve: e.get('carve') === 'yes',
-            scale,
-            left: x - this.bleed * scale,
-            top: y - this.bleed * scale,
+            scale: scale / size,
+            left: small ? small.x : x - this.bleed * scale,
+            top: small ? small.y : y - this.bleed * scale,
+            isHard: Boolean(small),
         });
         const cr = new Cairo.Context(target);
-        Gdk.cairo_set_source_pixbuf(cr, pixbufOf(px, w, h), x, y);
+        Gdk.cairo_set_source_pixbuf(cr, pixbufOf(small ? enlarged(px, small.w, size, 4) : px, w, h), x, y);
         cr.paint();
         cr.$dispose();
     }
@@ -325,15 +347,32 @@ export class Painter {
     _fill(target, e, matrix) {
         const n = (key, usual) => this._n(e, key, usual), {scale} = this;
         const inner = this._soft(e, 'inner', 0) * scale, soft = this._soft(e, 'blur', 0) * scale, opacity = n('opacity', 1);
-        const mask = this._mask(e, matrix, Math.ceil(3 * soft) + 1);
+        const pixels = soft > 0 ? 0 : n('pixels', this.theme.light.pixels);
+        const line = this._outline(e, matrix, pixels);
+        const mask = this._squared(this._mask(e, matrix, Math.ceil(3 * soft) + 1), pixels);
         if (!mask)
             return;
+        if (line)
+            this._through(target, line.ink, opacity < 1 ? this._around(line.mask, mask) : line.mask.alpha, line.mask,
+                opacity);
         let {alpha} = mask;
         if (inner > 0) // a shadow that falls into it
             alpha = this._within(mask, inner);
         else if (soft > 0)
             alpha = blur(alpha, mask.w, mask.h, soft);
         this._through(target, cr => this._setColours(cr, e, matrix, this._colours(e)), alpha, mask, opacity);
+    }
+
+    /** The larger shape without the other, for under what can be seen through. */
+    _around({alpha, x, y, w, h}, inner) {
+        const out = Uint8Array.from(alpha);
+        for (let j = Math.max(y, inner.y); j < Math.min(y + h, inner.y + inner.h); j++) {
+            for (let i = Math.max(x, inner.x); i < Math.min(x + w, inner.x + inner.w); i++) {
+                const at = (j - y) * w + i - x;
+                out[at] = Math.max(0, out[at] - inner.alpha[(j - inner.y) * inner.w + i - inner.x]);
+            }
+        }
+        return out;
     }
 
     _within({alpha, w, h}, sigma) {
@@ -541,13 +580,16 @@ export class Painter {
         const corners = [place(n('x', 0), n('y', 0)), place(n('x', 0) + n('w', w), n('y', 0) + n('h', h))];
         const [x, y] = [0, 1].map(i => Math.min(corners[0][i], corners[1][i]));
         const box = {x, y, w: Math.abs(corners[1][0] - corners[0][0]), h: Math.abs(corners[1][1] - corners[0][1])};
-        if (e.name === 'text')
+        if (e.name === 'text') {
+            const shadow = n('shadow', 0) * size, outline = this._soft(e, 'outline', 0) * size;
             return {...common, ...box, field: e.get('field'), text: e.text.trim(), size: n('size', 16) * size,
                 weight: n('weight', 500), align: e.get('align', 'start'), spacing: n('spacing', 0) * size,
-                shadow: n('shadow', 0) * size, font: e.get('font', ''),
+                shadow, outline, room: Math.max(shadow, outline), font: e.get('font', ''),
+                outlineColour: this.theme.colour(e.get('outline-colour', '#000000'), e.line),
                 colours: colours(e.has('fill') ? 'fill' : 'colour')};
+        }
         if (e.name === 'sparks')
-            return {...common, ...box, rise: n('rise', 60) * size, count: Math.min(60, n('count', 8)),
+            return {...common, ...box, rise: n('rise', 60) * size, count: Math.min(MOST_SPARKS, n('count', 8)),
                 unit: size, colour: colours('colour')[0]};
         if (e.name === 'sound') {
             const material = e.has('material') && this.theme.material(e);

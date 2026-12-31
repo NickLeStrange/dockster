@@ -3,10 +3,9 @@
 // The mind maps, each in a file of its own among Dockster's (shared/storage.js). Their window writes them; the dock
 // shows them.
 
-import Gio from 'gi://Gio';
-
 import {ID, readMap} from './mindMap.js';
 import {dataFile, filesIn, makeFolder, readFile, removeFile, writeFile} from './storage.js';
+import {watchFolder} from './watching.js';
 
 const FOLDER = 'mindmaps';
 
@@ -41,9 +40,7 @@ export const removeMap = id => ID.test(id) ? removeFile(mapFile(id)) : Promise.r
 export async function watchMaps(changed) {
     const folder = dataFile(FOLDER);
     await makeFolder(folder, {isPrivate: true});
-    const monitor = folder.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
     // (Saving writes another file, and gives it the name of the old one.)
-    monitor.connect('changed', (_m, ...files) =>
+    return watchFolder(folder, (...files) =>
         files.slice(0, 2).some(file => file?.get_basename().endsWith('.json')) && changed());
-    return () => monitor.cancel();
 }

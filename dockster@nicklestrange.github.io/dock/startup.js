@@ -9,6 +9,7 @@ import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
 import {add, ownFolder, readAutostart, remove, setOn} from '../shared/autostart.js';
+import {watchFolder} from '../shared/watching.js';
 import {launch} from './launching.js';
 import {Turns} from './turns.js';
 import {UserServices} from './userServices.js';
@@ -34,8 +35,7 @@ export class Startup {
         this._isWatched = true;
         if (!this._systemd) {
             this._systemd = new UserServices(() => this.look());
-            this._monitor = ownFolder().monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
-            this._monitor.connect('changed', () => this.look());
+            this._stopWatching = watchFolder(ownFolder(), () => this.look());
             Shell.AppSystem.get_default().connectObject('app-state-changed', () => this._tell(), this);
         }
         this.look();
@@ -52,8 +52,8 @@ export class Startup {
         if (this._isWatched || this._closing.size || !systemd)
             return;
         Shell.AppSystem.get_default().disconnectObject(this);
-        this._monitor.cancel();
-        this._monitor = this._systemd = null;
+        this._stopWatching();
+        this._stopWatching = this._systemd = null;
         this._turns.over().then(() => systemd.destroy()); // what was asked for last is still done
     }
 

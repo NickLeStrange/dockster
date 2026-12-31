@@ -11,13 +11,12 @@ import 'gi://Gtk?version=4.0';
 import System from 'system';
 
 import {useLanguage} from '../shared/language.js';
+import {MIND_MAPS} from '../shared/shellLink.js';
 import {MindWindow} from '../window/mindWindow.js';
 import {ownSettings} from './ownSettings.js';
 
-const APP_ID = 'io.github.nicklestrange.dockster.MindMaps'; // also in dock/appPictures.js
-
-GLib.set_prgname(APP_ID);
-const app = new Adw.Application({application_id: APP_ID, flags: Gio.ApplicationFlags.HANDLES_COMMAND_LINE});
+GLib.set_prgname(MIND_MAPS);
+const app = new Adw.Application({application_id: MIND_MAPS, flags: Gio.ApplicationFlags.HANDLES_COMMAND_LINE});
 let window = null;
 app.connect('command-line', (_app, line) => {
     const [, what] = line.get_arguments();
@@ -34,4 +33,4 @@ app.connect('command-line', (_app, line) => {
     window.load(what).catch(e => console.error(e));
     return 0;
 });
-app.runAsync([APP_ID, ...System.programArgs]);
+app.runAsync([MIND_MAPS, ...System.programArgs]);

@@ -169,7 +169,7 @@ export async function startupChecks(test, dock, win, {sleep, waitFor}) {
     check('the keyboard stays on the button that was pressed', global.stage.key_focus === tool('music-server', 'run'), `${global.stage.key_focus}`);
     await keys.press(0xff1b);
     await sleep(500);
-    check('Escape closes it, and it listens no more', !bubble().isOpen && !bubble().startup._systemd && !bubble().startup._monitor && log().trim().endsWith('Unsubscribe'), log().slice(-60));
+    check('Escape closes it, and it listens no more', !bubble().isOpen && !bubble().startup._systemd && !bubble().startup._stopWatching && log().trim().endsWith('Unsubscribe'), log().slice(-60));
     if (Main.extensionManager.lookup(BLUR)) {
         Main.extensionManager.enableExtension(BLUR);
         s.set_int('panels-transparency', 40);

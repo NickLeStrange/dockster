@@ -14,6 +14,7 @@ import {copyMap, copyName, isSameButTicks, newMap, newTopic, takeTicks, topicsOf
 import {isPinned, setPinned} from '../shared/mindPins.js';
 import {INTERFACE, PATH} from '../shared/shellLink.js';
 import {dataFile, readFile} from '../shared/storage.js';
+import {watchFile} from '../shared/watching.js';
 import {iconButton} from '../prefs/rows.js';
 import {LineIcon} from './icons.js';
 import {MindCanvas} from './mindCanvas.js';
@@ -53,9 +54,8 @@ class DocksterMindWindow extends Adw.ApplicationWindow {
     /** what: 'new', the id of a map, or nothing for the last one */
     async load(what) {
         this._watching.push(await watchMaps(() => this._readSoon()));
-        const file = dataFile('notes.json'), monitor = file.monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
-        monitor.connect('changed', () => this._readNotes().catch(e => console.warn(`dockster: ${e.message}`)));
-        this._watching.push(() => monitor.cancel());
+        this._watching.push(watchFile(dataFile('notes.json'),
+            () => this._readNotes().catch(e => console.warn(`dockster: ${e.message}`))));
         this._maps = await readMaps();
         this._maps.forEach(map => this._known.set(map.id, JSON.stringify(map)));
         await this._readNotes().catch(e => console.warn(`dockster: can't read the notes: ${e.message}`));

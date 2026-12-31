@@ -12,6 +12,7 @@ import System from 'system';
 
 import {Painter} from './superPainter.js';
 import {writePng} from '../shared/pngFile.js';
+import {readLook} from '../shared/superLookFile.js';
 import {SuperTheme} from '../shared/superTheme.js';
 
 const PROGRAM = new Gio.Credentials().get_unix_pid(); // several may be at the same one
@@ -55,7 +56,7 @@ const read = path => new TextDecoder().decode(GLib.file_get_contents(path)[1]);
 
 function isWhole(folder) {
     try {
-        return Boolean(JSON.parse(read(GLib.build_filenamev([folder, 'look.json']))).layers);
+        return Boolean(readLook(folder));
     } catch {
         return false;
     }
@@ -65,7 +66,7 @@ function isWhole(folder) {
 function draw(theme, {folder, element, ...size}) {
     if (isWhole(folder)) // another has made it meanwhile
         return;
-    removeAll(Gio.File.new_for_path(folder)); // left by a crash
+    removeAll(Gio.File.new_for_path(folder)); // left by a crash, or changed since
     const part = `${folder}.${PROGRAM}.part`;
     GLib.mkdir_with_parents(part, 0o700);
     let count = 0;

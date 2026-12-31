@@ -22,6 +22,10 @@ A super theme turns the whole dock into something else: a stone bar with glowing
 
 **Go further**
 - [Your own pictures](#your-own-pictures)
+- [Parts with settings](#parts-with-settings)
+- [No two alike](#no-two-alike)
+- [Bricks, planks and other patterns](#bricks-planks-and-other-patterns)
+- [Comics and old games](#comics-and-old-games)
 - [Make things move](#make-things-move)
 - [Shaders](#shaders)
 - [The radial dock](#the-radial-dock)
@@ -156,6 +160,8 @@ Put these at the top, right after `<supertheme …>`, and take the old slate out
 | `gloss` | How small and sharp they are | `10` satin, `60` glass |
 | `wear` | Bright, rubbed edges | `0.6` for something old |
 | `patina` `patina-amount` | A second colour in patches | Green on brass, rust on iron |
+
+It can also be laid of [bricks or planks](#bricks-planks-and-other-patterns), or be lit [as in a comic](#comics-and-old-games).
 
 ## Step 3: a slot with depth
 Now the slot gets a brass frame, and the icon sits inside it. What comes **after** `<icon/>` lies over the icon.
@@ -550,6 +556,102 @@ Draw all frames side by side in one file, each as wide as the others. `frames` s
 <image file="pictures/firefly.svg" w="40" h="40" frames="6" seconds="0.9"/>
 ```
 
+## Parts with settings
+> **New in Dockster 1.8.9**, as are the next three chapters. If you share a theme that uses them, say so: older versions can't read it.
+
+A part can have settings, so you draw something once and use it in many ways. Give the `<define>` any names you like, each with what it is unless you say otherwise. In the part, `{petals}` stands for that setting.
+
+```xml
+<define name="flower" petals="#f0402c" tall="30">
+  <fill x="-2" y="0-{tall}" w="4" h="{tall}" fill="#2c6a1c"/>
+  <repeat count="5" turn="72" cx="0" cy="0-{tall}">
+    <fill cx="0" cy="-7-{tall}" r="6" fill="{petals}" outline="1.5"/>
+  </repeat>
+  <fill cx="0" cy="0-{tall}" r="5" fill="#ffd84a" outline="1.5"/>
+</define>
+
+<slot for="*">
+  <use part="flower" x="30" y="90"/>
+  <use part="flower" x="65" y="90" petals="#c060ff" tall="50" scale="1.3" turn="8"/>
+</slot>
+```
+
+- A setting can be anything that goes in quotes: a colour, a size, a material, a picture, a word. It works between `<text>` and `</text>` and in a `<shader>`, too.
+- `x`, `y`, `turn`, `scale` and `flip` on a `<use/>` put the part somewhere, as a `<group>` would.
+- Parts can hand settings on to parts in them: `<use part="leaf" colour="{petals}"/>`.
+- Settings can't be called `w`, `h`, `l`, `r` or `m`, as those are sizes, nor `name`, `part`, `layout` or one of the five words above.
+
+## No two alike
+In nature, nothing is the same twice. A `<repeat>` can make each copy a little different:
+
+```xml
+<slot for="*" width="760" height="150">
+  <plate y="120" w="w" h="30" material="slate" bevel="3"/>
+  <repeat every="55" from="30" to="w-20" vary-x="14" vary-scale="0.35" vary-turn="14" take="any" seed="3">
+    <use part="flower" y="122"/>
+    <use part="flower" y="122" petals="#ffd84a" tall="44"/>
+    <use part="flower" y="122" petals="#f4f4ff" tall="20"/>
+  </repeat>
+</slot>
+```
+
+![A meadow with flowers in three colours: each stands, leans and is as large as it likes](images/super-themes/variation.png)
+
+| | What it does |
+|---|---|
+| `vary-x` `vary-y` | Moves each copy by up to so many units |
+| `vary-turn` | Turns each by up to so many degrees |
+| `vary-scale` | `0.3`: each is up to 30 % larger or smaller |
+| `chance` | `0.7`: about seven of ten are there, the others are left out |
+| `take="turns"` | Each copy gets one of the things in it, by turns: brick, brick, gold, brick, brick, gold |
+| `take="any"` | The same, but whichever comes |
+| `seed` | Don't like how it fell? Another number shuffles it |
+
+It is only shuffled once: your meadow looks the same every day. And each copy is turned and resized where the first thing in it stands, so flowers stay on the ground.
+
+## Bricks, planks and other patterns
+A material can be laid of pieces, with joints between them. Dockster makes each one catch the light, gives each its own grain and makes some a little darker than others.
+
+```xml
+<material name="brick" dark="#401408" base="#a04428" light="#e8a080" grain="0.6" size="2" shine="0.1"
+  pattern="bricks" joint-colour="#b8a890"/>
+<material name="floor" dark="#2a1408" base="#8a5a30" light="#e0b888" grain="0.5" streak="12" shine="0.2"
+  pattern="planks"/>
+<material name="mermaid" dark="#04302c" base="#138a70" light="#b0ffd8" shine="0.9" pattern="scales"/>
+```
+
+![Bricks, planks, tiles, squares, scales, weave, hexagons and cobbles](images/super-themes/patterns.png)
+
+| | What it does | If you don't say |
+|---|---|---|
+| `pattern` | `bricks`, `planks`, `tiles`, `squares`, `scales`, `weave`, `hexagons` or `cobbles`, as in the picture | None |
+| `pattern-size` | How wide and high a piece is: `"32 16"`, or one number for both | What suits the pattern |
+| `joint` | How wide the joints are. `0`: none | What suits the pattern |
+| `joint-depth` | How deep they are. `0` is flat, `2` very deep | `1` |
+| `joint-colour` | What is in them | As `dark` |
+| `vary` | How much lighter or darker one piece is than another, from `0` to `1` | `0.12` |
+| `turn` | Turns the pattern and the grain, in degrees. `90`: planks that stand | `0` |
+
+## Comics and old games
+Light usually runs smoothly from bright to dark. For a comic, or a game from long ago, let it go in steps, and draw a line round everything:
+
+```xml
+<material name="toon" dark="#5a0808" base="#d83020" light="#ffb090" shine="0.8" gloss="20" shades="4"/>
+<material name="arcade" dark="#5a0808" base="#d83020" light="#ffb090" shine="0.8" gloss="20" shades="4" pixels="4"/>
+
+<slot for="*">
+  <plate x="6" y="6" w="w-12" h="h-12" round="16" material="arcade" bevel="14" outline="4"/>
+  <icon inset="24"/>
+</slot>
+```
+
+![The same button and ball with smooth light, in steps with an outline, and in large squares](images/super-themes/shades.png)
+
+- **`shades`** on a material: how many there are between dark and light, from `2` to `16`.
+- **`pixels`** on a material or a `<fill/>`: it's drawn in squares, so many units large.
+- **`outline`** on a `<plate/>`, `<fill/>` or `<text>`: a line round it, so many units wide. `outline-colour` is black if you don't say.
+- **For the whole theme at once**, put `shades` and `pixels` on `<light/>`. Then Dockster's own signs have them too. A material with `shades="0"` or `pixels="0"` stays smooth.
+
 ## Make things move
 Anything can move. Put it in a `<group>` and say how with `animate`:
 
@@ -706,9 +808,9 @@ These go straight into `<supertheme name="…">`. Only `<dock>` has to be there.
 | | What it is | What you can say about it |
 |---|---|---|
 | `<colours>` | Names for colours, each a `<colour name="…" value="#rrggbb"/>` | |
-| `<light/>` | Where the light comes from | `from` (−120), `height` (45), `colour` (white) |
-| `<material/>` | Something to make things of | `name`, `dark`, `base`, `light`, `grain`, `size`, `streak`, `shine`, `gloss`, `wear`, `patina`, `patina-amount` |
-| `<define>` | A part, to be used with `<use/>` | `name` |
+| `<light/>` | Where the light comes from | `from` (−120), `height` (45), `colour` (white), [`shades`, `pixels`](#comics-and-old-games) |
+| `<material/>` | Something to make things of | `name`, `dark`, `base`, `light`, `grain`, `size`, `streak`, `shine`, `gloss`, `wear`, `patina`, `patina-amount`, `turn`, [`pattern` and what goes with it](#bricks-planks-and-other-patterns), [`shades`, `pixels`](#comics-and-old-games) |
+| `<define>` | A part, to be used with `<use/>` | `name`, and [settings of your own](#parts-with-settings) |
 | `<dock>` | The bar | `height` (120), `slots-at` (10), `padding` (12), `gap` (8), `bleed` (30), `lower-seconds` (0.42) |
 | `<slot>` | What an app or widget stands in | `for`, `width` (100), `bleed`, `layout` |
 | `<separator>` | The line between groups of apps. With `for="own"`: those the user added | `for`, `width` (20), `bleed` |
@@ -733,13 +835,13 @@ All of these can go in anything above.
 
 | | What it is | What you can say about it, besides its [shape](#shapes) |
 |---|---|---|
-| `<plate/>` | A solid piece, with light on it | `material`, `bevel` (4), `raise`, `carve="yes"`, `shadow` (0), `stroke` with `ends="round"` for a line |
-| `<fill/>` | Flat colour | `fill` (one colour or several), `direction="out"` for from the middle outwards, `opacity` (1), `blur` (0), `inner` for a shadow into it |
+| `<plate/>` | A solid piece, with light on it | `material`, `bevel` (4), `raise`, `carve="yes"`, `shadow` (0), `outline` (0), `outline-colour`, `stroke` with `ends="round"` for a line |
+| `<fill/>` | Flat colour | `fill` (one colour or several), `direction="out"` for from the middle outwards, `opacity` (1), `blur` (0), `inner` for a shadow into it, `outline` (0), `outline-colour`, `pixels` |
 | `<image/>` | A [picture of your own](#your-own-pictures) | `file`, `fit`, `slice`, `scale`, `opacity` (1), `frames`, `field`, `from`, `animate`, `seconds` |
 | `<shader>` | [Drawn by the graphics card](#shaders), as the lines in it say | `colour`, `file`, `field`, `speed` (1), `opacity` (1), `round` |
 | `<glow/>` | Light | `colour`, `opacity` (1), `blur` (6), `animate`, `seconds` (3) |
 | `<icon/>` `<symbol/>` | Where the app's or widget's own picture goes | `inset`: the room round it. `<symbol/>` in the slot for widgets: `colour` (white) of the signs that Dockster draws itself |
-| `<text/>` | Writing: `field`, or the words between `<text>` and `</text>` | `size` (16), `weight` (500), `font`, `colour` or `fill`, `align` (`start`, `middle`, `end`), `spacing`, `shadow` |
+| `<text/>` | Writing: `field`, or the words between `<text>` and `</text>` | `size` (16), `weight` (500), `font`, `colour` or `fill`, `align` (`start`, `middle`, `end`), `spacing`, `shadow`, `outline` (0), `outline-colour` |
 | `<liquid/>` | Liquid in a glass ball | `cx`, `cy`, `r`, `deep`, `colour`, `bright`, `speed` (1), `veins` (0.7), `bubbles` (0.4) |
 | `<bar/>` | A strip as long as your battery is full, with light running along it | `field="battery"`, `x`, `y`, `w`, `h`, `fill`, `colour` |
 | `<sparks/>` | Glowing specks that rise | `x`, `y`, `w`: where they start. `rise` (60), `count` (8), `colour`, `seconds` |
@@ -749,10 +851,10 @@ All of these can go in anything above.
 | `<sound/>` | The [sound of the music](#the-sound-of-the-music), as it goes on | `x`, `y`, `w`, `h`, `like`, `fill` or `material`, `lit="yes"`, `opacity` |
 | `<apps/>` | In `background-apps`: the app's icon | `x`, `y`, `w`, `h` |
 | `<state>` | Layers for one situation | `when` |
-| `<use/>` | A part from a `<define>` | `part` |
+| `<use/>` | A part from a `<define>` | `part`, `x`, `y`, `turn`, `scale`, `flip`, and [the part's settings](#parts-with-settings) |
 | `<group>` | Moves, turns, resizes or turns over what is in it, or [makes it move](#make-things-move) | `x`, `y`, `turn`, `scale`, `flip`; `animate`, `seconds`, `amount`, `delay`, `way`, `cx`, `cy` |
 | `<mirror>` | What is in it, and its mirror image | `at`, `way="down"` |
-| `<repeat>` | What is in it, many times (400 at most) | `every`, `from`, `to`; or `count` with `turn`, `cx`, `cy`, `x-step`, `y-step` |
+| `<repeat>` | What is in it, many times (400 at most) | `every`, `from`, `to`; or `count` with `turn`, `cx`, `cy`, `x-step`, `y-step`. [So that they differ](#no-two-alike): `vary-x`, `vary-y`, `vary-turn`, `vary-scale`, `chance`, `take`, `seed` |
 
 **Writing that can be read.** With icons of 32 pixels a slot is only about 45 pixels high, so a `size` of 16 is hardly 7 pixels there. Dockster helps: small writing gets a plain font, and it grows to 11 pixels if its box is high enough (`h`). What is too long then ends in “…”. So:
 
@@ -762,7 +864,7 @@ All of these can go in anything above.
 
 A dock's icon is as large as in **Icon size** in the settings. The slot grows round it, by the `inset` you give the `<icon/>`.
 
-`bevel`, `shadow`, `blur` and `inner` are 100 at most: soft edges take long to draw.
+`bevel`, `shadow`, `blur`, `inner` and `outline` are 100 at most: soft edges take long to draw.
 
 ## Shapes
 Plates, fills and glows have one of three shapes.
@@ -789,6 +891,8 @@ Anywhere a number goes, you can do sums with `+`, `-`, `*`, `/` and brackets. Th
 | The middle | `w/2` |
 | 10 from the right | `w-10` |
 | A strip between the corners of a taskbar | `x="l" w="r-l"` |
+
+One sum can have up to 1000 numbers and signs, so you won't run out.
 
 ## States and texts
 **States**, for `<state when="…">`:
@@ -972,6 +1076,7 @@ A notification says what is wrong and where. The number is the line in your file
 | *There is no picture "tile.png"* | It isn't in the theme's folder, or is spelled another way. Capitals matter |
 | *"…" isn't the name of a picture* | It has to be a png, jpg, webp or svg inside the theme's folder |
 | *"wvae" isn't known in a shader* | A typing mistake, or something shaders [can't use](#shaders) |
+| *The part "flower" has no setting "petal"* | A typing mistake, or the `<define>` doesn't name it |
 | *The part "ring" uses itself* | A `<define>` may not contain a `<use/>` of itself |
 
 And if there is no message, but it looks wrong:
@@ -983,7 +1088,7 @@ And if there is no message, but it looks wrong:
 | The icon is hidden | Put `<icon/>` after your fills |
 | It looks flat | Give plates more `bevel` and a `shadow`, and make `dark` and `light` differ more |
 | It looks like plastic | Add some `grain`, and less `shine` |
-| Nothing changes when you save | Check in the settings that **Super theme** shows your theme, and that you saved the file in **Your themes** |
+| Nothing changes when you save | Check in the settings that **Super theme** shows your theme, and that you saved the file in **Your themes**. If so, too many programs may be following files at once: switch **Use a super theme** off and on, or log out and back in |
 | A shader shows nothing | Check that numbers have a point, such as `2.0`, and that `result` isn't see-through |
 | No orb | Turn its meter on under **Widgets** |
 | A widget doesn't have your look | It may have been given another. Under **Widgets**, click its look, then **Super themes** and **Automatic** |

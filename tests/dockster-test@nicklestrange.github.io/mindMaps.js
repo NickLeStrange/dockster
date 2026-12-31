@@ -182,26 +182,41 @@ export async function mindMapChecks(test, dock, win, {sleep, waitFor}) {
     check('Ctrl+Z undoes it', maps.items[0].root.text === 'party', maps.items[0].root.text);
     const asks = (method, text) => Gio.DBus.session.call('org.gnome.Shell', '/io/github/nicklestrange/dockster',
         `${CLASS.replace('MindMaps', 'Notes')}`, method, new GLib.Variant('(s)', [text]), null, 0, 5000, null);
+    const isRefused = (...what) => asks(...what).then(() => false, e => e.message.includes('NotAllowed'));
+    const had = docks.notes.items.length;
+    check('another program can’t have notes made or shown', await isRefused('New', 'Spam') && await isRefused('Open', 'hotel') &&
+        docks.notes.items.length === had && !stickies.board?.mapped);
+    wasOpen.delete(global.get_current_time());
+    await waitFor(() => !windows().length, 5000);
+    check('the window closes', !windows().length);
+
+    // ---- What that window asks for: here, the test has its name ----
+    check('nor while the window isn’t there', await isRefused('New', 'Spam') && docks.notes.items.length === had);
+    const nameId = await new Promise(resolve => {
+        const own = Gio.DBus.session.own_name(CLASS, Gio.BusNameOwnerFlags.NONE, () => resolve(own), null);
+    });
     const [id] = (await asks('New', 'From a map')).deepUnpack();
     await sleep(500);
     check('the window can have a new note made', docks.notes.items[0].id === id && docks.notes.items[0].title === 'From a map' && stickies.board?.mapped);
     stickies.stick(docks.notes.items[0]);
     stickies.board.close();
     await sleep(300);
-    wasOpen.activate(global.get_current_time());
+    win.activate(global.get_current_time());
     await sleep(500);
     await asks('Open', id);
     await sleep(500);
     check('and one on the desktop come in front', global.window_group.get_last_child() === stickies.layer);
-    wasOpen.activate(global.get_current_time());
+    win.activate(global.get_current_time());
     global.stage.set_key_focus(null);
     await sleep(600);
     check('until a window is used again', global.window_group.get_last_child() !== stickies.layer);
     const refused = await asks('Open', 'nothing').then(() => false, () => true);
     check('a note that isn’t there is said so', refused);
-    wasOpen.delete(global.get_current_time());
-    await waitFor(() => !windows().length, 5000);
-    check('the window closes', !windows().length);
+    const answers = [];
+    for (let i = 0; i < 30; i++)
+        answers.push(await isRefused('Open', 'nothing'));
+    check('and it can’t ask without end', answers.filter(Boolean).length === 13 && await isRefused('New', 'Spam'), answers.filter(Boolean).length);
+    Gio.DBus.session.unown_name(nameId);
 
     // ---- The menu, the look and the blur ----
     await mouse.click(widget(), Clutter.BUTTON_SECONDARY);

@@ -247,8 +247,8 @@ class SuperLook extends St.Widget {
     }
 
     _text(layer) {
-        const {x, y, w, h, shadow, field, text} = layer;
-        const actor = new Drawing({x: x - shadow, y: y - shadow, w: w + 2 * shadow, h: h + 2 * shadow}, this._density,
+        const {x, y, w, h, room, field, text} = layer;
+        const actor = new Drawing({x: x - room, y: y - room, w: w + 2 * room, h: h + 2 * room}, this._density,
             cr => {
                 const words = field ? this._fields[field] ?? '' : text;
                 if (words !== '')

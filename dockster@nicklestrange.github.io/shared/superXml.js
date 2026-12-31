@@ -13,6 +13,7 @@ export class ThemeError extends Error {
     constructor(message, line = 0) {
         super(line ? `Line ${line}: ${message}` : message);
         this.line = line;
+        this.what = message;
     }
 }
 

@@ -117,7 +117,7 @@ const PAINT = {
     },
     text: (cr, layer, {fields}) => {
         const words = layer.field ? fields[layer.field] ?? '' : layer.text;
-        cr.translate(layer.x - layer.shadow, layer.y - layer.shadow);
+        cr.translate(layer.x - layer.room, layer.y - layer.room);
         if (words !== '')
             write(cr, words, layer);
     },

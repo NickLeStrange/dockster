@@ -6,6 +6,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {readLook} from './superLookFile.js';
+
 Gio._promisify(Gio.Subprocess.prototype, 'wait_async');
 
 /** The next line of a stream as text, or null. (GNOME has read_line_async itself give bytes.) */
@@ -22,7 +24,7 @@ const nextLine = (stream, cancellable) => new Promise((resolve, reject) => {
 
 const FORGE = Gio.File.new_for_uri(import.meta.url).resolve_relative_path('../../tools/superForge.js').get_path();
 const QUIET_S = 60; // with nothing done, a program that draws is ended
-const VERSION = 6; // of how they are drawn: with another, all are made anew
+const VERSION = 7; // of how they are drawn: with another, all are made anew
 const MOST_AT_ONCE = Math.min(3, Math.ceil(GLib.get_num_processors() / 2)); // programs that draw
 
 export class SuperPictures {
@@ -56,11 +58,10 @@ export class SuperPictures {
             });
     }
 
-    /** Whether they are there, and whole. */
+    /** Whether they are there, whole, and nothing but what a theme can have. */
     _read(folder) {
         try {
-            const [, bytes] = GLib.file_get_contents(`${folder}/look.json`);
-            this._looks.set(folder, {folder, ...JSON.parse(new TextDecoder().decode(bytes))});
+            this._looks.set(folder, {...readLook(folder), folder});
             return true;
         } catch {
             this._looks.delete(folder);

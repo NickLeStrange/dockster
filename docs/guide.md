@@ -2520,6 +2520,9 @@ your system's **Settings → Accessibility**, and the choice for pointing isn't 
 **The clipboard or the passwords ask for OpenSSL.** That's the program that does the encrypting. Install the package
 “openssl” from your software centre or with your system's package manager.
 
+**A mind map I changed still looks the old way on the dock, or a new startup app isn't listed.** Dockster notices such changes by
+itself, but Linux lets your programs follow only so many files at once. If many programs do, close some of them, then log out and back in.
+
 **An app plays sound, but has no speaker.** It appears after a quarter of a second, so short pings don't show it. The app also has to
 be on the dock, pinned or open.
 

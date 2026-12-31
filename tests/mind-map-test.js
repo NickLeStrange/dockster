@@ -137,5 +137,12 @@ check('no two on top of each other, in any layout', [...new Set(problems)], []);
     check('one that is there goes with all under it', shape(canvas.map.root), 'all');
 }
 
+// Linux lets a user's programs follow only so many files at once
+const {watchFolder} = await load('watching');
+const full = {get_path: () => 'maps', monitor_directory: () => {
+    throw new Error('no more');
+}};
+check('all goes on if a folder can’t be followed', watchFolder(full, () => {})() === undefined);
+
 print(failed ? `${failed} failed` : 'mind maps: all as it should be');
 System.exit(failed ? 1 : 0);

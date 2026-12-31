@@ -75,6 +75,55 @@ async function pictureChecks() {
     check('damaged ones are made again, once', await waitFor(() => again.pictures.get(again.job(60)) && !again.pictures.isBusy) &&
         again.pictures.asked === 1 && !again.said.wrong.length, `${again.pictures.asked} ${again.said.wrong}`);
 
+    // Changed by another program: they are made anew, and nothing of the change is shown
+    const file = `${look}/look.json`, good = JSON.parse(new TextDecoder().decode(GLib.file_get_contents(file)[1]));
+    const shader = {kind: 'shader', x: 0, y: 0, w: 60, h: 60, size: [60, 60], colours: [[1, 1, 1]], speed: 1, round: 0, opacity: 1,
+        seconds: 3, unit: 1, delay: 0, code: 'result = vec4(1.0);'};
+    const write = layers => GLib.file_set_contents(file, JSON.stringify({...good, layers}));
+    const [still] = good.layers, png = `${look}/${still.file}`;
+    const ATTACKS = {
+        'a shader with a loop': () => write([{...shader, code: 'for (int i = 0; i < 100000000; i++) result += vec4(0.1);'}]),
+        'one that breaks out of its place': () => write([{...shader, code: '} void main() {'}]),
+        'one full of noise': () => write([{...shader, code: `result = vec4(${'clouds(p) + '.repeat(40)}0.0);`}]),
+        'very many shaders': () => write(Array(9).fill(shader)),
+        'shaders deep in groups': () => write([{kind: 'group', x: 0, y: 0, opacity: 1, unit: 1, seconds: 1, layers: [{kind: 'state', when: 'hover', layers: Array(9).fill(shader)}]}]),
+        'thousands of layers': () => write(Array(5000).fill(still)),
+        'ever so many sparks': () => write([{kind: 'sparks', x: 0, y: 0, w: 60, h: 60, rise: 60, count: 1e7, unit: 1, seconds: 1, colour: [1, 1, 1]}]),
+        'writing of a huge size': () => write([{kind: 'text', x: 0, y: 0, w: 1e6, h: 1e6, text: 'a', room: 0, size: 9, weight: 500, spacing: 0, shadow: 0, colours: [[1, 1, 1]]}]),
+        'a group of nothing': () => write([{kind: 'group', x: 0, y: 0, opacity: 1}]),
+        'a state of nothing': () => write([{kind: 'state', when: 'hover'}]),
+        'a picture without its file': () => write([{kind: 'still'}]),
+        'a shader without colours': () => write([{kind: 'shader', w: 4, h: 4, round: 0, speed: 1, code: 'result = vec4(1.0);'}]),
+        'a list that isn’t one': () => write({length: 1}),
+        'nothing for a layer': () => write([null]),
+        'words for numbers': () => write([{...still, x: 'far'}]),
+        'a picture from elsewhere': () => write([{...still, file: '../../../../../a.png'}]),
+        'a picture that says it is huge': () => {
+            const [, bytes] = GLib.file_get_contents(png);
+            new DataView(bytes.buffer).setUint32(16, 60000);
+            new DataView(bytes.buffer).setUint32(20, 60000);
+            GLib.file_set_contents(png, bytes);
+        },
+        'a pipe instead of a picture': () => GLib.spawn_command_line_sync(`sh -c 'rm ${png} && mkfifo ${png}'`),
+        'a pipe instead of what says how': () => GLib.spawn_command_line_sync(`sh -c 'rm ${file} && mkfifo ${file}'`),
+        'a link to something endless': () => GLib.spawn_command_line_sync(`ln -sf /dev/zero ${file}`),
+    };
+    for (const [name, attack] of Object.entries(ATTACKS)) {
+        attack();
+        const shown = open(theme(GOOD)), first = shown.pictures.get(shown.job(60));
+        const isBack = await waitFor(() => shown.pictures.get(shown.job(60)) && !shown.pictures.isBusy);
+        const now = shown.pictures.get(shown.job(60));
+        check(`${name} isn’t shown, and is made right`, first === null && isBack && !shown.said.wrong.length &&
+            JSON.stringify(now.layers) === JSON.stringify(good.layers), `${shown.said.wrong} ${JSON.stringify(now)?.slice(0, 200)}`);
+    }
+    write([shader]);
+    const allowed = open(theme(GOOD));
+    check('what a theme can have is let through', allowed.pictures.get(allowed.job(60))?.layers[0].kind === 'shader');
+    GLib.spawn_command_line_sync(`rm -r ${look}`);
+    const before = open(theme(GOOD));
+    before.pictures.get(before.job(60));
+    await waitFor(() => before.pictures.get(before.job(60)));
+
     // Cleared away while they are used
     GLib.spawn_command_line_sync(`rm -r ${folder}`);
     check('those that were cleared away come back', !pictures.get(job(60)) && await waitFor(() => pictures.get(job(60))));
