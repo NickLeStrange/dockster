@@ -16,7 +16,7 @@ A taskbar when you want one, a dock when you don’t.
 ![Created with Claude](https://img.shields.io/badge/Created%20with-Claude-d97757?logo=claude&logoColor=white)
 
 [**⬇ Download**](https://github.com/NickLeStrange/dockster/releases/latest/download/dockster.zip) &nbsp;·&nbsp;
-[**Install**](#install) &nbsp;·&nbsp; [**What it does**](#what-it-does) &nbsp;·&nbsp; [**Guide**](docs/guide.md) &nbsp;·&nbsp; [**Questions**](#questions)
+[**Install**](#install) &nbsp;·&nbsp; [**What it does**](#what-it-does) &nbsp;·&nbsp; [**Guide**](docs/guide.md) &nbsp;·&nbsp; [**Theme Designer**](https://github.com/NickLeStrange/dockster-theme-designer) &nbsp;·&nbsp; [**Questions**](#questions)
 
 </div>
 
@@ -106,7 +106,16 @@ now also with bricks and planks, comic looks and pixels as in old games.
 
 They're off until you switch them on, and still being tested.
 
-[**Make your own super theme →**](docs/super-themes.md)
+### 🎨 Make your own with the Theme Designer
+
+<a href="https://github.com/NickLeStrange/dockster-theme-designer"><img src="docs/images/super-themes/designer.gif" alt="The Theme Designer: a plain bar gets other colours, leaves drawn by hand, a red glow and a crown" width="80%"></a>
+
+Click, drag and draw, and see your dock while you work. It's an app of its own, in one file.
+
+[**⬇ Download the Theme Designer**](https://github.com/NickLeStrange/dockster-theme-designer/releases/latest/download/Dockster_Theme_Designer-x86_64.AppImage) &nbsp;·&nbsp;
+[**What it can do, and help**](https://github.com/NickLeStrange/dockster-theme-designer)
+
+Rather write it as text? [**The guide to super themes →**](docs/super-themes.md)
 
 </div>
 
@@ -957,6 +966,7 @@ where you want it.
 
 - **[How to use Dockster](docs/guide.md):** first steps, every feature, and what to do when something isn't right.
 - **[Every setting, explained](docs/settings.md):** a list to look things up in.
+- **[Theme Designer](https://github.com/NickLeStrange/dockster-theme-designer):** an app to make your own super theme, with a guide and lessons.
 
 ## Questions
 

@@ -1,6 +1,9 @@
 # Make your own super theme
 A super theme turns the whole dock into something else: a stone bar with glowing orbs, a wooden tray with cups, the bridge of a spaceship. This guide takes you from an empty file to a finished theme. You need a text editor and some curiosity, but no programming.
 
+> [!TIP]
+> **Rather click and drag?** With the **[Theme Designer](https://github.com/NickLeStrange/dockster-theme-designer)** you make a super theme without writing a line. [Download it](https://github.com/NickLeStrange/dockster-theme-designer/releases/latest/download/Dockster_Theme_Designer-x86_64.AppImage): it's an app in one file. This guide is for writing a theme as text, and explains every word of it.
+
 > [!NOTE]
 > Super themes are experimental. They're still being tested, and a theme you make now may need small changes later. Something odd? [Tell us](https://github.com/NickLeStrange/dockster/issues).
 

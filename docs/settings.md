@@ -142,7 +142,7 @@ One look for everything, or your own colours for each part.
 ![The page Colours and themes](images/settings-page-colours.png)
 
 ### Super themes
-Turn the whole dock into something else, with slots, orbs and moving light. For a dock or taskbar at the bottom of the screen. [How to make your own](super-themes.md)
+Turn the whole dock into something else, with slots, orbs and moving light. For a dock or taskbar at the bottom of the screen. Make your own by clicking and dragging, with the [Theme Designer](https://github.com/NickLeStrange/dockster-theme-designer), or [as text](super-themes.md).
 
 > [!NOTE]
 > Super themes are experimental. They're still being tested, and a theme you make now may need small changes later.
