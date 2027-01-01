@@ -38,6 +38,8 @@ import {musicBarsChecks} from './musicBars.js';
 import {musicSoundChecks} from './musicSound.js';
 import {mendedChecks} from './mended.js';
 import {superFramesChecks} from './superFrames.js';
+import {superAppsChecks} from './superApps.js';
+import {superDesktopChecks} from './superDesktop.js';
 import {superKeysChecks} from './superKeys.js';
 import {musicMoreChecks} from './musicMore.js';
 import {noteChecks} from './notes.js';
@@ -2496,6 +2498,10 @@ export default class DocksterTest extends Extension {
             await superPictureChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'super-readable') {
             await superReadableChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'super-apps') {
+            await superAppsChecks(this, dock, {sleep, waitFor});
+        } else if (PART.startsWith('super-desktop')) {
+            await superDesktopChecks(this, dock, win, {sleep, waitFor}, PART);
         } else if (PART === 'super-frames') {
             await superFramesChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'mended') {

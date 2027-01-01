@@ -106,6 +106,11 @@ now also with bricks and planks, comic looks and pixels as in old games.
 
 They're off until you switch them on, and still being tested.
 
+<img src="docs/images/super-themes/desktop.png" alt="GNOME's top bar and calendar in four super themes: in iron and gold, in wood with leaves, in slate and brass, and as a night sky with lanterns" width="80%">
+
+**The rest of GNOME comes along:** the top bar, its menus, notifications, dialogs and the overview.<br>
+Your apps can have its colours too, if you like. One click brings GNOME's own look back.
+
 ### 🎨 Make your own with the Theme Designer
 
 <a href="https://github.com/NickLeStrange/dockster-theme-designer"><img src="docs/images/super-themes/designer.gif" alt="The Theme Designer: a plain bar gets other colours, leaves drawn by hand, a red glow and a crown" width="80%"></a>

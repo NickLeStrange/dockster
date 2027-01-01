@@ -64,7 +64,7 @@ export async function musicSoundChecks(test, dock, {sleep, waitFor}) {
             choose(`/${look}`);
             const sign = () => widget.image.pictures[0];
             const isThere = () => dock.skin.on && widget.superLook?.element.id === `music-wide/${look}` && sign()?._look &&
-                widget.superLook.theme === dock.skin.theme;
+                widget.superLook.theme === dock.skin.theme && !docks.superLoading.has(dock); // (the dock is away until then)
             const shown = await waitFor(isThere, 25000);
             await sleep(500);
             const now = await watch(), texts = shown ? all(sign()).filter(actor => actor.constructor.name === 'Drawing').length : 0;

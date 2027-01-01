@@ -4,6 +4,7 @@
 // dock.
 
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -15,6 +16,8 @@ const [WIDTH, HEIGHT] = [1160, 860];
 const CARD = [640, 500]; // where the analogue clock's is in the window, on the page Widgets
 const [EXAMPLE, MIDDLE] = [170, 690]; // how far down the example of the dock is, and across
 const TILE = [520, 730]; // and its second look, on its own page
+const THEMES = [1060, 513]; // the list of super themes, on the page Colours and themes
+const FIRST_THEME = 49, THEME_HEIGHT = 35; // how far under it the first one is, and from one to the next (34 to 38)
 
 export async function settingsChecks(test, dock, win, {sleep, waitFor}) {
     const check = (...args) => test._check(...args), s = dock.settings, m = dock.monitor, mouse = hand(sleep);
@@ -142,6 +145,40 @@ export async function settingsChecks(test, dock, win, {sleep, waitFor}) {
     await mouse.button('RELEASED');
     await sleep(1200);
     check('dropped at its end, one that is there already moves', keys().at(-1) === `widget:${CLOCK}`, keys().join(' '));
+
+    // ---- Choosing super themes ----
+    // GTK crashed when the list was replaced while it still dealt with the click. Here new themes keep joining it.
+    const {themeFile, themeNames, userFolder} = await import(`${dock.docks._extension.dir.get_uri()}/shared/superThemes.js`);
+    const click = async place => {
+        await mouse.move(...at(place));
+        await sleep(120);
+        await mouse.button('PRESSED');
+        await mouse.button('RELEASED');
+        await sleep(400);
+    };
+    const wanted = [], chosen = [], [, text] = themeFile('lagoon').load_contents(null);
+    GLib.mkdir_with_parents(userFolder().get_path(), 0o755);
+    s.set_string('super-theme', themeNames()[0]);
+    s.set_boolean('super-themes', true);
+    dock.openSettings('colours');
+    await sleep(2500);
+    for (let i = 0; i < 10 && windows().length; i++) {
+        const names = themeNames(); // as the list has them
+        const now = names.indexOf(s.get_string('super-theme')), next = (now + 1) % 4;
+        if (i % 2) // the list is another after this choice
+            userFolder().get_child(`z${i}.xml`).replace_contents(text, null, false, Gio.FileCreateFlags.NONE, null);
+        await click(THEMES);
+        if (i === 9)
+            await test._shot('settings-themes');
+        await click([THEMES[0], THEMES[1] + FIRST_THEME + next * THEME_HEIGHT]);
+        wanted.push(names[next]);
+        chosen.push(s.get_string('super-theme'));
+    }
+    check('one super theme after the other can be chosen', `${chosen}` === `${wanted}` && new Set(chosen).size === 4, `${chosen} | ${wanted}`);
+    check('and the window stays', windows().length === 1);
+    s.reset('super-themes');
+    s.reset('super-theme');
+    await sleep(1500);
 
     // ---- As a taskbar; and what isn't a widget ----
     const {readWidget, writeWidget} = await import(`${dock.docks._extension.dir.get_uri()}/shared/draggedWidget.js`);

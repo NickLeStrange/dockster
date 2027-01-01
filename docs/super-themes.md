@@ -32,6 +32,8 @@ A super theme turns the whole dock into something else: a stone bar with glowing
 - [Make things move](#make-things-move)
 - [Shaders](#shaders)
 - [The radial dock](#the-radial-dock)
+- [The top bar and the rest of GNOME](#the-top-bar-and-the-rest-of-gnome)
+- [The windows of apps](#the-windows-of-apps)
 - [Make room for windows](#make-room-for-windows)
 
 **Look something up**
@@ -740,6 +742,64 @@ With your theme on, the [radial dock](guide.md#the-radial-dock) wears it too. Ev
 - `gap` is the room between two slots, and `rim` the room from them to the edge.
 - `<arrow>` is the button to the next page, pointing right. The one on the left is its mirror image.
 
+## The top bar and the rest of GNOME
+Your theme goes further than the dock. With **Theme the whole desktop** on, GNOME's own menus, notifications, dialogs and overview wear it too.
+
+![The calendar of GNOME and its top bar in four super themes](images/super-themes/desktop.png)
+
+**The menus need nothing from you.** They take the colours and the frame of your [`<panel>`](#step-8-fly-outs-and-menus). Red and other colours that warn stay as they are, so a button that deletes something still looks like one.
+
+**The top bar** is yours to draw, with a `<topbar>`. Without one, it only gets your colours. Here a unit is one pixel, as on a panel, and `w` is as wide as the screen:
+
+```xml
+<topbar height="34" ink="#d8fff4" bleed="40">
+  <plate x="-20" y="-14" w="w+40" h="48" material="slate" bevel="5" shadow="8"/>
+  <plate x="-20" y="28" w="w+40" h="2" material="brass" bevel="1" shadow="2"/>
+  <state when="raised"><plate cx="w/2" cy="31" r="7" material="pearl" bevel="6" shadow="3"/></state>
+</topbar>
+<topbutton for="*" bleed="14">
+  <state when="hover"><glow x="6" y="5" w="w-12" h="18" round="9" blur="6" colour="#38e0c8" opacity="0.35"/></state>
+  <state when="open"><plate x="4" y="3" w="w-8" h="22" round="11" hole="1.4" material="brass" bevel="0.7"/></state>
+</topbutton>
+```
+
+- **Keep the middle of the bar calm.** The clock and the buttons lie on top of it, in the colour you say with `ink`.
+- **What hangs down goes into `<state when="raised">`.** It's over the windows, so it makes room as soon as one is there. `<state when="lowered">` is what shows instead.
+- **A `<topbutton>` is what lies behind a button.** `for` can be `clock`, `activities`, `system` (the system menu), `other` or `*`. Its states are `hover` and `open`.
+- Everything that [moves on a panel](#make-things-move) can move here, and a `<bar field="battery"/>` shows how full the battery is.
+
+Nothing of GNOME's is changed for good. Switch it off, or turn Dockster off, and GNOME looks as it always did. If you use a theme for GNOME Shell of your own, that comes back.
+
+## The windows of apps
+Apps can have your theme's colours as well: their windows, title bars, sidebars and buttons. That is off until you want it. Under **Theme the whole desktop**, turn on **Apps**.
+
+Apps read their colours as they start. So when the colours change, a message names the apps that are open, and **Reopen Them** closes and opens those for you. Save your work first. A small sign near the bottom of the screen shows how far it is and which apps are still to come, until it says **Your apps are ready**. One that is busy, such as Files while it copies, is left alone. With no such app open, there is no message. Dockster's own settings change at once, without starting again. So do the icons on Ubuntu's desktop and their menu, after a second or two.
+
+![A window in the colours of four super themes](images/super-themes/apps.png)
+
+**This needs nothing from you either**: the colours of your `<panel>` are used. To choose them yourself, add a `<windows>`:
+
+```xml
+<windows colour="#f3eee0" ink="#3a3a2c" accent="#5c8f4a" titlebar="#7a4a28" titlebar-ink="#fff4dc" sidebar="#e8dfc8"/>
+```
+
+| | |
+|---|---|
+| `colour`, `ink` | The window, and what is written on it |
+| `accent`, `accent-ink` | Switches that are on, the main button and what is chosen, and what is written on those |
+| `titlebar`, `titlebar-ink` | The bar at the top of a window |
+| `sidebar`, `sidebar-ink` | The list beside the page that some apps have |
+| `card` | Boxes and menus that lie on the window |
+
+You can leave out any of them. Only colours go to apps, no artwork: their sizes and shapes stay as they are.
+
+- **It can always be read.** If letters would hardly show on what is behind them, Dockster makes them lighter or darker.
+- **Most apps made for GNOME follow**, such as Files, Settings and Text Editor. Older ones follow as far as they can. Web browsers, games and some others have a look of their own.
+- **Apps from Flatpak** are kept apart from your files. To let them read the colours, turn on **Flatpak apps too**.
+- **Your own style stays.** If you have already given apps a style of your own, Dockster doesn't touch it.
+
+Turn it off, take the theme off or turn Dockster off, and apps look as they did once they have started again. To take the theme off everything at once, click **Use GNOME's Look** at the end of **Super themes**.
+
 ## Make room for windows
 Tall corners and orbs look great on an empty desktop, but they'd cover part of a maximised window. So they shrink down into the bar while a window is maximised, or stands where they are, and rise again after it. On a taskbar, icons and widgets move out into the room that leaves, so more of them fit.
 
@@ -826,6 +886,8 @@ These go straight into `<supertheme name="…">`. Only `<dock>` has to be there.
 | `<corner>` | An end of the bar | `side` (`left` or `right`), `width`, `height`, `overlap` (34), `lowered`, `when="lowered"`, `bleed`, `layout` |
 | `<radial>` | The disc of the [radial dock](#the-radial-dock) | `gap` (6), `rim` (45), `bleed` |
 | `<arrow>` | The button to its next page | `width`, `height`, `bleed` |
+| `<topbar>` | [GNOME's top bar](#the-top-bar-and-the-rest-of-gnome) | `height` (32, from 24 to 80), `ink`, `bleed` (20) |
+| `<topbutton>` | What lies behind a button on it | `for`: `clock`, `activities`, `system`, `other` or `*`, `bleed` |
 
 In brackets is what it is if you don't say.
 

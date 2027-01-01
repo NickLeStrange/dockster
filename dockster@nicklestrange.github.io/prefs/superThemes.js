@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+import {hasOwnSheets, restoreApps} from '../shared/appFiles.js';
 import {_} from '../shared/language.js';
 import {copyTheme, themeFile, themeNames, themeTitle, userFolder} from '../shared/superThemes.js';
 import {switchRow} from './rows.js';
@@ -17,13 +18,14 @@ function themeRow(settings) {
     const row = new Adw.ActionRow({title: _('Super theme'),
         subtitle: _('Which one your dock wears. Your own are in this list too.')});
     const menu = new Gtk.DropDown({valign: Gtk.Align.CENTER});
-    let names = [];
+    let names = [], titles = [];
     const sync = () => {
+        const now = themeNames(), nowTitles = now.map(themeTitle);
         names = null; // (what the list says meanwhile is no choice of the user's)
-        const now = themeNames();
-        menu.model = Gtk.StringList.new(now.map(themeTitle));
+        if (!menu.model || nowTitles.join('\n') !== titles.join('\n'))
+            menu.model = Gtk.StringList.new(nowTitles);
         menu.selected = Math.max(0, now.indexOf(settings.get_string(KEY)));
-        names = now;
+        [names, titles] = [now, nowTitles];
     };
     sync();
     menu.connect('notify::selected', () => {
@@ -31,7 +33,11 @@ function themeRow(settings) {
         if (name && name !== settings.get_string(KEY))
             settings.set_string(KEY, name);
     });
-    settings.connect(`changed::${KEY}`, sync);
+    // Later: GTK crashes if the list is replaced while it still deals with the click on it.
+    settings.connect(`changed::${KEY}`, () => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        sync();
+        return GLib.SOURCE_REMOVE;
+    }));
     row.add_suffix(menu);
     row.activatable_widget = menu;
     return row;
@@ -51,6 +57,44 @@ function buttonRow(title, subtitle, label, clicked) {
     return row;
 }
 
+/** What it dresses besides Dockster's own. */
+function desktopRow(settings) {
+    const row = new Adw.ExpanderRow({title: _('Theme the whole desktop'), show_enable_switch: true,
+        subtitle: _('The rest of GNOME wears the theme too. Off: only what belongs to Dockster does.')});
+    settings.bind('super-desktop', row, 'enable-expansion', Gio.SettingsBindFlags.DEFAULT);
+    row.expanded = false;
+    row.add_row(switchRow(settings, 'super-top-bar', _('The top bar'),
+        _('The theme draws it, with its clock and buttons. It has to be shown for that: see “Show the top bar”.')));
+    row.add_row(switchRow(settings, 'super-gnome', _('GNOME’s menus and messages'),
+        _('The system menu, calendar, notifications, dialogs and the overview, in the theme’s colours.')));
+    const apps = switchRow(settings, 'super-apps', _('Apps'), hasOwnSheets()
+        ? _('You have a style of your own for apps already. Dockster leaves it as it is, so some apps may not change.')
+        : _('Windows, title bars and buttons of apps in the theme’s colours. Open apps have to start again for that, and ' +
+            'Dockster offers to do it. Some apps, such as web browsers and games, have a look of their own.'));
+    const flatpak = switchRow(settings, 'super-apps-flatpak', _('Flatpak apps too'),
+        _('Flatpak keeps apps apart from your files. This lets them read the theme’s two style files, and nothing else.'));
+    settings.bind('super-apps', flatpak, 'sensitive', Gio.SettingsBindFlags.GET);
+    row.add_row(apps);
+    if (GLib.find_program_in_path('flatpak'))
+        row.add_row(flatpak);
+    return row;
+}
+
+/** One click, and nothing wears a theme any more. It also works while the dock itself doesn't. */
+export function plainLookRow(settings) {
+    const row = buttonRow(_('Back to GNOME’s look'),
+        _('Takes super themes off the dock, GNOME and your apps at once. All your other settings stay as they are.'),
+        _('Use GNOME’s Look'), () => {
+            ['super-themes', 'super-apps', 'super-apps-flatpak'].forEach(key => settings.set_boolean(key, false));
+            restoreApps();
+            sync();
+        });
+    const sync = () => (row.sensitive = settings.get_boolean('super-themes') || settings.get_boolean('super-apps'));
+    ['super-themes', 'super-apps'].forEach(key => settings.connect(`changed::${key}`, sync));
+    sync();
+    return row;
+}
+
 export function superThemesGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Super themes'),
         description: `${_('Turn the whole dock into something else, with slots, orbs and moving light. Off: the dock looks as GNOME does.')} ` +
@@ -59,6 +103,7 @@ export function superThemesGroup(settings) {
         _('For a dock or taskbar at the bottom of the screen. It takes the place of the colours below.')));
     const rows = [
         themeRow(settings),
+        desktopRow(settings),
         switchRow(settings, 'super-brings', _('Bring its widgets'),
             _('Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.')),
         switchRow(settings, 'super-lower', _('Make room for windows'),
@@ -80,5 +125,6 @@ export function superThemesGroup(settings) {
         settings.bind('super-themes', row, 'sensitive', Gio.SettingsBindFlags.GET);
         group.add(row);
     }
+    group.add(plainLookRow(settings));
     return group;
 }

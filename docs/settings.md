@@ -151,12 +151,18 @@ Turn the whole dock into something else, with slots, orbs and moving light. For 
 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
-| Use a super theme | **Off**, on | On: the dock, its widgets and its fly-outs wear the super theme. Off: they look as GNOME does, with your colours |
+| Use a super theme | **Off**, on | On: the dock, its widgets and its fly-outs wear the super theme, and so does GNOME. Off: all of it looks as GNOME does, with your colours |
 | Super theme | **Gravelight**, Lagoon, Moon Garden, Tea House, your own | Gravelight is iron, gold and glowing orbs. Lagoon is slate, brass and mother-of-pearl. Moon Garden is leaves, moons and fireflies. Tea House is wood, porcelain and tea |
+| Theme the whole desktop | **On**, off | On: the rest of GNOME wears the theme too, as far as you like: unfold it for the settings below. Off: only Dockster does |
+| The top bar | **On**, off | On: the theme draws GNOME's top bar, with its clock and buttons. You only see it if [Show the top bar](#top-bar) lets you |
+| GNOME's menus and messages | **On**, off | On: the system menu, calendar, notifications, dialogs and the overview have the theme's colours, and some its frame |
+| Apps | **Off**, on | On: windows, title bars and buttons of [apps have the theme's colours](super-themes.md#the-windows-of-apps). Open apps have to start again for that: a message offers to do it. Off: apps look as GNOME has them |
+| Flatpak apps too | **Off**, on | On: apps from Flatpak, which are kept apart from your files, may read the theme's two style files, and so get its colours too. They can't read anything else with it, or change them. Only there if your PC has Flatpak |
 | Bring its widgets | **On**, off | On: the theme shows the widgets it was made with, such as the meters in its orbs, and takes them along when you take it off. Yours stay as they are. Off: only the widgets you chose |
 | Make room for windows | **On**, off | On: tall corners and orbs shrink down into the bar while a window is maximised, or over them. Off: they always stay up |
 | Make your own | | **Copy and Edit** makes a copy of the theme above, and opens it for you to change |
 | Your themes | | **Open Folder** shows the folder with your own themes. Put themes from others there too |
+| Back to GNOME's look | | **Use GNOME's Look** takes super themes off the dock, GNOME and your apps at once. All your other settings stay |
 
 ### Themes
 Give all your widgets [the same look](guide.md#forty-themes-for-a-whole-dock) with one click. **Undo** takes it back. You can still change each widget afterwards.
@@ -955,6 +961,8 @@ Which language Dockster speaks: on the dock, in its menus and in these settings.
 
 ### Start again
 **Restore default settings** puts Dockster back to how it was when you installed it. [What it keeps](guide.md#starting-again)
+
+**Back to GNOME's look** only takes [super themes](#super-themes) off: the dock, GNOME and your apps look as they did without them. All your other settings stay.
 
 ![The Start again section](images/settings-start-again.png)
 

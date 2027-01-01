@@ -82,6 +82,33 @@
     </mirror>
   </panel>
 
+  <!-- The windows of apps -->
+  <windows titlebar="#7a4a28" titlebar-ink="#fff4dc" sidebar="#e8dfc8"/>
+
+  <!-- GNOME's top bar: a shelf, and a label of porcelain behind the clock. A unit is a px here -->
+  <topbar height="36" ink="#fff4dc" bleed="44">
+    <plate x="-20" y="-16" w="w+40" h="52" material="wood" bevel="6" shadow="9"/>
+    <fill x="-20" y="-4" w="w+40" h="34" fill="#2c1408" opacity="0.55"/>
+    <state when="raised">
+      <mirror at="w/2">
+        <group x="w/2+280" y="30" animate="sway" amount="5" seconds="5" cx="0" cy="0">
+          <plate d="M 0 0 C 2 10 0 20 -4 30" stroke="2" ends="round" material="leaf" bevel="1" shadow="2"/>
+          <plate d="M 0 8 C 10 6 16 12 16 20 C 8 20 2 16 0 8 Z M -2 16 C -12 16 -16 24 -14 30 C -6 28 -2 24 -2 16 Z" material="leaf" bevel="2.5" shadow="2"/>
+        </group>
+      </mirror>
+    </state>
+  </topbar>
+  <topbutton for="clock" bleed="14">
+    <plate x="2" y="3" w="w-4" h="27" round="13" material="leaf" bevel="4" shadow="3"/>
+    <fill x="6" y="7" w="w-12" h="19" round="9" fill="#1d3a1c" opacity="0.75"/>
+    <state when="hover"><glow x="6" y="6" w="w-12" h="21" round="10" blur="6" colour="#d6ffb0" opacity="0.4"/></state>
+    <state when="open"><plate x="2" y="3" w="w-4" h="27" round="13" hole="2" material="china" bevel="1"/></state>
+  </topbutton>
+  <topbutton for="*" bleed="14">
+    <state when="hover"><glow x="6" y="7" w="w-12" h="19" round="9" blur="6" colour="#ffe9b0" opacity="0.35"/></state>
+    <state when="open"><plate x="3" y="4" w="w-6" h="25" round="12" hole="2" material="china" bevel="1" shadow="2"/></state>
+  </topbutton>
+
   <!-- The radial dock: a round tray, with a mat in it -->
   <radial bleed="40">
     <plate cx="w/2" cy="w/2" r="w/2-4" material="wood" bevel="14" shadow="12"/>

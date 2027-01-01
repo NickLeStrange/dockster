@@ -5,7 +5,7 @@
 
 import Gio from 'gi://Gio';
 
-import {parseColour} from './colours.js';
+import {isLight, mix, parseColour, readable} from './colours.js';
 import {ALL_SOUNDS} from './soundLooks.js';
 import {Parts, PLACED} from './superParts.js';
 import {PATTERNS} from './superPattern.js';
@@ -13,12 +13,14 @@ import {readShader} from './superShader.js';
 import {readXml, ThemeError} from './superXml.js';
 
 const TOP = ['about', 'colours', 'light', 'material', 'define', 'dock', 'slot', 'orb', 'corner', 'separator', 'widgets',
-    'panel', 'crest', 'radial', 'arrow', 'badge', 'focus'];
+    'panel', 'crest', 'radial', 'arrow', 'badge', 'focus', 'topbar', 'topbutton', 'windows'];
 const PARTS = ['plate', 'fill', 'glow', 'icon', 'symbol', 'text', 'liquid', 'bar', 'sparks', 'sheen', 'cooldown', 'state',
     'use', 'mirror', 'repeat', 'group', 'hand', 'cover', 'apps', 'sound', 'image',
     'shader'];
 /** What a frame of fly-outs can have in it: nothing that says something. */
 const ON_PANELS = ['plate', 'fill', 'glow', 'image', 'shader', 'sparks', 'use', 'mirror', 'repeat', 'group'];
+/** And on GNOME's top bar, which also knows when a window needs the room, and what the pointer is on */
+const ON_TOP = [...ON_PANELS, 'state', 'bar', 'sheen'];
 const WORD = '[\\p{L}\\p{N}_][\\p{L}\\p{N}_ .-]*';
 const PICTURE = new RegExp(`^${WORD}(/${WORD})*\\.(png|jpe?g|webp|svg)$`, 'iu'); // beside the theme, or below
 const MOST_PICTURES = 200, MOST_CRESTS = 12;
@@ -132,6 +134,8 @@ export class SuperTheme {
         [this.panel] = this._all('panel');
         this.crests = this._all('crest').slice(0, MOST_CRESTS);
         [this.radial] = this._all('radial');
+        [this.topBar] = this._all('topbar');
+        [this.windows] = this._all('windows');
         [this.arrow] = this._all('arrow');
         this.focus = this._readFocus(this._all('focus')[0]);
         this._looks = new Map(); // kind of widget -> {look: its element}, of Dockster's own
@@ -271,21 +275,24 @@ export class SuperTheme {
                 throw new ThemeError(`at is one of: ${PLACES.join(', ')}`, e.line);
         }
         if (this.panel) {
-            this._checkFrame(this.panel);
+            this._checkFrame(this.panel, ON_PANELS);
             this.panelStyle(); // (says what is wrong with it)
         }
+        this._all('topbar').concat(this._all('topbutton')).forEach(e => this._checkFrame(e, ON_TOP));
+        this.topBarStyle();
+        this.windowStyle();
         this.key = `${text}${[...this.files].join()}`; // another as soon as anything of it is
     }
 
-    /** done: the parts that were gone through (they don't use themselves: _checkPart) */
-    _checkFrame(e, done = new Set()) {
+    /** may: what can be in it; done: the parts that were gone through (they don't use themselves: _checkPart) */
+    _checkFrame(e, may, outer = e, done = new Set()) {
         if (done.has(e))
             return;
         done.add(e);
         for (const child of e.children) {
-            if (!ON_PANELS.includes(child.name))
-                throw new ThemeError(`A <panel> can’t have a <${child.name}>`, child.line);
-            this._checkFrame(child.name === 'use' ? this.part(child) : child, done);
+            if (!may.includes(child.name))
+                throw new ThemeError(`A <${outer.name}> can’t have a <${child.name}>`, child.line);
+            this._checkFrame(child.name === 'use' ? this.part(child) : child, may, outer, done);
         }
     }
 
@@ -541,6 +548,45 @@ export class SuperTheme {
             frame: Math.min(120, Math.max(1, this.number(e, 'frame', 24))),
             padding: Math.min(80, Math.max(0, this.number(e, 'padding', 14))),
         };
+    }
+
+    /** GNOME's top bar: {height: px, ink: [r, g, b]}; null: the theme draws none */
+    topBarStyle() {
+        const e = this.topBar;
+        if (!e)
+            return null;
+        const height = this.number(e, 'height', 32), ink = e.get('ink', this.panel?.get('ink') ?? '#ffffff');
+        if (height < 24 || height > 80)
+            throw new ThemeError('height of a <topbar> is from 24 to 80', e.line);
+        return {height, ink: this.colour(ink, e.line)};
+    }
+
+    /**
+     * The colours of apps' windows, as [r, g, b]: those of <windows>, else what goes with <panel>. null: the theme has
+     * neither. What is written is always readable on what is behind it.
+     */
+    windowStyle() {
+        const e = this.windows, panel = this.panelStyle();
+        if (!e && !panel)
+            return null;
+        const own = (key, usual) => e?.has(key) ? this.colour(e.get(key), e.line) : usual;
+        const colour = own('colour', panel?.colour ?? [32, 32, 36]);
+        const ink = readable(own('ink', panel?.ink ?? [255, 255, 255]), colour);
+        const accent = own('accent', panel?.accent ?? ink);
+        const titlebar = own('titlebar', panel?.button ?? mix(colour, ink, 0.1));
+        const sidebar = own('sidebar', isLight(colour) ? mix(colour, ink, 0.06) : mix(colour, [0, 0, 0], 0.25));
+        const card = own('card', mix(colour, ink, 0.07));
+        return {
+            colour, ink: readable(ink, card), accent, accentText: readable(accent, colour),
+            accentInk: readable(own('accent-ink', panel?.accentInk ?? colour), accent, 3), // (on buttons, in bold)
+            titlebar, titlebarInk: readable(own('titlebar-ink', ink), titlebar),
+            sidebar, sidebarInk: readable(own('sidebar-ink', ink), sidebar), card,
+        };
+    }
+
+    /** What is behind a button in it, or null. name: activities, clock, system or other */
+    topButton(name) {
+        return this._for('topbutton', name, 'dock') ?? null;
     }
 
     corner(side, layout, isLow = false) {

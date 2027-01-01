@@ -977,6 +977,29 @@
       <summary>Tall ends of a super theme make room for windows</summary>
       <description>Corners and orbs that stand up above the bar shrink into it while a window is maximised, or where they are.</description>
     </key>
+    <key name="super-desktop" type="b">
+      <default>true</default>
+      <summary>A super theme dresses GNOME as well</summary>
+      <description>Those parts of it that are on below.</description>
+    </key>
+    <key name="super-top-bar" type="b">
+      <default>true</default>
+      <summary>A super theme draws GNOME's top bar</summary>
+    </key>
+    <key name="super-gnome" type="b">
+      <default>true</default>
+      <summary>GNOME's menus, notifications, dialogs and overview have the colours of the super theme</summary>
+    </key>
+    <key name="super-apps" type="b">
+      <default>false</default>
+      <summary>The windows of apps have the colours of the super theme</summary>
+      <description>With style sheets in the home folder that apps read as they start. They go with the theme. A style sheet of the user's own stays.</description>
+    </key>
+    <key name="super-apps-flatpak" type="b">
+      <default>false</default>
+      <summary>Flatpak apps may read those style sheets</summary>
+      <description>Adds them, to read only, to what Flatpak lets all apps of this user do.</description>
+    </key>
     <key name="super-brings" type="b">
       <default>true</default>
       <summary>A super theme shows the widgets it was made with</summary>

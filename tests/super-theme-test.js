@@ -174,6 +174,57 @@ for (const name of ['../a.png', '/etc/a.png', 'a/../../b.png', '.hidden.png', 'a
 check('names in any language are', wrong(theme('<slot for="*"><image file="Bilder/Übung 1.png"/></slot>')) === 'nothing');
 check('a movement that isn’t known is told', wrong(theme('<slot for="*"><group animate="jump"/></slot>')).startsWith('Line 3: animate is'));
 
+// GNOME's top bar, and its style sheet in a theme's colours
+const bar = (attributes, inside = '') => wrong(theme(`<topbar ${attributes}>${inside}</topbar>`));
+check('a top bar can have what panels can, states and bars', bar('height="40" ink="#fff"',
+    '<state when="raised"><glow r="4" animate="pulse"/></state><bar field="battery" w="9" h="2"/>') === 'nothing');
+check('but no icon, and not any height', bar('', '<icon/>').includes('A <topbar> can’t have a <icon>') &&
+    bar('height="200"').includes('from 24 to 80'), `${bar('', '<icon/>')} ${bar('height="200"')}`);
+const buttons = new SuperTheme(theme('<topbutton for="*"/><topbutton for="clock system"/>'));
+check('a button of its own comes before the one for all', buttons.topButton('system') === buttons.topButton('clock') &&
+    buttons.topButton('other') !== buttons.topButton('clock') && !new SuperTheme(theme('')).topButton('clock'));
+const {recolour} = await import(extension.resolve_relative_path('shared/recolour.js').get_uri());
+const look = {colour: [240, 230, 210], ink: [40, 40, 30], accent: [90, 140, 70], accentInk: [255, 255, 255], button: null};
+const coloured = body => recolour(`.popup-menu-content { background-color: #36363a; } /* { */ ${body}`, look,
+    url => `file:///there/${url}`).split('\n').slice(3).join(' ').trim();
+for (const [what, css, says] of [
+    ['what menus are painted with, and what is written on them', '.a { background-color: #36363a; color: #fff; }',
+        '.a {   background-color: rgba(240, 230, 210, 1.000);   color: rgba(40, 40, 30, 1.000); }'],
+    ['colours that are written as words', '.a { color: white; }', '.a {   color: rgba(40, 40, 30, 1.000); }'],
+    ['the accent colour', '.a:checked, .b { background-color: -st-accent-color; color: -st-accent-fg-color }',
+        '.a:checked, .b {   background-color: rgba(90, 140, 70, 1.000);   color: rgba(255, 255, 255, 1.000); }'],
+    ['light and dark change places', '.a { background-color: st-lighten(-st-accent-color, 5%); }',
+        '.a {   background-color: st-darken(rgba(90, 140, 70, 1.000), 5%); }'],
+    ['what warns stays', '.a { background-color: #c01c28; color: #ffffff; }', '.a {   background-color: #c01c28;   color: #ffffff; }'],
+    ['so do sizes and shadows', '.a { padding: 3px; box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2); }',
+        '.a {   padding: 3px;   box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2); }'],
+    ['pictures are found from elsewhere', '.a { background-image: url("./b.svg"); }', '.a {   background-image: url("file:///there/./b.svg"); }'],
+    ['the login screen is left alone', '.login-dialog { color: #fff; }', ''],
+])
+    check(`GNOME’s style sheet: ${what}`, coloured(css) === says, coloured(css));
+
+check('over that sheet, only colours', recolour('.a { padding: 3px; border: 1px solid #36363a; border-radius: 9px; color: white; } .b { margin: 2px; }',
+    look, undefined, true).replace(/\s+/g, ' ').trim() ===
+    '.a { border-color: rgba(240, 230, 210, 1.000); color: rgba(40, 40, 30, 1.000); }');
+
+// The windows of apps
+const {contrast} = await import(extension.resolve_relative_path('shared/colours.js').get_uri());
+const {appSheets} = await import(extension.resolve_relative_path('shared/appColours.js').get_uri());
+const windows = attributes => new SuperTheme(theme(attributes)).windowStyle();
+check('apps’ windows: nothing without a <panel> or <windows>', windows('') === null);
+check('the colours of the panel, unless it says others', `${windows('<panel colour="#101820"/>').colour}` === '16,24,32' &&
+    `${windows('<panel colour="#101820"/><windows colour="#203040"/>').colour}` === '32,48,64');
+check('what isn’t a colour is told', wrong(theme('<windows titlebar="red; } * { x"/>')).includes('isn’t a colour'));
+const hard = windows('<windows colour="#808080" ink="#888888" accent="#7a7a7a" accent-ink="#777777" titlebar="#fff" sidebar="#000"/>');
+check('what is written can be read, whatever the theme says', [['ink', 'colour', 4.5], ['ink', 'card', 4.4], ['titlebarInk', 'titlebar', 4.5],
+    ['sidebarInk', 'sidebar', 4.5], ['accentInk', 'accent', 3], ['accentText', 'colour', 4.5]]
+    .every(([on, under, least]) => contrast(hard[on], hard[under]) >= least), JSON.stringify(hard));
+const sheets = Object.values(appSheets(hard));
+check('the style sheets for apps are whole', sheets.length === 2 && sheets.every(css => !/undefined|NaN|null|\[object/.test(css) &&
+    css.split('{').length === css.split('}').length));
+
+check('the window that a menu with round corners is in stays clear', sheets[1].includes('window.background.csd:not(.popup)'));
+
 const garden = extension.get_child('super-themes').get_child('moongarden');
 check('Moon Garden has all its pictures', new SuperTheme(read(garden.get_child('theme.xml')), garden.get_path()).files.size > 10);
 check('a picture that isn’t there is told', (() => {
@@ -188,7 +239,7 @@ const {materials = ''} = read(extension.resolve_relative_path('super-themes/lago
 const flower = `<define name="flower" petals="#fff" tall="30"><fill fill="{petals}" h="{tall}"/></define>`;
 const further = read(here.resolve_relative_path('docs/super-themes.md')).split('\n## Your own pictures\n')[1];
 for (const [, block] of further.split('\n## What a theme is made of')[0].matchAll(/```xml\n([^]*?)```/g)) {
-    const inside = /^<(slot|orb|radial|define|material)/.test(block) ? block : `<slot for="*">${block}</slot>`;
+    const inside = /^<(slot|orb|radial|define|material|topbar|windows)/.test(block) ? block : `<slot for="*">${block}</slot>`;
     const said = wrong(theme(materials + flower + inside));
     check(`the guide’s ${block.split('\n')[0]} is right`, said === 'nothing', said);
 }

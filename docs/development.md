@@ -84,6 +84,9 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `recorder.js`, `recordingCanvas.js`, `recordingTools.js` | Recording a video, with GNOME's own recorder (`org.gnome.Shell.Screencast`); drawing on the screen meanwhile; the bar for that |
 | `backgroundApps.js`, `statusItems.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; their menus; where they report to (StatusNotifierItem) |
 | `superSkin.js`, `superSign.js`, `superPanels.js`, `superBrings.js` | [Super themes](super-themes.md): the bar, slots, orbs and corners of a dock; the look of each widget; the frame and colours of fly-outs; the widgets a theme brings along |
+| `superTopBar.js`, `superGnome.js` | GNOME's top bar as a super theme draws it; its style sheet in the theme's colours, and frames for its menus and dialogs |
+| `superApps.js`, `superReopen.js` | Keeps the style sheets that give apps the theme's colours, and takes them away again; offers to start open apps again, as they only read those then |
+| `progressSign.js` | The small sign that says what Dockster is at, and how far it is: a theme that loads, apps that are reopened |
 | `superLoading.js`, `shaderWarmUp.js` | Keeps a dock out of sight until its super theme's pictures are there, and shows how far that is; has each shader made ready meanwhile |
 | `superSlot.js`, `radialSkin.js` | The slot one thing stands in; the radial dock in a super theme |
 | `superLook.js`, `superMotion.js`, `superShader.js`, `liquid.js`, `sparks.js`, `shaderEffect.js` | Showing one thing of a super theme, with all that moves in it; how it moves; a theme's own shaders; the liquid in orbs; sparks; shaders, in each version of GNOME |
@@ -97,6 +100,8 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `dockPlace.js` | The places a dock can be in, for its menu, the settings and `placement.js` |
 | `language.js` | Which language to use, and the texts, dates and numbers in it |
 | `superXml.js`, `superTheme.js`, `superParts.js`, `superShader.js`, `superPath.js`, `superLight.js`, `superPattern.js`, `superText.js` | Reading a super theme's XML; what it says, and what is wrong with it; parts with settings; which shaders are safe; its shapes, light, bricks and writing |
+| `recolour.js` | Puts a super theme's colours in the place of the greys in GNOME's style sheet |
+| `appColours.js`, `appFiles.js` | The style sheets for apps in a theme's colours; putting them in the home folder, never over the user's own, and removing them; leave for Flatpak apps to read them |
 | `superThemes.js`, `superWidgets.js`, `superPictures.js`, `superLookFile.js` | Which super themes there are; whose look a widget has; having pictures made and keeping them, and looking them over before they are shown (`tools/superForge.js`, a program of its own, draws them) |
 | `ownLooks.js` | Looks that the user made: what can be in them, and checking it ([how they are written](own-looks.md)) |
 | `looks.js`, `pen.js`, `moving.js` | All looks of the widgets, by their setting; what they are drawn with; which of the chosen ones move |

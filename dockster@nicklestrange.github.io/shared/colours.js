@@ -26,3 +26,23 @@ export function cssFill(colours, alpha = 1, direction = 'horizontal') {
     return `background-gradient-direction: ${direction}; background-gradient-start: ${cssColour(colours[0], alpha)}; ` +
         `background-gradient-end: ${cssColour(colours.at(-1), alpha)};`;
 }
+
+const shine = colour => colour.map(c => (c / 255) <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+
+/** How well one shows on the other: 1 (not) to 21. Letters need 4.5 (WCAG). */
+export function contrast(a, b) {
+    const [less, more] = [shine(a), shine(b)].sort((x, y) => x - y);
+    return (more + 0.05) / (less + 0.05);
+}
+
+/** That colour, or as far to white or black as it takes to read it on this ground. */
+export function readable(colour, ground, least = 4.5) {
+    const end = contrast([255, 255, 255], ground) > contrast([0, 0, 0], ground) ? [255, 255, 255] : [0, 0, 0];
+    for (let t = 0; t < 1; t += 0.1) {
+        const now = mix(colour, end, t);
+        if (contrast(now, ground) >= least)
+            return now;
+    }
+    return end;
+}

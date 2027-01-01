@@ -62,6 +62,26 @@ StLabel.dockster-label { background-color: ${cssColour(colour, 1)}; color: ${css
 `;
 }
 
+const IN_USE = '#ff7800'; // GNOME's warning that the camera or the microphone is
+
+/** What is written on the top bar, if the theme draws that (superTopBar.js). Its buttons may have their own look. */
+function topStyleOf(theme) {
+    const style = theme.topBarStyle(), bar = '#uiGroup #panel.dockster-super-top';
+    if (!style)
+        return '';
+    const states = ['', ':hover', ':focus', ':active', ':checked'];
+    const buttons = ['.panel-button', '.panel-button.clock-display']
+        .flatMap(name => states.map(state => `${bar} ${name}${state}`));
+    const clocks = states.map(state => `${bar} .panel-button.clock-display${state} .clock`);
+    const clear = theme.topButton('other') ? `${buttons.concat(clocks).join(', ')} { box-shadow: none; }\n` : '';
+    // (Ubuntu's sheet has a colour of their own for the icons)
+    return `${bar} .panel-button { color: ${cssColour(style.ink, 1)}; }
+${bar} .panel-button .system-status-icon { color: ${cssColour(style.ink, 1)} !important; }
+${bar} .panel-button .system-status-icon.privacy-indicator { color: ${IN_USE} !important; }
+${bar} .panel-button#panelActivities .workspace-dot { background-color: ${cssColour(style.ink, 1)}; }
+${clear}`;
+}
+
 export class SuperPanels {
     constructor(docks) {
         this._docks = docks;
@@ -77,14 +97,25 @@ export class SuperPanels {
     }
 
     get skin() {
-        return this._style ? this._docks.all.find(({skin}) => skin?.on)?.skin ?? null : null;
+        return this._style ? this.dressed : null;
+    }
+
+    /** What a dock wears (superSkin.js), or null: none has a super theme. */
+    get dressed() {
+        return this._docks.all.find(({skin}) => skin?.on)?.skin ?? null;
+    }
+
+    /** SuperTheme.panelStyle() */
+    get style() {
+        return this._style;
     }
 
     /** A dock got dressed, or undressed. */
     sync() {
-        const skin = this._docks.all.find(dock => dock.skin?.on)?.skin;
+        const skin = this.dressed;
         this._style = skin?.theme.panelStyle() ?? null;
-        const css = this._style ? styleOf(this._style) : null;
+        const css = this._style || skin?.theme.topBar
+            ? `${this._style ? styleOf(this._style) : ''}${topStyleOf(skin.theme)}` : null;
         if (css === this._css)
             return;
         this._css = css;

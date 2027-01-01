@@ -491,5 +491,6 @@
 
 /* While a super theme is loading (superLoading.js) */
 .dockster-loading { background-color: rgba(30, 30, 30, 0.92); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 12px 20px 16px; margin-bottom: 32px; spacing: 10px; }
+.dockster-loading-detail { font-size: 0.85em; color: rgba(255, 255, 255, 0.75); max-width: 30em; }
 .dockster-loading-track { height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.18); }
 .dockster-loading-fill { height: 6px; border-radius: 3px; background-color: -st-accent-color; }

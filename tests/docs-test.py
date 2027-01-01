@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSION = ROOT / "dockster@nicklestrange.github.io"
 TITLES = {
+    "super-desktop": "Theme the whole desktop", "super-top-bar": "The top bar", "super-gnome": "GNOME's menus and messages",
+    "super-apps": "Apps", "super-apps-flatpak": "Flatpak apps too",
     "super-brings": "Bring its widgets", "super-lower": "Make room for windows", "super-themes": "Use a super theme", "super-theme": "Super theme", "super-widgets": "Widgets wear",
     "language": "Language",
     "show-desktop-opens": "Clicking that button", "icon-motion": "All the time", "looks-pause": "Pause while you point at something",

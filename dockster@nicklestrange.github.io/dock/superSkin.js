@@ -299,6 +299,9 @@ export class SuperSkin {
     _refit() {
         const dock = this._dock;
         dock.docks.superPanels.sync();
+        dock.docks.superTopBar.sync();
+        dock.docks.superGnome.queue();
+        dock.docks.superApps.queue();
         dock.docks.radial?.prepareSoon();
         toggleStyleClass(dock, 'dockster-super', this.on);
         dock.look.backdrop.syncVisible();
@@ -804,6 +807,11 @@ export class SuperSkin {
         return {battery: this._charge};
     }
 
+    /** What bars show that aren't on the dock. */
+    get fields() {
+        return this._fields;
+    }
+
     /** What a thing on the dock is up to: {states: {name: on}, fields, level: 0..1 or null} */
     stateOf(item, hover = item?.hover || item?.has_key_focus()) {
         const states = {hover, numbers: hover}, fields = {...this._fields};
@@ -859,6 +867,7 @@ export class SuperSkin {
         const read = name => this._power?.get_cached_property?.(name)?.unpack();
         this._charge = read('IsPresent') ? read('Percentage') / 100 : 1;
         this._syncBar();
+        this._dock.docks.superTopBar.syncState();
     }
 
     _syncBar() {

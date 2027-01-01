@@ -199,6 +199,32 @@
     <glow cx="55" cy="36" r="26" colour="glow" opacity="0.7" animate="pulse" seconds="5"/>
   </crest>
 
+  <!-- The windows of apps -->
+  <windows colour="#10242b" titlebar="#1c3d47" sidebar="#0b1a20"/>
+
+  <!-- GNOME's top bar. A unit is a px here -->
+  <topbar height="34" ink="foam" bleed="40">
+    <plate x="-20" y="-14" w="w+40" h="48" material="slate" bevel="5" shadow="8"/>
+    <fill x="-20" y="0" w="w+40" h="28" fill="#06151b" opacity="0.6"/>
+    <plate x="-20" y="28" w="w+40" h="2" material="brass" bevel="1" shadow="2"/>
+    <repeat every="60" from="30" to="w-20"><plate cx="0" cy="31" r="2.6" material="pearl" bevel="2.4" shadow="1.5"/></repeat>
+    <state when="raised">
+      <repeat count="7" turn="24" cx="w/2" cy="28">
+        <group x="w/2" y="28" turn="108"><plate d="M -2 0 C -7 -10 -5 -20 0 -24 C 5 -20 7 -10 2 0 Z" material="brass" bevel="3" shadow="3"/></group>
+      </repeat>
+      <plate cx="w/2" cy="31" r="7" material="pearl" bevel="6" shadow="3"/>
+      <glow cx="w/2" cy="34" r="26" colour="glow" opacity="0.5" animate="pulse" seconds="5"/>
+    </state>
+    <state when="lowered"><plate cx="w/2" cy="30" r="4.5" material="pearl" bevel="4" shadow="2"/></state>
+  </topbar>
+  <topbutton for="*" bleed="14">
+    <state when="hover"><glow x="6" y="5" w="w-12" h="18" round="9" blur="6" colour="glow" opacity="0.35"/></state>
+    <state when="open">
+      <plate x="4" y="3" w="w-8" h="22" round="11" material="deep" bevel="2" carve="yes"/>
+      <plate x="4" y="3" w="w-8" h="22" round="11" hole="1.4" material="brass" bevel="0.7"/>
+    </state>
+  </topbutton>
+
   <!-- On the corners of an icon: how many notifications wait, and the buttons for its sound and music -->
   <define name="badge-rim">
     <fill x="-5" y="-5" w="w+10" h="110" round="55" fill="#000000" opacity="0.7" blur="4"/>

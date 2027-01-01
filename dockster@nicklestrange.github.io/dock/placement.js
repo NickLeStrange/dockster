@@ -47,7 +47,16 @@ export class Placement {
         this._panel.connect('notify::value', () => this.update());
         dock.connectObject('notify::allocation', () => this.queueUpdate(), this);
         Main.layoutManager.panelBox.connectObject('notify::visible', () => this.syncPanel(), 'notify::height',
-            () => this.syncPanel(), this);
+            () => this._queuePanel(), this);
+    }
+
+    /** Its height changes in the middle of a layout: what goes by that has to wait until that is done. */
+    _queuePanel() {
+        this._panelId ??= global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+            this._panelId = null;
+            this.syncPanel();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     /** What GNOME's top bar takes of this display at the moment, px. */
@@ -356,6 +365,9 @@ export class Placement {
         this._taskbar.remove_transition('value');
         this._panel.remove_transition('value');
         Main.layoutManager.panelBox.disconnectObject(this);
+        if (this._panelId)
+            global.compositor.get_laters().remove(this._panelId);
+        this._panelId = null;
         if (this._updateId) {
             global.compositor.get_laters().remove(this._updateId);
             this._updateId = null;

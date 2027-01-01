@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The colours and shapes of Dockster's own settings window: GNOME's parts, in clothes of its own. In high contrast it
-// keeps GNOME's.
+// keeps GNOME's. While a super theme colours apps, they are the theme's, and change with it at once.
 
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
+
+import {variablesIn} from '../shared/appColours.js';
+import {followSheet, sheetNow} from '../shared/appFiles.js';
 
 const variables = ({back, side, panel, stage, hover, line, text, dim, accent, ink, off}) => `
     --window-bg-color: ${back}; --window-fg-color: ${text};
@@ -65,19 +69,40 @@ window.dockster.dark { ${variables(DARK)} }
 @keyframes dockster-found { from { background: var(--accent-bg-color); } to { background: transparent; } }
 `;
 
+// What only these windows have, from the theme's colours
+const OF_THEME = `
+    --dockster-stage: color-mix(in srgb, var(--window-bg-color) 88%, black);
+    --dockster-hover: color-mix(in srgb, var(--card-bg-color) 88%, var(--window-fg-color));
+    --dockster-dim: color-mix(in srgb, var(--window-fg-color) 78%, var(--window-bg-color));
+    --dockster-off: color-mix(in srgb, var(--window-fg-color) 45%, var(--window-bg-color));`;
+
+let worn = null; // the theme's colours, as in its sheet
+
+const wornColour = name => {
+    const colour = new Gdk.RGBA();
+    colour.parse(worn.match(new RegExp(`--${name}: ([^;]+);`))[1]);
+    return `#${[colour.red, colour.green, colour.blue]
+        .map(part => Math.round(part * 255).toString(16).padStart(2, '0')).join('')}`;
+};
+
 /** The colours behind what is drawn, and of what is chosen. */
 export function drawingColours() {
     const {dark, high_contrast: isPlain} = Adw.StyleManager.get_default();
+    if (worn && !isPlain)
+        return {back: wornColour('window-bg-color'), accent: wornColour('accent-bg-color')};
     const [plain, own] = dark ? ['#222226', DARK] : ['#fafafb', LIGHT];
     return {back: isPlain ? plain : own.back, accent: isPlain ? '#3584e4' : own.accent};
 }
 
-/** Dresses the window, and follows the PC from light to dark and back. */
+/** Dresses the window, and follows the PC from light to dark and back, and the super theme. */
 export function dress(window) {
-    const provider = new Gtk.CssProvider();
+    window.add_css_class('dockster-own');
+    const provider = new Gtk.CssProvider(), ofTheme = new Gtk.CssProvider();
     provider.load_from_string(RULES);
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider,
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), ofTheme,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
     const manager = Adw.StyleManager.get_default();
     const sync = () => {
         for (const [name, on] of [['dockster', !manager.high_contrast], ['dark', manager.dark]]) {
@@ -88,5 +113,17 @@ export function dress(window) {
         }
     };
     sync();
+    const wear = () => {
+        const sheet = sheetNow(), now = sheet && variablesIn(sheet);
+        if (now === worn)
+            return;
+        worn = now;
+        ofTheme.load_from_string(worn ? `window.dockster { ${worn}${OF_THEME} }` : '');
+    };
+    wear();
+    window.followed = followSheet(() => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        wear();
+        return GLib.SOURCE_REMOVE;
+    }));
     ['notify::dark', 'notify::high-contrast'].forEach(signal => manager.connect(signal, sync));
 }

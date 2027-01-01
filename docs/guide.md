@@ -2482,6 +2482,8 @@ Changed too much? At the bottom of the settings' **Backup and updates** page, ch
 - Your pinned apps, notes, mind maps, clipboard, passwords and backups are always kept.
 - It can't be undone, so make a [backup](#backups) first if you're not sure.
 
+**Is it only the super theme?** On the same page, next to **Back to GNOME's look**, click **Use GNOME's Look**. The dock, GNOME and your apps then look as they did without one, and all your other settings stay. Apps that are open change once they start again, and a message offers to do that for you.
+
 Is it only the colours? Use *Default colour* on the **Colours and themes** page instead.
 
 ## When something isn't right

@@ -57,8 +57,11 @@ import {Screenshots} from './screenshot.js';
 import {ClearDesktop} from './showDesktop.js';
 import {Store} from './store.js';
 import {SuperBrings} from './superBrings.js';
+import {SuperApps} from './superApps.js';
+import {SuperGnome} from './superGnome.js';
 import {SuperLoading} from './superLoading.js';
 import {SuperPanels} from './superPanels.js';
+import {SuperTopBar} from './superTopBar.js';
 import {SuperWidgets} from './superSign.js';
 import {TopBar} from './topBar.js';
 import {Weather} from './weather.js';
@@ -111,6 +114,9 @@ export class Docks {
         this.lookClock = new LookClock(this);
         this.superWidgets = new SuperWidgets(this);
         this.superPanels = new SuperPanels(this);
+        this.superTopBar = new SuperTopBar(this);
+        this.superGnome = new SuperGnome(this);
+        this.superApps = new SuperApps(this);
         this.superBrings = new SuperBrings(this);
         this.superLoading = new SuperLoading(this);
         this.listening = new Listening(this);
@@ -423,6 +429,9 @@ export class Docks {
         this.weather.stop();
         this.pets.stop();
         this.superWidgets.stop();
+        this.superApps.stop();
+        this.superGnome.stop();
+        this.superTopBar.stop();
         this.superPanels.stop();
         this.superBrings.stop();
         this.superLoading.stop();
@@ -443,5 +452,6 @@ export class Docks {
         this.overviewDash.destroy();
         this.screenshots.destroy();
         this.backups.destroy();
+        this.superApps.reopening.destroy();
     }
 }

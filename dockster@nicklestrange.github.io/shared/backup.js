@@ -26,7 +26,7 @@ const FIRST_DATA = ['notes.json', 'mindmaps', 'alarms.json', 'clipboard', 'passw
 const DATA = [...FIRST_DATA, 'super-themes']; // a backup says which of them it knew
 /** Dockster's own notes to itself, and what belongs to this PC. */
 export const NOT_BACKED_UP = [...UPDATE_KEYS, 'accessibility-was-off', 'start-known-apps', 'backup-folder', 'backup-offered',
-    'backup-due', 'data-restored'];
+    'backup-due', 'data-restored', 'super-apps-flatpak'];
 /** What changes all the time, and by itself: in a backup, but no reason for one. */
 export const NO_REASON = ['pet-state', 'pet-places', 'pet-in-bed', 'notes-window', 'music-place', 'pip-place'];
 

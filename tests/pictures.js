@@ -188,7 +188,11 @@ await settle();
 // The looks of super themes, for one widget and for all.
 settings.set_boolean('super-themes', true);
 await go('colours');
+const wholeDesktop = firstIn(group('Super themes'), w => w instanceof Adw.ExpanderRow);
+wholeDesktop.expanded = true;
+await settle(600);
 picture(group('Super themes'), 'super themes');
+wholeDesktop.expanded = false;
 await go('widget:show-weather');
 const looks = firstIn(shown(), w => w instanceof Adw.ViewStack);
 await scrollTo(looks.get_parent());

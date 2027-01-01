@@ -8,6 +8,7 @@ import Gtk from 'gi://Gtk';
 import {restoreDefaults} from '../shared/defaults.js';
 import {_, LANGUAGES} from '../shared/language.js';
 import {comboRow} from './rows.js';
+import {plainLookRow} from './superThemes.js';
 
 export function languageGroup(settings) {
     const group = new Adw.PreferencesGroup();
@@ -41,6 +42,7 @@ function askReset(settings, window) {
 export function resetGroup(settings, window) {
     const group = new Adw.PreferencesGroup({title: _('Start again'),
         description: _('If you’ve changed so much that you’d rather have the dock as it was when you installed it.')});
+    group.add(plainLookRow(settings));
     const row = new Adw.ActionRow({title: _('Restore default settings'),
         subtitle: _('Undoes all your changes on all pages. You’re asked first.')});
     const button = new Gtk.Button({

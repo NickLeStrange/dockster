@@ -131,6 +131,36 @@
     </group>
   </crest>
 
+  <!-- The windows of apps -->
+  <windows colour="#1b2657" titlebar="#121a42" sidebar="#151e49"/>
+
+  <!-- GNOME's top bar: the night sky, with a lantern at each side. A unit is a px here -->
+  <topbar height="34" ink="#e6ebff" bleed="70">
+    <fill x="-20" y="-20" w="w+40" h="52" fill="#0c1230 #1c2760" blur="1"/>
+    <shader x="0" y="0" w="w" h="31" colour="mint #5a7cff" opacity="0.5" speed="0.5">
+      float wave = clouds(vec2(p.x * 0.004 + time * 0.05, time * 0.08));
+      float band = 1.0 - smoothstep(0.0, 0.6, abs(uv.y - 0.3 - wave * 0.6));
+      result = vec4(mix(colour, colour2, wave), band * (0.5 + 0.4 * noise(vec2(p.x * 0.04 + time * 0.3, uv.y))));
+    </shader>
+    <plate x="-20" y="31" w="w+40" h="3" material="moonstone" bevel="1.4" shadow="5"/>
+    <repeat every="90" from="45" to="w-20"><plate d="M -9 33 C -4 28 4 28 9 33 C 4 38 -4 38 -9 33 Z" material="leaf" bevel="2.4" shadow="2"/></repeat>
+    <state when="raised">
+      <mirror at="w/2">
+        <group cx="w/2+290" cy="32" animate="sway" amount="6" seconds="4">
+          <glow cx="w/2+290" cy="62" r="26" colour="cream" opacity="0.5" animate="flicker" seconds="3"/>
+          <image file="pictures/lantern.svg" x="w/2+270" y="30" w="40" h="60"/>
+        </group>
+      </mirror>
+    </state>
+  </topbar>
+  <topbutton for="*" bleed="14">
+    <state when="hover"><glow x="6" y="6" w="w-12" h="19" round="9" blur="6" colour="cream" opacity="0.35"/></state>
+    <state when="open">
+      <fill x="4" y="4" w="w-8" h="23" round="11" fill="#2c3a78" opacity="0.9"/>
+      <plate x="4" y="4" w="w-8" h="23" round="11" hole="1.6" material="moonstone" bevel="0.8"/>
+    </state>
+  </topbutton>
+
   <!-- The radial dock -->
   <radial gap="10" rim="40" bleed="40">
     <image file="pictures/wheel.svg"/>
