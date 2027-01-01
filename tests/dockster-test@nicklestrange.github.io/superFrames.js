@@ -3,6 +3,7 @@
 // The part "super-frames" (extension.js): the frames of fly-outs and menus move in each super theme, on panels of any size,
 // and stand still when nothing should move.
 
+import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -135,10 +136,36 @@ export async function superFramesChecks(test, dock, {sleep, waitFor}) {
     mine.close();
     await sleep(500);
 
+    // On sharper screens: the frame is as wide as on others, and what is in the panel isn't under it.
+    for (const wanted of [1.25, 2]) {
+        const scale = await test._setScale(wanted), percent = `${Math.round(scale * 100)}%`;
+        for (const theme of ['movingframe', 'gravelight']) {
+            s.set_string('super-theme', theme);
+            await sleep(500);
+            await waitFor(() => skin.on && !skin.pictures.isBusy && dock.opacity === 255, 40000);
+            const panel = await open('calendar'), [x, y, w, h] = placeOf(panel.skin), name = `super-frame-${theme}-${percent}`;
+            await test._shot(name);
+            if (theme === 'movingframe') {
+                const shot = GdkPixbuf.Pixbuf.new_from_file(`${GLib.getenv('DOCKSTER_TEST_OUT')}/${name}.png`), px = shot.get_pixels();
+                const isBright = (across, down) => {
+                    const at = Math.round(down * scale) * shot.rowstride + Math.round(across * scale) * shot.n_channels;
+                    return Math.max(...px.slice(at, at + 3)) > 200;
+                };
+                // (the line is 8 px wide, all round)
+                const line = by => [isBright(x + by, y + h / 2), isBright(x + w - by, y + h / 2), isBright(x + w / 2, y + by)];
+                check(`${percent}: the frame is where it should be, and as wide`, line(4).every(Boolean) && !line(12).some(Boolean) &&
+                    !line(24).some(Boolean), `${line(4)} | ${line(12)} | ${line(24)} at ${x},${y} ${w}x${h}`);
+            }
+            panel.close();
+            await sleep(500);
+        }
+    }
+    await test._setScale(1);
+
     await mouse.move(dock.monitor.x + 900, dock.monitor.y + 200);
     await waitFor(() => !docks.lookClock?.running || dock.isSeen, 2000);
     check('closed ones leave nothing that asks for frames', ![...skin.clock._followers.keys()].some(actor =>
-        actor.constructor.name === 'PanelFrame'));
+        actor.constructor.name === 'PanelFrame' && actor.mapped)); // (they are kept, hidden, for the next time)
     ['super-themes', 'super-theme', 'hide-mode', 'show-calendar', 'show-trash', 'show-start-menu'].forEach(key => s.reset(key));
     await sleep(500);
 }

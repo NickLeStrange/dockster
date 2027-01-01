@@ -71,12 +71,13 @@ function cutOnce(look, which, corner, open) {
     return known.get(which);
 }
 
-/** Pictures cut in nine, one of them at a time. */
+/** Pictures cut in nine, one of them at a time. density: px of them for one of the stage */
 const Nine = GObject.registerClass(
 class Nine extends St.DrawingArea {
-    constructor(pieces, corner) {
+    constructor(pieces, corner, density) {
         super();
         this._corner = corner;
+        this._density = density;
         this._all = pieces;
         this._at = 0;
     }
@@ -89,7 +90,14 @@ class Nine extends St.DrawingArea {
     }
 
     vfunc_repaint() {
-        const cr = this.get_context(), [width, height] = this.get_surface_size();
+        const cr = this.get_context(), [area] = this.get_surface_size();
+        const [width, height] = [this.width, this.height].map(length => Math.round(length * this._density));
+        if (!area || !width || !height) { // it has no size yet
+            cr.$dispose();
+            return;
+        }
+        const toArea = area / (this.width * this._density);
+        cr.scale(toArea, toArea);
         const corner = Math.min(this._corner, Math.floor(width / 2), Math.floor(height / 2));
         const [across, down] = [parts(width, corner), parts(height, corner)];
         this._all[this._at].forEach((row, j) => row.forEach((piece, i) => {
@@ -221,7 +229,8 @@ class PanelFrame extends St.Widget {
     /** open(): the pictures of these layers */
     _addNine(parent, layers, open) {
         const which = layers.map(({file, opacity}) => `${file} ${opacity}`).join();
-        return this._addWhole(parent, new Nine(cutOnce(this._look, which, this._corner, open), this._corner));
+        return this._addWhole(parent, new Nine(cutOnce(this._look, which, this._corner, open),
+            this._corner, this._skin.density));
     }
 
     _move(actor, layer) {
