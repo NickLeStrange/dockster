@@ -45,7 +45,6 @@
 .dockster-radial-arrow.dockster-super-arrow, .dockster-radial-arrow.dockster-super-arrow:hover, .dockster-radial-arrow.dockster-super-arrow:focus,
 .dockster-radial-arrow.dockster-super-arrow:active { padding: 0; background-color: transparent; border-width: 0; box-shadow: none; }
 .dockster.dockster-super .dockster-separator { margin: 0; }
-.dockster.dockster-super .dockster-item.dockster-show-desktop { border-color: transparent; }
 /* The marks of an app's windows (indicators.js): under its icon, or on the side the dock's class says. */
 .dockster-marks { spacing: 3px; height: 5px; margin-top: 3px; }
 .dockster-marks-top .dockster-item { padding: 2px 4px 4px 4px; }

@@ -3036,5 +3036,10 @@
  "The folder your own themes are in. Put themes from others there too.": "De map met je eigen thema’s. Zet er ook thema’s van anderen in.",
  "Open Folder": "Map openen",
  "Loading Dockster theme…": "Dockster-thema laden…",
- "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "Dit uiterlijk laten meebewegen met de muziek? Dockster luistert dan naar je muziekapp, nooit naar je microfoon."
+ "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "Dit uiterlijk laten meebewegen met de muziek? Dockster luistert dan naar je muziekapp, nooit naar je microfoon.",
+ "Drives are off your dock": "Schijven staan niet meer op je dock",
+ "To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.": "Om ze terug te halen, open je de instellingen van Dockster en ga je naar Menu’s en mappen, dan ‘USB-sticks en schijven’.",
+ "Don’t Show Drives": "Schijven niet tonen",
+ "Bring its widgets": "Zijn widgets meebrengen",
+ "Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.": "Toont de widgets waarmee het thema is gemaakt, zoals de meters in de bollen. Ze gaan weer weg als je het thema uitzet."
 }

@@ -4,7 +4,7 @@
 // Once all are there, the dock fades in. The sign takes no clicks: whatever is under it can be used meanwhile.
 //
 // What will open from the dock is prepared then too, so that nothing has to wait for it later: the radial dock, the
-// frame of fly-outs and menus, and the start menu.
+// frame of fly-outs and menus, the start menu, and the shaders.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -14,6 +14,7 @@ import {MonitorConstraint} from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {_} from '../shared/language.js';
+import {newShadersOn, warmUp} from './shaderWarmUp.js';
 import {scaleFactor} from './util.js';
 
 const TICK_MS = 60;
@@ -85,6 +86,7 @@ export class SuperLoading {
             () => this._docks.radial?.prepare(), // (what is on the dock may be known only now)
             () => this._docks.superPanels.prepare(),
             () => this._docksAt.forEach(one => one.widgetFor('show-start-menu')?.foresee()),
+            () => this._warmUp(),
         ];
         this._hasAsked = false;
         if (this._tickId)
@@ -131,6 +133,17 @@ export class SuperLoading {
         return GLib.SOURCE_CONTINUE;
     }
 
+    /** The next of its shaders, and so on until all were drawn once. */
+    _warmUp() {
+        this._dot?.destroy();
+        this._dot = null;
+        const [shader] = newShadersOn([...this._docksAt].flatMap(dock => dock.skin.shown));
+        if (!shader)
+            return;
+        this._dot = warmUp(shader);
+        this._toPrepare.push(() => this._warmUp());
+    }
+
     /** Whatever happens, the dock has to come back. */
     _try(prepare) {
         try {
@@ -144,6 +157,8 @@ export class SuperLoading {
         if (this._tickId)
             GLib.Source.remove(this._tickId);
         this._tickId = 0;
+        this._dot?.destroy();
+        this._dot = null;
         this._sign?.finish();
         this._last = this._sign ?? this._last;
         this._sign = null;

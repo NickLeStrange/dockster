@@ -109,12 +109,26 @@ export class DockKeys {
 
     /** Each thing its key, as many as there are keys. */
     _label() {
-        const keys = keysInOrder(this._settings.get_string('dock-keys-style'), Object.keys(this._actions));
-        this._items = new Map(this._dock.usableItems.slice(0, keys.length).map((item, i) => [keys[i], item]));
+        this._keys = keysInOrder(this._settings.get_string('dock-keys-style'), Object.keys(this._actions));
+        const items = this._dock.usableItems.slice(0, this._keys.length);
+        this._items = new Map(items.map((item, i) => [this._keys[i], item]));
         for (const [key, item] of this._items) {
             this._placeOf(item).showKey(key.toUpperCase());
             this._fade(item);
         }
+    }
+
+    /** What is on this dock may have changed, such as when an app is installed: new things get a key too. */
+    follow(dock) {
+        if (dock !== this._dock || !this._items)
+            return;
+        const now = dock.usableItems, before = [...this._items.values()];
+        const labelled = now.slice(0, this._keys.length);
+        if (before.length === labelled.length && before.every((item, i) => item === labelled[i]))
+            return;
+        before.filter(item => now.includes(item)).forEach(item => this._placeOf(item).showKey(null));
+        this._picked = null;
+        this._label();
     }
 
     /** What shows its key: a meter may be at an end of a super theme. */

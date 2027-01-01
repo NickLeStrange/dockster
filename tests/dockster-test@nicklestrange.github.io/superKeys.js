@@ -33,12 +33,22 @@ export async function superKeysChecks(test, dock, win, {sleep, waitFor}) {
         s.set_boolean('super-themes', true);
         const isRow = name === 'teahouse'; // its meters stand among the rest
         await waitFor(() => dock.skin.on && dock.skin.name === name && [...dock.skin._slots.values()].every(slot => slot._looks.length) &&
-            (isRow || ends().length === 2), 25000);
-        await sleep(300);
+            (isRow || ends().length === 2) && !docks.superLoading.has(dock), 25000);
+        // Without a graphics card a new theme holds up the screen for a moment, and this finger with it: a tap of a
+        // hotkey would be held down
+        for (let calm = 0; calm < 8;) {
+            const before = Date.now();
+            await sleep(100);
+            calm = Date.now() - before < 200 ? calm + 1 : 0;
+        }
 
         // ---- Numbers ----
         await press(K.KEY_Super_L, K.KEY_z);
         await sleep(400);
+        if (!dockKeys.isOpen) { // the first time, without a graphics card, drawing them can take as long as a tap may
+            await press(K.KEY_Super_L, K.KEY_z);
+            await sleep(400);
+        }
         const keys = [...dockKeys.items].map(([key, item]) => [key, dock.skin.endOf(item)?._keyLabel ?? item.frame._key]);
         check(`${name}: each thing has a number that shows, meters too`, keys.length === 7 && dock.usableItems.length === 7 && keys.every(([key, label]) => label.mapped && label.text === key),
             keys.map(([key, label]) => `${key}/${label.text}/${label.mapped}`));

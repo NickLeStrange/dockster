@@ -3096,5 +3096,10 @@
  "The folder your own themes are in. Put themes from others there too.": "المجلد الذي فيه سماتك. ضع فيه سمات الآخرين أيضًا.",
  "Open Folder": "فتح المجلد",
  "Loading Dockster theme…": "جارٍ تحميل سمة Dockster…",
- "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "هل تريد أن يتحرك هذا المظهر مع الموسيقى؟ عندها يستمع Dockster إلى تطبيق الموسيقى، ولا يستمع أبدًا إلى الميكروفون."
+ "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "هل تريد أن يتحرك هذا المظهر مع الموسيقى؟ عندها يستمع Dockster إلى تطبيق الموسيقى، ولا يستمع أبدًا إلى الميكروفون.",
+ "Drives are off your dock": "لم تعد الأقراص على مرساك",
+ "To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.": "لإعادتها، افتح إعدادات Dockster وانتقل إلى القوائم والمجلدات، ثم «ذواكر USB والأقراص».",
+ "Don’t Show Drives": "عدم إظهار الأقراص",
+ "Bring its widgets": "إحضار أدواتها",
+ "Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.": "تُظهر الأدوات التي صُممت السمة معها، مثل المقاييس في كراتها. وتختفي مجددًا عند إزالة السمة."
 }

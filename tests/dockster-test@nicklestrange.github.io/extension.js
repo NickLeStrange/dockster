@@ -64,6 +64,7 @@ import {taskbarChecks} from './taskbar.js';
 import {topChecks} from './top.js';
 import {topBarChecks} from './topBar.js';
 import {separatorsChecks} from './separators.js';
+import {superBringsChecks} from './superBrings.js';
 import {superMoreChecks} from './superMore.js';
 import {superPictureChecks} from './superPictures.js';
 import {superChecks} from './superThemes.js';
@@ -2489,6 +2490,8 @@ export default class DocksterTest extends Extension {
             await superChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'super-more') {
             await superMoreChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'super-brings') {
+            await superBringsChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'super-pictures') {
             await superPictureChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'super-readable') {

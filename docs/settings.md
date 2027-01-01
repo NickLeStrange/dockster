@@ -153,6 +153,7 @@ Turn the whole dock into something else, with slots, orbs and moving light. For 
 |---|---|---|
 | Use a super theme | **Off**, on | On: the dock, its widgets and its fly-outs wear the super theme. Off: they look as GNOME does, with your colours |
 | Super theme | **Gravelight**, Lagoon, Moon Garden, Tea House, your own | Gravelight is iron, gold and glowing orbs. Lagoon is slate, brass and mother-of-pearl. Moon Garden is leaves, moons and fireflies. Tea House is wood, porcelain and tea |
+| Bring its widgets | **On**, off | On: the theme shows the widgets it was made with, such as the meters in its orbs, and takes them along when you take it off. Yours stay as they are. Off: only the widgets you chose |
 | Make room for windows | **On**, off | On: tall corners and orbs shrink down into the bar while a window is maximised, or over them. Off: they always stay up |
 | Make your own | | **Copy and Edit** makes a copy of the theme above, and opens it for you to change |
 | Your themes | | **Open Folder** shows the folder with your own themes. Put themes from others there too |

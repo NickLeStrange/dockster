@@ -741,7 +741,7 @@ With your theme on, the [radial dock](guide.md#the-radial-dock) wears it too. Ev
 - `<arrow>` is the button to the next page, pointing right. The one on the left is its mirror image.
 
 ## Make room for windows
-Tall corners and orbs look great on an empty desktop, but they'd cover part of a maximised window. So they shrink down into the bar while a window is maximised, or stands where they are, and rise again after it.
+Tall corners and orbs look great on an empty desktop, but they'd cover part of a maximised window. So they shrink down into the bar while a window is maximised, or stands where they are, and rise again after it. On a taskbar, icons and widgets move out into the room that leaves, so more of them fit.
 
 ![A taskbar with its corners up, and the same one while a window is maximised](images/super-themes/room.png)
 
@@ -814,7 +814,7 @@ These go straight into `<supertheme name="…">`. Only `<dock>` has to be there.
 | `<light/>` | Where the light comes from | `from` (−120), `height` (45), `colour` (white), [`shades`, `pixels`](#comics-and-old-games) |
 | `<material/>` | Something to make things of | `name`, `dark`, `base`, `light`, `grain`, `size`, `streak`, `shine`, `gloss`, `wear`, `patina`, `patina-amount`, `turn`, [`pattern` and what goes with it](#bricks-planks-and-other-patterns), [`shades`, `pixels`](#comics-and-old-games) |
 | `<define>` | A part, to be used with `<use/>` | `name`, and [settings of your own](#parts-with-settings) |
-| `<dock>` | The bar | `height` (120), `slots-at` (10), `padding` (12), `gap` (8), `bleed` (30), `lower-seconds` (0.42) |
+| `<dock>` | The bar | `height` (120), `slots-at` (10), `padding` (12), `gap` (8), `bleed` (30), `lower-seconds` (0.42), [`widgets`](#bring-widgets-along) |
 | `<slot>` | What an app or widget stands in | `for`, `width` (100), `bleed`, `layout` |
 | `<separator>` | The line between groups of apps. With `for="own"`: those the user added | `for`, `width` (20), `bleed` |
 | `<badge>` | [A counter or button on an icon](#counters-and-buttons-on-icons) | `for`: `count`, `sound`, `media` or `*`, `bleed`, `layout` |
@@ -934,11 +934,25 @@ For `<widget for="…">`. All are 100 high, and 100 wide if you don't say.
 | `music-wide` | Music, if it shows the title too | the same | the same |
 | `background-apps` | One for each app in the background, or with `together="yes"` one for all of them | | `<apps/>` |
 | `workspaces` | One mark for each workspace | `current` | `number` |
+| `show-desktop` | The *Show desktop button* at the end of a taskbar | | |
 | `notes` `mindmaps` `clipboard` `passwords` `screenshot` `magnifier` `startup` `pet` `tray` | Sticky notes, mind maps, clipboard, passwords, screenshots, magnifier, startup apps, desktop pet, system tray | | |
 
 The digital clock is a [slot of its own](#step-5-the-clock-and-separators), and meters are [orbs](#step-6-meters-as-orbs), unless the user chooses [another look](#more-looks-for-a-widget) for them. States can be in each other: `<state when="partly"><state when="night">…` is a cloudy night.
 
 **Only a part is different?** Dockster's signs are made of parts that you can replace. With a `<define name="sun">` of your own, all kinds of weather have your sun. The others are `moon`, `cloud` and `drop`.
+
+### Bring widgets along
+An orb looks odd with nothing in it. So when someone puts on your theme, the meters for the orbs at its ends come along by themselves: with an `<orb for="cpu" place="left">`, the processor meter does.
+
+Is your theme made for other widgets too? Name them on `<dock>`:
+
+```xml
+<dock height="120" widgets="music digital-clock trash">
+```
+
+- **You can name** `cpu` `memory` `disk` `gpu` `network` `start-menu` `workspaces` `music` `notes` `mindmaps` `background-apps` `notifications` `tray` `digital-clock` `analog-clock` `calendar` `trash`. The others keep or send something, such as the clipboard, so only the user can switch those on.
+- **When your theme goes**, so do the widgets it brought. Those the user had before stay.
+- **One the user takes away** stays away until they choose a theme again. They can also turn this off, with *Bring its widgets*.
 
 ### More looks for a widget
 A widget can have as many looks as you like. With `<widgets material="…">`, your theme gets more than two hundred from Dockster, all made of your materials: the music as a record, the trash as a monster, a clock on an owl. Users find them under **Widgets**: click a widget's look, then **Super themes**, and there **Look**.

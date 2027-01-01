@@ -3066,5 +3066,10 @@
  "The folder your own themes are in. Put themes from others there too.": "Папка с вашими темами. Темы других людей кладите туда же.",
  "Open Folder": "Открыть папку",
  "Loading Dockster theme…": "Загрузка темы Dockster…",
- "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "Пусть этот вид движется вместе с музыкой? Тогда Dockster будет слушать ваше музыкальное приложение, но никогда не микрофон."
+ "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "Пусть этот вид движется вместе с музыкой? Тогда Dockster будет слушать ваше музыкальное приложение, но никогда не микрофон.",
+ "Drives are off your dock": "Дисков больше нет на панели",
+ "To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.": "Чтобы вернуть их, откройте настройки Dockster и перейдите в раздел «Меню и папки», затем «USB-флешки и диски».",
+ "Don’t Show Drives": "Не показывать диски",
+ "Bring its widgets": "Добавлять виджеты темы",
+ "Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.": "Показывает виджеты, с которыми создавалась тема, например индикаторы в её сферах. Они исчезнут, когда вы снимете тему."
 }

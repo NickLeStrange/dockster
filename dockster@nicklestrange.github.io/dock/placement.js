@@ -35,6 +35,7 @@ export class Placement {
         this.spacers = [0, 1].map(() => new St.Widget({x_expand: true, y_expand: true, visible: false}));
         this.cornerRadius = 0; // px, at the moment: a taskbar has none
         this._ownRadius = 0; // of the dock
+        this.insets = [0, 0]; // px at its left and right end where nothing goes: a super theme has something there
         this._weight = 0; // px the spacers have of their own (_balance)
         this._strut = new St.Widget({name: 'docksterStrut', reactive: false});
         this._reserving = false; // the strut keeps room (syncStrut)
@@ -161,6 +162,7 @@ export class Placement {
      */
     _syncCorners() {
         const dock = this._dock;
+        this.insets = dock.skin?.on ? dock.skin.insets : [0, 0];
         if (dock.skin?.on) {
             const {padding, spacing} = dock.skin.room;
             dock.set_style(`padding: ${padding.map(px => `${px}px`).join(' ')}; spacing: ${spacing}px;`);
@@ -177,6 +179,24 @@ export class Placement {
         dock.set_style(`padding: ${sides.map(px => `${px}px`).join(' ')}; spacing: ${dock.spacing.between}px;`);
     }
 
+    /**
+     * The ends of a super theme leave its things more room now, or less (superSkin.js). All is laid out once, and then
+     * glides there from where it was: laid out anew for each frame, windows that move meanwhile would stutter.
+     */
+    slide(duration, mode) {
+        const {_dock: dock} = this, placeOf = item => item.get_allocation_box().x1;
+        const canMove = dock.mapped && !dock.dragging && !dock.zoom.strength;
+        const from = new Map(canMove ? dock.zoomItems.map(item => [item, placeOf(item) + item.translation_x]) : []);
+        this.update();
+        dock.queue_relayout();
+        dock.get_allocation_box(); // now, or its things would still say where they were
+        for (const item of dock.zoomItems.filter(one => from.has(one))) {
+            item.remove_transition('translation_x');
+            item.translation_x = from.get(item) - placeOf(item);
+            item.ease({translation_x: 0, duration, mode});
+        }
+    }
+
     /** The dock's own size (its contents), whatever size it has been given as a taskbar. */
     naturalSize() {
         const dock = this._dock, node = dock.get_theme_node();
@@ -186,7 +206,8 @@ export class Placement {
         const [, height] = node.adjust_preferred_height(0, contentHeight);
         // (not what only keeps the middle in the middle)
         const [across, along] = dock.vertical ? [0, this._weight] : [this._weight, 0];
-        return [Math.ceil(width) - across, Math.ceil(height) - along];
+        const [before, after] = this.insets;
+        return [Math.ceil(width) - across + before + after, Math.ceil(height) - along];
     }
 
     /**

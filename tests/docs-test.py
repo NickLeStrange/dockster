@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSION = ROOT / "dockster@nicklestrange.github.io"
 TITLES = {
-    "super-lower": "Make room for windows", "super-themes": "Use a super theme", "super-theme": "Super theme", "super-widgets": "Widgets wear",
+    "super-brings": "Bring its widgets", "super-lower": "Make room for windows", "super-themes": "Use a super theme", "super-theme": "Super theme", "super-widgets": "Widgets wear",
     "language": "Language",
     "show-desktop-opens": "Clicking that button", "icon-motion": "All the time", "looks-pause": "Pause while you point at something",
     "looks-save-battery": "Battery saving",
@@ -139,7 +139,7 @@ SHOWN_FOR = {"super-theme": "Gravelight", "super-widgets": "The super theme of t
              "displays": "All displays", "dodge-distance": "10", "hide-animation": "Slide and fade", "hide-time": "0.20", "show-time": "0.20", "start-menu-hidden-categories": "all of them",
              "clipboard-ask-again": "After 5 minutes", "clipboard-keep-hours": "A month", "passwords-clear-seconds": "After 30 seconds", "backup-folder": "nowhere", "backup-when": "Offer a backup", "show-apps": "On",
              "gradient-colours": "Red to yellow", "indicator-gradient-colours": "Red to yellow", "calendar-region": "Same as this PC", "calendar-country": "Same as this PC", "calendar-click": "A calendar on the dock", "calendar-view": "Week", "weather-look": "Plain", "weather-from": "Not chosen yet", "weather-city": "none", "weather-unit": "Same as this PC", "calendar-app": "your PC's calendar app"}
-INTERNAL = {"pet-in-bed", "pet-state", "pet-places", "own-separators", "mindmaps-pinned", "update-info", "update-state", "update-problem", "update-progress", "update-checked", "update-told", "update-closed", "update-owner", "delays-split", "music-place", "own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
+INTERNAL = {"super-brought", "pet-in-bed", "pet-state", "pet-places", "own-separators", "mindmaps-pinned", "update-info", "update-state", "update-problem", "update-progress", "update-checked", "update-told", "update-closed", "update-owner", "delays-split", "music-place", "own-looks", "animated-looks", "other-mode", "dock-fly-out", "pip-place", "taskbar-order", "taskbar-places", "stopwatch-goal", "stopwatch-sound", "stopwatch-gradual", "screenshot-mode", "desktop-items", "desktop-groups", "notes-window", "accessibility-was-off", "item-places", "dock-order", "chosen-displays", "start-known-apps", "backup-offered", "backup-due", "data-restored"}  # not the user's to set
 bad = []
 plain = lambda text: text.replace("’", "'")
 prefs = plain("\n".join(f.read_text() for f in sorted((EXTENSION / "prefs").glob("*.js"))))

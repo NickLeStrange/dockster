@@ -120,6 +120,19 @@ class Dockster extends St.BoxLayout {
         this.autohide.syncRadial();
     }
 
+    vfunc_allocate(box) {
+        const [before, after] = this.placement?.insets ?? [0, 0];
+        if (!before && !after) {
+            super.vfunc_allocate(box);
+            return;
+        }
+        this.set_allocation(box);
+        const inside = this.get_theme_node().get_content_box(box);
+        inside.x1 += before;
+        inside.x2 -= after;
+        this.layout_manager.allocate(this, inside);
+    }
+
     _connect() {
         // GNOME destroys actors directly at logout/shutdown (no extension disable): stop reacting to anything then.
         this.connect('destroy', () => this._stop());
@@ -654,6 +667,7 @@ class Dockster extends St.BoxLayout {
         this.syncBadges(); // (their windows may be others now: windowGroups.js)
         this.autohide.queueCheck();
         this.skin?.sync();
+        this.docks.hotkeys?.dockKeys.follow(this);
         this.docks.radial?.prepareSoon();
         this.placement.queueUpdate();
     }

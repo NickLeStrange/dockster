@@ -92,6 +92,7 @@ export function readLook(path) {
         }
         checkNumbers(layer);
         need(NUMBERS.every(key => typeof (layer[key] ?? 0) === 'number'), 'A number');
+        need(layer.at === undefined || isList(layer.at, 2), 'The place of a picture');
         need(Math.abs(areaOf(layer)) <= LARGEST, 'A size');
         need((layer.count ?? 0) <= MOST_SPARKS && (layer.frames ?? 0) <= MOST_FRAMES, 'A number');
         if (layer.file !== undefined)

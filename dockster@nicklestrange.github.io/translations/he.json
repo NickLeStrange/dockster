@@ -3051,5 +3051,10 @@
  "The folder your own themes are in. Put themes from others there too.": "התיקייה של הערכות שלך. גם ערכות של אחרים שמים כאן.",
  "Open Folder": "פתיחת התיקייה",
  "Loading Dockster theme…": "ערכת הנושא של Dockster נטענת…",
- "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "שהמראה הזה יזוז עם המוזיקה? Dockster יאזין אז ליישום המוזיקה שלך, ולעולם לא למיקרופון."
+ "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "שהמראה הזה יזוז עם המוזיקה? Dockster יאזין אז ליישום המוזיקה שלך, ולעולם לא למיקרופון.",
+ "Drives are off your dock": "הכוננים כבר לא במעגן שלך",
+ "To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.": "כדי להחזיר אותם, יש לפתוח את ההגדרות של Dockster ולעבור אל תפריטים ותיקיות, ואז „זיכרונות USB וכוננים”.",
+ "Don’t Show Drives": "לא להציג כוננים",
+ "Bring its widgets": "להביא את הווידג׳טים שלה",
+ "Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.": "מציג את הווידג׳טים שהערכה נוצרה איתם, כמו המדדים שבכדורים שלה. הם נעלמים שוב כשמסירים את הערכה."
 }

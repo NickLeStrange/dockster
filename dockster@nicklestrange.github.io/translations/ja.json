@@ -3021,5 +3021,10 @@
  "The folder your own themes are in. Put themes from others there too.": "自分のテーマが入るフォルダーです。ほかの人のテーマもここに入れます。",
  "Open Folder": "フォルダーを開く",
  "Loading Dockster theme…": "Dockster のテーマを読み込んでいます…",
- "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "この見た目を音楽に合わせて動かしますか？Docksterは音楽アプリの音を聞きますが、マイクは決して使いません。"
+ "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "この見た目を音楽に合わせて動かしますか？Docksterは音楽アプリの音を聞きますが、マイクは決して使いません。",
+ "Drives are off your dock": "ドライブはドックに表示されなくなりました",
+ "To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.": "元に戻すには、Docksterの設定を開き、「メニューとフォルダー」の「USBメモリーとドライブ」に進みます。",
+ "Don’t Show Drives": "ドライブを表示しない",
+ "Bring its widgets": "テーマのウィジェットも表示",
+ "Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.": "球の中のメーターなど、テーマに合わせて作られたウィジェットを表示します。テーマを外すと、また消えます。"
 }

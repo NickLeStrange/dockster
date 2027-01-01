@@ -59,6 +59,8 @@ export function superThemesGroup(settings) {
         _('For a dock or taskbar at the bottom of the screen. It takes the place of the colours below.')));
     const rows = [
         themeRow(settings),
+        switchRow(settings, 'super-brings', _('Bring its widgets'),
+            _('Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.')),
         switchRow(settings, 'super-lower', _('Make room for windows'),
             _('While a window is maximised, or over them, tall corners and orbs shrink down into the bar. They rise again after it.')),
         buttonRow(_('Make your own'),

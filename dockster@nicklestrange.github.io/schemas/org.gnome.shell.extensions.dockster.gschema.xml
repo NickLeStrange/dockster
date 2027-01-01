@@ -977,6 +977,15 @@
       <summary>Tall ends of a super theme make room for windows</summary>
       <description>Corners and orbs that stand up above the bar shrink into it while a window is maximised, or where they are.</description>
     </key>
+    <key name="super-brings" type="b">
+      <default>true</default>
+      <summary>A super theme shows the widgets it was made with</summary>
+      <description>Such as the meters in its orbs. They go again with the theme.</description>
+    </key>
+    <key name="super-brought" type="(sasas)">
+      <default>('', [], [])</default>
+      <summary>Internal: the theme that has brought widgets, those it wants, and those it brought</summary>
+    </key>
     <key name="super-widgets" type="a{ss}">
       <default>{}</default>
       <summary>Widgets that don't go along with the super theme</summary>

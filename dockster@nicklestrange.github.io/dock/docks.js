@@ -56,6 +56,7 @@ import {Quiet} from './quiet.js';
 import {Screenshots} from './screenshot.js';
 import {ClearDesktop} from './showDesktop.js';
 import {Store} from './store.js';
+import {SuperBrings} from './superBrings.js';
 import {SuperLoading} from './superLoading.js';
 import {SuperPanels} from './superPanels.js';
 import {SuperWidgets} from './superSign.js';
@@ -110,6 +111,7 @@ export class Docks {
         this.lookClock = new LookClock(this);
         this.superWidgets = new SuperWidgets(this);
         this.superPanels = new SuperPanels(this);
+        this.superBrings = new SuperBrings(this);
         this.superLoading = new SuperLoading(this);
         this.listening = new Listening(this);
         this.pets = new Pets(this);
@@ -422,6 +424,7 @@ export class Docks {
         this.pets.stop();
         this.superWidgets.stop();
         this.superPanels.stop();
+        this.superBrings.stop();
         this.superLoading.stop();
         this.lookClock.stop();
         this.quiet.stop();

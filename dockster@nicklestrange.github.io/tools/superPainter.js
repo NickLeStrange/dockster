@@ -43,11 +43,29 @@ export class Painter {
     }
 
     _finish(layers) {
-        return layers.map(({surface, layers: inner, ...layer}) => ({
-            ...layer,
-            ...surface && {file: this._save(surface)},
-            ...inner && {layers: this._finish(inner)},
-        }));
+        return layers.map(({surface, layers: inner, ...layer}) => {
+            const isWhole = surface && ['still', 'glow', 'hand'].includes(layer.kind);
+            const {picture, at} = isWhole && !this._isFrame ? this._cropped(surface) : {picture: surface};
+            return {
+                ...layer,
+                ...at && {at},
+                ...picture && {file: this._save(picture)},
+                ...inner && {layers: this._finish(inner)},
+            };
+        });
+    }
+
+    /** Only the part with something on it, and where that is: when a picture changes, all of it is drawn anew. */
+    _cropped(surface) {
+        const [[x, y, w, h] = [0, 0, 1, 1]] = this._inkOf(surface, 0, 1);
+        if (w === this._width && h === this._height)
+            return {picture: surface, at: [0, 0]};
+        const picture = new Cairo.ImageSurface(Cairo.Format.ARGB32, w, h), cr = new Cairo.Context(picture);
+        cr.setSourceSurface(surface, -x, -y);
+        cr.paint();
+        cr.$dispose();
+        surface.finish();
+        return {picture, at: [x, y]};
     }
 
     _all(element, matrix, layers) {
@@ -506,14 +524,14 @@ export class Painter {
         return [left, top, right - left, bottom - top];
     }
 
-    /** Where there is anything on it, as a list of one box or none. */
-    _inkOf(surface, edge) {
+    /** Where there is anything on it (of 255, at least so much), as a list of one box or none. */
+    _inkOf(surface, edge, least = 8) {
         const {_width: w, _height: h} = this, pixbuf = Gdk.pixbuf_get_from_surface(surface, 0, 0, w, h);
         const px = pixbuf.get_pixels(), row = pixbuf.get_rowstride();
         let [left, top, right, bottom] = [w, h, -1, -1];
         for (let j = 0; j < h; j++) {
             for (let i = 0; i < w; i++) {
-                if (px[j * row + i * 4 + 3] < 8)
+                if (px[j * row + i * 4 + 3] < least)
                     continue;
                 left = Math.min(left, i);
                 right = Math.max(right, i);

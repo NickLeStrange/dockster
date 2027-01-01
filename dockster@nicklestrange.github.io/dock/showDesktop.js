@@ -2,7 +2,7 @@
 //
 // The thin button at the end of the taskbar: a click shows all open windows in the overview or, if the user wants that
 // instead, puts all windows of the workspace away, and another one brings them back. It fills the corner of the screen,
-// so throwing the pointer there is enough.
+// so throwing the pointer there is enough. In a super theme it is as large as all else, with a sign of the theme's.
 
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
@@ -15,7 +15,8 @@ import {SHOW_DESKTOP} from '../shared/layout.js';
 import {DockItem} from './item.js';
 import {addPlaces, addRemoval} from './places.js';
 import {DockPopup} from './popup.js';
-import {toggleStyleClass} from './util.js';
+import {SuperSign} from './superSign.js';
+import {scaleFactor, toggleStyleClass} from './util.js';
 
 const WIDTH = 6; // px, without the room around it
 const TYPES = [Meta.WindowType.NORMAL, Meta.WindowType.DIALOG, Meta.WindowType.MODAL_DIALOG, Meta.WindowType.UTILITY];
@@ -77,7 +78,10 @@ export class ClearDesktop {
 export const ShowDesktopButton = GObject.registerClass(
 class ShowDesktopButton extends DockItem {
     constructor(dock) {
-        super(dock, {styleClass: 'dockster-show-desktop', name: _('Show desktop button')});
+        super(dock, {name: _('Show desktop button')});
+        this.key = SHOW_DESKTOP;
+        this.connect('destroy', () => (this._isGone = true));
+        this.connect('parent-set', () => this._isGone || this.refresh());
         this.refresh();
     }
 
@@ -99,16 +103,41 @@ class ShowDesktopButton extends DockItem {
         return this.dock.docks.clearDesktop.isClear ? _('Bring your windows back') : _('Show desktop');
     }
 
+    /** It is dressed in a super theme. (Only on the dock: nobody would destroy that sign if it isn't there.) */
+    get _isWorn() {
+        return Boolean(this.dock.skin?.on && this.get_parent());
+    }
+
     makePicture(size) {
-        return new St.Widget({width: size, height: size});
+        const px = size * scaleFactor();
+        if (!this._isWorn)
+            return new St.Widget({width: size, height: size});
+        const {theme, pictures} = this.dock.skin, element = theme.widget(SHOW_DESKTOP);
+        if (!element) // the theme has no signs
+            return new St.Icon({icon_name: 'user-desktop-symbolic', icon_size: size, width: px, height: px});
+        const {width, height} = theme.sizeOf(element);
+        return new SuperSign(this, size, {theme, pictures, element, aspect: width / height});
     }
 
     refresh() {
-        const {vertical} = this.dock;
+        const {dock: {vertical, skin, iconZoomMax}, _isWorn: isWorn} = this;
+        toggleStyleClass(this, 'dockster-show-desktop', !isWorn);
         toggleStyleClass(this, 'dockster-lying', vertical);
-        this.image.destroy_all_children();
-        this.image.set_size(...vertical ? [1, WIDTH] : [WIDTH, 1]);
         this.frame.marks.hide();
+        if (isWorn) {
+            this.setZoom(1);
+            this.image.setSize(skin.widgetSize, iconZoomMax, this._aspect);
+            skin.refit(this);
+            return;
+        }
+        this.image.setSize(1, 1);
+        this.image.set_size(...vertical ? [1, WIDTH] : [WIDTH, 1]);
+    }
+
+    get _aspect() {
+        const {theme} = this.dock.skin, element = theme.widget(SHOW_DESKTOP);
+        const {width, height} = element ? theme.sizeOf(element) : {width: 1, height: 1};
+        return width / height;
     }
 
     setIconSize() {
@@ -117,12 +146,18 @@ class ShowDesktopButton extends DockItem {
 
     sync() {}
 
-    /** It doesn't grow under the pointer: there is nothing to see closer. */
-    setZoom() {}
+    /** The thin one doesn't grow under the pointer: there is nothing to see closer. */
+    setZoom(scale) {
+        super.setZoom(this._isWorn ? scale : 1);
+    }
 
     /** Over the room around it, to the edge of the screen, and into the corner if it is at an end. */
     vfunc_allocate(box) {
         const {dock} = this;
+        if (this._isWorn) {
+            super.vfunc_allocate(box);
+            return;
+        }
         const items = dock.zoomItems;
         const pad = side => dock.get_theme_node().get_padding(side);
         const [first, last] = [items[0] === this, items.at(-1) === this], {vertical} = dock;

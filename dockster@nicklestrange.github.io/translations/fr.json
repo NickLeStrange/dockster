@@ -3036,5 +3036,10 @@
  "The folder your own themes are in. Put themes from others there too.": "Le dossier de vos propres thèmes. Mettez-y aussi ceux des autres.",
  "Open Folder": "Ouvrir le dossier",
  "Loading Dockster theme…": "Chargement du thème de Dockster…",
- "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "Faire bouger cet aspect avec la musique ? Dockster écoute alors votre application de musique, jamais votre microphone."
+ "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "Faire bouger cet aspect avec la musique ? Dockster écoute alors votre application de musique, jamais votre microphone.",
+ "Drives are off your dock": "Les disques ne sont plus sur votre dock",
+ "To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.": "Pour les remettre, ouvrez les réglages de Dockster et allez dans Menus et dossiers, puis « Clés USB et disques ».",
+ "Don’t Show Drives": "Ne pas afficher les disques",
+ "Bring its widgets": "Apporter ses widgets",
+ "Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.": "Affiche les widgets avec lesquels le thème a été conçu, comme les jauges de ses orbes. Ils repartent quand vous retirez le thème."
 }

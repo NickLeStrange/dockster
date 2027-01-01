@@ -414,7 +414,7 @@ Plug in a USB stick, and it appears on the dock.
 - **Unplug it safely:** right-click it and choose **Eject**. Wait until you're told that it can be unplugged.
 - **Is it busy?** Then you're told that it couldn't be ejected. Close the files you opened from it, and try again.
 
-Would you like to see every drive, or none? Choose it with *USB sticks and drives*, on the settings' **Menus and folders** page under **Folders**.
+Would you rather not have them there? Right-click one and choose **Don't Show Drives**. You can bring them back, or see every drive, with *USB sticks and drives*, on the settings' **Menus and folders** page under **Folders**.
 
 ## Using the keyboard
 You can do almost everything on the dock without touching the mouse. The hotkeys below use the **Super** key. That's the key
@@ -843,7 +843,9 @@ At the far end of the taskbar, in the corner of the screen, is a thin button.
 desktop*. Then a click puts all your windows away, and another brings them back. Windows you had put away yourself stay away.
 The settings of other extensions stay in view, as GNOME doesn't let them be minimised.
 
-You don't have to aim: push the pointer into the corner and click. Putting windows away works on the workspace you're on, and leaves the others alone.
+In a [super theme](super-themes.md) it's as large as everything else on the taskbar, with a sign of two windows made of the theme's own materials.
+
+Without a super theme you don't have to aim: push the pointer into the corner and click. Putting windows away works on the workspace you're on, and leaves the others alone.
 
 You can drag it to another place, like everything on the taskbar. To take it off, right-click it and choose **Remove from Dock**, or
 turn off *Show desktop button* in the settings. It's only there on a taskbar, not on a dock.

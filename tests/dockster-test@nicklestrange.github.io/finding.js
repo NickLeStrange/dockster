@@ -162,11 +162,16 @@ export async function findingChecks(test, dock, win, {sleep, waitFor}) {
     there = [];
     changed();
     check('then it is off the dock', await waitFor(() => icons().size === 0, 3000));
-    s.set_string('show-drives', 'none');
     there = [drive('Stick', true)];
     changed();
+    await waitFor(() => icons().size === 1, 3000);
+    const lastMenu = [...icons().values()][0].openMenu();
+    await sleep(300);
+    find(lastMenu, 'Don’t Show Drives').activate(null);
     await sleep(500);
-    check('or drives are never on it', !icons().size);
+    const told = Main.messageTray.getSources().flatMap(source => source.notifications.map(note => note.title));
+    check('from its menu, drives are kept off for good', !icons().size && s.get_string('show-drives') === 'none' &&
+        told.includes('Drives are off your dock'), told);
     drives._monitor = monitor;
     s.reset('show-drives');
 }

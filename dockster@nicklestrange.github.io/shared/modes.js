@@ -13,6 +13,7 @@ const NO_WIDGETS = Object.fromEntries(Object.keys(WIDGET_NAMES).map(key => [key,
 /** How a dock starts out, as GVariant text: only the dock, and GNOME's top bar as it always was. */
 export const DOCK_DEFAULTS = {
     ...NO_WIDGETS,
+    'super-brought': "('', [], [])", // by the theme (dock/superBrings.js)
     'show-apps': 'true', // the only way to all apps there
     'top-bar': "'shown'",
     'hide-mode': "'intellihide'",

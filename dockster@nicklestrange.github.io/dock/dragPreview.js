@@ -134,7 +134,9 @@ export class DragPreview {
         const node = dock.get_theme_node();
         const whole = dock.vertical ? dock.height : dock.width;
         const [first, last] = dock.vertical ? [St.Side.TOP, St.Side.BOTTOM] : [St.Side.LEFT, St.Side.RIGHT];
-        return [node.get_padding(first), (whole - length) / 2, whole - node.get_padding(last) - length][area];
+        const [before, after] = dock.placement.insets;
+        return [node.get_padding(first) + before, (whole - length) / 2,
+            whole - node.get_padding(last) - after - length][area];
     }
 
     /** How far each item on the dock moves to make the gap, and where the gap is. */

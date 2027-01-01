@@ -23,6 +23,10 @@ const STRIP = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320">
     `<rect x="${i * 320 + 4}" y="4" width="312" height="312" fill="none" stroke="${colour}" stroke-width="8"/>`).join('')}</svg>`;
 
 const all = actor => [actor, ...actor.get_children().flatMap(all)];
+const kind = actor => actor?.constructor.name;
+const isFilm = actor => kind(actor) !== 'SuperLook' && actor.get_children().length > 1 &&
+    actor.get_children().every(page => kind(page) === 'Drawing');
+const isPicture = actor => ['Drawing', 'Sparks'].includes(kind(actor)) || isFilm(actor);
 const placeOf = actor => [...actor.get_transformed_position(), ...actor.get_transformed_size()];
 
 export async function superFramesChecks(test, dock, {sleep, waitFor}) {
@@ -38,7 +42,7 @@ export async function superFramesChecks(test, dock, {sleep, waitFor}) {
         on.translation_y.toFixed(2)].join()).join(' ');
     const effects = frame => parts(frame).filter(on => on.get_effects().length);
     const sparks = frame => frame.get_children().filter(on => on.constructor.name === 'SuperLook' && !on._byField.length &&
-        on.get_children()[0]?.constructor.name === 'Drawing' && on._lengths.length);
+        kind(on.get_children()[0]) === 'Sparks' && on._lengths.length);
     const near = (a, b, by = 3) => Math.abs(a - b) <= by;
     const open = async key => {
         const widget = find(key);
@@ -75,7 +79,7 @@ export async function superFramesChecks(test, dock, {sleep, waitFor}) {
                 near(middles[1], x + w - 320), `${middles.join()} | ${x} ${w}`);
         }
         if (theme === 'moongarden') {
-            const fly = parts(frame).filter(on => on.constructor.name === 'Drawing' && on.translation_y);
+            const fly = parts(frame).filter(on => isFilm(on) && on.translation_y);
             const at = fly.map(on => placeOf(on));
             check('moongarden: a firefly is by the lower left corner', at.length === 1 && at[0][0] - x < 90 && y + h - at[0][1] < 50,
                 `${at.join(' ')} | ${x} ${y} ${w} ${h}`);
@@ -88,10 +92,11 @@ export async function superFramesChecks(test, dock, {sleep, waitFor}) {
         await waitFor(() => frameOf(dock.menuManager.activeMenu)?._look, 8000);
         await sleep(700);
         const menu = dock.menuManager.activeMenu, small = frameOf(menu), [mx, , mw] = placeOf(menu.skin);
-        const over = small.get_children().filter(on => on.constructor.name === 'SuperLook' && on.opacity)
-            .flatMap(on => on.get_children().filter(one => one.constructor.name === 'Drawing')).map(placeOf)
-            .filter(([ox, , ow]) => ox < mx - 60 || ox + ow > mx + mw + 60);
-        check(`${theme}: on a small menu nothing sticks out`, !over.length, `${over.join(' ')} | ${mx} ${mw}`);
+        const pictures = small.get_children().filter(on => kind(on) === 'SuperLook' && on.opacity)
+            .flatMap(on => on.get_children().filter(isPicture));
+        const hasSome = pictures.length || !['gravelight', 'lagoon'].includes(theme); // (the others hide theirs there)
+        const over = pictures.map(placeOf).filter(([ox, , ow]) => ox < mx - 60 || ox + ow > mx + mw + 60);
+        check(`${theme}: on a small menu nothing sticks out`, hasSome && !over.length, `${pictures.map(kind)} ${over.join(' ')} | ${mx} ${mw}`);
         await test._shot(`super-frame-menu-${theme}`);
         menu.close();
         await sleep(400);

@@ -58,7 +58,9 @@ export async function superFittingChecks(test, dock, {sleep, waitFor}) {
         if (name !== NONE)
             s.set_string('super-theme', name);
         s.set_boolean('super-themes', name !== NONE);
+        sizes.length = 0; // (full, but for the first)
         await waitFor(() => (name === NONE ? !dock.skin?.on : dock.skin.name === name) && !docks.superLoading.has(dock) && dock.autohide.shown, 20000);
+        check(`${name}: the icons soon have a size, and keep it`, sizes.length < 12 && await isSteady(), `${sizes.length}: ${sizes.slice(-8)}`);
         await play(false);
         await pin(4);
         const cover = music().width;

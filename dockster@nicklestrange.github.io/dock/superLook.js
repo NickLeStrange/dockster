@@ -13,6 +13,7 @@ import {paintSound, partOf, placesIn, rgb, write} from '../shared/superText.js';
 import {silence} from '../shared/spectrum.js';
 import {Cover} from './cover.js';
 import {Liquid} from './liquid.js';
+import {Sparks} from './sparks.js';
 import {motionOf} from './superMotion.js';
 import {addShader} from './superShader.js';
 import {scaleFactor} from './util.js';
@@ -50,12 +51,29 @@ class Drawing extends St.DrawingArea {
     }
 });
 
-function picture(path, bleed, density) {
+/** at: px that were cropped from its left and top; it turns and grows as if they were there. */
+function picture(path, bleed, density, [left, top] = [0, 0]) {
     const surface = Cairo.ImageSurface.createFromPNG(path), [w, h] = [surface.getWidth(), surface.getHeight()];
-    return new Drawing({x: -bleed, y: -bleed, w, h}, density, cr => {
+    const actor = new Drawing({x: left - bleed, y: top - bleed, w, h}, density, cr => {
         cr.setSourceSurface(surface, 0, 0);
         cr.paint();
     });
+    actor.set_pivot_point(-left / w, -top / h);
+    return actor;
+}
+
+/** Light that is drawn once, and then only moved, faded and made smaller: that costs the desktop next to nothing. */
+function lightOf(r, density, colour) {
+    const actor = new Drawing({x: 0, y: 0, w: 2 * r, h: 2 * r}, density, cr => shine(cr, r, r, r, colour, 1));
+    actor.set_pivot_point(0.5, 0.5);
+    actor.opacity = 0;
+    /** px of the picture, 0..1 */
+    actor.shine = (x, y, size, alpha) => {
+        actor.set_translation(x / density - actor.width / 2, y / density - actor.height / 2, 0);
+        actor.set_scale(size / r, size / r);
+        actor.opacity = 255 * Math.min(1, Math.max(0, alpha));
+    };
+    return actor;
 }
 
 /** A point of light. */
@@ -109,13 +127,13 @@ class SuperLook extends St.Widget {
             parent.add_child(this[make](layer));
     }
 
-    _still({file}) {
-        return picture(`${this._folder}/${file}`, this._bleed, this._density);
+    _still({file, at}) {
+        return picture(`${this._folder}/${file}`, this._bleed, this._density, at);
     }
 
     _glow({file, delay, ...rest}) {
         const {opacity, seconds} = rest;
-        const actor = this._still({file}), from = chance(actor.width + seconds * 7);
+        const actor = this._still({file, at: rest.at}), from = chance(actor.width + seconds * 7);
         actor.opacity = 255 * Math.min(1, opacity);
         this._move(actor, {...rest, delay: delay - from * seconds});
         return actor;
@@ -128,12 +146,18 @@ class SuperLook extends St.Widget {
             this._clock.follow(actor, move);
     }
 
+    _followDrawn(actor, beat) {
+        this._clock.follow(actor, beat, {isDrawn: true});
+    }
+
     /** Several things that move as one. */
     _group({layers, x, y, ...rest}) {
-        const {_density: density} = this, actor = new St.Widget({layout_manager: new Clutter.FixedLayout(),
-            width: 100, height: 100, opacity: 255 * Math.min(1, rest.opacity)});
-        actor.set_pivot_point(x / density / 100, y / density / 100);
+        // It has no size, and is where it turns round: all from there to what is in it would be drawn anew
+        const {_density: density} = this, at = {x: x / density, y: y / density};
+        const actor = new St.Widget({layout_manager: new Clutter.FixedLayout(), ...at, width: 0, height: 0,
+            opacity: 255 * Math.min(1, rest.opacity)});
         layers.forEach(layer => this._add(actor, layer));
+        actor.get_children().forEach(one => one.set_position(one.x - at.x, one.y - at.y));
         this._move(actor, rest);
         return actor;
     }
@@ -167,6 +191,8 @@ class SuperLook extends St.Widget {
 
     /** One of the theme's own: in frames, moving, or only as much of it as something is full. */
     _image({file, x, y, w, h, frames, field, from, ...rest}) {
+        if (frames > 1 && !field)
+            return this._film({file, x, y, w, h, frames, ...rest});
         const {_clock: clock} = this, strip = Cairo.ImageSurface.createFromPNG(`${this._folder}/${file}`);
         let frame = 0, part = 0;
         const actor = new Drawing({x, y, w, h}, this._density, cr => {
@@ -193,6 +219,35 @@ class SuperLook extends St.Widget {
         const beats = [fill, move, turnPage].filter(Boolean);
         if (beats.length)
             clock.follow(actor, () => beats.forEach(beat => beat()));
+        return actor;
+    }
+
+    /** Each frame is drawn once: then they only take turns. */
+    _film({file, x, y, w, h, frames, seconds, ...rest}) {
+        const {_clock: clock, _density: density} = this;
+        const strip = Cairo.ImageSurface.createFromPNG(`${this._folder}/${file}`);
+        const actor = new St.Widget({layout_manager: new Clutter.FixedLayout(), x: x / density, y: y / density,
+            width: Math.ceil(w) / density, height: Math.ceil(h) / density, opacity: 255 * Math.min(1, rest.opacity)});
+        actor.set_pivot_point(0.5, 0.5);
+        const pages = Array.from({length: frames}, (_v, i) => new Drawing({x: 0, y: 0, w, h}, density, cr => {
+            cr.setSourceSurface(strip, -i * w, 0);
+            cr.paint();
+        }));
+        pages.forEach((page, i) => {
+            page.opacity = i ? 0 : 255; // (hiding them would need a new layout each time)
+            actor.add_child(page);
+        });
+        const move = motionOf(actor, {...rest, seconds, unit: rest.unit / density}, clock);
+        let frame = 0;
+        this._followDrawn(actor, () => {
+            const now = Math.floor(clock.time / seconds * frames) % frames;
+            if (now !== frame) {
+                pages[frame].opacity = 0;
+                pages[now].opacity = 255;
+                frame = now;
+            }
+            move?.();
+        });
         return actor;
     }
 
@@ -260,50 +315,66 @@ class SuperLook extends St.Widget {
     }
 
     _bar({x, y, w, h, field, colour, colours, unit}) {
-        const room = 5 * h;
-        const actor = new Drawing({x: x - room, y: y - room, w: w + 2 * room, h: h + 2 * room}, this._density, cr => {
-            const part = Math.min(1, Math.max(0, this._fields[field] ?? 0)), end = room + w * part;
-            const {time} = this._clock;
-            const fill = new Cairo.LinearGradient(0, room, 0, room + h);
-            colours.forEach((c, i) => fill.addColorStopRGBA(i / Math.max(1, colours.length - 1), ...rgb(c), 1));
-            cr.rectangle(room, room, w * part, h);
-            cr.setSource(fill);
-            cr.fillPreserve();
-            cr.clip();
-            for (let i = 0; i < 3; i++) { // light runs along it
-                const at = room + (time / 9 + i / 3) % 1 * w * part, far = 90 * unit;
-                const light = new Cairo.LinearGradient(at - far, 0, at + far, 0);
-                for (const [to, alpha] of [[0, 0], [0.5, 0.6], [1, 0]])
-                    light.addColorStopRGBA(to, ...rgb(colour), alpha);
-                cr.setSource(light);
-                cr.rectangle(at - far, room, 2 * far, h);
-                cr.fill();
-            }
-            cr.resetClip();
-            shine(cr, end, room + h / 2, h * (3.4 + 0.5 * Math.sin(time * 2.3)), colour, 0.9);
+        const {_clock: clock, _density: density} = this, far = 90 * unit;
+        const over = 5 * h % 1, high = h + over; // (it begins a little lower, or so thin a line would be blurred)
+        const actor = new St.Widget({layout_manager: new Clutter.FixedLayout(), x: x / density,
+            y: (y - over) / density});
+        const inside = new St.Widget({layout_manager: new Clutter.FixedLayout(), clip_to_allocation: true,
+            height: Math.ceil(high) / density});
+        const fill = new Drawing({x: 0, y: 0, w, h: high}, density, cr => {
+            const all = new Cairo.LinearGradient(0, over, 0, high);
+            colours.forEach((c, i) => all.addColorStopRGBA(i / Math.max(1, colours.length - 1), ...rgb(c), 1));
+            cr.setSource(all);
+            cr.rectangle(0, over, w, h);
+            cr.fill();
         });
-        this._byField.push([field, actor]);
-        this._clock.follow(actor, () => actor.queue_repaint());
+        const lights = Array.from({length: 3}, () => new Drawing({x: 0, y: 0, w: 2 * far, h: high}, density, cr => {
+            const light = new Cairo.LinearGradient(0, 0, 2 * far, 0);
+            for (const [to, alpha] of [[0, 0], [0.5, 0.6], [1, 0]])
+                light.addColorStopRGBA(to, ...rgb(colour), alpha);
+            cr.setSource(light);
+            cr.rectangle(0, over, 2 * far, h);
+            cr.fill();
+        }));
+        const end = lightOf(h * 3.9, density, colour);
+        [fill, ...lights].forEach(one => inside.add_child(one));
+        [inside, end].forEach(one => actor.add_child(one));
+        const partNow = () => Math.min(1, Math.max(0, this._fields[field] ?? 0));
+        const move = () => {
+            const long = w * partNow(), {time} = clock;
+            lights.forEach((light, i) => // it runs along it
+                (light.translation_x = ((time / 9 + i / 3) % 1 * long - far) / density));
+            end.shine(long, over + h / 2, h * (3.4 + 0.5 * Math.sin(time * 2.3)), 0.9);
+        };
+        const fit = () => {
+            inside.width = w * partNow() / density;
+            move();
+        };
+        fit();
+        this._byField.push([field, actor, fit]);
+        this._followDrawn(actor, move);
         return actor;
     }
 
     _sparks({x, y, w: usual, rise, count, unit, colour, seconds}) {
-        const room = 30 * unit;
+        const {_clock: clock, _density: density} = this, room = 30 * unit, sparks = Math.max(0, Math.ceil(count));
+        const widthFor = w => (w + 2 * room) / density;
+        const actor = new Sparks({x: (x - room) / density, y: (y - rise - room) / density, width: widthFor(usual),
+            height: (rise + 2 * room) / density}, rgb(colour), sparks);
         let w = usual;
-        const actor = new Drawing({x: x - room, y: y - rise - room, w: w + 2 * room, h: rise + 2 * room}, this._density,
-            cr => {
-                const {time} = this._clock;
-                for (let i = 0; time && i < count; i++) {
-                    const life = seconds * (0.7 + 0.6 * chance(i + 3)), whole = time / life + chance(i * 7 + 1);
-                    const at = whole % 1, turn = Math.floor(whole) * 13 + i;
-                    const sway = (Math.sin(time * 1.6 + i * 2) * 4 + Math.sin(at * 7 + i * 3) * 8) * at * unit;
-                    shine(cr, room + w * chance(turn) + sway, room + rise - rise * at * (0.5 + 0.5 * chance(turn + 5)),
-                        (2.2 + 3.4 * chance(turn + 9) * (1 - at * 0.5)) * unit, colour,
-                        Math.sin(Math.PI * Math.min(1, at * 1.05)) * (0.8 + 0.2 * Math.sin(time * 9 + i)));
-                }
-            });
-        this._clock.follow(actor, () => actor.queue_repaint());
-        this._lengths.push(across => actor.setLength((w = usual + across * this._density) + 2 * room));
+        this._followDrawn(actor, () => {
+            const {time} = clock;
+            actor.show(Array.from({length: sparks}, (_v, i) => {
+                const life = seconds * (0.7 + 0.6 * chance(i + 3)), whole = time / life + chance(i * 7 + 1);
+                const at = whole % 1, turn = Math.floor(whole) * 13 + i;
+                const sway = (Math.sin(time * 1.6 + i * 2) * 4 + Math.sin(at * 7 + i * 3) * 8) * at * unit;
+                return [(room + w * chance(turn) + sway) / density,
+                    (room + rise - rise * at * (0.5 + 0.5 * chance(turn + 5))) / density,
+                    (2.2 + 3.4 * chance(turn + 9) * (1 - at * 0.5)) * unit / density,
+                    time && Math.sin(Math.PI * Math.min(1, at * 1.05)) * (0.8 + 0.2 * Math.sin(time * 9 + i))];
+            }));
+        });
+        this._lengths.push(across => (actor.width = widthFor(w = usual + across * density)));
         return actor;
     }
 
@@ -328,9 +399,10 @@ class SuperLook extends St.Widget {
     }
 
     /** Of a clock: turns round (x, y); its field says how far, 0..1. */
-    _hand({file, field, x, y}) {
-        const actor = this._still({file}), {_bleed: bleed, _density: density} = this;
-        actor.set_pivot_point((x + bleed) / density / actor.width, (y + bleed) / density / actor.height);
+    _hand({file, field, x, y, at = [0, 0]}) {
+        const actor = this._still({file, at}), {_bleed: bleed, _density: density} = this;
+        const [left, top] = at;
+        actor.set_pivot_point((x + bleed - left) / density / actor.width, (y + bleed - top) / density / actor.height);
         const turn = () => (actor.rotation_angle_z = 360 * (this._fields[field] ?? 0));
         turn();
         this._byField.push([field, actor, turn]);

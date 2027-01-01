@@ -138,13 +138,14 @@ export async function superMoreChecks(test, dock, win, {sleep, waitFor}) {
     check('they stay in the corners of the screen', end('left').get_transformed_extents().get_x() === m.x &&
         Math.abs(end('right').get_transformed_extents().get_x() + end('right').get_transformed_extents().get_width() -
             m.x - m.width) <= 1);
-    check('the icons stay where they were', Math.abs(dock.icons[0].get_transformed_position()[0] - icon) < 1);
+    check('the icons move out into the room', dock.icons[0].get_transformed_position()[0] <= icon);
     const {_low: small, _holder: tall} = end('left');
     check('what stands there now was drawn for it', small.opacity === 255 && !tall.visible && small.get_n_children() === 2 &&
         Math.abs(small.scale_x * end('left').scale_x - 1) < 0.01, `${small.opacity} ${tall.visible} ${small.scale_x}`);
     const [glass] = small.get_children().flatMap(look => look._liquids);
     check('and shows the same level', glass && Math.abs(glass._target - tall.get_children().at(-1)._liquids[0]._target) < 0.001);
-    check('one bar is there, not two', skin._under.get_n_children() === 1, skin._under.get_n_children());
+    const bars = skin._under.get_children().filter(bar => bar.visible);
+    check('one bar is seen, not two', bars.length === 1 && bars[0] === skin._bar, bars.length);
     await test._shot('more-low');
     win.unmaximize();
     await put(rect);

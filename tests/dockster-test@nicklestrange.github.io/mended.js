@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
+import {PopupAnimation} from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
@@ -161,6 +162,49 @@ export async function mendedChecks(test, dock, win, {sleep, waitFor}) {
     delete dock.monitor;
     dock.autohide._show();
     check('and one that is on its way out doesn’t trip', !wrong && dock.monitor === m, wrong);
+
+    // ---- GNOME's system menu goes where it opened ----
+    {
+        s.set_boolean('show-tray', true);
+        const {quickSettings} = Main.panel.statusArea, {menu} = quickSettings, box = menu._boxPointer;
+        const tray = () => dock.widgetFor('show-tray'), now = () => [menu.sourceActor, menu._arrowAlignment, box._userArrowSide];
+        const own = now(), isBack = () => now().every((one, i) => one === own[i]);
+        await waitFor(() => tray()?.width, 4000);
+        await sleep(600);
+        await mouse.click(tray());
+        await sleep(700);
+        const at = () => box.get_transformed_position().map(Math.round), seen = [];
+        const painted = global.stage.connect('after-paint', () => box.visible && box.opacity && seen.push(at()));
+        const [openX, openY] = at(), isNear = ([x, y]) => Math.abs(x - openX) <= 20 && Math.abs(y - openY) <= 40; // (it shrinks a little)
+        await mouse.click(tray());
+        await waitFor(() => !box.visible, 3000);
+        check('the system menu fades away where it opened', seen.length > 3 && seen.every(isNear),
+            `${openX},${openY}: ${[...new Set(seen.map(String))].join(' ')}`);
+        check('and the top bar has it back', isBack() && !tray().isOpen && !dock.menuOpen);
+        seen.length = 0;
+        await mouse.click(tray());
+        await sleep(500);
+        menu.close(PopupAnimation.FULL);
+        await sleep(40);
+        menu.open(PopupAnimation.FULL); // by the top bar, before it is gone
+        await sleep(500);
+        check('opened again meanwhile, it is the top bar’s', menu.isOpen && isBack() && at()[1] < 80 && !tray().isOpen,
+            `${menu.isOpen} ${isBack()} ${at()} ${tray().isOpen}`);
+        menu.close(false);
+        await mouse.click(tray());
+        await sleep(500);
+        menu.close(PopupAnimation.FULL);
+        await sleep(40);
+        tray().activate();
+        await sleep(600);
+        check('and opened by the dock again, it is the dock’s', menu.isOpen && isNear(at()) && tray().isOpen, at());
+        menu.close(PopupAnimation.FULL);
+        await sleep(40);
+        s.set_boolean('show-tray', false);
+        await sleep(500);
+        check('the widget may go while it fades', isBack() && !menu.isOpen && !box.visible);
+        global.stage.disconnect(painted);
+    }
 
     // ---- The pet's things go while it is on its way to them ----
     s.set_boolean('pet-needs', true);

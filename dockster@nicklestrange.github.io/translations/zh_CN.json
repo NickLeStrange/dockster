@@ -3021,5 +3021,10 @@
  "The folder your own themes are in. Put themes from others there too.": "存放你自己主题的文件夹。别人的主题也放在这里。",
  "Open Folder": "打开文件夹",
  "Loading Dockster theme…": "正在加载 Dockster 主题…",
- "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "让此外观随音乐跳动吗？Dockster 会听取您的音乐应用，绝不会使用麦克风。"
+ "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "让此外观随音乐跳动吗？Dockster 会听取您的音乐应用，绝不会使用麦克风。",
+ "Drives are off your dock": "驱动器已不在程序坞上",
+ "To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.": "要恢复显示，请打开 Dockster 的设置，进入“菜单和文件夹”，然后选择“U 盘和驱动器”。",
+ "Don’t Show Drives": "不显示驱动器",
+ "Bring its widgets": "带上它的小部件",
+ "Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.": "显示主题设计时所用的小部件，例如圆球中的仪表。取下主题后，它们也会消失。"
 }

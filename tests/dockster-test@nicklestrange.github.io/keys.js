@@ -56,6 +56,13 @@ export async function keyChecks(test, dock, win, {sleep, waitFor}) {
     await test._shot('keys-numbers');
     const all = labels();
     check('the hotkey puts a number on everything', dockKeys.isOpen && all === '1234567890'.slice(0, all.length) && all.length >= 3, all);
+    global.settings.set_strv('favorite-apps', [OTHER]);
+    await sleep(400);
+    global.settings.set_strv('favorite-apps', [TEST, OTHER]);
+    await waitFor(() => dock.icons.length === 2, 3000);
+    await sleep(400);
+    check('and on what comes while they are there', dockKeys.isOpen && labels() === all &&
+        [...dockKeys.items.values()].every((item, i) => item === dock.usableItems[i]), labels());
     Main.activateWindow(win);
     win.minimize();
     await sleep(400);

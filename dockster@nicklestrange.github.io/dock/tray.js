@@ -2,7 +2,7 @@
 //
 // The system tray: a click opens GNOME's own system menu (sound, network, Bluetooth, brightness, power…) above the
 // dock, so all that it can do is there, also what other extensions add to it. It is the top bar's menu, on loan: it
-// goes back there as it closes. Scrolling changes the volume.
+// goes back there once it has closed. Scrolling changes the volume.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -162,7 +162,7 @@ class TrayWidget extends DockWidget {
     // ---- Its menu ----
 
     get isOpen() {
-        return Boolean(this._borrowed);
+        return Boolean(this._borrowed) && !this._borrowed.isLeaving;
     }
 
     activate() {
@@ -171,12 +171,14 @@ class TrayWidget extends DockWidget {
             menu.close();
             return;
         }
+        this._borrowed?.giveBack(); // it may still be fading away
         const box = menu._boxPointer;
         const own = {source: menu.sourceActor, alignment: menu._arrowAlignment, side: box._userArrowSide};
         const standOff = new StandOff(box);
         this._borrowed = {
             menu,
             standOff,
+            isLeaving: false,
             giveBack: () => {
                 menu.disconnectObject(this);
                 standOff.destroy();
@@ -190,8 +192,18 @@ class TrayWidget extends DockWidget {
         menu._arrowAlignment = 0.5;
         box._userArrowSide = this.dock.sideFor(this);
         menu.connectObject('open-state-changed', (_m, open) => {
-            if (!open)
-                this._borrowed?.giveBack();
+            if (!open) {
+                // Until it has faded away it stays where it is; the top bar can have it already.
+                this._borrowed.isLeaving = true;
+                menu.sourceActor = own.source;
+                menu._arrowAlignment = own.alignment;
+            } else if (this._borrowed.isLeaving) { // by the top bar
+                this._borrowed.giveBack();
+                box.setPosition(own.source, own.alignment);
+            }
+            this.dock.autohide.queueCheck();
+        }, 'menu-closed', () => {
+            this._borrowed.giveBack();
             this.dock.autohide.queueCheck();
         }, this);
         menu.open();
@@ -200,7 +212,7 @@ class TrayWidget extends DockWidget {
 
     /** As far from the dock as all else that opens from it. */
     keepPlace() {
-        if (this._borrowed)
+        if (this.isOpen)
             this._borrowed.standOff.sync(this.dock, this._borrowed.menu.sourceActor, this.dock.sideFor(this));
     }
 

@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // One beat for all that moves by itself: the widgets' looks, and the marks and icons of apps. It goes by the frames of
-// the screen, so nothing holds it up and each step is as long as the last. Only what can be seen gets it: nothing on a
-// hidden dock, behind a fullscreen window, or on the desktop behind any other. With nothing to see no clock runs at
-// all, until a dock comes back or a window makes room. Everything stands still if animations are off, or while the
-// computer saves power.
+// the screen: each step comes just before one, so long after that of the last step. In between GNOME isn't woken, as
+// that is for all that is on the screen. Only what can be seen gets it: nothing on a hidden dock, behind a fullscreen
+// window, or on the desktop behind any other. With nothing to see no clock runs at all, until a dock comes back or a
+// window makes room. Everything stands still if animations are off, or while the computer saves power.
 
-import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -31,7 +30,8 @@ export class LookClock {
     constructor(docks) {
         this._docks = docks;
         // actor -> {beat: what to do each time, always: also while others pause, isShort: soon over,
-        // isSteady: as often however much there is to draw}
+        // isSteady: as often however much there is to draw,
+        // isDrawn: it counts as a drawing}
         this._followers = new Map();
         this._time = 1;
         this._since = 0; // ms, since the last beat
@@ -39,8 +39,9 @@ export class LookClock {
         this._seen = null; // the actors that can be seen, or null: to be looked up
         this._sinceSeen = 0; // ms, since that
         this._beatMs = BEAT_MS;
-        this._timeline = new Clutter.Timeline({actor: global.stage, duration: 1000, repeat_count: -1});
-        this._timeline.connect('new-frame', () => this._frame());
+        this._last = 0; // ms, when the last step was
+        this._waitId = 0; // until the next step is due
+        this._drawnId = 0; // tells when a step is on the screen
         this._battery = new Battery(() => this.wake());
         docks.quiet.follow(this, () => this.wake());
         this._docks.settings.connectObject('changed::looks-save-battery', () => this.wake(), this);
@@ -62,7 +63,7 @@ export class LookClock {
     }
 
     get running() {
-        return this._timeline.is_playing();
+        return this._waitId > 0;
     }
 
     /** If that is wanted: the pointer is on a dock, or on something on the desktop. */
@@ -75,9 +76,9 @@ export class LookClock {
      * beat() is called now and at each beat, as long as the actor is there, or until leave(). isShort: all stays
      * smooth, also on battery; isSteady: however much else there is to draw
      */
-    follow(actor, beat, {always = false, isShort = false, isSteady = false} = {}) {
+    follow(actor, beat, {always = false, isShort = false, isSteady = false, isDrawn = false} = {}) {
         const known = this._followers.get(actor);
-        this._followers.set(actor, {beat, always, isShort, isSteady});
+        this._followers.set(actor, {beat, always, isShort, isSteady, isDrawn});
         if (known?.isShort !== isShort)
             this._seen = null;
         if (!known) {
@@ -115,11 +116,40 @@ export class LookClock {
         if (this.running || !this._isWanted)
             return;
         this._stopWatching();
-        this._timeline.start();
+        this._last = GLib.get_monotonic_time() / 1000;
+        this._drawnId = global.stage.connect('after-update', () => {
+            if (this._isNew)
+                this._waitForNext();
+            this._isNew = false;
+        });
+        this._waitForNext();
+    }
+
+    /** From now on: the next step is due after so long. */
+    _waitForNext() {
+        const hasSteady = this._seen?.some(actor => this._followers.get(actor)?.isSteady);
+        const steadyMs = (this._saves ? BATTERY_BEAT_MS : BEAT_MS) - this._sinceSteady;
+        const ms = Math.min(this._beatMs - this._since, hasSteady ? steadyMs : Infinity);
+        if (this._waitId)
+            GLib.Source.remove(this._waitId);
+        this._waitId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(1, Math.ceil(ms)), () => {
+            this._waitId = 0;
+            this._frame();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _halt() {
+        if (this._waitId)
+            GLib.Source.remove(this._waitId);
+        if (this._drawnId)
+            global.stage.disconnect(this._drawnId);
+        this._waitId = this._drawnId = 0;
     }
 
     _frame() {
-        const passed = Math.min(this._timeline.get_delta(), LONGEST_MS);
+        const now = GLib.get_monotonic_time() / 1000, passed = Math.min(now - this._last, LONGEST_MS);
+        this._last = now;
         this._since += passed;
         this._sinceSteady += passed;
         const isBeat = this._since >= this._beatMs;
@@ -141,8 +171,12 @@ export class LookClock {
             if (follower?.isSteady ? isSteadyBeat : follower && isBeat && (follower.always || !pauses))
                 follower.beat();
         }
-        if (isBeat && !seen.length)
+        if (isBeat && !seen.length) {
             this._rest();
+            return;
+        }
+        this._isNew = true;
+        this._waitForNext(); // (once more when it is on the screen, if there is anything new to see)
     }
 
     /** What can be seen, and how much there is to draw. */
@@ -151,7 +185,7 @@ export class LookClock {
         this._seen = this._allowed && !this._docks.quiet.on
             ? [...this._followers.keys()].filter(actor => actor.mapped && this._isSeen(actor))
             : [];
-        const drawn = this._seen.filter(actor => actor instanceof St.DrawingArea);
+        const drawn = this._seen.filter(actor => actor instanceof St.DrawingArea || this._followers.get(actor).isDrawn);
         const much = drawn.length > MANY || drawn.reduce((px, {width, height}) => px + width * height, 0) > MUCH;
         this._beatMs = this._saves ? BATTERY_BEAT_MS : much ? MANY_BEAT_MS : BEAT_MS;
     }
@@ -164,7 +198,7 @@ export class LookClock {
 
     /** There is nothing to see: no frames are asked for, until something tells that this may be different. */
     _rest() {
-        this._timeline.stop();
+        this._halt();
         this._seen = null;
         if (!this._isWanted)
             return;
@@ -213,7 +247,7 @@ export class LookClock {
     }
 
     stop() {
-        this._timeline.stop();
+        this._halt();
         this._stopWatching();
         this._allowed = false;
         [...this._followers.keys()].forEach(actor => this.leave(actor));

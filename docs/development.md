@@ -83,10 +83,10 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `screenshot.js`, `screenshotPicker.js`, `screenshotWidget.js`, `savedNotices.js` | Taking and saving a screenshot; choosing what to take, or to record; the camera; the messages that something is saved |
 | `recorder.js`, `recordingCanvas.js`, `recordingTools.js` | Recording a video, with GNOME's own recorder (`org.gnome.Shell.Screencast`); drawing on the screen meanwhile; the bar for that |
 | `backgroundApps.js`, `statusItems.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; their menus; where they report to (StatusNotifierItem) |
-| `superSkin.js`, `superSign.js`, `superPanels.js` | [Super themes](super-themes.md): the bar, slots, orbs and corners of a dock; the look of each widget; the frame and colours of fly-outs |
-| `superLoading.js` | Keeps a dock out of sight until its super theme's pictures are there, and shows how far that is |
+| `superSkin.js`, `superSign.js`, `superPanels.js`, `superBrings.js` | [Super themes](super-themes.md): the bar, slots, orbs and corners of a dock; the look of each widget; the frame and colours of fly-outs; the widgets a theme brings along |
+| `superLoading.js`, `shaderWarmUp.js` | Keeps a dock out of sight until its super theme's pictures are there, and shows how far that is; has each shader made ready meanwhile |
 | `superSlot.js`, `radialSkin.js` | The slot one thing stands in; the radial dock in a super theme |
-| `superLook.js`, `superMotion.js`, `superShader.js`, `liquid.js`, `shaderEffect.js` | Showing one thing of a super theme, with all that moves in it; how it moves; a theme's own shaders; the liquid in orbs; shaders, in each version of GNOME |
+| `superLook.js`, `superMotion.js`, `superShader.js`, `liquid.js`, `sparks.js`, `shaderEffect.js` | Showing one thing of a super theme, with all that moves in it; how it moves; a theme's own shaders; the liquid in orbs; sparks; shaders, in each version of GNOME |
 | `quiet.js` | Rest for everything while a window fills a screen |
 | `backups.js` | Offering a backup, or making one, after a change |
 | `clocks.js`, `trash.js`, `tray.js`, `workspaces.js`, `meters.js`, `usage.js`, `temperature.js` | The widgets, and where the meters' numbers and temperatures come from |

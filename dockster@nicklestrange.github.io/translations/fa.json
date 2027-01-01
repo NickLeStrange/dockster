@@ -3036,5 +3036,10 @@
  "The folder your own themes are in. Put themes from others there too.": "پوشهٔ پوسته‌های خودتان. پوسته‌های دیگران را هم آنجا بگذارید.",
  "Open Folder": "باز کردن پوشه",
  "Loading Dockster theme…": "در حال بارگذاری پوستهٔ Dockster…",
- "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "این ظاهر با موسیقی حرکت کند؟ در این صورت Dockster به برنامهٔ موسیقی‌تان گوش می‌دهد، و هرگز به میکروفون گوش نمی‌دهد."
+ "Let this look move with the music? Dockster then listens to your music app, never to your microphone.": "این ظاهر با موسیقی حرکت کند؟ در این صورت Dockster به برنامهٔ موسیقی‌تان گوش می‌دهد، و هرگز به میکروفون گوش نمی‌دهد.",
+ "Drives are off your dock": "گرداننده‌ها دیگر روی داک شما نیستند",
+ "To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.": "برای بازگرداندنشان، تنظیمات Dockster را باز کنید و به منوها و پوشه‌ها و سپس «حافظه‌های USB و گرداننده‌ها» بروید.",
+ "Don’t Show Drives": "گرداننده‌ها نشان داده نشوند",
+ "Bring its widgets": "آوردن ابزارک‌هایش",
+ "Shows the widgets the theme was made with, such as the meters in its orbs. They go again when you take the theme off.": "ابزارک‌هایی را که پوسته با آن‌ها ساخته شده نشان می‌دهد، مانند سنجه‌های درون گوی‌هایش. وقتی پوسته را بردارید، آن‌ها هم می‌روند."
 }

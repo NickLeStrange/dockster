@@ -82,6 +82,12 @@ class DriveIcon extends DockFolderIcon {
         return driveKey(this.uri);
     }
 
+    _hideAll() {
+        this.dock.settings.set_string('show-drives', 'none');
+        Main.notify(_('Drives are off your dock'),
+            _('To bring them back, open Dockster’s settings and go to Menus and folders, then “USB sticks and drives”.'));
+    }
+
     /** What its folder is called doesn't matter. */
     async look() {}
 
@@ -92,6 +98,8 @@ class DriveIcon extends DockFolderIcon {
             menu.addAction(_('Eject'), () => eject(this.mount));
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         addPlaces(menu, this.dock, this.placeKey);
+        if (!this.dock.settings.get_boolean('locked'))
+            menu.addAction(_('Don’t Show Drives'), () => this._hideAll());
         menu.addAction(_('Dockster Settings…'), () => this.dock.openSettings('menus'));
         return menu;
     }

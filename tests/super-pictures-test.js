@@ -96,6 +96,7 @@ async function pictureChecks() {
         'a shader without colours': () => write([{kind: 'shader', w: 4, h: 4, round: 0, speed: 1, code: 'result = vec4(1.0);'}]),
         'a list that isn’t one': () => write({length: 1}),
         'nothing for a layer': () => write([null]),
+        'a place that isn’t one': () => write([{...still, at: ['far', 0]}]),
         'words for numbers': () => write([{...still, x: 'far'}]),
         'a picture from elsewhere': () => write([{...still, file: '../../../../../a.png'}]),
         'a picture that says it is huge': () => {

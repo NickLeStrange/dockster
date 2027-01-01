@@ -42,6 +42,9 @@ const TAKES = ['turns', 'any'];
 const SOFT = ['blur', 'shadow', 'inner', 'bevel', 'outline'];
 export const SOFTEST = 100; // the most of those: what they cost grows with it
 const METERS = ['cpu', 'memory', 'disk', 'gpu', 'network'];
+/** What a theme can bring along: nothing that keeps, sends or changes something. */
+const BRINGS = [...METERS, 'start-menu', 'workspaces', 'music', 'notes', 'mindmaps', 'background-apps', 'notifications',
+    'tray', 'digital-clock', 'analog-clock', 'calendar', 'trash'];
 const LONGEST_SUM = 1000; // numbers and signs in it
 const FONT = /^[\w ,-]*$/;
 const LAYOUTS = ['dock', 'taskbar'];
@@ -250,6 +253,8 @@ export class SuperTheme {
     /** Whatever can be known to be wrong before anything is drawn. */
     _check(text) {
         this._checked = new Set();
+        if (this._named.some(name => !BRINGS.includes(name)))
+            throw new ThemeError(`widgets are some of: ${BRINGS.join(', ')}`, this.dock.line);
         for (const e of this.root.children) {
             if (!TOP.includes(e.name))
                 throw new ThemeError(`There is no <${e.name}> here`, e.line);
@@ -424,6 +429,22 @@ export class SuperTheme {
     /** isLow: the one for while a window needs the room */
     orb(name, layout, isLow = false) {
         return this._for('orb', name, layout, isLow) ?? null;
+    }
+
+    get _named() {
+        return this.dock.get('widgets', '').split(/\s+/).filter(Boolean);
+    }
+
+    /** The settings that show the widgets it was made with: the meters at its ends, and those it names. */
+    brings(layout) {
+        const all = new Set(this._named);
+        for (const side of ['left', 'right']) {
+            const here = METERS.filter(name => this.orb(name, layout)?.get('place') === side);
+            const meter = here.some(name => this._named.includes(name)) ? null : here.find(name => !all.has(name));
+            if (meter)
+                all.add(meter);
+        }
+        return [...all].map(name => `show-${name}`);
     }
 
     /** isOwn: for one the user added, which may have a look of its own */

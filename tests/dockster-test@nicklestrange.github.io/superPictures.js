@@ -48,6 +48,17 @@ export async function superPictureChecks(test, dock, {sleep, waitFor}) {
     await sleep(600);
     check('its wheels turn', turn && turning() !== turn, turn);
     check('and groups move along', flying() !== flight);
+    // What makes a whole desktop slow: GNOME that has to get up for nothing, or to draw far more than what moves
+    const count = {updates: 0, paints: 0}, {lookClock: clock} = skin._dock.docks;
+    const ids = [['before-update', 'updates'], ['paint-view', 'paints']].map(([signal, what]) =>
+        global.stage.connect(signal, () => count[what]++));
+    await sleep(1500);
+    ids.forEach(id => global.stage.disconnect(id));
+    check('GNOME is woken only when there is something to draw', count.paints > 15 && count.paints < 80 &&
+        count.updates <= count.paints + 8, JSON.stringify(count));
+    const drawn = clock._seen.map(actor => actor.get_paint_box()), px = m.width * m.height;
+    const part = drawn.reduce((sum, [, box]) => sum + (box.x2 - box.x1) * (box.y2 - box.y1), 0) / px;
+    check('and draws little more than what moves', drawn.every(([isKnown]) => isKnown) && part < 0.2, part);
     s.set_boolean('taskbar', false);
     await waitFor(ready, 30000);
     await sleep(900);

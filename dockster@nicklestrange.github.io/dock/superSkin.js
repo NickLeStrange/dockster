@@ -32,6 +32,7 @@ const KINDS = {'show-start-menu': 'start', 'show-digital-clock': 'clock'};
 const SIDES = ['left', 'right'];
 const OVERLAP = 34; // units that an end reaches over the bar
 const LOWER_S = 0.42; // unless the theme says otherwise
+const MOVE = Clutter.AnimationMode.EASE_IN_OUT_CUBIC;
 const POWER = 'org.freedesktop.UPower', DISPLAY = '/org/freedesktop/UPower/devices/DisplayDevice';
 
 /** What stands at an end of the dock: a corner, a meter's orb, or that in this. */
@@ -151,6 +152,7 @@ export class SuperSkin {
         this._ends = new Map(); // side -> End
         this.on = false;
         this._charge = 1;
+        this._bars = [null, null]; // {folder, width, actor}: the usual one, and over it that between lowered ends
         this.isLow = false; // tall ends make room for a window
         this._lowering = new St.Adjustment({actor: dock, lower: 0, upper: 1, value: 0});
         this._lowering.connect('notify::value', () => this._lower());
@@ -237,15 +239,17 @@ export class SuperSkin {
                 this._tell(e.message);
             }
         }
-        if (this.on)
+        if (this.on) {
             this._followCharge();
+            this._dock.docks.superBrings.queueSync();
+        }
         if (was !== this.on || this.on)
             this._refit();
     }
 
     /** Not for the same one again, as when an icon has another size: what is there stays until there is better. */
     _hideWhileLoading() {
-        const loaded = `${this.theme.key} ${this._layout}`;
+        const loaded = `${this.theme.key} ${this.layout}`;
         if (loaded === this._loaded)
             return;
         this._loaded = loaded;
@@ -323,7 +327,7 @@ export class SuperSkin {
 
     /** units of room round the picture in a slot of this kind */
     insetOf(kind, name, usual) {
-        return this.theme.number(this.theme.find(this.theme.slot(kind, this._layout), name), 'inset', usual);
+        return this.theme.number(this.theme.find(this.theme.slot(kind, this.layout), name), 'inset', usual);
     }
 
     /** px, as icons are measured, of the picture of a widget. */
@@ -338,10 +342,10 @@ export class SuperSkin {
 
     /** What is drawn in the slots is in this colour, [r, g, b]; null: the theme is off. */
     get ink() {
-        return this.on ? this.theme.ink(this._layout) : null;
+        return this.on ? this.theme.ink(this.layout) : null;
     }
 
-    get _layout() {
+    get layout() {
         return this._dock.placement.hasAreas ? 'taskbar' : 'dock';
     }
 
@@ -349,14 +353,25 @@ export class SuperSkin {
         return this.theme.number(this.theme.dock, key, usual);
     }
 
+    /** What is worked out from the theme and the widgets there are, once: it is asked for again and again. */
+    _known(key, make) {
+        const {theme, layout} = this;
+        if (this._facts?.theme !== theme || this._facts.layout !== layout)
+            this._facts = {theme, layout, all: new Map()};
+        const {all} = this._facts;
+        if (!all.has(key))
+            all.set(key, make());
+        return all.get(key);
+    }
+
     /** How far each end reaches into the dock, units; what is there stands a little before the bar. */
     get _reach() {
-        return Object.fromEntries(SIDES.map(side => {
+        return this._known('reach', () => Object.fromEntries(SIDES.map(side => {
             const all = this._endParts(side).map(({element}) => element);
             const width = Math.max(0, ...all.map(e => this._widthOf(e)));
             const over = Math.max(0, ...all.map(e => this.theme.number(e, 'overlap', OVERLAP)));
             return [side, {width, over, in: Math.max(0, width - over)}];
-        }));
+        })));
     }
 
     _widthOf(element) {
@@ -366,16 +381,31 @@ export class SuperSkin {
     /** The room round its things, and between them, px of CSS: {padding: [top, right, bottom, left], spacing} */
     get room() {
         const side = this._d('padding', 12), top = this._d('slots-at', 10), high = this._d('height', 120);
-        const {left, right} = this._layout === 'taskbar' ? this._reach : {left: {in: 0}, right: {in: 0}};
         const px = this.unit / scaleFactor(), of = units => Math.max(0, Math.round(units * px));
-        return {padding: [of(top), of(right.in + side), of(high - top - 100), of(left.in + side)],
-            spacing: of(this._d('gap', 8))};
+        return {padding: [of(top), of(side), of(high - top - 100), of(side)], spacing: of(this._d('gap', 8))};
+    }
+
+    /** px of the screen that its things leave to the ends, [left, right], as those are, or are to be */
+    get insets() {
+        return SIDES.map(side => Math.round(this._endRoom(side) * this.unit));
+    }
+
+    /** Units that things on a taskbar leave to the end at this side */
+    _endRoom(side, isLow = this.isLow) {
+        const raised = this.layout === 'taskbar' ? this._reach[side].in : 0;
+        return isLow ? Math.min(raised, this._lowReach(side)) : raised;
+    }
+
+    /** px of the screen that ends on their way down still take: there is no room for more apps yet */
+    get claimed() {
+        return this.isLow && this._isMoving
+            ? SIDES.reduce((sum, side) => sum + this._endRoom(side, false) - this._endRoom(side), 0) * this.unit : 0;
     }
 
     /** px of the screen that the ends take beside a dock */
     get outside() {
         const {left, right} = this._reach;
-        return this._layout === 'taskbar' ? 0 : (left.in + right.in) * this.unit;
+        return this.layout === 'taskbar' ? 0 : (left.in + right.in) * this.unit;
     }
 
     /** What the ends take of the bar, and beside it, px of the screen (shared/petGround.js) */
@@ -383,7 +413,7 @@ export class SuperSkin {
         if (!this.on)
             return null;
         const {left, right} = this._reach, px = units => Math.ceil(units * this.unit);
-        return this._layout === 'taskbar' ? {before: px(left.width), after: px(right.width)}
+        return this.layout === 'taskbar' ? {before: px(left.width), after: px(right.width)}
             : {before: px(left.width - left.in), after: px(right.width - right.in),
                 beside: [px(left.in), px(right.in)]};
     }
@@ -392,7 +422,11 @@ export class SuperSkin {
 
     /** The corner and the orb at this side: [{element, widget}] */
     _endParts(side) {
-        const layout = this._layout, corner = this.theme.corner(side, layout);
+        return this._known(`parts ${side}`, () => this._findEndParts(side));
+    }
+
+    _findEndParts(side) {
+        const layout = this.layout, corner = this.theme.corner(side, layout);
         const found = this._dock.widgets.filter(widget => this._isOrb(widget))
             .map(widget => ({widget, element: this.theme.orb(widget.key.match(METER)[1], layout)}))
             .find(({element}) => element?.get('place') === side);
@@ -407,7 +441,7 @@ export class SuperSkin {
     }
 
     _elementFor(item) {
-        const meter = this._isOrb(item) && item.key.match(METER)[1], layout = this._layout;
+        const meter = this._isOrb(item) && item.key.match(METER)[1], layout = this.layout;
         const {superWidgets} = this._dock.docks, orb = meter && this.theme.orb(meter, layout);
         if (orb && orb.get('place', 'row') === 'row')
             return orb;
@@ -421,7 +455,7 @@ export class SuperSkin {
     _job(element, w, h, more = {}) {
         const density = this._dock.get_resource_scale();
         return {element: this.theme.things.indexOf(element), w, h, scale: this.unit * density,
-            layout: this._layout, ...more};
+            layout: this.layout, ...more};
     }
 
     makeLook(look) {
@@ -434,6 +468,7 @@ export class SuperSkin {
     sync() {
         if (!this.on || !this._dock.get_stage() || this._syncing)
             return;
+        this._facts = null;
         this._hideWhileLoading(); // (a dock that becomes a taskbar has other ends)
         this._syncing = true;
         const dock = this._dock;
@@ -444,8 +479,7 @@ export class SuperSkin {
         this._hidden.filter(widget => !atEnds.includes(widget)).forEach(widget => widget.show());
         this._hidden = atEnds;
         atEnds.forEach(widget => widget.hide());
-        const here = new Set(items.filter(item => !atEnds.includes(item) && item !== dock.showDesktop &&
-            item.frame && dock.contains(item)));
+        const here = new Set(items.filter(item => !atEnds.includes(item) && item.frame && dock.contains(item)));
         for (const [item, slot] of this._slots) {
             if (!here.has(item)) {
                 slot.stop();
@@ -461,6 +495,7 @@ export class SuperSkin {
 
     /** What is in it may be wider now. */
     refit(item) {
+        this._facts = null; // (it may be a meter with another look now)
         if (this.on && !this._syncing && this._slots.has(item))
             this._dress(item);
     }
@@ -499,7 +534,7 @@ export class SuperSkin {
      * null as long as there is none.
      */
     makeBadge(kind, height, aspect) {
-        const element = this.theme.badge(kind === 'badge' ? 'count' : kind, this._layout);
+        const element = this.theme.badge(kind === 'badge' ? 'count' : kind, this.layout);
         const scale = height * scaleFactor() * this.density / 100;
         const job = element && {...this._job(element, 100 * aspect, 100), scale};
         const look = job && this.pictures.get(job);
@@ -525,14 +560,13 @@ export class SuperSkin {
             return;
         this._makeLayers();
         const {unit} = this, high = this._d('height', 120), reach = this._reach, w = Math.round(dock.width / unit);
-        const isBar = this._layout === 'taskbar';
+        const isBar = this.layout === 'taskbar';
         // Between its ends, as they are now and with them the other way, which is made before it is needed.
         const [usual, low] = [1, 0].map(up => {
             const [l, r] = SIDES.map(side => up ? reach[side].in : this._lowReach(side));
             return this.pictures.get(this._job(this.theme.dock, w, high, isBar ? {l, r: w - r} : {l: 0, r: w}));
         });
-        this._showBar(this.isLow ? low : usual);
-        this._bar?.set_scale(dock.width / this._barWidth, 1); // until there is one of this width
+        this._showBars(usual, low);
         for (const layer of [this._under, this._over])
             layer.set_position(dock.x, dock.y);
         const bleedOf = element => this.theme.number(element, 'bleed', 30); // so far over its edge there may be some
@@ -560,29 +594,59 @@ export class SuperSkin {
         this._follow();
     }
 
-    _showBar(look) {
-        if (!look || look.folder === this._barFolder)
+    /** Both are kept, so that one can turn into the other at once. Until there is a new one, the old one stays. */
+    _showBars(usual, low) {
+        const {width} = this._dock, isOne = usual && usual.folder === low?.folder;
+        [usual, low].forEach((look, i) => {
+            const old = this._bars[i];
+            if (i && isOne) {
+                old?.actor.destroy();
+                this._bars[i] = null;
+            } else if (look && look.folder !== old?.folder) {
+                const actor = this.makeLook(look);
+                this._under.insert_child_at_index(actor, i ? -1 : 0);
+                actor.opacity = i && !this.isLow ? 0 : 255;
+                old?.actor.destroy();
+                this._bars[i] = {folder: look.folder, width, actor};
+                this._syncBar();
+            }
+            this._bars[i]?.actor.set_scale(width / this._bars[i].width, 1);
+        });
+        this._turnBars();
+    }
+
+    /** From one to the other. What nobody sees isn't drawn. */
+    _turnBars() {
+        const [usual, low] = this._bars, wanted = this.isLow ? 255 : 0;
+        const rest = () => {
+            if (low)
+                low.actor.visible = low.actor.opacity > 0;
+            if (usual)
+                usual.actor.visible = low?.actor.opacity !== 255;
+        };
+        if (!low || low.actor.opacity === wanted && !low.actor.get_transition('opacity')) {
+            rest();
             return;
-        const old = this._bar, isSame = this._barWidth === this._dock.width;
-        this._bar = this.makeLook(look);
-        this._barWidth = this._dock.width;
-        this._barFolder = look.folder;
-        this._under.add_child(this._bar);
-        this._syncBar();
-        if (!old)
-            return;
-        // What it has only while it is up, such as a shadow over it, isn't covered by the other one.
-        old.setState('lowered', this.isLow, this._lowerMs);
-        old.setState('raised', !this.isLow, this._lowerMs);
-        if (!isSame) {
-            old.destroy();
-        } else { // one turns into the other
-            let isThere = true;
-            old.connect('destroy', () => (isThere = false)); // (all of it may go meanwhile)
-            this._bar.opacity = 0;
-            this._bar.ease({opacity: 255, duration: this._lowerMs, mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
-                onStopped: () => isThere && old.destroy()});
         }
+        if (low.wanted === wanted && low.actor.get_transition('opacity'))
+            return; // on its way
+        low.wanted = wanted;
+        usual?.actor.show();
+        low.actor.show();
+        low.actor.ease({opacity: wanted, duration: this._lowerMs, mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
+            onStopped: isDone => isDone && rest()});
+    }
+
+    get _shownBar() {
+        return this._bars[1] && this.isLow ? this._bars[1] : this._bars[0];
+    }
+
+    get _bar() {
+        return this._shownBar?.actor ?? null;
+    }
+
+    get _barFolder() {
+        return this._shownBar?.folder ?? null;
     }
 
     // ---- Out of the way of a window ----
@@ -593,7 +657,11 @@ export class SuperSkin {
 
     /** What stands at a side while it is lowered, as _endParts() has it; none: the same, only smaller. */
     _lowParts(side) {
-        const layout = this._layout, {widget = null} = this._endParts(side).at(-1) ?? {};
+        return this._known(`low ${side}`, () => this._findLowParts(side));
+    }
+
+    _findLowParts(side) {
+        const layout = this.layout, {widget = null} = this._endParts(side).at(-1) ?? {};
         const corner = this.theme.corner(side, layout, true);
         const orb = widget && this.theme.orb(widget.key.match(METER)[1], layout, true);
         if (widget && orb?.get('place') !== side) // its level has to be seen
@@ -615,7 +683,7 @@ export class SuperSkin {
         const looks = parts.map(e => this.pictures.get(this._job(e, this._widthOf(e), this._heightOf(e))));
         if (looks.includes(null) || smallest === 1)
             return {looks: []};
-        const isBar = this._layout === 'taskbar', wide = Math.max(0, ...parts.map(e => this._widthOf(e)));
+        const isBar = this.layout === 'taskbar', wide = Math.max(0, ...parts.map(e => this._widthOf(e)));
         // It ends where the other does: at the edge of the screen, or as far over the dock as it says.
         const inwards = isBar ? 0 : Math.max(0, ...parts.map(e => this.theme.number(e, 'overlap', OVERLAP))) - over;
         const isAtLeft = (side === 'left') === isBar;
@@ -625,6 +693,10 @@ export class SuperSkin {
 
     /** How small the end at this side gets, times its size: as high as the bar, or as its theme says. */
     _smallest(side) {
+        return this._known(`smallest ${side}`, () => this._findSmallest(side));
+    }
+
+    _findSmallest(side) {
         const parts = this._endParts(side).map(({element}) => element), high = this._d('height', 120);
         const said = parts.find(element => element.has('lowered'));
         if (!parts.length || said?.get('lowered') === 'no')
@@ -640,7 +712,7 @@ export class SuperSkin {
         const {monitorIndex, settings, placement} = this._dock;
         let isLow = false;
         if (this.on && settings.get_boolean('super-lower') && !Main.overview.visible) {
-            const bar = placement.shownRect(), {unit, _reach: reach} = this, isBar = this._layout === 'taskbar';
+            const bar = placement.shownRect(), {unit, _reach: reach} = this, isBar = this.layout === 'taskbar';
             const raised = SIDES.filter(side => this._smallest(side) < 1).map(side => {
                 const width = reach[side].width * unit, out = isBar ? 0 : reach[side].in * unit;
                 const height = Math.max(...this._endParts(side).map(({element}) => this._heightOf(element))) * unit;
@@ -657,8 +729,17 @@ export class SuperSkin {
             this._lowering.ease(0, {duration: 0});
             return;
         }
-        this._lowering.ease(isLow ? 1 : 0, {duration: this._lowerMs, mode: Clutter.AnimationMode.EASE_IN_OUT_CUBIC});
-        this.place();
+        this._isMoving = true;
+        if (this.layout === 'taskbar')
+            placement.slide(this._lowerMs, MOVE); // (that calls place())
+        else
+            this.place();
+        this._lowering.ease(isLow ? 1 : 0, {duration: this._lowerMs, mode: MOVE, onStopped: isDone => {
+            if (!isDone)
+                return;
+            this._isMoving = false;
+            placement.queueUpdate(); // there may be room for more apps now
+        }});
         this._syncBar();
         this._ends.forEach(end => end.sync());
     }
@@ -679,6 +760,11 @@ export class SuperSkin {
         return this.theme.number(element, 'height', this._widthOf(element));
     }
 
+    /** All that it shows, also what is on the dock. */
+    get shown() {
+        return [this._under, this._over, this._dock];
+    }
+
     _makeLayers() {
         if (this._under)
             return;
@@ -686,7 +772,7 @@ export class SuperSkin {
         [this._under, this._over] = ['Under', 'Over'].map(name => new St.Widget({name: `docksterSuper${name}`,
             layout_manager: new Clutter.FixedLayout(), width: 0, height: 0}));
         for (const layer of [this._under, this._over]) // GNOME may be first, at logout
-            layer.connect('destroy', () => (this._under = this._over = this._bar = this._barFolder = null));
+            layer.connect('destroy', () => (this._under = this._over = null, this._bars = [null, null]));
         parent.insert_child_below(this._under, dock);
         parent.insert_child_above(this._over, dock);
         for (const side of SIDES) {
@@ -725,7 +811,7 @@ export class SuperSkin {
         if (!item)
             return {states, fields, level};
         if (isMeter(item) && item.value) {
-            const now = meterNow(item, this.theme.orb(item.key.match(METER)[1], this._layout));
+            const now = meterNow(item, this.theme.orb(item.key.match(METER)[1], this.layout));
             ({level} = now);
             states.low = now.states.includes('low');
             Object.assign(fields, now.fields);
@@ -776,9 +862,11 @@ export class SuperSkin {
     }
 
     _syncBar() {
-        this._bar?.setFields(this._fields);
-        this._bar?.setState('lowered', this.isLow);
-        this._bar?.setState('raised', !this.isLow);
+        for (const {actor} of this._bars.filter(Boolean)) {
+            actor.setFields(this._fields);
+            actor.setState('lowered', this.isLow, this._lowerMs);
+            actor.setState('raised', !this.isLow, this._lowerMs);
+        }
     }
 
     /** Whether something is on the bar or at its ends. */

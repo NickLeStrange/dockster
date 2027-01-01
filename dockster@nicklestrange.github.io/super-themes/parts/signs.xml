@@ -82,6 +82,12 @@
     <plate cx="23" cy="50" r="12" material="accent" bevel="10"/>
   </state>
 </widget>
+<widget for="show-desktop">
+  <plate x="26" y="10" w="66" h="52" round="8" material="sign" bevel="6" shadow="4"/>
+  <plate x="35" y="19" w="48" h="8" round="4" material="sign" bevel="3" carve="yes"/>
+  <plate x="8" y="34" w="66" h="54" round="8" material="sign" bevel="6" shadow="6"/>
+  <plate x="17" y="43" w="48" h="9" round="4.5" material="accent" bevel="4" shadow="2"/>
+</widget>
 <widget for="tray">
   <repeat count="3" y-step="28"><plate x="8" y="18" w="84" h="8" round="4" material="sign" bevel="3" shadow="3"/></repeat>
   <plate cx="68" cy="22" r="12" material="accent" bevel="8" shadow="4"/>

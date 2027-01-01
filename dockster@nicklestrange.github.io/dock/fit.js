@@ -14,7 +14,7 @@ const SPARE = 4; // px there must be to spare before anything gets as large as i
 const NO_LIMITS = [Infinity, Infinity, 0];
 const PLENTY = 3; // icons: with room for this many more, the title of a song needn't wait
 const SETTLED_MS = 1200; // nothing came or went for so long
-const MORE = 1.02; // times as much on the dock: more than rounding can make of it
+const ROUNDED = 2; // px that rounding can make of each thing on the dock, and the room beside it
 
 export class Fit {
     constructor(dock) {
@@ -22,7 +22,7 @@ export class Fit {
         this._iconLimit = this._titleLimit = Infinity;
         this.isTight = true; // there is no room for the title of a song, or it isn't known yet
         this._waitId = 0;
-        this._tried = null; // the last step back up, {from: px of an icon, total: px of the dock}
+        this._tried = null; // the last step back up, {from: px of an icon, total: px of the dock, count: things on it}
     }
 
     get _wantedIcon() {
@@ -124,14 +124,15 @@ export class Fit {
      * back up can turn out to be too much, and would go on for ever. So it is tried once for what is on the dock.
      */
     _mayBe(size, total) {
-        const {iconSize, _tried: tried} = this;
-        if (size < iconSize && tried && total / iconSize > tried.total / tried.from * MORE)
+        const {iconSize, _tried: tried} = this, count = this._dock.zoomItems.length;
+        if (size < iconSize && tried && (count > tried.count ||
+            total - tried.total * iconSize / tried.from > ROUNDED * count * scaleFactor()))
             this._tried = null; // it isn't the step that was too much: there is more on the dock
         if (size !== iconSize + 1)
             return true;
         if (tried?.from === iconSize && Math.abs(tried.total - total) <= SPARE)
             return false;
-        this._tried = {from: iconSize, total};
+        this._tried = {from: iconSize, total, count};
         return true;
     }
 
@@ -144,7 +145,7 @@ export class Fit {
     /** px that all on the dock takes along the edge */
     get _total() {
         const {placement, skin, vertical} = this._dock;
-        return placement.naturalSize()[vertical ? 1 : 0] + (skin?.on ? skin.outside : 0);
+        return placement.naturalSize()[vertical ? 1 : 0] + (skin?.on ? skin.outside + skin.claimed : 0);
     }
 
     /** px of that for the title of a song, if it is shown */
