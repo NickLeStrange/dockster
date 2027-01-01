@@ -8,22 +8,42 @@ import Meta from 'gi://Meta';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const SETTLE_MS = 700;
+const LONGEST_MS = 3500; // for an app that is slow to answer
+const FILLS = 0.85; // of its display: GNOME gives no window that was maximised so much of it back
 const settling = new Map(); // window -> stops waiting for it
 
-/** One that filled the screen gets its own size and place back a moment later, in steps: put it right after each. */
+const fillsScreen = window => window.is_fullscreen() || window.is_maximized();
+
+/** Whether it is still as large as when it filled the screen: its app hasn't answered yet. */
+function isStillLarge(window) {
+    const {width, height} = window.get_frame_rect(), area = window.get_work_area_current_monitor();
+    return width * height > area.width * area.height * FILLS;
+}
+
+/**
+ * One that filled the screen gets its own size and place back once its app has answered, in steps: put it right after
+ * each. An app may first answer to what it was asked before, and moving it then would keep it large.
+ */
 function settle(window, place) {
     settling.get(window)?.();
+    let laterId = 0, waited = 0;
     const ids = ['size-changed', 'position-changed'].map(signal => window.connect(signal, () => {
         laterId ||= global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
             laterId = 0;
-            place();
+            if (!fillsScreen(window) && !isStillLarge(window))
+                place();
             return GLib.SOURCE_REMOVE;
         });
     }));
     ids.push(window.connect('unmanaged', () => stop()));
-    let laterId = 0;
     const timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SETTLE_MS, () => {
+        waited += SETTLE_MS;
+        const isAgain = fillsScreen(window); // the user wants it so
+        if (!isAgain && isStillLarge(window) && waited < LONGEST_MS)
+            return GLib.SOURCE_CONTINUE;
         stop();
+        if (!isAgain)
+            place(); // (it may have had its size all the time, or be as large as that by itself)
         return GLib.SOURCE_REMOVE;
     });
     const stop = () => {
@@ -47,7 +67,7 @@ export function stopSettling() {
 export function centre(window, index = null) {
     if (window.minimized)
         window.unminimize();
-    const large = window.is_fullscreen() || window.is_maximized();
+    const large = fillsScreen(window);
     if (window.is_fullscreen())
         window.unmake_fullscreen();
     if (window.is_maximized())

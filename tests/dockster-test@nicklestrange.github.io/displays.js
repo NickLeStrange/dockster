@@ -136,6 +136,37 @@ export async function displayChecks(test, docks, win, {sleep, waitFor}) {
     }
     test._check('Centre Window: on its display, on the other, and when it was maximised', centres.every(Boolean), centres);
 
+    // An app that is slow to answer: it may still get large when it shouldn't be any more.
+    const {centre} = await import(`file://${GLib.get_user_data_dir()}/gnome-shell/extensions/dockster@nicklestrange.github.io/dock/windows.js`);
+    const tell = signal => Gio.Subprocess.new(['kill', `-${signal}`, `${win.get_pid()}`], Gio.SubprocessFlags.NONE).wait(null);
+    const {width: own} = win.get_frame_rect(), slow = [];
+    const isRight = index => centred(index) && win.get_frame_rect().width === own;
+    for (const [n, ms] of [0, 5, 5, 5, 5, 10].entries()) {
+        const index = n % 2 ? second : first;
+        win.maximize();
+        await sleep(ms);
+        centre(win, index);
+        await sleep(900);
+        slow.push(isRight(index));
+    }
+    win.maximize();
+    await sleep(500);
+    tell('STOP');
+    centre(win, first);
+    await sleep(1200);
+    tell('CONT');
+    await sleep(900);
+    slow.push(isRight(first));
+    test._check('and when its app is slow to answer', slow.every(Boolean), slow);
+    win.maximize();
+    await sleep(500);
+    centre(win, first);
+    win.maximize();
+    await sleep(1000);
+    test._check('one that is maximised again meanwhile stays so', win.is_maximized() && win.get_frame_rect().width > own);
+    win.unmaximize();
+    await sleep(500);
+
     // The order: a folder first, a widget among the apps, Show Apps in the middle.
     const usual = labels(one);
     const pinnedShown = () => global.settings.get_strv('favorite-apps').filter(app => usual.includes(app));
