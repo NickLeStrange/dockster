@@ -43,6 +43,8 @@ const iconFor = (item, size) => new St.Icon({
 
 /** Adds the app's own menu to one of the dock's. Resolves once it is there. */
 async function addOwnMenu(menu, item) {
+    if (item.addActions)
+        item.addActions(menu);
     if (!item.menuPath)
         return;
     const section = new PopupMenu.PopupMenuSection();
@@ -374,7 +376,7 @@ class BackgroundAppsWidget extends DockWidget {
         const inList = !this._cells.contains(from);
         const where = rectOf(from); // (it may be made anew meanwhile)
         const openMenu = () => {
-            if (!item.menuPath)
+            if (!item.menuPath && !item.addActions)
                 item.ownMenu(x, y);
             else if (!inList)
                 this._openAppMenu(item, where);
@@ -425,7 +427,7 @@ class BackgroundAppsWidget extends DockWidget {
         if (!item)
             return;
         addOwnMenu(menu, item);
-        if (item.menuPath)
+        if (item.menuPath || item.addActions)
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         else
             menu.addAction(_('Open {name}', {name: item.title}), () => item.activate(...global.get_pointer()));

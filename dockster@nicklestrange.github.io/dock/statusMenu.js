@@ -11,10 +11,10 @@ import {Ornament, PopupImageMenuItem, PopupMenuItem,
 
 import {_} from '../shared/language.js';
 import {subMenu} from './reading.js';
-import {ask} from './statusItems.js';
+import {ask} from './statusSeeker.js';
 
 const MENU = 'com.canonical.dbusmenu';
-const NOTHING = new GLib.Variant('i', 0);
+const nothing = () => new GLib.Variant('i', 0);
 
 /** {id, props, children}, of GetLayout's (ia{sv}av) */
 function read(node) {
@@ -51,7 +51,7 @@ export class StatusMenu {
     }
 
     _event(id, what) {
-        this._ask('Event', '(isvu)', [id, what, NOTHING, global.get_current_time()]).catch(e => {
+        this._ask('Event', '(isvu)', [id, what, nothing(), global.get_current_time()]).catch(e => {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 console.debug(`dockster: ${this._item.id} doesn't take a menu's ${what}: ${e.message}`);
         });
@@ -135,7 +135,7 @@ export class StatusMenu {
             return;
         if (this._filled)
             Gio.DBus.session.call(this._item.name, this._item.menuPath, MENU, 'Event',
-                new GLib.Variant('(isvu)', [0, 'closed', NOTHING, 0]), null,
+                new GLib.Variant('(isvu)', [0, 'closed', nothing(), 0]), null,
                 Gio.DBusCallFlags.NO_AUTO_START, -1, null, null);
         this._cancellable.cancel();
         Gio.DBus.session.signal_unsubscribe(this._signalId);

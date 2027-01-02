@@ -6,6 +6,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Ornament} from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -46,10 +47,12 @@ export class App {
             Menu: '/NO_DBUSMENU', ItemIsMenu: false, did: [], on: true, ...own});
     }
 
-    async start(byPath) {
+    /** byPath: at a path of its own, or at this one; silent: reports it to nobody */
+    async start(byPath, silent = false) {
+        const path = byPath === true ? '/org/test/Item' : byPath || '/StatusNotifierItem';
         this.bus = await connect();
         this.item = Gio.DBusExportedObject.wrapJSObject(ITEM, this);
-        this.item.export(this.bus, byPath ? '/org/test/Item' : '/StatusNotifierItem');
+        this.item.export(this.bus, path);
         if (this.Menu !== '/NO_DBUSMENU') {
             this.menu = Gio.DBusExportedObject.wrapJSObject(MENU, {
                 GetLayoutAsync: (_a, inv) => inv.return_value(GLib.Variant.new_tuple([new GLib.Variant('u', 1), this.layout()])),
@@ -61,7 +64,9 @@ export class App {
             });
             this.menu.export(this.bus, this.Menu);
         }
-        const name = byPath ? '/org/test/Item' : this.bus.get_unique_name();
+        if (silent)
+            return this;
+        const name = byPath ? path : this.bus.get_unique_name();
         this.bus.call(WATCHER, '/StatusNotifierWatcher', WATCHER, 'RegisterStatusNotifierItem', new GLib.Variant('(s)', [name]), null, 0, -1, null, null);
         return this;
     }
@@ -182,6 +187,33 @@ export async function backgroundChecks(test, dock, {sleep, waitFor}) {
     const back = await has(() => titles() === 'Chat,Cloud,Music');
     check('an app can hide its icon, or ask for attention', less && back && cell(0).has_style_class_name('dockster-background-urgent'), titles());
 
+    // ---- What GNOME knows of itself: Flatpak apps ----
+    const appId = 'io.github.dockster.Other', desktop = Shell.AppSystem.get_default().lookup_app(`${appId}.desktop`);
+    const three = 'Chat,Cloud,Music';
+    // (its real list, which is empty here, is there: only what is in it is made up)
+    const proxy = dock.docks.statusItems._gnome._proxy, setList = apps => {
+        proxy.set_cached_property('BackgroundApps', new GLib.Variant('aa{sv}', apps.map(app =>
+            Object.fromEntries(Object.entries(app).map(([name, value]) => [name, new GLib.Variant('s', value)])))));
+        proxy.emit('g-properties-changed', new GLib.Variant('a{sv}', {}), []);
+    };
+    check('GNOME’s own list is followed', Boolean(proxy?.g_name_owner), proxy?.g_name_owner);
+    setList([{app_id: appId}, {app_id: appId, message: 'Waiting'}, {app_id: 'org.test.Unknown'}]);
+    const listed = await has(() => widget().items.length === 4), last = widget().items.at(-1);
+    check('the apps GNOME lists are there too, once each', listed && last.title === desktop.get_name() && last.hint === 'Waiting', titles());
+    await sleep(700); // the dock makes room for it
+    await point(3);
+    await press(Clutter.BUTTON_SECONDARY);
+    await test._shot('background-gnome');
+    const entries = dock.menuManager.activeMenu ? labels(dock.menuManager.activeMenu) : [];
+    check('with a menu to open or quit it', entries[0] === `Open ${desktop.get_name()}` && entries[1] === `Quit ${desktop.get_name()}`, entries);
+    dock.menuManager.activeMenu?.close(false);
+    await away();
+    dock.docks.statusItems._items.values().next().value._group = `0::/app.slice/app-flatpak-${appId}-12.scope\n`;
+    check('but not one that has an icon of its own', titles() === three, titles());
+    setList([]);
+    dock.docks.statusItems._items.values().next().value._group = '';
+    check('and gone when GNOME says so', await has(() => titles() === three), titles());
+
     // ---- All behind one, and at the side ----
     s.set_string('background-apps-look', 'single');
     await sleep(500);
@@ -234,6 +266,50 @@ export async function backgroundChecks(test, dock, {sleep, waitFor}) {
     const gave = await has(async () => await owner() === theirs.get_unique_name());
     check('another extension that wants to can have it', gave);
     Gio.bus_unown_name(id);
+    await has(async () => await owner() && await owner() !== theirs.get_unique_name());
+
+    // ---- One that passes on what the apps said themselves, which may be only a path that several have (as Steam does) ----
+    const said = ['/org/test/Item'], list = Gio.DBusExportedObject.wrapJSObject(`<node><interface name="${WATCHER}">
+      <method name="RegisterStatusNotifierItem"><arg type="s" direction="in"/></method>
+      <property name="RegisteredStatusNotifierItems" type="as" access="read"/>
+      <signal name="StatusNotifierItemRegistered"><arg type="s"/></signal><signal name="StatusNotifierItemUnregistered"><arg type="s"/></signal>
+      </interface></node>`, {
+        RegisteredStatusNotifierItems: said,
+        RegisterStatusNotifierItem(service) {
+            said.push(service);
+            list.emit_signal('StatusNotifierItemRegistered', new GLib.Variant('(s)', [service]));
+        },
+    });
+    list.export(theirs, '/StatusNotifierWatcher');
+    const second = Gio.bus_own_name_on_connection(theirs, WATCHER, Gio.BusNameOwnerFlags.NONE, null, null);
+    await sleep(300);
+    Main.extensionManager.emit('extension-state-changed', {uuid: 'other@test', state: 1, type: 2, metadata: {}, path: '', error: '', hasPrefs: false, hasUpdate: false, canChange: true, enabled: true, sessionModes: ['user']});
+    const all = 'Chat,Cloud,Music', taken = await has(async () => await owner() === theirs.get_unique_name());
+    await sleep(500);
+    check('with another extension’s list the same ones are there, once each', taken && titles() === all, titles());
+    const games = await new App('Games', {IconName: 'user-available'}).start(true);
+    const four = await has(() => titles() === `${all},Games`), names = titles();
+    games.quit();
+    said.pop();
+    list.emit_signal('StatusNotifierItemUnregistered', new GLib.Variant('(s)', ['/org/test/Item']));
+    check('one of which it only tells the path is found', four && await has(() => titles() === all), `${names}; ${titles()}`);
+
+    // ---- Nobody says anything: the apps are found all the same ----
+    const quiet = await new App('Quiet', {IconName: 'user-available'}).start(false, true);
+    const still = await new App('Still', {IconName: 'user-available'}).start('/org/ayatana/NotificationItem/still', true);
+    const odd = await new App('Odd', {IconName: 'user-available'}).start(true, true);
+    const usual = await has(() => titles() === `${all},Quiet,Still`, 6000), before = titles();
+    odd.item.emit_signal('NewIcon', null);
+    const spoke = await has(() => titles() === `${all},Quiet,Still,Odd`);
+    check('apps nobody tells of are found, at an unusual place once they say something', usual && spoke, `${before}; ${titles()}`);
+    still.item.unexport();
+    list.emit_signal('StatusNotifierItemUnregistered', new GLib.Variant('(s)', ['x']));
+    const without = await has(() => titles() === `${all},Quiet,Odd`);
+    [quiet, still, odd].forEach(app => app.bus.close_sync(null));
+    check('and gone when they are', without && await has(() => titles() === all), titles());
+
+    list.unexport();
+    Gio.bus_unown_name(second);
     const again = await has(async () => await owner() && await owner() !== theirs.get_unique_name());
     check('and when that one is gone, it is Dockster’s again', again);
     theirs.close_sync(null);

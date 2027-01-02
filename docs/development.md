@@ -82,7 +82,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `clockPanel.js`, `timeControls.js` | What opens above a clock; its number boxes and choices |
 | `screenshot.js`, `screenshotPicker.js`, `screenshotWidget.js`, `savedNotices.js` | Taking and saving a screenshot; choosing what to take, or to record; the camera; the messages that something is saved |
 | `recorder.js`, `recordingCanvas.js`, `recordingTools.js` | Recording a video, with GNOME's own recorder (`org.gnome.Shell.Screencast`); drawing on the screen meanwhile; the bar for that |
-| `backgroundApps.js`, `statusItems.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; their menus; where they report to (StatusNotifierItem) |
+| `backgroundApps.js`, `statusItems.js`, `statusSeeker.js`, `gnomeBackground.js`, `statusMenu.js`, `statusWatcher.js` | The icons of apps that run in the background; what those apps say; finding them; those GNOME knows of; their menus; where they report to (StatusNotifierItem) |
 | `superSkin.js`, `superSign.js`, `superPanels.js`, `superBrings.js` | [Super themes](super-themes.md): the bar, slots, orbs and corners of a dock; the look of each widget; the frame and colours of fly-outs; the widgets a theme brings along |
 | `superTopBar.js`, `superGnome.js` | GNOME's top bar as a super theme draws it; its style sheet in the theme's colours, and frames for its menus and dialogs |
 | `superApps.js`, `superReopen.js` | Keeps the style sheets that give apps the theme's colours, and takes them away again; offers to start open apps again, as they only read those then |

@@ -2239,8 +2239,12 @@ in **Soap bubbles**, or on the wagons of a **Train**. In the other ten they're a
 **Good to know**
 - Ubuntu shows these icons in the top bar too. The two get along. If you'd rather not see them twice, switch off *Ubuntu
   AppIndicators* in the **Extensions** app; Dockster then takes over its work.
+- Dockster finds these apps by itself, so you don't need another extension for it. It asks the apps themselves, and adds the ones
+  that GNOME lists as **Background Apps** in its quick settings. Those have no menu of their own, so Dockster gives them one to open or
+  quit the app.
 - An app you opened before switching the widget on may need to be closed and opened again.
-- Not every app has such an icon. Some only have one if you switch it on in the app's own settings.
+- Not every app can be found. One that isn't a Flatpak needs an icon of this kind, and some only have it if you switch it on in the
+  app's own settings.
 
 ### Desktop pet
 A cat for your screen. They walk about, wash, nap, chase your pointer or their own tail, and climb your windows. In a hurry? See the
