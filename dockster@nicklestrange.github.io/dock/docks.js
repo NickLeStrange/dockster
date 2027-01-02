@@ -345,6 +345,7 @@ export class Docks {
         window.connectObject(
             'workspace-changed', () => this._queueMoved(),
             'notify::window-type', () => this.desktop.queuePlace(),
+            'notify::minimized', () => this.minimizeEffect.tell(window),
             'unmanaged', () => {
                 window.disconnectObject(this);
                 this._windows.delete(window);

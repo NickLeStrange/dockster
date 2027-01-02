@@ -10,11 +10,14 @@
 // is GNOME's own. It is drawn from a snapshot (flyingWindow.js), above the dock, so it really goes into the icon.
 // A minimised window isn't drawn, so a snapshot of it would be empty: the one taken as it was minimised is kept for
 // restoring it (without one, e.g. minimised before the dock started, restoring is GNOME's own).
+// GNOME's own animation, and other extensions', ask the window where its icon is: it is told as it is minimised or
+// restored, before they start (tell).
 // The icon is followed frame by frame: it can move meanwhile (the taskbar turning back into the dock, the dock
 // sliding in).
 
 import Clutter from 'gi://Clutter';
 import Graphene from 'gi://Graphene';
+import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -57,7 +60,24 @@ export class MinimizeEffects {
         const [w, h] = icon.get_transformed_size();
         if (![x, y, w, h].every(Number.isFinite))
             return null;
-        return {dock, icon, x: x + w / 2, y: y + h / 2};
+        return {dock, icon, x: x + w / 2, y: y + h / 2, width: w, height: h};
+    }
+
+    /** Tells the window where its icon is: on the screen even while the dock is hidden, and on to the edge the dock is
+     * at, which is how some effects know which side that is. */
+    tell(window) {
+        const target = this.target(window);
+        const monitor = target && Main.layoutManager.monitors[target.dock.monitorIndex];
+        if (!monitor)
+            return;
+        const {x, y, width: w, height: h} = target, side = target.dock.position;
+        const [right, bottom] = [monitor.x + monitor.width, monitor.y + monitor.height];
+        const within = (value, from, to) => Math.round(Math.min(to, Math.max(from, value)));
+        const x1 = side === 'left' ? monitor.x : within(x - w / 2, monitor.x, right - 1);
+        const y1 = side === 'top' ? monitor.y : within(y - h / 2, monitor.y, bottom - 1);
+        const x2 = side === 'right' ? right : within(x + w / 2, x1 + 1, right);
+        const y2 = side === 'bottom' ? bottom : within(y + h / 2, y1 + 1, bottom);
+        window.set_icon_geometry(new Mtk.Rectangle({x: x1, y: y1, width: x2 - x1, height: y2 - y1}));
     }
 
     _takeOver(wm, actor, kind) {
@@ -168,6 +188,7 @@ export class MinimizeEffects {
 
     destroy() {
         global.window_manager.disconnectObject(this);
+        global.display.list_all_windows().forEach(window => window.set_icon_geometry(null));
         for (const window of [...this._snapshots.keys()])
             this._forget(window);
         for (const {finish} of [...this._running.values()])

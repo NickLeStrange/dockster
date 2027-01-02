@@ -59,6 +59,45 @@ export async function windowChecks(test, dock, win, {sleep}) {
     if (!came)
         return;
 
+    // ---- Another extension's minimise effect: it asks the window where its icon is as it starts, GNOME does nothing ----
+    const own = Main.wm._shouldAnimateActor, told = [];
+    Main.wm._shouldAnimateActor = () => false;
+    let asked = null;
+    const ask = (_wm, actor) => {
+        asked = actor.meta_window === win ? win.get_icon_geometry() : asked;
+    };
+    const ids = ['minimize', 'unminimize'].map(signal => global.window_manager.connect(signal, ask));
+    const monitor = Main.layoutManager.monitors[dock.monitorIndex];
+    const [right, bottom] = [monitor.x + monitor.width, monitor.y + monitor.height];
+    for (const [side, taskbar, mode] of [['bottom', false, 'fixed'], ['bottom', true, 'fixed'], ['left', false, 'fixed'],
+        ['right', false, 'fixed'], ['top', false, 'fixed'], ['bottom', false, 'autohide']]) {
+        s.set_boolean('taskbar', taskbar);
+        s.set_string('position', side);
+        s.set_string('hide-mode', mode);
+        await sleep(1200);
+        for (const way of ['minimize', 'unminimize']) {
+            asked = null;
+            const {x, y} = dock.docks.minimizeEffect.target(win), upright = side === 'left' || side === 'right';
+            win[way]();
+            await waitFor(() => asked, 3000);
+            const [known, at] = asked ?? [false];
+            const middle = known && (upright ? at.y + at.height / 2 - y : at.x + at.width / 2 - x);
+            const atEdge = known && {left: at.x === monitor.x, top: at.y === monitor.y,
+                right: at.x + at.width === right, bottom: at.y + at.height === bottom}[side];
+            const inside = known && at.width > 0 && at.height > 0 && at.x >= monitor.x && at.y >= monitor.y &&
+                at.x + at.width <= right && at.y + at.height <= bottom;
+            if (!known || Math.abs(middle) > 2 || !atEdge || !inside)
+                told.push(`${way} ${side} ${taskbar} ${mode}: ${known} ${known && [at.x, at.y, at.width, at.height]} for ${[x, y]}`);
+            await sleep(600);
+        }
+    }
+    check('other minimise effects are told where the icon is, out to the edge of the screen', !told.length, told.join('; '));
+    ids.forEach(id => global.window_manager.disconnect(id));
+    Main.wm._shouldAnimateActor = own;
+    ['taskbar', 'position'].forEach(key => s.reset(key));
+    s.set_string('hide-mode', 'fixed');
+    await sleep(1000);
+
     // ---- Each effect ----
     for (const [id, effect] of Object.entries(WINDOW_EFFECTS)) {
         s.set_string('open-effect', id);
