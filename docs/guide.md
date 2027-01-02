@@ -1696,6 +1696,8 @@ to find. The menu stays that size, also after a restart.
 
 ![Choosing an icon for the start menu](images/settings-start-icon.png)
 
+A super theme shows it too, in a start button of its own style.
+
 The logos belong to the projects they stand for. If you installed Dockster from extensions.gnome.org, only your own system's logo is
 there, and any picture you choose yourself.
 

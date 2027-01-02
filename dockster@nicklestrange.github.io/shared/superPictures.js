@@ -24,7 +24,7 @@ const nextLine = (stream, cancellable) => new Promise((resolve, reject) => {
 
 const forge = () => Gio.File.new_for_uri(import.meta.url).resolve_relative_path('../../tools/superForge.js').get_path();
 const QUIET_S = 60; // with nothing done, a program that draws is ended
-const VERSION = 8; // of how they are drawn: with another, all are made anew
+const VERSION = 9; // of how they are drawn: with another, all are made anew
 const MOST_AT_ONCE = Math.min(3, Math.ceil(GLib.get_num_processors() / 2)); // programs that draw
 
 export class SuperPictures {

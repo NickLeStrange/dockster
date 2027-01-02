@@ -109,6 +109,29 @@ export async function superWidgetChecks(test, dock, {sleep, waitFor}) {
     check('and has the usual one again', await waitFor(() => WIDGETS.every(key => shown(key) && !idOf(key)), 25000));
     await sleep(600);
 
+    // ---- The user's own logo, and a style for all widgets ----
+    const startLook = () => signs('start-menu')[0]._look, startShows = () => [...startLook()._shown].join();
+    check('the start menu has the theme’s own sign', startShows() === 'no-logo', startShows());
+    s.set_string('start-menu-icon', 'logo:ubuntu');
+    check('or the logo the user chose', await waitFor(() => shown('start-menu') && startShows() === 'logo' &&
+        startLook()._fields.logo.to_string().endsWith('ubuntu.svg'), 5000), startShows());
+    await sleep(400);
+    await test._shot('super-logo');
+    s.reset('start-menu-icon');
+    check('and its own again', await waitFor(() => shown('start-menu') && startShows() === 'no-logo', 5000));
+    s.set_string('super-theme', 'afterglow');
+    choose({'*': '/tiles', 'notes-look': '/colour', 'trash-look': '/'});
+    check('one style is for all widgets, but for those that have another', await waitFor(() => WIDGETS.every(shown) &&
+        idOf('passwords') === 'passwords/tiles' && idOf('notes') === 'notes/colour' && !idOf('trash') &&
+        find('trash').superLook.theme.name === 'Afterglow', 25000), `${idOf('passwords')} ${idOf('notes')} ${idOf('trash')}`);
+    await sleep(600);
+    await test._shot('super-styles');
+    s.set_string('super-theme', 'gravelight');
+    check('a theme without that style has its usual looks', await waitFor(() => find('pet').superLook?.theme.name === 'Gravelight' &&
+        WIDGETS.every(shown) && !idOf('pet'), 25000));
+    choose({});
+    await sleep(600);
+
     // ---- Fly-outs ----
     const dressed = bubble => bubble?.skin?._frame?._look && bubble.skin._frame.get_children().some(on => on.constructor.name === 'SuperLook');
     for (const key of ['calendar', 'weather', 'start-menu', 'notifications']) {

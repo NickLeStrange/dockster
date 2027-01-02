@@ -23,9 +23,9 @@ const FOCUSED = ['.button', '.icon-button', '.dockster-item', '.dockster-stack-i
     '.dockster-round-button', '.dockster-preview'];
 
 /** St has no way to set colours for all that is in something, but a stylesheet. */
-function styleOf({ink, accent, accentInk, button, font, colour, round}) {
+function styleOf({ink, accent, accentInk, button, font, colour, round, edge: shown}) {
     const all = classes => classes.map(name => `.dockster-super-panel ${name}`).join(', ');
-    const face = cssColour(button ?? ink, button ? 1 : 0.1), edge = cssColour(accent, 0.45);
+    const face = cssColour(button ?? ink, button ? 1 : 0.1), edge = cssColour(accent, 0.45 * shown);
     const pointed = cssColour(accent.map((v, i) => v * 0.88 + colour[i] * 0.12), 1); // still like the accent
     const buttons = ['.button', '.icon-button', 'StEntry'];
     return `
@@ -50,7 +50,7 @@ ${['', ':hover', ':focus'].map(state => `.dockster-super-panel .dockster-note .d
 ${all(['StLabel.hint-text', '.dockster-stack-note'])} { color: ${cssColour(ink, 0.75)}; }
 ${all(['.message', '.user-icon'])} { background-color: ${face}; color: ${cssColour(ink, 1)}; }
 ${all(['.slider'])} { -barlevel-active-background-color: ${cssColour(accent, 1)}; color: ${cssColour(ink, 1)}; }
-${all(['.popup-separator-menu-item-separator'])} { background-color: ${edge}; }
+${all(['.popup-separator-menu-item-separator'])} { background-color: ${shown ? edge : cssColour(ink, 0.14)}; }
 ${all(['.dockster-bubble-title'])} { color: ${cssColour(accent, 1)}; ${font ? `font-family: ${font};` : ''} }
 .dockster-radial-text.dockster-super-panel StLabel { color: ${cssColour(ink, 1)}; ${font ? `font-family: ${font};` : ''} }
 .dockster-super-panel .dockster-radial-dot { background-color: ${cssColour(ink, 0.3)}; }
@@ -60,7 +60,7 @@ ${all(['.dockster-bubble-title'])} { color: ${cssColour(accent, 1)}; ${font ? `f
 .dockster-radial-arrow.dockster-super-panel:hover, .dockster-radial-arrow.dockster-super-panel:focus {
   background-color: ${cssColour(accent, 1)}; color: ${cssColour(accentInk, 1)}; }
 StLabel.dockster-label { background-color: ${cssColour(colour, 1)}; color: ${cssColour(ink, 1)};
-  border: 1px solid ${cssColour(accent, 0.8)}; border-radius: ${Math.min(round, 12)}px; ${font ? `font-family: ${font};` : ''} }
+  border: 1px solid ${cssColour(accent, 0.8 * shown)}; border-radius: ${Math.min(round, 12)}px; ${font ? `font-family: ${font};` : ''} }
 `;
 }
 

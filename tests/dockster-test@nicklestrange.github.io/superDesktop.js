@@ -11,7 +11,8 @@ import * as Modal from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
-const THEMES = ['gravelight', 'teahouse', 'lagoon', 'moongarden', 'azure-vista', 'sea-glass', 'skyline-seven'];
+const THEMES = ['gravelight', 'teahouse', 'lagoon', 'moongarden', 'azure-vista', 'sea-glass', 'skyline-seven',
+    'afterglow'];
 const all = actor => [actor, ...actor.get_children().flatMap(all)];
 const groundOf = actor => {
     const {red, green, blue} = actor.get_theme_node().get_background_color();

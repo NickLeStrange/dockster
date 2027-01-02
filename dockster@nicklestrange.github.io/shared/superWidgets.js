@@ -5,7 +5,7 @@
 //
 // The setting `super-widgets` has {the setting of a widget's look, or * for all: a theme's name, or OWN}. What isn't in
 // it goes along with the dock. After a / comes the look that the theme has for it, if not its usual one: lagoon/record,
-// or /record in whatever the dock wears.
+// or /record in whatever the dock wears. Nothing after the / is its usual look, where * says another for all.
 
 import GLib from 'gi://GLib';
 
@@ -40,7 +40,7 @@ export function partsOf(choice) {
     return {theme: theme || null, look};
 }
 
-export const choiceFor = (theme, look) => look ? `${theme ?? ''}/${look}` : theme;
+export const choiceFor = (theme, look) => look ? `${theme ?? ''}/${look}` : theme || null;
 
 /** A theme's name and maybe a look, OWN, or null: it goes along with the dock. */
 export function choiceOf(settings, lookKey) {
@@ -57,6 +57,10 @@ export function superLookOf(settings, lookKey) {
 
 /** Which of the theme's looks for it, or null: the usual one. */
 export const shapeOf = (settings, lookKey) => partsOf(choiceOf(settings, lookKey)).look;
+
+/** What to choose for one widget. look: null is the usual one, which has to be said if all have another. */
+export const choiceIn = (settings, theme, look) =>
+    choiceFor(theme, look) ?? (shapeOf(settings, ALL) ? '/' : null);
 
 /** choice: as choiceOf() gives them */
 export function choose(settings, lookKey, choice) {

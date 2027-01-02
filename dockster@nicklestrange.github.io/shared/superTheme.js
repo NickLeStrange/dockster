@@ -13,10 +13,10 @@ import {readShader} from './superShader.js';
 import {readXml, ThemeError} from './superXml.js';
 
 const TOP = ['about', 'colours', 'light', 'material', 'define', 'dock', 'slot', 'orb', 'corner', 'separator', 'widgets',
-    'panel', 'crest', 'radial', 'arrow', 'badge', 'focus', 'topbar', 'topbutton', 'windows', 'entry'];
+    'panel', 'crest', 'radial', 'arrow', 'badge', 'focus', 'topbar', 'topbutton', 'windows', 'entry', 'style'];
 const PARTS = ['plate', 'fill', 'glow', 'icon', 'symbol', 'text', 'liquid', 'bar', 'sparks', 'sheen', 'cooldown', 'state',
     'use', 'mirror', 'repeat', 'group', 'hand', 'cover', 'apps', 'sound', 'image',
-    'shader'];
+    'shader', 'logo'];
 /** What a frame of fly-outs can have in it: nothing that says something. */
 const ON_PANELS = ['plate', 'fill', 'glow', 'image', 'shader', 'sparks', 'use', 'mirror', 'repeat', 'group'];
 /** And on GNOME's top bar, which also knows when a window needs the room, and what the pointer is on */
@@ -52,6 +52,8 @@ const METERS = ['cpu', 'memory', 'disk', 'gpu', 'network'];
 /** What a theme can bring along: nothing that keeps, sends or changes something. */
 const BRINGS = [...METERS, 'start-menu', 'workspaces', 'music', 'notes', 'mindmaps', 'background-apps', 'notifications',
     'tray', 'digital-clock', 'analog-clock', 'calendar', 'trash'];
+/** The start menu with the user's own logo, in a theme that has no place for one: that, and nothing of the theme's */
+const LOGO = '<widget><state when="logo"><logo x="0" y="0" w="100" h="100"/></state><state when="no-logo"/></widget>';
 const LONGEST_SUM = 1000; // numbers and signs in it
 const FONT = /^[\w ,-]*$/;
 const LAYOUTS = ['dock', 'taskbar'];
@@ -151,6 +153,20 @@ export class SuperTheme {
         if (!this.dock)
             throw new ThemeError('There is no <dock>', this.root.line);
         this._check(text);
+        this._placeLogo();
+    }
+
+    /** What it has for the start menu goes aside for the user's own logo, unless it has a place for that. */
+    _placeLogo() {
+        const e = this._widgets.get('start-menu');
+        if (!e || this.find(e, 'logo'))
+            return;
+        const {children} = readXml(LOGO), {width} = this.sizeOf(e), [{children: [logo]}, without] = children;
+        logo.attributes.set('x', `${(width - 100) / 2}`);
+        without.children = e.children;
+        const own = Object.assign(Object.create(Object.getPrototypeOf(e)), e, {children});
+        this._widgets.set('start-menu', own);
+        this.things.push(own);
     }
 
     _all(name) {
@@ -542,6 +558,12 @@ export class SuperTheme {
                 children: [...(own ?? e).children, ...words]});
     }
 
+    /** The ways it has to draw all its widgets, [look or null: the usual one, name]: none, or two and more */
+    get styles() {
+        const all = this._all('style').map(e => [e.get('look'), e.get('name', e.get('look', ''))]);
+        return all.length > 1 ? all : [];
+    }
+
     /** What a picture is asked for by (superPictures.js), and what is meant by that. */
     idOf(e) {
         return e.id ?? this.things.indexOf(e);
@@ -573,6 +595,7 @@ export class SuperTheme {
             colour: ground, ink: colour('ink', '#ffffff'), accent, font,
             accentInk: e.has('accent-ink') ? colour('accent-ink') : ground,
             button: e.has('button') ? colour('button') : null,
+            edge: e.get('edges') === 'no' ? 0 : 1, // how much of thin lines round buttons and menus shows
             opacity: Math.min(1, Math.max(0, this.number(e, 'opacity', 1))),
             glass: Math.min(1, this.number(e, 'glass', 0.35)), // its opacity over a blur
             round: Math.max(0, this.number(e, 'round', 12)),

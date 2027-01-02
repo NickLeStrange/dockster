@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The last light after sunset. Soft charcoal with colour that drifts inside it. Nothing has an outline: only light and
+     shadow set things apart, and everything is round. -->
+<supertheme format="1" id="afterglow" name="Afterglow" author="Dockster">
+  <colours>
+    <colour name="text" value="#ecebf2"/>
+    <colour name="soft" value="#bdbacb"/>
+    <colour name="night" value="#15141c"/>
+    <colour name="violet" value="#6b57ff"/>
+    <colour name="rose" value="#d661a3"/>
+    <colour name="amber" value="#f29961"/>
+    <colour name="lit" value="#c58bff"/>
+  </colours>
+  <light from="-100" height="62" colour="#ffffff"/>
+  <!-- Only for Dockster's other looks, and quite flat there -->
+  <material name="mist" dark="#a5a1b8" base="#dedce8" light="#ffffff" shine="0.1" gloss="8"/>
+  <material name="dusk" dark="#7a4fd6" base="#c07ae0" light="#ffc2a8" shine="0.1" gloss="8"/>
+
+  <!-- ==== Parts ==== -->
+  <!-- The light: two slow clouds of colour, stronger towards the foot -->
+  <define name="light" round="42" strength="1">
+    <shader x="2" y="2" w="w-4" h="h-4" round="{round}-2" colour="violet rose amber" speed="0.5" opacity="{strength}">
+      float drift = noise(vec2(p.x * 0.0042 + time * 0.06, p.y * 0.0042 - time * 0.04));
+      vec2 at = vec2(p.x * 0.0042, p.y * 0.0050) + vec2(drift * 1.6, drift * 0.9);
+      float a = noise(at + vec2(time * 0.05, 2.0)), b = noise(at * 1.3 + vec2(7.0 - time * 0.06, 3.0));
+      vec3 hue = mix(colour, colour2, smoothstep(0.25, 0.70, drift));
+      hue = mix(hue, colour3, smoothstep(0.50, 0.95, b) * 0.9);
+      float glow = smoothstep(0.20, 0.95, a) * 0.40 + smoothstep(0.45, 1.0, b) * 0.24;
+      // Finely strewn, so that it has no steps
+      result = vec4(hue, clamp(glow * mix(0.55, 1.0, uv.y) + (random(p) - 0.5) * 0.012, 0.0, 1.0));
+    </shader>
+  </define>
+  <define name="tile" tint="#ffffff26 #ffffff14"><fill x="5" y="5" w="w-10" h="90" round="27" fill="{tint}"/></define>
+  <define name="sun"><glow cx="50" cy="50" r="34" blur="16" colour="amber" opacity="0.7"/><fill cx="50" cy="50" r="28" fill="#ffe3a8 #ffb067"/></define>
+  <define name="moon"><glow cx="50" cy="50" r="30" blur="14" colour="lit" opacity="0.5"/><fill d="M 62 16 C 36 18 22 40 31 62 C 41 84 69 86 84 69 C 62 72 47 59 48 42 C 48.5 31 54 22 62 16 Z" fill="#ffffff #cbb8ff"/></define>
+  <define name="cloud"><fill d="M 26 76 C 4 76 4 48 24 48 C 24 24 58 18 64 40 C 84 34 98 54 88 68 C 84 76 78 76 74 76 Z" fill="#ffffff #c9c5dc"/></define>
+  <define name="drop"><fill d="M 0 0 C 8 12 8 20 0 21 C -8 20 -8 12 0 0 Z" fill="#a9c4ff #7f8dff"/></define>
+
+  <!-- ==== The bar ==== -->
+  <dock height="118" slots-at="6" padding="22" gap="4" bleed="70">
+    <group layout="dock">
+      <fill x="6" y="16" w="w-12" h="h-6" round="42" blur="22" fill="#08060f" opacity="0.55"/>
+      <fill w="w" h="h" round="42" fill="#1d1b26 #14131b" opacity="0.95"/>
+      <use part="light" round="42"/>
+    </group>
+    <!-- A taskbar floats as well, a little above the edge -->
+    <group layout="taskbar">
+      <fill x="12" y="10" w="w-24" h="h-10" round="42" blur="12" fill="#08060f" opacity="0.5"/>
+      <group x="8" y="1"><fill w="w-16" h="h-8" round="42" fill="#1d1b26 #14131b" opacity="0.95"/></group>
+      <shader x="10" y="3" w="w-20" h="h-12" round="40" colour="violet rose amber" speed="0.5">
+      float drift = noise(vec2(p.x * 0.0036 + time * 0.06, p.y * 0.0042 - time * 0.04));
+      vec2 at = vec2(p.x * 0.0036, p.y * 0.0050) + vec2(drift * 1.6, drift * 0.9);
+      float a = noise(at + vec2(time * 0.05, 2.0)), b = noise(at * 1.3 + vec2(7.0 - time * 0.06, 3.0));
+      vec3 hue = mix(colour, colour2, smoothstep(0.25, 0.70, drift));
+      hue = mix(hue, colour3, smoothstep(0.50, 0.95, b) * 0.9);
+      float glow = smoothstep(0.20, 0.95, a) * 0.40 + smoothstep(0.45, 1.0, b) * 0.24;
+        result = vec4(hue, clamp(glow * mix(0.55, 1.0, uv.y) + (random(p) - 0.5) * 0.012, 0.0, 1.0));
+      </shader>
+    </group>
+  </dock>
+
+  <!-- Apps stand free. Open ones have a small light under them, longer for the one in use -->
+  <slot for="*" bleed="30">
+    <state when="focused"><use part="tile" tint="#ffffff2e #ffffff14"/></state>
+    <state when="hover">
+      <glow x="20" y="62" w="w-40" h="26" round="13" blur="18" colour="rose" opacity="0.75"/>
+      <use part="tile" tint="#ffffff2e #c58bff3a"/>
+    </state>
+    <state when="urgent"><glow x="18" y="30" w="w-36" h="56" round="26" blur="20" colour="amber" animate="pulse" seconds="1.6"/></state>
+    <icon inset="13"/>
+    <state when="running"><glow x="w/2-5" y="97" w="10" h="5" round="2.5" blur="6" colour="lit" opacity="0.8"/><fill x="w/2-5" y="97" w="10" h="5" round="2.5" fill="#dcc2ff"/></state>
+    <state when="focused"><glow x="w/2-15" y="97" w="30" h="5" round="2.5" blur="8" colour="lit"/><fill x="w/2-15" y="97" w="30" h="5" round="2.5" fill="#f0e2ff"/></state>
+  </slot>
+  <define name="time">
+    <text field="time" font="Adwaita Sans, Cantarell, Inter, Sans" x="6" y="8" w="w-12" h="52" size="46" weight="700" colour="#ffffff" align="middle"/>
+    <text field="date" font="Adwaita Sans, Cantarell, Inter, Sans" x="6" y="58" w="w-12" h="32" size="25" weight="600" colour="soft" align="middle"/>
+  </define>
+  <slot for="clock" width="226" bleed="24">
+    <state when="hover"><use part="tile" tint="#ffffff26 #c58bff33"/></state>
+    <use part="time"/>
+  </slot>
+  <slot for="widget" bleed="30">
+    <state when="hover"><glow x="20" y="62" w="w-40" h="26" round="13" blur="18" colour="rose" opacity="0.6"/></state>
+    <symbol inset="5" colour="#ecebf2"/>
+  </slot>
+  <separator width="18" bleed="10"><fill x="7" y="28" w="4" h="44" round="2" fill="#ffffff" opacity="0.2"/></separator>
+
+  <!-- ==== Meters: a soft ring of light ==== -->
+  <define name="meter" from="#8f7bff" to="#e79bff">
+    <shader field="level" w="100" h="100" colour="{from} {to}" speed="0.3">
+      vec2 c = (uv - vec2(0.5)) * 2.0;
+      float d = length(c), full = clamp(level, 0.0, 1.0);
+      // Once round, from the top, with round ends
+      float turn = fract(atan(c.x, 0.0 - c.y) / 6.28318 + 1.0);
+      float band = smoothstep(0.065, 0.045, abs(d - 0.84));
+      vec2 tip = vec2(sin(full * 6.28318), 0.0 - cos(full * 6.28318)) * 0.84;
+      float ends = max(smoothstep(0.065, 0.045, length(c - tip)), smoothstep(0.065, 0.045, length(c - vec2(0.0, 0.0 - 0.84))));
+      float lit = max(band * step(turn, full), ends) * step(0.004, full);
+      float near = max(step(turn, full) * exp(0.0 - abs(d - 0.84) * 13.0), exp(0.0 - length(c - tip) * 9.0));
+      vec3 hue = mix(colour, colour2, turn * step(turn, 0.5 + 0.5 * full));
+      hue = mix(hue, vec3(1.0), 0.45 * exp(0.0 - length(c - tip) * 10.0));
+      float haze = near * 0.22 * step(0.004, full) * (1.0 - smoothstep(0.9, 1.0, d));
+      result = vec4(mix(mix(hue, vec3(1.0), (1.0 - lit) * band), hue, lit), max(max(lit, band * 0.13), haze));
+    </shader>
+    <text field="value" font="Adwaita Sans, Cantarell, Inter, Sans" x="14" y="24" w="72" h="32" size="25" weight="700" colour="#ffffff" align="middle"/>
+    <text field="name" font="Adwaita Sans, Cantarell, Inter, Sans" x="20" y="51" w="60" h="27" size="17" weight="600" colour="soft" align="middle"/>
+    <state when="hover"><fill cx="50" cy="50" r="36" fill="#ffffff" opacity="0.08"/></state>
+    <state when="low"><glow cx="50" cy="50" r="47" inner-r="37" blur="7" colour="#ff6a6a" animate="pulse" seconds="1.6"/></state>
+  </define>
+  <orb for="*" place="row" size="100" bleed="24" shows="used"><use part="meter"/></orb>
+  <orb for="cpu" place="row" size="100" bleed="24" shows="used"><use part="meter"/></orb>
+  <orb for="memory" place="row" size="100" bleed="24" shows="used"><use part="meter" from="#ff7fb6" to="#ffbc96"/></orb>
+  <orb for="gpu" place="row" size="100" bleed="24" shows="used"><use part="meter" from="#ffa45c" to="#ffe2a6"/></orb>
+  <orb for="disk" place="row" size="100" bleed="24" shows="used"><use part="meter" from="#6f9bff" to="#c0d2ff"/></orb>
+
+  <!-- ==== Widgets: one drawing in fine lines for each, worn in three ways ==== -->
+  <style name="Fine lines"/>
+  <style look="tiles" name="Soft tiles"/>
+  <style look="colour" name="Colour tiles"/>
+  <define name="start-menu-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill cx="25" cy="25" r="7.5" fill="{ink}"/><fill cx="50" cy="25" r="7.5" fill="{ink}"/><fill cx="75" cy="25" r="7.5" fill="{ink}"/><fill cx="25" cy="50" r="7.5" fill="{ink}"/><fill cx="50" cy="50" r="7.5" fill="{ink}"/><fill cx="75" cy="50" r="7.5" fill="{ink}"/><fill cx="25" cy="75" r="7.5" fill="{ink}"/><fill cx="50" cy="75" r="7.5" fill="{ink}"/><fill cx="75" cy="75" r="7.5" fill="{accent}"/></define>
+  <define name="notes-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill d="M 57 81 H 33 C 25 81 19 75 19 67 V 33 C 19 25 25 19 33 19 H 67 C 75 19 81 25 81 33 V 57 L 57 81 V 67 C 57 61 61 57 67 57 H 81" stroke="6" ends="round" fill="{ink}"/><fill d="M 35 37 H 65 M 35 51 H 46" stroke="6" ends="round" fill="{ink}"/></define>
+  <define name="mindmaps-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill d="M 50 38 V 50 M 27 62 V 58 C 27 53 30 50 35 50 H 65 C 70 50 73 53 73 58 V 62" stroke="6" ends="round" fill="{ink}"/><fill x="38" y="14" w="24" h="24" round="8" hole="6" fill="{ink}"/><fill x="15" y="61" w="24" h="24" round="8" hole="6" fill="{ink}"/><fill x="61" y="61" w="24" h="24" round="8" fill="{accent}"/></define>
+  <define name="clipboard-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill d="M 36 23 H 33 C 26 23 21 28 21 35 V 73 C 21 80 26 85 33 85 H 67 C 74 85 79 80 79 73 V 35 C 79 28 74 23 67 23 H 64" stroke="6" ends="round" fill="{ink}"/><fill x="36" y="14" w="28" h="18" round="8" hole="6" fill="{ink}"/><fill d="M 37 49 H 63 M 37 65 H 53" stroke="6" ends="round" fill="{ink}"/></define>
+  <define name="passwords-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill d="M 34 45 V 34 C 34 11 66 11 66 34 V 45" stroke="6" ends="round" fill="{ink}"/><fill x="20" y="42" w="60" h="43" round="13" hole="6" fill="{ink}"/><fill cx="50" cy="63.5" r="6.5" fill="{accent}"/></define>
+  <define name="trash-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><state when="items"><fill d="M 34 56 H 66 L 64 74 C 63 79 61 81 57 81 H 43 C 39 81 37 79 36 74 Z" fill="{accent}" opacity="0.75"/></state><state when="full"><fill d="M 32 34 H 68 L 64 74 C 63 79 61 81 57 81 H 43 C 39 81 37 79 36 74 Z" fill="{accent}"/></state><fill d="M 18 30 H 82 M 27 30 L 31 74 C 32 81 36 85 43 85 H 57 C 64 85 68 81 69 74 L 73 30 M 38 29 V 25 C 38 19 41 16 47 16 H 53 C 59 16 62 19 62 25 V 29" stroke="6" ends="round" fill="{ink}"/></define>
+  <define name="music-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill d="M 38 71 V 31 C 38 28 39 26 42 25.5 L 71 19 C 75 18 78 20 78 24 V 62" stroke="6" ends="round" fill="{ink}"/><fill cx="27" cy="71" r="14" inner-r="8" fill="{ink}"/><fill cx="67" cy="62" r="14" inner-r="8" fill="{ink}"/></define>
+  <define name="notifications-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill d="M 50 17 C 66 17 73 29 73 44 C 73 58 78 62 82 69 H 18 C 22 62 27 58 27 44 C 27 29 34 17 50 17 Z M 41 81 C 44 87 56 87 59 81" stroke="6" ends="round" fill="{ink}"/><state when="waiting"><glow cx="73" cy="25" r="11" blur="9" colour="rose" animate="breathe" seconds="4"/><fill cx="73" cy="25" r="11" fill="{accent}"/></state><state when="quiet"><fill cx="72" cy="68" r="19" fill="#ece4ff"/><fill x="62" y="65" w="20" h="6" round="3" fill="#3a2c58"/></state></define>
+  <define name="tray-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill x="18" y="18" w="28" h="28" round="10" hole="6" fill="{ink}"/><fill x="54" y="18" w="28" h="28" round="10" hole="6" fill="{ink}"/><fill x="18" y="54" w="28" h="28" round="10" hole="6" fill="{ink}"/><fill x="54" y="54" w="28" h="28" round="10" fill="{accent}"/></define>
+  <define name="screenshot-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill d="M 36 28 L 40 21 C 42 18 44 17 47 17 H 53 C 56 17 58 18 60 21 L 64 28 H 70 C 78 28 84 34 84 42 V 67 C 84 75 78 81 70 81 H 30 C 22 81 16 75 16 67 V 42 C 16 34 22 28 30 28 Z" stroke="6" ends="round" fill="{ink}"/><fill cx="50" cy="54" r="17" inner-r="11" fill="{ink}"/><fill cx="50" cy="54" r="5.5" fill="{accent}"/></define>
+  <define name="magnifier-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill cx="44" cy="44" r="29" inner-r="23" fill="{ink}"/><fill d="M 65 65 L 83 83" stroke="6" ends="round" fill="{ink}"/><fill d="M 32 42 C 33 36 37 32 42 31" stroke="6" ends="round" fill="{accent}"/></define>
+  <define name="startup-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><group x="53" y="47" turn="42"><group x="-50" y="-46"><fill d="M 50 10 C 64 22 68 42 62 66 H 38 C 32 42 36 22 50 10 Z M 36 48 C 27 54 24 63 25 75 L 38 66 M 64 48 C 73 54 76 63 75 75 L 62 66" stroke="6" ends="round" fill="{ink}"/><fill cx="50" cy="38" r="6.5" fill="{accent}"/><group animate="flicker" seconds="1.8"><fill d="M 50 78 V 90" stroke="6" ends="round" fill="{accent}"/></group></group></group></define>
+  <define name="pet-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill d="M 20 46 V 23 C 20 19 23 18 26 20 L 37 29 C 45 26 55 26 63 29 L 74 20 C 77 18 80 19 80 23 V 46 C 88 66 71 84 50 84 C 29 84 12 66 20 46 Z M 44 66 C 46 70 54 70 56 66" stroke="6" ends="round" fill="{ink}"/><fill cx="37" cy="52" r="5" fill="{ink}"/><fill cx="63" cy="52" r="5" fill="{ink}"/></define>
+  <define name="analog-clock-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill cx="50" cy="50" r="37" inner-r="31" fill="{ink}"/><hand field="hour" cx="50" cy="50"><fill x="46.5" y="31" w="7" h="22.5" round="3.5" fill="{ink}"/></hand><hand field="minute" cx="50" cy="50"><fill x="47" y="23" w="6" h="30" round="3" fill="{ink}"/></hand><state when="seconds"><hand field="second" cx="50" cy="50"><fill x="48.8" y="21" w="2.4" h="37" round="1.2" fill="{accent}"/></hand></state><fill cx="50" cy="50" r="4.5" fill="{accent}"/></define>
+  <define name="show-desktop-sign" ink="#f4f2fa" accent="#d9a2ff #ff9fc0 #ffb98a"><fill x="14" y="18" w="72" h="50" round="15" hole="6" fill="{ink}"/><fill d="M 36 82 H 64" stroke="6" ends="round" fill="{ink}"/></define>
+  <define name="weather-sign" ink="#f4f2fa" accent="#ffe0a8 #ffae78">
+    <state when="clear">
+      <state when="day"><fill cx="50" cy="50" r="17" fill="{accent}"/><repeat count="8" turn="45" cx="50" cy="50"><fill x="46.5" y="13" w="7" h="12" round="3.5" fill="{accent}"/></repeat></state>
+      <state when="night"><use part="moon-line" ink="{ink}"/></state>
+    </state>
+    <state when="partly">
+      <state when="day"><fill d="M 52 24 C 58 11 79 12 83 27 C 85 34 82 40 77 43" stroke="6" ends="round" fill="{accent}"/></state>
+      <state when="night"><use part="moon-line" x="48" y="0" scale="0.44" ink="{ink}"/></state>
+      <group x="0" y="10"><fill d="M 31 72 C 11 72 11 48 29 47 C 30 24 62 21 67 42 C 87 40 89 72 69 72 Z" stroke="6" ends="round" fill="{ink}"/></group>
+    </state>
+    <state when="cloudy"><fill d="M 31 72 C 11 72 11 48 29 47 C 30 24 62 21 67 42 C 87 40 89 72 69 72 Z" stroke="6" ends="round" fill="{ink}"/></state>
+    <state when="rain"><use part="rain-line" ink="{ink}"/></state><state when="showers"><use part="rain-line" ink="{ink}"/></state>
+    <state when="storm"><group x="0" y="-16"><fill d="M 31 72 C 11 72 11 48 29 47 C 30 24 62 21 67 42 C 87 40 89 72 69 72 Z" stroke="6" ends="round" fill="{ink}"/></group><fill d="M 54 50 L 42 68 H 57 L 45 88" stroke="6" ends="round" fill="{accent}"/></state>
+    <state when="snow"><group x="0" y="-16"><fill d="M 31 72 C 11 72 11 48 29 47 C 30 24 62 21 67 42 C 87 40 89 72 69 72 Z" stroke="6" ends="round" fill="{ink}"/></group><group animate="float" seconds="5" amount="4"><fill cx="32" cy="70" r="5" fill="{ink}"/><fill cx="50" cy="82" r="5" fill="{ink}"/><fill cx="68" cy="70" r="5" fill="{ink}"/></group></state>
+    <state when="fog"><group x="0" y="-16"><fill d="M 31 72 C 11 72 11 48 29 47 C 30 24 62 21 67 42 C 87 40 89 72 69 72 Z" stroke="6" ends="round" fill="{ink}"/></group><group animate="slide" seconds="9" amount="5"><fill d="M 22 70 H 66 M 36 84 H 80" stroke="6" ends="round" fill="{ink}"/></group></state>
+    <state when="wind"><group animate="slide" seconds="5" amount="5"><fill d="M 14 36 H 60 C 77 36 75 15 62 19 M 14 54 H 76 C 93 54 91 77 77 73 M 14 72 H 48" stroke="6" ends="round" fill="{ink}"/></group></state>
+  </define>
+  <define name="moon-line" ink="#f4f2fa"><fill d="M 62 17 C 36 19 21 40 29 61 C 39 84 68 86 83 68 C 62 71 47 59 48 42 C 48.5 31 54 23 62 17 Z" stroke="6" ends="round" fill="{ink}"/></define>
+  <define name="rain-line" ink="#f4f2fa"><group x="0" y="-16"><fill d="M 31 72 C 11 72 11 48 29 47 C 30 24 62 21 67 42 C 87 40 89 72 69 72 Z" stroke="6" ends="round" fill="{ink}"/></group><group animate="float" seconds="1.2" amount="4"><fill d="M 33 68 L 29 80 M 52 72 L 48 84 M 71 68 L 67 80" stroke="6" ends="round" fill="#a9c4ff"/></group></define>
+  <define name="weather-on" ink="#f4f2fa" accent="#ffe0a8 #ffae78">
+    <group x="20" y="2" scale="0.6"><use part="weather-sign" ink="{ink}" accent="{accent}"/></group>
+    <text field="temp" font="Adwaita Sans, Cantarell, Inter, Sans" x="6" y="59" w="88" h="32" size="27" weight="700" colour="#ffffff" align="middle"/>
+  </define>
+  <define name="calendar-on" ink="#f4f2fa" head="#ffb3c8">
+    <text field="weekday" font="Adwaita Sans, Cantarell, Inter, Sans" x="12" y="12" w="76" h="28" size="20" weight="700" colour="{head}" align="middle"/>
+    <text field="day" font="Adwaita Sans, Cantarell, Inter, Sans" x="12" y="34" w="76" h="52" size="44" weight="700" colour="{ink}" align="middle"/>
+  </define>
+  <define name="own-logo">
+    <state when="logo"><glow x="20" y="26" w="60" h="60" round="18" blur="14" colour="lit" opacity="0.45" animate="breathe" seconds="7"/><logo x="8" y="8" w="84" h="84"/></state>
+  </define>
+  <define name="song"><state when="song"><cover x="5" y="5" w="90" h="90" round="26"/></state></define>
+  <define name="words">
+    <text field="title" font="Adwaita Sans, Cantarell, Inter, Sans" x="110" y="12" w="286" h="42" size="32" weight="700" colour="#ffffff" align="start"/>
+    <text field="artist" font="Adwaita Sans, Cantarell, Inter, Sans" x="110" y="51" w="286" h="34" size="26" weight="500" colour="soft" align="start"/>
+    <sound like="bars" x="410" y="26" w="68" h="48" fill="#c9a2ff #ff9fc0 #ffb98a"/>
+  </define>
+  <define name="playing"><state when="playing"><fill x="24" y="56" w="52" h="30" round="15" fill="#15141c" opacity="0.72"/><sound like="bars" x="33" y="61" w="34" h="20" fill="#ffffff #f0c8ff"/></state></define>
+  <widgets material="mist" accent="dusk">
+    <!-- Fine lines -->
+    <widget for="start-menu"><state when="no-logo"><use part="start-menu-sign"/></state><use part="own-logo"/></widget>
+    <widget for="notes"><use part="notes-sign"/></widget>
+    <widget for="mindmaps"><use part="mindmaps-sign"/></widget>
+    <widget for="clipboard"><use part="clipboard-sign"/></widget>
+    <widget for="passwords"><use part="passwords-sign"/></widget>
+    <widget for="trash"><use part="trash-sign"/></widget>
+    <widget for="music-wide" width="500"><use part="tile" tint="#ffffff1f #ffffff12"/><use part="music-sign"/><use part="song"/><use part="words"/></widget>
+    <widget for="music"><use part="music-sign"/><use part="song"/><use part="playing"/></widget>
+    <widget for="notifications"><use part="notifications-sign"/></widget>
+    <widget for="tray"><use part="tray-sign"/></widget>
+    <widget for="screenshot"><use part="screenshot-sign"/></widget>
+    <widget for="magnifier"><use part="magnifier-sign"/></widget>
+    <widget for="startup"><use part="startup-sign"/></widget>
+    <widget for="pet"><use part="pet-sign"/></widget>
+    <widget for="analog-clock"><use part="analog-clock-sign"/></widget>
+    <widget for="show-desktop"><use part="show-desktop-sign"/></widget>
+    <widget for="weather"><use part="weather-on"/></widget>
+    <widget for="calendar"><fill x="9" y="8" w="82" h="84" round="24" hole="6" fill="#f4f2fa"/><use part="calendar-on"/></widget>
+    <!-- Soft tiles -->
+    <widget for="start-menu" look="tiles" name="Soft tiles"><state when="no-logo"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="start-menu-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></state><use part="own-logo"/></widget>
+    <widget for="notes" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="notes-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="mindmaps" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="mindmaps-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="clipboard" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="clipboard-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="passwords" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="passwords-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="trash" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="trash-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="music-wide" look="tiles" name="Soft tiles" width="500"><use part="tile" tint="#ffffff1f #ffffff12"/><use part="tile" tint="#ffffff26 #ffffff16"/><use part="music-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/><use part="song"/><use part="words"/></widget>
+    <widget for="music" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="music-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/><use part="song"/><use part="playing"/></widget>
+    <widget for="notifications" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="notifications-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="tray" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="tray-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="screenshot" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="screenshot-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="magnifier" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="magnifier-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="startup" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="startup-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="pet" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="pet-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="analog-clock" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="analog-clock-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="show-desktop" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="show-desktop-sign" x="10" y="10" scale="0.8" ink="#dfc4ff"/></widget>
+    <widget for="weather" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="weather-on"/></widget>
+    <widget for="calendar" look="tiles" name="Soft tiles"><use part="tile" tint="#ffffff26 #ffffff16"/><use part="calendar-on"/></widget>
+    <!-- Colour tiles -->
+    <widget for="start-menu" look="colour" name="Colour tiles"><state when="no-logo"><use part="tile" tint="#8c76f2 #6a52d8"/><use part="start-menu-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></state><use part="own-logo"/></widget>
+    <widget for="notes" look="colour" name="Colour tiles"><use part="tile" tint="#e39a5f #c9693f"/><use part="notes-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="mindmaps" look="colour" name="Colour tiles"><use part="tile" tint="#9a70e6 #7448c0"/><use part="mindmaps-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="clipboard" look="colour" name="Colour tiles"><use part="tile" tint="#b56fd6 #8e48b0"/><use part="clipboard-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="passwords" look="colour" name="Colour tiles"><use part="tile" tint="#7f6cec #5842c2"/><use part="passwords-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="trash" look="colour" name="Colour tiles"><use part="tile" tint="#807b9c #5d5878"/><use part="trash-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="music-wide" look="colour" name="Colour tiles" width="500"><use part="tile" tint="#ffffff1f #ffffff12"/><use part="tile" tint="#dd6aa6 #b33f84"/><use part="music-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/><use part="song"/><use part="words"/></widget>
+    <widget for="music" look="colour" name="Colour tiles"><use part="tile" tint="#dd6aa6 #b33f84"/><use part="music-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/><use part="song"/><use part="playing"/></widget>
+    <widget for="notifications" look="colour" name="Colour tiles"><use part="tile" tint="#e0785c #bd4c4c"/><use part="notifications-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="tray" look="colour" name="Colour tiles"><use part="tile" tint="#6f7cec #4a56c4"/><use part="tray-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="screenshot" look="colour" name="Colour tiles"><use part="tile" tint="#d566ae #a83c8c"/><use part="screenshot-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="magnifier" look="colour" name="Colour tiles"><use part="tile" tint="#7483ee #4c5cca"/><use part="magnifier-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="startup" look="colour" name="Colour tiles"><use part="tile" tint="#e27c72 #c04f5a"/><use part="startup-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="pet" look="colour" name="Colour tiles"><use part="tile" tint="#c9699f #9c4280"/><use part="pet-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="analog-clock" look="colour" name="Colour tiles"><use part="tile" tint="#6a6398 #47416c"/><use part="analog-clock-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="show-desktop" look="colour" name="Colour tiles"><use part="tile" tint="#8a7be0 #5f4fb8"/><use part="show-desktop-sign" x="10" y="10" scale="0.8" ink="#ffffff" accent="#ffffff"/></widget>
+    <widget for="weather" look="colour" name="Colour tiles"><use part="tile" tint="#6c8af0 #6a5cc8"/><use part="weather-on" accent="#ffe9b8 #ffd28a"/></widget>
+    <widget for="calendar" look="colour" name="Colour tiles"><use part="tile" tint="#dd6a90 #b13f72"/><use part="calendar-on" head="#ffffff"/></widget>
+    <widget for="workspaces" width="36">
+      <fill x="11" y="43" w="14" h="14" round="7" fill="#ffffff" opacity="0.34"/>
+      <state when="current"><glow x="10" y="26" w="16" h="48" round="8" blur="9" colour="rose" opacity="0.8"/><fill x="10" y="26" w="16" h="48" round="8" fill="#c9a8ff #ff9fc0 #ffb98a"/></state>
+    </widget>
+    <widget for="digital-clock" width="226"><use part="time"/></widget>
+    <widget for="background-apps">
+      <apps x="19" y="17" w="62" h="62"/>
+      <glow x="42" y="84" w="16" h="5" round="2.5" blur="6" colour="amber" animate="breathe" seconds="5"/><fill x="42" y="84" w="16" h="5" round="2.5" fill="#ffc79c"/>
+    </widget>
+  </widgets>
+
+  <!-- ==== Fly-outs, menus, windows and the top bar ==== -->
+  <panel colour="#191822" opacity="0.97" glass="0.74" ink="text" accent="lit" accent-ink="#1d1029" button="#2d2a39" edges="no" font="Adwaita Sans, Cantarell, Inter, Sans" round="24" frame="40" padding="16" bleed="44">
+    <fill x="-5" y="2" w="w+10" h="h+12" round="29" hole="6" blur="12" fill="#08060f" opacity="0.6"/>
+    <shader x="2" y="2" w="w-4" h="h-4" round="22" colour="violet rose amber" speed="0.4" opacity="0.8">
+      float drift = noise(p * 0.0024 + vec2(time * 0.06, 0.0 - time * 0.04));
+      vec2 at = p * 0.0026 + vec2(drift * 1.5, drift);
+      float a = noise(at + vec2(time * 0.05, 2.0)), b = noise(at * 1.3 + vec2(7.0 - time * 0.06, 3.0));
+      vec3 hue = mix(mix(colour, colour2, smoothstep(0.25, 0.70, drift)), colour3, smoothstep(0.50, 0.95, b) * 0.9);
+      float glow = smoothstep(0.20, 0.95, a) * 0.30 + smoothstep(0.45, 1.0, b) * 0.16;
+      result = vec4(hue, clamp(glow * mix(0.35, 1.0, uv.y) + (random(p) - 0.5) * 0.012, 0.0, 1.0));
+    </shader>
+  </panel>
+  <windows colour="#1b1a24" ink="text" accent="lit" accent-ink="#1d1029" titlebar="#1b1a24" titlebar-ink="text" sidebar="#15141c" sidebar-ink="text" card="#282633"/>
+  <entry bleed="16">
+    <state when="chosen"><fill x="1" y="1" w="w-2" h="h-2" round="13" fill="#ffffff" opacity="0.1"/><glow x="5" y="h/2-8" w="4" h="16" round="2" blur="5" colour="lit"/><fill x="5" y="h/2-8" w="4" h="16" round="2" fill="#e4ccff"/></state>
+    <state when="hover">
+      <glow x="24" y="h-18" w="w-48" h="8" round="4" blur="14" colour="rose" opacity="0.5"/>
+      <fill x="1" y="1" w="w-2" h="h-2" round="13" fill="#ffffff26 #c58bff33"/>
+      <sheen x="1" y="1" w="w-2" h="h-2" opacity="0.18" seconds="0.9"/>
+    </state>
+  </entry>
+
+  <!-- Nothing but pills: the bar itself is clear -->
+  <topbar height="38" ink="#f4f3f8" bleed="10"/>
+  <define name="pill" tint="#1d1b26 #15141c">
+    <fill x="3" y="7" w="w-6" h="30" round="15" blur="4" fill="#08060f" opacity="0.35"/>
+    <fill x="2" y="4" w="w-4" h="30" round="15" fill="{tint}" opacity="0.9"/>
+  </define>
+  <topbutton for="*" bleed="12">
+    <use part="pill"/>
+    <state when="hover"><fill x="2" y="4" w="w-4" h="30" round="15" fill="#ffffff26 #c58bff33"/></state>
+    <state when="open"><fill x="2" y="4" w="w-4" h="30" round="15" fill="#6a4fc4 #a1477f" opacity="0.75"/></state>
+  </topbutton>
+  <focus round="27" width="5"/>
+
+  <!-- ==== Counters, and the radial dock ==== -->
+  <badge for="count" bleed="16">
+    <fill x="2" y="8" w="w-4" h="98" round="49" blur="8" fill="#08060f" opacity="0.5"/>
+    <fill w="w" h="100" round="50" fill="#c93a86 #c2405a"/>
+    <text field="count" x="10" y="10" w="w-20" h="80" size="72" weight="800" font="Sans" colour="#ffffff" align="middle"/>
+  </badge>
+  <badge for="sound media" bleed="16">
+    <fill x="2" y="8" w="w-4" h="98" round="49" blur="8" fill="#08060f" opacity="0.5"/>
+    <fill w="w" h="100" round="50" fill="#3b3550 #2a2738"/>
+    <state when="hover"><fill w="w" h="100" round="50" fill="#6a4fc4 #a1477f"/></state>
+    <use part="badge-signs"/>
+  </badge>
+  <radial gap="6" rim="26" bleed="50">
+    <fill cx="w/2" cy="w/2+10" r="w/2-4" blur="22" fill="#08060f" opacity="0.55"/>
+    <fill cx="w/2" cy="w/2" r="w/2" fill="#1d1b26 #14131b" opacity="0.95"/>
+    <shader x="2" y="2" w="w-4" h="w-4" round="w/2-2" colour="violet rose amber" speed="0.5">
+      float drift = noise(vec2(p.x * 0.0042 + time * 0.06, p.y * 0.0042 - time * 0.04));
+      vec2 at = vec2(p.x * 0.0042, p.y * 0.0050) + vec2(drift * 1.6, drift * 0.9);
+      float a = noise(at + vec2(time * 0.05, 2.0)), b = noise(at * 1.3 + vec2(7.0 - time * 0.06, 3.0));
+      vec3 hue = mix(colour, colour2, smoothstep(0.25, 0.70, drift));
+      hue = mix(hue, colour3, smoothstep(0.50, 0.95, b) * 0.9);
+      float glow = smoothstep(0.20, 0.95, a) * 0.40 + smoothstep(0.45, 1.0, b) * 0.24;
+      result = vec4(hue, clamp(glow * mix(0.55, 1.0, uv.y) + (random(p) - 0.5) * 0.012, 0.0, 1.0));
+    </shader>
+  </radial>
+  <arrow bleed="14">
+    <fill cx="50" cy="50" r="42" fill="#ffffff33 #ffffff1c"/>
+    <state when="hover"><glow cx="50" cy="56" r="28" blur="16" colour="rose" opacity="0.6"/><fill cx="50" cy="50" r="42" fill="#ffffff2e #c58bff3a"/></state>
+    <fill d="M 33 43 L 50 59 L 67 43" stroke="8" ends="round" fill="#ffffff"/>
+  </arrow>
+</supertheme>

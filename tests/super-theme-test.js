@@ -32,7 +32,7 @@ const theme = inside => `<supertheme name="T"><material name="m"/>\n<dock/>\n${i
 
 const WIDGETS = ['start-menu', 'notes', 'mindmaps', 'clipboard', 'passwords', 'trash', 'music', 'notifications', 'workspaces',
     'tray', 'screenshot', 'magnifier', 'startup', 'pet', 'weather', 'calendar', 'analog-clock', 'cpu'];
-for (const name of ['gravelight', 'teahouse', 'lagoon', 'azure-vista', 'sea-glass', 'skyline-seven']) {
+for (const name of ['gravelight', 'teahouse', 'lagoon', 'azure-vista', 'sea-glass', 'skyline-seven', 'afterglow']) {
     const made = new SuperTheme(read(extension.resolve_relative_path(`super-themes/${name}.xml`)));
     const lacks = WIDGETS.filter(widget => !made.widget(widget));
     check(`${name} has a look for each widget, and for fly-outs`, !lacks.length && made.panelStyle(), lacks.join());
@@ -399,6 +399,29 @@ check('if it is written right', clear('#ffffff8').includes('isn’t a colour') &
 const glassy = new SuperTheme(theme('<panel opacity="0.8" glass="0.6"/>')).panelStyle();
 check('a panel says how clear it is over a blur', glassy.glass === 0.6 && glassy.opacity === 0.8, JSON.stringify(glassy));
 check('and if not, as clear as ever', new SuperTheme(theme('<panel opacity="0.8"/>')).panelStyle().glass === 0.35);
+check('it can be without thin lines', new SuperTheme(theme('<panel edges="no"/>')).panelStyle().edge === 0 &&
+    new SuperTheme(theme('<panel/>')).panelStyle().edge === 1);
+
+{
+    const start = inside => {
+        const made = new SuperTheme(theme(`<widgets material="m"><widget for="start-menu notes" width="140">${inside}</widget></widgets>`));
+        return {made, e: made.widget('start-menu')};
+    };
+    const bare = start('<fill w="9" h="9"/>'), own = start('<state when="logo"><logo w="50" h="50"/></state>');
+    const [logo, without] = bare.e.children, {made, e} = bare;
+    check('a start menu without a place for the user’s logo makes way for it', made.find(logo, 'logo').get('x') === '20' &&
+        without.get('when') === 'no-logo' && made.find(without, 'fill') && made.sizeOf(e).width === 140 && made.thing(made.idOf(e)) === e);
+    check('another widget drawn alike doesn’t', made.widget('notes').children[0].name === 'fill');
+    check('one with a place for it is left as it is', own.e.children.length === 1 && own.e === own.made.widget('notes'));
+
+    const styles = inside => new SuperTheme(theme(inside)).styles.map(([look, name]) => `${look}:${name}`).join();
+    check('a theme says in which ways it draws its widgets', styles('<style name="A"/><style look="b" name="B"/>') === 'null:A,b:B' &&
+        styles('<style name="A"/>') === '' && styles('') === '');
+    const glow = new SuperTheme(read(extension.resolve_relative_path('super-themes/afterglow.xml')));
+    const kinds = WIDGETS.filter(name => !['cpu', 'workspaces'].includes(name));
+    const lacks = glow.styles.flatMap(([look]) => look ? kinds.filter(name => !glow.look(name, look)).map(name => `${name}/${look}`) : []);
+    check('Afterglow has each widget in each of its styles', glow.styles.length === 3 && !lacks.length, lacks.join());
+}
 const both = new SuperTheme(theme(`<define name="a"><group><fill layout="dock" w="1" h="1"/></group></define>
     <slot for="app"><use part="a"/></slot><slot for="widget"><fill w="1" h="1"/></slot>`));
 check('what differs on a taskbar is known, in parts too', both.differsByLayout(both.slot('app', 'dock')) &&

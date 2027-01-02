@@ -377,6 +377,7 @@ What opens from the dock can match as well: the start menu, the calendar, the we
 | `accent` | Titles, switches, lines and what is chosen |
 | `accent-ink` | Text on something in the accent colour. Make sure it can be read |
 | `button` | Buttons and text fields |
+| `edges` | `no` takes away the thin lines round buttons, names and GNOME's menus. What the keyboard is on still gets a ring |
 | `font` | The font of titles, such as `font="Cinzel, Serif"` |
 
 **The frame** is what you draw in it. Fly-outs come in all sizes, so Dockster keeps the four corners as they are and makes the sides longer:
@@ -996,13 +997,14 @@ These go straight into `<supertheme name="…">`. Only `<dock>` has to be there.
 | `<focus/>` | [The ring round what the keyboard is on](#for-everyone) | `colour` (white), `edge` (black), `width` (6), `round` (14), `inset` (0) |
 | `<orb>` | A meter | `for`, `place`, `size` or `width` and `height`, `shows`, `overlap` (34), `lowered`, `when="lowered"`, `bleed`, `layout` |
 | `<widgets>` | A look for every widget | `material`, `accent`. In it: `<widget for="…" width="100" bleed="30">` |
-| `<panel>` | Fly-outs and menus | `colour`, `opacity` (1), [`glass` (0.35)](#glass-with-blur-my-shell), `ink`, `accent`, `accent-ink`, `button`, `font`, `round` (12), `frame` (24), `padding` (14), `bleed` |
+| `<panel>` | Fly-outs and menus | `colour`, `opacity` (1), [`glass` (0.35)](#glass-with-blur-my-shell), `ink`, `accent`, `accent-ink`, `button`, `edges`, `font`, `round` (12), `frame` (24), `padding` (14), `bleed` |
 | `<crest>` | An ornament on fly-outs, which may move. There can be 12 | `at` (`top`, `bottom`, `left`, `right`, or a corner such as `top-left`), `width`, `height`, `rise`: how far it sticks out, `bleed` |
 | `<corner>` | An end of the bar | `side` (`left` or `right`), `width`, `height`, `overlap` (34), `lowered`, `when="lowered"`, `bleed`, `layout` |
 | `<radial>` | The disc of the [radial dock](#the-radial-dock) | `gap` (6), `rim` (45), `bleed` |
 | `<arrow>` | The button to its next page | `width`, `height`, `bleed` |
 | `<topbar>` | [GNOME's top bar](#the-top-bar-and-the-rest-of-gnome) | `height` (32, from 24 to 80), `ink`, `bleed` (20) |
 | `<entry>` | [What lies behind an entry of the start menu](#entries-of-the-start-menu) | `bleed` |
+| `<style/>` | [A way to draw all widgets](#several-styles-for-all-widgets) | `name`, `look` |
 | `<topbutton>` | What lies behind a button on it | `for`: `clock`, `activities`, `system`, `other` or `*`, `bleed` |
 
 In brackets is what it is if you don't say.
@@ -1031,6 +1033,7 @@ All of these can go in anything above.
 | `<cover/>` | The cover of the music that is playing | `x`, `y`, `w`, `h`, `round` |
 | `<sound/>` | The [sound of the music](#the-sound-of-the-music), as it goes on | `x`, `y`, `w`, `h`, `like`, `fill` or `material`, `lit="yes"`, `opacity` |
 | `<apps/>` | In `background-apps`: the app's icon | `x`, `y`, `w`, `h` |
+| `<logo/>` | In `start-menu`: [the user's own logo](#the-users-own-logo) | `x`, `y`, `w`, `h` |
 | `<state>` | Layers for one situation | `when` |
 | `<use/>` | A part from a `<define>` | `part`, `x`, `y`, `turn`, `scale`, `flip`, and [the part's settings](#parts-with-settings) |
 | `<group>` | Moves, turns, resizes or turns over what is in it, or [makes it move](#make-things-move) | `x`, `y`, `turn`, `scale`, `flip`; `animate`, `seconds`, `amount`, `delay`, `way`, `cx`, `cy` |
@@ -1103,7 +1106,7 @@ For `<widget for="…">`. All are 100 high, and 100 wide if you don't say.
 
 | `for` | Widget | States | Texts and more |
 |---|---|---|---|
-| `start-menu` | Start menu | | |
+| `start-menu` | Start menu | `logo`: the user chose [a logo of their own](#the-users-own-logo), or `no-logo` | `<logo/>` |
 | `weather` | Weather | `clear` `partly` `cloudy` `showers` `rain` `storm` `snow` `fog` `wind`, and `day` or `night` | `temp` |
 | `calendar` | Calendar | | `day` `weekday` `month` |
 | `analog-clock` | Analogue clock | `seconds`: it has a second hand | `<hand>` with `hour`, `minute`, `second` |
@@ -1119,6 +1122,22 @@ For `<widget for="…">`. All are 100 high, and 100 wide if you don't say.
 The digital clock is a [slot of its own](#step-5-the-clock-and-separators), and meters are [orbs](#step-6-meters-as-orbs), unless the user chooses [another look](#more-looks-for-a-widget) for them. States can be in each other: `<state when="partly"><state when="night">…` is a cloudy night.
 
 **Only a part is different?** Dockster's signs are made of parts that you can replace. With a `<define name="sun">` of your own, all kinds of weather have your sun. The others are `moon`, `cloud` and `drop`.
+
+### The user's own logo
+In the settings, people can give the start menu the logo of their Linux system, or a picture of their own. Your theme shows it with `<logo/>`:
+
+```xml
+<widget for="start-menu">
+  <plate cx="50" cy="50" r="48" material="brass" bevel="5" shadow="5"/>
+  <state when="no-logo"><fill cx="50" cy="50" r="20" fill="#4dffc3"/></state>
+  <state when="logo"><logo x="24" y="24" w="52" h="52"/></state>
+</widget>
+```
+
+- What is in neither state is always there, such as the brass disc here.
+- The logo keeps its shape, and stands in the middle of its box.
+- **Without a `<logo/>`** in your start menu, the user's logo takes the place of all you drew there.
+- [Other looks](#more-looks-for-a-widget) of the start menu show a logo only if they have a `<logo/>`.
 
 ### A strip in the corner
 The *Show desktop button* can also be a slim strip in the very corner of the taskbar, as high as the bar. Give it a slot of its own, in place of a widget:
@@ -1169,6 +1188,22 @@ One with the same `look` as one of Dockster's takes its place. Three widgets can
 | `meter`: all meters | `over-0`, `over-10` … `over-90`: it is more than that much busy. Several show at once, so each can add a piece | `name` `value`, and `<hand field="gauge">` for a needle |
 | `digital-clock` | | `time` `date`, and `hours` `minutes` apart |
 | `background-apps` | | `<apps/>` |
+
+### Several styles for all widgets
+A theme can draw all its widgets in more than one way. Give the widgets of each way the same `look`, and name the ways with `<style/>`, straight in `<supertheme>`:
+
+```xml
+<style name="Fine lines"/>
+<style look="tiles" name="Soft tiles"/>
+<widgets material="stone">
+  <widget for="notes"><use part="notes-sign"/></widget>
+  <widget for="notes" look="tiles" name="Soft tiles"><use part="tile"/><use part="notes-sign" x="10" y="10" scale="0.8"/></widget>
+</widgets>
+```
+
+The one without a `look` is the usual one. On the **Widgets** page of the settings, people then find **Widget style**, which changes all widgets at once. One that has no such look keeps its usual one.
+
+![Afterglow with fine lines, soft tiles and colour tiles](images/super-themes/styles.png)
 
 ### The sound of the music
 In a look for `music`, `<sound/>` moves with what is playing:

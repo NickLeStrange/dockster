@@ -41,6 +41,7 @@ function gaugeNow(widget, element) {
 
 /** What there is to show of each widget: {states: [name], fields}. index: of a workspace */
 const NOW = {
+    'start-menu': ({logo}) => ({states: [logo ? 'logo' : 'no-logo'], fields: {logo}}),
     'trash': widget => ({states: [widget.state]}),
     'notifications': widget => {
         const {waiting, quiet} = widget.lookData();
@@ -115,16 +116,16 @@ class SuperSign extends St.Widget {
             widgetNow(this._widget, this._element, this._index).fields);
         this._look.y = this._down;
         this.add_child(this._look);
-        this.syncSign();
+        this.syncSign(0);
         return true;
     }
 
-    /** What it shows is something else now. */
-    syncSign() {
+    /** What it shows is something else now. duration: ms until all of that is there */
+    syncSign(duration) {
         if (!this._look)
             return;
         const {states, fields, level} = widgetNow(this._widget, this._element, this._index);
-        this._look.setStates(new Set(states.filter(Boolean)));
+        this._look.setStates(new Set(states.filter(Boolean)), duration);
         this._look.setFields(fields);
         if (level !== null)
             this._look.setLevel(level);

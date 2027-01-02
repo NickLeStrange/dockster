@@ -14,7 +14,7 @@ const WIDGETS = ['start-menu', 'cpu', 'memory', 'gpu', 'network', 'music', 'noti
 const SONG = {title: 'A Song with a Rather Long Name', artist: 'The Test Players', cover: '', playing: true};
 
 const STRIPS = ['azure-vista', 'skyline-seven']; // their Show desktop button is a strip in the corner
-const ENTRIES = ['gravelight', 'sea-glass', ...STRIPS]; // whose start menu is looked at
+const ENTRIES = ['gravelight', 'sea-glass', 'afterglow', ...STRIPS]; // whose start menu is looked at
 
 /** From the top of the bar to its bottom, in the corner of the screen, also what is drawn. */
 function stripChecks(check, name, {showDesktop: button, skin, monitor, x, y, width, height}) {
@@ -106,7 +106,7 @@ export async function superSmallChecks(test, dock, {sleep, waitFor}) {
     Object.defineProperty(find('music'), 'player', {get: () => SONG});
     s.set_boolean('super-themes', true);
     for (const name of ['gravelight', 'teahouse', 'lagoon', 'moongarden', 'azure-vista', 'sea-glass',
-        'skyline-seven']) {
+        'skyline-seven', 'afterglow']) {
         s.set_string('super-theme', name);
         const {skin} = dock;
         await waitFor(() => skin.name === name && !docks.superLoading.has(dock) && dock.autohide.shown, 20000);

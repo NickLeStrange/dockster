@@ -162,10 +162,13 @@
         <fill cx="50" cy="50" r="46" fill="#0a2a66 #2f7fd0 #ffc27a #ff8a5c"/>
         <fill cx="50" cy="60" r="15" fill="#fffbe0 #ffd05c"/>
         <repeat count="16" turn="22.5" cx="50" cy="60"><fill d="M 48.5 41 L 50 16 L 51.5 41 Z" fill="#fff3c0" opacity="0.5"/></repeat>
+        <state when="no-logo">
         <plate d="M 15 82 V 52 H 29 V 90 Z" material="red" bevel="2" shadow="3"/><plate d="M 31 92 V 30 L 38 24 L 46 30 V 95 Z" material="azure" bevel="2" shadow="3"/>
         <plate d="M 48 96 V 42 H 63 V 94 Z" material="green" bevel="2" shadow="3"/><plate d="M 65 93 V 34 L 72 28 L 79 34 V 86 Z" material="yellow" bevel="2" shadow="3"/>
         <use part="lights" x="18" y="57" across="2"/><use part="lights" x="34" y="36" across="2" down="6" lit="#ffffff"/><use part="lights" x="51.5" y="48" across="2" down="5" lit="#ffffff"/><use part="lights" x="68" y="40" across="2" down="5" lit="#ffffff"/>
         <fill d="M 5 74 C 20 80 80 80 95 74 C 90 88 72 96 50 96 C 28 96 10 88 5 74 Z" fill="#1c5c9c #04142a"/>
+        </state>
+        <state when="logo"><logo x="24" y="24" w="52" h="52"/></state>
         <fill cx="50" cy="50" r="46" inner="9" fill="#001230" opacity="0.7"/>
         <use part="ball-gloss"/>
         <plate cx="50" cy="50" r="50" inner-r="44.5" material="chrome" bevel="2.6" shadow="5"/>

@@ -12,6 +12,7 @@ import {readTheme} from '../shared/superThemes.js';
 
 /** What a widget shows in its picture: [states, fields] */
 const LIKE = {
+    'start-menu': [['no-logo'], {}],
     'trash': [['items'], {}],
     'weather': [['partly', 'day'], {temp: '19°'}],
     'calendar': [[], {weekday: 'Mon', day: '14', month: 'Jun'}],
@@ -53,6 +54,9 @@ function elementFor(name, lookKey, shape) {
 }
 
 export const hasLookFor = (name, lookKey) => Boolean(elementFor(name, lookKey));
+
+/** SuperTheme.styles of this one */
+export const stylesOf = name => themeNamed(name)?.theme.styles ?? [];
 
 /** Whether it shows the sound of the music. */
 export function showsSound(name, lookKey, shape) {

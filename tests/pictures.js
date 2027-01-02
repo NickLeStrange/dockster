@@ -231,6 +231,30 @@ check(settings.get_boolean('music-sound'), 'and the button turns it on');
 await go('widgets');
 await settle(6000);
 picture(group('Super themes for widgets'), 'super themes for widgets');
+
+// A theme that draws its widgets in several ways.
+const styleRow = rowIn(group('Super themes for widgets'), Adw.ActionRow, 'Widget style'), isThere = [styleRow.visible];
+settings.set_string('super-theme', 'afterglow');
+await settle(1000);
+isThere.push(styleRow.visible);
+const styleMenu = firstIn(styleRow, w => w instanceof Gtk.DropDown), worn = () => settings.get_value('super-widgets').print(false);
+check(isThere.join() === 'false,true' && styleMenu.model.get_n_items() === 3, 'the style of all widgets is offered if a theme has several');
+styleMenu.selected = 2;
+await settle();
+check(worn() === "{'*': '/colour'}", 'and is for all of them', worn());
+settings.set_value('super-widgets', new GLib.Variant('a{ss}', {'*': '/tiles', 'notes-look': '/colour'}));
+await settle();
+check(styleMenu.selected === 1, 'it follows the setting');
+await settle(5000);
+picture(group('Super themes for widgets'), 'widget style');
+await go('widget:show-notes');
+const noteLooks = firstIn(firstIn(shown(), w => w instanceof Adw.ViewStack).visible_child.get_last_child(), w => w.name === '');
+noteLooks.activate();
+await settle(1000);
+check(worn().includes("'notes-look': '/'") && noteLooks.is_selected(), 'one widget can still have the usual look', worn());
+picture(window, 'choose style of one');
+['super-widgets', 'super-theme'].forEach(key => settings.reset(key));
+await go('widgets');
 settings.reset('super-themes');
 
 // A widget on its way to the example of the dock.

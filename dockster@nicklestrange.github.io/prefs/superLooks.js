@@ -4,25 +4,30 @@
 // do when the dock wears a super theme.
 
 import Adw from 'gi://Adw';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
-import {_} from '../shared/language.js';
+import {_, N_} from '../shared/language.js';
 import {themeNames, themeTitle} from '../shared/superThemes.js';
-import {ALL, choiceFor, choiceOf, choose, inContrast, isWorn, OWN, partsOf, shapeOf, superLookOf,
+import {ALL, choiceFor, choiceIn, choiceOf, choose, inContrast, isWorn, OWN, partsOf, shapeOf, superLookOf,
     wornTheme} from '../shared/superWidgets.js';
 import {LOOK_NAMES} from './lookNames.js';
 import {drawOnDock} from './preview.js';
-import {aspectOf, hasLookFor, paintWidget, shapesFor, showsSound} from './superPicture.js';
+import {aspectOf, hasLookFor, paintWidget, shapesFor, showsSound, stylesOf} from './superPicture.js';
 
 const AUTO = 'auto', USUAL = '';
 const [WIDTH, HEIGHT] = [118, 86];
 export const SUPER_KEYS = ['super-widgets', 'super-themes', 'super-theme', 'position', 'dock-free', 'taskbar',
     'contrast'];
 
+/** Those of Dockster's own themes, which are in its languages too */
+const STYLES = [N_('Fine lines'), N_('Soft tiles'), N_('Colour tiles')];
+const styleTitle = name => STYLES.includes(name) ? _(name) : name;
+
 /** What another look of a widget is called. own: by its theme */
 const shapeTitle = (lookKey, look, own) =>
-    own ?? (LOOK_NAMES[lookKey]?.[look] ? _(LOOK_NAMES[lookKey][look]) : look);
+    own ? styleTitle(own) : (LOOK_NAMES[lookKey]?.[look] ? _(LOOK_NAMES[lookKey][look]) : look);
 
 /** Its look in a theme, as a tile. themeOf(): the theme's name, or null: none; shapeNow(): which of its looks */
 function tile(lookKey, id, title, themeOf, shapeNow) {
@@ -69,7 +74,7 @@ export function superPage(settings, lookKey, changed) {
     const worn = () => superLookOf(settings, lookKey);
     let looks = [], shown = null;
     const take = (theme, look) => {
-        choose(settings, lookKey, choiceFor(theme, look));
+        choose(settings, lookKey, choiceIn(settings, theme, look));
         mark();
         themes.forEach(({picture}) => picture.queue_draw());
         changed();
@@ -95,7 +100,8 @@ export function superPage(settings, lookKey, changed) {
     };
     const mark = () => {
         fill();
-        select(lookGrid, looks, worn() ? now().look ?? USUAL : null);
+        const {look} = now();
+        select(lookGrid, looks, worn() ? looks.some(({name}) => name === look) ? look : USUAL : null);
         return select(themeGrid, themes, isOwn() ? null : now().theme ?? (isWorn(settings) ? AUTO : null));
     };
     const help = new Gtk.Label({wrap: true, xalign: 0, margin_start: 18, margin_end: 18, margin_top: 6,
@@ -132,6 +138,40 @@ export function superTitle(settings, lookKey) {
     return _('{look} (super theme)', {look: title});
 }
 
+/** The ways a theme has to draw all its widgets, such as on tiles. It isn't there for one with a single way. */
+function styleRow(settings) {
+    const row = new Adw.ActionRow({title: _('Widget style'),
+        subtitle: _('How this theme draws its widgets. This one is for all of them at once.')});
+    const menu = new Gtk.DropDown({valign: Gtk.Align.CENTER});
+    let looks = null, shown = null;
+    const sync = () => {
+        const theme = superLookOf(settings, ALL), styles = theme ? stylesOf(theme) : [];
+        row.visible = styles.length > 0;
+        looks = null; // (what the list says meanwhile is no choice of the user's)
+        if (row.visible && shown !== theme) {
+            menu.model = Gtk.StringList.new(styles.map(([, name]) => styleTitle(name)));
+            shown = theme;
+        }
+        const all = styles.map(([look]) => look);
+        menu.selected = Math.max(0, all.indexOf(shapeOf(settings, ALL)));
+        looks = all;
+    };
+    sync();
+    menu.connect('notify::selected', () => {
+        const look = looks?.[menu.selected];
+        if (look !== undefined && look !== shapeOf(settings, ALL))
+            choose(settings, ALL, choiceFor(partsOf(choiceOf(settings, ALL)).theme, look));
+    });
+    // Later: GTK crashes if the list is replaced while it still deals with the click on it.
+    SUPER_KEYS.forEach(key => settings.connect(`changed::${key}`, () => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        sync();
+        return GLib.SOURCE_REMOVE;
+    })));
+    row.add_suffix(menu);
+    row.activatable_widget = menu;
+    return row;
+}
+
 /** For all widgets at once. */
 export function superWidgetsGroup(settings) {
     const group = new Adw.PreferencesGroup({title: _('Super themes for widgets'),
@@ -142,7 +182,7 @@ export function superWidgetsGroup(settings) {
     const menu = new Gtk.DropDown({model: Gtk.StringList.new(choices.map(([, title]) => title)),
         valign: Gtk.Align.CENTER});
     const sync = () => {
-        menu.selected = Math.max(0, choices.findIndex(([choice]) => choice === choiceOf(settings, ALL)));
+        menu.selected = Math.max(0, choices.findIndex(([choice]) => choice === partsOf(choiceOf(settings, ALL)).theme));
         row.subtitle = menu.selected ? _('Whatever the dock wears.')
             : isWorn(settings) ? _('Now: {what}', {what: themeTitle(wornTheme(settings))})
                 : _('Turn on a super theme under Colours and themes to see it.');
@@ -150,12 +190,13 @@ export function superWidgetsGroup(settings) {
     sync();
     menu.connect('notify::selected', () => {
         const [choice] = choices[menu.selected];
-        if (choice !== choiceOf(settings, ALL))
+        if (choice !== partsOf(choiceOf(settings, ALL)).theme)
             choose(settings, ALL, choice);
     });
     SUPER_KEYS.forEach(key => settings.connect(`changed::${key}`, sync));
     row.add_suffix(menu);
     row.activatable_widget = menu;
     group.add(row);
+    group.add(styleRow(settings));
     return group;
 }

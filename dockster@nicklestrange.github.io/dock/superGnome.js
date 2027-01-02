@@ -40,8 +40,8 @@ function overviewGlass({colour, ink, glass}) {
 
 /** What GNOME's sheet doesn't say: an edge round all that is on top of windows, and the theme's letters. */
 function moreOf(style) {
-    const {ink, accent, round, font} = style;
-    const edge = cssColour(accent, 0.55), written = cssColour(ink);
+    const {ink, accent, round, font, edge: shown} = style;
+    const edge = cssColour(accent, 0.55 * shown), written = cssColour(ink);
     const small = `border: 1px solid ${edge}; border-radius: ${Math.min(round, 24)}px;`;
     return `
 .popup-menu, .candidate-popup-boxpointer, .modal-dialog, .notification-banner, .osd-window, .switcher-list,

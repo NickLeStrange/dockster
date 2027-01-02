@@ -160,12 +160,13 @@ export async function settingsChecks(test, dock, win, {sleep, waitFor}) {
     GLib.mkdir_with_parents(userFolder().get_path(), 0o755);
     s.set_string('super-theme', themeNames()[0]);
     s.set_boolean('super-themes', true);
+    s.set_string('hide-mode', 'autohide'); // room for the whole list under its button: else it opens upwards
     dock.openSettings('colours');
     await sleep(2500);
     for (let i = 0; i < 10 && windows().length; i++) {
         const names = themeNames(); // as the list has them
         const now = names.indexOf(s.get_string('super-theme')), next = (now + 1) % 4;
-        // The list is another after each choice. (With nine in it, it would open upwards.)
+        // The list is another after each choice.
         const more = userFolder().get_child('z.xml');
         if (i % 2)
             more.replace_contents(text, null, false, Gio.FileCreateFlags.NONE, null);
@@ -182,6 +183,7 @@ export async function settingsChecks(test, dock, win, {sleep, waitFor}) {
     check('and the window stays', windows().length === 1);
     s.reset('super-themes');
     s.reset('super-theme');
+    s.set_string('hide-mode', 'fixed');
     await sleep(1500);
 
     // ---- As a taskbar; and what isn't a widget ----

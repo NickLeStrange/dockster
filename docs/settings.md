@@ -152,7 +152,7 @@ Turn the whole dock into something else, with slots, orbs and moving light. For 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Use a super theme | **Off**, on | On: the dock, its widgets and its fly-outs wear the super theme, and so does GNOME. Off: all of it looks as GNOME does, with your colours |
-| Super theme | **Gravelight**, Azure Vista, Lagoon, Moon Garden, Sea Glass, Skyline Seven, Tea House, your own | Gravelight is iron, gold and glowing orbs. Lagoon is slate, brass and mother-of-pearl. Moon Garden is leaves, moons and fireflies. Tea House is wood, porcelain and tea. Three have a bar of [glass](super-themes.md#glass-with-blur-my-shell): Azure Vista is dark glass in the colours of northern lights, Sea Glass is a polished aqua shelf that the icons stand on, and Skyline Seven is deep blue and chrome |
+| Super theme | **Gravelight**, Afterglow, Azure Vista, Lagoon, Moon Garden, Sea Glass, Skyline Seven, Tea House, your own | Gravelight is iron, gold and glowing orbs. Afterglow is soft charcoal with slow evening light in it, all round and without outlines. Lagoon is slate, brass and mother-of-pearl. Moon Garden is leaves, moons and fireflies. Tea House is wood, porcelain and tea. Three have a bar of [glass](super-themes.md#glass-with-blur-my-shell): Azure Vista is dark glass in the colours of northern lights, Sea Glass is a polished aqua shelf that the icons stand on, and Skyline Seven is deep blue and chrome |
 | Theme the whole desktop | **On**, off | On: the rest of GNOME wears the theme too, as far as you like: unfold it for the settings below. Off: only Dockster does |
 | The top bar | **On**, off | On: the theme draws GNOME's top bar, with its clock and buttons. You only see it if [Show the top bar](#top-bar) lets you |
 | GNOME's menus and messages | **On**, off | On: the system menu, calendar, notifications, dialogs and the overview have the theme's colours, and some its frame |
@@ -633,6 +633,7 @@ A [super theme](super-themes.md) has a look for each widget too, and they wear i
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Widgets wear | **The super theme of the dock**, Their ordinary looks, one of the super themes | What all your widgets look like. With a theme chosen here they keep that look whatever the dock wears |
+| Widget style | **The theme's first**, and what else it has | Only there with a theme that can draw its widgets in several ways. Afterglow has **Fine lines**, **Soft tiles** and **Colour tiles**. It changes all widgets at once. To change just one, click it on this page |
 
 ## Music and video
 What’s playing, how loud it is, and a video in a corner.

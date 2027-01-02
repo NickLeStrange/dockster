@@ -10,7 +10,8 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const THEMES = ['gravelight', 'teahouse', 'lagoon', 'moongarden', 'azure-vista', 'sea-glass', 'skyline-seven'];
+const THEMES = ['gravelight', 'teahouse', 'lagoon', 'moongarden', 'azure-vista', 'sea-glass', 'skyline-seven',
+    'afterglow'];
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT');
 const sheetOf = version => GLib.build_filenamev([GLib.get_user_config_dir(), `gtk-${version}.0`, 'gtk.css']);
 const leaveFile = GLib.build_filenamev([GLib.get_user_data_dir(), 'flatpak', 'overrides', 'global']);

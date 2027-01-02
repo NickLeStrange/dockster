@@ -122,7 +122,8 @@ class SuperLook extends St.Widget {
     _add(parent, layer) {
         const make = {still: '_still', glow: '_glow', state: '_state', liquid: '_liquid', text: '_text', bar: '_bar',
             sparks: '_sparks', sheen: '_sheen', image: '_image', group: '_group',
-            shader: '_shader', hand: '_hand', cover: '_cover', apps: '_apps', sound: '_sound'}[layer.kind];
+            shader: '_shader', hand: '_hand', cover: '_cover', apps: '_apps', sound: '_sound',
+            logo: '_logo'}[layer.kind];
         if (make)
             parent.add_child(this[make](layer));
     }
@@ -443,10 +444,21 @@ class SuperLook extends St.Widget {
         return actor;
     }
 
-    /** Just these of its states. */
-    setStates(names) {
+    /** The user's own for the start menu: `logo`, a Gio.Icon or null. It keeps its shape, in the middle. */
+    _logo({x, y, w, h}) {
+        const {_density: density} = this, px = Math.min(w, h) / density;
+        const actor = new St.Icon({icon_size: Math.max(1, Math.round(px / scaleFactor())),
+            x: x / density, y: y / density, width: w / density, height: h / density});
+        const show = () => (actor.gicon = this._fields.logo ?? null);
+        show();
+        this._byField.push(['logo', actor, show]);
+        return actor;
+    }
+
+    /** Just these of its states, in so many ms. */
+    setStates(names, duration) {
         for (const name of this._states.keys())
-            this.setState(name, names.has(name));
+            this.setState(name, names.has(name), duration);
     }
 
     /** One of its states comes, or goes, in so many ms. */

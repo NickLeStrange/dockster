@@ -200,7 +200,10 @@
         <fill cx="50" cy="50" r="45" fill="#03091e"/>
         <use part="lights" x="7" y="7" size="86" round="43"/>
         <repeat count="7" take="any" vary-x="38" vary-y="13" vary-scale="0.6" seed="5"><fill cx="50" cy="26" r="1.5" fill="#ffffff"/></repeat>
+        <state when="no-logo">
         <use part="peaks"/>
+        </state>
+        <state when="logo"><logo x="24" y="24" w="52" h="52"/></state>
         <fill cx="50" cy="50" r="43" inner="8" fill="#000a2a" opacity="0.6"/>
         <use part="ball-gloss"/>
         <plate cx="50" cy="50" r="49" inner-r="42.5" material="silver" bevel="3.2" shadow="5"/>

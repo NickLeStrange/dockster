@@ -24,7 +24,7 @@ const NEEDS = Object.fromEntries(Object.entries({
     group: 'layers x y opacity unit seconds', state: 'layers when', shader: `${BOX} round speed opacity unit colours size code`,
     liquid: 'x y r look', text: `${BOX} room size weight spacing shadow colours`, bar: `${BOX} unit colour colours`,
     sparks: 'x y w rise count unit seconds colour', sheen: `${BOX} opacity seconds unit`, cover: `${BOX} round`,
-    sound: `${BOX} opacity colours`, apps: BOX, icon: 'inset', symbol: 'inset',
+    sound: `${BOX} opacity colours`, apps: BOX, logo: BOX, icon: 'inset', symbol: 'inset',
 }).map(([kind, keys]) => [kind, keys.split(' ')]));
 const isList = (value, length) => Array.isArray(value) && value.length === length && value.every(Number.isFinite);
 const isColour = value => isList(value, 3);

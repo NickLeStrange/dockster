@@ -606,9 +606,14 @@ class StartMenu extends DockWidget {
         return picture;
     }
 
-    /** The icon the user chose, or the image Show Apps has, or GNOME's own. */
+    /** The icon the user chose, or the image Show Apps has; null: neither */
+    get logo() {
+        return startIcon(this.settings, ownPicture) ?? this.dock.showApps.customPicture ?? null;
+    }
+
+    /** That, or GNOME's own. */
     _makeIcon(size) {
-        const gicon = startIcon(this.settings, ownPicture) ?? this.dock.showApps.customPicture;
+        const gicon = this.logo;
         const icon = new St.Icon(gicon ? {gicon, icon_size: size}
             : {icon_name: 'start-here-symbolic', icon_size: Math.round(size * 0.8)});
         icon.set_size(size * scaleFactor(), size * scaleFactor());

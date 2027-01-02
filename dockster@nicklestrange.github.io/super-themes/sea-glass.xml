@@ -147,8 +147,11 @@
         <glow cx="50" cy="50" r="57" colour="#ffffff" opacity="0.7"/>
         <fill cx="50" cy="50" r="46" fill="#5fe6d8 #0c8c98 #033a4c"/>
         <glow cx="50" cy="54" r="34" colour="#9ffff0" opacity="0.7" animate="pulse" seconds="6"/>
+        <state when="no-logo">
         <repeat count="6" turn="60" cx="50" cy="50"><fill d="M 50 50 C 38 40 38 24 50 17 C 62 24 62 40 50 50 Z" y="17" h="33" fill="#ffffff #b8fff0" opacity="0.62"/></repeat>
         <fill cx="50" cy="50" r="6" fill="#ffffff"/>
+        </state>
+        <state when="logo"><logo x="24" y="24" w="52" h="52"/></state>
         <fill cx="50" cy="50" r="46" inner="8" fill="#00303a" opacity="0.5"/>
         <use part="ball-gloss"/>
         <plate cx="50" cy="50" r="49" inner-r="44.5" material="silver" bevel="2.2" shadow="5"/>
