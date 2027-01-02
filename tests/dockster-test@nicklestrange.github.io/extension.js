@@ -149,6 +149,29 @@ export default class DocksterTest extends Extension {
 
     disable() {}
 
+    async _nvidiaChecks(gpu, sleep) {
+        // NVIDIA's tool, made up: it says something twice and stops, as it does when the card goes to sleep
+        const source = gpu._source, tool = '/tmp/stand-in', path = GLib.getenv('PATH');
+        GLib.mkdir_with_parents(tool, 0o755);
+        GLib.file_set_contents(`${tool}/nvidia-smi`, '#!/bin/bash\necho "37, 61"; sleep 4; echo "[N/A], [N/A]"; sleep 3\n');
+        GLib.chmod(`${tool}/nvidia-smi`, 0o755);
+        GLib.setenv('PATH', `${tool}:${path}`, true);
+        source._hasNvidia = () => true;
+        const says = async what => {
+            source._tried = undefined; // (or it waits half a minute)
+            for (let i = 0; i < 80 && !what(); i++)
+                await sleep(100);
+            return what();
+        };
+        const isRead = () => source._nvidiaBusy === 0.37 && gpu.value.fraction >= 0.37 && gpu._heat?.celsius === 61;
+        const isHeard = await says(isRead), text = gpu.labelText, isGone = await says(() => source._nvidia === null);
+        this._check('an NVIDIA card is read', isHeard && isGone, `${isHeard} ${text} ${isGone}`);
+        this._check('and once more after its tool has stopped', await says(isRead), gpu.labelText);
+        delete source._hasNvidia;
+        source.stop();
+        GLib.setenv('PATH', path, true);
+    }
+
     _check(name, ok, detail = '') {
         this._data.checks.push({name, ok: Boolean(ok), detail: String(detail)});
         console.log(`checked: ${name}`); // to see in shell.log what came after which
@@ -1050,6 +1073,7 @@ export default class DocksterTest extends Extension {
         const values = Object.fromEntries(meters.map(w => [w.kind, w.value.fraction]));
         this._check('the meters measure', ['cpu', 'memory', 'disk', 'network'].every(k => values[k] >= 0 && values[k] <= 1) &&
             values.memory > 0 && (values.gpu === null || values.gpu >= 0), JSON.stringify(values));
+        await this._nvidiaChecks(meters.find(w => w.kind === 'gpu'), sleep);
         for (const look of ['bar', 'graph']) {
             s.set_string('meter-look', look);
             await sleep(200);

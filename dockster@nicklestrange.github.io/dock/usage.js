@@ -8,15 +8,15 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {_} from '../shared/language.js';
-import {childrenOf, readText} from './files.js';
+import {childrenOf, readLine, readText} from './files.js';
 
 Gio._promisify(Gio.File.prototype, 'query_filesystem_info_async');
-Gio._promisify(Gio.DataInputStream.prototype, 'read_line_async', 'read_line_finish_utf8');
 
 const DISK = /^(sd[a-z]+|hd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)$/; // whole drives, not their parts
 // their traffic is counted elsewhere
 const VIRTUAL = /^(lo|veth|virbr|vnet|vmnet|docker|podman|br-|cni|tun|tap|wg|tailscale|zt)/;
 const SECTOR = 512;
+const AGAIN = 30; // seconds until NVIDIA's tool is tried once more, if it stopped or isn't there yet
 const FAST = 125e6; // bytes a second that fill the network's meter: 1 Gbit/s
 
 const seconds = () => GLib.get_monotonic_time() / 1e6;
@@ -166,6 +166,7 @@ class Network extends Source {
 class Gpu extends Source {
     async read(cancellable) {
         this._cards ??= await this._find(cancellable);
+        cancellable.set_error_if_cancelled(); // (the meter is gone: nothing is to be started any more)
         const at = seconds(), all = [];
         for (const card of this._cards) {
             const value = Number(await readText(card.path, cancellable).catch(() => NaN));
@@ -177,6 +178,11 @@ class Gpu extends Source {
                 card.last = value;
                 card.at = at;
             }
+        }
+        if (!this._nvidia && !(at - this._tried < AGAIN)) {
+            this._tried = at;
+            if (this._hasNvidia())
+                this._followNvidia(cancellable).catch(e => console.warn(`dockster: no nvidia-smi: ${e.message}`));
         }
         if (this._nvidia)
             all.push(this._nvidiaBusy);
@@ -213,11 +219,12 @@ class Gpu extends Source {
                 }
             }
         }
-        cancellable.set_error_if_cancelled(); // (the meter is gone: nothing is to be started any more)
-        if (GLib.file_test('/proc/driver/nvidia/version', GLib.FileTest.EXISTS) &&
-            GLib.find_program_in_path('nvidia-smi'))
-            this._followNvidia(cancellable).catch(() => {});
         return cards;
+    }
+
+    _hasNvidia() {
+        return GLib.file_test('/proc/driver/nvidia/version', GLib.FileTest.EXISTS) &&
+            Boolean(GLib.find_program_in_path('nvidia-smi'));
     }
 
     async _followNvidia(cancellable) {
@@ -227,16 +234,20 @@ class Gpu extends Source {
         const process = this._nvidia, lines = new Gio.DataInputStream({base_stream: process.get_stdout_pipe()});
         try {
             for (;;) {
-                const [line] = await lines.read_line_async(GLib.PRIORITY_LOW, cancellable);
+                const line = await readLine(lines, cancellable);
                 if (line === null)
                     break;
                 const [busy, celsius] = line.split(',').map(value => Number.parseInt(value));
                 this._nvidiaBusy = busy / 100;
-                this._nvidiaHeat = {celsius, limit: 100};
+                this._nvidiaHeat = Number.isFinite(celsius) ? {celsius, limit: 100} : null;
             }
+        } catch (e) {
+            if (!cancellable.is_cancelled())
+                console.warn(`dockster: can't read what nvidia-smi says: ${e.message}`);
         } finally {
             process.force_exit();
-            this._nvidia = null;
+            if (this._nvidia === process)
+                this._nvidia = this._nvidiaBusy = this._nvidiaHeat = null;
         }
     }
 

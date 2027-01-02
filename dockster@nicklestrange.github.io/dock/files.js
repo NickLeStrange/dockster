@@ -22,6 +22,20 @@ export async function readText(path, cancellable) {
     return decoder.decode(bytes);
 }
 
+/** The next line of a Gio.DataInputStream as text, or null. (GNOME has read_line_async itself give bytes.) */
+export function readLine(stream, cancellable) {
+    return new Promise((resolve, reject) => {
+        stream.read_line_async(GLib.PRIORITY_LOW, cancellable, (_stream, result) => {
+            try {
+                const [bytes] = stream.read_line_finish(result);
+                resolve(bytes && decoder.decode(bytes));
+            } catch (e) {
+                reject(e);
+            }
+        });
+    });
+}
+
 /** What is in a folder, as Gio.FileInfos with these attributes, some at a time. */
 export async function* childrenOf(folder, attributes, cancellable, flags = NOFOLLOW_SYMLINKS) {
     const children = await folder.enumerate_children_async(attributes, flags, GLib.PRIORITY_LOW, cancellable);
