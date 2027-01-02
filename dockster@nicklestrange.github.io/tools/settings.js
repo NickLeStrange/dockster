@@ -1,3 +1,4 @@
+#!@GJS@ -m
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Dockster's own settings window (window/window.js). It is a program of its own (dock/docks.js starts it), as the

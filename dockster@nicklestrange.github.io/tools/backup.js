@@ -1,3 +1,4 @@
+#!@GJS@ -m
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Makes a backup for the dock (dock/backups.js), outside GNOME Shell: all there is to keep goes through memory. Says

@@ -30,6 +30,8 @@ const STYLE_KEYS = {b: 'b', i: 'i', u: 'u'};
 
 let copied = null; // {text, lines}: what was copied last from a note, with its formatting
 
+export const forgetCopied = () => (copied = null);
+
 /** Signals: changed: what is written; moved: where the cursor is, or what is selected; full: not all that was to be
  * pasted fits */
 export const NoteEditor = GObject.registerClass({

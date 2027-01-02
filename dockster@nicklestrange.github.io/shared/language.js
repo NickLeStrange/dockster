@@ -49,6 +49,9 @@ function read(name) {
     }
 }
 
+/** Until useLanguage() is called again. */
+export const forgetLanguage = () => (texts = {});
+
 /** wanted: as the setting `language`; '' for the PC's own. */
 export function useLanguage(wanted) {
     const known = LANGUAGES.map(([name]) => name), system = systemKind();

@@ -28,11 +28,16 @@ import {clearColours} from './dock/iconColour.js';
 import {LoginView} from './dock/loginView.js';
 import {BUILTIN_PROVIDERS} from './dock/menu.js';
 import {cancelPending} from './dock/menuProperties.js';
+import {forgetCopied} from './dock/noteEditor.js';
+import {forgetFonts} from './dock/noteMenus.js';
 import {forgetOwnPictures} from './dock/ownPictures.js';
 import {forgetAllUnsaved} from './dock/store.js';
 import {Timekeeper} from './dock/timekeeper.js';
 import {stopSettling} from './dock/windows.js';
-import {languageTag, useLanguage} from './shared/language.js';
+import {forgetLanguage, languageTag, useLanguage} from './shared/language.js';
+import {forgetData} from './shared/lookPictures.js';
+import {forgetSizes} from './shared/pen.js';
+import {forgetCountries} from './shared/region.js';
 
 const API_VERSION = 1;
 
@@ -67,6 +72,8 @@ export default class DocksterExtension extends Extension {
         this._loginView.stop();
         this._time.stop();
         this._loginView = this._time = this._settings = null;
+        for (const forget of [forgetCopied, forgetFonts, forgetData, forgetSizes, forgetCountries, forgetLanguage])
+            forget();
         this._saving?.then(() => this._settings || forgetAllUnsaved());
     }
 

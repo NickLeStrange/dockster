@@ -1,3 +1,4 @@
+#!@GJS@ -m
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The window of the mind maps (window/mindWindow.js). It is a program of its own (dock/mindMaps.js starts it): the

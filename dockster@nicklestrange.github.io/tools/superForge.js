@@ -1,3 +1,4 @@
+#!@GJS@ -m
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Makes the pictures of a super theme, so that GNOME Shell only has to show them. Run by dock/superPictures.js:

@@ -1,3 +1,4 @@
+#!@GJS@ -m
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Makes a picture see-through outside a line drawn by hand (dock/screenshot.js).

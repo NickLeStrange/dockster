@@ -63,6 +63,12 @@ function shapeOf(text, font, weight) {
     return shapes.get(key);
 }
 
+/** All of that, once Dockster is switched off. */
+export function forgetSizes() {
+    rooms.clear();
+    shapes.clear();
+}
+
 /**
  * As write(), for what moves. Letters usually keep to whole pixels, which is sharp, but moving ones would jump from one
  * to the next, and from one size to the next. So these are filled as shapes.

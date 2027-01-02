@@ -1,3 +1,4 @@
+#!@GJS@ -m
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Opens a screenshot to be drawn on (editorWindow.js). It is a program of its own (dock/screenshot.js starts it), so

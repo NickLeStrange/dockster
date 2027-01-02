@@ -8,10 +8,10 @@ import GLib from 'gi://GLib';
 
 import {soundFile} from '../shared/alarmSounds.js';
 import {_} from '../shared/language.js';
+import {tool} from './ownWindow.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'wait_async');
 
-const PLAYER = Gio.File.new_for_uri(import.meta.url).resolve_relative_path('../../tools/play.js').get_path();
 const AGAIN_S = 5;
 
 export class SoundPlayer {
@@ -31,7 +31,7 @@ export class SoundPlayer {
         try {
             const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDIN_PIPE});
             launcher.setenv('PULSE_PROP', 'media.role=alarm application.name=Dockster', true);
-            const process = launcher.spawnv(['gjs', '-m', PLAYER, file.get_uri(), gradual ? 'gradual' : 'full']);
+            const process = launcher.spawnv(['gjs', '-m', tool('play'), file.get_uri(), gradual ? 'gradual' : 'full']);
             this._process = process;
             await process.wait_async(null);
             if (this._process !== process)

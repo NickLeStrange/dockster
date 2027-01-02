@@ -66,6 +66,8 @@ function fontNames(actor) {
     return families;
 }
 
+export const forgetFonts = () => (families = null);
+
 /** Each with a sample, and a search; the first is the usual one. */
 export class FontMenu extends NoteMenu {
     /** chosen(name): undefined for the usual one */

@@ -8,7 +8,7 @@ import GLib from 'gi://GLib';
 
 import {_} from '../shared/language.js';
 
-const FOLDER = Gio.File.new_for_uri(import.meta.url).resolve_relative_path('../../sounds');
+const fileOf = sound => Gio.File.new_for_uri(import.meta.url).resolve_relative_path(`../../sounds/${sound}.ogg`);
 const PURR_S = 4.6; // how long the sound is; petting goes on longer
 const PAUSE_S = 5; // after a sound, before the next that nobody asked for
 /** So many seconds at least until it says that again by itself. */
@@ -35,7 +35,7 @@ export class PetVoice {
         if (!this._settings.get_boolean('pet-sounds'))
             return;
         this._last.set(sound, this._now);
-        global.display.get_sound_player().play_from_file(FOLDER.get_child(`${sound}.ogg`), _('Desktop pet'), cancellable);
+        global.display.get_sound_player().play_from_file(fileOf(sound), _('Desktop pet'), cancellable);
     }
 
     /** isAnswer: to something the user did */

@@ -1,3 +1,4 @@
+#!@GJS@ -m
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Plays a music file again and again until it is stopped: the sound of an alarm. GNOME Shell itself can only play some

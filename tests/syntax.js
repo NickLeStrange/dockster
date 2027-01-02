@@ -8,7 +8,7 @@ for (const path of ARGV) {
     const src = new TextDecoder().decode(imports.gi.GLib.file_get_contents(path)[1]);
     const name = path.split('/').slice(-2).join('/');
     try {
-        new Function(src.replace(/^import [^;]*;/mg, '').replace(/^export default /mg, '').replace(/^export /mg, '')
+        new Function(src.replace(/^#!.*/, '').replace(/^import [^;]*;/mg, '').replace(/^export default /mg, '').replace(/^export /mg, '')
             .replace(/\bimport\.meta\b/g, '({})'));
         print(`${name}: syntax OK`);
     } catch (e) {

@@ -55,9 +55,9 @@ const BRINGS = [...METERS, 'start-menu', 'workspaces', 'music', 'notes', 'mindma
 const LONGEST_SUM = 1000; // numbers and signs in it
 const FONT = /^[\w ,-]*$/;
 const LAYOUTS = ['dock', 'taskbar'];
-const OWN_PARTS = Gio.File.new_for_uri(import.meta.url).resolve_relative_path('../../super-themes/parts');
+const ownPart = name => Gio.File.new_for_uri(import.meta.url).resolve_relative_path(`../../super-themes/parts/${name}`);
 const readOwn = name =>
-    readXml(new TextDecoder().decode(OWN_PARTS.resolve_relative_path(name).load_contents(null)[1])).children;
+    readXml(new TextDecoder().decode(ownPart(name).load_contents(null)[1])).children;
 
 /** "w-20", "w/2+4": numbers with those in `known` (w, h, l, r, m), + - * / and brackets. */
 export function calc(text, known, line) {
@@ -513,7 +513,7 @@ export class SuperTheme {
         const kind = METERS.includes(name) ? 'meter' : name;
         if (!this._looks.has(kind)) {
             const all = new Map(), file = `looks/${kind}.xml`;
-            if (this.materials.has('sign') && OWN_PARTS.resolve_relative_path(file).query_exists(null)) {
+            if (this.materials.has('sign') && ownPart(file).query_exists(null)) {
                 if (!this._looks.size)
                     this._takeParts(readOwn('looks/common.xml'));
                 this._takeParts(readOwn(file)).forEach(e =>

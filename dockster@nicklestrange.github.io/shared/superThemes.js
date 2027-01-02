@@ -11,20 +11,20 @@ import {readXml} from './superXml.js';
 
 const IN_FOLDER = 'theme.xml';
 const ESCAPED = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
-const OWN = Gio.File.new_for_uri(import.meta.url).resolve_relative_path('../../super-themes');
+const ownFolder = () => Gio.File.new_for_uri(import.meta.url).resolve_relative_path('../../super-themes');
 
 export const userFolder = () => Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_data_dir(), 'dockster',
     'super-themes']));
 
 /** name: without .xml, or of its folder; the user's own goes before one of the same name that comes with Dockster. */
 export function themeFile(name) {
-    return [userFolder(), OWN]
+    return [userFolder(), ownFolder()]
         .flatMap(folder => [folder.get_child(`${name}.xml`), folder.get_child(name).get_child(IN_FOLDER)])
         .find(file => file.query_exists(null)) ?? null;
 }
 
 /** Whether it comes with Dockster: then it only changes with that, by an update. */
-export const isBuiltIn = file => file.has_prefix(OWN);
+export const isBuiltIn = file => file.has_prefix(ownFolder());
 
 /** {theme, path}; throws what is wrong with it */
 export function readTheme(name) {
@@ -66,7 +66,7 @@ export function copyTheme(name) {
 /** Their names, in order. */
 export function themeNames() {
     const names = new Set();
-    for (const folder of [OWN, userFolder()]) {
+    for (const folder of [ownFolder(), userFolder()]) {
         try {
             const files = folder.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null);
             for (let info = files.next_file(null); info; info = files.next_file(null)) {

@@ -244,6 +244,8 @@ function dataFor(settings, key, isMoving) {
     return data;
 }
 
+export const forgetData = () => kept.clear();
+
 /** Whether the look a setting has moves; one that is the same as on the dock does what that does. */
 export const lookMoves = (settings, key, name) => isAnimated(settings, name === 'same' ? ON_DOCK[key] : key);
 

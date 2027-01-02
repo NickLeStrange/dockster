@@ -30,6 +30,8 @@ export function guessedCountry() {
     return countries.get(zone);
 }
 
+export const forgetCountries = () => countries.clear();
+
 /** The PC's own, as en-ZA, and what to use if that isn't known. */
 export function ownLocales() {
     const own = GLib.get_language_names_with_category('LC_TIME')[0].replace(/[.@].*/, '').replace('_', '-');
