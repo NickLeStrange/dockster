@@ -37,7 +37,7 @@ export class SuperBrings {
             return; // set aside for high contrast, or it can't be read
         const [name, had, brought] = settings.get_value(KEY).deepUnpack();
         const brings = worn && settings.get_boolean('super-brings');
-        const now = brings ? skin.name : '', wanted = brings ? skin.theme.brings(skin.layout) : [];
+        const now = brings ? skin.name : '', wanted = brings ? skin.theme.brings(skin.usualLayout) : [];
         const known = now === name ? had : [], isShown = key => settings.get_boolean(key);
         const come = wanted.filter(key => !known.includes(key) && !isShown(key));
         const go = brought.filter(key => !wanted.includes(key));

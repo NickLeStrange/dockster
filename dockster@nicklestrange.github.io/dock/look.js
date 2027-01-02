@@ -9,6 +9,8 @@ import {accentColour} from './accent.js';
 import {DockBackdrop} from './backdrop.js';
 import {PLAIN, PLAIN_BORDER} from './contrast.js';
 
+const CLEAR = {colour: [0, 0, 0], gradient: null, opacity: 0, tint: 0, edge: null};
+
 /** A setting's list of colours: at least two, whatever it says. */
 export function coloursOf(settings, key) {
     const colours = settings.get_strv(key).map(parseColour).filter(Boolean);
@@ -87,9 +89,10 @@ export class DockLook {
 
     sync() {
         // Nothing of ours over a blur that is the background itself, unless the user has chosen it.
-        const {blurred, _dock: {placement, solid: {progress}}} = this;
+        const {blurred, _dock: {placement, skin, solid: {progress}}} = this;
         const {colour, gradient, opacity, chosen} = this.isPlain ? PLAIN : this._dock.solid.blend(this.background);
-        this.backdrop.setLook({
+        this._glass = skin?.on ? skin.glass : null;
+        this.backdrop.setLook(this._glass !== null ? {...CLEAR, radius: this._glass} : {
             colour,
             gradient: blurred && !chosen && !progress ? null : gradient,
             opacity: blurred ? 0 : opacity,
@@ -106,11 +109,19 @@ export class DockLook {
         this._lightChanged();
     }
 
+    /** A super theme's bar may be of another size now. */
+    syncGlass() {
+        if (this._dock.skin.glass !== this._glass)
+            this.sync();
+    }
+
     /** How far the background reaches past the dock at its start and end, px. */
     setSpread(start, end) {
         // Edge to edge as a taskbar: nowhere to go.
         const room = 1 - this._dock.placement.taskbarProgress;
-        this.backdrop.setSpread(Math.max(0, start) * room, Math.max(0, end) * room);
+        const spread = [start, end].map(px => Math.max(0, px) * room);
+        this.backdrop.setSpread(...spread);
+        this._dock.skin?.setSpread(...spread);
     }
 
     destroy() {

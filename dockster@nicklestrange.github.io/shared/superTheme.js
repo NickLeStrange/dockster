@@ -13,7 +13,7 @@ import {readShader} from './superShader.js';
 import {readXml, ThemeError} from './superXml.js';
 
 const TOP = ['about', 'colours', 'light', 'material', 'define', 'dock', 'slot', 'orb', 'corner', 'separator', 'widgets',
-    'panel', 'crest', 'radial', 'arrow', 'badge', 'focus', 'topbar', 'topbutton', 'windows'];
+    'panel', 'crest', 'radial', 'arrow', 'badge', 'focus', 'topbar', 'topbutton', 'windows', 'entry'];
 const PARTS = ['plate', 'fill', 'glow', 'icon', 'symbol', 'text', 'liquid', 'bar', 'sparks', 'sheen', 'cooldown', 'state',
     'use', 'mirror', 'repeat', 'group', 'hand', 'cover', 'apps', 'sound', 'image',
     'shader'];
@@ -21,6 +21,8 @@ const PARTS = ['plate', 'fill', 'glow', 'icon', 'symbol', 'text', 'liquid', 'bar
 const ON_PANELS = ['plate', 'fill', 'glow', 'image', 'shader', 'sparks', 'use', 'mirror', 'repeat', 'group'];
 /** And on GNOME's top bar, which also knows when a window needs the room, and what the pointer is on */
 const ON_TOP = [...ON_PANELS, 'state', 'bar', 'sheen'];
+/** Behind an entry of the start menu */
+const ON_ENTRIES = [...ON_PANELS, 'state', 'sheen'];
 const WORD = '[\\p{L}\\p{N}_][\\p{L}\\p{N}_ .-]*';
 const PICTURE = new RegExp(`^${WORD}(/${WORD})*\\.(png|jpe?g|webp|svg)$`, 'iu'); // beside the theme, or below
 const MOST_PICTURES = 200, MOST_CRESTS = 12;
@@ -34,9 +36,12 @@ const PLACES = ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bott
 /** Sizes that have to be known before anything is drawn: [least, most] */
 const SIZES = {
     ...Object.fromEntries(['width', 'height', 'size'].map(key => [key, [1, 4000]])),
-    ...Object.fromEntries(['bleed', 'padding', 'gap', 'rim', 'frame', 'round'].map(key => [key, [0, 1000]])),
+    ...Object.fromEntries(['bleed', 'padding', 'gap', 'rim', 'frame', 'round', 'glass', 'glass-top', 'glass-sides']
+        .map(key => [key, [0, 1000]])),
     ...Object.fromEntries(['overlap', 'rise', 'slots-at'].map(key => [key, [-1000, 1000]])),
-    'lowered': [10, 4000], 'lower-seconds': [0, 5], 'opacity': [0, 1],
+    ...Object.fromEntries(['ends', 'middle'].map(key => [key, [0, 4000]])),
+    'lowered': [10, 4000], 'lower-seconds': [0, 5], 'opacity': [0, 1], 'reflect': [0, 1],
+    'reflect-to': [1, 4000], 'stands-at': [0, 1000],
 };
 /** The same for numbers of a material */
 const LAID = {'joint': [0, 100], 'joint-depth': [0, 3], 'vary': [0, 1], 'shades': [0, 16], 'pixels': [0, 50]};
@@ -139,6 +144,7 @@ export class SuperTheme {
         [this.arrow] = this._all('arrow');
         this.focus = this._readFocus(this._all('focus')[0]);
         this._looks = new Map(); // kind of widget -> {look: its element}, of Dockster's own
+        this._differs = new Map(); // element -> differsByLayout()
         this._wide = new Map(); // look -> what stands beside the words of a song
         this._widgets = this._readWidgets(this._all('widgets')[0]);
         this.things = [...this.root.children, ...new Set(this._widgets.values())]; // all there can be pictures of
@@ -157,6 +163,12 @@ export class SuperTheme {
         if (!colour)
             throw new ThemeError(`“${value}” isn’t a colour`, line);
         return colour;
+    }
+
+    /** The same, and with "#rrggbbaa" how solid it is: [r, g, b, 0..1] */
+    seeThrough(value, line) {
+        const [, colour, alpha = 'ff'] = value.match(/^(#[\da-f]{6})([\da-f]{2})$/i) ?? [null, value];
+        return [...this.colour(colour, line), parseInt(alpha, 16) / 255];
     }
 
     material(e) {
@@ -279,6 +291,7 @@ export class SuperTheme {
             this.panelStyle(); // (says what is wrong with it)
         }
         this._all('topbar').concat(this._all('topbutton')).forEach(e => this._checkFrame(e, ON_TOP));
+        this._all('entry').forEach(e => this._checkFrame(e, ON_ENTRIES));
         this.topBarStyle();
         this.windowStyle();
         this.key = `${text}${[...this.files].join()}`; // another as soon as anything of it is
@@ -402,16 +415,27 @@ export class SuperTheme {
     }
 
     /** The first element of this name in another, also in the parts that uses; or null. */
-    find(element, name, seen = new Set()) {
+    find(element, name) {
+        return this._findIn(element, e => e.name === name);
+    }
+
+    _findIn(element, isIt, seen = new Set()) {
         for (const e of element?.children ?? []) {
-            if (e.name === name)
+            if (isIt(e))
                 return e;
             const part = e.name === 'use' ? this.part(e) : e;
-            const found = seen.has(part) ? null : this.find(part, name, seen.add(part));
+            const found = seen.has(part) ? null : this._findIn(part, isIt, seen.add(part));
             if (found)
                 return found;
         }
         return null;
+    }
+
+    /** Something in it is only for the dock, or only for the taskbar: it looks different there. */
+    differsByLayout(element) {
+        if (!this._differs.has(element))
+            this._differs.set(element, Boolean(this._findIn(element, e => e.has('layout'))));
+        return this._differs.get(element);
     }
 
     // ---- What is for what ----
@@ -425,6 +449,12 @@ export class SuperTheme {
 
     slot(name, layout) {
         return this._for('slot', name, layout) ?? this._for('slot', 'widget', layout) ?? this._for('slot', 'app', layout);
+    }
+
+    /** The strip in the corner of a taskbar that is the Show desktop button; null: that is a widget as others are */
+    strip(layout) {
+        return this._all('slot').find(e => e.get('for', '').split(' ').includes('show-desktop') &&
+            e.get('layout', layout) === layout) ?? null;
     }
 
     /** The colour of what Dockster itself draws in the slots, [r, g, b]: as the one for widgets says. */
@@ -544,6 +574,7 @@ export class SuperTheme {
             accentInk: e.has('accent-ink') ? colour('accent-ink') : ground,
             button: e.has('button') ? colour('button') : null,
             opacity: Math.min(1, Math.max(0, this.number(e, 'opacity', 1))),
+            glass: Math.min(1, this.number(e, 'glass', 0.35)), // its opacity over a blur
             round: Math.max(0, this.number(e, 'round', 12)),
             frame: Math.min(120, Math.max(1, this.number(e, 'frame', 24))),
             padding: Math.min(80, Math.max(0, this.number(e, 'padding', 14))),
@@ -587,6 +618,11 @@ export class SuperTheme {
     /** What is behind a button in it, or null. name: activities, clock, system or other */
     topButton(name) {
         return this._for('topbutton', name, 'dock') ?? null;
+    }
+
+    /** What is behind an entry of the start menu, or null: a plain colour */
+    get entry() {
+        return this._all('entry')[0] ?? null;
     }
 
     corner(side, layout, isLow = false) {

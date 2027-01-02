@@ -49,18 +49,32 @@ export class Slot {
         this._skin = skin;
         this._item = item;
         this._looks = [];
+        this._large = []; // the same for when it is zoomed (zoom.js), as sharp
+        this._big = null; // {zoom: how large it can get, look: for that, or null: it is being made}
         item.slot = this;
         item.connectObject('notify::hover', () => this.sync(), 'key-focus-in', () => this.sync(),
             'key-focus-out', () => this.sync(), 'destroy', () => (this._gone = true), this);
     }
 
-    show(job, look) {
-        const key = JSON.stringify(job);
-        if (key === this._key)
+    /** big: {zoom, look} if it can be zoomed, or null */
+    show(job, look, big = null) {
+        const key = JSON.stringify([job, big?.zoom]), isSame = key === this._key;
+        if (isSame && big?.look === this._big?.look)
+            return;
+        this._dropLarge();
+        this._big = big;
+        if (isSame)
             return;
         this._looks.forEach(shown => shown.destroy());
+        this._looks = this._add(look);
+        this._key = key;
+        this._dropRing(); // (it may have another size)
+        this.sync();
+    }
+
+    _add(look) {
         const {frame} = this._item;
-        this._looks = split(look).map((part, i) => {
+        const actors = split(look).map((part, i) => {
             if (!part)
                 return null;
             const actor = this._skin.makeLook(part);
@@ -68,15 +82,34 @@ export class Slot {
             return actor;
         }).filter(Boolean);
         frame.badges?.lift(frame, this._skin); // nothing of the slot covers them
-        this._key = key;
-        this._dropRing(); // (it may have another size)
-        this.sync();
+        return actors;
+    }
+
+    _dropLarge() {
+        this._large.forEach(look => look.destroy());
+        this._large = [];
+        this._looks.forEach(look => look.show());
+        this._isZoomed = false;
+    }
+
+    /** Whether it is larger than usual now. */
+    set zoomed(value) {
+        if (!this._big?.look || value === Boolean(this._isZoomed))
+            return;
+        this._isZoomed = value;
+        if (value && !this._large.length) {
+            this._large = this._add(this._big.look);
+            this._large.forEach(look => look.set_scale(1 / this._big.zoom, 1 / this._big.zoom));
+            this.sync(0);
+        }
+        this._large.forEach(look => (look.visible = value));
+        this._looks.forEach(look => (look.visible = !value));
     }
 
     /** From the top left of all of the item. */
     allocate(x, y) {
         const box = new Clutter.ActorBox({x1: -x, y1: -y, x2: -x, y2: -y});
-        [...this._looks, this._ring].forEach(look => look?.allocate(box));
+        [...this._looks, ...this._large, this._ring].forEach(look => look?.allocate(box));
         this._item.frame.badges?.allocate(box);
     }
 
@@ -95,11 +128,12 @@ export class Slot {
         }
     }
 
-    sync() {
+    /** duration: of what comes or goes, ms, if not the usual */
+    sync(duration) {
         this._syncRing();
         const {states, fields, level} = this._skin.stateOf(this._item);
-        for (const look of this._looks) {
-            Object.entries(states).forEach(([name, on]) => look.setState(name, on));
+        for (const look of [...this._looks, ...this._large]) {
+            Object.entries(states).forEach(([name, on]) => look.setState(name, on, duration));
             look.setFields(fields);
             if (level !== null)
                 look.setLevel(level);
@@ -111,7 +145,7 @@ export class Slot {
         if (this._gone)
             return;
         this._item.disconnectObject(this);
-        this._looks.forEach(look => look.destroy());
+        [...this._looks, ...this._large].forEach(look => look.destroy());
         this._dropRing();
         this._item.frame.badges?.drop();
         this._item.slot = null;

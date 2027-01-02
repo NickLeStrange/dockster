@@ -152,7 +152,7 @@ Turn the whole dock into something else, with slots, orbs and moving light. For 
 | Setting | Choices (default first) | What it does |
 |---|---|---|
 | Use a super theme | **Off**, on | On: the dock, its widgets and its fly-outs wear the super theme, and so does GNOME. Off: all of it looks as GNOME does, with your colours |
-| Super theme | **Gravelight**, Lagoon, Moon Garden, Tea House, your own | Gravelight is iron, gold and glowing orbs. Lagoon is slate, brass and mother-of-pearl. Moon Garden is leaves, moons and fireflies. Tea House is wood, porcelain and tea |
+| Super theme | **Gravelight**, Azure Vista, Lagoon, Moon Garden, Sea Glass, Skyline Seven, Tea House, your own | Gravelight is iron, gold and glowing orbs. Lagoon is slate, brass and mother-of-pearl. Moon Garden is leaves, moons and fireflies. Tea House is wood, porcelain and tea. Three have a bar of [glass](super-themes.md#glass-with-blur-my-shell): Azure Vista is dark glass in the colours of northern lights, Sea Glass is a polished aqua shelf that the icons stand on, and Skyline Seven is deep blue and chrome |
 | Theme the whole desktop | **On**, off | On: the rest of GNOME wears the theme too, as far as you like: unfold it for the settings below. Off: only Dockster does |
 | The top bar | **On**, off | On: the theme draws GNOME's top bar, with its clock and buttons. You only see it if [Show the top bar](#top-bar) lets you |
 | GNOME's menus and messages | **On**, off | On: the system menu, calendar, notifications, dialogs and the overview have the theme's colours, and some its frame |
@@ -184,7 +184,7 @@ The colour of the dock itself, its corners and its border.
 | Default colour | | **Restore** puts the dock back to its dark grey, without a gradient. Nothing else changes |
 | Transparent background | **On**, off | Off: a solid background |
 | Transparency | **12%** (0–100%) | 0% is solid, 100% has no background at all. Only while *Transparent background* is on |
-| Blur my Shell | **On**, off | Works with the separate *Blur my Shell* extension, if you have it, for a [frosted-glass look](guide.md#colours-and-gradients). With the dock on a side and against the edge, it can only round all four corners |
+| Blur my Shell | **On**, off | Works with the separate *Blur my Shell* extension, if you have it, for a [frosted-glass look](guide.md#colours-and-gradients), also in super themes [with a glass bar](super-themes.md#glass-with-blur-my-shell). With the dock on a side and against the edge, it can only round all four corners |
 | Rounded corners | **50%** (0–100%) | 0% is square, and at 100% the ends of the dock are half circles. Where the dock touches the edge of the screen, its corners stay square |
 | Border | **0** pixels (0–8) | How thick the line around the dock is. 0: no line |
 | Border colour | **White**, any colour | The colour of that line |

@@ -4,11 +4,13 @@
 // comes right by itself, and what can't be made isn't tried for ever. Run by super-pictures-test.sh.
 
 import Cairo from 'cairo';
+import Gdk from 'gi://Gdk?version=4.0';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import System from 'system';
 
 import {writePng} from '../dockster@nicklestrange.github.io/shared/pngFile.js';
+import {paintWidget} from '../dockster@nicklestrange.github.io/prefs/superPicture.js';
 import {SuperPictures} from '../dockster@nicklestrange.github.io/shared/superPictures.js';
 import {SuperTheme} from '../dockster@nicklestrange.github.io/shared/superTheme.js';
 import {copyTheme, themeTitle, userFolder} from '../dockster@nicklestrange.github.io/shared/superThemes.js';
@@ -183,7 +185,40 @@ async function pictureChecks() {
         themeTitle(copy) === 'My Salt & "Sea"' && userFolder().get_child(copy).get_child('a.svg').query_exists(null), themeTitle(copy));
 }
 
+/** In the settings, all of a widget is where the theme puts it: the pictures are cropped to what is on them. */
+async function settingsChecks() {
+    const folder = `${userFolder().get_path()}/places`, white = 'fill="#ffffff"';
+    GLib.mkdir_with_parents(folder, 0o755);
+    GLib.file_set_contents(`${folder}/theme.xml`, `<supertheme name="Places"><dock/><slot for="*"/>
+        <widgets><widget for="trash" width="100" bleed="20"><fill x="60" y="70" w="20" h="10" ${white}/></widget>
+        <widget for="analog-clock" width="100" bleed="20"><hand field="minute" cx="50" cy="50"><fill x="45" y="10" w="10" h="40" ${white}/></hand>
+        </widget></widgets></supertheme>`);
+    /** [left, top, right, bottom] of what is seen */
+    const seen = async key => {
+        const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, 100, 100), cr = new Cairo.Context(surface);
+        let isReady = false;
+        const paint = () => (isReady = paintWidget(cr, 100, 100, 'places', key, null, paint));
+        paint();
+        await waitFor(() => isReady);
+        const pixbuf = Gdk.pixbuf_get_from_surface(surface, 0, 0, 100, 100);
+        const pixels = pixbuf.get_pixels(), rowstride = pixbuf.get_rowstride(), found = [];
+        for (let y = 0; y < 100; y++) {
+            for (let x = 0; x < 100; x++) {
+                if (pixels[y * rowstride + x * 4 + 3] > 128)
+                    found.push([x, y]);
+            }
+        }
+        const [xs, ys] = [0, 1].map(i => found.map(at => at[i]));
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs) + 1, Math.max(...ys) + 1];
+    };
+    const isAt = (is, wanted) => is.every((v, i) => Math.abs(v - wanted[i]) <= 1);
+    const still = await seen('trash-look'), hand = await seen('analog-clock-look');
+    check('the settings show a drawing in its place', isAt(still, [60, 70, 80, 80]), still);
+    // At 0.15 of an hour it points to the right and a little up
+    check('and the hand of a clock turns round its middle', hand[0] >= 46 && hand[2] > 80 && hand[1] > 15 && hand[3] < 58, hand);
+}
+
 const loop = new GLib.MainLoop(null, false);
-pictureChecks().catch(e => check('no errors', false, `${e}\n${e.stack}`)).finally(() => loop.quit());
+pictureChecks().then(settingsChecks).catch(e => check('no errors', false, `${e}\n${e.stack}`)).finally(() => loop.quit());
 loop.run();
 System.exit(failed ? 1 : 0);

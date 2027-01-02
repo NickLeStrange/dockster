@@ -124,17 +124,24 @@ export async function superMoreChecks(test, dock, win, {sleep, waitFor}) {
     check('with nothing near, the corners stand up', high(), `${top('left')} ${dock.y}`);
     await test._shot('more-high');
     const icon = dock.icons[0].get_transformed_position()[0];
+    const sizes = new Set(), shadows = new Set();
+    const watch = global.stage.connect('after-paint', () => {
+        sizes.add(end('left').scale_x);
+        skin._barZoom.bar.get_children().flatMap(bar => bar._states.get('raised') ?? [])
+            .forEach(({opacity}) => shadows.add(opacity));
+    });
     win.maximize();
     await waitFor(() => skin.isLow, 4000);
-    await sleep(180);
-    const between = end('left').scale_x;
-    const shadows = skin._under.get_children().flatMap(bar => bar._states.get('raised') ?? []).map(({opacity}) => opacity);
-    check('the shadow over the bar goes bit by bit too', shadows.some(one => one > 0 && one < 255), shadows.join());
+    await sleep(60);
     await test._shot('more-lowering');
     await settled();
+    await sleep(100);
+    global.stage.disconnect(watch);
+    const between = (all, from, to) => [...all].filter(one => one > from && one < to).length;
+    check('the shadow over the bar goes bit by bit too', between(shadows, 0, 255) > 2, [...shadows].join());
     await sleep(500);
     check('for a maximised window they sink into the bar', low(), `${top('left')} ${top('right')} ${dock.y}`);
-    check('bit by bit', between < 1 && between > end('left').scale_x, `${between} ${end('left').scale_x}`);
+    check('bit by bit', between(sizes, end('left').scale_x, 1) > 2, [...sizes].join());
     check('they stay in the corners of the screen', end('left').get_transformed_extents().get_x() === m.x &&
         Math.abs(end('right').get_transformed_extents().get_x() + end('right').get_transformed_extents().get_width() -
             m.x - m.width) <= 1);
@@ -144,7 +151,7 @@ export async function superMoreChecks(test, dock, win, {sleep, waitFor}) {
         Math.abs(small.scale_x * end('left').scale_x - 1) < 0.01, `${small.opacity} ${tall.visible} ${small.scale_x}`);
     const [glass] = small.get_children().flatMap(look => look._liquids);
     check('and shows the same level', glass && Math.abs(glass._target - tall.get_children().at(-1)._liquids[0]._target) < 0.001);
-    const bars = skin._under.get_children().filter(bar => bar.visible);
+    const bars = skin._barZoom.bar.get_children().filter(bar => bar.visible);
     check('one bar is seen, not two', bars.length === 1 && bars[0] === skin._bar, bars.length);
     await test._shot('more-low');
     win.unmaximize();
@@ -163,6 +170,7 @@ export async function superMoreChecks(test, dock, win, {sleep, waitFor}) {
     win.maximize();
     await waitFor(() => skin.isLow, 4000);
     await sleep(900);
+    await waitFor(() => !superLoading.has(dock) && dock.opacity === 255, 20000); // (the pictures of its new shape)
     check('the orbs of a dock do so too', low(), `${top('left')} ${dock.y}`);
     await test._shot('more-low-dock');
     s.set_boolean('taskbar', true);

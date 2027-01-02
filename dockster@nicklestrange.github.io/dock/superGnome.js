@@ -13,18 +13,34 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {cssColour} from '../shared/colours.js';
+import {contrast, cssColour, isLight, mix} from '../shared/colours.js';
 import {recolour} from '../shared/recolour.js';
 import {PanelSkin, setUnblurred} from './panelSkin.js';
 
 const FOLDER = GLib.build_filenamev([GLib.get_user_cache_dir(), 'dockster', 'super-themes']);
 const INTO_BAR = 6; // px: so far what stands on a menu's frame may be over the top bar, as the clock must be seen
+const THINNEST = 0.6; // opacity of the theme's colour over the wallpaper in the overview
+const READABLE = 4.5; // the contrast of what is written there, whatever the wallpaper is
+const BLURRED_OVERVIEW = '.blurred-overview #overview'; // (the class is Blur my Shell's)
 const CLEAR = 'background-color: transparent; border-color: transparent; box-shadow: none; margin: 0;';
 
 const themeContext = () => St.ThemeContext.get_for_stage(global.stage);
 
+/**
+ * Blur my Shell has the wallpaper in the overview, where GNOME has one colour. The theme's colour goes over that, as
+ * glass: as clear as its fly-outs, but never so clear that the names of apps can't be read.
+ */
+function overviewGlass({colour, ink, glass}) {
+    const worst = isLight(colour) ? [0, 0, 0] : [255, 255, 255];
+    let opacity = Math.max(THINNEST, glass);
+    while (opacity < 1 && contrast(ink, mix(worst, colour, opacity)) < READABLE)
+        opacity += 0.02;
+    return cssColour(colour, Math.min(1, opacity));
+}
+
 /** What GNOME's sheet doesn't say: an edge round all that is on top of windows, and the theme's letters. */
-function moreOf({ink, accent, round, font}) {
+function moreOf(style) {
+    const {ink, accent, round, font} = style;
     const edge = cssColour(accent, 0.55), written = cssColour(ink);
     const small = `border: 1px solid ${edge}; border-radius: ${Math.min(round, 24)}px;`;
     return `
@@ -33,6 +49,7 @@ function moreOf({ink, accent, round, font}) {
 .popup-menu-content, .candidate-popup-content, .modal-dialog, .notification-banner, .osd-window, .switcher-list,
 .workspace-switcher, .resize-popup { ${small} }
 .datemenu-today-button, .datemenu-today-button:insensitive { color: ${cssColour(ink, 0.8)}; }
+${BLURRED_OVERVIEW} { background-color: ${overviewGlass(style)}; }
 .dash-label, .window-caption { border: 1px solid ${edge}; }
 ${font ? `.message-dialog-title, .datemenu-today-button .date-label, #panel .clock { font-family: ${font}; }` : ''}
 `;

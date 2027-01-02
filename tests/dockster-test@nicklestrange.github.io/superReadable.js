@@ -82,12 +82,13 @@ export async function superReadableChecks(test, dock, {sleep, waitFor}) {
     dock.arrangement.setArea('widget:show-workspaces', 'fly-out');
     s.set_string('fly-out-look', 'arrow'); // (the system's; the others are drawn in the same colour)
     s.set_boolean('super-themes', true);
-    for (const name of ['gravelight', 'teahouse', 'lagoon', 'moongarden']) {
+    for (const name of ['gravelight', 'teahouse', 'lagoon', 'moongarden', 'azure-vista', 'sea-glass',
+        'skyline-seven']) {
         s.set_string('super-theme', name);
         await waitFor(() => dock.skin.name === name && !docks.superLoading.has(dock) && dock.autohide.shown, 20000);
         await sleep(500);
         const {colour: [red, green, blue]} = docks.superPanels.look;
-        const signs = signsOn(dock), wanted = name === 'teahouse' ? '61,90,52' : '255,255,255';
+        const signs = signsOn(dock), wanted = {teahouse: '61,90,52', 'sea-glass': '12,59,70'}[name] ?? '255,255,255';
         check(`${name}: Dockster's own signs on the dock are in its colour`, signs.length > 1 &&
             dock.ink.join() === wanted && signs.every(sign => inkOf(sign) === wanted),
         `${dock.ink} ${signs.map(sign => `${sign.icon_name} ${inkOf(sign)}`).join()}`);

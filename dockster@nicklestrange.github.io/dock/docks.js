@@ -42,6 +42,7 @@ import {MinimizeEffects} from './minimize.js';
 import {OpenCloseEffects} from './openClose.js';
 import {Notices} from './notices.js';
 import {OverviewDash} from './overviewDash.js';
+import {OverviewEdge} from './overviewEdge.js';
 import {PasswordStore} from './passwordStore.js';
 import {PictureInPicture} from './pip.js';
 import {PinnedMusic} from './pinnedMusic.js';
@@ -130,6 +131,7 @@ export class Docks {
         this.mindDesktop = new MindDesktop(this);
         this._service = new ShellService(this);
         this.overviewDash = new OverviewDash(this);
+        this._overviewEdge = new OverviewEdge(this);
         this.minimizeEffect = new MinimizeEffects(this);
         this.openClose = new OpenCloseEffects(this.settings);
 
@@ -450,6 +452,7 @@ export class Docks {
         this._docks.clear();
         docks.forEach(dock => dock.destroy());
         this.overviewDash.destroy();
+        this._overviewEdge.destroy();
         this.screenshots.destroy();
         this.backups.destroy();
         this.superApps.reopening.destroy();

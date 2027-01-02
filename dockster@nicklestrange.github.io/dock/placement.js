@@ -125,6 +125,11 @@ export class Placement {
         return this._dock.settings.get_boolean('taskbar');
     }
 
+    /** It is a dock along an edge, which can stretch. */
+    get usualIsDock() {
+        return !this.hasAreas && !this._dock.free.on;
+    }
+
     /** What shows in the three areas; on a dock all of it is in the middle one. */
     get areas() {
         const children = this._dock.get_children().filter(child => child.visible || this.spacers.includes(child));
@@ -137,12 +142,23 @@ export class Placement {
         const want = this._wantsTaskbar();
         if (want === this._taskbarWanted)
             return;
+        const mode = Clutter.AnimationMode.EASE_OUT_QUAD, {skin} = this._dock;
+        if (skin?.on) {
+            this.slide(TASKBAR_MS, mode, () => {
+                this._taskbarWanted = want;
+                skin.setWide(want, TASKBAR_MS);
+                this._taskbar.remove_transition('value');
+                this._taskbar.value = want ? 1 : 0;
+            });
+            return;
+        }
         this._taskbarWanted = want;
         this._taskbar.ease(want ? 1 : 0, {
             duration: TASKBAR_MS,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            mode,
             onStopped: () => this.update({settled: true}),
         });
+        this.syncStrut(); // now: a window that is being maximised gets its size once
     }
 
     /**
@@ -152,7 +168,8 @@ export class Placement {
     _wantsTaskbar() {
         if (this.hasAreas)
             return true;
-        if (this._dock.free.on || this._dock.skin?.on || !this._dock.settings.get_boolean('stretch') ||
+        const {skin} = this._dock;
+        if (this._dock.free.on || skin?.on && !skin.canStretch || !this._dock.settings.get_boolean('stretch') ||
             Main.overview.visible ||
             Main.overview.animationInProgress)
             return false;
@@ -189,13 +206,15 @@ export class Placement {
     }
 
     /**
-     * The ends of a super theme leave its things more room now, or less (superSkin.js). All is laid out once, and then
-     * glides there from where it was: laid out anew for each frame, windows that move meanwhile would stutter.
+     * change(): a dock with a super theme becomes a taskbar, or its ends leave its things more room now, or less
+     * (superSkin.js). All is laid out once, and then glides there from where it was: laid out anew for each frame,
+     * windows that move meanwhile would stutter.
      */
-    slide(duration, mode) {
-        const {_dock: dock} = this, placeOf = item => item.get_allocation_box().x1;
+    slide(duration, mode, change = () => {}) {
+        const {_dock: dock} = this, placeOf = item => dock.x + item.get_allocation_box().x1;
         const canMove = dock.mapped && !dock.dragging && !dock.zoom.strength;
         const from = new Map(canMove ? dock.zoomItems.map(item => [item, placeOf(item) + item.translation_x]) : []);
+        change();
         this.update();
         dock.queue_relayout();
         dock.get_allocation_box(); // now, or its things would still say where they were
@@ -241,13 +260,27 @@ export class Placement {
         });
     }
 
-    /** Where the dock is at taskbar progress p (0 = dock, `gap` off its edge; 1 = taskbar, edge to edge). */
-    _rectAt(p) {
+    /** px that the spacers make a dock longer, for as long as it is stretched or changing */
+    get spacersTake() {
+        const isThere = !this.hasAreas && this.spacers[0].visible && this._dock.get_stage();
+        return isThere ? this.spacers.length * this._dock.get_theme_node().get_length('spacing') : 0;
+    }
+
+    /** Where it will be once it has changed into what it is to be, for those who go ahead of it (superSkin.js). */
+    get settledRect() {
+        return this._rectAt(this._taskbarWanted ? 1 : 0, this.spacersTake);
+    }
+
+    /**
+     * Where the dock is at taskbar progress p (0 = dock, `gap` off its edge; 1 = taskbar, edge to edge). less: px that
+     * it will be shorter
+     */
+    _rectAt(p, less = 0) {
         const m = this._dock.monitor;
         if (!m)
             return null;
         const [naturalWidth, naturalHeight] = this.naturalSize();
-        const width = Math.min(naturalWidth, m.width), height = Math.min(naturalHeight, m.height);
+        const width = Math.min(naturalWidth - less, m.width), height = Math.min(naturalHeight, m.height);
         const top = this.topEdge - m.y; // (a taskbar on a side runs below the top bar too)
         const alignment = this._dock.settings.get_string('dock-alignment');
         const across = m.x + alignedAt(alignment, m.width - width, this.gap);
@@ -311,7 +344,8 @@ export class Placement {
             dock.set_size(rect.width, rect.height);
         else
             dock.set_size(-1, -1); // its own size
-        dock.look.backdrop.setRect(rect);
+        // (a super theme's bar is there at once)
+        dock.look.backdrop.setRect(dock.skin?.on ? dock.skin.glassIn(this.settledRect ?? rect) : rect);
         dock.skin?.place();
         const radius = this._ownRadius * (1 - p);
         if (radius !== this.cornerRadius) {
@@ -326,6 +360,11 @@ export class Placement {
             dock.autohide.onGeometryChanged();
             dock.docks.overviewDash?.sync();
         }
+    }
+
+    /** Whether windows leave room for it now. */
+    get reserves() {
+        return this._reserving;
     }
 
     // With auto-hide off ("Never") windows must stay clear of the dock. GNOME only reserves space (a strut) for chrome
@@ -347,7 +386,10 @@ export class Placement {
             return;
         // Where the dock sits when shown (its allocation, without auto-hide's slide), out to the screen edge.
         // GNOME would take one that reaches a side of the screen too for that side's: it stays 1 px off.
-        const [x1, y1, x2, y2] = [dock.x, dock.y, dock.x + dock.width, dock.y + dock.height].map(Math.round);
+        // (while it changes: where it is going)
+        const isChanging = this._taskbar.value !== (this._taskbarWanted ? 1 : 0);
+        const at = isChanging && this.shownRect() || dock;
+        const [x1, y1, x2, y2] = [at.x, at.y, at.x + at.width, at.y + at.height].map(Math.round);
         const off = dock.vertical || this._taskbarWanted ? 0 : 1;
         const x = Math.max(x1, m.x + off);
         const y = y1;

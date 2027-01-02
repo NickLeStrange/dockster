@@ -158,8 +158,8 @@ export const PanelSkin = GObject.registerClass({
     /** look: from panelLook(), or as it. The blur is the background, unless a colour was chosen: that goes over it. */
     setLook(look) {
         this._look = look;
-        const {colour, gradient, opacity, radius, blur} = look;
-        const alpha = this.blurred && !look.isChosen ? Math.min(opacity, 0.35) : opacity;
+        const {colour, gradient, opacity, glass = 0.35, radius, blur} = look;
+        const alpha = this.blurred && !look.isChosen ? Math.min(opacity, glass) : opacity;
         toggleStyleClass(this, WANTED, blur && opacity < 1);
         const edge = look.isPlain || !isLight(mainColour(look)) ? [255, 255, 255] : [0, 0, 0];
         this.set_style(`background-color: ${cssColour(colour, gradient ? 0 : alpha)}; border-radius: ${radius}px; ` +

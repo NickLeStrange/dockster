@@ -43,6 +43,8 @@ ${all(OWN_GROUND.flatMap(name => [`${name} StLabel`, `${name} StIcon`]))} { colo
 ${all(FOCUSED.map(name => `${name}:focus`))} { box-shadow: inset 0 0 0 2px ${cssColour(accent, 1)}; }
 ${all(['.dockster-suggested:focus', '.button:checked:focus', '.icon-button:checked:focus'])} {
   box-shadow: inset 0 0 0 2px ${cssColour(accentInk, 1)}; }
+${['', ':hover', ':focus', ':active'].map(state => `.dockster-super-panel .dockster-start-row.dockster-start-drawn${state}`).join(', ')} {
+  background-color: transparent; }
 ${['', ':hover', ':focus'].map(state => `.dockster-super-panel .dockster-note .dockster-note-title${state}`).join(', ')} {
   background-color: transparent; border: none; }
 ${all(['StLabel.hint-text', '.dockster-stack-note'])} { color: ${cssColour(ink, 0.75)}; }
@@ -92,8 +94,8 @@ export class SuperPanels {
         const {skin} = this;
         if (!skin)
             return null;
-        const {colour, opacity, round, padding} = this._style;
-        return {colour, opacity, gradient: null, radius: round, isChosen: false, dress: {skin, padding}};
+        const {colour, opacity, glass, round, padding} = this._style;
+        return {colour, opacity, glass, gradient: null, radius: round, isChosen: false, dress: {skin, padding}};
     }
 
     get skin() {

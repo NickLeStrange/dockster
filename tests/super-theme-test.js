@@ -27,11 +27,12 @@ const wrong = text => {
         return e.message;
     }
 };
+const GLASS = ['azure-vista.xml', 'sea-glass.xml', 'skyline-seven.xml'];
 const theme = inside => `<supertheme name="T"><material name="m"/>\n<dock/>\n${inside}\n</supertheme>`;
 
 const WIDGETS = ['start-menu', 'notes', 'mindmaps', 'clipboard', 'passwords', 'trash', 'music', 'notifications', 'workspaces',
     'tray', 'screenshot', 'magnifier', 'startup', 'pet', 'weather', 'calendar', 'analog-clock', 'cpu'];
-for (const name of ['gravelight', 'teahouse', 'lagoon']) {
+for (const name of ['gravelight', 'teahouse', 'lagoon', 'azure-vista', 'sea-glass', 'skyline-seven']) {
     const made = new SuperTheme(read(extension.resolve_relative_path(`super-themes/${name}.xml`)));
     const lacks = WIDGETS.filter(widget => !made.widget(widget));
     check(`${name} has a look for each widget, and for fly-outs`, !lacks.length && made.panelStyle(), lacks.join());
@@ -73,7 +74,7 @@ check('one it draws itself takes the place of Dockster’s sign',
 // Other looks of each widget, of the theme's materials.
 const {LOOK_NAMES} = await import(extension.resolve_relative_path('prefs/lookNames.js').get_uri());
 const KINDS = [...WIDGETS.slice(0, -1), 'meter', 'digital-clock', 'background-apps'];
-for (const name of ['gravelight.xml', 'teahouse.xml', 'lagoon.xml', 'moongarden/theme.xml']) {
+for (const name of ['gravelight.xml', 'teahouse.xml', 'lagoon.xml', 'moongarden/theme.xml', ...GLASS]) {
     const made = new SuperTheme(read(extension.resolve_relative_path(`super-themes/${name}`)));
     const few = KINDS.filter(kind => made.looksOf(kind).size < 9).join();
     const all = KINDS.flatMap(kind => [...made.looksOf(kind)].map(([look, e]) => [kind, look, e]));
@@ -183,6 +184,13 @@ check('but no icon, and not any height', bar('', '<icon/>').includes('A <topbar>
 const buttons = new SuperTheme(theme('<topbutton for="*"/><topbutton for="clock system"/>'));
 check('a button of its own comes before the one for all', buttons.topButton('system') === buttons.topButton('clock') &&
     buttons.topButton('other') !== buttons.topButton('clock') && !new SuperTheme(theme('')).topButton('clock'));
+const entry = inside => wrong(theme(`<entry>${inside}</entry>`));
+check('an entry of the start menu can have states and a gleam, but no texts', entry(
+    '<state when="hover"><sheen w="9" h="9"/></state>') === 'nothing' &&
+    entry('<text field="name"/>').includes('A <entry> can’t have a <text>') &&
+    new SuperTheme(theme('<entry/>')).entry && !new SuperTheme(theme('')).entry, entry('<text field="name"/>'));
+const strip = new SuperTheme(theme('<slot for="show-desktop" layout="taskbar"/>'));
+check('a strip for Show desktop is only for where it is said', strip.strip('taskbar') && !strip.strip('dock'));
 const {recolour} = await import(extension.resolve_relative_path('shared/recolour.js').get_uri());
 const look = {colour: [240, 230, 210], ink: [40, 40, 30], accent: [90, 140, 70], accentInk: [255, 255, 255], button: null};
 const coloured = body => recolour(`.popup-menu-content { background-color: #36363a; } /* { */ ${body}`, look,
@@ -239,8 +247,9 @@ const {materials = ''} = read(extension.resolve_relative_path('super-themes/lago
 const flower = `<define name="flower" petals="#fff" tall="30"><fill fill="{petals}" h="{tall}"/></define>`;
 const further = read(here.resolve_relative_path('docs/super-themes.md')).split('\n## Your own pictures\n')[1];
 for (const [, block] of further.split('\n## What a theme is made of')[0].matchAll(/```xml\n([^]*?)```/g)) {
-    const inside = /^<(slot|orb|radial|define|material|topbar|windows)/.test(block) ? block : `<slot for="*">${block}</slot>`;
-    const said = wrong(theme(materials + flower + inside));
+    const isWhole = /^<(slot|orb|radial|define|material|topbar|windows|panel|dock)/.test(block);
+    const inside = isWhole ? block : `<slot for="*">${block}</slot>`, all = theme(materials + flower + inside);
+    const said = wrong(block.startsWith('<dock') ? all.replace('<dock/>', '') : all);
     check(`the guide’s ${block.split('\n')[0]} is right`, said === 'nothing', said);
 }
 
@@ -253,7 +262,7 @@ const [, badges] = read(here.resolve_relative_path('docs/super-themes.md')).spli
     .match(/```xml\n([^]*?)```/);
 const said = wrong(theme(`${materials}<widgets material="m"/>${badges}`));
 check('the guide’s badges are right', said === 'nothing', said);
-for (const name of ['gravelight.xml', 'teahouse.xml', 'lagoon.xml', 'moongarden/theme.xml']) {
+for (const name of ['gravelight.xml', 'teahouse.xml', 'lagoon.xml', 'moongarden/theme.xml', ...GLASS]) {
     const made = new SuperTheme(read(extension.resolve_relative_path(`super-themes/${name}`)));
     check(`${name} has all badges`, ['count', 'sound', 'media'].every(kind => made.badge(kind, 'dock')));
 }
@@ -375,5 +384,24 @@ const noisy = count => wrong(theme(`<slot for="*"><shader>result = vec4(${'cloud
 check('a shader can’t be all clouds', noisy(12) === 'nothing' && noisy(13).includes('clouds 12 times'), noisy(13));
 check('pictures are found in either kind of quotes, and as settings of parts',
     picturesOf(`<image file='a.png'/><image file = "b/c.svg"/><use part="a" own-picture="d.png"/>`).join() === 'a.png,b/c.svg,d.png');
+// Glass: see-through colours, and what is the same on a dock and a taskbar.
+const clear = value => {
+    try {
+        return new SuperTheme(theme('')).seeThrough(value, 3).map(part => part.toFixed(1)).join();
+    } catch (e) {
+        return e.message;
+    }
+};
+check('a colour can be see-through', clear('#ff000080') === '255.0,0.0,0.0,0.5' && clear('#00ff00') === '0.0,255.0,0.0,1.0',
+    clear('#ff000080'));
+check('if it is written right', clear('#ffffff8').includes('isn’t a colour') &&
+    wrong(theme('<panel colour="#ffffff80"/>')).includes('isn’t a colour'), clear('#ffffff8'));
+const glassy = new SuperTheme(theme('<panel opacity="0.8" glass="0.6"/>')).panelStyle();
+check('a panel says how clear it is over a blur', glassy.glass === 0.6 && glassy.opacity === 0.8, JSON.stringify(glassy));
+check('and if not, as clear as ever', new SuperTheme(theme('<panel opacity="0.8"/>')).panelStyle().glass === 0.35);
+const both = new SuperTheme(theme(`<define name="a"><group><fill layout="dock" w="1" h="1"/></group></define>
+    <slot for="app"><use part="a"/></slot><slot for="widget"><fill w="1" h="1"/></slot>`));
+check('what differs on a taskbar is known, in parts too', both.differsByLayout(both.slot('app', 'dock')) &&
+    !both.differsByLayout(both.slot('widget', 'dock')));
 GLib.spawn_sync(null, ['rm', '-r', folder], null, GLib.SpawnFlags.SEARCH_PATH, null);
 System.exit(failed ? 1 : 0);

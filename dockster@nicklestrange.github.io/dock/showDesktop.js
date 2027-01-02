@@ -4,6 +4,7 @@
 // instead, puts all windows of the workspace away, and another one brings them back. It fills the corner of the screen,
 // so throwing the pointer there is enough. In a super theme it is as large as all else, with a sign of the theme's.
 
+import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
@@ -108,6 +109,11 @@ class ShowDesktopButton extends DockItem {
         return Boolean(this.dock.skin?.on && this.get_parent());
     }
 
+    /** Its super theme has a strip for it, as high as the bar. */
+    get _isStrip() {
+        return this._isWorn && this.dock.skin.isStrip(this);
+    }
+
     makePicture(size) {
         const px = size * scaleFactor();
         if (!this._isWorn)
@@ -146,21 +152,25 @@ class ShowDesktopButton extends DockItem {
 
     sync() {}
 
-    /** The thin one doesn't grow under the pointer: there is nothing to see closer. */
+    /** A thin one doesn't grow under the pointer: there is nothing to see closer. */
     setZoom(scale) {
-        super.setZoom(this._isWorn ? scale : 1);
+        super.setZoom(this._isWorn && !this._isStrip ? scale : 1);
     }
 
     /** Over the room around it, to the edge of the screen, and into the corner if it is at an end. */
     vfunc_allocate(box) {
         const {dock} = this;
-        if (this._isWorn) {
+        if (this._isWorn && !this._isStrip) {
             super.vfunc_allocate(box);
             return;
         }
         const items = dock.zoomItems;
         const pad = side => dock.get_theme_node().get_padding(side);
         const [first, last] = [items[0] === this, items.at(-1) === this], {vertical} = dock;
+        if (this._isWorn) {
+            this._allocateStrip(box, first, last, pad);
+            return;
+        }
         if (!vertical || first)
             box.y1 -= pad(St.Side.TOP);
         if (!vertical || last)
@@ -170,6 +180,20 @@ class ShowDesktopButton extends DockItem {
         if (vertical || last)
             box.x2 += pad(St.Side.RIGHT);
         super.vfunc_allocate(box);
+    }
+
+    /** Into the corner, if nothing of the theme stands there. A click counts on all of the bar's height. */
+    _allocateStrip(box, first, last, pad) {
+        const [left, right] = this.dock.skin.insets, {x1, y1, x2, y2} = box;
+        const by = last && !right ? pad(St.Side.RIGHT) : first && !left ? -pad(St.Side.LEFT) : 0;
+        super.vfunc_allocate(new Clutter.ActorBox({x1: x1 + by, y1, x2: x2 + by, y2}));
+        const inner = this.frame.get_allocation_box(), above = pad(St.Side.TOP);
+        super.vfunc_allocate(new Clutter.ActorBox({x1: x1 + by, y1: y1 - above, x2: x2 + by,
+            y2: y2 + pad(St.Side.BOTTOM)}));
+        // What is drawn stays where it was
+        this.frame.allocate(new Clutter.ActorBox({x1: inner.x1, y1: inner.y1 + above, x2: inner.x2,
+            y2: inner.y2 + above}));
+        this.slot?.allocate(inner.x1, inner.y1);
     }
 
     activate() {

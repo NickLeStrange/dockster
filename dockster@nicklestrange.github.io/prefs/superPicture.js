@@ -88,9 +88,13 @@ function paintLiquid(cr, {x, y, r, look: {deep, colour, bright}}) {
     cr.fill();
 }
 
+/** at: px that were cropped from its left and top, as they were empty */
+const paintWhole = (cr, {file, at: [left, top] = [0, 0]}, {folder, bleed}, opacity) =>
+    paintFile(cr, `${folder}/${file}`, bleed, opacity, left, top);
+
 const PAINT = {
-    still: (cr, {file}, {folder, bleed}) => paintFile(cr, `${folder}/${file}`, bleed),
-    glow: (cr, {file, opacity}, {folder, bleed}) => paintFile(cr, `${folder}/${file}`, bleed, opacity * 0.8),
+    still: paintWhole,
+    glow: (cr, layer, look) => paintWhole(cr, layer, look, layer.opacity * 0.8),
     image: (cr, {file, x, y, w, h, field, from, opacity}, {folder}) => {
         const [left, top, wide, high] = partOf(field ? LEVEL : 1, from, w, h);
         cr.rectangle(x + left, y + top, wide, high);
@@ -109,11 +113,12 @@ const PAINT = {
     },
     state: (cr, {when, layers}, look) => look.states.includes(when) && paintLayers(cr, layers, look),
     liquid: paintLiquid,
-    hand: (cr, {file, field, x, y}, {folder, bleed, fields}) => {
+    hand: (cr, layer, look) => {
+        const {field, x, y} = layer;
         cr.translate(x, y);
-        cr.rotate(2 * Math.PI * (fields[field] ?? 0));
+        cr.rotate(2 * Math.PI * (look.fields[field] ?? 0));
         cr.translate(-x, -y);
-        paintFile(cr, `${folder}/${file}`, bleed);
+        paintWhole(cr, layer, look);
     },
     text: (cr, layer, {fields}) => {
         const words = layer.field ? fields[layer.field] ?? '' : layer.text;

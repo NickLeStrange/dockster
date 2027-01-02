@@ -535,7 +535,7 @@ If another screen is right beside that edge, the dock shrinks away instead of sl
 
 ### Stretching when a window fills the screen
 When a window fills the screen, the dock stretches from edge to edge, like a taskbar. When the window gets smaller again, it
-turns back into a dock. To stop that, turn off *Stretch when a window is maximised*. To always see the taskbar, set
+turns back into a dock. In a [super theme](super-themes.md) it turns into the taskbar of that theme. To stop that, turn off *Stretch when a window is maximised*. To always see the taskbar, set
 *Auto-hide* to **Never**. Would you like a taskbar all the time? See the next part.
 
 ### When the dock gets full
@@ -971,7 +971,8 @@ Open the settings' **Colours and themes** page and find **Dock colour**.
 | **Stripes** | Each colour is a stripe of its own |
 
 **Want a frosted-glass look?** That takes another extension, called *Blur my Shell*. Once it's installed and on, Dockster
-works with it by itself. How strong the blur is, you set in Blur my Shell.
+works with it by itself. How strong the blur is, you set in Blur my Shell. Wearing a super theme? Those with a glass bar are
+blurred too. [How that works](super-themes.md#glass-with-blur-my-shell).
 
 ![Turning on Blur my Shell: the dock, the forecast and a menu become frosted glass over a wallpaper of balloons](images/blur.gif)
 
@@ -1129,7 +1130,7 @@ window comes, it stops after ten seconds.
 | **Sparkles** | Small stars twinkle around it |
 
 **Do you like icons that grow a lot, like under a magnifying glass?** Turn on *Zoom icons*, just below. It takes the place of the
-choice for pointing.
+choice for pointing. It works in a [super theme](super-themes.md) too: the whole slot grows, widgets as well, and large orbs glide aside.
 
 **Would you rather have it calm?** Choose **None** and **Plain highlight**.
 

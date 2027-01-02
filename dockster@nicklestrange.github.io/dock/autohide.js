@@ -47,11 +47,13 @@ export class AutoHide {
         this._put = null; // 'out' or 'away', by the user
         this._only = false; // away as there is the radial dock, whatever the mode
         this._leaving = false; // put away with the pointer on it: that doesn't count until it has been elsewhere
+        this._stretchId = null;
         this._whenOut = null; // what to do once it is all there
         this._held = false; // the pointer brought it, or was on it, and hasn't gone elsewhere since
 
         dock.connectObject('notify::hover', () => this._onHoverChanged(), this);
         this._watch = new WindowWatch(() => this.queueCheck(), () => {
+            this._queueStretch();
             this.queueCheck();
             this._queueLateCheck();
         });
@@ -113,6 +115,21 @@ export class AutoHide {
             this.update();
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    /** The dock stretches along with a window that is being maximised, not after it. */
+    _queueStretch() {
+        this._stretchId ??= global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+            this._stretchId = null;
+            this._syncStretch();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _syncStretch() {
+        this._dock.placement.syncTaskbar();
+        if (this._watch)
+            this._dock.skin?.syncLow(this._watch); // its tall ends make room as well
     }
 
     /** Is any window on the active workspace over the dock's shown rectangle, or, to dodge, nearer than it may be? */
@@ -231,11 +248,9 @@ export class AutoHide {
         // Follow every window's moves and resizes in every mode: the taskbar depends on them even when nothing
         // else asks (auto-hide, "Never", or while the dock is revealed or hovered).
         this._watch?.follow();
-        this._dock.placement.syncTaskbar(); // first: the space the dock needs depends on it
-        if (this._watch) {
+        this._syncStretch(); // first: the space the dock needs depends on it
+        if (this._watch)
             this._dock.solid.sync(this._watch);
-            this._dock.skin?.syncLow(this._watch);
-        }
         this._dock.zoom.wake(); // a menu may have closed, or the pointer left meanwhile
         this._syncHeld();
         if (this._leaving || this._held && !this._dock.hover)
@@ -496,6 +511,9 @@ export class AutoHide {
                 GLib.Source.remove(id);
         }
         this._checkId = this._lateCheckId = this._hideId = this._revealTimeoutId = 0;
+        if (this._stretchId)
+            global.compositor.get_laters().remove(this._stretchId);
+        this._stretchId = null;
         this._whenOut = null;
         this._watch?.stop();
         this._watch = null; // nothing is checked after this

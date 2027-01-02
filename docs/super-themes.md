@@ -35,6 +35,9 @@ A super theme turns the whole dock into something else: a stone bar with glowing
 - [The top bar and the rest of GNOME](#the-top-bar-and-the-rest-of-gnome)
 - [The windows of apps](#the-windows-of-apps)
 - [Make room for windows](#make-room-for-windows)
+- [Icons that grow, and a dock that stretches](#icons-that-grow-and-a-dock-that-stretches)
+- [Glass, with Blur my Shell](#glass-with-blur-my-shell)
+- [Reflections](#reflections)
 
 **Look something up**
 - [What a theme is made of](#what-a-theme-is-made-of)
@@ -369,7 +372,7 @@ What opens from the dock can match as well: the start menu, the calendar, the we
 
 | | What it colours |
 |---|---|
-| `colour` `opacity` | The background. Below `1` you can see through it, and with the extension Blur my Shell what is behind it is blurred |
+| `colour` `opacity` | The background. Below `1` you can see through it, and with the extension Blur my Shell what is behind it [is blurred](#glass-with-blur-my-shell) |
 | `ink` | Text and icons |
 | `accent` | Titles, switches, lines and what is chosen |
 | `accent-ink` | Text on something in the accent colour. Make sure it can be read |
@@ -383,6 +386,27 @@ What opens from the dock can match as well: the start menu, the calendar, the we
 - **`<crest>`** is an ornament in the middle of the top edge. `rise` is how far it stands out above it. It isn't there on narrow menus.
 - One unit here is one pixel on an ordinary screen, as fly-outs don't grow along with the dock's icons.
 - It can't have states, texts, icons or liquid in it.
+
+### Entries of the start menu
+What you point at in the start menu lights up in your `accent` colour. With an `<entry>` you draw that yourself:
+
+```xml
+<entry bleed="14">
+  <state when="chosen"><fill x="1" y="1" w="w-2" h="h-2" round="9" fill="#2c5cae #1f6f7c" opacity="0.6"/></state>
+  <state when="hover">
+    <fill x="1" y="1" w="w-2" h="h-2" round="9" fill="#4f7fd0 #5a3fa8" opacity="0.6"/>
+    <glow x="14" y="h-2" w="w-28" h="2" blur="5" colour="#4dffc3" animate="pulse" seconds="4"/>
+    <sheen x="1" y="1" w="w-2" h="h-2" opacity="0.4" seconds="0.8"/>
+  </state>
+</entry>
+```
+
+![The start menu in Azure Vista, Skyline Seven and Sea Glass](images/super-themes/entries.png)
+
+- **It lies behind apps, categories, folders and files.** Those aren't all as large: use `w` and `h` for all sizes.
+- **`hover`** is for what you point at, and **`chosen`** for the category you see. An entry can be both.
+- **The text stays in your `ink`**, so draw something that it can be read on.
+- It can have shaders and everything else that moves, but no texts or icons.
 
 **The frame can move.** Fly-outs and menus take most of what [makes things move](#make-things-move): `<glow>` and `<group>` with `animate`, pictures with `frames`, `<sparks/>` and [shaders](#shaders). This gives the panel above light from the water's surface, bubbles, and pearls that glow:
 
@@ -743,7 +767,7 @@ With your theme on, the [radial dock](guide.md#the-radial-dock) wears it too. Ev
 - `<arrow>` is the button to the next page, pointing right. The one on the left is its mirror image.
 
 ## The top bar and the rest of GNOME
-Your theme goes further than the dock. With **Theme the whole desktop** on, GNOME's own menus, notifications, dialogs and overview wear it too.
+Your theme goes further than the dock. With **Theme the whole desktop** on, GNOME's own menus, notifications, dialogs and overview wear it too. If *Blur my Shell* puts the wallpaper behind the overview, the colour of your `<panel>` goes over it like tinted glass, so that the names of apps can always be read.
 
 ![The calendar of GNOME and its top bar in four super themes](images/super-themes/desktop.png)
 
@@ -865,6 +889,97 @@ With the two states you can draw something else for each. Gravelight has a large
 
 Anything else that stands up above your bar should be in `<state when="raised">` too, so it doesn't cover windows.
 
+## Icons that grow, and a dock that stretches
+Both work by themselves in every theme. You don't have to draw anything for them.
+
+![A dock at rest, with an icon that has grown, and stretched under a maximised window](images/super-themes/zoom.png)
+
+### Icons that grow
+With **Zoom icons** turned on (**Animations** page), everything in a slot grows under the pointer, and its neighbours make room. So the bar has to get a little longer. Your drawing keeps its shape meanwhile:
+
+- **Tall corners and orbs never change size.** On a dock they move outwards with the ends of the bar. On a taskbar they stay where they are.
+- **The ends of the bar and its middle stay as you drew them.** Only what is between them is drawn out a little.
+- **Corners and orbs that are down** for a window are as small as an icon, so they grow like one.
+
+Is there a large ornament on your bar? Say how much of it has to keep its shape:
+
+| | |
+|---|---|
+| `middle="240"` on `<dock>` | So many units in the middle of the bar are never drawn out. Make it as wide as your ornament |
+| `ends="60"` on `<dock>` | The same at each end |
+
+> **Tip:** All that is in a lowered `<corner>` or `<orb>` grows with it. Something that should stay, such as a bracket that joins the orb to the bar, belongs on the bar: put it in `<state when="lowered" layout="taskbar">` of your `<dock>`. Gravelight does that.
+
+### A dock that stretches
+With **Stretch when a window is maximised** turned on (**Dock and taskbar** page), a dock becomes a bar along the whole edge for as long as a window fills the screen. It then looks as your theme draws a **taskbar**, with the corners you made for that. So look at your theme as a taskbar too, even if you only use a dock.
+
+## Glass, with Blur my Shell
+A bar can be real glass: whatever is behind it shines through, out of focus. The blur comes from *Blur my Shell*, a separate extension. Your theme says that its bar is glass, and draws the glass itself.
+
+![The docks of Azure Vista, Sea Glass and Skyline Seven over the same evening lights. Behind each dock, the lights are out of focus](images/super-themes/glass.png)
+
+### To use a theme like that
+1. Install the extension **Blur my Shell** and turn it on, for example in the app Extension Manager.
+2. In **Dockster Settings…**, open **Colours and themes**. Leave **Blur my Shell** turned on, under **Dock colour** for the dock, and under **Colours of the start menu and fly-outs** for what opens from it. Both are on to begin with.
+3. Choose the theme under **Super themes**.
+
+How strong the blur is, you set in Blur my Shell: under **docks** for the bar, and under **popups** for fly-outs. Without that extension the theme works too. Its bar is then clear, and not blurred.
+
+Of the themes that come with Dockster, **Azure Vista**, **Sea Glass** and **Skyline Seven** are glass. The others have solid bars, so nothing changes for them.
+
+### To make one
+**1. Say that the bar is glass**, with `glass` on your `<dock>`. The number is how round its corners are, in units. Make it the same as the `round` of the bar you draw, so that the blur ends where your bar does. As a taskbar it has square corners by itself.
+
+**2. Draw the bar see-through.** Give its layers an `opacity`, or write colours with two more digits: `#rrggbbaa`. The last two say how solid the colour is, from `00` (not there) to `ff` (solid). `80` is about half. They work in the `fill` of a `<fill>`, and each colour of a blend can have its own:
+
+```xml
+<dock height="122" slots-at="3" padding="14" gap="4" bleed="40" glass="14">
+  <fill w="w" h="h" round="14" fill="#3f9be0 #1a5596 #0a2a55" opacity="0.5"/>
+  <fill x="2" y="2" w="w-4" h="h*0.5" round="12" fill="#ffffff66 #ffffff00"/>
+  <fill w="w" h="h" round="14" hole="1.6" fill="#ffffff #9fd4f8 #5fb0e8" opacity="0.85"/>
+</dock>
+```
+
+That is how Skyline Seven begins: a tinted pane, a soft sheen on its upper half, and a bright edge.
+
+Is your bar a shelf that the icons stand on, lower than they are? Then the blur should only be where the shelf is. Two numbers on `<dock>` say that. Sea Glass has both:
+
+| | |
+|---|---|
+| `glass-top="66"` | The blur starts so many units below the top of the bar |
+| `glass-sides="28"` | And so many units in from its ends, for a shelf with slanted ends. Only for a dock: a taskbar goes from edge to edge |
+
+`glass-top` counts for a taskbar too, so draw that as a shelf as well.
+
+**3. Do the same for fly-outs.** A `<panel>` is glass as soon as its `opacity` is below `1`. Over a blur it may be clearer, as nothing behind it distracts from the text. Say how clear with `glass`:
+
+```xml
+<panel colour="#f4f9fe" opacity="0.84" glass="0.76" ink="#0d2238" accent="#0f6cc4" accent-ink="#ffffff" button="#dbe9f6"/>
+```
+
+With Blur my Shell this one has an opacity of `0.76`, and without it `0.84`. If you leave `glass` out, it is `0.35`.
+
+Some advice:
+- **Try it over a light and a dark wallpaper.** Icons and text have to be easy to see on both. If they aren't, make the tint more solid.
+- **Try it without Blur my Shell** too. Not everybody has it.
+- **Keep shadows outside the bar.** One that is drawn under a see-through bar shows through it.
+
+## Reflections
+
+Icons and widgets can be mirrored in the bar they stand on, as if it were polished. It works for every theme, glass or not, and with or without Blur my Shell. Say how strong, from `0` (none) to `1`, with `reflect` on your `<dock>`:
+
+```xml
+<dock height="122" slots-at="3" padding="14" gap="4" bleed="40" reflect="0.5"/>
+```
+
+A reflection is the thing itself, upside down. When an icon grows, a clock ticks or a meter rises, its reflection does the same. It begins at the foot of the icon or widget and fades towards the lower edge of the bar.
+
+- **Leave room for it.** What is between the foot of the icons and the lower edge of the bar is all there is to see it on. Put the icons higher with a smaller `slots-at`, or make the bar higher with `height`.
+- **Does your bar have a front edge**, like the shelf of Sea Glass? Say where its top ends with `reflect-to`, in units from the top of the bar. Reflections stop there.
+- **Is there a gap between a widget and its reflection, or do they overlap?** Say where the widget stands with `stands-at` on its `<slot>` or `<orb>`, in units from its top. Without it, that is the lower edge of its icon, or `100` if it has none.
+
+Your bar is drawn under the reflections, so they show on it, whatever it is made of. Separators aren't mirrored, nor is anything a slot draws below the foot, such as the small lamps of Sea Glass in front of open apps.
+
 ## What a theme is made of
 These go straight into `<supertheme name="…">`. Only `<dock>` has to be there.
 
@@ -874,19 +989,20 @@ These go straight into `<supertheme name="…">`. Only `<dock>` has to be there.
 | `<light/>` | Where the light comes from | `from` (−120), `height` (45), `colour` (white), [`shades`, `pixels`](#comics-and-old-games) |
 | `<material/>` | Something to make things of | `name`, `dark`, `base`, `light`, `grain`, `size`, `streak`, `shine`, `gloss`, `wear`, `patina`, `patina-amount`, `turn`, [`pattern` and what goes with it](#bricks-planks-and-other-patterns), [`shades`, `pixels`](#comics-and-old-games) |
 | `<define>` | A part, to be used with `<use/>` | `name`, and [settings of your own](#parts-with-settings) |
-| `<dock>` | The bar | `height` (120), `slots-at` (10), `padding` (12), `gap` (8), `bleed` (30), `lower-seconds` (0.42), [`widgets`](#bring-widgets-along) |
+| `<dock>` | The bar | `height` (120), `slots-at` (10), `padding` (12), `gap` (8), `bleed` (30), `lower-seconds` (0.42), [`middle` (240), `ends` (60)](#icons-that-grow), [`glass`, `glass-top` (0), `glass-sides` (0)](#glass-with-blur-my-shell), [`reflect` (0), `reflect-to` (`height`)](#reflections), [`widgets`](#bring-widgets-along) |
 | `<slot>` | What an app or widget stands in | `for`, `width` (100), `bleed`, `layout` |
 | `<separator>` | The line between groups of apps. With `for="own"`: those the user added | `for`, `width` (20), `bleed` |
 | `<badge>` | [A counter or button on an icon](#counters-and-buttons-on-icons) | `for`: `count`, `sound`, `media` or `*`, `bleed`, `layout` |
 | `<focus/>` | [The ring round what the keyboard is on](#for-everyone) | `colour` (white), `edge` (black), `width` (6), `round` (14), `inset` (0) |
 | `<orb>` | A meter | `for`, `place`, `size` or `width` and `height`, `shows`, `overlap` (34), `lowered`, `when="lowered"`, `bleed`, `layout` |
 | `<widgets>` | A look for every widget | `material`, `accent`. In it: `<widget for="…" width="100" bleed="30">` |
-| `<panel>` | Fly-outs and menus | `colour`, `opacity` (1), `ink`, `accent`, `accent-ink`, `button`, `font`, `round` (12), `frame` (24), `padding` (14), `bleed` |
+| `<panel>` | Fly-outs and menus | `colour`, `opacity` (1), [`glass` (0.35)](#glass-with-blur-my-shell), `ink`, `accent`, `accent-ink`, `button`, `font`, `round` (12), `frame` (24), `padding` (14), `bleed` |
 | `<crest>` | An ornament on fly-outs, which may move. There can be 12 | `at` (`top`, `bottom`, `left`, `right`, or a corner such as `top-left`), `width`, `height`, `rise`: how far it sticks out, `bleed` |
 | `<corner>` | An end of the bar | `side` (`left` or `right`), `width`, `height`, `overlap` (34), `lowered`, `when="lowered"`, `bleed`, `layout` |
 | `<radial>` | The disc of the [radial dock](#the-radial-dock) | `gap` (6), `rim` (45), `bleed` |
 | `<arrow>` | The button to its next page | `width`, `height`, `bleed` |
 | `<topbar>` | [GNOME's top bar](#the-top-bar-and-the-rest-of-gnome) | `height` (32, from 24 to 80), `ink`, `bleed` (20) |
+| `<entry>` | [What lies behind an entry of the start menu](#entries-of-the-start-menu) | `bleed` |
 | `<topbutton>` | What lies behind a button on it | `for`: `clock`, `activities`, `system`, `other` or `*`, `bleed` |
 
 In brackets is what it is if you don't say.
@@ -964,7 +1080,8 @@ One sum can have up to 1000 numbers and signs, so you won't run out.
 
 | | When it shows | Where |
 |---|---|---|
-| `hover` | The pointer is on it, or the keyboard | Slots, orbs |
+| `hover` | The pointer is on it, or the keyboard | Slots, orbs, entries of the start menu |
+| `chosen` | It is the category you see, or its menu is open | Entries of the start menu |
 | `running` | The app has a window open | Slots |
 | `focused` | You are using it now | Slots |
 | `urgent` | It wants your attention | Slots |
@@ -996,12 +1113,26 @@ For `<widget for="…">`. All are 100 high, and 100 wide if you don't say.
 | `music-wide` | Music, if it shows the title too | the same | the same |
 | `background-apps` | One for each app in the background, or with `together="yes"` one for all of them | | `<apps/>` |
 | `workspaces` | One mark for each workspace | `current` | `number` |
-| `show-desktop` | The *Show desktop button* at the end of a taskbar | | |
+| `show-desktop` | The *Show desktop button* at the end of a taskbar. Or make it [a strip in the corner](#a-strip-in-the-corner) | | |
 | `notes` `mindmaps` `clipboard` `passwords` `screenshot` `magnifier` `startup` `pet` `tray` | Sticky notes, mind maps, clipboard, passwords, screenshots, magnifier, startup apps, desktop pet, system tray | | |
 
 The digital clock is a [slot of its own](#step-5-the-clock-and-separators), and meters are [orbs](#step-6-meters-as-orbs), unless the user chooses [another look](#more-looks-for-a-widget) for them. States can be in each other: `<state when="partly"><state when="night">…` is a cloudy night.
 
 **Only a part is different?** Dockster's signs are made of parts that you can replace. With a `<define name="sun">` of your own, all kinds of weather have your sun. The others are `moon`, `cloud` and `drop`.
+
+### A strip in the corner
+The *Show desktop button* can also be a slim strip in the very corner of the taskbar, as high as the bar. Give it a slot of its own, in place of a widget:
+
+```xml
+<slot for="show-desktop" width="22" bleed="26">
+  <fill x="0" y="-3" w="w" h="122" fill="#ffffff44 #ffffff11"/>
+  <state when="hover"><fill x="0" y="-3" w="w" h="122" fill="#ffffff" opacity="0.5"/></state>
+</slot>
+```
+
+Dockster puts it against the edge of the screen, and a click counts on all of the bar's height. A slot begins at the top of the icons, so to fill the bar, draw from minus your dock's `slots-at`, as high as the dock's `height`. Here, those are `3` and `122`. Azure Vista and Skyline Seven have such a strip.
+
+If a [corner](#step-10-corners-for-a-taskbar) or a large orb is at that end of your taskbar, the strip stays next to it.
 
 ### Bring widgets along
 An orb looks odd with nothing in it. So when someone puts on your theme, the meters for the orbs at its ends come along by themselves: with an `<orb for="cpu" place="left">`, the processor meter does.
@@ -1150,7 +1281,7 @@ A notification says what is wrong and where. The number is the line in your file
 | *`</slot>` is here, but `<state>` from line 12 is still open* | `</state>` is missing before it |
 | *"…" isn't right. Is a quote or a > missing?* | Look for a `"` that isn't closed on that line |
 | *"w-" isn't a size* | The sum isn't finished |
-| *"redd" isn't a colour* | Colours are `#rrggbb`, or a name from your `<colours>` |
+| *"redd" isn't a colour* | Colours are `#rrggbb`, or a name from your `<colours>`. Only the `fill` of a `<fill>` can have [see-through ones](#glass-with-blur-my-shell), `#rrggbbaa` |
 | *A `<panel>` can't have a `<state>`* | States, texts, icons and liquid can't be on a panel. [This can](#step-8-fly-outs-and-menus) |
 | *There is no picture "tile.png"* | It isn't in the theme's folder, or is spelled another way. Capitals matter |
 | *"…" isn't the name of a picture* | It has to be a png, jpg, webp or svg inside the theme's folder |

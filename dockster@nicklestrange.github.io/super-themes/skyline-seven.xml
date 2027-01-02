@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The city from above, after sunset: deep blue glass, chrome, and fine lines of light. The bar is glass: with Blur my
+     Shell, what is behind it blurs. -->
+<supertheme format="1" id="skyline-seven" name="Skyline Seven" author="Dockster">
+  <colours>
+    <colour name="ink" value="#0d2238"/>
+    <colour name="blue" value="#1f84e0"/>
+    <colour name="sky" value="#7fdcff"/>
+    <colour name="lamp" value="#ffd27a"/>
+    <colour name="neon" value="#ff5fa8"/>
+  </colours>
+  <light from="-115" height="48" colour="#f6fbff"/>
+  <material name="chrome" dark="#2c3c50" base="#b4c4d6" light="#ffffff" grain="0.04" size="3" shine="1.2" gloss="30"/>
+  <material name="asphalt" dark="#090f1a" base="#26344a" light="#7f9cc4" grain="0.3" size="1.6" shine="0.5" gloss="20"/>
+  <material name="azure" dark="#053a80" base="#2b93ee" light="#d4f2ff" shine="1.2" gloss="36"/>
+  <material name="red" dark="#7a0c10" base="#f0443c" light="#ffd6c8" shine="1.1" gloss="34"/>
+  <material name="yellow" dark="#8a4a02" base="#ffc02c" light="#fff8cc" shine="1.1" gloss="34"/>
+  <material name="green" dark="#0c5214" base="#4cc83c" light="#e6ffc8" shine="1.1" gloss="34"/>
+  <material name="white" dark="#8fa2b8" base="#f2f7fc" light="#ffffff" shine="0.6" gloss="24"/>
+
+  <!-- ==== Parts ==== -->
+  <define name="shade"><fill x="11" y="86" w="78" h="11" round="6" blur="5" fill="#00060f" opacity="0.6"/></define>
+  <define name="ball-gloss">
+    <fill d="M 10 46 C 12 18 32 6 50 6 C 68 6 88 18 90 46 C 76 39 62 37 50 37 C 38 37 24 39 10 46 Z" fill="#ffffff #ffffff22" opacity="0.72"/>
+    <glow cx="50" cy="86" r="34" colour="sky" opacity="0.6"/>
+  </define>
+
+  <!-- ==== The bar: deep blue glass with a line of light ==== -->
+  <define name="glass" round="14">
+    <fill w="w" h="h" round="{round}" fill="#3f9be0 #1a5596 #0a2a55" opacity="0.48"/>
+    <!-- Depth: darker towards the middle, and a line of light along its foot -->
+    <fill w="w" h="h" round="{round}" fill="#04122aaa #04122a22 #04122a88"/>
+    <shader x="0" y="h-16" w="w" h="16" speed="0.25" colour="#39a8ff #b9a4ff">
+      float side = smoothstep(0.0, 0.16, uv.x) * (1.0 - smoothstep(0.84, 1.0, uv.x));
+      float line = exp(0.0 - abs(uv.y - 0.80) * 26.0), haze = exp(0.0 - abs(uv.y - 0.80) * 5.0) * 0.34;
+      float calm = 0.82 + 0.18 * sin(time + uv.x * 5.0);
+      vec3 hue = mix(colour, colour2, 0.5 + 0.5 * sin(uv.x * 4.0 - time * 0.7));
+      result = vec4(mix(hue, vec3(1.0), line * 0.55), min(1.0, line + haze) * side * calm);
+    </shader>
+    <shader w="w" h="h" round="{round}" speed="0.15" colour="sky #b8c8ff">
+      // Curved glass: a soft highlight above, light caught in the thick edges and below
+      float away = min(min(uv.x, 1.0 - uv.x) * size.x, min(uv.y, 1.0 - uv.y) * size.y);
+      float rim = exp(0.0 - away / 6.5) * 0.33;
+      float top = (1.0 - smoothstep(0.22, 0.66, uv.y)) * (0.27 - 0.31 * uv.y);
+      float low = pow(uv.y, 4.0) * 0.16;
+      // Two wide reflections that glide by
+      float k = fract((p.x + p.y * 0.8) / 980.0 + 0.10 * sin(time) + 0.35);
+      float gleam = smoothstep(0.04, 0.17, k) * (1.0 - smoothstep(0.17, 0.36, k)) + 0.5 * smoothstep(0.37, 0.42, k) * (1.0 - smoothstep(0.42, 0.49, k));
+      float white = rim + top + low + gleam * 0.18;
+      vec3 tint = mix(colour, colour2, 0.5 + 0.5 * cos(p.x * 0.0021 + time));
+      float all = white + 0.08;
+      result = vec4((vec3(1.0) * white + tint * 0.08) / all, min(0.9, all));
+    </shader>
+  </define>
+  <dock height="122" slots-at="3" padding="14" gap="4" bleed="40" glass="14" reflect="0.5">
+    <group layout="dock">
+      <fill x="4" y="10" w="w-8" h="h-4" round="16" blur="9" fill="#00060f" opacity="0.5"/>
+      <use part="glass" round="14"/>
+      <fill w="w" h="h" round="14" hole="1.6" fill="#06182e" opacity="0.85"/>
+      <fill x="1.6" y="1.6" w="w-3.2" h="h-3.2" round="12.5" hole="1.6" fill="#ffffff #9fd4f8 #5fb0e8" opacity="0.85"/>
+    </group>
+    <group layout="taskbar">
+      <use part="glass" round="0"/>
+      <fill x="0" y="0" w="w" h="1.6" fill="#06182e"/>
+      <fill x="0" y="1.6" w="w" h="1.8" fill="#e2f6ff" opacity="0.85"/>
+    </group>
+  </dock>
+
+  <!-- A pane of glass for open apps, in the light of a street lamp when in use -->
+  <define name="pane-of" tint="#ffffff66 #ffffff22 #7fdcff55">
+    <fill x="1" y="2" w="w-2" h="96" round="9" fill="#04142a" opacity="0.7"/>
+    <fill x="2.5" y="3.5" w="w-5" h="93" round="7.5" fill="#1c5c9c #0c3668" opacity="0.55"/>
+    <fill x="2.5" y="3.5" w="w-5" h="93" round="7.5" fill="{tint}"/>
+    <fill x="4" y="5" w="w-8" h="40" round="6" fill="#ffffff #ffffff33" opacity="0.38"/>
+    <fill x="2.5" y="3.5" w="w-5" h="93" round="7.5" hole="1.6" fill="#ffffff #a6d4f0 #d8f4ff" opacity="0.8"/>
+  </define>
+  <slot for="*" bleed="26">
+    <state when="running"><use part="pane-of"/></state>
+    <state when="focused"><use part="pane-of" tint="#ffffff88 #7fdcff44 #7fdcffdd"/><glow cx="w/2" cy="92" r="46" colour="sky" opacity="0.8"/></state>
+    <state when="hover"><use part="pane-of" tint="#ffffff99 #ffe2a633 #ffd27acc"/><glow cx="w/2" cy="88" r="48" colour="lamp" opacity="0.85"/></state>
+    <state when="urgent"><use part="pane-of" tint="#ffb08a #e8501c"/><glow cx="w/2" cy="70" r="54" colour="#ff8a3c" animate="pulse" seconds="1.2"/></state>
+    <icon inset="11"/>
+    <state when="running"><fill x="w/2-7" y="94" w="14" h="3.5" round="1.7" fill="#d8f4ff"/></state>
+    <state when="focused"><fill x="10" y="93.5" w="w-20" h="4" round="2" fill="#ffffff #7fdcff"/></state>
+    <state when="hover"><sheen x="3" y="4" w="w-6" h="92" opacity="0.6" seconds="0.7"/></state>
+  </slot>
+
+  <!-- The time on a board as in a station: each half on a flap of its own -->
+  <define name="departures">
+    <fill x="4" y="88" w="228" h="10" round="5" blur="4" fill="#00060f" opacity="0.6"/>
+    <plate x="2" y="4" w="232" h="91" round="11" material="asphalt" bevel="4" shadow="4"/>
+    <fill x="8" y="10" w="220" h="51" round="6" fill="#26313f #161d28"/>
+    <fill x="8" y="10" w="220" h="25" round="6" fill="#4a5a6e #2c3846"/>
+    <text field="time" font="Cantarell, Adwaita Sans, Inter, Sans" x="12" y="10" w="212" h="51" size="47" weight="800" fill="#ffffff #ffe2a0" align="middle"/>
+    <fill x="8" y="34.6" w="220" h="1.8" fill="#05080d" opacity="0.8"/>
+    <mirror at="118"><plate x="5" y="30" w="6" h="11" round="2" material="chrome" bevel="2" shadow="1"/></mirror>
+    <text field="date" font="Cantarell, Adwaita Sans, Inter, Sans" x="12" y="62" w="212" h="28" size="23" weight="700" colour="#ffc24a" align="middle"/>
+  </define>
+  <slot for="clock" stands-at="95" width="236" bleed="20"><use part="departures"/></slot>
+  <slot for="widget" bleed="26">
+    <state when="hover"><use part="pane-of" tint="#ffffff77 #ffffff11 #ffd27a99"/><glow cx="w/2" cy="88" r="44" colour="lamp" opacity="0.7"/></state>
+    <symbol inset="5" colour="#ffffff"/>
+  </slot>
+
+  <!-- Show desktop: a strip of glass in the corner of the taskbar, as high as that is -->
+  <slot for="show-desktop" width="22" bleed="26">
+    <fill x="0" y="0.4" w="w" h="118.6" fill="#ffffff44 #ffffff0c #7fdcff33"/>
+    <state when="hover"><fill x="0" y="0.4" w="w" h="118.6" fill="#ffffffaa #ffe2a655 #ffd27acc"/><glow cx="w/2" cy="100" r="40" colour="lamp" opacity="0.7"/></state>
+    <fill x="0" y="0.4" w="1.6" h="118.6" fill="#06182e" opacity="0.9"/><fill x="1.6" y="0.4" w="1.4" h="118.6" fill="#ffffff #9fd4f8 #d8f4ff" opacity="0.85"/>
+  </slot>
+
+  <!-- A line cut into the glass -->
+  <separator width="18" bleed="12">
+    <fill x="8" y="16" w="1.5" h="68" fill="#04122a00 #04122acc #04122a00"/><fill x="9.5" y="16" w="1.5" h="68" fill="#ffffff00 #e6f6ffcc #ffffff00"/>
+    <glow x="8" y="34" w="3" h="32" blur="5" colour="#39a8ff" opacity="0.6"/>
+  </separator>
+
+  <!-- ==== Meters: a gauge of light round a dial of dark glass ==== -->
+  <define name="meter" lit="#7fdcff" end="#c8f2ff">
+    <fill x="7" y="11" w="86" h="88" round="44" blur="5" fill="#00060f" opacity="0.6"/>
+    <plate cx="50" cy="50" r="48" material="chrome" bevel="3" shadow="3"/>
+    <fill cx="50" cy="50" r="44.5" fill="#16335a #0a1a34 #040b18"/>
+    <shader field="level" x="5" y="5" w="90" h="90" round="45" colour="{lit} {end}" speed="0.3">
+      vec2 c = (uv - vec2(0.5)) * 2.0;
+      float d = length(c);
+      // From the lower left, over the top, to the lower right
+      float turn = fract(atan(c.x, 0.0 - c.y) / 6.28318 + 0.5);
+      float part = clamp((turn - 0.125) / 0.75, 0.0, 1.0);
+      float there = smoothstep(0.120, 0.130, turn) * (1.0 - smoothstep(0.870, 0.880, turn));
+      float ring = smoothstep(0.76, 0.79, d) * (1.0 - smoothstep(0.91, 0.94, d)) * there;
+      float lit = ring * (1.0 - smoothstep(level - 0.006, level + 0.006, part));
+      float haze = exp(0.0 - abs(d - 0.85) * 9.0) * there * (1.0 - smoothstep(level - 0.02, level + 0.05, part)) * 0.42;
+      float tip = exp(0.0 - abs(part - level) * 46.0) * ring;
+      vec3 hue = mix(colour, colour2, part);
+      vec3 all = mix(vec3(0.16, 0.27, 0.42), mix(hue, vec3(1.0), tip * 0.8), max(lit, tip));
+      result = vec4(mix(hue, all, ring), max(ring * 0.95, haze));
+    </shader>
+    <fill d="M 12 44 C 15 22 33 11 50 11 C 67 11 85 22 88 44 C 74 36 62 34 50 34 C 38 34 26 36 12 44 Z" y="11" h="33" fill="#ffffff66 #ffffff0a"/>
+    <text field="value" font="Cantarell, Adwaita Sans, Inter, Sans" x="12" y="30" w="76" h="32" size="25" weight="800" colour="#ffffff" align="middle"/>
+    <text field="name" font="Cantarell, Adwaita Sans, Inter, Sans" x="20" y="55.5" w="60" h="27" size="17" weight="800" colour="{end}" align="middle"/>
+    <state when="hover"><glow cx="50" cy="50" r="51" inner-r="45" blur="6" colour="{lit}"/></state>
+    <state when="low"><glow cx="50" cy="50" r="51" inner-r="45" blur="7" colour="#ff4a2c" animate="pulse" seconds="1.2"/></state>
+  </define>
+  <orb stands-at="98" for="*" place="row" size="100" bleed="26" shows="used"><use part="meter"/></orb>
+  <orb stands-at="98" for="cpu" place="row" size="100" bleed="26" shows="used"><use part="meter" lit="#ff8a1e" end="#ffe09a"/></orb>
+  <orb stands-at="98" for="memory" place="row" size="100" bleed="26" shows="used"><use part="meter" lit="#1fa8ff" end="#b4f0ff"/></orb>
+  <orb stands-at="98" for="gpu" place="row" size="100" bleed="26" shows="used"><use part="meter" lit="#3ccf5a" end="#d6ffb0"/></orb>
+  <orb stands-at="98" for="disk" place="row" size="100" bleed="26" shows="used"><use part="meter" lit="#d85cff" end="#ffc8f0"/></orb>
+
+  <!-- ==== Widgets ==== -->
+  <define name="sun"><glow cx="50" cy="50" r="50" colour="#ffe08a" opacity="0.8"/><plate cx="50" cy="50" r="29" material="yellow" bevel="22" shadow="2"/></define>
+  <define name="moon"><glow cx="50" cy="50" r="46" colour="#dcecff" opacity="0.6"/><plate d="M 62 14 C 34 16 20 40 30 62 C 40 84 68 88 84 70 C 62 74 46 60 47 42 C 47.5 30 53 20 62 14 Z" material="white" bevel="9" shadow="3"/></define>
+  <define name="cloud"><plate d="M 26 76 C 4 76 4 48 24 48 C 24 24 58 18 64 40 C 84 34 98 54 88 68 C 84 76 78 76 74 76 Z" material="white" bevel="12" shadow="5"/></define>
+  <define name="drop"><plate d="M 0 0 C 8 12 8 20 0 21 C -8 20 -8 12 0 0 Z" material="azure" bevel="5" shadow="2"/></define>
+  <!-- Small lit windows: 3 across -->
+  <define name="lights" across="3" down="4" lit="#ffe2a0"><repeat count="{down}" y-step="8"><repeat count="{across}" x-step="7"><fill x="0" y="0" w="4" h="5" round="0.8" fill="{lit}"/></repeat></repeat></define>
+  <widgets material="azure" accent="yellow">
+    <!-- The whole city in a ball of glass -->
+    <widget for="start-menu" width="114" bleed="28">
+      <group x="7">
+        <glow cx="50" cy="50" r="60" colour="sky" opacity="0.55"/>
+        <fill cx="50" cy="50" r="46" fill="#0a2a66 #2f7fd0 #ffc27a #ff8a5c"/>
+        <fill cx="50" cy="60" r="15" fill="#fffbe0 #ffd05c"/>
+        <repeat count="16" turn="22.5" cx="50" cy="60"><fill d="M 48.5 41 L 50 16 L 51.5 41 Z" fill="#fff3c0" opacity="0.5"/></repeat>
+        <plate d="M 15 82 V 52 H 29 V 90 Z" material="red" bevel="2" shadow="3"/><plate d="M 31 92 V 30 L 38 24 L 46 30 V 95 Z" material="azure" bevel="2" shadow="3"/>
+        <plate d="M 48 96 V 42 H 63 V 94 Z" material="green" bevel="2" shadow="3"/><plate d="M 65 93 V 34 L 72 28 L 79 34 V 86 Z" material="yellow" bevel="2" shadow="3"/>
+        <use part="lights" x="18" y="57" across="2"/><use part="lights" x="34" y="36" across="2" down="6" lit="#ffffff"/><use part="lights" x="51.5" y="48" across="2" down="5" lit="#ffffff"/><use part="lights" x="68" y="40" across="2" down="5" lit="#ffffff"/>
+        <fill d="M 5 74 C 20 80 80 80 95 74 C 90 88 72 96 50 96 C 28 96 10 88 5 74 Z" fill="#1c5c9c #04142a"/>
+        <fill cx="50" cy="50" r="46" inner="9" fill="#001230" opacity="0.7"/>
+        <use part="ball-gloss"/>
+        <plate cx="50" cy="50" r="50" inner-r="44.5" material="chrome" bevel="2.6" shadow="5"/>
+      </group>
+    </widget>
+    <!-- Stuck on the window of an office -->
+    <widget for="notes">
+      <use part="shade"/>
+      <group x="26" y="6" turn="7"><plate x="0" y="0" w="62" h="66" round="2" material="red" bevel="1.5" shadow="4"/></group>
+      <group x="10" y="18" turn="-5">
+        <fill x="2" y="4" w="72" h="72" blur="4" fill="#00060f" opacity="0.5"/>
+        <fill d="M 0 0 H 74 V 56 C 72 66 66 72 56 74 H 0 Z" fill="#fff6a8 #ffe05c #ffc42c"/>
+        <fill d="M 56 74 C 58 66 62 60 74 56 C 72 66 66 72 56 74 Z" fill="#fffbe0 #e8a81c"/>
+        <fill d="M 10 50 V 32 H 18 V 24 H 28 V 38 H 34 V 18 H 44 V 30 H 52 V 40 H 60 V 50 Z" fill="#8a5a10"/><fill x="10" y="56" w="36" h="4" round="2" fill="#8a5a10" opacity="0.7"/>
+      </group>
+      <plate cx="48" cy="16" r="9" material="azure" bevel="7" shadow="5"/>
+    </widget>
+    <!-- Thoughts as a map of the underground -->
+    <widget for="mindmaps">
+      <use part="shade"/>
+      <plate x="4" y="6" w="92" h="86" round="13" material="white" bevel="4" shadow="6"/>
+      <plate d="M 12 30 H 36 L 62 62 H 90" stroke="7" ends="round" material="red" bevel="2" shadow="1"/>
+      <plate d="M 20 82 V 66 L 44 42 L 74 16" stroke="7" ends="round" material="azure" bevel="2" shadow="1"/>
+      <plate d="M 12 52 H 62 L 84 30" stroke="7" ends="round" material="green" bevel="2" shadow="1"/>
+      <repeat count="1"><fill cx="14" cy="30" r="5.5" fill="#14202e"/><fill cx="14" cy="30" r="3.4" fill="#ffffff"/><fill cx="88" cy="62" r="5.5" fill="#14202e"/><fill cx="88" cy="62" r="3.4" fill="#ffffff"/><fill cx="20" cy="82" r="5.5" fill="#14202e"/><fill cx="20" cy="82" r="3.4" fill="#ffffff"/><fill cx="74" cy="16" r="5.5" fill="#14202e"/><fill cx="74" cy="16" r="3.4" fill="#ffffff"/><fill cx="84" cy="31" r="5.5" fill="#14202e"/><fill cx="84" cy="31" r="3.4" fill="#ffffff"/></repeat>
+      <plate cx="50" cy="46" r="13" material="asphalt" bevel="3" shadow="3"/><fill cx="50" cy="46" r="8" fill="#ffffff"/>
+      <group cx="50" cy="46" animate="pulse" seconds="3"><fill cx="50" cy="46" r="5" fill="#ffc02c"/></group>
+    </widget>
+    <!-- The plans for the next tower -->
+    <widget for="clipboard">
+      <use part="shade"/>
+      <plate x="12" y="10" w="76" h="84" round="8" material="asphalt" bevel="4" shadow="6"/>
+      <fill x="18" y="20" w="64" h="68" round="3" fill="#2f86e0 #0f4a9c"/>
+      <repeat count="6" y-step="11"><fill x="18" y="27" w="64" h="0.9" fill="#bfe2ff" opacity="0.4"/></repeat><repeat count="5" x-step="11"><fill x="27" y="20" w="0.9" h="68" fill="#bfe2ff" opacity="0.4"/></repeat>
+      <plate d="M 28 82 V 54 H 42 V 36 L 51 28 L 60 36 V 82 M 60 60 H 73 V 82 M 24 82 H 77" stroke="3.2" ends="round" material="white" bevel="1"/>
+      <use part="lights" x="46" y="42" across="2" down="4" lit="#ffffff"/>
+      <plate x="31" y="3" w="38" h="17" round="6" material="chrome" bevel="5" shadow="4"/><fill cx="50" cy="10" r="3.5" fill="#14202e"/>
+    </widget>
+    <!-- The key card of a hotel -->
+    <widget for="passwords">
+      <use part="shade"/>
+      <group x="30" y="6" turn="14"><plate x="0" y="0" w="54" h="78" round="8" material="asphalt" bevel="3" shadow="5"/></group>
+      <group x="12" y="16" turn="-9">
+        <plate x="0" y="0" w="56" h="80" round="8" material="azure" bevel="4" shadow="6"/>
+        <fill d="M 4 62 V 44 H 13 V 34 H 23 V 50 H 30 V 26 H 41 V 42 H 52 V 62 Z" fill="#ffffff" opacity="0.35"/>
+        <plate x="8" y="12" w="20" h="16" round="4" material="yellow" bevel="3" shadow="2"/><fill d="M 8 19 H 28 V 21 H 8 Z M 17 12 H 19 V 28 H 17 Z" fill="#8a5a10" opacity="0.7"/>
+        <fill d="M 4 8 C 4 5 6 4 8 4 H 50 L 4 50 Z" fill="#ffffff #ffffff11" opacity="0.3"/>
+        <fill x="0" y="66" w="56" h="7" fill="#0a1a2e"/>
+      </group>
+      <plate cx="74" cy="76" r="17" material="green" bevel="6" shadow="5"/>
+      <plate d="M 69 74 V 70 C 69 63 79 63 79 70 V 74" stroke="3.6" material="white" bevel="1"/><fill x="65.5" y="73" w="17" h="12" round="2.5" fill="#ffffff"/>
+    </widget>
+    <!-- Out on the kerb -->
+    <widget for="trash">
+      <use part="shade"/>
+      <mirror at="50"><plate cx="27" cy="90" r="7" material="asphalt" bevel="4"/></mirror>
+      <state when="items"><group x="0" y="0"><plate d="M 30 30 L 36 8 L 54 12 L 52 32 Z" material="white" bevel="2" shadow="2"/></group></state>
+      <state when="full"><plate d="M 24 32 L 28 6 L 46 8 L 46 32 Z" material="white" bevel="2" shadow="2"/><plate cx="62" cy="20" r="15" material="asphalt" bevel="10" shadow="3"/><plate d="M 46 30 L 44 12 L 58 4 L 62 28 Z" material="yellow" bevel="2" shadow="2"/></state>
+      <plate d="M 15 32 H 85 L 78 84 C 77.5 88 75 90 71 90 H 29 C 25 90 22.5 88 22 84 Z" material="green" bevel="8" shadow="5"/>
+      <mirror at="50"><fill d="M 26 40 H 32 L 35 82 H 30 Z" fill="#0c5214" opacity="0.5"/></mirror>
+      <repeat count="3" turn="120" cx="50" cy="61"><fill d="M 42 45 L 50 41 L 58 45 L 61 51 L 65 49 L 62 60 L 51 57 L 55 54 L 52 49 H 48 L 46 53 L 39 50 Z" fill="#ffffff"/></repeat>
+      <plate x="9" y="25" w="82" h="11" round="5" material="green" bevel="5" shadow="4"/>
+    </widget>
+    <widget for="music"><use part="jukebox"/></widget>
+    <widget for="music-wide" width="430">
+      <plate x="44" y="10" w="382" h="80" round="12" material="asphalt" bevel="3.5" shadow="4"/>
+      <fill x="50" y="16" w="370" h="68" round="8" fill="#0c1626 #152a48"/><fill x="50" y="16" w="370" h="30" round="8" fill="#ffffff #ffffff11" opacity="0.16"/>
+      <use part="jukebox"/>
+      <text field="title" font="Cantarell, Adwaita Sans, Inter, Sans" x="106" y="12" w="306" h="43" size="33" weight="700" colour="#ffffff" align="start"/>
+      <text field="artist" font="Cantarell, Adwaita Sans, Inter, Sans" x="106" y="52" w="306" h="32" size="25" weight="700" colour="#ffc24a" align="start"/>
+    </widget>
+    <!-- Green: nothing waits. Amber: something does. All dark: do not disturb -->
+    <widget for="notifications">
+      <use part="shade"/>
+      <mirror at="50"><plate d="M 30 14 H 14 C 14 24 20 30 30 32 Z M 30 40 H 14 C 14 50 20 56 30 58 Z M 30 66 H 14 C 14 76 20 82 30 84 Z" material="asphalt" bevel="2.5" shadow="3"/></mirror>
+      <plate x="26" y="3" w="48" h="92" round="14" material="asphalt" bevel="6" shadow="6"/>
+      <repeat count="3" y-step="28"><fill cx="50" cy="21" r="12.5" fill="#04080f"/></repeat>
+      <plate cx="50" cy="21" r="11" material="red" bevel="8"/><plate cx="50" cy="49" r="11" material="yellow" bevel="8"/><plate cx="50" cy="77" r="11" material="green" bevel="8"/>
+      <fill cx="50" cy="21" r="11.2" fill="#04080f" opacity="0.72"/><fill cx="50" cy="49" r="11.2" fill="#04080f" opacity="0.72"/>
+      <glow cx="50" cy="77" r="24" colour="#6cff4a" opacity="0.5"/>
+      <state when="waiting">
+        <fill cx="50" cy="77" r="11.5" fill="#0a1a0c" opacity="0.85"/>
+        <plate cx="50" cy="49" r="11.5" material="yellow" bevel="8"/><glow cx="50" cy="49" r="42" colour="#ffc02c" animate="pulse" seconds="1.4"/>
+      </state>
+      <state when="quiet">
+        <fill cx="50" cy="77" r="11.5" fill="#0a1a0c" opacity="0.9"/><plate cx="50" cy="21" r="11.5" material="red" bevel="8"/><glow cx="50" cy="21" r="22" colour="#ff4a3c" opacity="0.7"/>
+        <use part="moon" x="27" y="26" scale="0.46"/>
+      </state>
+      <repeat count="3" y-step="28"><plate d="M 36 20 C 37 5 63 5 64 20 L 60 17 C 56 11 44 11 40 17 Z" material="asphalt" bevel="2" shadow="3"/></repeat>
+    </widget>
+    <!-- Each workspace a house. Where you are, the lights are on -->
+    <widget for="workspaces" width="52">
+      <fill x="11" y="36" w="30" h="58" round="2" fill="#4f6fa8 #1c3560 #0b1a36"/><fill x="11" y="36" w="30" h="58" round="2" hole="1.4" fill="#a8cdf0" opacity="0.7"/>
+      <use part="lights" x="17" y="43" down="6" lit="#0a1830"/>
+      <state when="current">
+        <glow cx="26" cy="50" r="38" colour="lamp" opacity="0.9"/>
+        <fill d="M 6 20 L 26 4 L 46 20 Z" y="4" h="16" fill="#d8f4ff #3f8ccc"/><fill x="6" y="19" w="40" h="76" round="2" fill="#8cc8f4 #2c6cae #0c2a54"/><fill x="6" y="19" w="40" h="76" round="2" hole="1.8" fill="#ffffff #8fd0ff"/>
+        <use part="lights" x="11.5" y="27" across="4" down="8" lit="#fff0b8"/>
+      </state>
+    </widget>
+    <!-- All aboard -->
+    <widget for="tray">
+      <use part="shade"/>
+      <plate x="13" y="86" w="74" h="7" round="3" material="asphalt" bevel="3"/>
+      <plate d="M 12 30 C 12 12 24 6 50 6 C 76 6 88 12 88 30 V 74 C 88 82 82 88 74 88 H 26 C 18 88 12 82 12 74 Z" material="red" bevel="8" shadow="6"/>
+      <fill x="36" y="11" w="28" h="10" round="3" fill="#0a1626"/><fill x="41" y="14" w="18" h="4" round="1" fill="#ffc24a"/>
+      <fill x="20" y="26" w="60" h="28" round="6" fill="#0c2a4c #2f86c8"/>
+      <fill x="23" y="29" w="15" h="22" round="3" fill="#8affc0 #18a06a"/><fill x="42.5" y="29" w="15" h="22" round="3" fill="#9fe4ff #1f84e0"/><fill x="62" y="29" w="15" h="22" round="3" fill="#ffe28a #f0982c"/>
+      <fill d="M 20 32 C 20 28 22 26 26 26 H 60 L 34 54 H 26 C 22 54 20 52 20 48 Z" fill="#ffffff" opacity="0.28"/>
+      <plate x="12" y="58" w="76" h="7" material="white" bevel="2"/>
+      <mirror at="50"><plate cx="25" cy="75" r="7" material="chrome" bevel="2"/><fill cx="25" cy="75" r="4.8" fill="#ffffff #ffe28a"/></mirror>
+      <plate x="40" y="70" w="20" h="11" round="3" material="asphalt" bevel="2"/>
+    </widget>
+    <!-- A camera that sees the skyline -->
+    <widget for="screenshot">
+      <use part="shade"/>
+      <plate x="12" y="16" w="20" h="12" round="4" material="chrome" bevel="4"/><plate d="M 34 24 L 40 8 H 62 L 68 24 Z" material="asphalt" bevel="5" shadow="3"/>
+      <plate x="4" y="22" w="92" h="68" round="11" material="asphalt" bevel="6" shadow="6"/><plate x="4" y="22" w="92" h="15" round="7" material="chrome" bevel="4"/>
+      <plate cx="50" cy="58" r="31" material="chrome" bevel="5" shadow="5"/><plate cx="50" cy="58" r="26" material="asphalt" bevel="3"/>
+      <fill cx="50" cy="58" r="21" fill="#12306e #c8649c #ffb86a"/>
+      <fill d="M 30 64 H 35 V 54 H 41 V 60 H 45 V 46 H 53 V 57 H 57 V 51 H 64 V 62 H 70 C 68 73 60 79 50 79 C 40 79 32 73 30 64 Z" fill="#081830"/>
+      <repeat count="4" y-step="6"><fill x="47" y="50" w="1.8" h="2.5" fill="#ffe2a0"/><fill x="50.3" y="50" w="1.8" h="2.5" fill="#ffe2a0"/></repeat>
+      <fill d="M 31 53 C 35 40 46 36 57 38 C 47 42 38 46 31 53 Z" fill="#ffffff" opacity="0.85"/>
+      <plate cx="85" cy="47" r="4" material="red" bevel="3"/>
+    </widget>
+    <!-- Where was it again? -->
+    <widget for="magnifier">
+      <use part="shade"/>
+      <plate d="M 66 66 L 90 90" stroke="15" ends="round" material="asphalt" bevel="6" shadow="5"/><plate d="M 65 65 L 71 71" stroke="17" material="chrome" bevel="5"/>
+      <fill cx="42" cy="42" r="34" fill="#f2f6ee"/>
+      <fill d="M 9 36 L 74 22 L 76 32 L 9 47 Z M 30 10 L 40 8 L 56 73 L 46 76 Z" fill="#ffd25c"/>
+      <fill d="M 46 9 C 58 10 66 15 71 21 L 48 26 Z" fill="#8ad46c"/><fill d="M 51 46 L 75 41 C 75 54 69 64 58 71 Z" fill="#7cc8f4"/><fill d="M 10 50 L 38 44 L 44 72 C 26 76 12 64 10 50 Z" fill="#d4dce4"/>
+      <group cx="42" cy="52" animate="float" seconds="2.4" amount="3"><plate d="M 42 54 C 30 38 27 33 27 27 C 27 8 57 8 57 27 C 57 33 54 38 42 54 Z" material="red" bevel="7" shadow="5"/><fill cx="42" cy="27" r="6" fill="#ffffff"/></group>
+      <fill d="M 12 38 C 15 16 34 9 46 11 C 58 13 68 22 72 36 C 52 28 32 29 12 38 Z" fill="#ffffff #ffffff33" opacity="0.5"/>
+      <plate cx="42" cy="42" r="40" inner-r="32" material="chrome" bevel="4" shadow="5"/>
+    </widget>
+    <!-- Up, over the roofs -->
+    <widget for="startup">
+      <group cx="50" cy="50" animate="float" seconds="5" amount="3">
+        <plate d="M 50 1 C 78 1 90 20 86 38 C 82 54 66 62 60 72 H 40 C 34 62 18 54 14 38 C 10 20 22 1 50 1 Z" material="red" bevel="14" shadow="5"/>
+        <plate d="M 50 1 C 66 2 74 20 71 38 C 69 54 60 62 56 72 H 44 C 40 62 31 54 29 38 C 26 20 34 2 50 1 Z" material="yellow" bevel="6"/>
+        <plate d="M 50 1 C 58 3 60 20 59 38 C 58 54 54 62 53 72 H 47 C 46 62 42 54 41 38 C 40 20 42 3 50 1 Z" material="azure" bevel="5"/>
+        <fill d="M 24 30 C 24 14 36 6 46 6 C 34 14 30 24 30 38 C 26 38 24 34 24 30 Z" fill="#ffffff" opacity="0.6"/>
+        <group animate="flicker" seconds="0.9"><fill d="M 46 82 C 44 76 50 74 50 69 C 51 74 56 76 54 82 Z" fill="#ffffff #ffb03c"/></group>
+        <fill d="M 40 72 L 43 84 H 41.5 L 38.5 72 Z M 60 72 L 57 84 H 58.5 L 61.5 72 Z" fill="#dcecff"/>
+        <plate d="M 38 83 H 62 L 60 97 C 59 99 57 99 56 99 H 44 C 43 99 41 99 40 97 Z" material="yellow" bevel="4" shadow="4"/>
+      </group>
+    </widget>
+    <!-- A pigeon. Every city has one -->
+    <widget for="pet">
+      <use part="shade"/>
+      <plate d="M 40 82 V 92 M 34 93 H 46 M 56 82 V 92 M 50 93 H 62" stroke="4.5" ends="round" material="red" bevel="2"/>
+      <plate d="M 20 52 L 0 74 C 10 80 22 78 32 74 Z" material="asphalt" bevel="5" shadow="3"/>
+      <plate d="M 62 34 C 78 44 82 62 72 76 C 62 88 34 88 22 76 C 10 62 22 44 42 42 C 50 41 54 38 62 34 Z" material="chrome" bevel="14" shadow="5"/>
+      <plate d="M 52 42 C 50 24 54 8 70 8 C 86 8 88 24 82 34 C 80 42 80 50 76 58 C 66 64 54 56 52 42 Z" material="asphalt" bevel="9" shadow="2"/>
+      <fill d="M 53 42 C 62 48 72 48 80.5 41 C 80 48 79 53 76 58 C 66 64 54 56 53 42 Z" fill="#4affb0 #a05cff" opacity="0.75"/>
+      <plate d="M 84 20 L 99 27 L 84 31 Z" material="yellow" bevel="3" shadow="2"/>
+      <fill cx="73" cy="21" r="6.5" fill="#ffb03c"/><fill cx="74" cy="21" r="3.6" fill="#0a0f18"/><fill cx="73" cy="19.5" r="1.4" fill="#ffffff"/>
+      <plate d="M 20 58 C 30 46 48 50 56 60 C 48 76 28 78 14 72 Z" material="chrome" bevel="6" shadow="4"/><fill d="M 22 68 C 32 72 44 70 51 62 L 53 66 C 46 75 32 77 20 72 Z" fill="#14202e" opacity="0.8"/>
+    </widget>
+    <!-- The view from the office, in the weather of the moment -->
+    <widget for="weather">
+      <use part="sky"/>
+      <use part="city"/>
+      <state when="rain"><use part="falling-rain"/></state><state when="showers"><use part="falling-rain"/></state>
+      <state when="storm"><use part="falling-rain"/><group animate="blink" seconds="2.4"><plate d="M 54 12 L 38 40 H 49 L 43 62 L 66 32 H 54 L 62 12 Z" material="yellow" bevel="4" shadow="3"/></group></state>
+      <state when="snow"><repeat count="5" x-step="16" take="turns"><group animate="float" seconds="4" amount="5"><plate cx="18" cy="40" r="4" material="white" bevel="3"/></group><group animate="float" seconds="5" amount="6" delay="1"><plate cx="18" cy="54" r="4" material="white" bevel="3"/></group></repeat></state>
+      <state when="fog"><repeat count="3" y-step="13"><group animate="slide" seconds="9" amount="5"><fill x="13" y="34" w="74" h="8" round="4" blur="2.5" fill="#ffffff" opacity="0.8"/></group></repeat></state>
+      <state when="wind"><group animate="slide" seconds="4" amount="5"><plate d="M 16 30 C 36 22 50 38 72 28 C 82 22 76 12 68 17 M 22 46 C 44 40 56 52 82 44" stroke="5" ends="round" material="white" bevel="2" shadow="2"/></group></state>
+      <fill d="M 8 20 C 8 12 12 8 20 8 H 62 L 24 92 H 20 C 12 92 8 88 8 80 Z" fill="#ffffff #ffffff11" opacity="0.22"/>
+      <plate x="3" y="3" w="94" h="94" round="12" hole="6" material="chrome" bevel="2.5" shadow="4"/>
+      <fill x="9" y="67" w="82" h="24" fill="#071426" opacity="0.9"/>
+      <text field="temp" font="Cantarell, Adwaita Sans, Inter, Sans" x="9" y="63.5" w="82" h="30" size="26" weight="800" colour="#ffd27a" align="middle"/>
+    </widget>
+    <!-- The day on two flaps, as on a station's board -->
+    <widget for="calendar">
+      <use part="shade"/>
+      <plate x="4" y="5" w="92" h="89" round="12" material="asphalt" bevel="5" shadow="6"/>
+      <plate x="9" y="9" w="82" h="24" round="7" material="red" bevel="3"/>
+      <fill x="10" y="36" w="80" h="52" round="6" fill="#ffffff #e2e9f0"/><fill x="10" y="62" w="80" h="26" round="6" fill="#f2f6fa #ffffff"/>
+      <text field="weekday" font="Cantarell, Adwaita Sans, Inter, Sans" x="10" y="6" w="80" h="30" size="20" weight="800" colour="#ffffff" align="middle"/>
+      <text field="day" font="Cantarell, Adwaita Sans, Inter, Sans" x="10" y="36" w="80" h="52" size="49" weight="800" colour="#14202e" align="middle"/>
+      <fill x="10" y="61" w="80" h="1.8" fill="#14202e" opacity="0.55"/>
+      <mirror at="50"><plate x="6" y="56" w="7" h="12" round="2" material="chrome" bevel="2" shadow="2"/></mirror>
+    </widget>
+    <!-- The clock over the platform -->
+    <widget for="analog-clock">
+      <plate x="44" y="-4" w="12" h="14" material="asphalt" bevel="3"/>
+      <plate cx="50" cy="51" r="48" inner-r="40" material="chrome" bevel="4" shadow="6"/>
+      <fill cx="50" cy="51" r="41" fill="#ffffff #f4f8fc #d4e0ec" direction="out"/>
+      <repeat count="12" turn="30" cx="50" cy="51"><fill x="48.4" y="14" w="3.2" h="9" fill="#14202e"/></repeat><repeat count="4" turn="90" cx="50" cy="51"><fill x="47.2" y="14" w="5.6" h="12" fill="#14202e"/></repeat>
+      <hand field="hour" cx="50" cy="51"><fill d="M 46.5 58 L 47 28 H 53 L 53.5 58 Z" fill="#14202e"/></hand>
+      <hand field="minute" cx="50" cy="51"><fill d="M 47.5 60 L 48 17 H 52 L 52.5 60 Z" fill="#14202e"/></hand>
+      <state when="seconds"><hand field="second" cx="50" cy="51"><fill x="49.2" y="26" w="1.6" h="36" fill="#f0332c"/><fill cx="50" cy="26" r="4" fill="#f0332c"/></hand></state>
+      <fill cx="50" cy="51" r="3.5" fill="#f0332c"/>
+      <fill d="M 13 44 C 17 24 34 13 50 13 C 66 13 83 24 87 44 C 72 36 62 34 50 34 C 38 34 28 36 13 44 Z" fill="#ffffff #ffffff22" opacity="0.5"/>
+    </widget>
+    <widget for="digital-clock" width="236"><use part="departures"/></widget>
+    <!-- Somebody is still up -->
+    <widget for="background-apps">
+      <use part="shade"/>
+      <plate x="4" y="4" w="92" h="88" round="8" material="asphalt" bevel="4" shadow="5"/>
+      <fill x="10" y="10" w="80" h="76" round="4" fill="#fff6cc #ffc24a"/>
+      <apps x="18" y="16" w="64" h="64"/>
+      <fill x="10" y="10" w="80" h="76" round="4" inner="7" fill="#8a4a02" opacity="0.5"/>
+      <fill d="M 10 10 H 56 L 20 86 H 10 Z" fill="#ffffff" opacity="0.18"/>
+      <plate x="0" y="88" w="100" h="8" round="3" material="chrome" bevel="3" shadow="4"/>
+    </widget>
+  </widgets>
+  <!-- A jukebox, with the cover in its window -->
+  <define name="jukebox">
+    <use part="shade"/>
+    <plate d="M 10 94 V 42 C 10 -10 90 -10 90 42 V 94 Z" material="asphalt" bevel="6" shadow="6"/>
+    <plate d="M 17 92 V 42 C 17 0 83 0 83 42 V 92" stroke="5.5" material="red" bevel="2.5"/>
+    <plate d="M 25 92 V 43 C 25 11 75 11 75 43 V 92" stroke="4.5" material="yellow" bevel="2"/>
+    <fill x="29" y="28" w="42" h="42" round="5" fill="#9fe4ff #1a5ca8"/>
+    <fill d="M 43 60 C 37 60 37 51 45 52 V 35 L 60 32 V 54 C 60 62 50 61 52 54 C 53 51 55 51 56 51 V 40 L 49 41.5 V 56 C 49 59 46 60 43 60 Z" fill="#ffffff"/>
+    <state when="song"><cover x="29" y="28" w="42" h="42" round="5"/></state>
+    <plate x="27" y="26" w="46" h="46" round="6" hole="3" material="chrome" bevel="1.5" shadow="2"/>
+    <repeat count="6" x-step="7.4"><plate x="28.7" y="77" w="5.4" h="13" round="1.5" material="chrome" bevel="2"/></repeat>
+    <state when="playing">
+      <group animate="pulse" seconds="1.2"><glow d="M 17 92 V 42 C 17 0 83 0 83 42 V 92 H 78 V 42 C 78 6 22 6 22 42 V 92 Z" colour="neon" blur="5"/></group>
+      <group animate="pulse" seconds="1.2" delay="0.6"><glow d="M 25 92 V 43 C 25 11 75 11 75 43 V 92 H 71 V 43 C 71 16 29 16 29 43 V 92 Z" colour="#ffe26a" blur="4"/></group>
+    </state>
+  </define>
+  <!-- In a square window of 8 to 92 -->
+  <define name="sky">
+    <state when="day"><fill x="7" y="7" w="86" h="86" round="8" fill="#2f8ae6 #a6dcff #fff0d4"/></state>
+    <state when="night"><fill x="7" y="7" w="86" h="86" round="8" fill="#050d26 #1c3470 #a05c94"/><repeat count="9" take="any" vary-x="38" vary-y="13" vary-scale="0.5" seed="4"><fill cx="50" cy="24" r="1.3" fill="#ffffff"/></repeat></state>
+    <state when="clear"><state when="day"><use part="sun" x="54" y="4" scale="0.38"/></state><state when="night"><use part="moon" x="56" y="6" scale="0.36"/></state></state>
+    <state when="partly"><state when="day"><use part="sun" x="54" y="4" scale="0.38"/></state><state when="night"><use part="moon" x="56" y="6" scale="0.36"/></state><group animate="slide" seconds="12" amount="4"><use part="cloud" x="13" y="6" scale="0.46"/></group></state>
+    <state when="cloudy"><use part="overcast"/></state><state when="rain"><use part="overcast"/></state><state when="showers"><use part="overcast"/></state>
+    <state when="storm"><fill x="7" y="7" w="86" h="86" round="8" fill="#141c34 #56608c"/><use part="overcast"/></state>
+    <state when="snow"><use part="overcast"/></state><state when="fog"><fill x="7" y="7" w="86" h="86" round="8" fill="#98a8b8 #e4ebf2" opacity="0.85"/></state>
+  </define>
+  <define name="overcast"><fill x="7" y="7" w="86" h="60" round="8" fill="#5c6c86 #5c6c8600" opacity="0.75"/><group animate="slide" seconds="14" amount="3"><use part="cloud" x="44" y="3" scale="0.48"/><use part="cloud" x="10" y="1" scale="0.54"/></group></define>
+  <define name="city">
+    <fill d="M 8 92 V 50 H 18 V 42 H 30 V 54 H 40 V 30 L 47 23 L 54 30 V 46 H 62 V 38 H 74 V 52 H 82 V 44 H 92 V 92 Z" y="23" h="60" fill="#5f8cc4 #24487e #0b1c38"/>
+    <fill d="M 47 23 L 54 30 V 92 H 47 Z M 18 42 H 21 V 92 H 18 Z M 62 38 H 65 V 92 H 62 Z" fill="#ffffff" opacity="0.18"/>
+    <state when="night"><use part="lights" x="21" y="47" across="1" down="3"/><use part="lights" x="43" y="34" across="1" down="4"/><use part="lights" x="49" y="38" across="1" down="3"/><use part="lights" x="65" y="44" across="1" down="3"/><use part="lights" x="84" y="50" across="1" down="2"/><use part="lights" x="11" y="56" across="1" down="1"/></state>
+  </define>
+  <define name="falling-rain"><group animate="float" seconds="0.7" amount="4"><repeat count="5" x-step="16" take="turns"><use part="drop" x="18" y="34" scale="0.8"/><use part="drop" x="18" y="45" scale="0.8"/></repeat></group></define>
+
+  <!-- ==== Fly-outs, menus, windows and the top bar ==== -->
+  <panel colour="#f4f9fe" opacity="0.84" glass="0.76" ink="ink" accent="#0f6cc4" accent-ink="#ffffff" button="#dbe9f6" round="12" frame="30" padding="18" bleed="18">
+    <shader x="8" y="8" w="w-16" h="h-16" round="6" speed="0.12" opacity="0.5">
+      float k = fract((p.x + p.y * 0.84 + 40.0 * sin(time)) / 760.0 + 0.4);
+      float gleam = smoothstep(0.04, 0.17, k) * (1.0 - smoothstep(0.17, 0.34, k)) * 0.34 + smoothstep(0.35, 0.4, k) * (1.0 - smoothstep(0.4, 0.47, k)) * 0.18;
+      result = vec4(vec3(1.0), gleam);
+    </shader>
+    <fill w="w" h="h" round="12" hole="8" fill="#4fa4e4 #1f5c9c #0c2f5e" opacity="0.8"/>
+    <fill x="1.5" y="1.5" w="w-3" h="h-3" round="10.5" hole="1.3" fill="#ffffff #a6d4f0" opacity="0.9"/>
+    <fill x="7" y="7" w="w-14" h="h-14" round="5.5" hole="1.3" fill="#ffffff" opacity="0.9"/>
+    <fill w="w" h="h" round="12" hole="1.3" fill="#06182e"/>
+  </panel>
+  <windows colour="#f8fbfe" ink="ink" accent="blue" titlebar="#9fcbf0" titlebar-ink="#06182e" sidebar="#e6f1fa"/>
+  <!-- Entries of the start menu: a pane of glass, blue where you are, and lit by a street lamp under the pointer -->
+  <entry bleed="14">
+    <state when="chosen">
+      <fill x="0.5" y="0.5" w="w-1" h="h-1" round="8" fill="#e4f3ff #b4dbfa #cfeaff" opacity="0.9"/>
+      <fill x="2" y="2" w="w-4" h="h*0.42" round="6.5" fill="#ffffff #ffffff44" opacity="0.7"/>
+      <fill x="0.5" y="0.5" w="w-1" h="h-1" round="8" hole="1" fill="#4b9fe0 #1f6fb8"/><fill x="1.5" y="1.5" w="w-3" h="h-3" round="7" hole="1" fill="#ffffff" opacity="0.8"/>
+      <glow x="12" y="h-2.5" w="w-24" h="2" round="1" blur="4" colour="#39a8ff" opacity="0.8"/><fill x="12" y="h-2.5" w="w-24" h="2" round="1" fill="#1f84e0"/>
+    </state>
+    <state when="hover">
+      <glow x="8" y="h-4" w="w-16" h="3" blur="8" colour="lamp" opacity="0.9"/>
+      <fill x="0.5" y="0.5" w="w-1" h="h-1" round="8" fill="#ffffff #fff3d6 #ffdf9c" opacity="0.94"/>
+      <shader x="1" y="1" w="w-2" h="h-2" round="7.5" speed="0.12" colour="#ffc65c">
+      // A soft reflection that glides by, and light that comes from the left
+      float k = fract((p.x + p.y * 0.8) / 420.0 - time);
+      float gleam = smoothstep(0.0, 0.2, k) * (1.0 - smoothstep(0.2, 0.42, k)) * 0.55;
+      float side = pow(1.0 - uv.x, 2.0) * 0.28;
+      result = vec4(mix(vec3(1.0), colour, side / (side + gleam + 0.01)), gleam + side);
+      </shader>
+      <fill x="2" y="2" w="w-4" h="h*0.42" round="6.5" fill="#ffffff #ffffff55" opacity="0.75"/>
+      <fill x="0.5" y="0.5" w="w-1" h="h-1" round="8" hole="1" fill="#e0b060 #b9822a"/><fill x="1.5" y="1.5" w="w-3" h="h-3" round="7" hole="1" fill="#ffffff" opacity="0.9"/>
+      <sheen x="1" y="1" w="w-2" h="h-2" opacity="0.6" seconds="0.8"/>
+    </state>
+  </entry>
+
+  <topbar height="32" ink="#ffffff" bleed="10">
+    <fill w="w" h="h" fill="#1f5f9c #0b2c58" opacity="0.74"/>
+    <shader w="w" h="h" speed="0.15" colour="sky #b8c8ff">
+      // Curved glass: a soft highlight above, light caught in the thick edges and below
+      float away = min(min(uv.x, 1.0 - uv.x) * size.x, min(uv.y, 1.0 - uv.y) * size.y);
+      float rim = exp(0.0 - away / 2.6) * 0.20;
+      float top = (1.0 - smoothstep(0.22, 0.66, uv.y)) * (0.30 - 0.35 * uv.y);
+      float low = pow(uv.y, 4.0) * 0.16;
+      // Two wide reflections that glide by
+      float k = fract((p.x + p.y * 0.8) / 980.0 + 0.10 * sin(time) + 0.35);
+      float gleam = smoothstep(0.04, 0.17, k) * (1.0 - smoothstep(0.17, 0.36, k)) + 0.5 * smoothstep(0.37, 0.42, k) * (1.0 - smoothstep(0.42, 0.49, k));
+      float white = rim + top + low + gleam * 0.18;
+      vec3 tint = mix(colour, colour2, 0.5 + 0.5 * cos(p.x * 0.0021 + time));
+      float all = white + 0.08;
+      result = vec4((vec3(1.0) * white + tint * 0.08) / all, min(0.9, all));
+    </shader>
+    <fill x="0" y="h-2.6" w="w" h="1.3" fill="#dff4ff" opacity="0.75"/><fill x="0" y="h-1.3" w="w" h="1.3" fill="#06182e"/>
+  </topbar>
+  <topbutton for="*" bleed="6">
+    <state when="hover"><fill x="2" y="3" w="w-4" h="h-8" round="5" fill="#ffffff77 #ffffff22 #ffd27aaa"/><fill x="2" y="3" w="w-4" h="h-8" round="5" hole="1" fill="#ffffff" opacity="0.7"/></state>
+    <state when="open"><fill x="2" y="3" w="w-4" h="h-8" round="5" fill="#04142acc #2f9be0cc"/><fill x="2" y="3" w="w-4" h="h-8" round="5" hole="1" fill="#d8f4ff"/></state>
+  </topbutton>
+  <focus round="10"/>
+
+  <!-- ==== Counters, and the radial dock ==== -->
+  <badge for="count" bleed="16">
+    <fill x="-4" y="-2" w="w+8" h="108" round="54" blur="4" fill="#00060f" opacity="0.7"/>
+    <fill w="w" h="100" round="50" fill="#ffffff #b4c4d6"/><fill x="8" y="8" w="w-16" h="84" round="42" fill="#ff7a5c #e0241c #a00c10"/>
+    <text field="count" x="10" y="10" w="w-20" h="80" size="74" weight="800" font="Sans" colour="#ffffff" align="middle"/>
+  </badge>
+  <badge for="sound media" bleed="16">
+    <fill x="-4" y="-2" w="w+8" h="108" round="54" blur="4" fill="#00060f" opacity="0.7"/>
+    <fill w="w" h="100" round="50" fill="#ffffff #b4c4d6"/><fill x="8" y="8" w="w-16" h="84" round="42" fill="#2f86d0 #0a2a55"/>
+    <use part="badge-signs"/>
+  </badge>
+  <radial gap="6" rim="26" bleed="20">
+    <fill cx="w/2" cy="w/2" r="w/2" fill="#1a5596 #0c3468 #2f86d0" direction="out" opacity="0.66"/>
+    <shader w="w" h="w" round="w/2" speed="0.25" colour="#39a8ff #b9a4ff">
+      vec2 c = (uv - vec2(0.5)) * 2.0;
+      float d = length(c), line = exp(0.0 - abs(d - 0.94) * 90.0), haze = exp(0.0 - abs(d - 0.94) * 16.0) * 0.34;
+      vec3 hue = mix(colour, colour2, 0.5 + 0.5 * sin(atan(c.y, c.x) * 2.0 - time));
+      result = vec4(mix(hue, vec3(1.0), line * 0.5), min(1.0, line + haze));
+    </shader>
+    <fill cx="w/2" cy="w/2" r="w/2" inner-r="w/2-2.5" fill="#ffffff #659fc8 #ddfbff"/>
+  </radial>
+  <arrow bleed="12">
+    <fill cx="50" cy="50" r="46" fill="#ffffff #7f9cc4"/><fill cx="50" cy="50" r="41" fill="#3f9be0 #0a2a55"/><fill d="M 29 38 H 71 L 50 66 Z" fill="#ffffff"/>
+    <state when="hover"><glow cx="50" cy="50" r="50" inner-r="42" colour="lamp"/></state>
+  </arrow>
+</supertheme>

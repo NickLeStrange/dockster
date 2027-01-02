@@ -11,7 +11,7 @@ import * as Modal from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
-const THEMES = ['gravelight', 'teahouse', 'lagoon', 'moongarden'];
+const THEMES = ['gravelight', 'teahouse', 'lagoon', 'moongarden', 'azure-vista', 'sea-glass', 'skyline-seven'];
 const all = actor => [actor, ...actor.get_children().flatMap(all)];
 const groundOf = actor => {
     const {red, green, blue} = actor.get_theme_node().get_background_color();
@@ -104,6 +104,25 @@ export async function superDesktopChecks(test, dock, win, {sleep, waitFor}, part
         Main.overview.show();
         await sleep(1200);
         await test._shot(`desktop-${theme}-overview`);
+        // As with Blur my Shell: the wallpaper is behind it all
+        const {overviewGroup, uiGroup} = Main.layoutManager, overview = overviewGroup.get_children()
+            .find(one => one.name === 'overview');
+        const wallpaper = new St.Widget({width: global.stage.width, height: global.stage.height,
+            style: 'background-gradient-direction: vertical; background-gradient-start: #f09040; background-gradient-end: #101c30;'});
+        overviewGroup.insert_child_at_index(wallpaper, 0);
+        uiGroup.add_style_class_name('blurred-overview');
+        Main.overview.showApps();
+        await sleep(1200);
+        const veil = overview.get_theme_node().get_background_color();
+        const worst = [0, 255].map(grey => ['red', 'green', 'blue'].map(c =>
+            Math.round(veil[c] * veil.alpha / 255 + grey * (1 - veil.alpha / 255))));
+        const least = Math.min(...worst.map(ground => contrast(inkOf(overview), ground)));
+        check(`${theme}: over a blurred wallpaper, the overview is its glass`, veil.alpha >= 0.6 * 255 - 1 &&
+            overview.width === global.stage.width && overview.height === global.stage.height, `${veil.alpha} ${overview.width}`);
+        check(`${theme}: and names can be read, whatever the wallpaper`, least >= 4.4, `${least}`);
+        await test._shot(`desktop-${theme}-blurred`);
+        uiGroup.remove_style_class_name('blurred-overview');
+        wallpaper.destroy();
         Main.overview.hide();
         await sleep(800);
     };

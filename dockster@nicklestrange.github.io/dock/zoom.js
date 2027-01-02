@@ -16,6 +16,9 @@
 // the right one by its right, the middle one by its middle). So is a dock with too little room beside it. What is
 // pushed the other way for that would slide from under the pointer, so the curve is centred a little aside, on just
 // what comes to be under it.
+//
+// The ends of a super theme (superSkin.js) move along with the dock's. Tall ones keep their size; those that are
+// lowered are as high as the bar, and grow like all else.
 
 import Clutter from 'gi://Clutter';
 
@@ -87,6 +90,11 @@ export class IconZoom {
         return this._strength;
     }
 
+    /** px that a dock can get longer at one of its ends, at most */
+    get most() {
+        return this.enabled ? (this.factor - 1) * REACH * this._dock.itemLength : 0;
+    }
+
     get running() {
         return this._timeline.is_playing();
     }
@@ -105,11 +113,13 @@ export class IconZoom {
     }
 
     _state() {
-        return `${this._pointerAlong()} ${this._dock.width}x${this._dock.height} ${this._dock.placement.taskbarProgress} ${this.factor}`;
+        const {width, height, placement, skin} = this._dock;
+        return [this._pointerAlong(), width, height, placement.taskbarProgress, this.factor, skin?.isSmall].join(' ');
     }
 
     _wanted() {
-        return this.enabled && this._dock.hover && !this._dock.dragging && !this._dock.free.moving;
+        const {hover, skin, dragging, free} = this._dock;
+        return this.enabled && (hover || Boolean(skin?.hasPointer)) && !dragging && !free.moving;
     }
 
     _pointerAlong() {
@@ -156,13 +166,14 @@ export class IconZoom {
      * Whether there is too little of the screen left before the dock's start, and after its end, for all it can grow.
      */
     _crampedEnds(reach) {
-        const {monitor: m, vertical, x, y, width, height} = this._dock;
+        const {monitor: m, vertical, x, y, width, height, skin} = this._dock;
+        const [left, right] = skin?.ends?.beside ?? [0, 0];
         const most = (this.factor - 1) * reach / 2;
         if (!m)
             return [false, false];
         const [before, after] = vertical
             ? [y - m.y, m.y + m.height - y - height]
-            : [x - m.x, m.x + m.width - x - width];
+            : [x - m.x - left, m.x + m.width - x - width - right];
         return [before < most, after < most];
     }
 
@@ -170,18 +181,28 @@ export class IconZoom {
         const dock = this._dock;
         const vertical = dock.vertical;
         const amount = Math.max(0, (this.factor - 1) * this._strength);
-        const along = box => vertical ? [box.y1, box.y2] : [box.x1, box.x2];
-        const items = dock.zoomItems;
+        const placeOf = item => {
+            const box = item.get_allocation_box();
+            return vertical ? [box.y1, box.y2] : [box.x1, box.x2];
+        };
+        const items = dock.zoomItems, ends = dock.skin?.zoomEnds ?? [];
         const reach = REACH * dock.itemLength; // (widgets can be wider than an icon)
-        const groups = dock.isTaskbar ? dock.placement.areas : [items];
-        const cramped = dock.isTaskbar ? null : this._crampedEnds(reach);
+        const isWide = dock.placement.taskbarProgress === 1;
+        const areas = dock.isTaskbar ? dock.placement.areas : isWide ? [[], items, []] : [items];
+        const groups = areas.map(area => [...area]);
+        // (those of a taskbar stand in the corners of the screen)
+        if (ends[0])
+            groups[0].unshift(ends[0]);
+        if (ends[1])
+            groups.at(-1).push(ends[1]);
+        const cramped = groups.length > 1 ? null : this._crampedEnds(reach);
         let held = {at: this._pointer, offset: 0};
         groups.forEach((group, area) => {
             if (!group.length)
                 return;
-            const boxes = group.map(item => along(item.get_allocation_box()));
+            const boxes = group.map(item => item.span ?? placeOf(item));
             const [first, last] = [boxes[0][0], boxes.at(-1)[1]];
-            const hold = dock.isTaskbar
+            const hold = !cramped
                 ? [[first], [first, last], [last]][area]
                 : [first, last].filter((_end, i) => cramped[i]);
             if (hold.length)
@@ -207,6 +228,10 @@ export class IconZoom {
             item.set({translation_x: 0, translation_y: 0});
             if (!isTarget(item)) // (that one stays swollen while the dock is laid out again)
                 item.setZoom?.(1);
+        }
+        for (const end of this._dock.skin?.zoomEnds.filter(Boolean) ?? []) {
+            end.translation_x = 0;
+            end.setZoom(1);
         }
         this._dock.look.setSpread(0, 0);
     }

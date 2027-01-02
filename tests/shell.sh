@@ -84,7 +84,7 @@ if [ "$DOCKSTER_TEST_PART" = grouping ]; then python3 /tmp/src/tests/testappimag
 SHELL_DEBUG=backtrace-warnings gnome-shell --headless --wayland "${x11[@]}" --virtual-monitor 1600x1000 "${second[@]}" > /tmp/out/shell.log 2>&1 & S=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.5; done
 dbus-update-activation-environment WAYLAND_DISPLAY=wayland-0  # for Files, started when it is asked to copy
-case $DOCKSTER_TEST_PART in progress|motion|marks|sound|keys|apps|topbar|stacks|taskbar|top|radial|solid|flyout|grouping|trim|mouse|separators|fitting|super|super-more|super-brings|super-pictures|super-widgets|super-readable|super-small|super-fitting|more-apps|super-frames|super-desktop|super-desktop-back|super-apps|super-keys|mended)  # with launchers, so that they can be pinned; and a second one
+case $DOCKSTER_TEST_PART in progress|motion|marks|sound|keys|apps|topbar|stacks|taskbar|top|radial|solid|flyout|grouping|trim|mouse|separators|fitting|super|super-more|super-brings|super-pictures|super-widgets|super-readable|super-small|super-zoom|super-stretch|super-fitting|more-apps|super-frames|super-desktop|super-desktop-back|super-apps|super-keys|mended)  # with launchers, so that they can be pinned; and a second one
   mkdir -p ~/.local/share/applications
   for n in Test Other; do printf '[Desktop Entry]\nType=Application\nName=%s\nExec=true\nIcon=%s\n' "$n" \
     "$([ $n = Test ] && echo folder || echo user-trash)" > ~/.local/share/applications/io.github.dockster.$n.desktop; done

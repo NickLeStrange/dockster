@@ -172,12 +172,12 @@ class DockBackdrop extends Backdrop {
     }
 
     _follow() {
-        const {translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible} = this._dock;
+        const {translation_x, translation_y, scale_x, scale_y, pivot_point, opacity, visible, skin} = this._dock;
         this.set({translation_x, translation_y, scale_x, scale_y, pivot_point, opacity,
-            visible: visible && !this._dock.skin?.on});
+            visible: visible && (!skin?.on || skin.glass !== null)});
     }
 
-    /** A super theme has a bar of its own. */
+    /** A super theme has a bar of its own: if that is glass, only the blur behind it is wanted. */
     syncVisible() {
         this._follow();
     }

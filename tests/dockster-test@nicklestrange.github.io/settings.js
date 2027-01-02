@@ -165,8 +165,12 @@ export async function settingsChecks(test, dock, win, {sleep, waitFor}) {
     for (let i = 0; i < 10 && windows().length; i++) {
         const names = themeNames(); // as the list has them
         const now = names.indexOf(s.get_string('super-theme')), next = (now + 1) % 4;
-        if (i % 2) // the list is another after this choice
-            userFolder().get_child(`z${i}.xml`).replace_contents(text, null, false, Gio.FileCreateFlags.NONE, null);
+        // The list is another after each choice. (With nine in it, it would open upwards.)
+        const more = userFolder().get_child('z.xml');
+        if (i % 2)
+            more.replace_contents(text, null, false, Gio.FileCreateFlags.NONE, null);
+        else if (more.query_exists(null))
+            more.delete(null);
         await click(THEMES);
         if (i === 9)
             await test._shot('settings-themes');

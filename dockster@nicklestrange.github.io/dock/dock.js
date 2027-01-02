@@ -190,7 +190,7 @@ class Dockster extends St.BoxLayout {
 
     /** Icons grow under the pointer; beside titles there is no room for that. */
     get zooms() {
-        return this.settings.get_boolean('icon-zoom') && !this.titleWidth && !this.skin?.on;
+        return this.settings.get_boolean('icon-zoom') && !this.titleWidth;
     }
 
     /** How large icons can get, times their size: 1 with the zoom off. */

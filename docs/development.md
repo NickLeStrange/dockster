@@ -88,7 +88,7 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 | `superApps.js`, `superReopen.js` | Keeps the style sheets that give apps the theme's colours, and takes them away again; offers to start open apps again, as they only read those then |
 | `progressSign.js` | The small sign that says what Dockster is at, and how far it is: a theme that loads, apps that are reopened |
 | `superLoading.js`, `shaderWarmUp.js` | Keeps a dock out of sight until its super theme's pictures are there, and shows how far that is; has each shader made ready meanwhile |
-| `superSlot.js`, `radialSkin.js` | The slot one thing stands in; the radial dock in a super theme |
+| `superSlot.js`, `superBarZoom.js`, `radialSkin.js` | The slot one thing stands in; the bar while icons zoom, longer but with its ends and middle as drawn; the radial dock in a super theme |
 | `superLook.js`, `superMotion.js`, `superShader.js`, `liquid.js`, `sparks.js`, `shaderEffect.js` | Showing one thing of a super theme, with all that moves in it; how it moves; a theme's own shaders; the liquid in orbs; sparks; shaders, in each version of GNOME |
 | `quiet.js` | Rest for everything while a window fills a screen |
 | `backups.js` | Offering a backup, or making one, after a change |

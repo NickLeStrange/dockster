@@ -38,6 +38,7 @@ import {ResizeGrips} from './resizeGrips.js';
 import {FoundFiles} from './startMenuFiles.js';
 import {moveFocus} from './startMenuKeys.js';
 import {Row} from './startMenuRow.js';
+import {Entry} from './superEntry.js';
 import {scaleFactor, toggleStyleClass} from './util.js';
 import {DockWidget, openApp} from './widget.js';
 
@@ -116,7 +117,7 @@ class NewApps {
 const AppRow = GObject.registerClass(
 class AppRow extends Row {
     constructor(bubble, app) {
-        super(appPicture(bubble.dock.settings, app, bubble.appIconSize), app.get_name());
+        super(bubble.dock.docks, appPicture(bubble.dock.settings, app, bubble.appIconSize), app.get_name());
         this._delegate = this; // drag source
         this.app = app;
         this.dock = bubble.dock;
@@ -311,7 +312,7 @@ class StartBubble extends DockBubble {
         const box = column('dockster-start-categories');
         this._categoryRows = new Map();
         const add = (key, name, icon) => {
-            const row = new Row(icon, name);
+            const row = new Row(this.dock.docks, icon, name);
             row.connect('clicked', () => this._choose(key));
             this._categoryRows.set(key, row);
             box.add_child(row);
@@ -485,7 +486,7 @@ class StartBubble extends DockBubble {
         const side = column('dockster-start-side');
         this._addUser(side);
         const add = (icon, label, action) => {
-            const row = new Row(icon, label);
+            const row = new Row(this.dock.docks, icon, label);
             row.connect('clicked', () => {
                 this.close();
                 action();
@@ -528,13 +529,7 @@ class StartBubble extends DockBubble {
         if (!picture && !name)
             return;
         const box = column('dockster-start-user');
-        const button = new St.Button({
-            child: box,
-            style_class: 'dockster-start-row',
-            can_focus: true,
-            x_expand: true,
-            accessible_name: _('Your account'),
-        });
+        const button = new Entry(this.dock.docks, box, {accessible_name: _('Your account')});
         button.connect('clicked', () => {
             this.close();
             Gio.Subprocess.new(['gnome-control-center', 'system', 'users'], Gio.SubprocessFlags.NONE);

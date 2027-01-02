@@ -1,0 +1,561 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dark, polished glass in the colours of northern lights. The bar is glass: with Blur my Shell, what is behind it blurs. -->
+<supertheme format="1" id="azure-vista" name="Azure Vista" author="Dockster">
+  <colours>
+    <colour name="night" value="#07142f"/>
+    <colour name="blue" value="#3f8cff"/>
+    <colour name="aurora" value="#4dffc3"/>
+    <colour name="violet" value="#a678ff"/>
+    <colour name="frost" value="#e9f7ff"/>
+  </colours>
+  <light from="-120" height="48" colour="#f2fbff"/>
+  <material name="ice" dark="#1f5c9e" base="#8fd0f7" light="#ffffff" grain="0.1" size="7" shine="1.1" gloss="34"/>
+  <material name="silver" dark="#33455f" base="#a9bcd2" light="#ffffff" grain="0.04" size="3" shine="1.1" gloss="30"/>
+  <material name="sapphire" dark="#071c5c" base="#2c6df0" light="#b9e2ff" shine="1.2" gloss="40"/>
+  <material name="amethyst" dark="#2e1470" base="#8d5cf5" light="#ecdcff" shine="1.2" gloss="40"/>
+  <material name="ember" dark="#8a3208" base="#ff9d3c" light="#fff2c4" shine="1" gloss="34"/>
+  <material name="snow" dark="#8fb3d6" base="#eef8ff" light="#ffffff" shine="0.4" gloss="14"/>
+  <material name="dusk" dark="#050d22" base="#1b3263" light="#6f9fe0" shine="0.8" gloss="26"/>
+
+  <!-- ==== Parts ==== -->
+  <!-- A splinter of ice that stands on 0,0 -->
+  <define name="shard" tall="60" left="#f4fdff #6fc4f5 #2a6fc4" right="#9fe0ff #2f74cf #123a86">
+    <fill d="M 0 0 L -9 -3 L -7 {16-{tall}} L 1 {0-{tall}} L 2 -2 Z" y="0-{tall}" h="{tall}" fill="{left}"/>
+    <fill d="M 0 0 L 9 -4 L 8 {20-{tall}} L 1 {0-{tall}} L -1 -2 Z" y="0-{tall}" h="{tall}" fill="{right}"/>
+    <fill d="M -5.5 -8 L -4.5 {20-{tall}} L -3 {18-{tall}} L -3.5 -8 Z" fill="#ffffff" opacity="0.7"/>
+  </define>
+  <!-- An arm of a snowflake, upwards from 0,0 -->
+  <define name="flake-arm" colour="#ffffff">
+    <fill d="M -1.8 0 L -1.8 -34 L 0 -38 L 1.8 -34 L 1.8 0 Z M -1.5 -20 L -10 -28 L -8 -31 L 0 -24 L 8 -31 L 10 -28 L 1.5 -20 Z" fill="{colour}"/>
+  </define>
+  <define name="flake" colour="#ffffff"><repeat count="6" turn="60" cx="0" cy="0"><use part="flake-arm" colour="{colour}"/></repeat></define>
+  <!-- Gloss over a ball with its middle at 50,50 -->
+  <define name="ball-gloss">
+    <fill d="M 11 42 C 14 18 32 7 50 7 C 68 7 86 18 89 42 C 74 32 62 30 50 31 C 36 32 24 36 11 42 Z" fill="#ffffff #ffffff00" opacity="0.75"/>
+    <fill d="M 24 80 C 38 92 62 92 76 80 C 62 86 38 86 24 80 Z" fill="#c8fff4" opacity="0.6" blur="1.5"/>
+  </define>
+  <define name="peaks">
+    <fill d="M 9 62 L 27 42 L 38 54 L 56 31 L 72 52 L 79 45 L 91 61 C 87 80 70 92 50 92 C 30 92 13 80 9 62 Z" fill="#5f8fd6 #1b3f86 #08173c"/>
+    <fill d="M 56 31 L 47 42.5 L 52 41 L 55 47 L 59 41 L 65 44 Z M 27 42 L 20 50 L 25 49 L 28 53 L 31 47 Z M 79 45 L 74 50 L 79 50 L 82 53 L 84 51 Z" fill="#ffffff #cfe9ff"/>
+    <fill d="M 56 31 L 72 52 L 66 70 L 58 52 Z" fill="#040d2a" opacity="0.35"/>
+    <fill d="M 11 69 C 28 58 40 70 54 67 C 68 64 78 60 89 69 C 83 84 68 92 50 92 C 32 92 17 84 11 69 Z" fill="#f4fbff #86b8ea #2f62b0"/>
+  </define>
+  <!-- The sky of northern lights, in a round or square window -->
+  <define name="lights" size="84" round="42" speed="0.5">
+    <shader x="0" y="0" w="{size}" h="{size}" round="{round}" speed="{speed}" colour="aurora violet blue">
+      float bend = 0.16 * sin(uv.x * 5.0 + time * 0.7) + 0.07 * sin(uv.x * 13.0 - time);
+      float band = uv.y - 0.34 - bend;
+      float veil = smoothstep(-0.34, 0.02, band) * (1.0 - smoothstep(0.02, 0.17, band));
+      float rays = 0.65 + 0.35 * sin(uv.x * 46.0 + 3.0 * sin(time * 0.6 + uv.x * 7.0));
+      vec3 sky = mix(vec3(0.02, 0.05, 0.2), vec3(0.1, 0.28, 0.62), uv.y);
+      vec3 glow = mix(colour2, colour, smoothstep(-0.25, 0.1, band));
+      result = vec4(sky + glow * veil * rays, 1.0);
+    </shader>
+  </define>
+  <define name="shade"><fill cx="50" cy="90" r="1" x="12" y="84" w="76" h="12" round="6" blur="5" fill="#010716" opacity="0.55"/></define>
+
+  <!-- ==== The bar: dark, polished glass ==== -->
+  <define name="glass" round="16">
+    <fill w="w" h="h" round="{round}" fill="#2450a0 #0c2152 #050d22" opacity="0.42"/>
+    <shader w="w" h="h" round="{round}" speed="0.15" colour="violet aurora">
+      // Curved glass: a soft highlight above, light caught in the thick edges and below
+      float away = min(min(uv.x, 1.0 - uv.x) * size.x, min(uv.y, 1.0 - uv.y) * size.y);
+      float rim = exp(0.0 - away / 6.5) * 0.33;
+      float top = (1.0 - smoothstep(0.22, 0.66, uv.y)) * (0.30 - 0.35 * uv.y);
+      float low = pow(uv.y, 4.0) * 0.16;
+      // Two wide reflections that glide by
+      float k = fract((p.x + p.y * 0.8) / 980.0 + 0.10 * sin(time) + 0.35);
+      float gleam = smoothstep(0.04, 0.17, k) * (1.0 - smoothstep(0.17, 0.36, k)) + 0.5 * smoothstep(0.37, 0.42, k) * (1.0 - smoothstep(0.42, 0.49, k));
+      float white = rim + top + low + gleam * 0.21;
+      vec3 tint = mix(colour, colour2, 0.5 + 0.5 * cos(p.x * 0.0021 + time));
+      float all = white + 0.14;
+      result = vec4((vec3(1.0) * white + tint * 0.14) / all, min(0.9, all));
+    </shader>
+  </define>
+  <dock height="124" slots-at="4" padding="16" gap="6" bleed="40" glass="16" reflect="0.5">
+    <group layout="dock">
+      <fill x="4" y="10" w="w-8" h="h-4" round="18" blur="9" fill="#010818" opacity="0.5"/>
+      <use part="glass" round="16"/>
+      <fill w="w" h="h" round="16" hole="1.6" fill="#f4fcff #6fa6e0 #2a5aa0 #9fe9ff"/>
+      <fill x="2" y="2" w="w-4" h="h-4" round="14" hole="1" fill="#ffffff #ffffff11 #ffffff33" opacity="0.6"/>
+    </group>
+    <group layout="taskbar">
+      <use part="glass" round="0"/>
+      <fill x="0" y="0" w="w" h="1.6" fill="#dff6ff"/>
+      <fill x="0" y="1.6" w="w" h="1.4" fill="#ffffff" opacity="0.3"/>
+    </group>
+  </dock>
+
+  <slot for="*" bleed="26">
+    <state when="running">
+      <fill x="2" y="1" w="w-4" h="98" round="15" fill="#d8f2ff55 #6db0ff22 #6fe8ff55"/>
+      <fill x="2" y="1" w="w-4" h="98" round="15" hole="1.5" fill="#ffffff #7fb4ee #c9f4ff" opacity="0.75"/>
+    </state>
+    <state when="focused">
+      <fill x="2" y="1" w="w-4" h="98" round="15" fill="#4dffc300 #4dffc322 #4dffc388"/>
+      <glow x="2" y="1" w="w-4" h="98" round="15" hole="2.5" blur="5" colour="aurora" opacity="0.75" animate="pulse" seconds="4"/>
+    </state>
+    <state when="hover">
+      <fill x="2" y="1" w="w-4" h="98" round="15" fill="#ffffff66 #ffffff11 #a678ff66"/>
+      <glow cx="w/2" cy="92" r="46" colour="violet" opacity="0.7"/>
+    </state>
+    <state when="urgent">
+      <glow x="2" y="1" w="w-4" h="98" round="15" hole="6" blur="8" colour="#ff8a3c" animate="pulse" seconds="1"/>
+    </state>
+    <icon inset="12"/>
+    <state when="running">
+      <!-- A splinter of light under open apps -->
+      <fill d="M {w/2-9} 97 L {w/2} 93 L {w/2+9} 97 L {w/2} 101 Z" fill="#ffffff #7fe9ff"/>
+      <glow cx="w/2" cy="97" r="14" colour="#7fe9ff" opacity="0.6"/>
+    </state>
+    <state when="focused"><fill d="M {w/2-26} 97 L {w/2} 92 L {w/2+26} 97 L {w/2} 102 Z" fill="#ffffff #4dffc3"/></state>
+    <state when="hover"><sheen x="4" y="3" w="w-8" h="94" opacity="0.5" seconds="0.8"/></state>
+  </slot>
+
+  <slot for="clock" stands-at="95" width="236" bleed="20">
+    <fill x="3" y="8" w="230" h="84" round="18" fill="#03091dcc #12285acc"/>
+    <use part="clock-lights"/>
+    <fill x="3" y="8" w="230" h="84" round="18" hole="1.6" fill="#ffffff #6c9fdc #a8f5ff" opacity="0.85"/>
+    <fill x="8" y="11" w="220" h="34" round="14" fill="#ffffff #ffffff11" opacity="0.2"/>
+    <text field="time" font="Cantarell, Adwaita Sans, Inter, Sans" x="12" y="10" w="212" h="50" size="48" weight="500" fill="#ffffff #bfe9ff" align="middle" shadow="4"/>
+    <text field="date" font="Cantarell, Adwaita Sans, Inter, Sans" x="12" y="58" w="212" h="29" size="23" weight="600" colour="#a5ffe2" align="middle" shadow="3"/>
+  </slot>
+  <define name="clock-lights">
+    <shader x="4" y="9" w="228" h="82" round="17" speed="0.15" colour="violet aurora">
+      // Curved glass: a soft highlight above, light caught in the thick edges and below
+      float away = min(min(uv.x, 1.0 - uv.x) * size.x, min(uv.y, 1.0 - uv.y) * size.y);
+      float rim = exp(0.0 - away / 6.5) * 0.16;
+      float top = (1.0 - smoothstep(0.22, 0.66, uv.y)) * (0.00 - 0.00 * uv.y);
+      float low = pow(uv.y, 4.0) * 0.16;
+      // Two wide reflections that glide by
+      float k = fract((p.x + p.y * 0.8) / 980.0 + 0.10 * sin(time) + 0.35);
+      float gleam = smoothstep(0.04, 0.17, k) * (1.0 - smoothstep(0.17, 0.36, k)) + 0.5 * smoothstep(0.37, 0.42, k) * (1.0 - smoothstep(0.42, 0.49, k));
+      float white = rim + top + low + gleam * 0.11;
+      vec3 tint = mix(colour, colour2, 0.5 + 0.5 * cos(p.x * 0.0021 + time));
+      float all = white + 0.14;
+      result = vec4((vec3(1.0) * white + tint * 0.14) / all, min(0.9, all));
+    </shader>
+  </define>
+
+  <slot for="widget" bleed="26">
+    <state when="hover">
+      <fill x="2" y="1" w="w-4" h="98" round="15" fill="#ffffff55 #ffffff11 #4dffc355"/>
+      <glow cx="w/2" cy="90" r="46" colour="aurora" opacity="0.6"/>
+    </state>
+    <symbol inset="5" colour="#ffffff"/>
+  </slot>
+
+  <!-- Show desktop: a strip of ice in the corner of the taskbar, as high as that is -->
+  <slot for="show-desktop" width="22" bleed="26">
+    <fill x="0" y="-1" w="w" h="121" fill="#ffffff55 #6db0ff14 #6fe8ff44"/>
+    <state when="hover"><fill x="0" y="-1" w="w" h="121" fill="#ffffffaa #a678ff44 #4dffc3aa"/><glow cx="w/2" cy="102" r="40" colour="aurora" opacity="0.7"/></state>
+    <fill x="0" y="-1" w="1.4" h="121" fill="#0a1a4a" opacity="0.7"/><fill x="1.4" y="-1" w="1.4" h="121" fill="#ffffff #7fb4ee #c9f4ff" opacity="0.9"/>
+  </slot>
+
+  <!-- A line cut into the glass -->
+  <separator width="18" bleed="12">
+    <fill x="8" y="16" w="1.5" h="68" fill="#050d2200 #050d22cc #050d2200"/><fill x="9.5" y="16" w="1.5" h="68" fill="#ffffff00 #e6f6ffcc #ffffff00"/>
+    <glow x="8" y="34" w="3" h="32" blur="5" colour="aurora" opacity="0.45"/>
+  </separator>
+
+  <!-- ==== Meters: globes of ice with coloured light in them ==== -->
+  <define name="globe" deep="#1c0a52" colour="#8a4dff" bright="#ffd0ff">
+    <fill cx="50" cy="50" r="46" fill="#02071a"/>
+    <liquid cx="50" cy="50" r="43" deep="{deep}" colour="{colour}" bright="{bright}" veins="0.9" bubbles="0.5"/>
+    <fill cx="50" cy="50" r="43" inner="9" fill="#00061a" opacity="0.6"/>
+    <use part="ball-gloss"/>
+    <plate cx="50" cy="50" r="48" inner-r="42.5" material="silver" bevel="3" shadow="3"/>
+    <fill cx="50" cy="50" r="42.5" inner-r="41.6" fill="#dffbff" opacity="0.8"/>
+  </define>
+  <define name="meter" deep="#02304a" colour="#12b8d8" bright="#d8ffff" name-colour="#c8f6ff">
+    <use part="globe" deep="{deep}" colour="{colour}" bright="{bright}"/>
+    <text field="value" font="Cantarell, Adwaita Sans, Inter, Sans" x="8" y="24" w="84" h="32" size="27" weight="800" colour="#ffffff" align="middle" shadow="5"/>
+    <text field="name" font="Cantarell, Adwaita Sans, Inter, Sans" x="14" y="53" w="72" h="24" size="18" weight="800" colour="{name-colour}" align="middle" shadow="4"/>
+    <state when="hover"><glow cx="50" cy="50" r="50" inner-r="42" blur="6" colour="aurora" opacity="0.8"/></state>
+    <state when="low"><glow cx="50" cy="50" r="50" inner-r="42" blur="6" colour="#ff7a3c" animate="pulse" seconds="1.2"/></state>
+  </define>
+  <orb stands-at="98" for="*" place="row" size="100" bleed="26" shows="used"><use part="meter"/></orb>
+  <orb stands-at="98" for="cpu" place="row" size="100" bleed="26" shows="used"><use part="meter" deep="#1c0a52" colour="#8a4dff" bright="#ffd0ff" name-colour="#ecd6ff"/></orb>
+  <orb stands-at="98" for="memory" place="row" size="100" bleed="26" shows="used"><use part="meter" deep="#013a3c" colour="#14d6a4" bright="#eaffd8" name-colour="#c8ffe8"/></orb>
+  <orb stands-at="98" for="disk" place="row" size="100" bleed="26" shows="used"><use part="meter" deep="#3a1a02" colour="#f09a3c" bright="#fff2c4" name-colour="#ffe6b8"/></orb>
+
+  <!-- ==== Widgets ==== -->
+  <define name="window-rim">
+    <fill x="5" y="5" w="90" h="90" round="18" inner="6" fill="#000a24" opacity="0.5"/>
+    <fill x="8" y="7" w="84" h="34" round="15" fill="#ffffff #ffffff11" opacity="0.38"/>
+    <plate x="3" y="3" w="94" h="94" round="20" hole="4.5" material="silver" bevel="2.2" shadow="3"/>
+  </define>
+  <define name="sun">
+    <glow cx="50" cy="50" r="50" colour="#ffd27a" opacity="0.8"/>
+    <group cx="50" cy="50" animate="turn" seconds="50"><repeat count="10" turn="36" cx="50" cy="50"><fill d="M 46 20 L 50 4 L 54 20 Z" fill="#fff3b8 #ffb03c"/></repeat></group>
+    <plate cx="50" cy="50" r="27" material="ember" bevel="22" shadow="3"/>
+  </define>
+  <define name="moon"><glow cx="50" cy="50" r="46" colour="#bfe0ff" opacity="0.6"/><plate d="M 62 14 C 34 16 20 40 30 62 C 40 84 68 88 84 70 C 62 74 46 60 47 42 C 47.5 30 53 20 62 14 Z" material="snow" bevel="9" shadow="3"/></define>
+  <define name="cloud"><plate d="M 26 76 C 4 76 4 48 24 48 C 24 24 58 18 64 40 C 84 34 98 54 88 68 C 84 76 78 76 74 76 Z" material="snow" bevel="12" shadow="5"/></define>
+  <define name="drop"><plate d="M 0 0 C 8 12 8 20 0 21 C -8 20 -8 12 0 0 Z" material="ice" bevel="5" shadow="2"/></define>
+  <widgets material="ice" accent="amethyst">
+    <widget for="start-menu" width="112" bleed="26">
+      <group x="6">
+        <glow cx="50" cy="50" r="56" colour="blue" opacity="0.5"/>
+        <fill cx="50" cy="50" r="45" fill="#03091e"/>
+        <use part="lights" x="7" y="7" size="86" round="43"/>
+        <repeat count="7" take="any" vary-x="38" vary-y="13" vary-scale="0.6" seed="5"><fill cx="50" cy="26" r="1.5" fill="#ffffff"/></repeat>
+        <use part="peaks"/>
+        <fill cx="50" cy="50" r="43" inner="8" fill="#000a2a" opacity="0.6"/>
+        <use part="ball-gloss"/>
+        <plate cx="50" cy="50" r="49" inner-r="42.5" material="silver" bevel="3.2" shadow="5"/>
+      </group>
+    </widget>
+    <!-- A page of frosted ice and a feather to write with -->
+    <widget for="notes">
+      <use part="shade"/>
+      <group cx="46" cy="52" turn="0">
+        <plate d="M 14 10 H 74 V 72 L 56 92 H 14 Z" material="snow" bevel="3" shadow="6"/>
+        <fill d="M 14 10 H 74 V 25 H 14 Z" fill="#6fc4ff #2c6df0"/>
+        <repeat count="4" y-step="13"><fill x="22" y="36" w="40" h="4" round="2" fill="#7fb0e2"/></repeat>
+        <plate d="M 56 92 V 72 H 74 Z" material="ice" bevel="3" shadow="3"/>
+      </group>
+      <plate d="M 42 86 C 48 52 62 22 92 6 C 96 34 82 58 56 70 C 52 76 48 82 45 88 Z" material="amethyst" bevel="6" shadow="5"/>
+      <fill d="M 42 88 C 52 62 66 36 90 9 C 72 36 58 62 46 89 Z" fill="#ffffff" opacity="0.85"/>
+    </widget>
+    <!-- Thoughts as a constellation -->
+    <widget for="mindmaps">
+      <fill cx="50" cy="50" r="45" fill="#2a4fa8 #0a1846 #030820" direction="out"/>
+      <plate d="M 50 52 L 24 34 M 50 52 L 72 24 M 50 52 L 80 62 M 50 52 L 34 78 M 24 34 L 40 18" stroke="3" ends="round" material="ice" bevel="1"/>
+      <use part="star" x="24" y="34" scale="0.9"/>
+      <use part="star" x="72" y="24" scale="1.1" colour="#ffd88a"/>
+      <use part="star" x="80" y="62" scale="0.9" colour="#9affdd"/>
+      <use part="star" x="34" y="78" scale="1" colour="#d5b8ff"/>
+      <use part="star" x="40" y="18" scale="0.6"/>
+      <group cx="50" cy="52" animate="breathe" seconds="4" amount="0.12"><use part="star" x="50" y="52" scale="1.9"/></group>
+      <use part="ball-gloss"/>
+      <plate cx="50" cy="50" r="48" inner-r="43" material="silver" bevel="2.4" shadow="4"/>
+    </widget>
+    <!-- Panes of glass, one behind the other -->
+    <widget for="clipboard">
+      <use part="shade"/>
+      <use part="pane" x="42" y="4" colours="#d5b8ff #7a46e0"/>
+      <use part="pane" x="24" y="12" colours="#9ae6ff #2c7df0"/>
+      <use part="pane" x="6" y="20" colours="#c8fff0 #16b892"/>
+      <plate d="M 20 58 L 31 69 L 47 46" stroke="8" ends="round" material="snow" bevel="3" shadow="4"/>
+    </widget>
+    <!-- A padlock cut like a jewel -->
+    <widget for="passwords">
+      <use part="shade"/>
+      <plate d="M 28 50 V 34 C 28 4 72 4 72 34 V 50" stroke="11" material="silver" bevel="5" shadow="4"/>
+      <fill d="M 16 52 L 30 40 H 70 L 84 52 V 76 L 68 94 H 32 L 16 76 Z" fill="#8fd4ff #2c6df0 #0a1f66"/>
+      <fill d="M 16 52 L 30 40 L 36 54 V 78 L 32 94 L 16 76 Z" fill="#d8f6ff #4d9dff"/>
+      <fill d="M 30 40 H 70 L 64 54 H 36 Z" fill="#ffffff #a4dcff"/>
+      <fill d="M 70 40 L 84 52 V 76 L 68 94 L 64 78 V 54 Z" fill="#3468d8 #081a58"/>
+      <fill d="M 36 78 H 64 L 68 94 H 32 Z" fill="#1a3fa4 #050f3a"/>
+      <fill cx="50" cy="62" r="7" fill="#03081e"/><fill d="M 47 62 H 53 L 56 77 H 44 Z" fill="#03081e"/>
+      <glow cx="50" cy="66" r="20" colour="aurora" opacity="0.7" animate="pulse" seconds="5"/>
+    </widget>
+    <!-- A bin of clear ice: you see what is in it -->
+    <widget for="trash">
+      <use part="shade"/>
+      <fill d="M 17 24 H 83 L 75 92 H 25 Z" fill="#bfe8ff99 #3f86d899"/>
+      <state when="items"><use part="snowball" x="38" y="76"/><use part="snowball" x="60" y="72" scale="1.1"/></state>
+      <state when="full">
+        <use part="snowball" x="36" y="78"/><use part="snowball" x="62" y="78"/><use part="snowball" x="48" y="58" scale="1.1"/>
+        <use part="snowball" x="32" y="40"/><use part="snowball" x="68" y="44" scale="1.1"/><use part="snowball" x="50" y="22" scale="1.2"/>
+      </state>
+      <repeat count="4" x-step="15"><fill d="M 25 28 H 30 L 32 88 H 28 Z" fill="#ffffff" opacity="0.45"/></repeat>
+      <fill d="M 17 24 H 50 L 46 92 H 25 Z" fill="#ffffff #ffffff22" opacity="0.28"/>
+      <use part="flake" x="50" y="60" scale="0.42"/>
+      <plate x="24" y="87" w="52" h="8" round="4" material="ice" bevel="3" shadow="3"/>
+      <plate x="11" y="18" w="78" h="10" round="5" material="ice" bevel="4" shadow="4"/>
+    </widget>
+    <widget for="music"><use part="disc"/></widget>
+    <widget for="music-wide" width="420">
+      <fill x="44" y="10" w="374" h="80" round="20" fill="#16305fcc #050d26cc"/>
+      <fill x="44" y="10" w="374" h="80" round="20" hole="1.6" fill="#ffffff #6c9fdc #a8f5ff" opacity="0.8"/>
+      <fill x="52" y="13" w="360" h="30" round="14" fill="#ffffff #ffffff11" opacity="0.18"/>
+      <use part="disc"/>
+      <text field="title" font="Cantarell, Adwaita Sans, Inter, Sans" x="110" y="10" w="296" h="44" size="34" weight="600" colour="#ffffff" align="start" shadow="3"/>
+      <text field="artist" font="Cantarell, Adwaita Sans, Inter, Sans" x="110" y="52" w="296" h="33" size="25" weight="600" colour="#a5ffe2" align="start" shadow="3"/>
+    </widget>
+    <!-- A bell of ice, with an icicle as its clapper -->
+    <widget for="notifications">
+      <use part="shade"/>
+      <state when="waiting"><glow cx="50" cy="48" r="54" colour="#ffb04d" opacity="0.9" animate="pulse" seconds="2"/></state>
+      <use part="bell"/>
+      <state when="waiting"><plate cx="79" cy="22" r="14" material="ember" bevel="10" shadow="4"/></state>
+      <state when="quiet"><use part="moon" x="46" y="42" scale="0.56"/></state>
+    </widget>
+    <widget for="workspaces" width="52">
+      <use part="shard" x="26" y="88" tall="52" left="#cfeaff #4f8ccc #1c4484" right="#7fb4e4 #2a5494 #0c2458"/>
+      <state when="current"><glow cx="26" cy="54" r="32" colour="aurora" opacity="0.8"/><use part="shard" x="26" y="92" tall="80" scale="1.05" left="#ffffff #9affdd #18b894" right="#d4fff0 #2fe0b0 #0a6a70"/></state>
+    </widget>
+    <!-- A box of ice with jewels in it -->
+    <widget for="tray">
+      <use part="shade"/>
+      <fill d="M 10 40 L 24 22 H 76 L 90 40 Z" fill="#0a1a4a #1c3f8c"/>
+      <plate cx="33" cy="38" r="12" material="amethyst" bevel="9" shadow="3"/>
+      <plate cx="67" cy="38" r="12" material="ember" bevel="9" shadow="3"/>
+      <plate cx="50" cy="30" r="14" material="sapphire" bevel="10" shadow="3"/>
+      <fill d="M 8 42 H 92 L 84 90 H 16 Z" fill="#c8eeffcc #3a82dccc #123a86cc"/>
+      <fill d="M 8 42 H 50 L 46 90 H 16 Z" fill="#ffffff #ffffff11" opacity="0.4"/>
+      <plate x="5" y="37" w="90" h="10" round="5" material="ice" bevel="4" shadow="4"/>
+      <use part="flake" x="50" y="68" scale="0.44"/>
+    </widget>
+    <widget for="screenshot">
+      <use part="shade"/>
+      <plate x="28" y="12" w="36" h="18" round="6" material="silver" bevel="4" shadow="3"/>
+      <plate x="4" y="22" w="92" h="68" round="14" material="silver" bevel="6" shadow="6"/>
+      <fill x="5" y="40" w="90" h="36" fill="#1b3263 #081230"/>
+      <plate cx="50" cy="57" r="31" material="silver" bevel="6" shadow="5"/>
+      <fill cx="50" cy="57" r="25" fill="#02061a"/>
+      <use part="lights" x="27" y="34" size="46" round="23"/>
+      <repeat count="6" turn="60" cx="50" cy="57"><fill d="M 50 34 C 62 34 70 42 73 53 L 58 45 Z" fill="#9fc8f5 #16326e" opacity="0.9"/></repeat>
+      <fill d="M 30 50 C 34 36 46 33 56 35 C 46 40 38 44 30 50 Z" fill="#ffffff" opacity="0.8"/>
+      <plate cx="84" cy="31" r="5" material="ember" bevel="4"/>
+    </widget>
+    <!-- One snowflake, as large as it deserves -->
+    <widget for="magnifier">
+      <use part="shade"/>
+      <plate d="M 66 66 L 91 91" stroke="14" ends="round" material="amethyst" bevel="6" shadow="5"/>
+      <fill cx="42" cy="42" r="34" fill="#4d8ff0 #0f2c78 #050f34" direction="out"/>
+      <group cx="42" cy="42" animate="turn" seconds="60"><use part="flake" x="42" y="42" scale="0.72"/></group>
+      <fill d="M 12 36 C 16 16 34 10 46 12 C 58 13 68 22 71 34 C 52 24 32 26 12 36 Z" fill="#ffffff #ffffff22" opacity="0.6"/>
+      <plate cx="42" cy="42" r="40" inner-r="32" material="silver" bevel="4" shadow="5"/>
+    </widget>
+    <!-- Off to the stars -->
+    <widget for="startup">
+      <group x="52" y="46" turn="38" scale="0.84"><group x="-50" y="-48">
+        <group cx="50" cy="80" animate="flicker" seconds="1"><fill d="M 40 78 C 38 96 46 102 50 114 C 54 102 62 96 60 78 Z" fill="#ffffff #ffd27a #ff6a2c00"/></group>
+        <plate d="M 34 56 L 16 78 L 20 88 L 38 78 Z M 66 56 L 84 78 L 80 88 L 62 78 Z" material="amethyst" bevel="5" shadow="4"/>
+        <plate d="M 50 -4 C 70 14 72 50 64 82 H 36 C 28 50 30 14 50 -4 Z" material="snow" bevel="13" shadow="5"/>
+        <plate d="M 50 -4 C 60 6 65 16 67 28 H 33 C 35 16 40 6 50 -4 Z" material="sapphire" bevel="8"/>
+        <plate cx="50" cy="45" r="11" material="silver" bevel="4"/><fill cx="50" cy="45" r="7.5" fill="#b8f4ff #1c62d8"/>
+      </group></group>
+    </widget>
+    <!-- A penguin -->
+    <widget for="pet">
+      <use part="shade"/>
+      <plate cx="36" cy="91" r="9" material="ember" bevel="6"/><plate cx="64" cy="91" r="9" material="ember" bevel="6"/>
+      <plate d="M 20 48 C 4 60 6 78 14 82 C 20 76 24 68 26 58 Z M 80 48 C 96 60 94 78 86 82 C 80 76 76 68 74 58 Z" material="dusk" bevel="6" shadow="3"/>
+      <plate d="M 50 4 C 76 4 80 26 80 48 C 84 76 76 93 50 93 C 24 93 16 76 20 48 C 20 26 24 4 50 4 Z" material="dusk" bevel="14" shadow="5"/>
+      <plate d="M 50 34 C 56 20 74 22 73 40 C 78 66 72 87 50 87 C 28 87 22 66 27 40 C 26 22 44 20 50 34 Z" material="snow" bevel="6"/>
+      <fill cx="38" cy="36" r="5.5" fill="#071230"/><fill cx="62" cy="36" r="5.5" fill="#071230"/>
+      <fill cx="36.5" cy="34" r="2" fill="#ffffff"/><fill cx="60.5" cy="34" r="2" fill="#ffffff"/>
+      <plate d="M 41 44 H 59 L 50 56 Z" material="ember" bevel="4" shadow="2"/>
+      <plate d="M 24 58 C 38 68 62 68 76 58 L 77 66 C 62 76 38 76 23 66 Z" material="amethyst" bevel="3" shadow="3"/>
+      <plate d="M 62 68 L 74 66 L 76 84 L 66 86 Z" material="amethyst" bevel="3" shadow="3"/>
+    </widget>
+    <!-- The mountains, in the weather of the moment -->
+    <widget for="weather">
+      <use part="sky"/>
+      <use part="range"/>
+      <state when="snow"><use part="falling-snow"/></state>
+      <state when="rain"><use part="falling-rain"/></state>
+      <state when="showers"><use part="falling-rain"/></state>
+      <state when="storm"><use part="falling-rain"/><group animate="blink" seconds="2.4"><plate d="M 54 24 L 38 50 H 49 L 43 72 L 66 42 H 54 L 62 24 Z" material="ember" bevel="4" shadow="3"/></group></state>
+      <state when="fog"><repeat count="3" y-step="13"><group animate="slide" seconds="9" amount="6"><fill x="12" y="38" w="76" h="8" round="4" blur="2.5" fill="#ffffff" opacity="0.75"/></group></repeat></state>
+      <state when="wind"><group animate="slide" seconds="4" amount="5"><plate d="M 14 36 C 34 28 50 44 72 34 C 82 28 76 18 68 23 M 20 52 C 42 46 56 58 84 50" stroke="5" ends="round" material="snow" bevel="2" shadow="2"/></group></state>
+      <use part="window-rim"/>
+      <fill x="16" y="66" w="68" h="28" round="14" fill="#04102e" opacity="0.88"/>
+      <text field="temp" font="Cantarell, Adwaita Sans, Inter, Sans" x="16" y="64.5" w="68" h="30" size="26" weight="700" colour="#ffffff" align="middle"/>
+    </widget>
+    <!-- A block of ice with the day in it -->
+    <widget for="calendar">
+      <use part="shade"/>
+      <plate x="6" y="10" w="88" h="84" round="14" material="ice" bevel="7" shadow="6"/>
+      <fill x="12" y="36" w="76" h="52" round="9" fill="#ffffff #d6ecff"/>
+      <fill x="12" y="16" w="76" h="22" round="8" fill="#2c6df0 #12307e"/>
+      <repeat count="2" x-step="44"><plate x="25" y="2" w="7" h="20" round="3.5" material="silver" bevel="3" shadow="3"/></repeat>
+      <text field="weekday" font="Cantarell, Adwaita Sans, Inter, Sans" x="14" y="12" w="72" h="30" size="19" weight="700" colour="#ffffff" align="middle"/>
+      <text field="day" font="Cantarell, Adwaita Sans, Inter, Sans" x="12" y="36" w="76" h="52" size="48" weight="700" fill="#2c6df0 #0c2264" align="middle"/>
+    </widget>
+    <widget for="analog-clock">
+      <fill cx="50" cy="50" r="45" fill="#3a6fd0 #10276a #040b28" direction="out"/>
+      <use part="flake" x="50" y="50" scale="0.95" colour="#8fc8ff55"/>
+      <repeat count="12" turn="30" cx="50" cy="50"><fill d="M 47.5 9 H 52.5 L 50 18 Z" fill="#ffffff"/></repeat>
+      <repeat count="4" turn="90" cx="50" cy="50"><fill d="M 46 8 H 54 L 50 23 Z" fill="#ffffff #4dffc3"/></repeat>
+      <hand field="hour" cx="50" cy="50"><plate d="M 45 54 L 50 24 L 55 54 Z" material="snow" bevel="2" shadow="3"/></hand>
+      <hand field="minute" cx="50" cy="50"><plate d="M 46.5 56 L 50 12 L 53.5 56 Z" material="snow" bevel="2" shadow="3"/></hand>
+      <state when="seconds"><hand field="second" cx="50" cy="50"><fill x="49" y="12" w="2" h="48" round="1" fill="#4dffc3"/></hand></state>
+      <plate cx="50" cy="50" r="5.5" material="ember" bevel="4" shadow="2"/>
+      <use part="ball-gloss"/>
+      <plate cx="50" cy="50" r="49" inner-r="43" material="silver" bevel="3" shadow="5"/>
+    </widget>
+    <widget for="digital-clock" width="236">
+      <fill x="3" y="8" w="230" h="84" round="18" fill="#03091dcc #12285acc"/>
+      <fill x="3" y="8" w="230" h="84" round="18" hole="1.6" fill="#ffffff #6c9fdc #a8f5ff" opacity="0.85"/>
+      <fill x="8" y="11" w="220" h="34" round="14" fill="#ffffff #ffffff11" opacity="0.2"/>
+      <text field="time" font="Cantarell, Adwaita Sans, Inter, Sans" x="12" y="10" w="212" h="50" size="48" weight="500" fill="#ffffff #bfe9ff" align="middle" shadow="4"/>
+      <text field="date" font="Cantarell, Adwaita Sans, Inter, Sans" x="12" y="57.5" w="212" h="30" size="23" weight="600" colour="#a5ffe2" align="middle" shadow="3"/>
+    </widget>
+    <!-- Frozen in, but still there -->
+    <widget for="background-apps">
+      <use part="shade"/>
+      <fill x="8" y="8" w="84" h="84" round="16" fill="#bfe8ff #2c6fd0 #0c2a70"/>
+      <apps x="14" y="14" w="72" h="72"/>
+      <fill d="M 10 30 L 30 10 H 52 L 10 54 Z M 10 66 L 66 10 H 74 L 10 76 Z" fill="#ffffff" opacity="0.3"/>
+      <plate x="4" y="4" w="92" h="92" round="18" hole="6" material="ice" bevel="3" shadow="5"/>
+    </widget>
+  </widgets>
+  <define name="star" colour="#ffffff"><glow cx="0" cy="0" r="14" colour="{colour}" opacity="0.8"/><fill d="M 0 -11 L 2.5 -2.5 L 11 0 L 2.5 2.5 L 0 11 L -2.5 2.5 L -11 0 L -2.5 -2.5 Z" fill="{colour}"/></define>
+  <define name="pane" colours="#9ae6ff #2c7df0">
+    <fill x="0" y="0" w="50" h="70" round="7" fill="#010716" opacity="0.4" blur="3"/>
+    <fill x="0" y="0" w="52" h="70" round="7" fill="{colours}" opacity="0.88"/>
+    <fill x="3" y="3" w="46" h="26" round="5" fill="#ffffff #ffffff11" opacity="0.55"/>
+    <fill x="0" y="0" w="52" h="70" round="7" hole="2" fill="#ffffff" opacity="0.9"/>
+  </define>
+  <define name="snowball"><plate cx="0" cy="0" r="12" material="snow" bevel="9" shadow="3"/></define>
+  <define name="disc">
+    <fill x="8" y="12" w="86" h="86" round="43" blur="4" fill="#010716" opacity="0.6"/>
+    <fill cx="50" cy="50" r="47" fill="#e8f4ff #7f9cc4"/>
+    <!-- The colours a disc throws back -->
+    <shader x="4" y="4" w="92" h="92" round="46" speed="0.35">
+      float a = atan(p.y, p.x);
+      float d = length(uv - vec2(0.5)) * 2.0;
+      float fan = pow(0.5 + 0.5 * cos(a * 2.0 + time), 3.0);
+      vec3 hue = 0.5 + 0.5 * cos(6.283 * (d * 1.3 + vec3(0.0, 0.33, 0.67)) + time);
+      result = vec4(mix(vec3(0.62, 0.72, 0.86), hue, 0.25 + 0.6 * fan), 0.9);
+    </shader>
+    <fill cx="50" cy="50" r="47" inner-r="45" fill="#ffffff"/>
+    <state when="song"><cover x="23" y="23" w="54" h="54" round="27"/></state>
+    <fill cx="50" cy="50" r="28.5" inner-r="26" fill="#ffffff #8fb0d8"/>
+    <fill cx="50" cy="50" r="10" fill="#e8f6ff"/><fill cx="50" cy="50" r="6" fill="#0a1a44"/>
+    <state when="playing"><glow cx="50" cy="50" r="52" inner-r="44" blur="5" colour="aurora" opacity="0.9" animate="pulse" seconds="2"/></state>
+  </define>
+  <define name="bell">
+    <fill d="M 46 82 H 54 L 50 99 Z" fill="#ffffff #6fc4f5"/>
+    <plate cx="50" cy="10" r="7" inner-r="3" material="silver" bevel="2"/>
+    <plate d="M 50 12 C 76 12 74 42 78 60 C 80 70 90 74 90 83 H 10 C 10 74 20 70 22 60 C 26 42 24 12 50 12 Z" material="ice" bevel="13" shadow="5"/>
+    <fill d="M 33 30 C 37 20 44 17 50 17 C 42 26 38 42 34 62 C 28 62 28 46 33 30 Z" fill="#ffffff" opacity="0.7"/>
+    <plate x="8" y="78" w="84" h="9" round="4.5" material="amethyst" bevel="4" shadow="3"/>
+  </define>
+  <!-- A mountain range in a square window of 5 to 95 -->
+  <define name="range">
+    <fill d="M 5 66 L 20 48 L 32 60 L 54 30 L 74 58 L 84 48 L 95 60 V 77 C 95 88 88 95 77 95 H 23 C 12 95 5 88 5 77 Z" fill="#7aa6e6 #24498e #0a1a44"/>
+    <fill d="M 54 30 L 44 44 L 50 42 L 54 49 L 59 42 L 65 45 Z M 20 48 L 12 57 L 18 56 L 21 60 L 25 53 Z M 84 48 L 78 54 L 84 53 L 88 57 L 90 54 Z" fill="#ffffff #cfe9ff"/>
+    <fill d="M 54 30 L 74 58 L 68 76 L 57 54 Z" fill="#040d2a" opacity="0.35"/>
+    <fill d="M 5 76 C 26 64 42 78 60 74 C 74 70 86 70 95 74 V 77 C 95 88 88 95 77 95 H 23 C 12 95 5 88 5 77 Z" fill="#f4fbff #9cc6f0"/>
+  </define>
+  <define name="sky">
+    <state when="day"><fill x="5" y="5" w="90" h="90" round="18" fill="#2f7fe6 #8fd0ff #e6f6ff"/></state>
+    <state when="night"><use part="lights" x="5" y="5" size="90" round="18"/></state>
+    <state when="clear"><state when="day"><use part="sun" x="52" y="2" scale="0.42"/></state><state when="night"><use part="moon" x="54" y="4" scale="0.4"/></state></state>
+    <state when="partly"><state when="day"><use part="sun" x="52" y="2" scale="0.42"/></state><state when="night"><use part="moon" x="54" y="4" scale="0.4"/></state><group animate="slide" seconds="12" amount="4"><use part="cloud" x="12" y="2" scale="0.5"/></group></state>
+    <state when="cloudy"><use part="overcast"/></state><state when="rain"><use part="overcast"/></state><state when="showers"><use part="overcast"/></state>
+    <state when="storm"><fill x="5" y="5" w="90" h="90" round="18" fill="#1c2848 #5a6f9c"/><use part="overcast"/></state>
+    <state when="snow"><use part="overcast"/></state><state when="fog"><fill x="5" y="5" w="90" h="90" round="18" fill="#8fa8c8 #dce8f4" opacity="0.8"/></state>
+  </define>
+  <define name="overcast"><fill x="5" y="5" w="90" h="60" round="18" fill="#54709c #54709c00" opacity="0.7"/><group animate="slide" seconds="14" amount="3"><use part="cloud" x="42" y="2" scale="0.52"/><use part="cloud" x="4" y="0" scale="0.62"/></group></define>
+  <define name="falling-rain"><group animate="float" seconds="0.7" amount="4"><repeat count="5" x-step="15" take="turns"><use part="drop" x="20" y="38" scale="0.8"/><use part="drop" x="20" y="47" scale="0.8"/></repeat></group></define>
+  <define name="falling-snow"><repeat count="4" x-step="19" take="turns"><group animate="float" seconds="4" amount="5"><use part="flake" x="21" y="42" scale="0.17"/></group><group animate="float" seconds="5" amount="6" delay="1"><use part="flake" x="21" y="54" scale="0.21"/></group></repeat></define>
+
+  <!-- ==== Fly-outs, menus, windows and the top bar ==== -->
+  <panel colour="#0a1834" opacity="0.72" glass="0.55" ink="#f4f9ff" accent="#6fb4ff" accent-ink="#04122c" button="#1d3566" round="18" frame="44" padding="18" bleed="22">
+    <shader x="2" y="2" w="w-4" h="h-4" round="16" speed="0.15" colour="violet aurora">
+      // Curved glass: a soft highlight above, light caught in the thick edges and below
+      float away = min(min(uv.x, 1.0 - uv.x) * size.x, min(uv.y, 1.0 - uv.y) * size.y);
+      float rim = exp(0.0 - away / 9.1) * 0.20;
+      float top = (1.0 - smoothstep(0.22, 0.66, uv.y)) * (0.00 - 0.00 * uv.y);
+      float low = pow(uv.y, 4.0) * 0.16;
+      // Two wide reflections that glide by
+      float k = fract((p.x + p.y * 0.8) / 980.0 + 0.10 * sin(time) + 0.35);
+      float gleam = smoothstep(0.04, 0.17, k) * (1.0 - smoothstep(0.17, 0.36, k)) + 0.5 * smoothstep(0.37, 0.42, k) * (1.0 - smoothstep(0.42, 0.49, k));
+      float white = rim + top + low + gleam * 0.07;
+      vec3 tint = mix(colour, colour2, 0.5 + 0.5 * cos(p.x * 0.0021 + time));
+      float all = white + 0.08;
+      result = vec4((vec3(1.0) * white + tint * 0.08) / all, min(0.9, all));
+    </shader>
+    <fill x="3" y="3" w="w-6" h="26" round="14" fill="#ffffff #ffffff00" opacity="0.2"/>
+    <fill w="w" h="h" round="18" hole="1.8" fill="#f4fcff #6fa6e0 #2a5aa0 #9fe9ff"/>
+    <fill x="2" y="2" w="w-4" h="h-4" round="16" hole="1" fill="#ffffff" opacity="0.25"/>
+  </panel>
+  <windows colour="#0e1d3c" ink="#eef6ff" accent="blue" titlebar="#1a3360" titlebar-ink="#ffffff" sidebar="#0a1730"/>
+  <!-- Entries of the start menu: dark glass, lit by the northern lights at its left end -->
+  <entry bleed="14">
+    <state when="chosen">
+      <fill x="0.5" y="0.5" w="w-1" h="h-1" round="10" fill="#2c5cae99 #16306a99 #1f6f7c99"/>
+      <shader x="1" y="1" w="w-2" h="h-2" round="9.5" speed="0.06" colour="aurora">
+      // A soft reflection that glides by, and light that comes from the left
+      float k = fract((p.x + p.y * 0.8) / 420.0 - time);
+      float gleam = smoothstep(0.0, 0.2, k) * (1.0 - smoothstep(0.2, 0.42, k)) * 0.10;
+      float side = pow(1.0 - uv.x, 2.0) * 0.34;
+      result = vec4(mix(vec3(1.0), colour, side / (side + gleam + 0.01)), gleam + side);
+      </shader>
+      <fill x="0.5" y="0.5" w="w-1" h="h-1" round="10" hole="1" fill="#c9f4ff99 #6fa6e055 #4dffc3aa"/>
+      <glow x="4" y="h/2-9" w="3" h="18" round="1.5" blur="6" colour="aurora"/><fill x="4" y="h/2-9" w="3" h="18" round="1.5" fill="#ffffff #7dffd6"/>
+    </state>
+    <state when="hover">
+      <fill x="0.5" y="0.5" w="w-1" h="h-1" round="10" fill="#4f7fd0aa #2a3f9088 #5a3fa899"/>
+      <shader x="1" y="1" w="w-2" h="h-2" round="9.5" speed="0.12" colour="violet">
+      // A soft reflection that glides by, and light that comes from the left
+      float k = fract((p.x + p.y * 0.8) / 420.0 - time);
+      float gleam = smoothstep(0.0, 0.2, k) * (1.0 - smoothstep(0.2, 0.42, k)) * 0.16;
+      float side = pow(1.0 - uv.x, 2.0) * 0.30;
+      result = vec4(mix(vec3(1.0), colour, side / (side + gleam + 0.01)), gleam + side);
+      </shader>
+      <fill x="2" y="2" w="w-4" h="h*0.42" round="8.5" fill="#ffffff55 #ffffff0c"/>
+      <glow x="14" y="h-2" w="w-28" h="1.5" blur="5" colour="aurora" opacity="0.8" animate="pulse" seconds="4"/>
+      <fill x="0.5" y="0.5" w="w-1" h="h-1" round="10" hole="1.2" fill="#ffffff #8fb8f0aa #9fffe4"/>
+      <sheen x="1" y="1" w="w-2" h="h-2" opacity="0.35" seconds="0.8"/>
+    </state>
+  </entry>
+
+  <topbar height="32" ink="#ffffff" bleed="16">
+    <fill w="w" h="h" fill="#16305f #050d22" opacity="0.64"/>
+    <shader w="w" h="h" speed="0.15" colour="violet aurora">
+      // Curved glass: a soft highlight above, light caught in the thick edges and below
+      float away = min(min(uv.x, 1.0 - uv.x) * size.x, min(uv.y, 1.0 - uv.y) * size.y);
+      float rim = exp(0.0 - away / 2.6) * 0.20;
+      float top = (1.0 - smoothstep(0.22, 0.66, uv.y)) * (0.30 - 0.35 * uv.y);
+      float low = pow(uv.y, 4.0) * 0.16;
+      // Two wide reflections that glide by
+      float k = fract((p.x + p.y * 0.8) / 980.0 + 0.10 * sin(time) + 0.35);
+      float gleam = smoothstep(0.04, 0.17, k) * (1.0 - smoothstep(0.17, 0.36, k)) + 0.5 * smoothstep(0.37, 0.42, k) * (1.0 - smoothstep(0.42, 0.49, k));
+      float white = rim + top + low + gleam * 0.21;
+      vec3 tint = mix(colour, colour2, 0.5 + 0.5 * cos(p.x * 0.0021 + time));
+      float all = white + 0.12;
+      result = vec4((vec3(1.0) * white + tint * 0.12) / all, min(0.9, all));
+    </shader>
+    <fill x="0" y="h-1.5" w="w" h="1.5" fill="#a8ecff" opacity="0.9"/>
+  </topbar>
+  <topbutton for="*" bleed="6">
+    <state when="hover"><fill x="2" y="3" w="w-4" h="h-7" round="8" fill="#ffffff55 #ffffff11 #a678ff66"/></state>
+    <state when="open"><fill x="2" y="3" w="w-4" h="h-7" round="8" fill="#0a1a4acc #2fb89a88"/><fill x="2" y="3" w="w-4" h="h-7" round="8" hole="1" fill="#c9f4ff"/></state>
+  </topbutton>
+  <focus round="18"/>
+
+  <!-- ==== Counters, and the radial dock ==== -->
+  <badge for="count" bleed="16">
+    <fill x="-4" y="-2" w="w+8" h="108" round="54" blur="4" fill="#010716" opacity="0.7"/>
+    <fill w="w" h="100" round="50" fill="#ffffff #a9bcd2"/>
+    <fill x="8" y="8" w="w-16" h="84" round="42" fill="#ffb04d #e0480c #a82c04"/>
+    <text field="count" x="10" y="10" w="w-20" h="80" size="74" weight="800" font="Sans" colour="#ffffff" align="middle"/>
+  </badge>
+  <badge for="sound media" bleed="16">
+    <fill x="-4" y="-2" w="w+8" h="108" round="54" blur="4" fill="#010716" opacity="0.7"/>
+    <fill w="w" h="100" round="50" fill="#ffffff #a9bcd2"/>
+    <fill x="8" y="8" w="w-16" h="84" round="42" fill="#1c4288 #06112e"/>
+    <use part="badge-signs"/>
+  </badge>
+  <radial gap="6" rim="26" bleed="20">
+    <fill cx="w/2" cy="w/2" r="w/2" fill="#1a3a7a88 #081634dd #04102eee" direction="out"/>
+    <shader w="w" h="w" round="w/2" speed="0.15" colour="violet aurora">
+      // Curved glass: a soft highlight above, light caught in the thick edges and below
+      float away = min(min(uv.x, 1.0 - uv.x) * size.x, min(uv.y, 1.0 - uv.y) * size.y);
+      float rim = exp(0.0 - away / 6.5) * 0.00;
+      float top = (1.0 - smoothstep(0.22, 0.66, uv.y)) * (0.12 - 0.14 * uv.y);
+      float low = pow(uv.y, 4.0) * 0.16;
+      // Two wide reflections that glide by
+      float k = fract((p.x + p.y * 0.8) / 980.0 + 0.10 * sin(time) + 0.35);
+      float gleam = smoothstep(0.04, 0.17, k) * (1.0 - smoothstep(0.17, 0.36, k)) + 0.5 * smoothstep(0.37, 0.42, k) * (1.0 - smoothstep(0.42, 0.49, k));
+      float white = rim + top + low + gleam * 0.11;
+      vec3 tint = mix(colour, colour2, 0.5 + 0.5 * cos(p.x * 0.0021 + time));
+      float all = white + 0.12;
+      result = vec4((vec3(1.0) * white + tint * 0.12) / all, min(0.9, all));
+    </shader>
+    <fill cx="w/2" cy="w/2" r="w/2" inner-r="w/2-2.5" fill="#ffffff #6fa6e0 #9fe9ff"/>
+  </radial>
+  <arrow bleed="12">
+    <fill cx="50" cy="50" r="46" fill="#ffffff #7f9cc4"/><fill cx="50" cy="50" r="41" fill="#2c6df0 #081a58"/>
+    <fill d="M 29 38 H 71 L 50 66 Z" fill="#ffffff"/>
+    <state when="hover"><glow cx="50" cy="50" r="50" inner-r="42" colour="aurora"/></state>
+  </arrow>
+</supertheme>

@@ -73,6 +73,7 @@ import {superChecks} from './superThemes.js';
 import {superReadableChecks} from './superReadable.js';
 import {superFittingChecks} from './superFitting.js';
 import {superSmallChecks} from './superSmall.js';
+import {superStretchChecks, superZoomChecks} from './superZoom.js';
 import {superWidgetChecks} from './superWidgets.js';
 import {trimChecks} from './trim.js';
 import {updatesChecks} from './updates.js';
@@ -2512,6 +2513,10 @@ export default class DocksterTest extends Extension {
             await moreAppsChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'super-fitting') {
             await superFittingChecks(this, dock, {sleep, waitFor});
+        } else if (PART === 'super-zoom') {
+            await superZoomChecks(this, dock, win, {sleep, waitFor});
+        } else if (PART === 'super-stretch') {
+            await superStretchChecks(this, dock, win, {sleep, waitFor});
         } else if (PART === 'super-small') {
             await superSmallChecks(this, dock, {sleep, waitFor});
         } else if (PART === 'super-widgets') {

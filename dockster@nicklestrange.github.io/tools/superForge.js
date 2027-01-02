@@ -42,14 +42,14 @@ function tidy(now) {
             all.push([info.get_modification_date_time().to_unix(), folder.get_child(info.get_name())]);
     }
     all.sort(([a], [b]) => b - a).slice(KEPT).filter(([, old]) => !old.equal(now)).forEach(([, old]) => removeAll(old));
-    if (!now.query_exists(null))
-        return;
     // What a program that was ended left behind
     const hourAgo = GLib.DateTime.new_now_utc().to_unix() - 3600;
-    for (const info of now.enumerate_children('standard::name,time::modified', Gio.FileQueryInfoFlags.NONE, null)) {
-        if (info.get_name().endsWith('.part') && info.get_modification_date_time().to_unix() < hourAgo)
-            removeAll(now.get_child(info.get_name()));
-    }
+    try {
+        for (const info of now.enumerate_children('standard::name,time::modified', Gio.FileQueryInfoFlags.NONE, null)) {
+            if (info.get_name().endsWith('.part') && info.get_modification_date_time().to_unix() < hourAgo)
+                removeAll(now.get_child(info.get_name()));
+        }
+    } catch {} // another program has cleared it away meanwhile
 }
 
 const read = path => new TextDecoder().decode(GLib.file_get_contents(path)[1]);

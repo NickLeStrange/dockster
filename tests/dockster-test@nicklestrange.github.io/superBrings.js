@@ -115,6 +115,7 @@ export async function superBringsChecks(test, dock, win, {sleep, waitFor}) {
     Main.overview.hide();
     await waitFor(() => !Main.overview.visible, 5000);
     ['show-start-menu', 'show-digital-clock'].forEach(key => s.set_boolean(key, true));
+    s.set_boolean('icon-zoom', false); // (superZoom.js has that)
     await wear('gravelight');
     // The button at the end: it has a slot and a sign, and nothing moves when the pointer comes to it.
     const button = dock.showDesktop, signOf = () => button.image.pictures[0];

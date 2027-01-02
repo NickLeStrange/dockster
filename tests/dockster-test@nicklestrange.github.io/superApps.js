@@ -10,7 +10,7 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const THEMES = ['gravelight', 'teahouse', 'lagoon', 'moongarden'];
+const THEMES = ['gravelight', 'teahouse', 'lagoon', 'moongarden', 'azure-vista', 'sea-glass', 'skyline-seven'];
 const OUT = GLib.getenv('DOCKSTER_TEST_OUT');
 const sheetOf = version => GLib.build_filenamev([GLib.get_user_config_dir(), `gtk-${version}.0`, 'gtk.css']);
 const leaveFile = GLib.build_filenamev([GLib.get_user_data_dir(), 'flatpak', 'overrides', 'global']);
@@ -107,7 +107,8 @@ export async function superAppsChecks(test, dock, {sleep, waitFor}) {
     const subprocess = {send_signal: signal => signals.push(signal)};
     extensionManager.lookup = uuid => uuid === 'ding@rastersoft.com' ? {stateObj: {data: {currentProcess: {subprocess}}}}
         : lookup.call(extensionManager, uuid);
-    await wear('lagoon');
+    s.set_string('super-theme', 'lagoon'); // (not waited for: they follow each other closely)
+    await sleep(200);
     await wear('teahouse');
     await sleep(2500);
     check('the desktop’s own menu gets the colours too, once for changes that follow each other', `${signals}` === '15', `${signals}`);

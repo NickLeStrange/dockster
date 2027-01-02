@@ -79,7 +79,11 @@ const CHANGES = [
         dock.syncTiles();
         marks(dock);
     }],
-    [['stretch', 'solid-when', 'solid-distance'], check],
+    [['stretch'], dock => {
+        dock.skin?.sync(); // its theme has to be ready for that
+        check(dock);
+    }],
+    [['solid-when', 'solid-distance'], check],
     [['transparent', 'transparency', 'dock-colour', 'dock-accent', 'dock-fill', 'gradient-colours', 'gradient-angle',
         'border-width', 'border-colour',
         'solid-fill', 'solid-colour', 'solid-opacity'], look],

@@ -101,7 +101,7 @@ A taskbar when you want one, a dock when you don’t.
 <img src="docs/images/super-themes/four.png" alt="A taskbar in four super themes: iron and gold with a red and a blue orb, slate and brass, a moonlit garden, and a wooden tray with cups" width="100%">
 
 **Turn the whole dock into something else.** Your apps sit in slots, meters become glowing orbs,<br>
-and the widgets, menus and fly-outs come along. Choose one of four, or make your own,<br>
+and the widgets, menus and fly-outs come along. Choose one of seven, or make your own,<br>
 now also with bricks and planks, comic looks and pixels as in old games.
 
 They're off until you switch them on, and still being tested.
@@ -110,6 +110,11 @@ They're off until you switch them on, and still being tested.
 
 **The rest of GNOME comes along:** the top bar, its menus, notifications, dialogs and the overview.<br>
 Your apps can have its colours too, if you like. One click brings GNOME's own look back.
+
+<img src="docs/images/super-themes/glass.png" alt="Three docks of glass over evening lights, which are out of focus behind them: dark ice, pale sea glass, and deep blue with chrome" width="80%">
+
+**Three of them are glass.** With the *Blur my Shell* extension, whatever is behind the dock shines through softly.<br>
+[How to use it, and how to make your own](docs/super-themes.md#glass-with-blur-my-shell)
 
 ### 🎨 Make your own with the Theme Designer
 

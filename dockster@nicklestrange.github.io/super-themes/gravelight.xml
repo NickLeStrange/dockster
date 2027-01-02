@@ -61,9 +61,19 @@
       <plate d="M {w/2-44} 13 L {w/2} 3 L {w/2+44} 13 L {w/2} 24 Z" material="gold" bevel="5" shadow="5"/>
       <plate d="M {w/2-24} 13 L {w/2} 7 L {w/2+24} 13 L {w/2} 20 Z" material="amber" bevel="5"/>
     </state>
+    <state when="lowered" layout="taskbar">
+      <use part="brackets"/>
+      <group flip="w/2"><use part="brackets"/></group>
+    </state>
   </dock>
 
   <!-- Parts that are used more than once -->
+  <define name="brackets">
+    <mirror at="74"><mirror at="75" way="down">
+      <plate d="M 74 21 L 156 21 C 138 26 128 35 119 50 L 74 50 Z" material="iron" bevel="5" shadow="6"/>
+      <plate d="M 153 25 C 138 29 129 38 121 50" stroke="2.8" ends="round" material="gold" bevel="1.4" shadow="2"/>
+    </mirror></mirror>
+  </define>
   <define name="socket">
     <plate x="-1" y="-1" w="w+2" h="h+2" cut="9" material="iron" bevel="5" shadow="6"/>
     <fill x="8" y="8" w="w-16" h="h-16" cut="4" fill="#2b2328 #0a080b" direction="down"/>
@@ -329,12 +339,9 @@
     </state>
   </orb>
 
-  <!-- While a window needs the room: the rails of the bar run on to the edge of the screen, and hold the glass between them -->
+  <!-- While a window needs the room: the rails of the bar run on to the edge of the screen, and hold the glass between
+       them. All of this grows under the pointer. The brackets don't: they are on the bar -->
   <define name="inset">
-    <mirror at="74"><mirror at="75" way="down">
-      <plate d="M 74 21 L 156 21 C 138 26 128 35 119 50 L 74 50 Z" material="iron" bevel="5" shadow="6"/>
-      <plate d="M 153 25 C 138 29 129 38 121 50" stroke="2.8" ends="round" material="gold" bevel="1.4" shadow="2"/>
-    </mirror></mirror>
     <plate cx="74" cy="75" r="58" inner-r="44" material="iron" bevel="6" shadow="8"/>
     <plate cx="74" cy="75" r="53" inner-r="50.6" material="gold" bevel="1.2" shadow="2"/>
     <repeat count="8" turn="45" cx="74" cy="75"><plate cx="74" cy="23.2" r="4" material="gold" bevel="3" shadow="2"/></repeat>

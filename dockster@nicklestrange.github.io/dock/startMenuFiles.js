@@ -20,7 +20,7 @@ const WAIT_MS = 250; // without typing
 const FileRow = GObject.registerClass(
 class FileRow extends Row {
     constructor(menu, file, name, gicon) {
-        super(new St.Icon({gicon, icon_size: ICON}), name);
+        super(menu.dock.docks, new St.Icon({gicon, icon_size: ICON}), name);
         this.file = file;
         this._menu = menu;
         const folder = file.get_parent()?.get_basename();

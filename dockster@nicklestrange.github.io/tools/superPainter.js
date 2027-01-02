@@ -24,6 +24,8 @@ const MOST_ON_FRAME = 24; // that move, on the frame of fly-outs
 const LARGEST_SQUARE = 50; // units
 const CAPS = {butt: Cairo.LineCap.BUTT, round: Cairo.LineCap.ROUND, square: Cairo.LineCap.SQUARE};
 
+/** [r, g, b] and perhaps how solid, as Cairo has it */
+const shade = ([r, g, b, alpha = 1]) => [r / 255, g / 255, b / 255, alpha];
 const pixbufOf = (px, w, h) =>
     GdkPixbuf.Pixbuf.new_from_bytes(new GLib.Bytes(px), GdkPixbuf.Colorspace.RGB, true, 8, w, h, w * 4);
 
@@ -345,12 +347,17 @@ export class Painter {
         return e.get(key, usual).trim().split(/\s+/).map(name => this.theme.colour(name, e.line));
     }
 
+    /** Those of a <fill>, which can be clear or nearly so: [r, g, b, opacity] */
+    _seeThrough(e) {
+        return e.get('fill', '#000000').trim().split(/\s+/).map(name => this.theme.seeThrough(name, e.line));
+    }
+
     /** One colour, or a few from top to bottom, or from the middle outwards. */
     _setColours(cr, e, matrix, colours) {
         const n = (key, usual) => this._n(e, key, usual), round = e.has('cx');
         this._use(cr, matrix);
         if (colours.length < 2) {
-            cr.setSourceRGBA(...colours[0].map(v => v / 255), 1);
+            cr.setSourceRGBA(...shade(colours[0]));
             return;
         }
         const top = round ? n('cy', 0) - n('r', 10) : n('y', 0), high = round ? 2 * n('r', 10) : n('h', this.known.h);
@@ -358,7 +365,7 @@ export class Painter {
             ? new Cairo.RadialGradient(n('cx'), n('cy', 0), 0, n('cx'), n('cy', 0), n('r', 10))
             : new Cairo.LinearGradient(0, top, 0, top + high);
         colours.forEach((colour, i) =>
-            gradient.addColorStopRGBA(i / (colours.length - 1), ...colour.map(v => v / 255), 1));
+            gradient.addColorStopRGBA(i / (colours.length - 1), ...shade(colour)));
         cr.setSource(gradient);
     }
 
@@ -378,7 +385,7 @@ export class Painter {
             alpha = this._within(mask, inner);
         else if (soft > 0)
             alpha = blur(alpha, mask.w, mask.h, soft);
-        this._through(target, cr => this._setColours(cr, e, matrix, this._colours(e)), alpha, mask, opacity);
+        this._through(target, cr => this._setColours(cr, e, matrix, this._seeThrough(e)), alpha, mask, opacity);
     }
 
     /** The larger shape without the other, for under what can be seen through. */
