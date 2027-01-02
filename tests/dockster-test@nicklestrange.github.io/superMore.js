@@ -113,6 +113,9 @@ export async function superMoreChecks(test, dock, win, {sleep, waitFor}) {
     const low = () => skin.isLow && ['left', 'right'].every(side => top(side) >= dock.y - 1);
     const high = () => !skin.isLow && ['left', 'right'].every(side => top(side) < dock.y - 40);
     const rect = {x: m.x + 500, y: m.y + 60, width: 500, height: 400};
+    // The first time a window is maximised, painting is held up for a moment, with this or without: not what is measured.
+    win.maximize();
+    await sleep(1200);
     win.unmaximize();
     Main.activateWindow(win);
     const put = async ({x, y, width, height}) => {

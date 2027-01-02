@@ -164,8 +164,11 @@ Dockster starts with `gjs`, for what GNOME Shell can't or shouldn't do itself.
 
 ## Testing
 `just lint` takes seconds. `just test` installs the dock with its installer and drives it in two headless GNOME Shells:
-this PC's, in a sandbox, and the one in a Fedora container (`just test-image` builds it, once). `just test-scales` does
-the same at display scales from 100 to 200 %. Results and screenshots are in `output/`. The tests never touch the
+this PC's, in a sandbox, and the one in a Fedora container (`just test-image` builds it, once). That is every part, about
+an hour and a half. `just test-changed` runs only the parts your changes can have an effect on, often in ten to thirty
+minutes; `just test-changed v1.8.16` takes all changes since that version. Which file needs which parts is in
+`tests/parts.py`: give a new file a rule there. One without a rule is taken as used everywhere, and then every part
+runs. `just test-scales` does the same as `just test` at display scales from 100 to 200 %. Results and screenshots are in `output/`. The tests never touch the
 session you are in. Try an animation on a PC with 3D acceleration too: the tests draw in software.
 
 ## How things are encrypted

@@ -39,7 +39,12 @@ lint:
     python3 tests/docs-test.py
 
 # Drive the dock in a real GNOME Shell: this PC's and the test image's (needs bubblewrap, podman and `just test-image`)
-test: lint test-editor (_run "host super" "container super" "host super-more" "container super-more" "host super-pictures" "container super-pictures" "host super-widgets" "container super-widgets" "host super-readable" "container super-readable" "host super-small" "container super-small" "host super-frames" "container super-frames" "host super-desktop" "container super-desktop" "host super-desktop-back" "container super-desktop-back" "host super-apps" "container super-apps" "host super-keys" "container super-keys" "host mended" "container mended" "host music-more" "container music-more" "host music-bars" "container music-bars" "host music-sound" "container music-sound" "host separators" "container separators" "host updates" "container updates" "host magnifier" "container magnifier" "host access" "container access" "host effects" "container effects" "host dock" "container dock" "host drag" "container drag" "host files" "container files" "host progress" "container progress" "host widgets" "container widgets" "host weather" "container weather" "host calendar" "container calendar" "host mindmaps" "container mindmaps" "host startup" "container startup" "host pet" "container pet" "host pet-care" "container pet-care" "host pet-box" "container pet-box" "host pet-panel" "container pet-panel" "host pet-play" "container pet-play" "host motion" "container motion" "host marks" "container marks" "host moving" "container moving" "host extras" "container extras" "host desktop" "container desktop" "host sound" "container sound" "host keys" "container keys" "host apps" "container apps" "host displays" "container displays" "host hiding" "container hiding" "host hiding-more" "container hiding-more" "host hiding-two" "container hiding-two" "host start" "container start" "host notes" "container notes" "host clipboard" "container clipboard" "host passwords" "container passwords" "host backup" "container backup" "host topbar" "container topbar" "host notices" "container notices" "host alarms" "container alarms" "host screenshot" "container screenshot" "host recording" "container recording" "host stacks" "container stacks" "host taskbar" "container taskbar" "host popups" "container popups" "host top" "container top" "host pip" "container pip" "host radial" "container radial" "host solid" "container solid" "host flyout" "container flyout" "host grouping" "container grouping" "host settings" "container settings" "host media" "container media" "host mouse" "container mouse" "host fitting" "container fitting" "host finding" "container finding" "host music" "container music" "host trim" "container trim" "host background" "container background" "host windows" "container windows" "host looks" "container looks" "host motions" "container motions" "host panels" "container panels" "host own-looks" "container own-looks" "host place" "container place" "host themes" "container themes" "host themes-two" "container themes-two" "host language" "container language" "host fresh" "container fresh" "host login" "container login" "host login-overview" "container login-overview")
+test: lint test-editor
+    python3 tests/parts.py --all | DOCKSTER_TEST_IMAGE={{image}} tests/run-parts.sh
+
+# Only what the changes since a commit can have an effect on: everything, if they are in what all of Dockster uses
+test-changed since="HEAD": lint
+    python3 tests/parts.py --why {{since}} | DOCKSTER_TEST_IMAGE={{image}} tests/run-parts.sh
 
 # The window to draw on a screenshot in, off-screen in the test image
 test-editor:
@@ -47,18 +52,9 @@ test-editor:
     podman run --rm --init --network none --security-opt label=disable -v .:/src:ro -v ./output/editor:/out {{image}} bash /src/tests/editor.sh
 
 # The same at display scales from 100 to 200 %
-test-scales: (_run "host scales 1,1.25" "container scales 1,1.25" "host scales 1.5,2" "container scales 1.5,2")
-
-# Two at a time, each in a folder of its own in output/
-_run +runs:
-    #!/usr/bin/env bash
-    set -uo pipefail
-    mkdir -p output; out=$(mktemp -d output/test.XXXX); echo "$out"
-    export DOCKSTER_TEST_IMAGE={{image}} out
-    printf '%s\n' {{ replace_regex(runs, '(host|container) (\S+)( [0-9.,]+)?', "'$0'") }} | xargs -P2 -d '\n' -I{} bash -c '
-        read -r where part scales <<< "{}"; dir="$out/$where-$part-${scales:-1}"
-        DOCKSTER_TEST_PART=$part DOCKSTER_TEST_SCALES=$scales tests/shell.sh $where "$dir" > "$dir.log" 2>&1; code=$?
-        grep -E "^FAIL|checks passed" "$dir.log" || tail -5 "$dir.log"; exit $code'
+test-scales:
+    printf '%s\n' "host scales 1,1.25" "container scales 1,1.25" "host scales 1.5,2" "container scales 1.5,2" | \
+        DOCKSTER_TEST_IMAGE={{image}} tests/run-parts.sh
 
 # Build the container with the newest GNOME Shell (downloads Fedora packages)
 test-image:
